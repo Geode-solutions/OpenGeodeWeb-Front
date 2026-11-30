@@ -6,6 +6,15 @@ import FetchingData from "@ogw_front/components/FetchingData.vue";
 import FileUploader from "@ogw_front/components/FileUploader.vue";
 import { useBackStore } from "@ogw_front/stores/back";
 
+const schema = schemas.opengeodeweb_back.allowed_files;
+
+interface Emits {
+  update_values: [values: { files: unknown[]; autoUpload: boolean; time_series?: FileExtension[] }];
+  increment_step: [];
+  decrement_step: [];
+}
+const emit = defineEmits<Emits>();
+
 interface Props {
   multiple: boolean;
   files: File[];
@@ -13,17 +22,6 @@ interface Props {
   showOverlay: boolean;
   timeSeries: boolean;
 }
-
-interface Emits {
-  update_values: [values: { files: unknown[]; autoUpload: boolean; time_series?: FileExtension[] }];
-  increment_step: [];
-  decrement_step: [];
-}
-
-const schema = schemas.opengeodeweb_back.allowed_files;
-
-const emit = defineEmits<Emits>();
-
 const { multiple, files, autoUpload, showOverlay, timeSeries } = defineProps<Props>();
 
 const internal_files = ref<File[]>(files);

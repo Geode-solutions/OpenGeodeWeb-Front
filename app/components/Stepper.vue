@@ -3,17 +3,15 @@ import Step from "@ogw_front/components/Step.vue";
 import type { StepIndex } from "@ogw_front/types/ui";
 import type { StepperTree } from "@ogw_front/types/props/components_files";
 
-interface Props {
-  stepperTree: StepperTree;
-}
-
 interface Emits {
   reset_values: [];
   close: [];
 }
-
 const emit = defineEmits<Emits>();
 
+interface Props {
+  stepperTree: StepperTree;
+}
 const { stepperTree } = defineProps<Props>();
 const { state } = stepperTree;
 const { steps, current_step_index } = toRefs(state) as unknown as {

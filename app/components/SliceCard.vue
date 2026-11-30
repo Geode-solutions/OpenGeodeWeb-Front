@@ -2,18 +2,16 @@
 import type { Slice, SliceIndex, SliceLayer } from "@ogw_front/composables/clipping_slices";
 import { SLICE_AXES } from "@ogw_front/utils/slice";
 
-interface Emits {
-  remove: [];
-}
-
 interface Props {
   slice: Slice;
   index: SliceIndex;
   maxIndex: SliceLayer;
 }
-
 const { slice, index, maxIndex } = defineProps<Props>();
 
+interface Emits {
+  remove: [];
+}
 const emit = defineEmits<Emits>();
 </script>
 

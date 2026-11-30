@@ -19,10 +19,6 @@ import { useModelTabs } from "@ogw_front/composables/model_tabs";
 
 // Corners have no points options: their points are the corners themselves
 
-interface Props {
-  dataId: ModelId;
-}
-
 const POINTS_TYPE_TITLES: Record<ModelPointsComponentType, string> = {
   Surface: "Surfaces Points Options",
   Line: "Lines Points Options",
@@ -36,6 +32,9 @@ function isPointsComponentType(
   return type !== undefined && type in POINTS_TYPE_TITLES;
 }
 
+interface Props {
+  dataId: ModelId;
+}
 const { dataId } = defineProps<Props>();
 
 const dataStore = useDataStore();

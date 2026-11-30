@@ -12,15 +12,6 @@ interface StepConfig {
   };
 }
 
-interface Props {
-  stepIndex: StepIndex;
-  stepperTree: StepperTree;
-}
-
-interface Emits {
-  reset_values: [];
-}
-
 function truncate(text: DisplayText, maxLength: Count): DisplayText {
   if (text.length > maxLength) {
     return `${text.slice(0, maxLength)}...`;
@@ -28,8 +19,15 @@ function truncate(text: DisplayText, maxLength: Count): DisplayText {
   return text;
 }
 
+interface Props {
+  stepIndex: StepIndex;
+  stepperTree: StepperTree;
+}
 const { stepIndex, stepperTree } = defineProps<Props>();
 
+interface Emits {
+  reset_values: [];
+}
 const emit = defineEmits<Emits>();
 
 const { state, increment_step, decrement_step, update_values } = stepperTree;

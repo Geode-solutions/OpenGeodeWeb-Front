@@ -15,13 +15,11 @@ interface Props {
   favorites: CRS[];
   recent: CRS[];
 }
-
+const { geodeObjectType, compact = false, favorites, recent } = defineProps<Props>();
+const selectedCrs = defineModel<CRS | undefined>();
 interface Emits {
   "toggle-favorite": [crs: CRS];
 }
-
-const { geodeObjectType, compact = false, favorites, recent } = defineProps<Props>();
-const selectedCrs = defineModel<CRS | undefined>();
 const emit = defineEmits<Emits>();
 // The star column is only shown to a parent that keeps the favorites
 const canToggleFavorite = getCurrentInstance()?.vnode.props?.onToggleFavorite !== undefined;

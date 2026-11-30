@@ -12,19 +12,6 @@ import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useLiveDataItem } from "@ogw_front/composables/live_data_item";
 import { useResponsiveMiddleTruncate } from "@ogw_front/composables/responsive_middle_truncate";
 
-interface Props {
-  item: DisplayItem;
-  isLeaf: boolean;
-  showCrs?: boolean;
-  modelId?: ModelId;
-}
-
-interface Emits {
-  contextmenu: [event: MouseEvent];
-  mouseenter: [];
-  mouseleave: [];
-}
-
 // The domain object a label shows: a data, a group or a model component
 interface LabeledTreeItem extends Partial<GeodeIdentified> {
   id: TreeNodeId;
@@ -37,8 +24,19 @@ interface LabeledTreeItem extends Partial<GeodeIdentified> {
 const feedbackStore = useFeedbackStore();
 const { copy } = useClipboard();
 
+interface Props {
+  item: DisplayItem;
+  isLeaf: boolean;
+  showCrs?: boolean;
+  modelId?: ModelId;
+}
 const { item, isLeaf, showCrs = false, modelId = "" } = defineProps<Props>();
 
+interface Emits {
+  contextmenu: [event: MouseEvent];
+  mouseenter: [];
+  mouseleave: [];
+}
 const emit = defineEmits<Emits>();
 
 const labelContainer = useTemplateRef("label-container");

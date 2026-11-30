@@ -23,7 +23,6 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 interface Props {
   escapeFunction: () => void;
 }
-
 const { escapeFunction } = defineProps<Props>();
 
 const show = defineModel<boolean>("show", { default: false });

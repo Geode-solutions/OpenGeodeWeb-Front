@@ -19,11 +19,6 @@ import { withViewerMarker } from "@ogw_front/composables/orientation_overlay";
 
 // The options of a capture of the current browser tab
 
-interface Props {
-  width?: Pixels;
-  escapeFunction: () => void;
-}
-
 interface TabCaptureOptions extends DisplayMediaStreamOptions {
   preferCurrentTab: boolean;
 }
@@ -33,6 +28,10 @@ const EXTENSION_SELECT_WIDTH = 80;
 
 const show = defineModel<boolean>({ default: false });
 
+interface Props {
+  width?: Pixels;
+  escapeFunction: () => void;
+}
 const { width = DEFAULT_PANEL_WIDTH, escapeFunction } = defineProps<Props>();
 
 function getErrorMessage(error: unknown): Message {

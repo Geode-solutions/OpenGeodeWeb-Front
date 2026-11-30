@@ -20,10 +20,6 @@ import { useModelTabs } from "@ogw_front/composables/model_tabs";
 
 // Lines are edges themselves and corners have none: no edges options for them
 
-interface Props {
-  dataId: ModelId;
-}
-
 const EDGES_TYPE_TITLES: Record<ModelEdgesComponentType, string> = {
   Surface: "Surfaces Edges Options",
   Block: "Blocks Edges Options",
@@ -36,6 +32,9 @@ function isEdgesComponentType(
   return type !== undefined && type in EDGES_TYPE_TITLES;
 }
 
+interface Props {
+  dataId: ModelId;
+}
 const { dataId } = defineProps<Props>();
 
 const dataStore = useDataStore();

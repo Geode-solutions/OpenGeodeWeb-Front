@@ -10,7 +10,6 @@ interface Props {
   // The row of the model in the objects tree
   model: { id: ModelId; title?: Title; geode_object_type?: GeodeObjectType };
 }
-
 const { model } = defineProps<Props>();
 const modelId = model.id;
 

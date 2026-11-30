@@ -13,14 +13,12 @@ interface Props {
   item?: DeleteItem;
   selectedCount?: Count;
 }
+const { show, item = undefined, selectedCount = 0 } = defineProps<Props>();
 
 interface Emits {
   "update:show": [value: boolean];
   confirm: [];
 }
-
-const { show, item = undefined, selectedCount = 0 } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 </script>
 

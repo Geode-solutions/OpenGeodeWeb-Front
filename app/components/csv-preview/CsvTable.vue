@@ -23,7 +23,6 @@ interface Props {
   headerRow: CsvRowIndex;
   firstRow: CsvRowIndex;
 }
-
 const { headers, rows, loading, coordinates, separator, headerRow, firstRow } =
   defineProps<Props>();
 

@@ -13,7 +13,6 @@ interface Props {
   // On a component row
   node: PhysicalPropertyNode | undefined;
 }
-
 const { modelId, row, node: rowNode } = defineProps<Props>();
 
 const { isColoredBy, toggleColoring } = usePhysicalPropertyColoring(modelId);

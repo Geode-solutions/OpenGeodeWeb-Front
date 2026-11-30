@@ -9,17 +9,16 @@ import { useBatchStyle } from "@ogw_front/composables/batch_style";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
+const dataStyleStore = useDataStyleStore();
+const hybridViewerStore = useHybridViewerStore();
+const { applyBatchStyle } = useBatchStyle();
+
 interface Props {
   dataId: MeshId;
   index: MenuItemIndex;
   btnImage: ImageSource;
   tooltip: Tooltip;
 }
-
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
-const { applyBatchStyle } = useBatchStyle();
-
 const { dataId, index, btnImage, tooltip } = defineProps<Props>();
 
 const visibility = computed<Visibility>({

@@ -2,13 +2,11 @@
 interface Props {
   active: boolean;
 }
+defineProps<Props>();
 
 interface Emits {
   click: [];
 }
-
-defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 </script>
 

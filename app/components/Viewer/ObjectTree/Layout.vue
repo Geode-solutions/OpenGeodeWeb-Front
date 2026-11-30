@@ -15,14 +15,6 @@ import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 // The props of the layout of the objects tree and of the model trees
 
-interface Emits {
-  "show-menu": [payload: TreeMenuPayload];
-}
-
-interface ObjectTreeLayoutProps {
-  containerWidth: Pixels;
-}
-
 const WIDTH_MIN = 100;
 const HEIGHT_MIN = 150;
 const GAP_WIDTH = 0;
@@ -34,6 +26,9 @@ const AUTO_CLOSE_THRESHOLD = 80;
 // Apps can align the panels on their own shape system (fallbacks: the former look)
 const PANEL_RADIUS = "var(--ogw-viewer-panel-radius, 16px)";
 
+interface ObjectTreeLayoutProps {
+  containerWidth: Pixels;
+}
 const { containerWidth } = defineProps<ObjectTreeLayoutProps>();
 
 const treeviewStore = useTreeviewStore();
@@ -41,6 +36,9 @@ const { onModelHeaderEnter, onModelHeaderLeave } = useModelHeaderHover();
 const { draggedId, dropTargetId, onDragStart, onDragOver, onDragEnd, onDrop, dropSide } =
   useModelTreeDrag();
 
+interface Emits {
+  "show-menu": [payload: TreeMenuPayload];
+}
 const emit = defineEmits<Emits>();
 
 const activityBar = useTemplateRef("activity-bar");

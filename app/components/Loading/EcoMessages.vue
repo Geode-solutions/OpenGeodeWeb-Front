@@ -2,10 +2,6 @@
 import type { IconName, Index, Message, Title } from "@ogw_front/types/ui";
 import type { AppName } from "@ogw_front/types/server";
 
-interface Props {
-  appName: AppName;
-}
-
 // A message displayed while the application loads, with its icon and title
 interface EcoMessage {
   icon: IconName;
@@ -13,6 +9,9 @@ interface EcoMessage {
   message: Message;
 }
 
+interface Props {
+  appName: AppName;
+}
 const { appName } = defineProps<Props>();
 
 const ecoMessages = computed<EcoMessage[]>(() => [

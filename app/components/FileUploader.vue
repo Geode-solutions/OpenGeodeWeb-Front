@@ -11,6 +11,13 @@ import DragAndDrop from "@ogw_front/components/DragAndDrop.vue";
 
 // Files carry extra app-specific bookkeeping fields once picked up here.
 
+interface Emits {
+  files_uploaded: [files: UploadFile[]];
+  decrement_step: [];
+  reset_values: [];
+}
+const emit = defineEmits<Emits>();
+
 interface Props {
   multiple: boolean;
   accept: AcceptRule | AcceptRule[];
@@ -19,15 +26,6 @@ interface Props {
   showOverlay?: boolean;
   mini?: boolean;
 }
-
-interface Emits {
-  files_uploaded: [files: UploadFile[]];
-  decrement_step: [];
-  reset_values: [];
-}
-
-const emit = defineEmits<Emits>();
-
 const {
   multiple,
   accept,

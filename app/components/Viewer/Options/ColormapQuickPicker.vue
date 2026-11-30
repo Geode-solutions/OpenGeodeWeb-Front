@@ -21,7 +21,6 @@ interface Props {
   x: Coordinate;
   y: Coordinate;
 }
-
 const { dataId, blockIds, x, y } = defineProps<Props>();
 
 const show = defineModel<boolean>("show", { default: false });

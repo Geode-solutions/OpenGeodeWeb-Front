@@ -25,7 +25,6 @@ interface Props {
   targets: ModelEdgesTarget[];
   referenceComponentId?: ModelComponentId;
 }
-
 const { modelId, targets, referenceComponentId = undefined } = defineProps<Props>();
 
 const dataStyleStore = useDataStyleStore();

@@ -16,7 +16,6 @@ interface VuetifyColor {
 interface Props {
   disabledAlpha?: boolean;
 }
-
 const { disabledAlpha = false } = defineProps<Props>();
 
 const colorPickerWrapperRef = useTemplateRef<HTMLElement>("colorPickerWrapperRef");

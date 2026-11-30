@@ -5,13 +5,11 @@ interface Props {
   modelValue?: SearchQuery;
   label?: Label;
 }
+const { modelValue = "", label = "" } = defineProps<Props>();
 
 interface Emits {
   "update:modelValue": [value: SearchQuery];
 }
-
-const { modelValue = "", label = "" } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 </script>
 

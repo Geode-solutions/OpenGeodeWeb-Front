@@ -10,7 +10,6 @@ interface Props {
   theme?: VuetifyThemeName;
   escapeFunction?: () => void;
 }
-
 const {
   variant = "panel",
   rounded = "xl",

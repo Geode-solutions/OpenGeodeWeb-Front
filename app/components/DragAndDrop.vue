@@ -17,13 +17,6 @@ interface Props {
   texts?: DragAndDropTexts;
   directory?: boolean;
 }
-
-interface Emits {
-  "files-selected": [files: UploadFile[]];
-  "folders-ignored": [];
-  "folder-read-error": [message: Message];
-}
-
 const {
   multiple = false,
   accept = "",
@@ -48,6 +41,11 @@ const displayed_texts = computed<DragAndDropTexts>(() => {
   return texts;
 });
 
+interface Emits {
+  "files-selected": [files: UploadFile[]];
+  "folders-ignored": [];
+  "folder-read-error": [message: Message];
+}
 const emit = defineEmits<Emits>();
 
 const isDragging = ref(false);

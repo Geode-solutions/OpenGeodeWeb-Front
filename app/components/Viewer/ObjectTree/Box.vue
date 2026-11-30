@@ -10,6 +10,8 @@ interface ObjectTreeBoxAccent {
   highlighted: boolean;
 }
 
+const SCROLL_SYNC_DELAY = 50;
+const SCROLL_THRESHOLD = 1;
 interface ObjectTreeBoxProps {
   title: Title;
   closable?: boolean;
@@ -20,18 +22,6 @@ interface ObjectTreeBoxProps {
   borderLeft?: boolean;
   accent?: ObjectTreeBoxAccent;
 }
-
-// The events of the panel an object tree view is shown in
-interface ObjectTreeBoxEmits {
-  close: [];
-  dragstart: [event: DragEvent];
-  "update:scrollTop": [scrollTop: Pixels];
-  "header-enter": [];
-  "header-leave": [];
-}
-
-const SCROLL_SYNC_DELAY = 50;
-const SCROLL_THRESHOLD = 1;
 const {
   title,
   closable = false,
@@ -45,6 +35,14 @@ const {
 
 const slots = useSlots();
 
+// The events of the panel an object tree view is shown in
+interface ObjectTreeBoxEmits {
+  close: [];
+  dragstart: [event: DragEvent];
+  "update:scrollTop": [scrollTop: Pixels];
+  "header-enter": [];
+  "header-leave": [];
+}
 const emit = defineEmits<ObjectTreeBoxEmits>();
 
 const scrollContainer = useTemplateRef("scroll-container");

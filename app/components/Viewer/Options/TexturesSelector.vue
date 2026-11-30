@@ -7,12 +7,11 @@ import ViewerOptionsTextureItem from "@ogw_front/components/Viewer/Options/Textu
 // A texture of a textures selector, by its position in the list of textures
 type TextureIndex = number;
 
+const textures = defineModel<Texture[]>();
+
 interface Props {
   dataId: DataId;
 }
-
-const textures = defineModel<Texture[]>();
-
 const { dataId } = defineProps<Props>();
 
 const internal_textures = ref<Texture[]>([]);

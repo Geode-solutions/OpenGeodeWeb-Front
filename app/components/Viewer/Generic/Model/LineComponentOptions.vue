@@ -25,7 +25,6 @@ interface Props {
   lineId: LineId | undefined;
   activeTab: TabName | undefined;
 }
-
 const { modelId, lineId, activeTab } = defineProps<Props>();
 
 const dataStyleStore = useDataStyleStore();

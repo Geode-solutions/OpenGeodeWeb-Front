@@ -25,7 +25,6 @@ interface Props {
   cornerId: CornerId | undefined;
   activeTab: TabName | undefined;
 }
-
 const { modelId, cornerId, activeTab } = defineProps<Props>();
 
 const dataStyleStore = useDataStyleStore();

@@ -4,13 +4,12 @@ import type { Coordinates } from "@ogw_front/types/geometry";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
+const TOOLTIP_SCREEN_MARGIN = 10;
+
 interface Props {
   containerWidth: Pixels;
   containerHeight: Pixels;
 }
-
-const TOOLTIP_SCREEN_MARGIN = 10;
-
 const { containerWidth, containerHeight } = defineProps<Props>();
 
 const hybridViewerStore = useHybridViewerStore();

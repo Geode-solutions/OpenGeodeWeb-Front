@@ -13,7 +13,6 @@ interface Props {
   activeTab: TabName | undefined;
   lineId: LineId | undefined;
 }
-
 const { modelId, lineId, targetLineIds, collections, activeTab } = defineProps<Props>();
 </script>
 

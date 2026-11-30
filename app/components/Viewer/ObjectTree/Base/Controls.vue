@@ -13,6 +13,8 @@ interface Props {
   availableFilterOptions: TreeFilterCategory[];
   isCollapsed: boolean;
 }
+const { search, sortType, filterOptions, availableFilterOptions, isCollapsed } =
+  defineProps<Props>();
 
 interface ObjectTreeControlsEmits {
   "update:search": [search: SearchQuery];
@@ -20,10 +22,6 @@ interface ObjectTreeControlsEmits {
   "collapse-all": [];
   "expand-all": [];
 }
-
-const { search, sortType, filterOptions, availableFilterOptions, isCollapsed } =
-  defineProps<Props>();
-
 const emit = defineEmits<ObjectTreeControlsEmits>();
 
 const showSearch = ref<boolean>(false);

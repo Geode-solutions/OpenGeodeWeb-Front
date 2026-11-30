@@ -2,12 +2,11 @@
 import BasicSlider from "@ogw_front/components/Basic/Slider.vue";
 import type { Tooltip } from "@ogw_front/types/ui";
 
+const model = defineModel<number>();
+
 interface Props {
   tooltip: Tooltip;
 }
-
-const model = defineModel<number>();
-
 const { tooltip } = defineProps<Props>();
 </script>
 

@@ -15,7 +15,6 @@ interface Props {
   isUserAuthenticated?: boolean;
   logo?: ImageSource;
 }
-
 const {
   appName,
   authToken = undefined,

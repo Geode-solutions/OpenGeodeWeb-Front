@@ -11,6 +11,12 @@ import { useEventListener } from "@vueuse/core";
 import { useMenuStore } from "@ogw_front/stores/menu";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
+// A position of the context menu in its container, in pixels
+interface ContextMenuPosition {
+  x: Coordinate;
+  y: Coordinate;
+}
+
 interface Props {
   id: DataId;
   x: Coordinate;
@@ -18,13 +24,6 @@ interface Props {
   containerWidth: Pixels;
   containerHeight: Pixels;
 }
-
-// A position of the context menu in its container, in pixels
-interface ContextMenuPosition {
-  x: Coordinate;
-  y: Coordinate;
-}
-
 const { id, x, y, containerWidth, containerHeight } = defineProps<Props>();
 
 const MARGIN_OFFSET = 40;

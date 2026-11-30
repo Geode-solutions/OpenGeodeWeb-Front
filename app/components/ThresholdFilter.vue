@@ -14,12 +14,11 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDebounceFn } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
+const DEBOUNCE_DELAY = 100;
+
 interface Props {
   escapeFunction: () => void;
 }
-
-const DEBOUNCE_DELAY = 100;
-
 const { escapeFunction } = defineProps<Props>();
 
 const show = defineModel<boolean>("show", { default: false });

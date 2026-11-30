@@ -7,14 +7,13 @@ import { useBasemapStore } from "@ogw_front/stores/basemap";
 
 // The opacity of a basemap in percent, as its slider shows it
 
+type BasemapOpacityPercent = number;
+
 interface Props {
   dataId: DataId;
   index: MenuItemIndex;
   tooltip?: Tooltip;
 }
-
-type BasemapOpacityPercent = number;
-
 const { dataId, index, tooltip = "Opacity" } = defineProps<Props>();
 const basemapStore = useBasemapStore();
 const PERCENT = 100;

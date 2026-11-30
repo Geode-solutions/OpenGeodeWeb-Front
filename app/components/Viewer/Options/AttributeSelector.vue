@@ -32,18 +32,6 @@ import ViewerOptionsTimeStepSlider from "@ogw_front/components/Viewer/Options/Ti
 import { requestForTargets } from "@ogw_front/utils/request_for_targets";
 import { useBackStore } from "@ogw_front/stores/back";
 
-interface Props {
-  dataId: DataId;
-  componentIds: NonEmptyArray<ModelComponentId> | undefined;
-  schemas: AttributeSchemas;
-}
-
-interface Emits {
-  "update:attributeColorMap": [colorMap: AttributeColorMap];
-  "update:attributeTimeStep": [timeStep: AttributeTimeStep];
-  ranges_per_data: [ranges: RangesPerData];
-}
-
 const backStore = useBackStore();
 
 const attributeName = defineModel<AttributeName>("attributeName");
@@ -55,8 +43,18 @@ const attributeColorMap = defineModel<AttributeColorMap>("attributeColorMap");
 const attributeNoDataColor = defineModel<typeof DEFAULT_NO_DATA_COLOR>("attributeNoDataColor");
 const attributeTimeStep = defineModel<AttributeTimeStep>("attributeTimeStep");
 
+interface Props {
+  dataId: DataId;
+  componentIds: NonEmptyArray<ModelComponentId> | undefined;
+  schemas: AttributeSchemas;
+}
 const { dataId, componentIds, schemas } = defineProps<Props>();
 
+interface Emits {
+  "update:attributeColorMap": [colorMap: AttributeColorMap];
+  "update:attributeTimeStep": [timeStep: AttributeTimeStep];
+  ranges_per_data: [ranges: RangesPerData];
+}
 const emit = defineEmits<Emits>();
 
 const attributes = ref<AttributeInfo[]>([]);

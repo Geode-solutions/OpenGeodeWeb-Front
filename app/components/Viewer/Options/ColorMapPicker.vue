@@ -13,7 +13,6 @@ interface Props {
   min: AttributeRangeMinimum;
   max: AttributeRangeMaximum;
 }
-
 const { max, min } = defineProps<Props>();
 
 const selectedPresetName = defineModel<AttributeColorMap>("selectedPresetName", {

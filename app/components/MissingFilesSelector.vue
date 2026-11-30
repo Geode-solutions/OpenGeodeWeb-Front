@@ -27,6 +27,16 @@ interface FileMissingFiles {
   additional_files: FileName[];
 }
 
+const schema = schemas.opengeodeweb_back.data_missing_files;
+const time_series_schema = schemas.opengeodeweb_back.time_series_missing_files;
+
+interface Emits {
+  update_values: [value: { additional_files?: UploadFile[]; skipped_files?: FileName[] }];
+  increment_step: [];
+  decrement_step: [];
+}
+const emit = defineEmits<Emits>();
+
 interface Props {
   multiple: boolean;
   // Filename -> geode object types, each file is checked with each of its types (unused for time series)
@@ -35,18 +45,6 @@ interface Props {
   files?: UploadFile[];
   timeSeries?: boolean;
 }
-
-interface Emits {
-  update_values: [value: { additional_files?: UploadFile[]; skipped_files?: FileName[] }];
-  increment_step: [];
-  decrement_step: [];
-}
-
-const schema = schemas.opengeodeweb_back.data_missing_files;
-const time_series_schema = schemas.opengeodeweb_back.time_series_missing_files;
-
-const emit = defineEmits<Emits>();
-
 const {
   multiple,
   geodeObjectTypes = {},

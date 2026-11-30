@@ -12,11 +12,6 @@ interface Props {
   clickOutside?: boolean;
   escapeFunction: (() => void) | undefined;
 }
-
-interface Emits {
-  action: [];
-}
-
 const {
   title = undefined,
   width,
@@ -29,6 +24,9 @@ const {
 
 const model = defineModel<boolean>({ default: false });
 
+interface Emits {
+  action: [];
+}
 const emit = defineEmits<Emits>();
 
 function close(): void {

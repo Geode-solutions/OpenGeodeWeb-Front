@@ -5,7 +5,6 @@ import type { TabName } from "@ogw_front/types/ui";
 interface Props {
   tabs: ModelTabItem[];
 }
-
 const { tabs } = defineProps<Props>();
 const activeTab = defineModel<TabName>({ required: true });
 </script>

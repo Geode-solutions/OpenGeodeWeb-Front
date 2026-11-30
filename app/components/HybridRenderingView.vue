@@ -12,12 +12,11 @@ import { useMenuStore } from "@ogw_front/stores/menu";
 import { useQuickColormap } from "@ogw_front/composables/use_quick_colormap";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
+const DEFAULT_ELEMENT_HEIGHT = 100;
+
 interface Emits {
   click: [event: PointerEvent];
 }
-
-const DEFAULT_ELEMENT_HEIGHT = 100;
-
 const emit = defineEmits<Emits>();
 
 const container = useTemplateRef("viewer");

@@ -37,10 +37,6 @@ import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 // A row of the objects tree: a data, a group of data by type or a basemap
 
-interface Emits {
-  "show-menu": [payload: TreeMenuPayload];
-}
-
 interface GlobalObjectsTreeItem extends Partial<GeodeObjectTyped>, Partial<ViewerObjectTyped> {
   raw?: GlobalObjectsTreeItem;
   id: TreeNodeId;
@@ -56,6 +52,9 @@ const hybridViewerStore = useHybridViewerStore();
 const basemapStore = useBasemapStore();
 const { onHoverEnter, onHoverLeave } = useHoverhighlight();
 
+interface Emits {
+  "show-menu": [payload: TreeMenuPayload];
+}
 const emit = defineEmits<Emits>();
 
 const mainView = computed<GlobalObjectsTreeItem>(() => treeviewStore.opened_views[0]);

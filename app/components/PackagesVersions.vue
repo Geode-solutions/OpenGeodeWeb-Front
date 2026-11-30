@@ -4,16 +4,15 @@ import type { JsonRpcSchema } from "@ogw_shared/utils/types.js";
 import { Status } from "@ogw_front/utils/status";
 import { useBackStore } from "@ogw_front/stores/back";
 
-interface Props {
-  schema: JsonRpcSchema;
-}
-
 // A package and its version, as the back lists them
 interface PackageVersionEntry {
   package: PackageName;
   version: PackageVersion;
 }
 
+interface Props {
+  schema: JsonRpcSchema;
+}
 const { schema } = defineProps<Props>();
 
 const backStore = useBackStore();

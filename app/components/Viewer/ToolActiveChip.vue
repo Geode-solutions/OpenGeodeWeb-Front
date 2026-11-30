@@ -6,13 +6,11 @@ interface Props {
   color: CssColor;
   icon: IconName;
 }
+const { label, color, icon } = defineProps<Props>();
 
 interface Emits {
   close: [];
 }
-
-const { label, color, icon } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 
 defineOptions({ inheritAttrs: false });

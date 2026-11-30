@@ -10,15 +10,14 @@ import { useBatchStyle } from "@ogw_front/composables/batch_style";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
-interface Props {
-  dataId: DataId;
-  index: MenuItemIndex;
-}
-
 const dataStyleStore = useDataStyleStore();
 const hybridViewerStore = useHybridViewerStore();
 const { applyBatchStyle } = useBatchStyle();
 
+interface Props {
+  dataId: DataId;
+  index: MenuItemIndex;
+}
 const { dataId, index } = defineProps<Props>();
 
 const visibility = computed<Visibility | undefined>({

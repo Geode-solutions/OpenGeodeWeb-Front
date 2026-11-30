@@ -12,14 +12,6 @@ import { useMenuStore } from "@ogw_front/stores/menu";
 import { useTheme } from "vuetify";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
-interface Props {
-  index: MenuItemIndex;
-  tooltip: Tooltip;
-  // An image, or an icon name of the app icon set (ph-...)
-  btnImage?: ImageSource;
-  btnIcon?: IconName;
-}
-
 const CARD_WIDTH = 300;
 const CARD_HEIGHT = 500;
 const MARGIN = 60;
@@ -29,6 +21,13 @@ const menuStore = useMenuStore();
 const theme = useTheme();
 const primaryColor = computed(() => theme.current.value.colors.primary);
 
+interface Props {
+  index: MenuItemIndex;
+  tooltip: Tooltip;
+  // An image, or an icon name of the app icon set (ph-...)
+  btnImage?: ImageSource;
+  btnIcon?: IconName;
+}
 const { index, tooltip, btnImage = "", btnIcon = "" } = defineProps<Props>();
 
 const itemCount = injectMenuItemCount();

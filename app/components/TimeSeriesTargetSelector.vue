@@ -15,20 +15,18 @@ interface TimeSeriesTarget extends DataIdentified, GeodeObjectTyped {
   name: DataName;
 }
 
-interface Props {
-  filename: FileName;
-}
+const schema = schemas.opengeodeweb_back.time_series_allowed_objects;
 
 interface Emits {
   update_values: [values: { target_id: DataId; geode_object_type: GeodeObjectType }];
   increment_step: [];
   decrement_step: [];
 }
-
-const schema = schemas.opengeodeweb_back.time_series_allowed_objects;
-
 const emit = defineEmits<Emits>();
 
+interface Props {
+  filename: FileName;
+}
 const { filename } = defineProps<Props>();
 
 const loading = ref(true);

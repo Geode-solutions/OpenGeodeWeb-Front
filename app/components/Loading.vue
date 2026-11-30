@@ -9,7 +9,6 @@ interface Props {
   logo: ImageSource;
   appName: AppName;
 }
-
 const { logo, appName } = defineProps<Props>();
 
 const infraStore = useInfraStore();

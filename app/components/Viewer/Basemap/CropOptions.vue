@@ -10,7 +10,6 @@ interface Props {
   index: MenuItemIndex;
   tooltip?: Tooltip;
 }
-
 const { dataId, index, tooltip = "Crop to data" } = defineProps<Props>();
 const basemapStore = useBasemapStore();
 // A map menu crops that map, the basemap category menu crops every map

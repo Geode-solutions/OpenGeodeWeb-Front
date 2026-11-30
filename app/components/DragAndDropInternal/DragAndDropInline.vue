@@ -10,13 +10,11 @@ interface Props {
   accept: AcceptRule | AcceptRule[];
   showExtensions: boolean;
 }
+const { isDragging, loading, texts, accept, showExtensions } = defineProps<Props>();
 
 interface Emits {
   click: [];
 }
-
-const { isDragging, loading, texts, accept, showExtensions } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 </script>
 

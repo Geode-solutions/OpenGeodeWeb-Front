@@ -13,7 +13,6 @@ interface Props {
   accept: AcceptRule | AcceptRule[];
   showExtensions: boolean;
 }
-
 const { isDragging, showOverlay, fullscreen, loading, texts, multiple, accept, showExtensions } =
   defineProps<Props>();
 </script>

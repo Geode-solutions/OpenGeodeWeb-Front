@@ -21,7 +21,6 @@ interface Props {
   // This tree among the opened views
   viewId: TreeViewId;
 }
-
 const { modelId, viewId } = defineProps<Props>();
 
 // A property, or a component carrying it with its value

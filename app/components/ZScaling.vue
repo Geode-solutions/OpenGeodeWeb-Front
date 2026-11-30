@@ -3,20 +3,18 @@ import type { Pixels } from "@ogw_front/types/ui";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
 import type { ZScale } from "@ogw_front/types/geometry";
 
+const zScale = defineModel<ZScale>({ default: 1 });
+const show = defineModel<boolean>("show", { default: false });
+
 interface Props {
   width: Pixels;
   escapeFunction: () => void;
 }
+const { width, escapeFunction } = defineProps<Props>();
 
 interface Emits {
   apply: [];
 }
-
-const zScale = defineModel<ZScale>({ default: 1 });
-const show = defineModel<boolean>("show", { default: false });
-
-const { width, escapeFunction } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 
 function apply(): void {

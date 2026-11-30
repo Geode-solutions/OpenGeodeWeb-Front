@@ -9,11 +9,7 @@ import { useBackStore } from "@ogw_front/stores/back";
 // The extensions a geode object can be saved to, by extension
 type OutputExtensions = Record<FileExtension, { is_saveable: boolean }>;
 
-interface Props {
-  geodeObjectType: GeodeObjectType;
-  filenames: FileName[];
-}
-
+const schema = schemas.opengeodeweb_back.geode_objects_and_output_extensions;
 interface Emits {
   update_values: [
     values: { output_geode_object: GeodeObjectType; output_extension: FileExtension },
@@ -21,10 +17,12 @@ interface Emits {
   increment_step: [];
   decrement_step: [];
 }
-
-const schema = schemas.opengeodeweb_back.geode_objects_and_output_extensions;
 const emit = defineEmits<Emits>();
 
+interface Props {
+  geodeObjectType: GeodeObjectType;
+  filenames: FileName[];
+}
 const { geodeObjectType, filenames } = defineProps<Props>();
 
 const geode_objects_and_output_extensions = ref<Partial<Record<GeodeObjectType, OutputExtensions>>>(

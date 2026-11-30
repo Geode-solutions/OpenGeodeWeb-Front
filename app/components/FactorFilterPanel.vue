@@ -15,6 +15,8 @@ interface FactorRange {
   neutralValue: FilterFactor;
 }
 
+const DEBOUNCE_DELAY = 100;
+
 interface Props {
   title: Title;
   label: Label;
@@ -24,9 +26,6 @@ interface Props {
   formatValue?: (value: FilterFactor) => DisplayText;
   escapeFunction: () => void;
 }
-
-const DEBOUNCE_DELAY = 100;
-
 const {
   title,
   label,

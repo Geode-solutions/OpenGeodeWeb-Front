@@ -25,13 +25,6 @@ interface Props {
   show: boolean;
   itemId: DataId | undefined;
 }
-
-interface Emits {
-  "update:show": [value: boolean];
-  assigned: [];
-  converted: [];
-}
-
 const { show, itemId } = defineProps<Props>();
 
 // Read live by its id: the stored CRS shown and the candidates follow the changes
@@ -39,6 +32,11 @@ const liveItem = useLiveDataItem(() => itemId);
 // The live query starts with an empty placeholder: the item is ready once it is the asked one
 const item = computed(() => (liveItem.value?.data_id === itemId ? liveItem.value : undefined));
 
+interface Emits {
+  "update:show": [value: boolean];
+  assigned: [];
+  converted: [];
+}
 const emit = defineEmits<Emits>();
 
 const backStore = useBackStore();

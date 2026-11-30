@@ -20,19 +20,17 @@ type ColorMapCanvasIndex = number;
 // A drawing pass of the color map list canvases, the latest one cancelling the earlier ones
 type ColorMapRenderJobId = number;
 
+const CHUNK_SIZE = 5;
+
 interface Props {
   presets: readonly ColorMapPreset[];
   selectedPresetName: AttributeColorMap;
 }
+const { presets, selectedPresetName } = defineProps<Props>();
 
 interface Emits {
   select: [preset: ColorMapPreset];
 }
-
-const CHUNK_SIZE = 5;
-
-const { presets, selectedPresetName } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 
 const filterText = ref<SearchQuery>("");

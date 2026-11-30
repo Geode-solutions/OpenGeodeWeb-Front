@@ -31,12 +31,6 @@ interface Props {
   file: File;
   modelValue?: boolean;
 }
-
-interface Emits {
-  "update:modelValue": [value: boolean];
-  confirm: [result: CsvParseResult];
-}
-
 const { file, modelValue = false } = defineProps<Props>();
 // The dialog takes the chrome theme itself: a wrapper would break the Vuetify dialog > card sizing rules
 const chromeTheme = useChromeTheme();
@@ -47,6 +41,10 @@ const MIN_AVG_COUNT = 1.5;
 const MAX_VARIANCE = 0.5;
 const PREVIEW_ROWS_LIMIT = 101;
 
+interface Emits {
+  "update:modelValue": [value: boolean];
+  confirm: [result: CsvParseResult];
+}
 const emit = defineEmits<Emits>();
 
 const separator = ref<CsvSeparator>(",");

@@ -2,7 +2,6 @@
 interface LoadingProgressProps {
   progress: number;
 }
-
 const { progress } = defineProps<LoadingProgressProps>();
 </script>
 

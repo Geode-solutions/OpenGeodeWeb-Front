@@ -8,7 +8,6 @@ import { useDataStyleStore } from "@ogw_front/stores/data_style";
 interface Props {
   index: MenuItemIndex;
 }
-
 const { index } = defineProps<Props>();
 
 const dataStyleStore = useDataStyleStore();

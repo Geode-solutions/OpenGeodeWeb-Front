@@ -8,7 +8,6 @@ interface Props {
   dataId: DataId;
   index: MenuItemIndex;
 }
-
 const { dataId, index } = defineProps<Props>();
 </script>
 

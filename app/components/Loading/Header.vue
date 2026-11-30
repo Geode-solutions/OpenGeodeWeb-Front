@@ -4,7 +4,6 @@ import type { ImageSource } from "@ogw_front/types/ui";
 interface LoadingHeaderProps {
   logo?: ImageSource;
 }
-
 const { logo = "" } = defineProps<LoadingHeaderProps>();
 </script>
 

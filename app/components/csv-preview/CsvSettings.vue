@@ -12,11 +12,6 @@ interface Props {
   separator: CsvSeparator;
   headers: CsvHeaderOption[];
 }
-
-interface Emits {
-  "update:separator": [value: CsvSeparator];
-}
-
 const { separator, headers } = defineProps<Props>();
 
 const headerRow = defineModel<CsvRowIndex>("headerRow", { required: true });
@@ -25,6 +20,9 @@ const xColumn = defineModel<CsvColumnKey>("xColumn");
 const yColumn = defineModel<CsvColumnKey>("yColumn");
 const zColumn = defineModel<CsvColumnKey>("zColumn");
 
+interface Emits {
+  "update:separator": [value: CsvSeparator];
+}
 const emit = defineEmits<Emits>();
 
 const separators = [

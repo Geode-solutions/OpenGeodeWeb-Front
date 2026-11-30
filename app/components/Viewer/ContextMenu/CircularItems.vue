@@ -11,7 +11,6 @@ interface ContextMenuCircularItemsProps {
   dataId: DataId;
   menuItemCount: Count;
 }
-
 const { menuItems, dataId, menuItemCount } = defineProps<ContextMenuCircularItemsProps>();
 
 const Z_INDEX_ACTIVE_ITEM = 10;

@@ -10,13 +10,11 @@ import ColorMapPicker from "./ColorMapPicker.vue";
 interface Emits {
   reset: [];
 }
+const emit = defineEmits<Emits>();
 
 interface Props {
   hideRange: boolean;
 }
-
-const emit = defineEmits<Emits>();
-
 const { hideRange } = defineProps<Props>();
 
 const minimum = defineModel<AttributeRangeMinimum>("minimum");

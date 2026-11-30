@@ -19,19 +19,17 @@ import { fetchAttributeRange } from "@ogw_front/utils/attribute_range";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 
-interface Emits {
-  remove: [];
-}
-
 interface Props {
   datasetId: DataId;
   sources: AttributeSource[];
   index: ThresholdIndex;
   threshold: Threshold;
 }
-
 const { datasetId, sources, index, threshold } = defineProps<Props>();
 
+interface Emits {
+  remove: [];
+}
 const emit = defineEmits<Emits>();
 
 const backStore = useBackStore();

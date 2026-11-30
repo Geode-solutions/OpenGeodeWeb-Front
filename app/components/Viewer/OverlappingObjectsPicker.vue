@@ -12,14 +12,12 @@ interface Props {
   intermediateItems: ProposedItem[];
   menuStyle: IntermediateMenuStyle;
 }
+const { displayIntermediate, intermediateItems, menuStyle } = defineProps<Props>();
 
 interface Emits {
   select: [item: ProposedItem];
   "update:displayIntermediate": [displayIntermediate: boolean];
 }
-
-const { displayIntermediate, intermediateItems, menuStyle } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 
 function selectItem(item: ProposedItem): void {

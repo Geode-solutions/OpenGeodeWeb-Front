@@ -23,14 +23,13 @@ import { useBatchStyleModel } from "@ogw_front/composables/batch_style_model";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
-interface Props {
-  dataId: DataId;
-}
-
 const dataStyleStore = useDataStyleStore();
 const hybridViewerStore = useHybridViewerStore();
 const { applyBatchStyle } = useBatchStyle();
 
+interface Props {
+  dataId: DataId;
+}
 const { dataId } = defineProps<Props>();
 
 const coloringStyleKey = computed<ColoringType>({

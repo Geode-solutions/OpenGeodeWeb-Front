@@ -8,11 +8,6 @@ import type { ModelComponentType } from "@ogw_front/types/model";
 import { pluralize } from "@ogw_front/utils/string";
 import { useDataStore } from "@ogw_front/stores/data";
 
-interface Props {
-  modelId: ModelId;
-  componentId: ModelComponentId;
-}
-
 // A line of the relations of a component: its relation and a count of the related components per type
 interface ComponentRelationsRow {
   label: Label;
@@ -20,6 +15,10 @@ interface ComponentRelationsRow {
   testId: TestId;
 }
 
+interface Props {
+  modelId: ModelId;
+  componentId: ModelComponentId;
+}
 const { modelId, componentId } = defineProps<Props>();
 
 const dataStore = useDataStore();

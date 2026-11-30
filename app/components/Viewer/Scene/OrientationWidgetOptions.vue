@@ -8,7 +8,6 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 interface Props {
   index: MenuItemIndex;
 }
-
 const { index } = defineProps<Props>();
 
 const dataStyleStore = useDataStyleStore();

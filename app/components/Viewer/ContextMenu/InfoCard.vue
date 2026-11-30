@@ -14,16 +14,6 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useLiveDataItem } from "@ogw_front/composables/live_data_item";
 import { useMenuStore } from "@ogw_front/stores/menu";
 
-interface Props {
-  show: boolean;
-  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
-  metaData: Record<string, any>;
-}
-
-interface Emits {
-  "update:show": [show: boolean];
-}
-
 // The component of a model the context menu is opened on, as the info card shows it
 interface MeshComponentInfo {
   id?: ModelComponentId;
@@ -31,8 +21,16 @@ interface MeshComponentInfo {
   category?: ModelComponentType;
 }
 
+interface Props {
+  show: boolean;
+  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
+  metaData: Record<string, any>;
+}
 const { show, metaData } = defineProps<Props>();
 
+interface Emits {
+  "update:show": [show: boolean];
+}
 const emit = defineEmits<Emits>();
 
 const MAX_SHORT_ID_LENGTH = 15;

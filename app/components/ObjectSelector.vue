@@ -21,20 +21,18 @@ interface PendingGroup {
   selected: GeodeObjectType | undefined;
 }
 
-interface Props {
-  filenames: FileName[];
-}
+const schema = schemas.opengeodeweb_back.allowed_objects;
 
 interface Emits {
   // Filename -> geode object types (one per content of the file), files that cannot be loaded are left out
   update_values: [value: { geode_object_types: Record<FileName, GeodeObjectType[]> }];
   increment_step: [];
 }
-
-const schema = schemas.opengeodeweb_back.allowed_objects;
-
 const emit = defineEmits<Emits>();
 
+interface Props {
+  filenames: FileName[];
+}
 const { filenames } = defineProps<Props>();
 
 const backStore = useBackStore();

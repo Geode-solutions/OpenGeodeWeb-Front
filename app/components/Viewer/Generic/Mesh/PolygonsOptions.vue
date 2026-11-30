@@ -10,6 +10,10 @@ import { useBatchStyle } from "@ogw_front/composables/batch_style";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
+const dataStyleStore = useDataStyleStore();
+const hybridViewerStore = useHybridViewerStore();
+const { applyBatchStyle } = useBatchStyle();
+
 interface Props {
   dataId: MeshId;
   index: MenuItemIndex;
@@ -17,11 +21,6 @@ interface Props {
   tooltip?: Tooltip;
   capabilities?: ColoringCapabilities;
 }
-
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
-const { applyBatchStyle } = useBatchStyle();
-
 const {
   dataId,
   index,

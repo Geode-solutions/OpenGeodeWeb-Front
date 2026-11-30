@@ -10,14 +10,12 @@ interface Props {
   plane: ClippingPlaneGeometry;
   index: ClippingPlaneIndex;
 }
+const { plane, index } = defineProps<Props>();
 
 interface Emits {
   remove: [];
   flipNormal: [];
 }
-
-const { plane, index } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 </script>
 

@@ -27,18 +27,6 @@ interface Props {
   // Whether a row shows its visibility toggle: the view knows which data a row stands for
   isRowViewable: (item: DisplayItem) => boolean;
 }
-
-interface Emits {
-  "update:opened": [opened: unknown[]];
-  "update:selected": [selected: unknown[]];
-  "update:active": [active: unknown[]];
-  "click:item": [item: DisplayItem["raw"]];
-  "update:scrollTop": [scrollTop: Pixels];
-  "hover:enter": [payload: TreeRowHoverPayload];
-  "hover:leave": [payload: TreeRowHoverPayload];
-  contextmenu: [payload: TreeRowContextMenuPayload];
-}
-
 const {
   items,
   opened,
@@ -52,6 +40,16 @@ const {
 
 const treeWrapper = ref<HTMLDivElement | undefined>(undefined);
 
+interface Emits {
+  "update:opened": [opened: unknown[]];
+  "update:selected": [selected: unknown[]];
+  "update:active": [active: unknown[]];
+  "click:item": [item: DisplayItem["raw"]];
+  "update:scrollTop": [scrollTop: Pixels];
+  "hover:enter": [payload: TreeRowHoverPayload];
+  "hover:leave": [payload: TreeRowHoverPayload];
+  contextmenu: [payload: TreeRowContextMenuPayload];
+}
 const emit = defineEmits<Emits>();
 
 const {

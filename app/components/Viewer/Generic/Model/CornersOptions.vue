@@ -13,7 +13,6 @@ interface Props {
   activeTab: TabName | undefined;
   cornerId: CornerId | undefined;
 }
-
 const { modelId, cornerId, targetCornerIds, collections, activeTab } = defineProps<Props>();
 </script>
 

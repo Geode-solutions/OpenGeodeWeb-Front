@@ -19,20 +19,18 @@ import { useTheme } from "vuetify";
 import { newInstance as vtkAnnotatedCubeActor } from "@kitware/vtk.js/Rendering/Core/AnnotatedCubeActor";
 import { newInstance as vtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 
+const DEFAULT_PANEL_WIDTH = 260;
+
 interface Props {
   panel: boolean;
   width?: Pixels;
   escapeFunction?: () => void;
 }
+const { panel, width = DEFAULT_PANEL_WIDTH, escapeFunction = undefined } = defineProps<Props>();
 
 interface Emits {
   select: [value: CameraOrientationKey];
 }
-
-const DEFAULT_PANEL_WIDTH = 260;
-
-const { panel, width = DEFAULT_PANEL_WIDTH, escapeFunction = undefined } = defineProps<Props>();
-
 const emit = defineEmits<Emits>();
 
 const show = defineModel<boolean>("show", { default: false });

@@ -17,13 +17,11 @@ import { useCompassDial } from "@ogw_front/composables/compass_dial";
 interface Props {
   orientations: CameraOrientation[];
 }
-
 const { orientations } = defineProps<Props>();
 
 interface Emits {
   select: [value: string];
 }
-
 const emit = defineEmits<Emits>();
 
 const hoveredFace = defineModel<string | undefined>("hoveredFace");

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { ComponentSize, CssColor, IconName, Tooltip } from "@ogw_front/types/ui";
 
+const DEFAULT_ICON_SIZE = 28;
+
 interface Props {
   icon: IconName;
   tooltip: Tooltip;
@@ -11,13 +13,6 @@ interface Props {
   tooltipLocation: string;
   iconSize?: ComponentSize;
 }
-
-interface Emits {
-  click: [event: MouseEvent];
-}
-
-const DEFAULT_ICON_SIZE = 28;
-
 const {
   icon,
   tooltip,
@@ -29,6 +24,9 @@ const {
   iconSize = DEFAULT_ICON_SIZE,
 } = defineProps<Props>();
 
+interface Emits {
+  click: [event: MouseEvent];
+}
 const emit = defineEmits<Emits>();
 </script>
 

@@ -35,13 +35,7 @@ interface ColoringStyleChoices {
   values: ColoringType[];
 }
 
-interface Props {
-  dataId: DataId;
-  componentIds?: NonEmptyArray<ModelComponentId>;
-  capabilities?: ColoringCapabilities;
-  schemas?: Schemas;
-  allowRandom?: boolean;
-}
+const coloringStyleKey = defineModel<ColoringType>("coloring_style_key");
 
 interface Emits {
   vertex_attribute_ranges_per_data: [ranges: RangesPerData];
@@ -50,9 +44,6 @@ interface Emits {
   polygon_attribute_ranges_per_data: [ranges: RangesPerData];
   polyhedron_attribute_ranges_per_data: [ranges: RangesPerData];
 }
-
-const coloringStyleKey = defineModel<ColoringType>("coloring_style_key");
-
 const emit = defineEmits<Emits>();
 
 const color = defineModel<ColorRGBA>("color");
@@ -98,6 +89,13 @@ const polyhedronAttributeTimeStep = defineModel<AttributeTimeStep>(
   "polyhedron_attribute_time_step",
 );
 
+interface Props {
+  dataId: DataId;
+  componentIds?: NonEmptyArray<ModelComponentId>;
+  capabilities?: ColoringCapabilities;
+  schemas?: Schemas;
+  allowRandom?: boolean;
+}
 const {
   dataId,
   componentIds = undefined,

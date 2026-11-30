@@ -10,18 +10,16 @@ import { useProjectCrs } from "@ogw_front/composables/project_crs";
 
 // The geographic CRS list is the same for every data type
 
+const LIST_TYPE = "PointSet3D";
+
 interface Props {
   show: boolean;
 }
-
+const { show } = defineProps<Props>();
 interface Emits {
   "update:show": [value: boolean];
   changed: [];
 }
-
-const LIST_TYPE = "PointSet3D";
-
-const { show } = defineProps<Props>();
 const emit = defineEmits<Emits>();
 
 const crsStore = useCrsStore();

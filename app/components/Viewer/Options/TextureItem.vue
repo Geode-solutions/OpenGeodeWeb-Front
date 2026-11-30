@@ -14,18 +14,16 @@ import { useBatchGroup } from "@ogw_front/composables/batch_style";
 // The name of the texture coordinates a texture is mapped with
 type TextureCoordinatesName = Texture["texture_name"];
 
+interface Emits {
+  update_value: [payload: TextureFieldUpdate];
+}
+const emit = defineEmits<Emits>();
+
 interface Props {
   dataId: DataId;
   textureId: ImageId;
   textureName: TextureCoordinatesName;
 }
-
-interface Emits {
-  update_value: [payload: TextureFieldUpdate];
-}
-
-const emit = defineEmits<Emits>();
-
 const { dataId, textureId: propTextureId, textureName: propTextureName } = defineProps<Props>();
 
 const textureName = ref<TextureCoordinatesName>(propTextureName);

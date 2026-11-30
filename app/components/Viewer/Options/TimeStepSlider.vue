@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import type { AttributeTimeStep, AttributeTimeValue } from "@ogw_front/types/attribute";
 
+const timeStep = defineModel<AttributeTimeStep>();
+
 interface Props {
   timeSteps: AttributeTimeValue[];
 }
-
-const timeStep = defineModel<AttributeTimeStep>();
-
 const { timeSteps } = defineProps<Props>();
 
 const sliderTimeStep = ref<AttributeTimeStep>(0);

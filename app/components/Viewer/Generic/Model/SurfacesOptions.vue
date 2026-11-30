@@ -29,7 +29,6 @@ interface Props {
   collections: CollectionComponent[] | undefined;
   activeTab: TabName | undefined;
 }
-
 const { modelId, surfaceId, targetSurfaceIds, collections, activeTab } = defineProps<Props>();
 
 const dataStyleStore = useDataStyleStore();

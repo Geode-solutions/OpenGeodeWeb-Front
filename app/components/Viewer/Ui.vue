@@ -24,14 +24,12 @@ interface ViewerUiProps {
   containerWidth: Pixels;
   containerHeight: Pixels;
 }
+const { displayMenu, containerWidth, containerHeight } = defineProps<ViewerUiProps>();
 
 // Events of the interface laid over the viewer
 interface ViewerUiEmits {
   "show-menu": [payload: TreeMenuPayload];
 }
-
-const { displayMenu, containerWidth, containerHeight } = defineProps<ViewerUiProps>();
-
 const emit = defineEmits<ViewerUiEmits>();
 
 const menuStore = useMenuStore();

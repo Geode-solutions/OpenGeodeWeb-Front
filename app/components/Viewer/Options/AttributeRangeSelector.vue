@@ -7,12 +7,11 @@ import type { AttributeRange } from "@ogw_front/types/attribute";
 
 // A bound of the range an attribute coloring covers, its minimum or its maximum
 
+type AttributeRangeBound = NonNullable<AttributeRange[number]>;
+
 interface Emits {
   reset: [];
 }
-
-type AttributeRangeBound = NonNullable<AttributeRange[number]>;
-
 const emit = defineEmits<Emits>();
 
 const minimum = defineModel<AttributeRangeMinimum>("minimum");
