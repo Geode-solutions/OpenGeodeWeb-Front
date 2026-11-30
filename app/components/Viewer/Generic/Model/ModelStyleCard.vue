@@ -25,8 +25,12 @@ const { tabs, activeTab } = useModelTabs({
   componentId,
 });
 
-const { modelVisibility, modelComponentsColor, modelComponentsActiveColoring } =
-  useModelStyle(modelId);
+const {
+  modelVisibility,
+  modelComponentsVisibility,
+  modelComponentsColor,
+  modelComponentsActiveColoring,
+} = useModelStyle(modelId);
 </script>
 
 <template>
@@ -38,6 +42,10 @@ const { modelVisibility, modelComponentsColor, modelComponentsActiveColoring } =
     </div>
 
     <div v-if="!componentType && !componentId" v-show="activeTab === 'components'">
+      <VisibilitySwitch
+        data-testid="modelComponentsVisibilitySwitch"
+        v-model="modelComponentsVisibility"
+      />
       <ViewerOptionsColoringTypeSelector
         :data-id="modelId"
         v-model:coloring_style_key="modelComponentsActiveColoring"

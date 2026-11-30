@@ -7,6 +7,7 @@ import { useDataStyleStore } from "@ogw_front/stores/data_style";
 
 interface ModelStyle {
   modelVisibility: WritableComputedRef<Visibility | undefined>;
+  modelComponentsVisibility: WritableComputedRef<Visibility | undefined>;
   modelComponentsColor: WritableComputedRef<ColorRGBA | undefined>;
   modelComponentsActiveColoring: WritableComputedRef<ColoringType | undefined>;
 }
@@ -28,6 +29,13 @@ export function useModelStyle(modelId: MaybeRefOrGetter<ModelId>): ModelStyle {
     modelId,
     dataStyleStore.modelVisibility,
     dataStyleStore.setModelVisibility,
+  );
+
+  // Visible when every component of the model is
+  const modelComponentsVisibility = useBatchStyleModel<Visibility>(
+    modelId,
+    dataStyleStore.modelComponentsVisibility,
+    dataStyleStore.setModelAllComponentsVisibility,
   );
 
   const modelComponentsColor = useBatchStyleModel<ColorRGBA>(
@@ -58,5 +66,10 @@ export function useModelStyle(modelId: MaybeRefOrGetter<ModelId>): ModelStyle {
     },
   );
 
-  return { modelVisibility, modelComponentsColor, modelComponentsActiveColoring };
+  return {
+    modelVisibility,
+    modelComponentsVisibility,
+    modelComponentsColor,
+    modelComponentsActiveColoring,
+  };
 }

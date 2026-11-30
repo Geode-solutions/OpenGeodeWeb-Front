@@ -26,8 +26,12 @@ async function closeFeedbackSnackbar(window: Page): Promise<void> {
       .getByTestId("feedbackCloseBtn")
       .click({ force: true, timeout: CLOSE_SNACKBAR_TIMEOUT_MS })
       .catch(() => undefined);
-    // Several may leave at once (closed and auto-dismissed): only require that one is gone
-    await expect(snackbars).not.toHaveCount(count);
+    // Several may leave at once (closed and auto-dismissed): only require that one is gone.
+    // A forced click on a snackbar still sliding in can miss it (e.g. a second failed build right after the
+    // First): the loop then clicks again, and the 10s auto-dismiss bounds it
+    await expect(snackbars)
+      .not.toHaveCount(count, { timeout: CLOSE_SNACKBAR_TIMEOUT_MS })
+      .catch(() => undefined);
   }
   // oxlint-enable no-await-in-loop
 }
