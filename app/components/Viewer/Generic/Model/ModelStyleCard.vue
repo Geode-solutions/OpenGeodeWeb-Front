@@ -48,6 +48,16 @@ const modelVisibility = computed<Visibility | undefined>({
   },
 });
 
+const modelComponentsVisibility = computed<Visibility>({
+  get: () => dataStyleStore.modelComponentsVisibility(modelId.value),
+  set: async (newValue) => {
+    await applyBatchStyle(modelId.value, (targetId: string) =>
+      dataStyleStore.setModelAllComponentsVisibility(targetId, newValue),
+    );
+    hybridViewerStore.remoteRender();
+  },
+});
+
 const modelComponentsColor = computed<ColorRGBA | undefined>({
   get: () => dataStyleStore.getModelColor(modelId.value) as ColorRGBA | undefined,
   set: async (color) => {
@@ -98,6 +108,10 @@ const modelComponentsActiveColoring = computed<string | undefined>({
     </div>
 
     <div v-if="!componentType && !componentId" v-show="activeTab === 'components'">
+      <VisibilitySwitch
+        data-testid="modelComponentsVisibilitySwitch"
+        v-model="modelComponentsVisibility"
+      />
       <ViewerOptionsColoringTypeSelector
         :data-id="modelId"
         v-model:coloring_style_key="modelComponentsActiveColoring"

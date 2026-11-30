@@ -86,6 +86,29 @@ function buildSelection(
   return selection;
 }
 
+const componentsCache = new Map<string, Ref<ModelComponentRecord[]>>();
+
+// The mesh components of a model, loaded once from the database and shared by its computeds
+function useModelComponentRecords(modelId: ModelId): Ref<ModelComponentRecord[]> {
+  const cachedComponents = componentsCache.get(modelId);
+  if (cachedComponents !== undefined) {
+    return cachedComponents;
+  }
+
+  const allComponents = ref<ModelComponentRecord[]>([]);
+
+  void (async (): Promise<void> => {
+    try {
+      allComponents.value = await modelComponentsOf(modelId).toArray();
+    } catch {
+      allComponents.value = [];
+    }
+  })();
+
+  componentsCache.set(modelId, allComponents);
+  return allComponents;
+}
+
 const selectionCache = new Map<string, ComputedRef<string[]>>();
 
 function useModelSelection(
@@ -102,15 +125,7 @@ function useModelSelection(
     return cachedSelection;
   }
 
-  const allComponents = ref<ModelComponentRecord[]>([]);
-
-  void (async (): Promise<void> => {
-    try {
-      allComponents.value = await modelComponentsOf(modelId).toArray();
-    } catch {
-      allComponents.value = [];
-    }
-  })();
+  const allComponents = useModelComponentRecords(modelId);
 
   const computedSelection = computed(() => {
     if (allComponents.value.length === 0) {
@@ -123,4 +138,29 @@ function useModelSelection(
   return computedSelection;
 }
 
-export { buildSelection, useModelSelection };
+const componentTypesCache = new Map<string, ComputedRef<string[]>>();
+
+// The mesh component types the model has at least one component of
+function useModelComponentTypes(modelId: ModelId | undefined): ComputedRef<string[]> {
+  if (modelId === undefined || modelId === "") {
+    return computed<string[]>(() => []);
+  }
+
+  const cachedTypes = componentTypesCache.get(modelId);
+  if (cachedTypes !== undefined) {
+    return cachedTypes;
+  }
+
+  const allComponents = useModelComponentRecords(modelId);
+  const computedTypes = computed(() => {
+    const componentsByType = groupComponentsByType(allComponents.value);
+    return MESH_COMPONENT_TYPES.filter(
+      (componentType) => (componentsByType[componentType] ?? []).length > 0,
+    );
+  });
+
+  componentTypesCache.set(modelId, computedTypes);
+  return computedTypes;
+}
+
+export { buildSelection, useModelComponentTypes, useModelSelection };
