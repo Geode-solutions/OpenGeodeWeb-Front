@@ -12,12 +12,21 @@ import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import type { useProjectCrs } from "@ogw_front/composables/project_crs";
+import { useScenesStore } from "@ogw_front/stores/scenes";
 
 interface ProjectCrsModule {
   useProjectCrs: typeof useProjectCrs;
 }
 
 vi.setConfig({ testTimeout: 10_000 });
+
+// Scene 1 is shown, without asking the viewer
+function showScene(): void {
+  useScenesStore().$patch((state) => {
+    state.scenes = [{ id: "scene_1", name: "Scene 1", view_id: "view_scene_1" }];
+    state.contents = { scene_1: [] };
+  });
+}
 
 const harmonizeImportedCrs = vi.hoisted(() => vi.fn());
 vi.mock(import("@ogw_front/composables/project_crs"), () => ({
@@ -32,11 +41,12 @@ function setup(): {
   remoteRender: Mock;
   addHybridItem: Mock;
 } {
+  showScene();
   const calls: string[] = [];
   const backStore = useBackStore();
   const dataStore = useDataStore();
-  const dataStyleStore = useDataStyleStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const dataStyleStore = useDataStyleStore("scene_1");
+  const hybridViewerStore = useHybridViewerStore("scene_1");
   const request = vi.fn().mockResolvedValue({ id: "brep_id", viewer_object_type: "model" });
   const applyDefaultStyle = vi.fn().mockImplementation(() => {
     calls.push("style");
@@ -100,7 +110,10 @@ describe("import workflow crs harmonization", () => {
     const crs = { authority: "EPSG", code: "2193", name: "NZGD2000" };
     useCrsStore().projectCrs = crs;
 
-    await importWorkflow([{ filename: "new.vtu", geode_object_type: "TetrahedralSolid3D" }]);
+    await importWorkflow(
+      [{ filename: "new.vtu", geode_object_type: "TetrahedralSolid3D" }],
+      "scene_1",
+    );
 
     expect(harmonizeImportedCrs).toHaveBeenCalledExactlyOnceWith(["new"], crs);
   });
@@ -113,10 +126,13 @@ describe("import workflow crs harmonization", () => {
     stubData([], ["ok"]);
 
     await expect(
-      importWorkflow([
-        { filename: "ok.vtu", geode_object_type: "TetrahedralSolid3D" },
-        { filename: "broken.vtu", geode_object_type: "TetrahedralSolid3D" },
-      ]),
+      importWorkflow(
+        [
+          { filename: "ok.vtu", geode_object_type: "TetrahedralSolid3D" },
+          { filename: "broken.vtu", geode_object_type: "TetrahedralSolid3D" },
+        ],
+        "scene_1",
+      ),
     ).rejects.toThrow("1 file(s) could not be imported");
 
     expect(harmonizeImportedCrs).toHaveBeenCalledWith(["ok"], undefined);
@@ -132,7 +148,10 @@ describe("import workflow crs harmonization", () => {
     harmonizeImportedCrs.mockImplementation(actual.useProjectCrs().harmonizeImportedCrs);
     const addSnackbar = vi.spyOn(useFeedbackStore(), "add_warning");
 
-    await importWorkflow([{ filename: "new.vtu", geode_object_type: "TetrahedralSolid3D" }]);
+    await importWorkflow(
+      [{ filename: "new.vtu", geode_object_type: "TetrahedralSolid3D" }],
+      "scene_1",
+    );
     await vi.waitFor(() => {
       expect(harmonizeImportedCrs).toHaveBeenCalledExactlyOnceWith(["new"], undefined);
     });

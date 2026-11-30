@@ -4,6 +4,7 @@ import { consola } from "consola";
 
 // Local imports
 import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
+import { type SceneId, useScenesStore } from "@ogw_front/stores/scenes";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
@@ -15,19 +16,22 @@ import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useProjectCrs } from "@ogw_front/composables/project_crs";
-import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 interface FileToImport extends Readonly<GeodeObjectTyped> {
   readonly filename: string;
 }
 
 // A single file can hold several objects: every one of them is imported, ids are returned in the response order
-async function importFile(filename: string, geode_object_type: GeodeObjectType): Promise<string[]> {
+async function importFile(
+  filename: string,
+  geode_object_type: GeodeObjectType,
+  sceneId: SceneId,
+): Promise<string[]> {
   const backStore = useBackStore();
   const schema = back_schemas.opengeodeweb_back.save_viewable_file;
   const params = { geode_object_type, filename };
   // The conversion can be long: the file shows in the tree meanwhile, then is replaced by its objects
-  const response = await useTreeviewStore().whilePendingImport(
+  const response = await useScenesStore().whilePendingImport(
     geode_object_type,
     filename,
     backStore.request({ schema, params }),
@@ -36,15 +40,15 @@ async function importFile(filename: string, geode_object_type: GeodeObjectType):
   const items = response.data as LegacyDataId<NewDataItem>[];
   const dataIds = await Promise.all(
     items.map(async (item) => {
-      const dataId = await importItem(item);
+      const dataId = await importItem(item, sceneId);
       return dataId;
     }),
   );
   return dataIds;
 }
 
-async function importFiles(files: readonly FileToImport[]): Promise<string[]> {
-  const hybridViewerStore = useHybridViewerStore();
+async function importFiles(files: readonly FileToImport[], sceneId: SceneId): Promise<string[]> {
+  const hybridViewerStore = useHybridViewerStore(sceneId);
   // Files are imported concurrently and the viewer only frames the first actor to arrive, so the camera is reset once everything is loaded
   const wasSceneEmpty = Object.keys(hybridViewerStore.hybridDb).length === 0;
   const chunk_size = 5;
@@ -63,7 +67,7 @@ async function importFiles(files: readonly FileToImport[]): Promise<string[]> {
     // A failing file does not prevent the other files from being imported
     const chunk_results = await Promise.allSettled(
       chunk.map(async ({ filename, geode_object_type }) => {
-        const dataIds = await importFile(filename, geode_object_type);
+        const dataIds = await importFile(filename, geode_object_type, sceneId);
         return dataIds;
       }),
     );
@@ -99,12 +103,12 @@ async function harmonize(ids: string[], projectCrs: CRS | undefined): Promise<vo
 
 // When a file fails, the workflow throws without returning the imported ids: they are found by difference.
 // The project CRS is read before the import, as the project follows the data as they land.
-async function importWorkflow(files: readonly FileToImport[]): Promise<string[]> {
+async function importWorkflow(files: readonly FileToImport[], sceneId: SceneId): Promise<string[]> {
   const { projectCrs } = useCrsStore();
   const existingItems = await useDataStore().allItems();
   const existingIds = new Set(existingItems.map((item) => item.data_id));
   try {
-    const ids = await importFiles(files);
+    const ids = await importFiles(files, sceneId);
     return ids;
   } finally {
     const items = await useDataStore().allItems();
@@ -112,40 +116,6 @@ async function importWorkflow(files: readonly FileToImport[]): Promise<string[]>
     // Conversions can be long: the caller is not kept waiting, the snackbars report the outcome
     void harmonize(importedIds, projectCrs);
   }
-}
-
-// NewDataItem has mutable array fields (mesh_components, collection_components), so a readonly array of it can't satisfy prefer-readonly-parameter-types deeply; left unfixed (same pattern as app/plugins/auto_store_register.ts).
-async function importWorkflowFromSnapshot(
-  items: readonly (LegacyDataId<NewDataItem> | NewDataItem)[],
-): Promise<string[]> {
-  consola.debug("[importWorkflowFromSnapshot] start", { count: items?.length });
-  const hybridViewerStore = useHybridViewerStore();
-  const chunk_size = 5;
-  const chunks: (LegacyDataId<NewDataItem> | NewDataItem)[][] = [];
-  for (let i = 0; i < items.length; i += chunk_size) {
-    chunks.push(items.slice(i, i + chunk_size));
-  }
-  const ids: string[] = [];
-  async function processChunk(chunkIndex: number): Promise<void> {
-    if (chunkIndex >= chunks.length) {
-      return;
-    }
-    const chunk = chunks[chunkIndex] ?? [];
-    const chunk_ids = await Promise.all(
-      chunk.map(async (item) => {
-        const dataId = await importItem(item);
-        return dataId;
-      }),
-    );
-    ids.push(...chunk_ids);
-    await processChunk(chunkIndex + 1);
-  }
-  await processChunk(0);
-  await hybridViewerStore.remoteRender();
-  consola.debug("[importWorkflowFromSnapshot] done", {
-    ids,
-  });
-  return ids;
 }
 
 // The time series only adds attributes to the model, so the viewer object is reloaded.
@@ -159,6 +129,6 @@ async function applyTimeSeriesWorkflow(filename: string, dataId: DataId): Promis
   return dataId;
 }
 
-export { importFile, importWorkflow, importWorkflowFromSnapshot, applyTimeSeriesWorkflow };
-export { importItem } from "@ogw_front/utils/import_item";
+export { importFile, importWorkflow, applyTimeSeriesWorkflow };
+export { importItem, importWorkflowFromSnapshot } from "@ogw_front/utils/import_item";
 export { reloadObject } from "@ogw_front/utils/reload_object";

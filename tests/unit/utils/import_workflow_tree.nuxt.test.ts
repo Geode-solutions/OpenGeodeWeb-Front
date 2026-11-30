@@ -9,17 +9,29 @@ import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewerStore } from "@ogw_front/stores/viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
 
+// Scene 1 is shown, without asking the viewer
+function showScene(): void {
+  useScenesStore().$patch((state) => {
+    state.scenes = [{ id: "scene_1", name: "Scene 1", view_id: "view_scene_1" }];
+    state.contents = { scene_1: [] };
+  });
+}
+
 const SURFACE = { id: "surface", name: "surface", viewer_object_type: "mesh" };
 
+// The data are registered in the viewer, which shows them in the scene
 function setup(): { request: Mock; addHybridItem: Mock } {
+  showScene();
   const backStore = useBackStore();
   const dataStore = useDataStore();
-  const dataStyleStore = useDataStyleStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const dataStyleStore = useDataStyleStore("scene_1");
+  const hybridViewerStore = useHybridViewerStore("scene_1");
   const request = vi.fn().mockResolvedValue({ data: [SURFACE] });
   const addHybridItem = vi.fn();
   backStore.request = mockAs<typeof backStore.request>(request);
@@ -28,6 +40,15 @@ function setup(): { request: Mock; addHybridItem: Mock } {
     vi.fn().mockResolvedValue(true),
   );
   dataStore.registerObject = mockAs<typeof dataStore.registerObject>(vi.fn());
+  dataStore.isRegistered = mockAs<typeof dataStore.isRegistered>(vi.fn().mockReturnValue(true));
+  dataStore.item = mockAs<typeof dataStore.item>(
+    vi.fn(async (data_id: string) => {
+      await Promise.resolve();
+      return { ...SURFACE, data_id, geode_object_type: "PolygonalSurface3D" };
+    }),
+  );
+  const viewerStore = useViewerStore();
+  viewerStore.request = mockAs<typeof viewerStore.request>(vi.fn().mockResolvedValue(undefined));
   dataStyleStore.addDataStyle = mockAs<typeof dataStyleStore.addDataStyle>(vi.fn());
   dataStyleStore.applyDefaultStyle = mockAs<typeof dataStyleStore.applyDefaultStyle>(vi.fn());
   hybridViewerStore.addItem = mockAs<typeof hybridViewerStore.addItem>(addHybridItem);
@@ -35,7 +56,7 @@ function setup(): { request: Mock; addHybridItem: Mock } {
 }
 
 function isLoading(dataId: string): boolean | undefined {
-  return useTreeviewStore()
+  return useTreeviewStore("scene_1")
     .items.flatMap((group) => group.children)
     .find((child) => child.id === dataId)?.loading;
 }
@@ -45,13 +66,12 @@ describe("import progress in the object tree", () => {
 
   test("shows the file as pending in the tree until its objects arrive", async () => {
     const { request } = setup();
-    const treeviewStore = useTreeviewStore();
     const { promise, resolve } = Promise.withResolvers<unknown>();
     request.mockReturnValueOnce(promise);
 
-    const importing = importFile("folder/surface.vtp", "PolygonalSurface3D");
+    const importing = importFile("folder/surface.vtp", "PolygonalSurface3D", "scene_1");
 
-    expect(treeviewStore.pendingImports).toStrictEqual([
+    expect(useScenesStore().pendingImports).toStrictEqual([
       expect.objectContaining({
         title: "surface.vtp",
         geode_object_type: "PolygonalSurface3D",
@@ -60,17 +80,17 @@ describe("import progress in the object tree", () => {
     ]);
     resolve({ data: [SURFACE] });
     await importing;
-    expect(treeviewStore.pendingImports).toStrictEqual([]);
+    expect(useScenesStore().pendingImports).toStrictEqual([]);
   });
 
   test("the pending file leaves the tree when its conversion fails", async () => {
     const { request } = setup();
     request.mockRejectedValueOnce(new Error("conversion failed"));
 
-    await expect(importFile("broken.vtp", "PolygonalSurface3D")).rejects.toThrow(
+    await expect(importFile("broken.vtp", "PolygonalSurface3D", "scene_1")).rejects.toThrow(
       "conversion failed",
     );
-    expect(useTreeviewStore().pendingImports).toStrictEqual([]);
+    expect(useScenesStore().pendingImports).toStrictEqual([]);
   });
 
   test("an object shows as loading until it is in the viewer", async () => {
@@ -81,7 +101,7 @@ describe("import progress in the object tree", () => {
       loadingStates.push(isLoading("slow_surface"));
     });
 
-    await importFile("surface.vtp", "PolygonalSurface3D");
+    await importFile("surface.vtp", "PolygonalSurface3D", "scene_1");
 
     expect(loadingStates).toStrictEqual([true]);
     expect(isLoading("slow_surface")).toBe(false);
@@ -92,7 +112,9 @@ describe("import progress in the object tree", () => {
     request.mockResolvedValueOnce({ data: [{ ...SURFACE, id: "broken_surface" }] });
     addHybridItem.mockRejectedValueOnce(new Error("viewer failed"));
 
-    await expect(importFile("surface.vtp", "PolygonalSurface3D")).rejects.toThrow("viewer failed");
+    await expect(importFile("surface.vtp", "PolygonalSurface3D", "scene_1")).rejects.toThrow(
+      "viewer failed",
+    );
     expect(isLoading("broken_surface")).toBe(false);
   });
 });

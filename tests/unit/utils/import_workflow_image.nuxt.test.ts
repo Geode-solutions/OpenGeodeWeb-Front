@@ -13,16 +13,25 @@ import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { importFile } from "@ogw_front/utils/import_workflow";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useScenesStore } from "@ogw_front/stores/scenes";
 
 vi.setConfig({ testTimeout: 10_000 });
+
+// Scene 1 is shown, without asking the viewer
+function showScene(): void {
+  useScenesStore().$patch((state) => {
+    state.scenes = [{ id: "scene_1", name: "Scene 1", view_id: "view_scene_1" }];
+    state.contents = { scene_1: [] };
+  });
+}
 
 const image_schemas = viewer_schemas.opengeodeweb_viewer.image;
 
 describe("import file of a raster image", () => {
   test.each(IMAGE_TYPES)("a %s is styled as an image", async (geode_object_type) => {
     setupActivePinia();
+    showScene();
     const imageId = crypto.randomUUID();
     const image = {
       id: imageId,
@@ -39,21 +48,20 @@ describe("import file of a raster image", () => {
     dataStore.item = mockAs<typeof dataStore.item>(
       vi.fn<() => Promise<unknown>>().mockResolvedValue({ ...image, data_id: imageId }),
     );
-    // The viewer registration takes long enough for the default style to be stored
-    const dataStyleStore = useDataStyleStore();
-    const registerObject = vi.fn<() => Promise<void>>(async () => {
-      await vi.waitFor(() => {
-        expect(dataStyleStore.styles[imageId]).toBeDefined();
-      });
-    });
+    const registerObject = vi.fn<() => Promise<void>>().mockResolvedValue();
     dataStore.registerObject = mockAs<typeof dataStore.registerObject>(registerObject);
-    const hybridViewerStore = useHybridViewerStore();
+    dataStore.isRegistered = mockAs<typeof dataStore.isRegistered>(
+      vi.fn<() => boolean>().mockReturnValue(true),
+    );
+    const hybridViewerStore = useHybridViewerStore("scene_1");
     const addItem = vi.fn<() => Promise<void>>().mockResolvedValue();
     hybridViewerStore.addItem = mockAs<typeof hybridViewerStore.addItem>(addItem);
     mockHybridVisibility();
     const request = mockViewer();
 
-    await expect(importFile("image.og_img2d", geode_object_type)).resolves.toStrictEqual([imageId]);
+    await expect(importFile("image.og_img2d", geode_object_type, "scene_1")).resolves.toStrictEqual(
+      [imageId],
+    );
 
     const schemas = sentRequests(request).map(({ schema }) => schema);
     expect(registerObject).toHaveBeenCalledWith(imageId, "image");

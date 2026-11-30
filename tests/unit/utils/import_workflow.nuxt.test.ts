@@ -14,8 +14,17 @@ import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useScenesStore } from "@ogw_front/stores/scenes";
 
 vi.setConfig({ testTimeout: 10_000 });
+
+// Scene 1 is shown, without asking the viewer
+function showScene(): void {
+  useScenesStore().$patch((state) => {
+    state.scenes = [{ id: "scene_1", name: "Scene 1", view_id: "view_scene_1" }];
+    state.contents = { scene_1: [] };
+  });
+}
 
 function setup(): {
   calls: string[];
@@ -25,11 +34,12 @@ function setup(): {
   remoteRender: Mock;
   addHybridItem: Mock;
 } {
+  showScene();
   const calls: string[] = [];
   const backStore = useBackStore();
   const dataStore = useDataStore();
-  const dataStyleStore = useDataStyleStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const dataStyleStore = useDataStyleStore("scene_1");
+  const hybridViewerStore = useHybridViewerStore("scene_1");
   const request = vi.fn().mockResolvedValue({ id: "brep_id", viewer_object_type: "model" });
   const applyDefaultStyle = vi.fn().mockImplementation(() => {
     calls.push("style");
@@ -127,10 +137,13 @@ describe("import workflow", () => {
     );
 
     await expect(
-      importWorkflow([
-        { filename: "broken.vtu", geode_object_type: "TetrahedralSolid3D" },
-        { filename: "model.og_brep", geode_object_type: "BRep" },
-      ]),
+      importWorkflow(
+        [
+          { filename: "broken.vtu", geode_object_type: "TetrahedralSolid3D" },
+          { filename: "model.og_brep", geode_object_type: "BRep" },
+        ],
+        "scene_1",
+      ),
     ).rejects.toThrow("1 file(s) could not be imported");
     expect(dataStore.addItem).toHaveBeenCalledWith(
       expect.objectContaining({ data_id: "model.og_brep" }),
@@ -154,10 +167,13 @@ describe("import workflow", () => {
       vi.fn().mockResolvedValue(false),
     );
 
-    const ids = await importWorkflow([
-      { filename: "first.vtu", geode_object_type: "TetrahedralSolid3D" },
-      { filename: "second.vtu", geode_object_type: "TetrahedralSolid3D" },
-    ]);
+    const ids = await importWorkflow(
+      [
+        { filename: "first.vtu", geode_object_type: "TetrahedralSolid3D" },
+        { filename: "second.vtu", geode_object_type: "TetrahedralSolid3D" },
+      ],
+      "scene_1",
+    );
 
     expect(ids).toStrictEqual(["first_a", "first_b", "second"]);
   });
@@ -180,7 +196,7 @@ describe("import file", () => {
       vi.fn().mockResolvedValue(false),
     );
 
-    const ids = await importFile("several.vtp", "PolygonalSurface3D");
+    const ids = await importFile("several.vtp", "PolygonalSurface3D", "scene_1");
 
     expect(ids).toStrictEqual(["surface", "curve"]);
     expect(dataStore.addItem).toHaveBeenCalledWith(expect.objectContaining({ data_id: "surface" }));

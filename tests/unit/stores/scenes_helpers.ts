@@ -70,16 +70,32 @@ function sentTo(request: Mock<Request>, schema: { $id: string }): unknown[] {
     .map(([sent]) => sent.params.scene_id);
 }
 
-// The data is registered in the viewer: the deletion from the project is spied
+const DATA_ITEM = {
+  data_id: DATA_ID,
+  name: "data",
+  geode_id: "geode",
+  geode_object_type: "PointSet3D",
+  viewer_object_type: "mesh",
+} as const;
+
+// The data is stored and registered in the viewer: the deletion from the project is spied
 function mockData(): { deleteItem: Mock<(dataId: string) => Promise<void>> } {
   const dataStore = useDataStore();
-  const item = {
-    data_id: DATA_ID,
-    name: "data",
-    geode_id: "geode",
-    geode_object_type: "PointSet3D",
-    viewer_object_type: "mesh",
-  };
+  const item = DATA_ITEM;
+  dataStore.addItem = mockAs<typeof dataStore.addItem>(
+    vi.fn<() => Promise<string>>(async () => {
+      await Promise.resolve();
+      return DATA_ID;
+    }),
+  );
+  dataStore.fetchIsViewable = mockAs<typeof dataStore.fetchIsViewable>(
+    vi.fn<() => Promise<boolean>>(async () => {
+      await Promise.resolve();
+      return true;
+    }),
+  );
+  dataStore.registerObject = mockAs<typeof dataStore.registerObject>(resolves());
+  dataStore.importStores = mockAs<typeof dataStore.importStores>(resolves());
   dataStore.item = mockAs<typeof dataStore.item>(
     vi.fn<() => Promise<typeof item>>(async () => {
       await Promise.resolve();
@@ -99,5 +115,5 @@ function mockData(): { deleteItem: Mock<(dataId: string) => Promise<void>> } {
   return { deleteItem };
 }
 
-export { DATA_ID, fakeSceneStore, fakeStores, mockData, mockViewer, sentTo };
+export { DATA_ID, DATA_ITEM, fakeSceneStore, fakeStores, mockData, mockViewer, sentTo };
 export type { Request };
