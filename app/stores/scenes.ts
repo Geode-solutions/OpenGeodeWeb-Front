@@ -1,7 +1,7 @@
 // Third party imports
-import { ref, toRaw } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { defineStore } from "pinia";
+import { ref } from "vue";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
@@ -21,9 +21,7 @@ import {
   removeFromSceneStores,
 } from "@ogw_internal/stores/scenes/scene_stores";
 import { joinLink, leaveLinks, linkedScenes } from "@ogw_internal/stores/scenes/links";
-import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
-import { isCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { propagateToLinkedScenes } from "@ogw_internal/stores/scenes/camera_link";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
@@ -161,23 +159,7 @@ export const useScenesStore = defineStore("scenes", () => {
 
   // The scenes linked on camera take the z-scaling and the camera of the scene, without propagating them back
   async function propagateCamera(sceneId: SceneId): Promise<void> {
-    const source = useHybridViewerStore(sceneId);
-    // The camera options of a scene stay empty until its viewer has a camera
-    let options: CameraOptions | undefined = undefined;
-    if (isCameraOptions(source.camera_options)) {
-      options = structuredClone(toRaw(source.camera_options));
-    }
-    await Promise.all(
-      linkedScenes(links.value, sceneId, "camera").map(async (targetId) => {
-        const target = useHybridViewerStore(targetId);
-        if (target.zScale !== source.zScale) {
-          await target.setZScaling(source.zScale, false);
-        }
-        if (options) {
-          await target.setCameraOptions(options, false);
-        }
-      }),
-    );
+    await propagateToLinkedScenes(linkedScenes(links.value, sceneId, "camera"), sceneId);
   }
 
   function setLastUsed(sceneId: SceneId): void {
