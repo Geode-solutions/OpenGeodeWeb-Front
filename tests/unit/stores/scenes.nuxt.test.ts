@@ -191,15 +191,17 @@ describe("scenes store", () => {
     expect(fakeSceneStore("treeview", "scene_3").$dispose).toHaveBeenCalledWith();
   });
 
-  test("closeScene deletes the rows of the scene", async () => {
+  test("closeScene deletes the rows of the scene only", async () => {
     const scenesStore = useScenesStore();
     await scenesStore.createScene("empty");
+    await treeviewConfigDb().put({ ...TREEVIEW_CONFIG, scene_id: "scene_1" });
     await treeviewConfigDb().put({ ...TREEVIEW_CONFIG, scene_id: "scene_2" });
 
     await scenesStore.closeScene("scene_2");
 
     expect(fakeSceneStore("dataStyle", "scene_2").clear).toHaveBeenCalledWith();
     await expect(treeviewConfigDb().get("scene_2")).resolves.toBeUndefined();
+    await expect(treeviewConfigDb().get("scene_1")).resolves.toBeDefined();
   });
 
   test("closeScene drops a link of one", async () => {
