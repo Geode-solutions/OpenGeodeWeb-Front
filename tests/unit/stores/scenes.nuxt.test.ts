@@ -136,6 +136,20 @@ describe("scenes store", () => {
     });
     expect(sentTo(request, viewer.remove_from_scene)).toStrictEqual(["scene_1"]);
     expect(deleteItem).not.toHaveBeenCalled();
+
+    await scenesStore.removeData("scene_2", DATA_ID);
+
+    expect(deleteItem).toHaveBeenCalledWith(DATA_ID);
+  });
+
+  test("removeData ignores data the scene does not show", async () => {
+    const scenesStore = useScenesStore();
+    const { deleteItem } = mockData();
+
+    await scenesStore.removeData("scene_1", DATA_ID);
+
+    expect(scenesStore.contents).toStrictEqual({ scene_1: [] });
+    expect(deleteItem).not.toHaveBeenCalled();
   });
 
   test("removeData deletes data when last", async () => {

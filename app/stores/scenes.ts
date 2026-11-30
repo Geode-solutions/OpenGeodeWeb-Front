@@ -75,6 +75,10 @@ export const useScenesStore = defineStore("scenes", () => {
 
   async function removeData(sceneId: SceneId, dataId: DataId): Promise<void> {
     const targets = contentTargets(sceneId, dataId, true);
+    // A data the scene does not show is neither removed nor deleted
+    if (targets.length === 0) {
+      return;
+    }
     for (const targetId of targets) {
       contents.value[targetId] = (contents.value[targetId] ?? []).filter((id) => id !== dataId);
     }
