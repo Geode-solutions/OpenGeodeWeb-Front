@@ -22,6 +22,8 @@ interface Props {
   options?: Record<string, unknown>;
   // Row tinted from outside the tree, e.g. while its model tree header is hovered
   linked?: { id: unknown; color: string };
+  // Whether a row shows its visibility toggle: the view knows which data a row stands for
+  isRowViewable: (item: DisplayItem) => boolean;
 }
 
 const {
@@ -32,6 +34,7 @@ const {
   scrollTop = 0,
   options = {},
   linked = undefined,
+  isRowViewable,
 } = defineProps<Props>();
 
 const treeWrapper = ref<HTMLDivElement | undefined>(undefined);
@@ -128,7 +131,6 @@ function handleNormalClick(item: DisplayItem, index: number | undefined): void {
   if (index !== undefined) {
     lastActiveIndex.value = index;
   }
-  toggleSelect(item.raw);
   emit("click:item", item.raw);
 }
 
@@ -141,6 +143,10 @@ function handleItemClick(
   index: number | undefined,
   event?: MouseEvent | KeyboardEvent,
 ): void {
+  // A row still loading cannot be shown, hidden or picked yet
+  if (item.raw.loading === true) {
+    return;
+  }
   if (index !== undefined) {
     focusedIndex.value = index;
   }
@@ -167,6 +173,15 @@ function clearActive(): boolean {
   return true;
 }
 
+// Hovering the tree gives it the keyboard, unless a field (its search) is being typed in
+function focusOnHover(): void {
+  const { activeElement } = document;
+  if (activeElement instanceof HTMLInputElement || activeElement instanceof HTMLTextAreaElement) {
+    return;
+  }
+  treeWrapper.value?.focus();
+}
+
 const { handleKeyDown } = useTreeKeyboardNav(
   displayItems,
   emit as EmitFn,
@@ -187,7 +202,7 @@ const { handleKeyDown } = useTreeKeyboardNav(
     tabindex="0"
     @keydown="handleKeyDown"
     @mousedown="treeWrapper?.focus()"
-    @mouseenter="treeWrapper?.focus()"
+    @mouseenter="focusOnHover"
   >
     <StickyHeader
       v-if="stickyHeader"
@@ -196,6 +211,7 @@ const { handleKeyDown } = useTreeKeyboardNav(
       :selection="actualSelection"
       :is-selected="isSelected"
       :get-indeterminate="getIndeterminate"
+      :is-row-viewable="isRowViewable"
       @toggle-open="toggleOpen"
       @toggle-select="toggleSelect"
     >
@@ -221,6 +237,7 @@ const { handleKeyDown } = useTreeKeyboardNav(
               'is-focused': focusedIndex === index,
               'is-active': item.isActive,
               'is-linked': linked !== undefined && item.raw[actualItemProps.value] === linked.id,
+              'is-loading': item.raw.loading === true,
             },
           ]"
           :style="
@@ -236,11 +253,11 @@ const { handleKeyDown } = useTreeKeyboardNav(
             treeWrapper?.focus();
           "
           @contextmenu.prevent.stop="
-            emit('contextmenu', { event: $event, item: item.raw });
+            item.raw.loading !== true && emit('contextmenu', { event: $event, item: item.raw });
             treeWrapper?.focus();
           "
-          @mouseenter="emit('hover:enter', { item })"
-          @mouseleave="emit('hover:leave', { item })"
+          @mouseenter="item.raw.loading !== true && emit('hover:enter', { item })"
+          @mouseleave="item.raw.loading !== true && emit('hover:leave', { item })"
         >
           <TreeRow
             :item="item"
@@ -248,6 +265,7 @@ const { handleKeyDown } = useTreeKeyboardNav(
             :selection="actualSelection"
             :is-selected="isSelected"
             :get-indeterminate="getIndeterminate"
+            :is-row-viewable="isRowViewable"
             @toggle-open="toggleOpen"
             @toggle-select="toggleSelect"
             @hover-eye-enter="emit('hover:leave', { item })"
@@ -295,6 +313,8 @@ const { handleKeyDown } = useTreeKeyboardNav(
   cursor: pointer;
   border-radius: var(--ogw-viewer-row-radius, 4px);
   margin: 0 2px;
+  /* After the panel gutter, clear of the accent of a model tree */
+  margin-left: calc(2px + var(--tree-box-content-inset, 0px));
 }
 
 .tree-row-wrapper.is-focused {
@@ -319,6 +339,14 @@ const { handleKeyDown } = useTreeKeyboardNav(
 
 .tree-row-wrapper.is-active.is-focused {
   box-shadow: inset 0 0 0 2px rgba(var(--v-theme-primary), 0.6);
+}
+
+.tree-row-wrapper.is-loading {
+  cursor: progress;
+}
+
+.tree-row-wrapper.is-loading :deep(.tree-title) {
+  opacity: 0.6;
 }
 
 .tree-row-wrapper.is-linked {

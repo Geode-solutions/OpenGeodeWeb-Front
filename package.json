@@ -153,6 +153,7 @@
     "vitest-indexeddb": "0.0.1"
   },
   "overrides": {
+    "cross-spawn": "7.0.6",
     "vue": "3.5.40"
   }
 }

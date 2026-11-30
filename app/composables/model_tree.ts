@@ -1,13 +1,13 @@
 import type {
   CollectionComponent,
   CollectionComponentGroup,
-} from "@ogw_front/stores/data_helpers/collections";
+} from "@ogw_internal/stores/data/model/collections";
 import { type FilterableItem, sortAndFormatItems } from "@ogw_front/composables/tree_filter";
 import type {
   FormattedComponent,
   FormattedComponentGroup,
-} from "@ogw_front/stores/data_helpers/mesh";
-import type { ComponentRelations } from "@ogw_front/stores/data_helpers/relations";
+} from "@ogw_internal/stores/data/model/mesh_components";
+import type { ComponentRelations } from "@ogw_internal/stores/data/model/relations";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import { compareSelections } from "@ogw_front/utils/treeview";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -45,6 +45,7 @@ function relationGroups(
   );
 }
 
+// The visible components of a model, shown and hidden from its trees
 function useModelVisibility(modelId: ModelId): {
   selection: typeof selection;
   updateVisibility: typeof updateVisibility;
@@ -141,7 +142,7 @@ async function fetchModelTreeData(modelId: ModelId): Promise<{
   return { meshByType, collectionsByType, relations };
 }
 
-export function useModelTree(modelId: ModelId): {
+function useModelTree(modelId: ModelId): {
   isLoading: ComputedRef<boolean>;
   localCategories: Ref<ModelTreeCategory[]>;
   cache: Ref<ModelTreeCache | undefined>;
@@ -195,3 +196,5 @@ export function useModelTree(modelId: ModelId): {
     ...useModelVisibility(modelId),
   };
 }
+
+export { useModelTree, useModelVisibility };

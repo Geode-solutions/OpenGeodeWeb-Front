@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// oxlint-disable max-dependencies
+// oxlint-disable max-dependencies, eslint/max-lines
 import type { GeodeObjectTyped, ViewerObjectTyped } from "@ogw_front/types/identifiers";
 import {
   type MapStyle,
@@ -8,7 +8,13 @@ import {
   mapId,
   nextBasemapMaps,
 } from "@ogw_front/utils/basemap_tree";
-import { type TreeMenuPayload, compareSelections } from "@ogw_front/utils/treeview";
+import {
+  type TreeMenuPayload,
+  compareSelections,
+  isObjectTreeRowViewable,
+  withPendingImports,
+} from "@ogw_front/utils/treeview";
+import { isImage, isModel } from "@ogw_front/utils/viewer_object_type";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
@@ -40,6 +46,7 @@ interface TreeGroupItem extends Partial<GeodeObjectTyped>, Partial<ViewerObjectT
   id: string;
   title?: string;
   children?: TreeGroupItem[];
+  loading?: boolean;
 }
 
 const mainView = computed<TreeGroupItem>(() => treeviewStore.opened_views[0]);
@@ -57,7 +64,9 @@ const {
   toggleSort,
   customFilter,
   applySearchFilter,
-} = useTreeFilter(() => treeviewStore.items, { recursiveSort: true });
+} = useTreeFilter(() => withPendingImports(treeviewStore.items, treeviewStore.pendingImports), {
+  recursiveSort: true,
+});
 
 // The basemap category comes first, out of the data sort and filters
 const displayedItems = computed(() => {
@@ -123,6 +132,9 @@ watch(
 
 function showMenu(event: MouseEvent, item: TreeGroupItem): void {
   const actualItem = item.raw || item;
+  if (actualItem.loading) {
+    return;
+  }
   if (isBasemapId(actualItem.id)) {
     emit("show-menu", { event, itemId: actualItem.id, context_type: "basemap" });
     return;
@@ -140,31 +152,18 @@ function showMenu(event: MouseEvent, item: TreeGroupItem): void {
   });
 }
 
-// Color of the opened model tree of a data, the link between the row and that tree
-function modelTreeColor(id: string): string | undefined {
-  return treeviewStore.opened_views.find((view) => view.id === id)?.color;
-}
-
 // The row of the model whose tree header is hovered
 const linkedRow = computed<{ id: string; color: string } | undefined>(() => {
   const id = treeviewStore.hoveredModelId;
   if (id === undefined) {
     return undefined;
   }
-  const color = modelTreeColor(id);
+  const color = treeviewStore.openedModelColor(id);
   if (color === undefined) {
     return undefined;
   }
   return { id, color };
 });
-
-function isModel(item: TreeGroupItem): boolean {
-  const actualItem = item.raw || item;
-  return (
-    actualItem.viewer_object_type === "model" ||
-    ["BRep", "Section"].includes(actualItem.geode_object_type ?? "")
-  );
-}
 
 function handleHoverEnter({
   item,
@@ -175,31 +174,32 @@ function handleHoverEnter({
 }): void {
   const actualItem = item.raw || item;
 
-  if (!actualItem.viewer_object_type) {
+  // Images are not pickable: the viewer has nothing to highlight
+  if (!actualItem.viewer_object_type || isImage(actualItem)) {
     return;
   }
 
-  const is_model = isModel(item);
-  if (is_model) {
+  const itemIsModel = isModel(actualItem);
+  if (itemIsModel) {
     treeviewStore.setHoveredModel(actualItem.id);
   }
 
   onHoverEnter(
     actualItem.id,
     async () => {
-      if (is_model) {
+      if (itemIsModel) {
         return await dataStore.getAllModelComponentsViewerIds(actualItem.id);
       }
       return [];
     },
-    is_model ? "model" : "mesh",
+    itemIsModel ? "model" : "mesh",
     immediate,
   );
 }
 
 function handleHoverLeave({ item }: { item: TreeGroupItem }): void {
   const actualItem = item.raw || item;
-  if (!actualItem.viewer_object_type) {
+  if (!actualItem.viewer_object_type || isImage(actualItem)) {
     return;
   }
   if (treeviewStore.hoveredModelId === actualItem.id) {
@@ -248,6 +248,7 @@ function expandAll(): void {
       }"
       :scroll-top="mainView?.scrollTop || 0"
       :linked="linkedRow"
+      :is-row-viewable="(row) => isObjectTreeRowViewable(row, dataStore.isViewable)"
       class="transparent-treeview virtual-tree-height"
       @update:selected="(val) => onUpdateSelection(val as string[])"
       @update:scroll-top="treeviewStore.setScrollTop(mainView?.id ?? '', $event)"
@@ -268,7 +269,7 @@ function expandAll(): void {
       </template>
 
       <template #append="{ item }">
-        <template v-if="item.geode_object_type !== 'HorizonStack3D'">
+        <template v-if="item.geode_object_type !== 'HorizonStack3D' && !item.loading">
           <v-btn
             v-if="item.viewer_object_type"
             data-testid="focusObjectButton"
@@ -285,10 +286,10 @@ function expandAll(): void {
             size="medium"
             style="height: 23px; width: 23px"
             class="ml-2"
-            :variant="modelTreeColor(item.id as string) ? 'tonal' : 'text'"
-            :color="modelTreeColor(item.id as string)"
+            :variant="treeviewStore.viewColor(item.id as string) ? 'tonal' : 'text'"
+            :color="treeviewStore.viewColor(item.id as string)"
             v-tooltip="
-              modelTreeColor(item.id as string)
+              treeviewStore.viewColor(item.id as string)
                 ? 'Close model\'s mesh components'
                 : 'Model\'s mesh components'
             "
@@ -302,6 +303,12 @@ function expandAll(): void {
           >
             <v-icon size="18">ph-magnifying-glass-plus</v-icon>
           </v-btn>
+          <!-- Keyed: the virtual scroll reuses the rows for other data -->
+          <ViewerObjectTreeBasePhysicalPropertiesButton
+            v-if="isModel(item as unknown as TreeGroupItem)"
+            :key="item.id as string"
+            :model="item as unknown as TreeGroupItem"
+          />
         </template>
       </template>
     </CommonTreeView>

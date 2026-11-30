@@ -1,9 +1,3 @@
-import { consola } from "consola";
-
-// Not auto-fixable (eslint's sort-imports core rule has no autofixer) and this file's import order doesn't match its syntax-kind-then-alphabetical requirement - left as-is rather than manually reordered across the codebase for a purely cosmetic rule.
-// oxlint-disable eslint/sort-imports, eslint/max-lines
-import { defineStore } from "pinia";
-
 import type { DataId, GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type {
   GeodeIdentified,
@@ -14,35 +8,36 @@ import type {
   GeodeObjectType,
   ViewerObjectType,
 } from "@geode/opengeodeweb-microservice/data_types";
+import type {
+  OpenedView,
+  TreeviewConfigRecord,
+} from "@ogw_internal/database/tables/treeview_config";
 import type { TreeGroup, TreeNode } from "@ogw_front/types/tree";
 import { ref, watch } from "vue";
-import { getTable } from "@ogw_internal/database/database";
-import { nextModelTreeColor } from "@ogw_front/utils/treeview";
+import { consola } from "consola";
+// Not auto-fixable (eslint's sort-imports core rule has no autofixer) and this file's import order doesn't match its syntax-kind-then-alphabetical requirement - left as-is rather than manually reordered across the codebase for a purely cosmetic rule.
+// oxlint-disable eslint/sort-imports, eslint/max-lines
+import { defineStore } from "pinia";
+import {
+  nextModelTreeColor,
+  physicalPropertiesViewId,
+  viewModelId,
+} from "@ogw_front/utils/treeview";
+import { treeviewConfigDb } from "@ogw_internal/database/database";
 
 const PANEL_WIDTH = 300;
 
-interface OpenedView extends Partial<GeodeObjectTyped> {
-  type: "object" | "component";
-  id: string;
-  title: string;
-  scrollTop: number;
-  opened: string[];
-  // Ties a model tree to its row in the objects tree
-  color?: string;
+interface TreeviewChild extends TreeNode, GeodeIdentified, GeodeObjectTyped, ViewerObjectTyped {
+  // Still being loaded in the viewer: shown with a spinner and not interactive yet
+  loading?: boolean;
 }
 
-interface TreeviewChild extends TreeNode, GeodeIdentified, GeodeObjectTyped, ViewerObjectTyped {}
+// A file being imported: shown in its type group while the back-end converts it, before its data exist
+interface PendingImport extends TreeNode, GeodeObjectTyped {
+  loading: true;
+}
 
 type TreeviewGroup = TreeGroup<TreeviewChild>;
-
-interface TreeviewConfigRecord {
-  id: string;
-  opened_views: OpenedView[];
-  panelWidth: number;
-  additionalPanelWidth: number;
-  selectionIds: string[];
-  rowHeights: number[];
-}
 
 interface TreeviewSnapshot {
   opened_views?: OpenedView[];
@@ -76,7 +71,7 @@ interface ReadonlyTreeviewSnapshot {
 function withModelTreeColors(views: OpenedView[]): OpenedView[] {
   const used: (string | undefined)[] = views.map((view) => view.color);
   for (const view of views) {
-    if (view.type === "component" && view.color === undefined) {
+    if (view.type !== "object" && view.color === undefined) {
       view.color = nextModelTreeColor(used);
       used.push(view.color);
     }
@@ -102,16 +97,18 @@ export const useTreeviewStore = defineStore("treeview", () => {
   const panelWidth = ref(PANEL_WIDTH);
   const additionalPanelWidth = ref(PANEL_WIDTH);
   const isImporting = ref(false);
+  const pendingImports = ref<PendingImport[]>([]);
+  let lastPendingImport = 0;
   const pendingSelectionIds = ref<string[]>([]);
   const rowHeights = ref<number[]>([]);
   // Model hovered in the objects tree or on its model tree header: not saved
   const hoveredModelId = ref<string | undefined>(undefined);
 
-  const treeview_config_db = getTable<TreeviewConfigRecord>("treeview_config");
+  const treeviewConfigTable = treeviewConfigDb();
 
   async function loadConfig(): Promise<void> {
     try {
-      const config = await treeview_config_db.get("main");
+      const config = await treeviewConfigTable.get("main");
       if (config?.opened_views) {
         opened_views.value = withModelTreeColors(config.opened_views);
       }
@@ -146,7 +143,7 @@ export const useTreeviewStore = defineStore("treeview", () => {
 
       // Best-effort persistence: a failure is logged, not thrown.
       try {
-        await treeview_config_db.put({
+        await treeviewConfigTable.put({
           id: "main",
           opened_views: clean_opened_views,
           panelWidth: panelWidth.value,
@@ -195,12 +192,14 @@ export const useTreeviewStore = defineStore("treeview", () => {
     geode_id: GeodeId,
     viewer_object_type: ViewerObjectType,
   ): void {
+    // Loading until the import workflow has it in the viewer (see untilLoaded)
     const child: TreeviewChild = {
       title: name,
       id: dataId,
       geode_id,
       viewer_object_type,
       geode_object_type: geodeObjectType,
+      loading: true,
     };
     let found = false;
     for (const item of items.value) {
@@ -224,6 +223,47 @@ export const useTreeviewStore = defineStore("treeview", () => {
     selection.value = [...selection.value, dataId];
   }
 
+  function removePendingImport(id: string): void {
+    pendingImports.value = pendingImports.value.filter((pending) => pending.id !== id);
+    // Its type group shown or hidden as a whole may have selected it
+    if (selection.value.includes(id)) {
+      selection.value = selection.value.filter((selectionId) => selectionId !== id);
+    }
+  }
+
+  // The file is listed in the tree, by its name, until its conversion is done
+  async function whilePendingImport<Result>(
+    geodeObjectType: GeodeObjectType,
+    filename: string,
+    conversion: Promise<Result>,
+  ): Promise<Result> {
+    lastPendingImport += 1;
+    const id = `pending-import-${lastPendingImport}`;
+    const title = filename.split("/").pop() ?? filename;
+    pendingImports.value.push({ id, title, geode_object_type: geodeObjectType, loading: true });
+    try {
+      const result = await conversion;
+      return result;
+    } finally {
+      removePendingImport(id);
+    }
+  }
+
+  // Added as loading, a data stops loading once its import is done, or has failed
+  async function untilLoaded<Result>(dataId: DataId, importing: Promise<Result>): Promise<Result> {
+    try {
+      const result = await importing;
+      return result;
+    } finally {
+      const child = items.value
+        .flatMap((group) => group.children)
+        .find((childItem) => childItem.id === dataId);
+      if (child) {
+        child.loading = false;
+      }
+    }
+  }
+
   function removeItem(dataId: DataId): void {
     clearHoveredModel(dataId);
     for (let index = 0; index < items.value.length; index += 1) {
@@ -243,34 +283,95 @@ export const useTreeviewStore = defineStore("treeview", () => {
     }
   }
 
+  // The color of an opened tree, undefined while it is closed
+  function viewColor(viewId: string): string | undefined {
+    return opened_views.value.find((view: ReadonlyOpenedView) => view.id === viewId)?.color;
+  }
+
+  // The trees of a model share its color: the one of its opened trees (model tree, physical properties)
+  function openedModelColor(modelId: string): string | undefined {
+    return opened_views.value.find(
+      (view: ReadonlyOpenedView) => view.type !== "object" && viewModelId(view) === modelId,
+    )?.color;
+  }
+
+  // Opens a tree of a model next to the objects tree, or closes it when already opened
+  function toggleModelView(view: Omit<OpenedView, "scrollTop" | "opened" | "color">): void {
+    const index = opened_views.value.findIndex(
+      (openedView: ReadonlyOpenedView) => openedView.id === view.id,
+    );
+    if (index !== -1) {
+      closeView(view.id);
+      return;
+    }
+    additionalPanelWidth.value = panelWidth.value;
+    opened_views.value.push({
+      ...view,
+      scrollTop: 0,
+      opened: [],
+      color:
+        openedModelColor(viewModelId(view)) ??
+        nextModelTreeColor(opened_views.value.map((openedView) => openedView.color)),
+    });
+  }
+
   function displayAdditionalTree(
     id: string,
     title: string | undefined,
     geodeObjectType: GeodeObjectType,
   ): void {
-    const index = opened_views.value.findIndex((view: ReadonlyOpenedView) => view.id === id);
-    if (index !== -1) {
-      closeView(id);
-      return;
-    }
-    additionalPanelWidth.value = panelWidth.value;
-    opened_views.value.push({
+    toggleModelView({
       type: "component",
       id,
       title: title ?? id,
       geode_object_type: geodeObjectType,
-      scrollTop: 0,
-      opened: [],
-      color: nextModelTreeColor(opened_views.value.map((view) => view.color)),
     });
+  }
+
+  // The physical properties of a model, in their own tree
+  function displayPhysicalPropertiesTree(
+    modelId: string,
+    title: string | undefined,
+    geodeObjectType: GeodeObjectType | undefined,
+  ): void {
+    toggleModelView({
+      type: "physical_properties",
+      id: physicalPropertiesViewId(modelId),
+      model_id: modelId,
+      title: title ?? modelId,
+      geode_object_type: geodeObjectType,
+    });
+  }
+
+  function setCollapsed(id: string, collapsed: boolean): void {
+    const existing = opened_views.value.find((view: ReadonlyOpenedView) => view.id === id);
+    if (existing) {
+      existing.collapsed = collapsed;
+    }
+  }
+
+  function toggleCollapsed(id: string): void {
+    const existing = opened_views.value.find((view: ReadonlyOpenedView) => view.id === id);
+    setCollapsed(id, existing?.collapsed !== true);
+  }
+
+  function setAllCollapsed(collapsed: boolean): void {
+    for (const view of opened_views.value) {
+      if (view.type !== "object") {
+        view.collapsed = collapsed;
+      }
+    }
   }
 
   function setHoveredModel(id: string | undefined): void {
     hoveredModelId.value = id;
   }
 
+  // The objects tree keeps its place, first: only the model trees move
   function moveView(from_index: number, to_index: number): void {
-    if (from_index !== 0 && to_index !== 0) {
+    const moved = opened_views.value[from_index];
+    const target = opened_views.value[to_index];
+    if (moved && target && moved.id !== "main" && target.id !== "main") {
       const [element] = opened_views.value.splice(from_index, 1);
       if (element) {
         opened_views.value.splice(to_index, 0, element);
@@ -314,6 +415,7 @@ export const useTreeviewStore = defineStore("treeview", () => {
     selection.value = [];
     activeItems.value = [];
     pendingSelectionIds.value = [];
+    pendingImports.value = [];
     opened_views.value = defaultOpenedViews();
   }
 
@@ -373,11 +475,10 @@ export const useTreeviewStore = defineStore("treeview", () => {
         break;
       }
     }
-    const view = opened_views.value.find(
-      (openedView: ReadonlyOpenedView) => openedView.id === dataId,
-    );
-    if (view) {
-      view.title = newName;
+    for (const view of opened_views.value) {
+      if (view.type !== "object" && viewModelId(view) === dataId) {
+        view.title = newName;
+      }
     }
   }
 
@@ -389,15 +490,24 @@ export const useTreeviewStore = defineStore("treeview", () => {
     panelWidth,
     additionalPanelWidth,
     isImporting,
+    pendingImports,
     rowHeights,
     hoveredModelId,
+    openedModelColor,
+    viewColor,
     setHoveredModel,
     addItem,
+    whilePendingImport,
+    untilLoaded,
     removeItem,
     renameItem,
     displayAdditionalTree,
+    displayPhysicalPropertiesTree,
     closeView,
     toggleView,
+    setCollapsed,
+    toggleCollapsed,
+    setAllCollapsed,
     moveView,
     importStores,
     displayFileTree,

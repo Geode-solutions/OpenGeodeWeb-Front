@@ -1,10 +1,11 @@
-import type { FetchErrorLike, Microservice } from "./api_fetch.js";
 import type { JsonRpcSchema, RequestHandlers } from "@ogw_shared/utils/types.js";
 import { CHUNK_SIZE_BYTES } from "@ogw_shared/utils/file.js";
+import type { Microservice } from "./api_fetch.js";
 import { consola } from "consola";
 import { fetchRaw } from "@ogw_shared/utils/fetch_raw.js";
+import { reportError } from "./error_feedback.js";
+import { trackRequest } from "./track_request.js";
 import { uploadPath } from "@ogw_front/utils/upload_path";
-import { useFeedbackStore } from "@ogw_front/stores/feedback.js";
 
 interface UploadFileParams {
   // Always forwarded to fetchRaw via schema.methods, which is only ever set on
@@ -14,68 +15,44 @@ interface UploadFileParams {
   params?: Record<string, string>;
 }
 
-// Loosely-typed shapes for the dynamic error/response values reported by fetchRaw.
-interface FetchErrorResponseLike {
-  status?: number;
-  name?: string;
-  description?: string;
+interface ChunkUpload {
+  microservice: Microservice;
+  route: string;
+  method: string | undefined;
+  file: File;
+  params: Record<string, string>;
+  totalChunks: number;
 }
 
-function isFetchErrorLike(value: unknown): value is FetchErrorLike {
-  return typeof value === "object" && value !== null;
-}
-
-function isFetchErrorResponseLike(value: unknown): value is FetchErrorResponseLike {
-  return typeof value === "object" && value !== null;
-}
-
-async function upload_file(
+// A failed chunk stops the request and is reported before the caller's own handler runs
+function chunkErrorHandlers(
   microservice: Microservice,
-  { schema, file, params = {} }: UploadFileParams,
-  { request_error_function, response_function, response_error_function }: RequestHandlers = {},
+  route: string,
+  { request_error_function, response_error_function }: RequestHandlers,
+): RequestHandlers {
+  return {
+    request_error_function(error: unknown): void {
+      microservice.stop_request();
+      reportError(route, error);
+      if (request_error_function) {
+        void request_error_function(error);
+      }
+    },
+    response_error_function(response: unknown): void {
+      microservice.stop_request();
+      reportError(route, response);
+      if (response_error_function) {
+        void response_error_function(response);
+      }
+    },
+  };
+}
+
+async function sendChunks(
+  { microservice, route, method, file, params, totalChunks }: ChunkUpload,
+  handlers: RequestHandlers,
 ): Promise<unknown> {
-  consola.debug("[UPLOAD_FILE] Uploading file", { schema, file });
-  const feedbackStore = useFeedbackStore();
-
-  if (!(file instanceof File)) {
-    throw new TypeError("file must be an instance of File");
-  }
-
-  const route = schema.$id;
-  const method = schema.methods.find((candidate) => candidate !== "OPTIONS");
-  const totalChunks = Math.max(1, Math.ceil(file.size / CHUNK_SIZE_BYTES));
-
-  function onRequestError(error: unknown): void {
-    microservice.stop_request();
-    const typedError = isFetchErrorLike(error) ? error : {};
-    feedbackStore.add_error(
-      typedError.code ?? 0,
-      route,
-      typedError.message ?? "",
-      typedError.stack ?? "",
-    );
-    if (request_error_function) {
-      void request_error_function(error);
-    }
-  }
-
-  function onResponseError(response: unknown): void {
-    microservice.stop_request();
-    const typedResponse = isFetchErrorResponseLike(response) ? response : {};
-    feedbackStore.add_error(
-      typedResponse.status ?? 0,
-      route,
-      typedResponse.name ?? "",
-      typedResponse.description ?? "",
-    );
-    if (response_error_function) {
-      void response_error_function(response);
-    }
-  }
-
-  microservice.start_request();
-
-  let result: unknown = undefined;
+  let lastResponse: unknown = undefined;
   for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex += 1) {
     const start = chunkIndex * CHUNK_SIZE_BYTES;
     const chunk = file.slice(start, start + CHUNK_SIZE_BYTES);
@@ -87,23 +64,52 @@ async function upload_file(
     });
 
     // oxlint-disable-next-line no-await-in-loop -- chunks must be sent in order; the server appends each one to the file as it arrives.
-    result = await fetchRaw(
+    lastResponse = await fetchRaw(
       {
         route: `${route}?${query.toString()}`,
         method,
         params: chunk,
         baseURL: microservice.base_url,
       },
-      {
-        request_error_function: onRequestError,
-        response_error_function: onResponseError,
-      },
+      handlers,
     );
   }
+  return lastResponse;
+}
+
+async function upload_file(
+  microservice: Microservice,
+  { schema, file, params = {} }: UploadFileParams,
+  handlers: RequestHandlers = {},
+): Promise<unknown> {
+  consola.debug("[UPLOAD_FILE] Uploading file", { schema, file });
+
+  if (!(file instanceof File)) {
+    throw new TypeError("file must be an instance of File");
+  }
+
+  const route = schema.$id;
+  const method = schema.methods.find((candidate) => candidate !== "OPTIONS");
+  const totalChunks = Math.max(1, Math.ceil(file.size / CHUNK_SIZE_BYTES));
+
+  microservice.start_request();
+  const followRequest = trackRequest({
+    source: microservice.$id,
+    kind: "upload",
+    route,
+    label: file.name,
+    params: { filename: uploadPath(file), size: file.size, chunks: totalChunks },
+  });
+  const result = await followRequest(
+    sendChunks(
+      { microservice, route, method, file, params, totalChunks },
+      chunkErrorHandlers(microservice, route, handlers),
+    ),
+  );
 
   microservice.stop_request();
-  if (response_function) {
-    response_function(result);
+  if (handlers.response_function) {
+    handlers.response_function(result);
   }
   return result;
 }
