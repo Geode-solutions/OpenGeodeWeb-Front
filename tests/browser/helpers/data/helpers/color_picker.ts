@@ -70,12 +70,40 @@ async function pasteColorInputText(
   await waitForActionSettled(window);
 }
 
+// The native eye dropper waits for a click on a pixel of the screen, which a test cannot give it: a stand-in
+// Returns the given "#rrggbb" color instead
+async function pickColorFromScreen(
+  window: Page,
+  sRGBHex: string,
+  container: Page | Locator = window,
+): Promise<void> {
+  await window.evaluate((pickedColor) => {
+    class EyeDropperStandIn {
+      private readonly result = { sRGBHex: pickedColor ?? "" };
+
+      public async open(): Promise<{ sRGBHex: string }> {
+        await Promise.resolve();
+        return this.result;
+      }
+    }
+    Object.defineProperty(globalThis, "EyeDropper", {
+      configurable: true,
+      writable: true,
+      value: EyeDropperStandIn,
+    });
+  }, sRGBHex);
+  await container.getByTestId("eyeDropperBtn").click();
+  await moveMouseOutOfTheWay(window);
+  await waitForActionSettled(window);
+}
+
 export {
   clickColorPickerCanvas,
   clickColorPickerSlider,
   clickCopyColorBtn,
   setColorInputText,
   pasteColorInputText,
+  pickColorFromScreen,
   MAX_PERCENTAGE,
   SLIDER_BLUE,
   SLIDER_PINK,
