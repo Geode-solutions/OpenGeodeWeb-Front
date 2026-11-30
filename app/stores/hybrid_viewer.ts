@@ -26,6 +26,7 @@ import {
   type HybridViewerZoomBox,
   useHybridViewerZoomBox,
 } from "@ogw_internal/stores/hybrid_viewer/zoom_box";
+import { copiedCamera, restoreScene, shownScene } from "@ogw_internal/stores/hybrid_viewer/restore";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { getCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera_animation";
@@ -95,6 +96,8 @@ function setupHybridViewerStore(sceneId: SceneId): HybridViewerStoreSetup {
       return;
     }
     status.value = Status.CREATING;
+    // The local camera overwrites the camera options, which a duplicated scene holds before it is shown
+    const camera_copy = copiedCamera(sceneId);
     genericRenderWindow.value = createLocalRenderWindow();
     const webGLRenderWindow =
       // oxlint-disable-next-line no-unsafe-type-assertion -- trusted vtk.js OpenGL render window API boundary.
@@ -108,6 +111,7 @@ function setupHybridViewerStore(sceneId: SceneId): HybridViewerStoreSetup {
       zIndex: 1,
     });
     await viewerStore.ws_connect();
+    const { view_id, content } = await shownScene(sceneId);
     // oxlint-disable-next-line no-unsafe-type-assertion -- trusted @kitware/vtk.js WebSocket client API boundary.
     const clientApi = viewerStore.client as unknown as {
       getImageStream: () => {
@@ -115,7 +119,8 @@ function setupHybridViewerStore(sceneId: SceneId): HybridViewerStoreSetup {
       };
     };
     const imageStream = clientApi.getImageStream();
-    viewportStore.viewStream.value = imageStream.createViewStream("-1");
+    // All the views share one image topic: the view stream only takes the images of the scene's own view
+    viewportStore.viewStream.value = imageStream.createViewStream(view_id);
     viewportStore.viewStream.value?.onImageReady((event: { image: unknown }) => {
       if (is_moving.value) {
         return;
@@ -135,6 +140,7 @@ function setupHybridViewerStore(sceneId: SceneId): HybridViewerStoreSetup {
     camera.onModified(() => {
       Object.assign(cameraStore.camera_options, getCameraOptions(camera));
     });
+    await restoreScene(sceneId, content, camera_copy);
     status.value = Status.CREATED;
   }
 
