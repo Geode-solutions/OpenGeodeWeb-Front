@@ -25,6 +25,7 @@ import { useInfraStore } from "@ogw_front/stores/infra";
 
 import type { JsonRpcSchema, RequestHandlers, ResponseOf } from "@ogw_shared/utils/types.js";
 import type { RpcClient } from "@ogw_shared/utils/call_raw.js";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 
 interface ViewSize {
   width: number;
@@ -89,12 +90,12 @@ export const useViewerStore = defineStore(
       const result = await callViewer(microservice, args, callbacks);
       return result;
     }
-    async function pick_world_position(x: number, y: number): Promise<Vector3> {
-      const position = await pickWorldPosition(request, x, y);
+    async function pick_world_position(sceneId: SceneId, x: number, y: number): Promise<Vector3> {
+      const position = await pickWorldPosition(request, sceneId, x, y);
       return position;
     }
-    async function set_picked_point(x: number, y: number): Promise<void> {
-      const [world_x, world_y, world_z] = await pick_world_position(x, y);
+    async function set_picked_point(sceneId: SceneId, x: number, y: number): Promise<void> {
+      const [world_x, world_y, world_z] = await pick_world_position(sceneId, x, y);
       picked_point.value = { x: world_x, y: world_y, z: world_z };
     }
     async function ws_connect(): Promise<void> {

@@ -82,12 +82,12 @@ describe("zoomToBox", () => {
         getActiveCamera: (): typeof camera => camera,
       }),
     };
-    const { genericRenderWindow } = useHybridViewerCore();
+    const { genericRenderWindow } = useHybridViewerCore("scene_1");
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     genericRenderWindow.value = renderWindow as never;
     const pick = vi.spyOn(useViewerStore(), "pick_world_position").mockResolvedValue(TARGET);
-    const setCamera = vi.spyOn(useHybridViewerCamera(), "setCamera").mockReturnValue();
-    const zoomBox = useHybridViewerZoomBox();
+    const setCamera = vi.spyOn(useHybridViewerCamera("scene_1"), "setCamera").mockReturnValue();
+    const zoomBox = useHybridViewerZoomBox("scene_1");
     zoomBox.is_zoom_box_active.value = true;
     const expected = computeZoomToBoxCamera(getCameraOptions(camera), HALF_BOX, VIEWPORT, TARGET);
 
@@ -95,6 +95,7 @@ describe("zoomToBox", () => {
 
     // Box center (150, 20) from the top-left corner is (150, 80) in VTK display coordinates.
     expect(pick).toHaveBeenCalledExactlyOnceWith(
+      "scene_1",
       HALF_BOX_CENTER_X,
       VIEWPORT.height - HALF_BOX_CENTER_Y,
     );

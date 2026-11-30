@@ -2,7 +2,9 @@ import type { CameraOptions, Vector3 } from "./vtk_types";
 import { applyCameraOptions, centerCameraOnPosition, useHybridViewerCamera } from "./camera";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { Position } from "@vueuse/core";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { getCameraOptions } from "./camera_animation";
+import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
@@ -44,18 +46,24 @@ function computeZoomToBoxCamera(
   return getCameraOptions(zoomCamera);
 }
 
-const useHybridViewerZoomBox = createSharedComposable(() => {
+interface HybridViewerZoomBox {
+  is_zoom_box_active: Ref<boolean>;
+  zoomToBox: (box: ZoomBox, viewport: Viewport) => Promise<void>;
+}
+
+function createHybridViewerZoomBox(sceneId: SceneId): HybridViewerZoomBox {
   const is_zoom_box_active = ref(false);
 
   // Leaves the mode first so a second box cannot be drawn while the pick is pending. Request errors are reported by the viewer store.
   async function zoomToBox(box: ZoomBox, viewport: Viewport): Promise<void> {
     is_zoom_box_active.value = false;
     const target = await useViewerStore().pick_world_position(
+      sceneId,
       (box.start.x + box.end.x) / 2,
       viewport.height - (box.start.y + box.end.y) / 2,
     );
-    const { genericRenderWindow } = useHybridViewerCore();
-    const { setCamera } = useHybridViewerCamera();
+    const { genericRenderWindow } = useHybridViewerCore(sceneId);
+    const { setCamera } = useHybridViewerCamera(sceneId);
     const camera = requireRenderWindow(genericRenderWindow).getRenderer().getActiveCamera();
     setCamera(computeZoomToBoxCamera(getCameraOptions(camera), box, viewport, target));
   }
@@ -64,7 +72,11 @@ const useHybridViewerZoomBox = createSharedComposable(() => {
     is_zoom_box_active,
     zoomToBox,
   };
-});
+}
+
+function useHybridViewerZoomBox(sceneId: SceneId): HybridViewerZoomBox {
+  return runInSceneScope(sceneId, "hybridViewerZoomBox", () => createHybridViewerZoomBox(sceneId));
+}
 
 export { computeZoomToBoxCamera, useHybridViewerZoomBox, viewportShapedBox };
-export type { ZoomBox };
+export type { HybridViewerZoomBox, ZoomBox };
