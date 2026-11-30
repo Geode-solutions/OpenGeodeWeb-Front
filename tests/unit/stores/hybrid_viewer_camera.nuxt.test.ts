@@ -68,6 +68,7 @@ function createdViewer(sceneId: string): ReturnType<typeof vtkCamera> {
   const renderWindow = {
     getRenderer: (): typeof renderer => renderer,
     getRenderWindow: (): { render: () => void } => ({ render: vi.fn<() => void>() }),
+    delete: vi.fn<() => void>(),
   };
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   useHybridViewerCore(sceneId).genericRenderWindow.value = renderWindow as never;

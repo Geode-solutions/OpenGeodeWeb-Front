@@ -34,6 +34,12 @@ function createHybridViewerCore(sceneId: SceneId): HybridViewerCore {
   const is_picking = ref(false);
   const viewStream = ref<ViewStreamLike | undefined>(undefined);
 
+  // A closed scene releases its view and its local render window
+  onScopeDispose(() => {
+    viewStream.value?.delete();
+    genericRenderWindow.value?.delete();
+  });
+
   let renderPromise: Promise<void> | undefined = undefined;
   let renderPending = false;
 

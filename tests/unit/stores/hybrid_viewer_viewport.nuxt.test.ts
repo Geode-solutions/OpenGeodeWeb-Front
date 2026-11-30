@@ -27,6 +27,7 @@ function createdViewer(sceneId: string): Mock<SetSize> {
       setSize: vi.fn<SetSize>(),
     }),
     getRenderWindow: (): { render: () => void } => ({ render: vi.fn<() => void>() }),
+    delete: vi.fn<() => void>(),
   };
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   core.genericRenderWindow.value = renderWindow as never;
@@ -34,6 +35,7 @@ function createdViewer(sceneId: string): Mock<SetSize> {
   core.viewStream.value = {
     setSize,
     onImageReady: vi.fn<() => void>(),
+    delete: vi.fn<() => void>(),
   };
   return setSize;
 }
@@ -69,5 +71,20 @@ describe("hybrid viewer resize", () => {
     expect(request.mock.calls.map(([sent]) => sent)).toStrictEqual([
       { schema: viewer_schemas.opengeodeweb_viewer.viewer.render, params: { scene_id: "scene_2" } },
     ]);
+  });
+});
+
+describe("hybrid viewer close", () => {
+  test("a closed scene releases its view", () => {
+    const releaseView = vi.fn<() => void>();
+    useHybridViewerCore("scene_1").viewStream.value = {
+      setSize: vi.fn<SetSize>(),
+      onImageReady: vi.fn<() => void>(),
+      delete: releaseView,
+    };
+
+    disposeSceneScope("scene_1");
+
+    expect(releaseView).toHaveBeenCalledExactlyOnceWith();
   });
 });

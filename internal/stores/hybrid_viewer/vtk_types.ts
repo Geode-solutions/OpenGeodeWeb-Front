@@ -42,6 +42,8 @@ interface HoverData extends ModelIdentified {
 interface ViewStreamLike {
   setSize: (width: number, height: number) => void;
   onImageReady: (callback: (event: { image: unknown }) => void) => void;
+  // Stops observing the view's images
+  delete: () => void;
 }
 
 export type { Vector3 } from "@kitware/vtk.js/types";
