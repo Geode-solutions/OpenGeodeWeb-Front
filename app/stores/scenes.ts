@@ -25,6 +25,14 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 
 const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
 
+interface ScenesSnapshot {
+  scenes: SceneRecord[];
+  contents: Record<SceneId, DataId[]>;
+  links: SceneLink[];
+  lastUsedSceneId: SceneId;
+  counter: number;
+}
+
 // The only place that knows the content links: data are added to and removed from scenes here
 export const useScenesStore = defineStore("scenes", () => {
   const scenes = ref<SceneRecord[]>([]);
@@ -132,6 +140,32 @@ export const useScenesStore = defineStore("scenes", () => {
     lastUsedSceneId.value = sceneId;
   }
 
+  function exportStores(): ScenesSnapshot {
+    return {
+      scenes: scenes.value,
+      contents: contents.value,
+      links: links.value,
+      lastUsedSceneId: lastUsedSceneId.value,
+      counter: counter.value,
+    };
+  }
+
+  function importStores(snapshot: ScenesSnapshot): void {
+    scenes.value = structuredClone(snapshot.scenes);
+    contents.value = structuredClone(snapshot.contents);
+    links.value = structuredClone(snapshot.links);
+    lastUsedSceneId.value = snapshot.lastUsedSceneId;
+    counter.value = snapshot.counter;
+  }
+
+  function clear(): void {
+    scenes.value = [];
+    contents.value = {};
+    links.value = [];
+    lastUsedSceneId.value = INITIAL_SCENE_ID;
+    counter.value = 0;
+  }
+
   return {
     scenes,
     contents,
@@ -144,5 +178,10 @@ export const useScenesStore = defineStore("scenes", () => {
     removeData,
     unlink,
     setLastUsed,
+    exportStores,
+    importStores,
+    clear,
   };
 });
+
+export type { ScenesSnapshot };
