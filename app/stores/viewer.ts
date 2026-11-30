@@ -117,11 +117,9 @@ export const useViewerStore = defineStore(
           connectImageStream(client.value.getConnection().getSession());
           // oxlint-disable-next-line no-unsafe-type-assertion -- endBusy is not part of the RpcClient type.
           (client.value as unknown as { endBusy: () => void }).endBusy();
-          // A new viewer holds no scene: the project shows at least one
+          // The project starts from scene_1 alone, whatever scenes the viewer still holds
           const scenesStore = await loadScenesStore();
-          if (scenesStore.scenes.length === 0) {
-            await scenesStore.createScene("empty");
-          }
+          await scenesStore.resetScenes();
           status.value = Status.CONNECTED;
         } catch (error) {
           status.value = Status.NOT_CONNECTED;

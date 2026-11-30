@@ -35,6 +35,13 @@ interface ScenesSnapshot {
   counter: number;
 }
 
+// An unknown id would create the stores of a scene that does not exist
+function assertScene(scenes: readonly SceneRecord[], sceneId: SceneId): void {
+  if (!scenes.some((scene) => scene.id === sceneId)) {
+    throw new Error(`Unknown scene: ${sceneId}`);
+  }
+}
+
 // The only place that knows the content links: data are added to and removed from scenes here
 export const useScenesStore = defineStore("scenes", () => {
   const scenes = ref<SceneRecord[]>([]);
@@ -92,13 +99,6 @@ export const useScenesStore = defineStore("scenes", () => {
     await deleteIfHidden([dataId]);
   }
 
-  // An unknown id would create the stores of a scene that does not exist
-  function assertScene(sceneId: SceneId): void {
-    if (!scenes.value.some((scene) => scene.id === sceneId)) {
-      throw new Error(`Unknown scene: ${sceneId}`);
-    }
-  }
-
   async function newScene(): Promise<SceneId> {
     counter.value += 1;
     const sceneId = `scene_${counter.value}`;
@@ -125,7 +125,7 @@ export const useScenesStore = defineStore("scenes", () => {
     if (sourceId === undefined) {
       throw new Error("A duplicated scene needs its source scene");
     }
-    assertScene(sourceId);
+    assertScene(scenes.value, sourceId);
     const sceneId = await newScene();
     const content = [...(contents.value[sourceId] ?? [])];
     contents.value[sceneId] = content;
@@ -137,7 +137,7 @@ export const useScenesStore = defineStore("scenes", () => {
   }
 
   async function closeScene(sceneId: SceneId): Promise<void> {
-    assertScene(sceneId);
+    assertScene(scenes.value, sceneId);
     if (scenes.value.length <= 1) {
       throw new Error("The last scene cannot be closed");
     }
@@ -196,6 +196,19 @@ export const useScenesStore = defineStore("scenes", () => {
     counter.value = 0;
   }
 
+  // The viewer may hold the scenes of an earlier connection, after a reload or a reconnection: the viewer and the
+  // Front start over from scene_1 alone
+  async function resetScenes(): Promise<SceneId> {
+    await useViewerStore().request({ schema: viewerSchemas.reset_scenes, params: {} });
+    await Promise.all(
+      scenes.value.map(async (scene) => {
+        await disposeSceneStores(scene.id);
+      }),
+    );
+    clear();
+    return createScene("empty");
+  }
+
   return {
     scenes,
     contents,
@@ -211,6 +224,7 @@ export const useScenesStore = defineStore("scenes", () => {
     setLastUsed,
     exportStores,
     importStores,
+    resetScenes,
     clear,
   };
 });
