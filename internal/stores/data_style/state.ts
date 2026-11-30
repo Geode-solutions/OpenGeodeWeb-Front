@@ -12,6 +12,7 @@ import {
   sceneStyleDb,
 } from "@ogw_internal/database/database";
 import type { ModelId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import merge from "lodash/merge";
 
@@ -26,12 +27,12 @@ interface DataStyleStateApi extends SharedState {
 }
 
 // oxlint-disable-next-line max-lines-per-function
-export function useDataStyleState(): DataStyleStateApi {
+export function useDataStyleState(sceneId: SceneId): DataStyleStateApi {
   const dataStyleTable = dataStyleDb();
   const modelComponentDataStyleTable = componentDataStyleDb();
   const modelComponentTypeDataStyleTable = componentTypeDataStyleDb();
 
-  const state = getSharedState();
+  const state = getSharedState(sceneId);
   const { styles, modelComponentTypeStyles, componentStyles } = state;
 
   const objectVisibility = computed(() => (objectId: string): boolean | undefined => {
@@ -64,10 +65,10 @@ export function useDataStyleState(): DataStyleStateApi {
     state.updateStyleCache(objectId, styleValues);
     const currentStyle = getStyle(objectId);
     merge(currentStyle, styleValues);
-    const savedId = await dataStyleTable.put(
-      structuredClone({ ...toRaw(currentStyle), data_id: objectId }),
+    await dataStyleTable.put(
+      structuredClone({ ...toRaw(currentStyle), data_id: objectId, scene_id: sceneId }),
     );
-    return savedId;
+    return objectId;
   }
 
   function getComponentStyle(modelId: ModelId, componentId: string): ModelComponentStyle {

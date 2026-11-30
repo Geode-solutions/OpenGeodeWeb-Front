@@ -13,9 +13,11 @@ import {
 } from "@ogw_internal/database/database";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { Observable as RxObservable } from "rxjs";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { liveQuery } from "dexie";
 import merge from "lodash/merge";
+import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
 import { useObservable } from "@vueuse/rxjs";
 
 interface SharedState {
@@ -49,14 +51,8 @@ interface SharedState {
   updateStyleCache: (objectId: string, styleValues: StyleValues) => void;
 }
 
-let sharedState: SharedState | undefined = undefined;
-
 // oxlint-disable-next-line max-lines-per-function
-function getSharedState(): SharedState {
-  if (sharedState) {
-    return sharedState;
-  }
-
+function createSharedState(sceneId: SceneId): SharedState {
   const dataStyleTable = dataStyleDb();
   const modelComponentDataStyleTable = componentDataStyleDb();
   const modelComponentTypeDataStyleTable = componentTypeDataStyleDb();
@@ -65,7 +61,7 @@ function getSharedState(): SharedState {
   // From rxjs's `Observable` that `useObservable` (from @vueuse/rxjs) expects, even
   // Though they're interoperable at runtime (both are plain subscribe-based streams).
   const dataStyleLiveQuery = liveQuery(async () => {
-    const objectStyles = await dataStyleTable.toArray();
+    const objectStyles = await dataStyleTable.where("scene_id").equals(sceneId).toArray();
     const stylesByObjectId: Record<string, ObjectStyle> = {};
     for (const objectStyle of objectStyles) {
       stylesByObjectId[objectStyle.data_id] = objectStyle;
@@ -86,9 +82,9 @@ function getSharedState(): SharedState {
 
   async function loadFromDatabase(): Promise<void> {
     const [fetchedTypeStyles, fetchedComponentStyles, fetchedSceneStyle] = await Promise.all([
-      modelComponentTypeDataStyleTable.toArray(),
-      modelComponentDataStyleTable.toArray(),
-      sceneStyleTable.get("scene"),
+      modelComponentTypeDataStyleTable.where("scene_id").equals(sceneId).toArray(),
+      modelComponentDataStyleTable.where("scene_id").equals(sceneId).toArray(),
+      sceneStyleTable.get(sceneId),
     ]);
     sceneStyle.value = fetchedSceneStyle ?? getDefaultSceneStyle();
     const typeStylesMap: Record<string, ModelComponentTypeStyle> = {};
@@ -184,7 +180,7 @@ function getSharedState(): SharedState {
     merge(styles.value[objectId], styleValues);
   }
 
-  sharedState = {
+  return {
     styles,
     modelComponentTypeStyles,
     componentStyles,
@@ -196,8 +192,11 @@ function getSharedState(): SharedState {
     updateModelComponentTypeStyleCache,
     updateStyleCache,
   };
+}
 
-  return sharedState;
+// One state per scene: the same data can be styled differently in two scenes
+function getSharedState(sceneId: SceneId): SharedState {
+  return runInSceneScope(sceneId, "dataStyleShared", () => createSharedState(sceneId));
 }
 export { getSharedState };
 export type { SharedState };

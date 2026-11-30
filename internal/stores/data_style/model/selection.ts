@@ -1,8 +1,10 @@
 import type { ModelId, ModelIdentified } from "@ogw_front/types/identifiers";
 import { MESH_COMPONENT_TYPES } from "@ogw_front/utils/default_styles";
 import type { ModelComponentRecord } from "@ogw_internal/stores/data/model/mesh_components";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
 import { modelComponentsOf } from "@ogw_internal/database/queries";
+import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
 import type { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 
 type DataStyleState = ReturnType<typeof useDataStyleState>;
@@ -86,9 +88,8 @@ function buildSelection(
   return selection;
 }
 
-const selectionCache = new Map<string, ComputedRef<string[]>>();
-
 function useModelSelection(
+  sceneId: SceneId,
   modelId: ModelId | undefined,
   dataStyleState: DataStyleState,
 ): ComputedRef<string[]> {
@@ -96,6 +97,12 @@ function useModelSelection(
     return computed<string[]>(() => []);
   }
 
+  // Each scene caches the selections of its own styles
+  const selectionCache = runInSceneScope(
+    sceneId,
+    "modelSelection",
+    () => new Map<string, ComputedRef<string[]>>(),
+  );
   const cacheKey = modelId;
   const cachedSelection = selectionCache.get(cacheKey);
   if (cachedSelection !== undefined) {
