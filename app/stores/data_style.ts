@@ -38,6 +38,20 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+// The rows of a scene are saved without its id: the snapshot key names the scene, and an import writes them under
+// The importing scene
+function withoutSceneId<Row extends object>(row: Row): Row {
+  const copy = { ...toRaw(row) };
+  Reflect.deleteProperty(copy, "scene_id");
+  return copy;
+}
+
+function rowsWithoutSceneId<Row extends object>(rows: Record<string, Row>): Record<string, Row> {
+  return Object.fromEntries(
+    Object.entries(toRaw(rows)).map(([key, row]) => [key, withoutSceneId(row)]),
+  );
+}
+
 interface DataStyleStoreActions {
   addDataStyle: (dataId: DataId, geodeObjectType: GeodeObjectType) => Promise<void>;
   applyDefaultStyle: (dataId: DataId) => Promise<unknown[]>;
@@ -116,10 +130,10 @@ function setupDataStyleStore(sceneId: SceneId): DataStyleStoreSetup {
 
   function exportStores(): DataStyleSnapshot {
     return {
-      styles: dataStyleState.styles.value,
-      componentStyles: dataStyleState.componentStyles.value,
-      modelComponentTypeStyles: dataStyleState.modelComponentTypeStyles.value,
-      sceneStyle: dataStyleState.sceneStyle.value,
+      styles: rowsWithoutSceneId(dataStyleState.styles.value),
+      componentStyles: rowsWithoutSceneId(dataStyleState.componentStyles.value),
+      modelComponentTypeStyles: rowsWithoutSceneId(dataStyleState.modelComponentTypeStyles.value),
+      sceneStyle: withoutSceneId(dataStyleState.sceneStyle.value),
     };
   }
 

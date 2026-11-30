@@ -98,9 +98,12 @@ describe("data style store by scene", () => {
     const sourceColor = source.meshPointsColor(meshId);
     const copy = useDataStyleStore("scene_3");
 
-    await copy.importStores(source.exportStores());
+    const exported = source.exportStores();
+    await copy.importStores(exported);
     await copy.setMeshPointsColor(meshId, RED);
 
+    // The snapshot is not tied to the scene it comes from
+    expect(exported.styles[meshId]).not.toHaveProperty("scene_id");
     expect(source.meshPointsColor(meshId)).toStrictEqual(sourceColor);
     await expect(storedStyle("scene_1", meshId)).resolves.toMatchObject({
       scene_id: "scene_1",
