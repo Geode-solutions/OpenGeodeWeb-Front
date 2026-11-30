@@ -8,6 +8,7 @@ import type { AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { SliceAxis } from "@ogw_front/utils/slice";
+import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
 import { useHybridViewerCamera } from "./camera";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -29,10 +30,25 @@ interface Threshold {
   thresholdAttribute: ThresholdAttribute | undefined;
 }
 
+// A filter changes the data, which the viewer renders in the calling scene only: the other scenes showing it are
+// Rendered here
+async function renderOtherScenesShowing(sceneId: SceneId, ids: readonly DataId[]): Promise<void> {
+  const { contents } = await loadScenesStore();
+  const showing = Object.keys(contents).filter(
+    (otherId) =>
+      otherId !== sceneId && ids.some((dataId) => (contents[otherId] ?? []).includes(dataId)),
+  );
+  await Promise.all(
+    showing.map(async (otherId) => {
+      await useHybridViewerCore(otherId).remoteRender();
+    }),
+  );
+}
+
 async function requestAndRender<Schema extends JsonRpcSchema>(
   sceneId: SceneId,
   schema: Schema,
-  params: ParamsOf<Schema>,
+  params: ParamsOf<Schema> & { ids: DataId[] },
 ): Promise<ResponseOf<Schema>> {
   const viewerStore = useViewerStore();
   const { remoteRender } = useHybridViewerCore(sceneId);
@@ -41,6 +57,7 @@ async function requestAndRender<Schema extends JsonRpcSchema>(
     params,
   });
   await remoteRender();
+  await renderOtherScenesShowing(sceneId, params.ids);
   return response;
 }
 
@@ -111,6 +128,7 @@ function useHybridViewerFilters(sceneId: SceneId): {
     });
     explodeLightViewables(sceneId, exploded_bounds);
     await useHybridViewerCamera(sceneId).syncRemoteCameraAsync();
+    await renderOtherScenesShowing(sceneId, ids);
   }
 
   async function setSlice(
