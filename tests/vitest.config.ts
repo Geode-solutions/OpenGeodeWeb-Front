@@ -133,7 +133,10 @@ export default defineConfig({
           globals: true,
           environment: "nuxt",
           alias: browserAliases,
-          setupFiles: [path.resolve(__dirname, "browser", "setup_clipboard.ts")],
+          setupFiles: [
+            path.resolve(__dirname, "browser", "setup_clipboard.ts"),
+            path.resolve(__dirname, "./fail_on_vue_warnings.ts"),
+          ],
           maxWorkers: BROWSER_WORKERS,
           retry: browserRetry,
           testTimeout: BROWSER_TIMEOUT,
