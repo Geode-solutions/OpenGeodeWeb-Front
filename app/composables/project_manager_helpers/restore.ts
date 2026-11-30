@@ -1,5 +1,6 @@
+import { INITIAL_SCENE_ID, type ScenesSnapshot } from "@ogw_internal/stores/scenes/types";
 import type { ProjectSnapshot } from "@ogw_front/composables/project_manager_helpers/types";
-import type { ScenesSnapshot } from "@ogw_internal/stores/scenes/types";
+import { fromLegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import { importProjectToViewer } from "@ogw_front/composables/project_manager_helpers/viewer_session";
 import { importWorkflowFromSnapshot } from "@ogw_front/utils/import_workflow";
 import { oldestCrs } from "@ogw_front/utils/crs";
@@ -14,12 +15,25 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 
 type ScenesProject = ProjectSnapshot & { scenes: ScenesSnapshot };
 
-// The scenes are restored first: they create the stores of each scene
+// A project saved with a single scene opens as scene_1, showing all its data with the stores of that scene
 function withScenes(snapshot: ProjectSnapshot): ScenesProject {
-  if (snapshot.scenes === undefined) {
-    throw new Error("The project has no scenes");
+  if (snapshot.scenes !== undefined) {
+    return { ...snapshot, scenes: snapshot.scenes };
   }
-  return { ...snapshot, scenes: snapshot.scenes };
+  const dataIds = (snapshot.data?.items ?? []).map((item) => fromLegacyDataId(item).data_id);
+  return {
+    ...snapshot,
+    scenes: {
+      scenes: [{ id: INITIAL_SCENE_ID, name: "Scene 1", view_id: "" }],
+      contents: { [INITIAL_SCENE_ID]: dataIds },
+      links: [],
+      lastUsedSceneId: INITIAL_SCENE_ID,
+      counter: 1,
+    },
+    [`treeview-${INITIAL_SCENE_ID}`]: snapshot.treeview,
+    [`hybridViewer-${INITIAL_SCENE_ID}`]: snapshot.hybridViewer,
+    [`dataStyle-${INITIAL_SCENE_ID}`]: snapshot.dataStyle,
+  };
 }
 
 function sceneIds(project: ScenesProject): string[] {
