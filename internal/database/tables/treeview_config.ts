@@ -1,4 +1,5 @@
 import type { GeodeObjectTyped } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { TableDefinition } from "./table_definition";
 
 interface OpenedView extends Partial<GeodeObjectTyped> {
@@ -17,7 +18,7 @@ interface OpenedView extends Partial<GeodeObjectTyped> {
 }
 
 interface TreeviewConfigRecord {
-  id: string;
+  scene_id: SceneId;
   opened_views: OpenedView[];
   panelWidth: number;
   additionalPanelWidth: number;
@@ -27,7 +28,7 @@ interface TreeviewConfigRecord {
 
 const treeviewConfigTable: TableDefinition = {
   name: "treeview_config",
-  schema: "id",
+  schema: "scene_id",
 };
 
 export { treeviewConfigTable };

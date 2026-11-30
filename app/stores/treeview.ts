@@ -23,6 +23,7 @@ import {
   physicalPropertiesViewId,
   viewModelId,
 } from "@ogw_front/utils/treeview";
+import { INITIAL_SCENE_ID } from "@ogw_internal/stores/scenes/types";
 import { treeviewConfigDb } from "@ogw_internal/database/database";
 
 const PANEL_WIDTH = 300;
@@ -108,7 +109,7 @@ export const useTreeviewStore = defineStore("treeview", () => {
 
   async function loadConfig(): Promise<void> {
     try {
-      const config = await treeviewConfigTable.get("main");
+      const config = await treeviewConfigTable.get(INITIAL_SCENE_ID);
       if (config?.opened_views) {
         opened_views.value = withModelTreeColors(config.opened_views);
       }
@@ -144,7 +145,7 @@ export const useTreeviewStore = defineStore("treeview", () => {
       // Best-effort persistence: a failure is logged, not thrown.
       try {
         await treeviewConfigTable.put({
-          id: "main",
+          scene_id: INITIAL_SCENE_ID,
           opened_views: clean_opened_views,
           panelWidth: panelWidth.value,
           additionalPanelWidth: additionalPanelWidth.value,
@@ -453,7 +454,7 @@ export const useTreeviewStore = defineStore("treeview", () => {
     rowHeights.value = [...heights];
   }
 
-  function exportStores(): Omit<TreeviewConfigRecord, "id"> {
+  function exportStores(): Omit<TreeviewConfigRecord, "scene_id"> {
     return {
       opened_views: opened_views.value,
       panelWidth: panelWidth.value,

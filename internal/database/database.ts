@@ -19,6 +19,7 @@ import {
 import { type TreeviewConfigRecord, treeviewConfigTable } from "./tables/treeview_config";
 import { BaseDatabase } from "./base_database";
 import { ExtendedDatabase } from "./extended_database";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { dataStyleTable } from "./tables/data_style";
 import { modelComponentDataStyleTable } from "./tables/model_component_datastyle";
 import { modelComponentTypeDataStyleTable } from "./tables/model_component_type_datastyle";
@@ -195,21 +196,25 @@ function modelPhysicalPropertiesDb(): Table<ModelPhysicalPropertyRecord, [string
   return liveTable(modelPhysicalPropertiesTable.name);
 }
 
-function dataStyleDb(): Table<ObjectStyle, string> {
+// The style tables are keyed by scene: the same data can be styled differently in two scenes
+type SceneKeyed<Row> = Row & { scene_id: SceneId };
+type ComponentStyleKey = [SceneId, string, string];
+
+function dataStyleDb(): Table<SceneKeyed<ObjectStyle>, [SceneId, string]> {
   return liveTable(dataStyleTable.name);
 }
 
-// Keyed by [id_model, id_component]
-function componentDataStyleDb(): Table<ModelComponentStyle, [string, string]> {
+// Keyed by [scene_id, id_model, id_component]
+function componentDataStyleDb(): Table<SceneKeyed<ModelComponentStyle>, ComponentStyleKey> {
   return liveTable(modelComponentDataStyleTable.name);
 }
 
-// Keyed by [id_model, type]
-function componentTypeDataStyleDb(): Table<ModelComponentTypeStyle, [string, string]> {
+// Keyed by [scene_id, id_model, type]
+function componentTypeDataStyleDb(): Table<SceneKeyed<ModelComponentTypeStyle>, ComponentStyleKey> {
   return liveTable(modelComponentTypeDataStyleTable.name);
 }
 
-function sceneStyleDb(): Table<SceneStyle, string> {
+function sceneStyleDb(): Table<SceneKeyed<SceneStyle>, SceneId> {
   return liveTable(sceneStyleTable.name);
 }
 
@@ -218,7 +223,7 @@ function cameraPositionsDb(): Table<CameraPositionRecord, number> {
   return liveTable(cameraPositionsTable.name);
 }
 
-function treeviewConfigDb(): Table<TreeviewConfigRecord, string> {
+function treeviewConfigDb(): Table<TreeviewConfigRecord, SceneId> {
   return liveTable(treeviewConfigTable.name);
 }
 
@@ -248,3 +253,4 @@ export {
   treeviewConfigDb,
   writeTransaction,
 };
+export type { SceneKeyed };
