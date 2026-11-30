@@ -1,4 +1,5 @@
 import { type ComponentStyleFunctions, dispatchToComponentTypes } from "./visibility_dispatch";
+import { useModelComponentTypes, useModelSelection } from "./selection";
 import { MESH_COMPONENT_TYPES } from "@ogw_front/utils/default_styles";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
@@ -6,7 +7,6 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelCommonStyle } from "@ogw_internal/stores/data_style/model/common";
-import { useModelSelection } from "./selection";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -26,6 +26,8 @@ interface UseModelVisibilityStyleReturn {
   ) => Promise<void>;
   modelComponentVisibility: (modelId: ModelId, componentId: string) => Visibility;
   modelComponentTypeVisibility: (modelId: ModelId, componentType: string) => Visibility;
+  modelComponentsVisibility: (modelId: ModelId) => Visibility;
+  setModelAllComponentsVisibility: (modelId: ModelId, visibility: Visibility) => Promise<unknown[]>;
 }
 
 // oxlint-disable-next-line max-lines-per-function
@@ -123,6 +125,22 @@ function useModelVisibilityStyle(
     const selection = useModelSelection(modelId, dataStyleState);
     return selection.value.includes(componentType);
   }
+  // Visible when every component of the model is
+  function modelComponentsVisibility(modelId: ModelId): Visibility {
+    const componentTypes = useModelComponentTypes(modelId);
+    if (componentTypes.value.length === 0) {
+      return false;
+    }
+    const selection = useModelSelection(modelId, dataStyleState);
+    return componentTypes.value.every((componentType) => selection.value.includes(componentType));
+  }
+  async function setModelAllComponentsVisibility(
+    modelId: ModelId,
+    visibility: Visibility,
+  ): Promise<unknown[]> {
+    const results = await setModelComponentsVisibility(modelId, MESH_COMPONENT_TYPES, visibility);
+    return results;
+  }
   return {
     modelVisibility,
     setModelVisibility,
@@ -130,6 +148,8 @@ function useModelVisibilityStyle(
     setModelComponentTypeVisibility,
     modelComponentVisibility,
     modelComponentTypeVisibility,
+    modelComponentsVisibility,
+    setModelAllComponentsVisibility,
   };
 }
 export { useModelVisibilityStyle };
