@@ -21,6 +21,7 @@ import {
   removeFromSceneStores,
 } from "@ogw_internal/stores/scenes/scene_stores";
 import { joinLink, leaveLinks, linkedScenes } from "@ogw_internal/stores/scenes/links";
+import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import { isCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -161,17 +162,20 @@ export const useScenesStore = defineStore("scenes", () => {
   // The scenes linked on camera take the z-scaling and the camera of the scene, without propagating them back
   async function propagateCamera(sceneId: SceneId): Promise<void> {
     const source = useHybridViewerStore(sceneId);
-    if (!isCameraOptions(source.camera_options)) {
-      return;
+    // The camera options of a scene stay empty until its viewer has a camera
+    let options: CameraOptions | undefined = undefined;
+    if (isCameraOptions(source.camera_options)) {
+      options = structuredClone(toRaw(source.camera_options));
     }
-    const options = structuredClone(toRaw(source.camera_options));
     await Promise.all(
       linkedScenes(links.value, sceneId, "camera").map(async (targetId) => {
         const target = useHybridViewerStore(targetId);
         if (target.zScale !== source.zScale) {
           await target.setZScaling(source.zScale, false);
         }
-        await target.setCameraOptions(options, false);
+        if (options) {
+          await target.setCameraOptions(options, false);
+        }
       }),
     );
   }

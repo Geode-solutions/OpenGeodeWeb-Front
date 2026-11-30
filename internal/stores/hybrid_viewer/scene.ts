@@ -1,4 +1,5 @@
 import type {
+  CameraOptions,
   HybridDb,
   vtkActor as VtkActorInstance,
   vtkGenericRenderWindow as VtkGenericRenderWindow,
@@ -63,6 +64,25 @@ function followZScaling(camera: vtkCamera, ratio: number): void {
   const offset = focalZ * (ratio - 1);
   camera.setFocalPoint(focalX, focalY, focalZ + offset);
   camera.setPosition(positionX, positionY, positionZ + offset);
+}
+
+// Stretches the local actors along z, the camera following the point it looks at
+function stretchLocalScene(
+  renderWindow: VtkGenericRenderWindow,
+  z_scale: number,
+  ratio: number,
+): CameraOptions {
+  const renderer = renderWindow.getRenderer();
+  // oxlint-disable-next-line no-unsafe-type-assertion -- renderer.getActors() is typed as vtkProp[] in vtk.js, but this scene only ever adds vtkActor instances.
+  for (const actor of renderer.getActors() as VtkActorInstance[]) {
+    const scale = actor.getScale();
+    actor.setScale(scale[0] ?? 1, scale[1] ?? 1, z_scale);
+  }
+  const camera = renderer.getActiveCamera();
+  followZScaling(camera, ratio);
+  renderer.resetCameraClippingRange();
+  renderWindow.getRenderWindow().render();
+  return getCameraOptions(camera);
 }
 
 interface HybridViewerScene {
@@ -131,17 +151,11 @@ function createHybridViewerScene(sceneId: SceneId): HybridViewerScene {
     const { genericRenderWindow, remoteRender } = useHybridViewerCore(sceneId);
     const ratio = z_scale / zScale.value;
     zScale.value = z_scale;
-    const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
-    // oxlint-disable-next-line no-unsafe-type-assertion -- renderer.getActors() is typed as vtkProp[] in vtk.js, but this scene only ever adds vtkActor instances.
-    for (const actor of renderer.getActors() as VtkActorInstance[]) {
-      const scale = actor.getScale();
-      actor.setScale(scale[0] ?? 1, scale[1] ?? 1, z_scale);
+    // A scene not shown yet keeps its z-scaling: its actors take it when they are added
+    let camera_options: CameraOptions | undefined = undefined;
+    if (genericRenderWindow.value) {
+      camera_options = stretchLocalScene(genericRenderWindow.value, z_scale, ratio);
     }
-    const camera = renderer.getActiveCamera();
-    followZScaling(camera, ratio);
-    renderer.resetCameraClippingRange();
-    const renderWindow = requireRenderWindow(genericRenderWindow).getRenderWindow();
-    renderWindow.render();
     const viewerStore = useViewerStore();
     await viewerStore.request({
       schema: viewer_schemas.opengeodeweb_viewer.viewer.set_z_scaling,
@@ -150,13 +164,15 @@ function createHybridViewerScene(sceneId: SceneId): HybridViewerScene {
         z_scale,
       },
     });
-    await viewerStore.request({
-      schema: viewer_schemas.opengeodeweb_viewer.viewer.update_camera,
-      params: {
-        scene_id: sceneId,
-        camera_options: getCameraOptions(camera),
-      },
-    });
+    if (camera_options) {
+      await viewerStore.request({
+        schema: viewer_schemas.opengeodeweb_viewer.viewer.update_camera,
+        params: {
+          scene_id: sceneId,
+          camera_options,
+        },
+      });
+    }
     await remoteRender();
     if (propagate) {
       const scenesStore = await loadScenesStore();

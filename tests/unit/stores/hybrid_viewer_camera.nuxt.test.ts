@@ -48,6 +48,7 @@ describe("centerCameraOnPosition helper", () => {
 const LINKED_POSITION: Vector3 = [PICKED_X, PICKED_Y, PICKED_Z];
 const VIEW_ANGLE = 30;
 const FAR_CLIPPING = 200;
+const Z_SCALE = 3;
 const CAMERA_OPTIONS: CameraOptions = {
   focal_point: [0, 0, 0],
   view_up: [0, 1, 0],
@@ -125,5 +126,20 @@ describe("camera link", () => {
       "scene_3",
     ]);
     expect(unlinkedCamera.getPosition()).toStrictEqual(LINKED_POSITION);
+  });
+
+  test("propagateCamera keeps the z-scaling of a scene not shown yet", async () => {
+    const request = mockViewer();
+    createdViewer("scene_1");
+    const source = useHybridViewerStore("scene_1");
+    Object.assign(source.camera_options, CAMERA_OPTIONS);
+
+    await source.setZScaling(Z_SCALE);
+
+    expect(sentTo(request, viewer_schemas.opengeodeweb_viewer.viewer.set_z_scaling)).toStrictEqual([
+      "scene_1",
+      "scene_2",
+    ]);
+    expect(useHybridViewerStore("scene_2").zScale).toBe(Z_SCALE);
   });
 });
