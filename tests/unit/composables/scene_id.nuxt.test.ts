@@ -19,10 +19,7 @@ describe("scene id injection", () => {
       },
     });
     const Parent = defineComponent({
-      setup(
-        _props: object,
-        _context: SetupContext,
-      ): () => ReturnType<typeof h> {
+      setup(_props: object, _context: SetupContext): () => ReturnType<typeof h> {
         provideSceneId("scene_2");
         return () => h(Child);
       },

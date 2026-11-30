@@ -1,8 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import {
-  disposeSceneScope,
-  runInSceneScope,
-} from "@ogw_internal/stores/scenes/scene_scope";
+import { disposeSceneScope, runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
 import { nextTick, ref, watch } from "vue";
 
 vi.setConfig({ testTimeout: 10_000 });
