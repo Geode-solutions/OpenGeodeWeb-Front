@@ -180,11 +180,19 @@ function setupHybridViewerStore(sceneId: SceneId): HybridViewerStoreSetup {
   };
 }
 
+type HybridViewerStoreDefinition = ReturnType<typeof defineStore<string, HybridViewerStoreSetup>>;
+
+// A scene keeps the store definition it was given first
+const hybridViewerStoreDefinitions = new Map<SceneId, HybridViewerStoreDefinition>();
+
 // Each scene has its own viewer: its own render window, view and camera
-function useHybridViewerStore(
-  sceneId: SceneId,
-): ReturnType<ReturnType<typeof defineStore<string, HybridViewerStoreSetup>>> {
-  return defineStore(`hybridViewer-${sceneId}`, () => setupHybridViewerStore(sceneId))();
+function useHybridViewerStore(sceneId: SceneId): ReturnType<HybridViewerStoreDefinition> {
+  let definition = hybridViewerStoreDefinitions.get(sceneId);
+  if (!definition) {
+    definition = defineStore(`hybridViewer-${sceneId}`, () => setupHybridViewerStore(sceneId));
+    hybridViewerStoreDefinitions.set(sceneId, definition);
+  }
+  return definition();
 }
 
 export { useHybridViewerStore };

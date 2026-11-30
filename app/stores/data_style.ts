@@ -193,11 +193,19 @@ function setupDataStyleStore(sceneId: SceneId): DataStyleStoreSetup {
   };
 }
 
+type DataStyleStoreDefinition = ReturnType<typeof defineStore<string, DataStyleStoreSetup>>;
+
+// A scene keeps the store definition it was given first
+const dataStyleStoreDefinitions = new Map<SceneId, DataStyleStoreDefinition>();
+
 // Each scene has its own store: the same data can be styled differently in two scenes
-function useDataStyleStore(
-  sceneId: SceneId,
-): ReturnType<ReturnType<typeof defineStore<string, DataStyleStoreSetup>>> {
-  return defineStore(`dataStyle-${sceneId}`, () => setupDataStyleStore(sceneId))();
+function useDataStyleStore(sceneId: SceneId): ReturnType<DataStyleStoreDefinition> {
+  let definition = dataStyleStoreDefinitions.get(sceneId);
+  if (!definition) {
+    definition = defineStore(`dataStyle-${sceneId}`, () => setupDataStyleStore(sceneId));
+    dataStyleStoreDefinitions.set(sceneId, definition);
+  }
+  return definition();
 }
 
 export { useDataStyleStore };
