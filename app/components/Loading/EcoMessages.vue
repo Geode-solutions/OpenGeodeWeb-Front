@@ -1,15 +1,18 @@
 <script setup lang="ts">
-interface Props {
-  appName: string;
-}
+import type { IconName, Index, Message, Title } from "@ogw_front/types/ui";
+import type { AppName } from "@ogw_front/types/server";
 
-const { appName } = defineProps<Props>();
-
+// A message displayed while the application loads, with its icon and title
 interface EcoMessage {
-  icon: string;
-  title: string;
-  message: string;
+  icon: IconName;
+  title: Title;
+  message: Message;
 }
+
+interface Props {
+  appName: AppName;
+}
+const { appName } = defineProps<Props>();
 
 const ecoMessages = computed<EcoMessage[]>(() => [
   {
@@ -30,7 +33,7 @@ const ecoMessages = computed<EcoMessage[]>(() => [
 ]);
 
 const MESSAGE_INTERVAL_MS = 5000;
-const currentMessage = ref<number>(0);
+const currentMessage = ref<Index>(0);
 let interval: ReturnType<typeof setInterval> | undefined = undefined;
 
 // Fallback only guards against noUncheckedIndexedAccess; currentMessage is always kept in range by the modulo below, so it is never actually used.

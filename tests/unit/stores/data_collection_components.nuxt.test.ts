@@ -92,10 +92,12 @@ describe("useDataStore - collections", () => {
 
     // 3. Verify hasCollectionComponents is true
     const hasCollections = await dataStore.hasCollectionComponents(modelId);
+
     expect(hasCollections).toBe(true);
 
     // 4. Verify getAllCollectionComponents returns both Fault and MyCustomCollection
     const allCollections = await dataStore.getAllCollectionComponents(modelId);
+
     expect(allCollections).toStrictEqual([
       {
         id: "custom1",
@@ -117,6 +119,7 @@ describe("useDataStore - collections", () => {
 
     // 5. Verify formatedCollectionComponents groups them and pluralizes the titles
     const formatted = await dataStore.formatedCollectionComponents(modelId);
+
     expect(formatted).toStrictEqual([
       {
         id: "MyCustomCollection",

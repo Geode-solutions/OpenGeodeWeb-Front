@@ -32,6 +32,7 @@ describe("image", () => {
 
   test("a raster image is imported as an image", async () => {
     const item = await useDataStore().item(id);
+
     expect(item.viewer_object_type).toBe("image");
     expect(useDataStyleStore().imageVisibility(id)).toBe(true);
     expect(useDataStyleStore().imageOpacity(id)).toBe(1);
@@ -43,6 +44,7 @@ describe("image", () => {
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       await dataStyleStore.setVisibility(id, visibility);
+
       expect(spy).toHaveBeenCalledWith(
         { schema: image_schemas.visibility, params: { id, visibility } },
         {
@@ -61,6 +63,7 @@ describe("image", () => {
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       await dataStyleStore.setImageOpacity(id, OPACITY);
+
       expect(spy).toHaveBeenCalledWith(
         { schema: image_schemas.opacity, params: { id, opacity: OPACITY } },
         {
@@ -78,6 +81,7 @@ describe("image", () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
       await dataStyleStore.applyImageStyle(id);
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });
@@ -89,9 +93,12 @@ describe("image", () => {
       const [imported] = await importFile("test.og_img3d", "RasterImage3D");
       const id3d = assertDefined(imported, "No object imported from test.og_img3d");
       const item = await useDataStore().item(id3d);
+
       expect(item.viewer_object_type).toBe("image");
+
       await dataStyleStore.setImageOpacity(id3d, OPACITY);
       await dataStyleStore.setVisibility(id3d, false);
+
       expect(dataStyleStore.imageOpacity(id3d)).toBe(OPACITY);
       expect(dataStyleStore.imageVisibility(id3d)).toBe(false);
       expect(viewerStore.status).toBe(Status.CONNECTED);

@@ -34,6 +34,7 @@ describe("request log", () => {
     const startedAt = startRequestLog({ $id: "back" }, schema);
     vi.advanceTimersByTime(DURATION_MS);
     endRequestLog({ $id: "back" }, schema, startedAt);
+
     expect(info.mock.lastCall?.[DURATION_INDEX]).toBe(DURATION_S);
   });
 });

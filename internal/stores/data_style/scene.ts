@@ -10,7 +10,7 @@ import {
 } from "@ogw_front/composables/orientation_overlay";
 import { consola } from "consola";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
-import { sceneStyleDb } from "@ogw_internal/database/database";
+import { sceneStyleDb } from "@ogw_internal/database/accessors";
 import { toViewerColor } from "@ogw_front/composables/viewer_reset";
 import { useDataStyleState } from "./state";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";

@@ -52,6 +52,7 @@ describe("basemap tree", () => {
 
   test("unchecking a map hides that map only", () => {
     const both = ["satellite", "routes"] as const;
+
     expect(nextBasemapMaps(both, both, [], ["basemap:routes"])).toStrictEqual(["satellite"]);
     expect(nextBasemapMaps(["routes"], ["routes"], [], ["basemap:routes"])).toStrictEqual([]);
   });
@@ -59,14 +60,19 @@ describe("basemap tree", () => {
   test("the group eye hides the visible maps and shows the last maps again", () => {
     // Classic tree: a click on the indeterminate group adds the group and every other map
     const others = ["basemap", "basemap:satellite", "basemap:plan"];
+
     expect(nextBasemapMaps(["routes"], ["routes"], others, [])).toStrictEqual([]);
+
     const all = [...others, "basemap:routes"];
+
     expect(nextBasemapMaps([], ["satellite", "routes"], all, [])).toStrictEqual([
       "satellite",
       "routes",
     ]);
+
     // Every map visible: the click unchecks them all
     const maps = ["basemap:satellite", "basemap:plan", "basemap:routes"];
+
     expect(nextBasemapMaps(["satellite", "plan", "routes"], [], [], maps)).toStrictEqual([]);
   });
 

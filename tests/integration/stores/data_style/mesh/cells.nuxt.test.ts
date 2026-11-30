@@ -53,10 +53,13 @@ describe("mesh cells", () => {
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
       const result = dataStyleStore.setMeshCellsVisibility(id, visibility);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       const schema = mesh_cells_schemas.visibility;
       const params = { id, visibility };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -76,10 +79,13 @@ describe("mesh cells", () => {
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
       const result = dataStyleStore.setMeshCellsColor(id, color);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       const schema = mesh_cells_schemas.color;
       const params = { id, color };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -118,11 +124,14 @@ describe("mesh cells", () => {
         maximum: range[1],
         colorMap,
       });
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       const schema = mesh_cells_schemas.attribute.vertex.attribute;
       const name = dataStyleStore.meshCellsVertexAttributeName(id);
       const item = dataStyleStore.meshCellsVertexAttributeItem(id);
+
       expect(spy).toHaveBeenCalledWith({
         schema,
         // oxlint-disable-next-line no-unsafe-assignment -- expect.objectContaining is untyped by design, this is a vitest matcher not a plain object.
@@ -163,6 +172,7 @@ describe("mesh cells", () => {
         maximum: MAXIMUM_RANGE,
         colorMap: "berlin",
       });
+
       expect(dataStyleStore.meshCellsVertexAttributeItem(id)).toBe(1);
       expect(dataStyleStore.meshCellsVertexAttributeRange(id)).toStrictEqual([0, MAXIMUM_RANGE]);
       expect(spy).toHaveBeenCalledWith({
@@ -189,6 +199,7 @@ describe("mesh cells", () => {
         maximum: requireDefined(storedConfig0.maximum),
         colorMap: requireDefined(storedConfig0.colorMap),
       });
+
       expect(dataStyleStore.meshCellsVertexAttributeItem(id)).toBe(0);
       expect(dataStyleStore.meshCellsVertexAttributeRange(id)).toStrictEqual([
         MINIMUM_RANGE,
@@ -206,8 +217,11 @@ describe("mesh cells", () => {
         maximum: MINIMUM_RANGE,
         colorMap: "batlow",
       });
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshCellsVertexAttributeName(id)).toBe("polygon_arround_vertex");
       expect(dataStyleStore.meshCellsVertexAttributeItem(id)).toBe(0);
       expect(dataStyleStore.meshCellsVertexAttributeRange(id)).toStrictEqual([0, MINIMUM_RANGE]);
@@ -224,8 +238,11 @@ describe("mesh cells", () => {
         maximum: range[1],
         colorMap: "budaS",
       });
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshCellsVertexAttributeName(id)).toBe(vertex_attribute.name);
       expect(dataStyleStore.meshCellsVertexAttributeItem(id)).toBe(vertex_attribute.item);
       expect(dataStyleStore.meshCellsVertexAttributeRange(id)).toStrictEqual(range);
@@ -246,7 +263,9 @@ describe("mesh cells", () => {
         colorMap: "batlow",
       };
       const result = dataStyleStore.setMeshCellsCellAttribute(id, cell_attribute);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       const schema = mesh_cells_schemas.attribute.cell.attribute;
       const points = getRGBPointsFromPreset(cell_attribute.colorMap);
@@ -259,6 +278,7 @@ describe("mesh cells", () => {
         maximum: cell_attribute.maximum,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith({ schema, params });
       expect(dataStyleStore.meshCellsCellAttributeName(id)).toBe(cell_attribute.name);
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -269,6 +289,7 @@ describe("mesh cells", () => {
       const cell_attribute = { name: "RGB_data", item: 2 };
       await dataStyleStore.setMeshCellsCellAttributeName(id, cell_attribute.name);
       await dataStyleStore.setMeshCellsCellAttributeItem(id, cell_attribute.item);
+
       expect(dataStyleStore.meshCellsCellAttributeName(id)).toBe(cell_attribute.name);
       expect(dataStyleStore.meshCellsCellAttributeItem(id)).toBe(cell_attribute.item);
     });
@@ -277,6 +298,7 @@ describe("mesh cells", () => {
       const dataStyleStore = useDataStyleStore();
       await dataStyleStore.setMeshCellsCellAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshCellsCellAttributeColorMap(id, "budaS");
+
       expect(dataStyleStore.meshCellsCellAttributeRange(id)).toStrictEqual(range);
       expect(dataStyleStore.meshCellsCellAttributeColorMap(id)).toBe("budaS");
     });
@@ -285,6 +307,7 @@ describe("mesh cells", () => {
       const dataStyleStore = useDataStyleStore();
       await dataStyleStore.setMeshCellsCellAttributeName(id, "dummy_attribute");
       await dataStyleStore.setMeshCellsCellAttributeItem(id, 0);
+
       expect(dataStyleStore.meshCellsCellAttributeName(id)).toBe("dummy_attribute");
       expect(dataStyleStore.meshCellsCellAttributeItem(id)).toBe(0);
     });
@@ -293,6 +316,7 @@ describe("mesh cells", () => {
       const dataStyleStore = useDataStyleStore();
       const cell_attribute = { name: "RGB_data", item: 2 };
       await dataStyleStore.setMeshCellsCellAttributeName(id, cell_attribute.name);
+
       expect(dataStyleStore.meshCellsCellAttributeName(id)).toBe(cell_attribute.name);
       expect(dataStyleStore.meshCellsCellAttributeItem(id)).toBe(cell_attribute.item);
       expect(dataStyleStore.meshCellsCellAttributeRange(id)).toStrictEqual(range);
@@ -306,8 +330,11 @@ describe("mesh cells", () => {
       const viewerStore = useViewerStore();
       const coloringName = "constant";
       const result = dataStyleStore.setMeshCellsActiveColoring(id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshCellsActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -324,8 +351,11 @@ describe("mesh cells", () => {
       });
       const coloringName = "vertex";
       const result = dataStyleStore.setMeshCellsActiveColoring(id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshCellsActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -336,8 +366,11 @@ describe("mesh cells", () => {
       await dataStyleStore.setMeshCellsCellAttributeName(id, default_cell_attribute.name);
       const coloringName = "cell";
       const result = dataStyleStore.setMeshCellsActiveColoring(id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshCellsActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -347,8 +380,11 @@ describe("mesh cells", () => {
     const dataStyleStore = useDataStyleStore();
     const viewerStore = useViewerStore();
     const result = dataStyleStore.applyMeshCellsStyle(id);
+
     expect(result).toBeInstanceOf(Promise);
+
     await result;
+
     expect(viewerStore.status).toBe(Status.CONNECTED);
   });
 
@@ -374,6 +410,7 @@ describe("mesh cells", () => {
         maximum: vertex_attribute.maximum,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith({
         schema: mesh_points_schemas.attribute.vertex.attribute,
         params,

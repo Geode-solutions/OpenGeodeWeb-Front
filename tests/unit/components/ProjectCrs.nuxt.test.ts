@@ -29,6 +29,7 @@ describe("project crs widget", () => {
     const wrapper = await mountWidget(() => {
       // No data: no project CRS
     });
+
     expect(wrapper.get(WIDGET).text()).toContain("No CRS");
   });
 
@@ -37,8 +38,11 @@ describe("project crs widget", () => {
       store.enableCrsEdit();
       store.setProjectCrs(LAMBERT);
     });
+
     expect(wrapper.get(WIDGET).text()).toContain("CRS: EPSG:2154 · RGF93 v1 / Lambert-93");
+
     await wrapper.get(WIDGET).trigger("click");
+
     expect(useCrsStore().projectCrsEditRequest).toBe(true);
   });
 
@@ -46,6 +50,7 @@ describe("project crs widget", () => {
     const wrapper = await mountWidget((store) => {
       store.setProjectCrs(LAMBERT);
     });
+
     expect(wrapper.get(WIDGET).attributes("disabled")).toBeDefined();
   });
 });

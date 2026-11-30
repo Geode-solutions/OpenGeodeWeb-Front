@@ -33,6 +33,7 @@ describe("component type plural", () => {
 describe("model tabs", () => {
   test("data from object tree", () => {
     const { tabs, activeTab } = setupModelTabs();
+
     expect(tabs.value).toStrictEqual([
       MODEL_TAB,
       { label: "Components Options", value: "components", testId: "modelTab_components" },
@@ -42,27 +43,33 @@ describe("model tabs", () => {
 
   test("component type from components tree", () => {
     const { tabs, activeTab } = setupModelTabs("Surface");
+
     expect(tabs.value).toStrictEqual([MODEL_TAB, SURFACES_TAB]);
     expect(activeTab.value).toBe("type");
   });
 
   test("one component from scene or components tree", () => {
     const { tabs, activeTab } = setupModelTabs("Surface", "surface_id");
+
     expect(tabs.value).toStrictEqual([MODEL_TAB, SURFACES_TAB, SURFACE_TAB]);
     expect(activeTab.value).toBe("component");
   });
 
   test("unsupported component type", () => {
     const { tabs, activeTab } = setupModelTabs("Corner", "corner_id", ["Surface", "Block"]);
+
     expect(tabs.value).toStrictEqual([MODEL_TAB]);
     expect(activeTab.value).toBe("model");
   });
 
   test("component type resolved after component id", async () => {
     const { componentType, activeTab } = setupModelTabs(undefined, "surface_id");
+
     expect(activeTab.value).toBe("model");
+
     componentType.value = "Surface";
     await nextTick();
+
     expect(activeTab.value).toBe("component");
   });
 });

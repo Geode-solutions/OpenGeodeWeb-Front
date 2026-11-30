@@ -18,6 +18,7 @@ describe("light viewable base64 decoding", () => {
   test("round-trips bytes that are not valid UTF-8", () => {
     const b64 = NON_UTF8_BYTES.toString("base64");
     const result = new Uint8Array(base64ToArrayBuffer(b64));
+
     expect(result).toStrictEqual(new Uint8Array(NON_UTF8_BYTES));
   });
 
@@ -32,12 +33,14 @@ describe("light viewable base64 decoding", () => {
   test("decoded binary light viewable is parsed by vtk.js", () => {
     const fileBytes = readFileSync(FIXTURE_PATH);
     const buffer = base64ToArrayBuffer(fileBytes.toString("base64"));
+
     expect(new Uint8Array(buffer)).toStrictEqual(new Uint8Array(fileBytes));
 
     const reader = vtkXMLPolyDataReader();
     reader.parseAsArrayBuffer(buffer);
     // oxlint-disable-next-line no-unsafe-type-assertion -- vtk.js's algorithm interface types getOutputData as `any`; this reader always produces polydata.
     const polydata = reader.getOutputData(0) as unknown as vtkPolyData;
+
     expect(polydata.getNumberOfPoints()).toBe(CUBE_POINTS);
     expect(polydata.getLines().getNumberOfCells()).toBe(CUBE_LINES);
   });

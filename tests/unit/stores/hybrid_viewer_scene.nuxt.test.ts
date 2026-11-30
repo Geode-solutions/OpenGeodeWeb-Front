@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { explodeAlongZ, followCenter } from "@ogw_internal/stores/hybrid_viewer/explode";
-import { followZScaling } from "@ogw_internal/stores/hybrid_viewer/scene";
+import { followZScaling } from "@ogw_internal/stores/hybrid_viewer/scene_z_scaling";
 import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
 const FOCAL_X = 10;
@@ -23,6 +23,7 @@ describe("followZScaling helper", () => {
     followZScaling(camera, Z_SCALE_RATIO);
 
     const scaledFocalZ = FOCAL_Z * Z_SCALE_RATIO;
+
     expect(camera.getFocalPoint()).toStrictEqual([FOCAL_X, FOCAL_Y, scaledFocalZ]);
     expect(camera.getPosition()).toStrictEqual([
       POSITION_X,
@@ -69,6 +70,7 @@ describe("explodeAlongZ helper", () => {
     explodeAlongZ(compactPoints, points, [0, 1, 0, 1, EXPLODED_Z_MIN, EXPLODED_Z_MAX]);
 
     const middleZ = (EXPLODED_Z_MIN + EXPLODED_Z_MAX) / 2;
+
     expect([...points]).toStrictEqual([
       1,
       2,
@@ -105,6 +107,7 @@ describe("followCenter helper", () => {
     followCenter(camera, [0, 1, 0, 1, 0, COMPACT_Z_MAX], [0, 1, 0, 1, 0, EXPLODED_TOP]);
 
     const offset = (EXPLODED_TOP - COMPACT_Z_MAX) / 2;
+
     expect(camera.getFocalPoint()).toStrictEqual([FOCAL_X, FOCAL_Y, FOCAL_Z + offset]);
     expect(camera.getPosition()).toStrictEqual([POSITION_X, POSITION_Y, POSITION_Z + offset]);
     expect(camera.getDirectionOfProjection()).toStrictEqual(directionOfProjection);

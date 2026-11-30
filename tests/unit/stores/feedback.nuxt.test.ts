@@ -25,6 +25,7 @@ describe("feedback store", () => {
   describe("state", () => {
     test("initial state", () => {
       const feedbackStore = useFeedbackStore();
+
       expectTypeOf(feedbackStore.feedbacks).toEqualTypeOf([]);
       expectTypeOf(feedbackStore.server_error).toBeBoolean();
     });
@@ -35,9 +36,12 @@ describe("feedback store", () => {
       test("add_error", () => {
         const feedbackStore = useFeedbackStore();
         feedbackStore.add_error(ERROR_500, "/test", "test message", "test description");
+
         expect(feedbackStore.feedbacks).toHaveLength(1);
+
         const [feedback] = feedbackStore.feedbacks;
         assertIsDefined(feedback);
+
         expect(feedback.type).toBe("error");
       });
 
@@ -45,8 +49,11 @@ describe("feedback store", () => {
         const feedbackStore = useFeedbackStore();
         feedbackStore.feedbacks_timeout_miliseconds = 500;
         feedbackStore.add_error(ERROR_500, "/test", "test message", "test description");
+
         expect(feedbackStore.feedbacks).toHaveLength(1);
+
         vi.runAllTimers();
+
         expect(feedbackStore.feedbacks).toHaveLength(0);
       });
     });
@@ -56,11 +63,16 @@ describe("feedback store", () => {
         const feedbackStore = useFeedbackStore();
         feedbackStore.feedbacks_timeout_miliseconds = 500;
         feedbackStore.add_success("test description");
+
         expect(feedbackStore.feedbacks).toHaveLength(1);
+
         const [feedback] = feedbackStore.feedbacks;
         assertIsDefined(feedback);
+
         expect(feedback.type).toBe("success");
+
         vi.runAllTimers();
+
         expect(feedbackStore.feedbacks).toHaveLength(0);
       });
     });
@@ -70,11 +82,16 @@ describe("feedback store", () => {
         const feedbackStore = useFeedbackStore();
         feedbackStore.feedbacks_timeout_miliseconds = 500;
         feedbackStore.add_warning("test warning description");
+
         expect(feedbackStore.feedbacks).toHaveLength(1);
+
         const [feedback] = feedbackStore.feedbacks;
         assertIsDefined(feedback);
+
         expect(feedback.type).toBe("warning");
+
         vi.runAllTimers();
+
         expect(feedbackStore.feedbacks).toHaveLength(0);
       });
 
@@ -84,8 +101,11 @@ describe("feedback store", () => {
         feedbackStore.add_warning("test description", { label: "Edit CRS", onClick });
         const [feedback] = feedbackStore.feedbacks;
         assertIsDefined(feedback);
+
         expect(feedback.action?.label).toBe("Edit CRS");
+
         feedback.action?.onClick();
+
         expect(onClick).toHaveBeenCalledExactlyOnceWith();
       });
 
@@ -94,6 +114,7 @@ describe("feedback store", () => {
         feedbackStore.add_warning("test description");
         const [feedback] = feedbackStore.feedbacks;
         assertIsDefined(feedback);
+
         expect(feedback).not.toHaveProperty("action");
       });
     });
@@ -102,10 +123,13 @@ describe("feedback store", () => {
       test("delete_feedback", () => {
         const feedbackStore = useFeedbackStore();
         feedbackStore.add_success("test description");
+
         expect(feedbackStore.feedbacks).toHaveLength(1);
+
         const [feedback] = feedbackStore.feedbacks;
         assertIsDefined(feedback);
         feedbackStore.delete_feedback(feedback.id);
+
         expect(feedbackStore.feedbacks).toHaveLength(0);
       });
     });
@@ -114,8 +138,11 @@ describe("feedback store", () => {
       test("set_server_error", () => {
         const feedbackStore = useFeedbackStore();
         feedbackStore.set_server_error(true);
+
         expect(feedbackStore.server_error).toBe(true);
+
         feedbackStore.set_server_error(false);
+
         expect(feedbackStore.server_error).toBe(false);
       });
     });
@@ -125,6 +152,7 @@ describe("feedback store", () => {
         const feedbackStore = useFeedbackStore();
         feedbackStore.set_server_error(true);
         feedbackStore.delete_server_error();
+
         expect(feedbackStore.server_error).toBe(false);
       });
     });

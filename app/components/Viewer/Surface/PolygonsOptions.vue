@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { MenuItemIndex, Tooltip } from "@ogw_front/types/ui";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import PolygonalSurfacePolygons from "@ogw_front/assets/viewer_svgs/surface_triangles.svg";
@@ -16,10 +17,9 @@ const { applyBatchStyle } = useBatchStyle();
 
 interface Props {
   dataId: DataId;
-  index: number;
-  tooltip?: string;
+  index: MenuItemIndex;
+  tooltip?: Tooltip;
 }
-
 const { dataId, index, tooltip = "Polygons options" } = defineProps<Props>();
 
 const visibility = computed<Visibility>({

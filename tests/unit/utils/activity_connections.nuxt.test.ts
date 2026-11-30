@@ -39,6 +39,7 @@ describe("watchMicroserviceConnections()", () => {
     registerFakeMicroservice();
     watchMicroserviceConnections();
     await nextTick();
+
     expect(useActivityStore().entries).toHaveLength(0);
   });
 
@@ -50,6 +51,7 @@ describe("watchMicroserviceConnections()", () => {
     await nextTick();
     microservice.status = Status.NOT_CONNECTED;
     await nextTick();
+
     expect(activityStore.entries).toHaveLength(2);
     expect(activityStore.entries[FIRST_INDEX]).toMatchObject({
       source: "back",

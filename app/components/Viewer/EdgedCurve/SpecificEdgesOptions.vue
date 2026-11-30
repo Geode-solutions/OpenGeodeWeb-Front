@@ -2,6 +2,7 @@
 import type { EdgeWidth, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import EdgedCurveEdges from "@ogw_front/assets/viewer_svgs/edged_curve_edges.svg";
+import type { MenuItemIndex } from "@ogw_front/types/ui";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import ViewerEdgedCurveSpecificEdgesColoring from "@ogw_front/components/Viewer/EdgedCurve/SpecificEdgesColoring.vue";
@@ -17,9 +18,8 @@ const { applyBatchStyle } = useBatchStyle();
 
 interface Props {
   dataId: DataId;
-  index: number;
+  index: MenuItemIndex;
 }
-
 const { dataId, index } = defineProps<Props>();
 
 const visibility = computed<Visibility>({
