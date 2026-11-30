@@ -1,8 +1,17 @@
-import { describe, expect, test } from "vitest";
-
-import type { Vector3 } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
-import { centerCameraOnPosition } from "@ogw_internal/stores/hybrid_viewer/camera";
+// Third party imports
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
+
+// Local imports
+import type { CameraOptions, Vector3 } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
+import { mockViewer, sentTo } from "@ogw_tests/unit/stores/scenes_helpers";
+import { centerCameraOnPosition } from "@ogw_internal/stores/hybrid_viewer/camera";
+import { disposeSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
+import { setupActivePinia } from "@ogw_tests/utils";
+import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useScenesStore } from "@ogw_front/stores/scenes";
 
 const INITIAL_CAMERA_Z = 100;
 const PICKED_X = 20;
@@ -33,5 +42,87 @@ describe("centerCameraOnPosition helper", () => {
 
     expect(camera.getPosition()).toStrictEqual([0, 0, INITIAL_CAMERA_Z]);
     expect(camera.getFocalPoint()).toStrictEqual([0, 0, 0]);
+  });
+});
+
+const LINKED_POSITION: Vector3 = [PICKED_X, PICKED_Y, PICKED_Z];
+const VIEW_ANGLE = 30;
+const FAR_CLIPPING = 200;
+const CAMERA_OPTIONS: CameraOptions = {
+  focal_point: [0, 0, 0],
+  view_up: [0, 1, 0],
+  position: LINKED_POSITION,
+  view_angle: VIEW_ANGLE,
+  clipping_range: [1, FAR_CLIPPING],
+  distance: INITIAL_CAMERA_Z,
+};
+
+// A scene viewer drawing with a real vtk.js camera
+function createdViewer(sceneId: string): ReturnType<typeof vtkCamera> {
+  const camera = vtkCamera();
+  const renderer = {
+    getActiveCamera: (): typeof camera => camera,
+    getActors: (): never[] => [],
+    resetCameraClippingRange: vi.fn<() => void>(),
+  };
+  const renderWindow = {
+    getRenderer: (): typeof renderer => renderer,
+    getRenderWindow: (): { render: () => void } => ({ render: vi.fn<() => void>() }),
+  };
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  useHybridViewerCore(sceneId).genericRenderWindow.value = renderWindow as never;
+  return camera;
+}
+
+// Scene 1 and scene 2 are linked, scene 3 is not
+function linkScenes(): void {
+  const scenes = ["scene_1", "scene_2", "scene_3"];
+  useScenesStore().importStores({
+    scenes: scenes.map((id) => ({ id, name: id, view_id: `view_${id}` })),
+    contents: Object.fromEntries(scenes.map((id) => [id, []])),
+    links: [{ id: "link_scene_2", sceneIds: ["scene_1", "scene_2"], channels: ["camera"] }],
+    lastUsedSceneId: "scene_1",
+    counter: scenes.length,
+  });
+}
+
+describe("camera link", () => {
+  beforeEach(() => {
+    setupActivePinia();
+    linkScenes();
+  });
+
+  afterEach(() => {
+    for (const sceneId of ["scene_1", "scene_2", "scene_3"]) {
+      disposeSceneScope(sceneId);
+    }
+  });
+
+  test("propagateCamera does not re-propagate", async () => {
+    const request = mockViewer();
+    createdViewer("scene_1");
+    const linkedCamera = createdViewer("scene_2");
+
+    await useHybridViewerStore("scene_1").setCameraOptions(CAMERA_OPTIONS);
+
+    expect(sentTo(request, viewer_schemas.opengeodeweb_viewer.viewer.update_camera)).toStrictEqual([
+      "scene_1",
+      "scene_2",
+    ]);
+    expect(linkedCamera.getPosition()).toStrictEqual(LINKED_POSITION);
+  });
+
+  test("propagateCamera ignores unlinked scenes", async () => {
+    const request = mockViewer();
+    createdViewer("scene_1");
+    createdViewer("scene_2");
+    const unlinkedCamera = createdViewer("scene_3");
+
+    await useHybridViewerStore("scene_3").setCameraOptions(CAMERA_OPTIONS);
+
+    expect(sentTo(request, viewer_schemas.opengeodeweb_viewer.viewer.update_camera)).toStrictEqual([
+      "scene_3",
+    ]);
+    expect(unlinkedCamera.getPosition()).toStrictEqual(LINKED_POSITION);
   });
 });

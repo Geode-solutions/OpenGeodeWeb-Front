@@ -43,10 +43,10 @@ async function restoreScene(
     }),
   );
   if (zScale.value !== 1) {
-    await setZScaling(zScale.value);
+    await setZScaling(zScale.value, false);
   }
   if (camera) {
-    await useHybridViewerCamera(sceneId).setCameraOptions(camera);
+    await useHybridViewerCamera(sceneId).setCameraOptions(camera, false);
   }
 }
 

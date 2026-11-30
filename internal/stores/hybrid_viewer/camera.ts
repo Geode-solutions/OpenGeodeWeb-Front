@@ -5,6 +5,7 @@ import type { CameraOptions } from "./vtk_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { animateCameraOrientation } from "./camera_orientation";
+import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
 import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -12,7 +13,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 interface HybridViewerCamera {
   camera_options: Record<string, unknown>;
-  setCameraOptions: (options: CameraOptions) => Promise<void>;
+  setCameraOptions: (options: CameraOptions, propagate?: boolean) => Promise<void>;
   syncRemoteCamera: () => void;
   syncRemoteCameraAsync: () => Promise<void>;
   setCamera: (targetCameraOptions: CameraOptions) => void;
@@ -33,8 +34,8 @@ function isCameraOptions(
 function createHybridViewerCamera(sceneId: SceneId): HybridViewerCamera {
   const camera_options = reactive<Record<string, unknown>>({});
 
-  // Moves the local and the viewer cameras
-  async function setCameraOptions(options: CameraOptions): Promise<void> {
+  // Moves the local and the viewer cameras, then the cameras of the linked scenes, which do not propagate back
+  async function setCameraOptions(options: CameraOptions, propagate = true): Promise<void> {
     const { genericRenderWindow, remoteRender } = useHybridViewerCore(sceneId);
     let sentOptions = options;
     if (genericRenderWindow.value) {
@@ -51,6 +52,10 @@ function createHybridViewerCamera(sceneId: SceneId): HybridViewerCamera {
     });
     await remoteRender();
     Object.assign(camera_options, sentOptions);
+    if (propagate) {
+      const scenesStore = await loadScenesStore();
+      await scenesStore.propagateCamera(sceneId);
+    }
   }
 
   async function syncRemoteCameraAsync(): Promise<void> {
@@ -161,6 +166,7 @@ interface CameraSnapshot {
   camera_options?: CameraOptions;
 }
 
+// Each scene restores its own z-scaling: the linked scenes have theirs in the snapshot
 async function applySnapshot(
   sceneId: SceneId,
   snapshot: CameraSnapshot | undefined,
@@ -169,7 +175,7 @@ async function applySnapshot(
     return;
   }
   if (typeof snapshot.zScale === "number") {
-    await useHybridViewerScene(sceneId).setZScaling(snapshot.zScale);
+    await useHybridViewerScene(sceneId).setZScaling(snapshot.zScale, false);
   }
   if (snapshot.camera_options) {
     useHybridViewerCamera(sceneId).setCamera(snapshot.camera_options);

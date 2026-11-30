@@ -1,14 +1,13 @@
 // Local imports
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
 import type { CameraPositionRecord } from "@ogw_internal/database/tables/camera_positions";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { cameraPositionsDb } from "@ogw_internal/database/database.js";
 import { liveObservable } from "@ogw_front/utils/live_observable";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useObservable } from "@vueuse/rxjs";
-import { useViewerStore } from "@ogw_front/stores/viewer";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 // oxlint-disable-next-line max-lines-per-function
 export const useCameraManagerStore = defineStore("cameraManager", () => {
-  const viewerStore = useViewerStore();
   // Keyed by an auto-incremented number
   const cameraPositionsTable = cameraPositionsDb();
 
@@ -34,12 +33,11 @@ export const useCameraManagerStore = defineStore("cameraManager", () => {
     });
   }
 
-  async function restoreCameraPosition(id: number): Promise<void> {
+  // The position applies to the given scene, and to the scenes linked to its camera
+  async function restoreCameraPosition(sceneId: SceneId, id: number): Promise<void> {
     const position = await cameraPositionsTable.get(id);
     if (position) {
-      const schema = viewer_schemas.opengeodeweb_viewer.viewer.update_camera;
-      const params = { camera_options: position.camera_options };
-      await viewerStore.request({ schema, params });
+      await useHybridViewerStore(sceneId).setCameraOptions(position.camera_options);
     }
   }
 

@@ -15,6 +15,7 @@ import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { getCameraOptions } from "./camera_animation";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
+import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
 import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { newInstance as vtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
@@ -70,7 +71,7 @@ interface HybridViewerScene {
   addItem: (dataId: DataId) => Promise<void>;
   removeItem: (dataId: DataId) => void;
   setVisibility: (dataId: DataId, visibility: Visibility) => void;
-  setZScaling: (z_scale: number) => Promise<void>;
+  setZScaling: (z_scale: number, propagate?: boolean) => Promise<void>;
   setBackgroundColor: (color: ViewerSetBackgroundColorParams["color"]) => Promise<void>;
   clear: () => void;
 }
@@ -125,7 +126,8 @@ function createHybridViewerScene(sceneId: SceneId): HybridViewerScene {
     renderWindow.render();
   }
 
-  async function setZScaling(z_scale: number): Promise<void> {
+  // Stretches the local and the viewer scenes, then the linked scenes, which do not propagate back
+  async function setZScaling(z_scale: number, propagate = true): Promise<void> {
     const { genericRenderWindow, remoteRender } = useHybridViewerCore(sceneId);
     const ratio = z_scale / zScale.value;
     zScale.value = z_scale;
@@ -156,6 +158,10 @@ function createHybridViewerScene(sceneId: SceneId): HybridViewerScene {
       },
     });
     await remoteRender();
+    if (propagate) {
+      const scenesStore = await loadScenesStore();
+      await scenesStore.propagateCamera(sceneId);
+    }
   }
 
   async function setBackgroundColor(color: ViewerSetBackgroundColorParams["color"]): Promise<void> {

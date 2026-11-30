@@ -1,7 +1,7 @@
 // Third party imports
+import { ref, toRaw } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { defineStore } from "pinia";
-import { ref } from "vue";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
@@ -21,6 +21,8 @@ import {
   removeFromSceneStores,
 } from "@ogw_internal/stores/scenes/scene_stores";
 import { joinLink, leaveLinks, linkedScenes } from "@ogw_internal/stores/scenes/links";
+import { isCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
@@ -156,6 +158,24 @@ export const useScenesStore = defineStore("scenes", () => {
     links.value = leaveLinks(links.value, sceneId);
   }
 
+  // The scenes linked on camera take the z-scaling and the camera of the scene, without propagating them back
+  async function propagateCamera(sceneId: SceneId): Promise<void> {
+    const source = useHybridViewerStore(sceneId);
+    if (!isCameraOptions(source.camera_options)) {
+      return;
+    }
+    const options = structuredClone(toRaw(source.camera_options));
+    await Promise.all(
+      linkedScenes(links.value, sceneId, "camera").map(async (targetId) => {
+        const target = useHybridViewerStore(targetId);
+        if (target.zScale !== source.zScale) {
+          await target.setZScaling(source.zScale, false);
+        }
+        await target.setCameraOptions(options, false);
+      }),
+    );
+  }
+
   function setLastUsed(sceneId: SceneId): void {
     lastUsedSceneId.value = sceneId;
   }
@@ -197,6 +217,7 @@ export const useScenesStore = defineStore("scenes", () => {
     addData,
     removeData,
     unlink,
+    propagateCamera,
     setLastUsed,
     exportStores,
     importStores,
