@@ -4,7 +4,6 @@ import "@kitware/vtk.js/Rendering/OpenGL/Profiles/Geometry";
 import type { Vector3 } from "@kitware/vtk.js/types";
 import { connectImageStream } from "@kitware/vtk.js/Rendering/Misc/RemoteView";
 import { initWebSocketClient } from "@ogw_internal/utils/ws_client";
-import opengeodeweb_viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { type ViewerRequestArgs, callViewer } from "./viewer_helpers/request.js";
@@ -21,6 +20,7 @@ import {
 import { useMicroserviceVersion, useRequestCounter } from "@ogw_internal/stores/microservice";
 import { Status } from "@ogw_front/utils/status";
 import { afterViewerReset } from "@ogw_front/composables/viewer_reset";
+import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 import type { JsonRpcSchema, RequestHandlers, ResponseOf } from "@ogw_shared/utils/types.js";
@@ -118,12 +118,11 @@ export const useViewerStore = defineStore(
           connectImageStream(client.value.getConnection().getSession());
           // oxlint-disable-next-line no-unsafe-type-assertion -- endBusy is not part of the RpcClient type.
           (client.value as unknown as { endBusy: () => void }).endBusy();
-          const schema = opengeodeweb_viewer_schemas.opengeodeweb_viewer.viewer.reset_visualization;
-          const timeout = undefined;
-          await request({
-            schema,
-            timeout,
-          });
+          // A new viewer holds no scene: the project shows at least one
+          const scenesStore = await loadScenesStore();
+          if (scenesStore.scenes.length === 0) {
+            await scenesStore.createScene("empty");
+          }
           await afterViewerReset(request);
           status.value = Status.CONNECTED;
         } catch (error) {
