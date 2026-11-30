@@ -136,7 +136,7 @@ export const useScenesStore = defineStore("scenes", () => {
     if (scenes.value.length <= 1) {
       throw new Error("The last scene cannot be closed");
     }
-    disposeSceneStores(sceneId);
+    await disposeSceneStores(sceneId);
     await useViewerStore().request({
       schema: viewerSchemas.delete_scene,
       params: { scene_id: sceneId },

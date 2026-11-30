@@ -48,6 +48,16 @@ describe("data style store by scene", () => {
     ]);
   });
 
+  test("clear deletes the styles of its scene only", async () => {
+    await useDataStyleStore("scene_1").addDataStyle(meshId, "PointSet3D");
+    await useDataStyleStore("scene_2").addDataStyle(meshId, "PointSet3D");
+
+    await useDataStyleStore("scene_2").clear();
+
+    await expect(storedStyle("scene_1", meshId)).resolves.toBeDefined();
+    await expect(storedStyle("scene_2", meshId)).resolves.toBeUndefined();
+  });
+
   test("a duplicated scene styles its own copy", async () => {
     mockViewer();
     const source = useDataStyleStore("scene_1");

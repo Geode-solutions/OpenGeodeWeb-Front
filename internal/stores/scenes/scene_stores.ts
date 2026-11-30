@@ -7,6 +7,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 import type { DataItem } from "@ogw_internal/database/tables/data";
 import type { SceneId } from "./types";
 import { disposeSceneScope } from "./scene_scope";
+import { treeviewConfigDb } from "@ogw_internal/database/database";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
@@ -100,8 +101,10 @@ async function duplicateSceneStores(
   Object.assign(hybridViewerStore.camera_options, structuredClone(toRaw(camera_options)));
 }
 
-// The stores of a closed scene are no longer saved in projects
-function disposeSceneStores(sceneId: SceneId): void {
+// The stores of a closed scene are no longer saved in projects, nor its rows in the database
+async function disposeSceneStores(sceneId: SceneId): Promise<void> {
+  await useDataStyleStore(sceneId).clear();
+  await treeviewConfigDb().delete(sceneId);
   const appStore = useAppStore();
   for (const store of [
     useDataStyleStore(sceneId),

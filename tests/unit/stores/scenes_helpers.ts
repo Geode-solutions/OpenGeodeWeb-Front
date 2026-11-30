@@ -35,6 +35,7 @@ function fakeSceneStore(storeId: string, sceneId: string): Record<string, unknow
     applyAllStylesFromState: resolves(),
     exportStores: vi.fn<() => object>(() => ({})),
     importStores: resolves(),
+    clear: resolves(),
     finalizeImportSelection: vi.fn<() => void>(),
   };
   fakeStores.set(key, instance);
