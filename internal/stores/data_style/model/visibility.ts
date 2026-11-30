@@ -36,7 +36,7 @@ function useModelVisibilityStyle(
 ): UseModelVisibilityStyleReturn {
   const dataStore = useDataStore();
   const dataStyleState = useDataStyleState(sceneId);
-  const hybridViewerStore = useHybridViewerStore();
+  const hybridViewerStore = useHybridViewerStore(sceneId);
   const viewerStore = useViewerStore();
   const modelCommonStyle = useModelCommonStyle(sceneId);
   function modelVisibility(modelId: ModelId): Visibility | undefined {

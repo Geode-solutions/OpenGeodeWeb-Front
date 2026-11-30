@@ -24,7 +24,7 @@ interface ImageStyleStore {
 // An image shows its own colors: only its visibility and its opacity are styled
 // oxlint-disable-next-line max-lines-per-function
 export function useImageStyle(sceneId: SceneId): ImageStyleStore {
-  const hybridViewerStore = useHybridViewerStore();
+  const hybridViewerStore = useHybridViewerStore(sceneId);
   const viewerStore = useViewerStore();
   const dataStyleState = useDataStyleState(sceneId);
 

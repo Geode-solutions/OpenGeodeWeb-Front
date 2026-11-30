@@ -31,7 +31,7 @@ export function useSceneStyle(sceneId: SceneId): {
   importSceneStyle: (snapshot: SceneStyle | undefined) => Promise<void>;
 } {
   const viewerStore = useViewerStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const hybridViewerStore = useHybridViewerStore(sceneId);
   const { sceneStyle } = useDataStyleState(sceneId);
   const sceneStyleTable = sceneStyleDb();
 

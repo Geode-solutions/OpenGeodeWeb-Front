@@ -21,7 +21,7 @@ interface MeshBaseStyle {
 }
 
 export function useMeshBaseStyle(sceneId: SceneId): MeshBaseStyle {
-  const hybridViewerStore = useHybridViewerStore();
+  const hybridViewerStore = useHybridViewerStore(sceneId);
   const viewerStore = useViewerStore();
   const dataStyleState = useDataStyleState(sceneId);
 

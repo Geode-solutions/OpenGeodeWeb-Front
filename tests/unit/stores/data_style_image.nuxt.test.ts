@@ -71,7 +71,7 @@ describe("data style store with images", () => {
     const request = mockViewer();
     mockHybridVisibility();
     mockImageItem(imageId, type);
-    const hybridViewerStore = useHybridViewerStore();
+    const hybridViewerStore = useHybridViewerStore("scene_1");
     hybridViewerStore.setBackgroundColor = mockAs<typeof hybridViewerStore.setBackgroundColor>(
       vi.fn<() => Promise<void>>().mockResolvedValue(),
     );
