@@ -15,7 +15,7 @@ import {
 } from "@ogw_internal/stores/scenes/types";
 import {
   addToSceneStores,
-  deleteFromProject,
+  deleteHiddenFromProject,
   disposeSceneStores,
   duplicateSceneStores,
   removeFromSceneStores,
@@ -51,6 +51,7 @@ export const useScenesStore = defineStore("scenes", () => {
   const lastUsedSceneId = ref<SceneId>(INITIAL_SCENE_ID);
   // Scene ids are never reused: scene_<counter>
   const counter = ref(0);
+  const importState = useImportState(scenes);
 
   // A scene and the scenes linked to it on content, keeping those where the data is shown or not
   function contentTargets(sceneId: SceneId, dataId: DataId, shown: boolean): SceneId[] {
@@ -71,18 +72,6 @@ export const useScenesStore = defineStore("scenes", () => {
     );
   }
 
-  // A data stays in the project while a scene shows it
-  async function deleteIfHidden(dataIds: readonly DataId[]): Promise<void> {
-    const shown = new Set(Object.values(contents.value).flat());
-    await Promise.all(
-      dataIds
-        .filter((dataId) => !shown.has(dataId))
-        .map(async (dataId) => {
-          await deleteFromProject(dataId);
-        }),
-    );
-  }
-
   async function removeData(sceneId: SceneId, dataId: DataId): Promise<void> {
     const targets = contentTargets(sceneId, dataId, true);
     // A data the scene does not show is neither removed nor deleted
@@ -97,7 +86,7 @@ export const useScenesStore = defineStore("scenes", () => {
         await removeFromSceneStores(targetId, dataId);
       }),
     );
-    await deleteIfHidden([dataId]);
+    await deleteHiddenFromProject(contents.value, [dataId]);
   }
 
   async function newScene(): Promise<SceneId> {
@@ -154,7 +143,7 @@ export const useScenesStore = defineStore("scenes", () => {
     if (lastUsedSceneId.value === sceneId) {
       lastUsedSceneId.value = scenes.value[0]?.id ?? INITIAL_SCENE_ID;
     }
-    await deleteIfHidden(closedContent);
+    await deleteHiddenFromProject(contents.value, closedContent);
   }
 
   // The scene keeps what it shows and diverges from its group
@@ -195,6 +184,7 @@ export const useScenesStore = defineStore("scenes", () => {
     links.value = [];
     lastUsedSceneId.value = INITIAL_SCENE_ID;
     counter.value = 0;
+    importState.pendingImports.value = [];
   }
 
   // The viewer may hold the scenes of an earlier connection, after a reload or a reconnection: the viewer and the
@@ -216,7 +206,7 @@ export const useScenesStore = defineStore("scenes", () => {
     links,
     lastUsedSceneId,
     counter,
-    ...useImportState(scenes),
+    ...importState,
     createScene,
     closeScene,
     addData,

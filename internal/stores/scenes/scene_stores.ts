@@ -73,6 +73,21 @@ async function deleteFromProject(dataId: DataId): Promise<void> {
   await dataStore.deleteItem(dataId);
 }
 
+// A data stays in the project while a scene shows it
+async function deleteHiddenFromProject(
+  contents: Readonly<Record<SceneId, readonly DataId[]>>,
+  dataIds: readonly DataId[],
+): Promise<void> {
+  const shown = new Set(Object.values(contents).flat());
+  await Promise.all(
+    dataIds
+      .filter((dataId) => !shown.has(dataId))
+      .map(async (dataId) => {
+        await deleteFromProject(dataId);
+      }),
+  );
+}
+
 // Copies what the source scene shows, its styles, its tree and its camera
 async function duplicateSceneStores(
   sourceId: SceneId,
@@ -119,7 +134,7 @@ async function disposeSceneStores(sceneId: SceneId): Promise<void> {
 
 export {
   addToSceneStores,
-  deleteFromProject,
+  deleteHiddenFromProject,
   disposeSceneStores,
   duplicateSceneStores,
   removeFromSceneStores,
