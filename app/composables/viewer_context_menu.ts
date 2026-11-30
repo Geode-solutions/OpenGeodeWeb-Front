@@ -1,14 +1,16 @@
 import { type MenuMetaData, useMenuStore } from "@ogw_front/stores/menu";
+import type { ModelComponentMenuPayload, TreeMenuPayload } from "@ogw_front/utils/treeview";
 import type { Ref, ShallowRef } from "vue";
 import { BASEMAP_GROUP_ID } from "@ogw_front/utils/basemap_tree";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { ModelComponentMenuType } from "@ogw_front/stores/menu_helpers/types";
 import type { Pixels } from "@ogw_front/types/ui";
-import type { TreeMenuPayload } from "@ogw_front/utils/treeview";
 import type { TreeNodeId } from "@ogw_front/types/identifiers";
 import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ViewerIdResult } from "@ogw_front/composables/use_overlapping_picker";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
+import { isModelComponentMenuType } from "@ogw_front/stores/menu_helpers/model";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useElementSize } from "@vueuse/core";
 
@@ -25,6 +27,23 @@ const SCENE_MENU_TARGET: MenuTarget = {
   id: "scene",
   meta_data: { viewer_object_type: "scene", geode_object_type: "scene" },
 };
+
+// The mesh type of a component, or of a component type row: its own id, else (a collection) its first component's
+async function modelComponentMenuType(
+  dataStore: ReturnType<typeof useDataStore>,
+  payload: ModelComponentMenuPayload,
+): Promise<ModelComponentMenuType | undefined> {
+  if (isModelComponentMenuType(payload.modelComponentType)) {
+    return payload.modelComponentType;
+  }
+  const componentId =
+    payload.context_type === "model_component" ? payload.itemId : payload.targetComponentIds?.[0];
+  if (componentId === undefined) {
+    return undefined;
+  }
+  const type = await dataStore.meshComponentType(payload.modelId, componentId);
+  return isModelComponentMenuType(type) ? type : undefined;
+}
 
 async function treeMenuTarget(
   dataStore: ReturnType<typeof useDataStore>,
@@ -52,7 +71,7 @@ async function treeMenuTarget(
       id: payload.itemId,
       meta_data: {
         viewer_object_type: "model_component",
-        geode_object_type: "component",
+        geode_object_type: await modelComponentMenuType(dataStore, payload),
         modelId: payload.modelId,
         pickedComponentId: payload.itemId,
       },
@@ -63,7 +82,7 @@ async function treeMenuTarget(
       id: payload.itemId,
       meta_data: {
         viewer_object_type: "model_component_type",
-        geode_object_type: "type",
+        geode_object_type: await modelComponentMenuType(dataStore, payload),
         modelId: payload.modelId,
         modelComponentType: payload.modelComponentType,
         targetComponentIds: payload.targetComponentIds,

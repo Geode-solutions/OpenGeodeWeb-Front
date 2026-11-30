@@ -1,6 +1,7 @@
 // Node imports
 
 // Third party imports
+import { expect } from "@playwright/test";
 
 // Local imports
 import {
@@ -79,6 +80,9 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   test("lines vertex attribute all lines", async ({ window }) => {
     await expandMeshComponentType(window, "Lines");
     await openModelComponentContextMenu(window, "00000000-", 0);
+    // Lines are edges themselves: no edges options
+    await expect(window.getByTestId("modelEdgesMenu")).toHaveCount(0);
+    await expect(window.getByTestId("modelPointsMenu")).toHaveCount(1);
     await setModelEdgesVertexAttribute(window, vertexAttributeName, { item: 0, colorMap: "vikO" });
     await moveMouseOutOfTheWay(window);
   });
