@@ -33,7 +33,7 @@ describe("data style store with images", () => {
     const request = mockViewer();
     mockHybridVisibility();
     mockImageItem(imageId, type);
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
     await dataStyleStore.addDataStyle(imageId, type);
     await vi.waitFor(() => {
       expect(dataStyleStore.styles[imageId]).toBeDefined();
@@ -53,12 +53,15 @@ describe("data style store with images", () => {
     const request = mockViewer();
     const setVisibility = mockHybridVisibility();
     mockImageItem(imageId, type);
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
 
     await dataStyleStore.setVisibility(imageId, false);
 
     expect(sentRequests(request)).toStrictEqual([
-      { schema: image_schemas.visibility, params: { id: imageId, visibility: false } },
+      {
+        schema: image_schemas.visibility,
+        params: { scene_id: "scene_1", id: imageId, visibility: false },
+      },
     ]);
     expect(setVisibility).toHaveBeenCalledWith(imageId, false);
     expect(dataStyleStore.objectVisibility(imageId)).toBe(false);
@@ -72,17 +75,20 @@ describe("data style store with images", () => {
     hybridViewerStore.setBackgroundColor = mockAs<typeof hybridViewerStore.setBackgroundColor>(
       vi.fn<() => Promise<void>>().mockResolvedValue(),
     );
-    await useDataStyleState().mutateStyle(imageId, { visibility: true, opacity: STORED_OPACITY });
+    await useDataStyleState("scene_1").mutateStyle(imageId, {
+      visibility: true,
+      opacity: STORED_OPACITY,
+    });
 
-    await useDataStyleStore().applyAllStylesFromState();
+    await useDataStyleStore("scene_1").applyAllStylesFromState();
 
     expect(sentRequests(request)).toContainEqual({
       schema: image_schemas.opacity,
-      params: { id: imageId, opacity: STORED_OPACITY },
+      params: { scene_id: "scene_1", id: imageId, opacity: STORED_OPACITY },
     });
     expect(sentRequests(request)).toContainEqual({
       schema: image_schemas.visibility,
-      params: { id: imageId, visibility: true },
+      params: { scene_id: "scene_1", id: imageId, visibility: true },
     });
   });
 });
