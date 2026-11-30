@@ -1,0 +1,67 @@
+// Third party imports
+import { type Ref, ref } from "vue";
+
+// Local imports
+import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import type { GeodeObjectTyped } from "@ogw_front/types/identifiers";
+import type { SceneRecord } from "./types";
+import type { TreeNode } from "@ogw_front/types/tree";
+import { useTreeviewStore } from "@ogw_front/stores/treeview";
+
+// A file being imported: shown in its type group while the back-end converts it, before its data exist
+interface PendingImport extends TreeNode, GeodeObjectTyped {
+  loading: true;
+}
+
+interface ImportState {
+  isImporting: Ref<boolean>;
+  pendingImports: Ref<PendingImport[]>;
+  whilePendingImport: <Result>(
+    geodeObjectType: GeodeObjectType,
+    filename: string,
+    conversion: Promise<Result>,
+  ) => Promise<Result>;
+}
+
+// An import is not specific to a scene: it is listed in the tree of every scene, by the scenes store
+function useImportState(scenes: Ref<readonly SceneRecord[]>): ImportState {
+  const isImporting = ref(false);
+  const pendingImports = ref<PendingImport[]>([]);
+  let lastPendingImport = 0;
+
+  function removePendingImport(id: string): void {
+    pendingImports.value = pendingImports.value.filter((pending) => pending.id !== id);
+    // Its type group shown or hidden as a whole may have selected it
+    for (const scene of scenes.value) {
+      const treeviewStore = useTreeviewStore(scene.id);
+      if (treeviewStore.selection.includes(id)) {
+        treeviewStore.selection = treeviewStore.selection.filter(
+          (selectionId) => selectionId !== id,
+        );
+      }
+    }
+  }
+
+  // The file is listed in the tree, by its name, until its conversion is done
+  async function whilePendingImport<Result>(
+    geodeObjectType: GeodeObjectType,
+    filename: string,
+    conversion: Promise<Result>,
+  ): Promise<Result> {
+    lastPendingImport += 1;
+    const id = `pending-import-${lastPendingImport}`;
+    const title = filename.split("/").pop() ?? filename;
+    pendingImports.value.push({ id, title, geode_object_type: geodeObjectType, loading: true });
+    try {
+      const result = await conversion;
+      return result;
+    } finally {
+      removePendingImport(id);
+    }
+  }
+
+  return { isImporting, pendingImports, whilePendingImport };
+}
+
+export type { ImportState, PendingImport };
+export { useImportState };

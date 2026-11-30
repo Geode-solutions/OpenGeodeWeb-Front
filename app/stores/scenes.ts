@@ -23,6 +23,7 @@ import {
 import { joinLink, leaveLinks, linkedScenes } from "@ogw_internal/stores/scenes/links";
 import { afterViewerReset } from "@ogw_front/composables/viewer_reset";
 import { propagateToLinkedScenes } from "@ogw_internal/stores/scenes/camera_link";
+import { useImportState } from "@ogw_internal/stores/scenes/import_state";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
@@ -215,6 +216,7 @@ export const useScenesStore = defineStore("scenes", () => {
     links,
     lastUsedSceneId,
     counter,
+    ...useImportState(scenes),
     createScene,
     closeScene,
     addData,

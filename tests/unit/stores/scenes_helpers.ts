@@ -26,6 +26,7 @@ function fakeSceneStore(storeId: string, sceneId: string): Record<string, unknow
     $dispose: vi.fn<() => void>(),
     zScale: 1,
     camera_options: {},
+    selection: [],
     addItem: resolves(),
     removeItem: vi.fn<() => void>(),
     closeView: vi.fn<() => void>(),

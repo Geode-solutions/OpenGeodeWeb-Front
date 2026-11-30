@@ -33,11 +33,6 @@ interface TreeviewChild extends TreeNode, GeodeIdentified, GeodeObjectTyped, Vie
   loading?: boolean;
 }
 
-// A file being imported: shown in its type group while the back-end converts it, before its data exist
-interface PendingImport extends TreeNode, GeodeObjectTyped {
-  loading: true;
-}
-
 type TreeviewGroup = TreeGroup<TreeviewChild>;
 
 interface TreeviewSnapshot {
@@ -96,8 +91,6 @@ interface TreeviewStoreSetup {
   opened_views: Ref<OpenedView[]>;
   panelWidth: Ref<number>;
   additionalPanelWidth: Ref<number>;
-  isImporting: Ref<boolean>;
-  pendingImports: Ref<PendingImport[]>;
   rowHeights: Ref<number[]>;
   hoveredModelId: Ref<string | undefined>;
   openedModelColor: (modelId: string) => string | undefined;
@@ -110,11 +103,6 @@ interface TreeviewStoreSetup {
     geodeId: GeodeId,
     viewerObjectType: ViewerObjectType,
   ) => void;
-  whilePendingImport: <Result>(
-    geodeObjectType: GeodeObjectType,
-    filename: string,
-    conversion: Promise<Result>,
-  ) => Promise<Result>;
   untilLoaded: <Result>(dataId: DataId, importing: Promise<Result>) => Promise<Result>;
   removeItem: (dataId: DataId) => void;
   renameItem: (dataId: DataId, newName: string) => void;
@@ -154,9 +142,6 @@ function setupTreeviewStore(sceneId: SceneId): TreeviewStoreSetup {
   const opened_views = ref<OpenedView[]>(defaultOpenedViews());
   const panelWidth = ref(PANEL_WIDTH);
   const additionalPanelWidth = ref(PANEL_WIDTH);
-  const isImporting = ref(false);
-  const pendingImports = ref<PendingImport[]>([]);
-  let lastPendingImport = 0;
   const pendingSelectionIds = ref<string[]>([]);
   const rowHeights = ref<number[]>([]);
   // Model hovered in the objects tree or on its model tree header: not saved
@@ -279,32 +264,6 @@ function setupTreeviewStore(sceneId: SceneId): TreeviewStoreSetup {
       );
     }
     selection.value = [...selection.value, dataId];
-  }
-
-  function removePendingImport(id: string): void {
-    pendingImports.value = pendingImports.value.filter((pending) => pending.id !== id);
-    // Its type group shown or hidden as a whole may have selected it
-    if (selection.value.includes(id)) {
-      selection.value = selection.value.filter((selectionId) => selectionId !== id);
-    }
-  }
-
-  // The file is listed in the tree, by its name, until its conversion is done
-  async function whilePendingImport<Result>(
-    geodeObjectType: GeodeObjectType,
-    filename: string,
-    conversion: Promise<Result>,
-  ): Promise<Result> {
-    lastPendingImport += 1;
-    const id = `pending-import-${lastPendingImport}`;
-    const title = filename.split("/").pop() ?? filename;
-    pendingImports.value.push({ id, title, geode_object_type: geodeObjectType, loading: true });
-    try {
-      const result = await conversion;
-      return result;
-    } finally {
-      removePendingImport(id);
-    }
   }
 
   // Added as loading, a data stops loading once its import is done, or has failed
@@ -473,7 +432,6 @@ function setupTreeviewStore(sceneId: SceneId): TreeviewStoreSetup {
     selection.value = [];
     activeItems.value = [];
     pendingSelectionIds.value = [];
-    pendingImports.value = [];
     opened_views.value = defaultOpenedViews();
   }
 
@@ -547,15 +505,12 @@ function setupTreeviewStore(sceneId: SceneId): TreeviewStoreSetup {
     opened_views,
     panelWidth,
     additionalPanelWidth,
-    isImporting,
-    pendingImports,
     rowHeights,
     hoveredModelId,
     openedModelColor,
     viewColor,
     setHoveredModel,
     addItem,
-    whilePendingImport,
     untilLoaded,
     removeItem,
     renameItem,
