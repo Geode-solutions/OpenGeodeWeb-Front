@@ -182,6 +182,13 @@ describe("scenes store", () => {
     expect(deleteItem).not.toHaveBeenCalled();
   });
 
+  test("createScene refuses a duplicate without source", async () => {
+    const scenesStore = useScenesStore();
+
+    await expect(scenesStore.createScene("duplicate")).rejects.toThrow("source scene");
+    expect(scenesStore.scenes).toHaveLength(1);
+  });
+
   test("closeScene refuses the last scene", async () => {
     const scenesStore = useScenesStore();
 

@@ -86,11 +86,7 @@ export const useScenesStore = defineStore("scenes", () => {
     await deleteIfHidden([dataId]);
   }
 
-  // A duplicated scene shows the data of its source: the last used scene by default
-  async function createScene(mode: SceneMode, sourceId?: SceneId): Promise<SceneId> {
-    if (scenes.value.length >= MAX_SCENES) {
-      throw new Error(`A project shows at most ${MAX_SCENES} scenes`);
-    }
+  async function newScene(): Promise<SceneId> {
     counter.value += 1;
     const sceneId = `scene_${counter.value}`;
     const { view_id } = await useViewerStore().request({
@@ -99,15 +95,26 @@ export const useScenesStore = defineStore("scenes", () => {
     });
     scenes.value.push({ id: sceneId, name: `Scene ${counter.value}`, view_id });
     contents.value[sceneId] = [];
-    if (mode === "empty") {
-      return sceneId;
+    return sceneId;
+  }
+
+  // A duplicated scene shows the data of its source scene, given by the caller
+  async function createScene(mode: SceneMode, sourceId?: SceneId): Promise<SceneId> {
+    if (scenes.value.length >= MAX_SCENES) {
+      throw new Error(`A project shows at most ${MAX_SCENES} scenes`);
     }
-    const source = sourceId ?? lastUsedSceneId.value;
-    const content = [...(contents.value[source] ?? [])];
+    if (mode === "empty") {
+      return newScene();
+    }
+    if (sourceId === undefined) {
+      throw new Error("A duplicated scene needs its source scene");
+    }
+    const sceneId = await newScene();
+    const content = [...(contents.value[sourceId] ?? [])];
     contents.value[sceneId] = content;
-    await duplicateSceneStores(source, sceneId, content);
+    await duplicateSceneStores(sourceId, sceneId, content);
     if (mode === "duplicate_linked") {
-      links.value = joinLink(links.value, source, sceneId, ["camera", "content"]);
+      links.value = joinLink(links.value, sourceId, sceneId, ["camera", "content"]);
     }
     return sceneId;
   }
