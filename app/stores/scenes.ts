@@ -1,0 +1,105 @@
+// Third party imports
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import { defineStore } from "pinia";
+import { ref } from "vue";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+
+// Local imports
+import {
+  INITIAL_SCENE_ID,
+  MAX_SCENES,
+  type SceneId,
+  type SceneLink,
+  type SceneMode,
+  type SceneRecord,
+} from "@ogw_internal/stores/scenes/types";
+import {
+  deleteFromProject,
+  disposeSceneStores,
+  duplicateSceneStores,
+} from "@ogw_internal/stores/scenes/scene_stores";
+import { joinLink, leaveLinks } from "@ogw_internal/stores/scenes/links";
+import { useViewerStore } from "@ogw_front/stores/viewer";
+
+const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
+
+export const useScenesStore = defineStore("scenes", () => {
+  const scenes = ref<SceneRecord[]>([]);
+  const contents = ref<Record<SceneId, DataId[]>>({});
+  const links = ref<SceneLink[]>([]);
+  const lastUsedSceneId = ref<SceneId>(INITIAL_SCENE_ID);
+  // Scene ids are never reused: scene_<counter>
+  const counter = ref(0);
+
+  // A data stays in the project while a scene shows it
+  async function deleteIfHidden(dataIds: readonly DataId[]): Promise<void> {
+    const shown = new Set(Object.values(contents.value).flat());
+    await Promise.all(
+      dataIds
+        .filter((dataId) => !shown.has(dataId))
+        .map(async (dataId) => {
+          await deleteFromProject(dataId);
+        }),
+    );
+  }
+
+  // A duplicated scene shows the data of its source: the last used scene by default
+  async function createScene(mode: SceneMode, sourceId?: SceneId): Promise<SceneId> {
+    if (scenes.value.length >= MAX_SCENES) {
+      throw new Error(`A project shows at most ${MAX_SCENES} scenes`);
+    }
+    counter.value += 1;
+    const sceneId = `scene_${counter.value}`;
+    const { view_id } = await useViewerStore().request({
+      schema: viewerSchemas.create_scene,
+      params: { scene_id: sceneId },
+    });
+    scenes.value.push({ id: sceneId, name: `Scene ${counter.value}`, view_id });
+    contents.value[sceneId] = [];
+    if (mode === "empty") {
+      return sceneId;
+    }
+    const source = sourceId ?? lastUsedSceneId.value;
+    const content = [...(contents.value[source] ?? [])];
+    contents.value[sceneId] = content;
+    await duplicateSceneStores(source, sceneId, content);
+    if (mode === "duplicate_linked") {
+      links.value = joinLink(links.value, source, sceneId, ["camera", "content"]);
+    }
+    return sceneId;
+  }
+
+  async function closeScene(sceneId: SceneId): Promise<void> {
+    if (scenes.value.length <= 1) {
+      throw new Error("The last scene cannot be closed");
+    }
+    disposeSceneStores(sceneId);
+    await useViewerStore().request({
+      schema: viewerSchemas.delete_scene,
+      params: { scene_id: sceneId },
+    });
+    links.value = leaveLinks(links.value, sceneId);
+    const closedContent = contents.value[sceneId] ?? [];
+    scenes.value = scenes.value.filter((scene) => scene.id !== sceneId);
+    Reflect.deleteProperty(contents.value, sceneId);
+    if (lastUsedSceneId.value === sceneId) {
+      lastUsedSceneId.value = scenes.value[0]?.id ?? INITIAL_SCENE_ID;
+    }
+    await deleteIfHidden(closedContent);
+  }
+
+  function setLastUsed(sceneId: SceneId): void {
+    lastUsedSceneId.value = sceneId;
+  }
+
+  return {
+    scenes,
+    contents,
+    links,
+    lastUsedSceneId,
+    counter,
+    createScene,
+    closeScene,
+    setLastUsed,
+  };
+});

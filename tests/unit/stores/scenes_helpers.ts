@@ -1,0 +1,101 @@
+// Third party imports
+import { type Mock, vi } from "vitest";
+
+// Local imports
+import { mockAs } from "@ogw_tests/utils";
+import { useDataStore } from "@ogw_front/stores/data";
+import { useViewerStore } from "@ogw_front/stores/viewer";
+
+// The stores of each scene are faked: only what the scenes store calls on them
+const fakeStores = new Map<string, Record<string, unknown>>();
+
+function resolves(): () => Promise<void> {
+  return vi.fn<() => Promise<void>>(async () => {
+    await Promise.resolve();
+  });
+}
+
+async function untilLoaded(_dataId: string, loading: Promise<void>): Promise<void> {
+  await loading;
+}
+
+function fakeSceneStore(storeId: string, sceneId: string): Record<string, unknown> {
+  const key = `${storeId}-${sceneId}`;
+  const instance = fakeStores.get(key) ?? {
+    $id: key,
+    $dispose: vi.fn<() => void>(),
+    zScale: 1,
+    camera_options: {},
+    addItem: resolves(),
+    removeItem: vi.fn<() => void>(),
+    closeView: vi.fn<() => void>(),
+    untilLoaded: vi.fn<typeof untilLoaded>(untilLoaded),
+    addDataStyle: resolves(),
+    applyDefaultStyle: resolves(),
+    applyAllStylesFromState: resolves(),
+    exportStores: vi.fn<() => object>(() => ({})),
+    importStores: resolves(),
+    finalizeImportSelection: vi.fn<() => void>(),
+  };
+  fakeStores.set(key, instance);
+  return instance;
+}
+
+const DATA_ID_LENGTH = 32;
+const DATA_ID = "a".repeat(DATA_ID_LENGTH);
+
+interface SentRequest {
+  schema: { $id: string };
+  params: Record<string, unknown>;
+}
+
+type Request = (request: SentRequest) => Promise<unknown>;
+
+// The viewer answers create_scene with a view of its own
+function mockViewer(): Mock<Request> {
+  const viewerStore = useViewerStore();
+  const request = vi.fn<Request>(async (sent) => {
+    await Promise.resolve();
+    return { view_id: `view_${String(sent.params.scene_id)}` };
+  });
+  viewerStore.request = mockAs<typeof viewerStore.request>(request);
+  return request;
+}
+
+function sentTo(request: Mock<Request>, schema: { $id: string }): unknown[] {
+  return request.mock.calls
+    .filter(([sent]) => sent.schema.$id === schema.$id)
+    .map(([sent]) => sent.params.scene_id);
+}
+
+// The data is registered in the viewer: the deletion from the project is spied
+function mockData(): { deleteItem: Mock<(dataId: string) => Promise<void>> } {
+  const dataStore = useDataStore();
+  const item = {
+    data_id: DATA_ID,
+    name: "data",
+    geode_id: "geode",
+    geode_object_type: "PointSet3D",
+    viewer_object_type: "mesh",
+  };
+  dataStore.item = mockAs<typeof dataStore.item>(
+    vi.fn<() => Promise<typeof item>>(async () => {
+      await Promise.resolve();
+      return item;
+    }),
+  );
+  dataStore.isRegistered = mockAs<typeof dataStore.isRegistered>(vi.fn<() => boolean>(() => true));
+  dataStore.deregisterObject = mockAs<typeof dataStore.deregisterObject>(
+    vi.fn<() => Promise<void>>(async () => {
+      await Promise.resolve();
+    }),
+  );
+  const deleteItem = vi.fn<(dataId: string) => Promise<void>>(async () => {
+    await Promise.resolve();
+  });
+  dataStore.deleteItem = mockAs<typeof dataStore.deleteItem>(deleteItem);
+  return { deleteItem };
+}
+
+export { DATA_ID, fakeSceneStore, fakeStores, mockData, mockViewer, sentTo };
+export type { Request };

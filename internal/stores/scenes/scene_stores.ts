@@ -1,0 +1,92 @@
+// Third party imports
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import { toRaw } from "vue";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+
+// Local imports
+import type { DataItem } from "@ogw_internal/database/tables/data";
+import type { SceneId } from "./types";
+import { disposeSceneScope } from "./scene_scope";
+import { useAppStore } from "@ogw_front/stores/app";
+import { useDataStore } from "@ogw_front/stores/data";
+import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewerStore } from "@ogw_front/stores/viewer";
+
+const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
+
+// Only the data the viewer holds a pipeline for is shown in the scene
+async function showInViewer(sceneId: SceneId, dataId: DataId): Promise<void> {
+  if (!useDataStore().isRegistered(dataId)) {
+    return;
+  }
+  await useViewerStore().request({
+    schema: viewerSchemas.add_to_scene,
+    params: { scene_id: sceneId, id: dataId },
+  });
+  await useHybridViewerStore(sceneId).addItem(dataId);
+}
+
+// Lists the data in the scene tree, loading until the scene shows it
+async function showItem(sceneId: SceneId, item: DataItem): Promise<void> {
+  const treeviewStore = useTreeviewStore(sceneId);
+  treeviewStore.addItem(
+    item.geode_object_type,
+    item.name,
+    item.data_id,
+    item.geode_id,
+    item.viewer_object_type,
+  );
+  await treeviewStore.untilLoaded(item.data_id, showInViewer(sceneId, item.data_id));
+}
+
+async function deleteFromProject(dataId: DataId): Promise<void> {
+  const dataStore = useDataStore();
+  await dataStore.deregisterObject(dataId);
+  await dataStore.deleteItem(dataId);
+}
+
+// Copies what the source scene shows, its styles, its tree and its camera
+async function duplicateSceneStores(
+  sourceId: SceneId,
+  sceneId: SceneId,
+  content: readonly DataId[],
+): Promise<void> {
+  const dataStore = useDataStore();
+  await Promise.all(
+    content.map(async (dataId) => {
+      await showItem(sceneId, await dataStore.item(dataId));
+    }),
+  );
+
+  const dataStyleStore = useDataStyleStore(sceneId);
+  await dataStyleStore.importStores(useDataStyleStore(sourceId).exportStores());
+  await dataStyleStore.applyAllStylesFromState();
+
+  const treeviewStore = useTreeviewStore(sceneId);
+  treeviewStore.importStores(useTreeviewStore(sourceId).exportStores());
+  treeviewStore.finalizeImportSelection();
+
+  // Applied by the scene's hybrid viewer once it is created
+  const hybridViewerStore = useHybridViewerStore(sceneId);
+  const { zScale, camera_options } = useHybridViewerStore(sourceId).exportStores();
+  hybridViewerStore.zScale = zScale;
+  Object.assign(hybridViewerStore.camera_options, structuredClone(toRaw(camera_options)));
+}
+
+// The stores of a closed scene are no longer saved in projects
+function disposeSceneStores(sceneId: SceneId): void {
+  const appStore = useAppStore();
+  for (const store of [
+    useDataStyleStore(sceneId),
+    useHybridViewerStore(sceneId),
+    useTreeviewStore(sceneId),
+  ]) {
+    store.$dispose();
+    appStore.unregisterStore(store.$id);
+  }
+  disposeSceneScope(sceneId);
+}
+
+export { deleteFromProject, disposeSceneStores, duplicateSceneStores };
