@@ -4,9 +4,11 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 // Local imports
 import {
+  DATA_ID,
   type Request,
   fakeSceneStore,
   fakeStores,
+  mockData,
   mockViewer,
   sentTo,
 } from "@ogw_tests/unit/stores/scenes_helpers";
@@ -50,6 +52,35 @@ describe("scenes store", () => {
     await useScenesStore().createScene("empty");
   });
 
+  test("createScene empty has no content", async () => {
+    const scenesStore = useScenesStore();
+    mockData();
+    await scenesStore.addData("scene_1", DATA_ID);
+
+    const sceneId = await scenesStore.createScene("empty");
+
+    expect(sceneId).toBe("scene_2");
+    expect(scenesStore.contents.scene_2).toStrictEqual([]);
+    expect(scenesStore.scenes.map((scene) => scene.view_id)).toStrictEqual([
+      "view_scene_1",
+      "view_scene_2",
+    ]);
+    expect(scenesStore.links).toStrictEqual([]);
+  });
+
+  test("createScene duplicate copies content without link", async () => {
+    const scenesStore = useScenesStore();
+    mockData();
+    await scenesStore.addData("scene_1", DATA_ID);
+
+    await scenesStore.createScene("duplicate", "scene_1");
+
+    expect(scenesStore.contents.scene_2).toStrictEqual([DATA_ID]);
+    expect(sentTo(request, viewer.add_to_scene)).toStrictEqual(["scene_1", "scene_2"]);
+    expect(fakeSceneStore("dataStyle", "scene_2").applyAllStylesFromState).toHaveBeenCalledWith();
+    expect(scenesStore.links).toStrictEqual([]);
+  });
+
   test("createScene duplicate_linked links camera and content", async () => {
     const scenesStore = useScenesStore();
 
@@ -75,6 +106,50 @@ describe("scenes store", () => {
     expect(scenesStore.scenes).toHaveLength(MAX_SCENES);
   });
 
+  test("addData propagates only through content links", async () => {
+    const scenesStore = useScenesStore();
+    mockData();
+    await scenesStore.createScene("duplicate_linked", "scene_1");
+    await scenesStore.createScene("duplicate", "scene_1");
+
+    await scenesStore.addData("scene_1", DATA_ID);
+
+    expect(scenesStore.contents).toStrictEqual({
+      scene_1: [DATA_ID],
+      scene_2: [DATA_ID],
+      scene_3: [],
+    });
+    expect(sentTo(request, viewer.add_to_scene)).toStrictEqual(["scene_1", "scene_2"]);
+  });
+
+  test("removeData keeps data shown elsewhere", async () => {
+    const scenesStore = useScenesStore();
+    const { deleteItem } = mockData();
+    await scenesStore.addData("scene_1", DATA_ID);
+    await scenesStore.createScene("duplicate", "scene_1");
+
+    await scenesStore.removeData("scene_1", DATA_ID);
+
+    expect(scenesStore.contents).toStrictEqual({
+      scene_1: [],
+      scene_2: [DATA_ID],
+    });
+    expect(sentTo(request, viewer.remove_from_scene)).toStrictEqual(["scene_1"]);
+    expect(deleteItem).not.toHaveBeenCalled();
+  });
+
+  test("removeData deletes data when last", async () => {
+    const scenesStore = useScenesStore();
+    const { deleteItem } = mockData();
+    await scenesStore.addData("scene_1", DATA_ID);
+    await scenesStore.createScene("duplicate_linked", "scene_1");
+
+    await scenesStore.removeData("scene_2", DATA_ID);
+
+    expect(scenesStore.contents).toStrictEqual({ scene_1: [], scene_2: [] });
+    expect(deleteItem).toHaveBeenCalledWith(DATA_ID);
+  });
+
   test("closeScene keeps the remaining link", async () => {
     const scenesStore = useScenesStore();
     await scenesStore.createScene("duplicate_linked", "scene_1");
@@ -92,6 +167,19 @@ describe("scenes store", () => {
     ]);
     expect(sentTo(request, viewer.delete_scene)).toStrictEqual(["scene_3"]);
     expect(fakeSceneStore("treeview", "scene_3").$dispose).toHaveBeenCalledWith();
+  });
+
+  test("closeScene drops a link of one", async () => {
+    const scenesStore = useScenesStore();
+    const { deleteItem } = mockData();
+    await scenesStore.addData("scene_1", DATA_ID);
+    await scenesStore.createScene("duplicate_linked", "scene_1");
+
+    await scenesStore.closeScene("scene_2");
+
+    expect(scenesStore.links).toStrictEqual([]);
+    expect(scenesStore.contents).toStrictEqual({ scene_1: [DATA_ID] });
+    expect(deleteItem).not.toHaveBeenCalled();
   });
 
   test("closeScene refuses the last scene", async () => {

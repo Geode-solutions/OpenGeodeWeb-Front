@@ -14,15 +14,18 @@ import {
   type SceneRecord,
 } from "@ogw_internal/stores/scenes/types";
 import {
+  addToSceneStores,
   deleteFromProject,
   disposeSceneStores,
   duplicateSceneStores,
+  removeFromSceneStores,
 } from "@ogw_internal/stores/scenes/scene_stores";
-import { joinLink, leaveLinks } from "@ogw_internal/stores/scenes/links";
+import { joinLink, leaveLinks, linkedScenes } from "@ogw_internal/stores/scenes/links";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
 
+// The only place that knows the content links: data are added to and removed from scenes here
 export const useScenesStore = defineStore("scenes", () => {
   const scenes = ref<SceneRecord[]>([]);
   const contents = ref<Record<SceneId, DataId[]>>({});
@@ -30,6 +33,25 @@ export const useScenesStore = defineStore("scenes", () => {
   const lastUsedSceneId = ref<SceneId>(INITIAL_SCENE_ID);
   // Scene ids are never reused: scene_<counter>
   const counter = ref(0);
+
+  // A scene and the scenes linked to it on content, keeping those where the data is shown or not
+  function contentTargets(sceneId: SceneId, dataId: DataId, shown: boolean): SceneId[] {
+    return [sceneId, ...linkedScenes(links.value, sceneId, "content")].filter(
+      (targetId) => (contents.value[targetId] ?? []).includes(dataId) === shown,
+    );
+  }
+
+  async function addData(sceneId: SceneId, dataId: DataId): Promise<void> {
+    const targets = contentTargets(sceneId, dataId, false);
+    for (const targetId of targets) {
+      contents.value[targetId] = [...(contents.value[targetId] ?? []), dataId];
+    }
+    await Promise.all(
+      targets.map(async (targetId) => {
+        await addToSceneStores(targetId, dataId);
+      }),
+    );
+  }
 
   // A data stays in the project while a scene shows it
   async function deleteIfHidden(dataIds: readonly DataId[]): Promise<void> {
@@ -41,6 +63,19 @@ export const useScenesStore = defineStore("scenes", () => {
           await deleteFromProject(dataId);
         }),
     );
+  }
+
+  async function removeData(sceneId: SceneId, dataId: DataId): Promise<void> {
+    const targets = contentTargets(sceneId, dataId, true);
+    for (const targetId of targets) {
+      contents.value[targetId] = (contents.value[targetId] ?? []).filter((id) => id !== dataId);
+    }
+    await Promise.all(
+      targets.map(async (targetId) => {
+        await removeFromSceneStores(targetId, dataId);
+      }),
+    );
+    await deleteIfHidden([dataId]);
   }
 
   // A duplicated scene shows the data of its source: the last used scene by default
@@ -88,6 +123,11 @@ export const useScenesStore = defineStore("scenes", () => {
     await deleteIfHidden(closedContent);
   }
 
+  // The scene keeps what it shows and diverges from its group
+  function unlink(sceneId: SceneId): void {
+    links.value = leaveLinks(links.value, sceneId);
+  }
+
   function setLastUsed(sceneId: SceneId): void {
     lastUsedSceneId.value = sceneId;
   }
@@ -100,6 +140,9 @@ export const useScenesStore = defineStore("scenes", () => {
     counter,
     createScene,
     closeScene,
+    addData,
+    removeData,
+    unlink,
     setLastUsed,
   };
 });

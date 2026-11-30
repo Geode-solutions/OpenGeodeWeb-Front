@@ -41,6 +41,31 @@ async function showItem(sceneId: SceneId, item: DataItem): Promise<void> {
   await treeviewStore.untilLoaded(item.data_id, showInViewer(sceneId, item.data_id));
 }
 
+// A data added to a scene gets the default style of that scene
+async function addToSceneStores(sceneId: SceneId, dataId: DataId): Promise<void> {
+  const item = await useDataStore().item(dataId);
+  const dataStyleStore = useDataStyleStore(sceneId);
+  await dataStyleStore.addDataStyle(dataId, item.geode_object_type);
+  await showItem(sceneId, item);
+  if (useDataStore().isRegistered(dataId)) {
+    await dataStyleStore.applyDefaultStyle(dataId);
+  }
+}
+
+async function removeFromSceneStores(sceneId: SceneId, dataId: DataId): Promise<void> {
+  const treeviewStore = useTreeviewStore(sceneId);
+  treeviewStore.removeItem(dataId);
+  treeviewStore.closeView(dataId);
+  useHybridViewerStore(sceneId).removeItem(dataId);
+  if (!useDataStore().isRegistered(dataId)) {
+    return;
+  }
+  await useViewerStore().request({
+    schema: viewerSchemas.remove_from_scene,
+    params: { scene_id: sceneId, id: dataId },
+  });
+}
+
 async function deleteFromProject(dataId: DataId): Promise<void> {
   const dataStore = useDataStore();
   await dataStore.deregisterObject(dataId);
@@ -89,4 +114,10 @@ function disposeSceneStores(sceneId: SceneId): void {
   disposeSceneScope(sceneId);
 }
 
-export { deleteFromProject, disposeSceneStores, duplicateSceneStores };
+export {
+  addToSceneStores,
+  deleteFromProject,
+  disposeSceneStores,
+  duplicateSceneStores,
+  removeFromSceneStores,
+};
