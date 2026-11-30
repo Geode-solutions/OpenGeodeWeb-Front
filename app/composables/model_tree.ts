@@ -205,3 +205,4 @@ function useModelTree(modelId: ModelId): {
 }
 
 export { useModelTree, useModelVisibility };
+export type { ModelTreeCache };

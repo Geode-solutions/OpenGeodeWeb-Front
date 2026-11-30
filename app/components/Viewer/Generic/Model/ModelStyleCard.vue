@@ -1,30 +1,20 @@
 <script setup lang="ts">
-import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
-// oxlint-disable import/max-dependencies -- the card composes the options of the four component types and the style types they share
-import type { ColorRGBA, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import BlocksOptions from "./BlocksOptions.vue";
-import type { ColoringType } from "@ogw_front/types/attribute";
 import CornersOptions from "./CornersOptions.vue";
 import LinesOptions from "./LinesOptions.vue";
 import ModelCardTabs from "./ModelCardTabs.vue";
+import type { ModelId } from "@ogw_front/types/identifiers";
 import SurfacesOptions from "./SurfacesOptions.vue";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { isNonEmpty } from "@ogw_front/utils/arrays";
-import { useBatchStyle } from "@ogw_front/composables/batch_style";
-import { useDataStyleStore } from "@ogw_front/stores/data_style";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelMenuContext } from "@ogw_front/composables/model_menu_context";
+import { useModelStyle } from "@ogw_front/composables/model_style";
 import { useModelTabs } from "@ogw_front/composables/model_tabs";
 
 interface Props {
   dataId: ModelId;
 }
-
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
-const { applyBatchStyle } = useBatchStyle();
-
 const { dataId } = defineProps<Props>();
 
 const { modelId, componentId, componentType, collections, targetComponentIds } =
@@ -34,62 +24,9 @@ const { tabs, activeTab } = useModelTabs({
   componentType,
   componentId,
 });
-function visibleComponents(targetId: ModelId): ModelComponentId[] {
-  return dataStyleStore.visibleMeshComponents(targetId).value || [];
-}
 
-const modelVisibility = computed<Visibility | undefined>({
-  get: () => dataStyleStore.modelVisibility(modelId.value),
-  set: async (newValue) => {
-    if (newValue === undefined) {
-      return;
-    }
-    await applyBatchStyle(modelId.value, (targetId: ModelId) =>
-      dataStyleStore.setModelVisibility(targetId, newValue),
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-
-const modelComponentsColor = computed<ColorRGBA | undefined>({
-  get: () => dataStyleStore.getModelColor(modelId.value) as ColorRGBA | undefined,
-  set: async (color) => {
-    await applyBatchStyle(modelId.value, async (targetId: ModelId) => {
-      await dataStyleStore.mutateStyle(targetId, {
-        coloring: { constant: color },
-      });
-      const activeColoring = dataStyleStore.getModelActiveColoring(targetId);
-      await dataStyleStore.setModelComponentsColor(
-        targetId,
-        visibleComponents(targetId),
-        color,
-        typeof activeColoring === "string" ? activeColoring : undefined,
-      );
-    });
-    hybridViewerStore.remoteRender();
-  },
-});
-
-const modelComponentsActiveColoring = computed<ColoringType | undefined>({
-  get: () => dataStyleStore.getModelActiveColoring(modelId.value) as ColoringType | undefined,
-  set: async (coloringType) => {
-    if (typeof coloringType !== "string") {
-      return;
-    }
-    await applyBatchStyle(modelId.value, async (targetId: ModelId) => {
-      await dataStyleStore.mutateStyle(targetId, {
-        coloring: { active: coloringType },
-      });
-      await dataStyleStore.setModelComponentsColor(
-        targetId,
-        visibleComponents(targetId),
-        dataStyleStore.getModelColor(targetId),
-        coloringType,
-      );
-    });
-    hybridViewerStore.remoteRender();
-  },
-});
+const { modelVisibility, modelComponentsColor, modelComponentsActiveColoring } =
+  useModelStyle(modelId);
 </script>
 
 <template>

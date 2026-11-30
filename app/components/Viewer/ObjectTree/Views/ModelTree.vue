@@ -1,35 +1,35 @@
 <script setup lang="ts">
-// oxlint-disable import/max-dependencies -- the model tree view wires the tree filter, the hover highlight, the viewer and the treeview store
 import type { ModelComponentId, ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { ModelTreeItem, TreeRowHoverPayload } from "@ogw_front/types/props/viewer/object_tree";
-import { sortAndFormatItems, useTreeFilter } from "@ogw_front/composables/tree_filter";
+import {
+  extractComponentIds,
+  extractViewerIds,
+  getLeafViewerIds,
+  modelTreeItems,
+} from "@ogw_front/utils/model_tree_items";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import FetchingData from "@ogw_front/components/FetchingData.vue";
 import type { ModelComponentMenuPayload } from "@ogw_front/utils/treeview";
-import type { ModelComponentType } from "@ogw_front/types/model";
 import ObjectTreeControls from "@ogw_front/components/Viewer/ObjectTree/Base/Controls.vue";
 import ObjectTreeItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
-import type { SearchQuery } from "@ogw_front/types/ui";
-import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelTree } from "@ogw_front/composables/model_tree";
+import { useTreeFilter } from "@ogw_front/composables/tree_filter";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 interface Props {
   id: ModelId;
 }
-
-interface Emits {
-  "show-menu": [payload: ModelComponentMenuPayload];
-}
-
 const { id } = defineProps<Props>();
 
 const { onHoverEnter, onHoverLeave } = useHoverhighlight();
 const hybridViewerStore = useHybridViewerStore();
+interface Emits {
+  "show-menu": [payload: ModelComponentMenuPayload];
+}
 const emit = defineEmits<Emits>();
 
 const treeviewStore = useTreeviewStore();
@@ -72,58 +72,15 @@ const visibleSelection = computed<ModelComponentId[]>(() =>
   applySearchFilter(visibleComponents.value, []),
 );
 
-function matchesSearch(item: ModelTreeItem, query: SearchQuery): boolean {
-  return (
-    (item.title ?? "").toLowerCase().includes(query) ||
-    item.id.toLowerCase().includes(query) ||
-    (item.children ?? []).some((child) => matchesSearch(child, query))
-  );
-}
-
-function searchGroups(query: SearchQuery): ModelTreeItem[] {
-  const groups = (cache.value ?? {}) as Record<ModelComponentType, ModelTreeItem[]>;
-  const result: ModelTreeItem[] = [];
-  for (const [type, components] of Object.entries(groups)) {
-    const matches = components.filter((component) => matchesSearch(component, query));
-    if (matches.length > 0) {
-      result.push({
-        id: type,
-        title: `${type}s (${matches.length})`,
-        children: sortAndFormatItems(matches, sortType.value) as unknown as ModelTreeItem[],
-      });
-    }
-  }
-  return result;
-}
-
-const itemsForTreeView = computed<ModelTreeItem[]>(() => {
-  if (search.value) {
-    const query = search.value.toLowerCase();
-    return sortAndFormatItems(searchGroups(query), sortType.value) as unknown as ModelTreeItem[];
-  }
-
-  const result: ModelTreeItem[] = [];
-  for (const category of filteredCategories.value) {
-    const categoryId = category.id as ModelComponentType;
-    result.push({
-      ...category,
-      id: categoryId,
-      children: withRelations(
-        categoryId,
-        sortAndFormatItems(cache.value?.[categoryId], sortType.value) as ModelTreeItem[],
-        sortType.value,
-      ),
-    });
-  }
-  return result;
-});
-
-function extractComponentIds(node: ModelTreeItem): ModelComponentId[] {
-  if (node.children) {
-    return node.children.flatMap((child) => extractComponentIds(child));
-  }
-  return [node.id];
-}
+const itemsForTreeView = computed<ModelTreeItem[]>(() =>
+  modelTreeItems({
+    search: search.value,
+    categories: filteredCategories.value,
+    cache: cache.value,
+    sortType: sortType.value,
+    withRelations,
+  }),
+);
 
 function isCollectionNode(item: ModelTreeItem): boolean {
   return collectionTypes.value.has(item.category ?? item.id);
@@ -159,16 +116,6 @@ function showContextMenu(event: MouseEvent, item: ModelTreeItem): void {
   });
 }
 
-function extractIds(node: ModelTreeItem): ViewerId[] {
-  if (node.children) {
-    return node.children.flatMap((child) => extractIds(child));
-  }
-  if (Number.isInteger(node.viewer_id)) {
-    return [node.viewer_id as ViewerId];
-  }
-  return [];
-}
-
 function handleHoverEnter({ item, immediate = false }: TreeRowHoverPayload<ModelTreeItem>): void {
   const actualItem = item.raw || item;
 
@@ -176,7 +123,7 @@ function handleHoverEnter({ item, immediate = false }: TreeRowHoverPayload<Model
     return;
   }
 
-  const viewerIdsToHover = extractIds(actualItem);
+  const viewerIdsToHover = extractViewerIds(actualItem);
   onHoverEnter(id, () => viewerIdsToHover, "model", immediate);
 }
 
@@ -196,11 +143,6 @@ function expandAll(): void {
   }
   traverse(itemsForTreeView.value);
   opened.value = allIds;
-}
-
-function getLeafViewerIds(item: ModelTreeItem): ViewerId[] {
-  const actualItem = item.raw || item;
-  return extractIds(actualItem);
 }
 </script>
 

@@ -1,4 +1,3 @@
-// oxlint-disable import/max-dependencies -- the import workflow drives the back, data, crs, viewer and tree stores
 // Third party imports
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { consola } from "consola";
@@ -12,7 +11,6 @@ import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_type
 import type { GeodeObjectTyped } from "@ogw_front/types/identifiers";
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import { importItem } from "@ogw_front/utils/import_item";
-import { reloadObject } from "@ogw_front/utils/reload_object";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -156,17 +154,5 @@ async function importWorkflowFromSnapshot(
   return ids;
 }
 
-// The time series only adds attributes to the model, so the viewer object is reloaded.
-async function applyTimeSeriesWorkflow(filename: FileName, dataId: DataId): Promise<DataId> {
-  const backStore = useBackStore();
-  await backStore.request({
-    schema: back_schemas.opengeodeweb_back.apply_time_series,
-    params: { id: dataId, filename },
-  });
-  await reloadObject(dataId);
-  return dataId;
-}
-
-export { importFile, importWorkflow, importWorkflowFromSnapshot, applyTimeSeriesWorkflow };
+export { importFile, importWorkflow, importWorkflowFromSnapshot };
 export { importItem } from "@ogw_front/utils/import_item";
-export { reloadObject } from "@ogw_front/utils/reload_object";
