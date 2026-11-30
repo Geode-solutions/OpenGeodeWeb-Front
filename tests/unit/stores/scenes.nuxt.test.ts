@@ -14,6 +14,7 @@ import {
 } from "@ogw_tests/unit/stores/scenes_helpers";
 import { MAX_SCENES } from "@ogw_internal/stores/scenes/types";
 import { setupActivePinia } from "@ogw_tests/utils";
+import { treeviewConfigDb } from "@ogw_internal/database/database";
 import { useScenesStore } from "@ogw_front/stores/scenes";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -41,6 +42,13 @@ vi.mock(import("@ogw_front/stores/treeview") as Promise<unknown>, async () => {
 });
 
 const { viewer } = viewer_schemas.opengeodeweb_viewer;
+const TREEVIEW_CONFIG = {
+  opened_views: [],
+  panelWidth: 0,
+  additionalPanelWidth: 0,
+  selectionIds: [],
+  rowHeights: [],
+};
 
 describe("scenes store", () => {
   let request: Mock<Request> = vi.fn<Request>();
@@ -181,6 +189,17 @@ describe("scenes store", () => {
     ]);
     expect(sentTo(request, viewer.delete_scene)).toStrictEqual(["scene_3"]);
     expect(fakeSceneStore("treeview", "scene_3").$dispose).toHaveBeenCalledWith();
+  });
+
+  test("closeScene deletes the rows of the scene", async () => {
+    const scenesStore = useScenesStore();
+    await scenesStore.createScene("empty");
+    await treeviewConfigDb().put({ ...TREEVIEW_CONFIG, scene_id: "scene_2" });
+
+    await scenesStore.closeScene("scene_2");
+
+    expect(fakeSceneStore("dataStyle", "scene_2").clear).toHaveBeenCalledWith();
+    await expect(treeviewConfigDb().get("scene_2")).resolves.toBeUndefined();
   });
 
   test("closeScene drops a link of one", async () => {

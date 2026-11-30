@@ -3,8 +3,14 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
+import {
+  componentDataStyleDb,
+  componentTypeDataStyleDb,
+  dataStyleDb,
+  sceneStyleDb,
+} from "@ogw_internal/database/database";
 import { mockViewer, sentRequests } from "@ogw_tests/unit/stores/image_style_helpers";
-import { dataStyleDb } from "@ogw_internal/database/database";
+import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 
@@ -17,6 +23,24 @@ const RED = { red: 255, green: 0, blue: 0, alpha: 1 };
 async function storedStyle(sceneId: string, dataId: string): Promise<unknown> {
   const style = await dataStyleDb().get([sceneId, dataId]);
   return style;
+}
+
+// One row in each of the 4 style tables for the scene
+async function seedStyles(sceneId: string, dataId: string): Promise<void> {
+  await dataStyleDb().put({ scene_id: sceneId, data_id: dataId });
+  await componentDataStyleDb().put({ scene_id: sceneId, id_model: dataId, id_component: "c" });
+  await componentTypeDataStyleDb().put({ scene_id: sceneId, id_model: dataId, type: "Surface" });
+  await sceneStyleDb().put({ ...getDefaultSceneStyle(), scene_id: sceneId });
+}
+
+async function storedRows(sceneId: string, dataId: string): Promise<unknown[]> {
+  const rows = await Promise.all([
+    dataStyleDb().get([sceneId, dataId]),
+    componentDataStyleDb().get([sceneId, dataId, "c"]),
+    componentTypeDataStyleDb().get([sceneId, dataId, "Surface"]),
+    sceneStyleDb().get(sceneId),
+  ]);
+  return rows;
 }
 
 describe("data style store by scene", () => {
@@ -49,13 +73,19 @@ describe("data style store by scene", () => {
   });
 
   test("clear deletes the styles of its scene only", async () => {
-    await useDataStyleStore("scene_1").addDataStyle(meshId, "PointSet3D");
-    await useDataStyleStore("scene_2").addDataStyle(meshId, "PointSet3D");
+    await seedStyles("scene_1", meshId);
+    await seedStyles("scene_2", meshId);
 
     await useDataStyleStore("scene_2").clear();
 
-    await expect(storedStyle("scene_1", meshId)).resolves.toBeDefined();
-    await expect(storedStyle("scene_2", meshId)).resolves.toBeUndefined();
+    const kept = await storedRows("scene_1", meshId);
+    expect(kept.every((row) => row !== undefined)).toBe(true);
+    await expect(storedRows("scene_2", meshId)).resolves.toStrictEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
   });
 
   test("a duplicated scene styles its own copy", async () => {
@@ -72,7 +102,10 @@ describe("data style store by scene", () => {
     await copy.setMeshPointsColor(meshId, RED);
 
     expect(source.meshPointsColor(meshId)).toStrictEqual(sourceColor);
-    await expect(storedStyle("scene_1", meshId)).resolves.toMatchObject({ scene_id: "scene_1" });
+    await expect(storedStyle("scene_1", meshId)).resolves.toMatchObject({
+      scene_id: "scene_1",
+      points: { coloring: { constant: sourceColor } },
+    });
     await expect(storedStyle("scene_3", meshId)).resolves.toMatchObject({ scene_id: "scene_3" });
   });
 });
