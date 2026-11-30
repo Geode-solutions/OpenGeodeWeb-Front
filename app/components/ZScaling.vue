@@ -1,22 +1,20 @@
 <script setup lang="ts">
+import type { Pixels } from "@ogw_front/types/ui";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
+import type { ZScale } from "@ogw_front/types/geometry";
 
-const zScale = defineModel<number>({ default: 1 });
+const zScale = defineModel<ZScale>({ default: 1 });
 const show = defineModel<boolean>("show", { default: false });
 
-const DEFAULT_PANEL_WIDTH = 260;
-
 interface Props {
-  width?: number;
-  escapeFunction?: () => void;
+  width: Pixels;
+  escapeFunction: () => void;
 }
-
-const { width = DEFAULT_PANEL_WIDTH, escapeFunction = undefined } = defineProps<Props>();
+const { width, escapeFunction } = defineProps<Props>();
 
 interface Emits {
   apply: [];
 }
-
 const emit = defineEmits<Emits>();
 
 function apply(): void {

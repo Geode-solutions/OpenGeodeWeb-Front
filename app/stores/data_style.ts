@@ -11,7 +11,7 @@ import {
   dataStyleDb,
   sceneStyleDb,
   writeTransaction,
-} from "@ogw_internal/database/database.js";
+} from "@ogw_internal/database/accessors.js";
 import { isImage, isMesh, isModel } from "@ogw_front/utils/viewer_object_type";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
@@ -27,7 +27,7 @@ import { useSceneStyle } from "@ogw_internal/stores/data_style/scene";
 
 interface DataStyleSnapshot {
   // Projects saved before data_id existed hold their styles with an `id`
-  readonly styles: Record<string, LegacyDataId<ObjectStyle> | ObjectStyle>;
+  readonly styles: Record<DataId, LegacyDataId<ObjectStyle> | ObjectStyle>;
   readonly componentStyles: Record<string, ModelComponentStyle>;
   // Projects saved before the styles by component type (2026-04) have none
   readonly modelComponentTypeStyles?: Record<string, ModelComponentTypeStyle>;
@@ -146,7 +146,7 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
 
     const styles = Object.entries(stylesSnapshot).map(
       // oxlint-disable-next-line prefer-readonly-parameter-types -- same external ObjectStyle limitation as above.
-      ([dataId, style]: readonly [string, LegacyDataId<ObjectStyle> | ObjectStyle]) =>
+      ([dataId, style]: readonly [DataId, LegacyDataId<ObjectStyle> | ObjectStyle]) =>
         structuredClone({ ...fromLegacyDataId<ObjectStyle>(style), data_id: dataId }),
     );
     const componentStyles = structuredClone(Object.values(componentStylesSnapshot));

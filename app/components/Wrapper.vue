@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { AppName } from "@ogw_front/types/server";
 import type { JsonRpcSchema } from "@ogw_shared/utils/types.js";
 import Launcher from "@ogw_front/components/Launcher.vue";
 import PackagesVersions from "@ogw_front/components/PackagesVersions.vue";
@@ -10,9 +11,8 @@ const infraStore = useInfraStore();
 
 interface Props {
   versionsSchema: JsonRpcSchema;
-  appName: string;
+  appName: AppName;
 }
-
 const { versionsSchema, appName } = defineProps<Props>();
 
 // Pre-existing gap (not introduced by this typing pass): this component never received an actual list of import steps, so `<Stepper>` was being rendered without its required `stepperTree` prop and would have thrown at runtime. Instantiating an (empty) stepper tree here keeps the component from crashing without inventing step content it isn't given.

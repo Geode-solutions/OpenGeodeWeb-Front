@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import List from "@ogw_front/components/CameraManager/List.vue";
+import type { Pixels } from "@ogw_front/types/ui";
 import Saver from "@ogw_front/components/CameraManager/Saver.vue";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
 
@@ -8,15 +9,13 @@ const DEFAULT_PANEL_WIDTH = 260;
 interface Emits {
   close: [];
 }
-
 const emit = defineEmits<Emits>();
 
 interface Props {
   showDialog: boolean;
-  width?: number;
+  width?: Pixels;
   escapeFunction?: () => void;
 }
-
 const {
   showDialog,
   width = DEFAULT_PANEL_WIDTH,

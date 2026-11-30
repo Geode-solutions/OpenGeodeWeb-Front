@@ -14,7 +14,6 @@ import { newInstance as vtkRemoteView } from "@kitware/vtk.js/Rendering/Misc/Rem
 interface Props {
   viewId?: string;
 }
-
 const { viewId = "-1" } = defineProps<Props>();
 
 const viewerStore = useViewerStore();

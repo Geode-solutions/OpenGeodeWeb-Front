@@ -6,6 +6,7 @@ import {
   sortPhysicalPropertyLeaves,
 } from "@ogw_front/utils/physical_properties_tree";
 import type { ModelId } from "@ogw_front/types/identifiers";
+import type { SortType } from "@ogw_front/types/ui";
 import { useDataStore } from "@ogw_front/stores/data";
 
 // The physical properties tree of a model, from the database (stored at the model import): its
@@ -14,7 +15,7 @@ export function useModelPhysicalProperties(modelId: ModelId): {
   physicalProperties: ComputedRef<PhysicalPropertyNode[]>;
   rows: ComputedRef<PhysicalPropertyNode[]>;
   search: Ref<string>;
-  sortType: Ref<string>;
+  sortType: Ref<SortType>;
   toggleSort: () => void;
   filterOptions: Ref<Record<string, boolean>>;
   availableFilterOptions: ComputedRef<string[]>;
@@ -23,7 +24,7 @@ export function useModelPhysicalProperties(modelId: ModelId): {
   const storedPhysicalProperties = dataStore.refPhysicalProperties(modelId);
   const meshGroups = dataStore.refFormatedMeshComponents(modelId);
   const search = ref("");
-  const sortType = ref("name");
+  const sortType = ref<SortType>("name");
   const filterOptions = ref<Record<string, boolean>>({});
 
   const physicalProperties = computed(() => {

@@ -5,7 +5,7 @@ import {
   modelComponentsRelationDb,
   modelPhysicalPropertiesDb,
   writeTransaction,
-} from "@ogw_internal/database/database.js";
+} from "@ogw_internal/database/accessors.js";
 import {
   modelComponentRelationsOf,
   modelComponentsOf,

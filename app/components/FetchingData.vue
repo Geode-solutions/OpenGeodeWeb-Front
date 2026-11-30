@@ -1,13 +1,14 @@
 <script setup lang="ts">
+import type { ComponentSize, DisplayText } from "@ogw_front/types/ui";
+
 const DEFAULT_SIZE = 22;
 const DEFAULT_WIDTH = 3;
 
 interface Props {
-  text?: string;
-  size?: number | string;
+  text?: DisplayText;
+  size?: ComponentSize;
   width?: number | string;
 }
-
 const {
   text = "Fetching data...",
   size = DEFAULT_SIZE,

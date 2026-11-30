@@ -1,24 +1,25 @@
 import { type MenuMetaData, useMenuStore } from "@ogw_front/stores/menu";
 import type { ModelComponentMenuPayload, TreeMenuPayload } from "@ogw_front/utils/treeview";
-import {
-  type ModelComponentType,
-  isModelComponentType,
-} from "@ogw_front/stores/menu_helpers/model";
 import type { Ref, ShallowRef } from "vue";
 import { BASEMAP_GROUP_ID } from "@ogw_front/utils/basemap_tree";
+import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { ModelComponentMenuType } from "@ogw_front/stores/menu_helpers/types";
+import type { Pixels } from "@ogw_front/types/ui";
+import type { TreeNodeId } from "@ogw_front/types/identifiers";
 import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ViewerIdResult } from "@ogw_front/composables/use_overlapping_picker";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
+import { isModelComponentMenuType } from "@ogw_front/stores/menu_helpers/model";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useElementSize } from "@vueuse/core";
 
 interface ViewerUIExposed {
-  get_viewer_id: (x: number, y: number) => Promise<ViewerIdResult>;
+  get_viewer_id: (x: Coordinate, y: Coordinate) => Promise<ViewerIdResult>;
 }
 
 interface MenuTarget {
-  id: string;
+  id: TreeNodeId;
   meta_data: MenuMetaData;
 }
 
@@ -31,8 +32,8 @@ const SCENE_MENU_TARGET: MenuTarget = {
 async function modelComponentMenuType(
   dataStore: ReturnType<typeof useDataStore>,
   payload: ModelComponentMenuPayload,
-): Promise<ModelComponentType | undefined> {
-  if (isModelComponentType(payload.modelComponentType)) {
+): Promise<ModelComponentMenuType | undefined> {
+  if (isModelComponentMenuType(payload.modelComponentType)) {
     return payload.modelComponentType;
   }
   const componentId =
@@ -41,7 +42,7 @@ async function modelComponentMenuType(
     return undefined;
   }
   const type = await dataStore.meshComponentType(payload.modelId, componentId);
-  return isModelComponentType(type) ? type : undefined;
+  return isModelComponentMenuType(type) ? type : undefined;
 }
 
 async function treeMenuTarget(
@@ -111,8 +112,8 @@ export function useViewerContextMenu(
   container: Readonly<ShallowRef<HTMLElement | null>>,
   viewerUI: Readonly<ShallowRef<ViewerUIExposed | null>>,
 ): {
-  containerWidth: Ref<number>;
-  containerHeight: Ref<number>;
+  containerWidth: Ref<Pixels>;
+  containerHeight: Ref<Pixels>;
   openTreeMenu: (payload: TreeMenuPayload) => Promise<void>;
   openViewerMenu: (event: MouseEvent) => Promise<void>;
 } {
