@@ -9,7 +9,7 @@ import {
   modelComponentsByGeodeIds,
   modelComponentsOf,
 } from "@ogw_internal/database/queries.js";
-import { modelComponentsDb, modelComponentsRelationDb } from "@ogw_internal/database/database.js";
+import { modelComponentsDb, modelComponentsRelationDb } from "@ogw_internal/database/accessors.js";
 import type { ModelComponentInput } from "@ogw_internal/stores/data/model/types";
 import type { ModelComponentRecord } from "@ogw_internal/database/tables/model_components";
 import type { ModelComponentRelationRecord } from "@ogw_internal/database/tables/model_components_relation";

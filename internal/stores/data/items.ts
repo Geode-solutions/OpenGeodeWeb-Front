@@ -2,7 +2,7 @@ import type { ComputedRef, Ref } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_internal/database/tables/data";
 import type { NewDataItem } from "./types";
-import { dataDb } from "@ogw_internal/database/database.js";
+import { dataDb } from "@ogw_internal/database/accessors.js";
 import { liveObservable } from "@ogw_front/utils/live_observable";
 import { useObservable } from "@vueuse/rxjs";
 

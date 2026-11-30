@@ -8,7 +8,7 @@ import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataName } from "@ogw_front/types/data";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
-import { dataDb } from "@ogw_internal/database/database.js";
+import { dataDb } from "@ogw_internal/database/accessors.js";
 import { modelComponent } from "@ogw_internal/database/queries.js";
 import { useHybridViewerCore } from "./core";
 import { useHybridViewerScene } from "./scene";

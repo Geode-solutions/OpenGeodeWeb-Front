@@ -2,7 +2,7 @@
 import type { CameraPositionId, CameraPositionName } from "@ogw_internal/database/types";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
 import type { CameraPositionRecord } from "@ogw_internal/database/tables/camera_positions";
-import { cameraPositionsDb } from "@ogw_internal/database/database.js";
+import { cameraPositionsDb } from "@ogw_internal/database/accessors.js";
 import { liveObservable } from "@ogw_front/utils/live_observable";
 import { useObservable } from "@vueuse/rxjs";
 import { useViewerStore } from "@ogw_front/stores/viewer";

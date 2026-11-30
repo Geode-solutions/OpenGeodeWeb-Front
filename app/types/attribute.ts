@@ -18,6 +18,9 @@ type AttributeLocation = string;
 // How a data is colored: "color", "random", "textures" or the location of an attribute ("vertex", "edge", "cell", "polygon", "polyhedron")
 type ColoringType = string;
 
+// The value of a physical property on a component, formatted for display: a number, a range or a vector of them
+type PhysicalValue = string;
+
 // What identifies the time series of an attribute of a data
 type TimeStepKey = string;
 
@@ -37,6 +40,7 @@ export type {
   AttributeTimeStep,
   AttributeTimeValue,
   ColoringType,
+  PhysicalValue,
   TimeStepKey,
   ValidAttributeRange,
 };

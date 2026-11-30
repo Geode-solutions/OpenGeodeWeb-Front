@@ -1,12 +1,20 @@
 import type { CssColor, Pixels, Title } from "@ogw_front/types/ui";
-import type { GeodeObjectTyped, TreeNodeId, TreeViewId } from "@ogw_front/types/identifiers";
+import type {
+  GeodeObjectTyped,
+  ModelId,
+  TreeNodeId,
+  TreeViewId,
+} from "@ogw_front/types/identifiers";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { TableDefinition } from "./table_definition";
 import type { TreeviewConfigId } from "@ogw_internal/database/types";
 
 interface OpenedView extends Partial<GeodeObjectTyped> {
-  type: "object" | "component";
+  // The objects tree, the model tree (mesh components) of a model, or its physical properties
+  type: "object" | "component" | "physical_properties";
   id: TreeViewId;
+  // The model of a physical properties tree: a model tree has the id of its model
+  model_id?: ModelId;
   title: Title;
   scrollTop: Pixels;
   opened: TreeNodeId[];

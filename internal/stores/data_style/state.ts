@@ -11,7 +11,7 @@ import {
   componentTypeDataStyleDb,
   dataStyleDb,
   sceneStyleDb,
-} from "@ogw_internal/database/database";
+} from "@ogw_internal/database/accessors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";

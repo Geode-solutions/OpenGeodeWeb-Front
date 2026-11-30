@@ -1,12 +1,19 @@
 import { type Collection, Dexie } from "dexie";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
-import { modelComponentsDb, modelComponentsRelationDb } from "./database";
+import {
+  modelComponentsDb,
+  modelComponentsRelationDb,
+  modelPhysicalPropertiesDb,
+} from "./accessors";
 import type { ModelComponentRecord } from "./tables/model_components";
 import type { ModelComponentRelationRecord } from "./tables/model_components_relation";
 import type { ModelComponentType } from "@ogw_front/types/model";
+import type { ModelPhysicalPropertyKey } from "@ogw_internal/database/types";
+import type { ModelPhysicalPropertyRecord } from "./tables/model_physical_properties";
 
 type ModelComponents = Collection<ModelComponentRecord, string>;
 type ModelComponentRelations = Collection<ModelComponentRelationRecord, string>;
+type ModelPhysicalProperties = Collection<ModelPhysicalPropertyRecord, ModelPhysicalPropertyKey>;
 
 function modelComponentsOf(modelId: ModelId): ModelComponents {
   return modelComponentsDb().where("data_id").equals(modelId);
@@ -43,6 +50,10 @@ function componentRelationsOf(
     .between([modelId, parentId, Dexie.minKey], [modelId, parentId, Dexie.maxKey]);
 }
 
+function modelPhysicalPropertiesOf(modelId: ModelId): ModelPhysicalProperties {
+  return modelPhysicalPropertiesDb().where("data_id").equals(modelId);
+}
+
 export {
   componentRelationsOf,
   modelComponent,
@@ -50,4 +61,5 @@ export {
   modelComponentsByGeodeIds,
   modelComponentsOf,
   modelComponentsOfType,
+  modelPhysicalPropertiesOf,
 };

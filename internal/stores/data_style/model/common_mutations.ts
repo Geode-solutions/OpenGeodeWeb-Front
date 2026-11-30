@@ -8,7 +8,7 @@ import {
   componentDataStyleDb,
   componentTypeDataStyleDb,
   writeTransaction,
-} from "@ogw_internal/database/database";
+} from "@ogw_internal/database/accessors";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import merge from "lodash/merge";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";

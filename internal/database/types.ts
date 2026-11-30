@@ -1,5 +1,6 @@
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { ModelComponentType } from "@ogw_front/types/model";
+import type { PhysicalProperty } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 
 // A table of the database, by the store name Dexie knows it by
 type TableName = string;
@@ -28,6 +29,9 @@ type ModelComponentStyleKey = [ModelId, ModelComponentId];
 // The key of a model component type style row: its model and its component type
 type ModelComponentTypeStyleKey = [ModelId, ModelComponentType];
 
+// The key of a model physical property row: its model and the name of the property
+type ModelPhysicalPropertyKey = [ModelId, PhysicalProperty["name"]];
+
 // The schema of the database as it is open: its version and the tables of that version
 interface CurrentSchema {
   currentVersion: DatabaseVersion;
@@ -41,6 +45,7 @@ export type {
   DatabaseVersion,
   ModelComponentStyleKey,
   ModelComponentTypeStyleKey,
+  ModelPhysicalPropertyKey,
   SchemaDefinition,
   TableName,
   TableSchemas,

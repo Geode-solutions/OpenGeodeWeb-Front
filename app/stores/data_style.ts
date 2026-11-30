@@ -11,7 +11,7 @@ import {
   dataStyleDb,
   sceneStyleDb,
   writeTransaction,
-} from "@ogw_internal/database/database.js";
+} from "@ogw_internal/database/accessors.js";
 import { isImage, isMesh, isModel } from "@ogw_front/utils/viewer_object_type";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
