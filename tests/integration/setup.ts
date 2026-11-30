@@ -76,7 +76,9 @@ async function setupIntegrationTests(
   if (id === undefined) {
     throw new Error(`No object imported from ${file_name}`);
   }
+
   expect(viewerStore.status).toBe(Status.CONNECTED);
+
   consola.debug("end of setupIntegrationTests", { id, projectFolderPath });
   return { id, projectFolderPath };
 }

@@ -32,7 +32,9 @@ describe("time series target selector", () => {
     await flushPromises();
 
     const items = wrapper.findAll("[data-testid='timeSeriesTarget']");
+
     expect(items).toHaveLength(1);
+
     await items[0]?.trigger("click");
 
     expect(wrapper.emitted("update_values")?.[0]).toStrictEqual([

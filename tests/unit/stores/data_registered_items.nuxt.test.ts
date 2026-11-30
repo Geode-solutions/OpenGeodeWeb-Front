@@ -48,6 +48,7 @@ describe("useDataStore - collections", () => {
       await vi.waitFor(() => {
         expect(registeredIds(dataStore.registeredItems)).toStrictEqual(["registered"]);
       });
+
       expect(dataStore.isRegistered("pending")).toBe(false);
     });
 
@@ -61,6 +62,7 @@ describe("useDataStore - collections", () => {
       });
 
       await dataStore.deregisterObject("first");
+
       expect(registeredIds(dataStore.registeredItems)).toStrictEqual(["second"]);
     });
 
@@ -70,6 +72,7 @@ describe("useDataStore - collections", () => {
       await dataStore.registerObject("registered", "registered");
 
       await dataStore.clear();
+
       expect(dataStore.isRegistered("registered")).toBe(false);
     });
   });

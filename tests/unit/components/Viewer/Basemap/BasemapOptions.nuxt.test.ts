@@ -39,18 +39,24 @@ describe("basemap context menus", () => {
   test("the opacity of a map follows its own value, in percent", async () => {
     const wrapper = await mountOptions(OpacityOptions, "basemap:routes");
     const slider = wrapper.getComponent({ name: "VSlider" });
+
     expect(slider.props("modelValue")).toBe(ROUTES_PERCENT);
+
     await slider.setValue(NEW_PERCENT);
     await flushPromises();
+
     expect(useBasemapStore().setOpacity).toHaveBeenCalledWith("routes", NEW_OPACITY);
   });
 
   test("a map menu crops that map only", async () => {
     const wrapper = await mountOptions(CropOptions, "basemap:routes");
     const crop = wrapper.getComponent({ name: "VSwitch" });
+
     expect(crop.props("modelValue")).toBe(false);
+
     await crop.setValue(true);
     await flushPromises();
+
     expect(useBasemapStore().setCrop).toHaveBeenCalledWith(true, ["routes"]);
   });
 
@@ -59,9 +65,12 @@ describe("basemap context menus", () => {
     useBasemapStore().crop = { satellite: false, plan: false, routes: true };
     await flushPromises();
     const crop = wrapper.getComponent({ name: "VSwitch" });
+
     expect(crop.props("indeterminate")).toBe(true);
+
     await crop.setValue(true);
     await flushPromises();
+
     expect(useBasemapStore().setCrop).toHaveBeenCalledWith(true, ["satellite", "plan", "routes"]);
   });
 });

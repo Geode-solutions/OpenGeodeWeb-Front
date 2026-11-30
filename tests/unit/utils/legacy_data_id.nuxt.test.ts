@@ -23,6 +23,7 @@ describe("legacy data id", () => {
 
   test("a row with a data_id is kept as it is", () => {
     const row = { data_id: DATA_ID, name: "cube" };
+
     expect(fromLegacyDataId(row)).toBe(row);
   });
 
@@ -51,12 +52,15 @@ describe("legacy data id", () => {
         ?.where("data_id")
         .equals(DATA_ID)
         .toArray();
+
       expect(components).toHaveLength(1);
       expect(components?.[0]).not.toHaveProperty("id");
+
       const relations = await database.model_components_relation
         ?.where("data_id")
         .equals(DATA_ID)
         .toArray();
+
       expect(relations).toHaveLength(1);
       expect(relations?.[0]).not.toHaveProperty("id");
     });
@@ -70,6 +74,7 @@ describe("legacy data id", () => {
       });
 
       const style = await database.data_style?.get(DATA_ID);
+
       expect(style).toStrictEqual({ data_id: DATA_ID, visibility: true });
     });
   });

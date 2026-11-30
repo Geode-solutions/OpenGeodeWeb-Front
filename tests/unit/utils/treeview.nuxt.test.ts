@@ -23,6 +23,7 @@ describe("files being imported in the tree", () => {
 
   test("lists a pending file in the group of its type", () => {
     const merged = withPendingImports([surfaces], [pending("new", "PolygonalSurface3D")]);
+
     expect(merged).toStrictEqual([
       { ...surfaces, children: [surface, pending("new", "PolygonalSurface3D")] },
     ]);
@@ -32,6 +33,7 @@ describe("files being imported in the tree", () => {
 
   test("creates the group of a type without data yet", () => {
     const merged = withPendingImports([surfaces], [pending("model", "BRep")]);
+
     expect(merged).toStrictEqual([
       surfaces,
       { id: "BRep", title: "BRep", children: [pending("model", "BRep")] },

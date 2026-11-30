@@ -15,7 +15,9 @@ describe("cloud store", () => {
   describe("state", () => {
     test("initial state", () => {
       const cloudStore = useCloudStore();
+
       expectTypeOf(cloudStore.status).toBeString();
+
       expect(cloudStore.status).toBe(Status.NOT_CONNECTED);
     });
   });
@@ -24,6 +26,7 @@ describe("cloud store", () => {
     test("set_connecting", () => {
       const cloudStore = useCloudStore();
       cloudStore.set_connecting();
+
       expect(cloudStore.status).toBe(Status.CONNECTING);
     });
 
@@ -32,6 +35,7 @@ describe("cloud store", () => {
       const feedbackStore = useFeedbackStore();
       feedbackStore.set_server_error(true);
       cloudStore.set_connected(true);
+
       expect(cloudStore.status).toBe(Status.CONNECTED);
       expect(feedbackStore.server_error).toBe(false);
     });
@@ -40,6 +44,7 @@ describe("cloud store", () => {
       const cloudStore = useCloudStore();
       const feedbackStore = useFeedbackStore();
       cloudStore.set_connected(false);
+
       expect(cloudStore.status).toBe(Status.NOT_CONNECTED);
       expect(feedbackStore.server_error).toBe(true);
     });

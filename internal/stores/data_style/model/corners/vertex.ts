@@ -1,410 +1,56 @@
-// oxlint-disable eslint/max-lines
-import type {
-  AttributeColorMap,
-  AttributeRange,
-  AttributeTimeStep,
-} from "@ogw_front/types/attribute";
-import type {
-  AttributeInput,
-  AttributeState,
-  AttributeStoredConfig,
-  ValidAttributeInput,
-} from "@ogw_internal/stores/data_style/attribute_types";
-import type {
-  AttributeItem,
-  AttributeName,
-  AttributeRangeMaximum,
-  AttributeRangeMinimum,
-  ColorRGBA,
-} from "@geode/opengeodeweb-viewer/schema_types";
-import type { CornerId, ModelId } from "@ogw_front/types/identifiers";
-import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
-import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
-import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
-// Third party imports
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
-
-// Local imports
 import {
-  reapplySameSeries,
-  useAttributeTimeStepStyle,
-} from "@ogw_internal/stores/data_style/time_step";
-import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
+  type ComponentAttribute,
+  useComponentAttribute,
+} from "@ogw_internal/stores/data_style/model/component_attribute";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelCornersCommonStyle } from "./common";
-import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
-// Local constants
-const attributeSchema = viewer_schemas.opengeodeweb_viewer.model.corners.attribute.vertex.attribute;
-
-type IdsFn<Value> = (modelId: ModelId, cornerIds: CornerId[], value: Value) => Promise<void>;
-
-interface ModelCornersVertexAttributeApi {
-  modelCornersVertexAttributeName: (
-    modelId: ModelId,
-    cornerId?: CornerId,
-  ) => AttributeName | undefined;
-  modelCornersVertexAttributeItem: (modelId: ModelId, cornerId?: CornerId) => AttributeItem;
-  modelCornersVertexAttributeRange: (modelId: ModelId, cornerId?: CornerId) => AttributeRange;
-  modelCornersVertexAttributeTimeStep: (
-    modelId: ModelId,
-    cornerId?: CornerId,
-  ) => AttributeTimeStep | undefined;
-  setModelCornersVertexAttributeTimeStep: (
-    modelId: ModelId,
-    cornerIds: CornerId[],
-    timeStep: AttributeTimeStep,
-  ) => Promise<void>;
-  modelCornersVertexAttributeColorMap: (
-    modelId: ModelId,
-    cornerId?: CornerId,
-  ) => AttributeColorMap | undefined;
-  modelCornersVertexAttributeStoredConfig: (
-    modelId: ModelId,
-    cornerId: CornerId | undefined,
-    name: AttributeName | undefined,
-    item: AttributeItem | undefined,
-  ) => AttributeStoredConfig;
-  setModelCornersVertexAttribute: (
-    modelId: ModelId,
-    cornerIds: CornerId[],
-    attribute: ValidAttributeInput,
-  ) => Promise<unknown>;
-  setModelCornersVertexAttributeName: IdsFn<string>;
-  setModelCornersVertexAttributeItem: IdsFn<number>;
-  setModelCornersVertexAttributeRange: (
-    modelId: ModelId,
-    cornerIds: CornerId[],
-    minimum: AttributeRangeMinimum,
-    maximum: AttributeRangeMaximum,
-  ) => Promise<void>;
-  setModelCornersVertexAttributeColorMap: IdsFn<string | undefined>;
-  modelCornersVertexAttributeNoDataColor: (modelId: ModelId, cornerId?: CornerId) => ColorRGBA;
-  setModelCornersVertexAttributeNoDataColor: IdsFn<ColorRGBA>;
+interface UseModelCornersVertexAttributeReturn {
+  modelCornersVertexAttributeName: ComponentAttribute["name"];
+  modelCornersVertexAttributeTimeStep: ComponentAttribute["timeStep"];
+  setModelCornersVertexAttributeTimeStep: ComponentAttribute["setTimeStep"];
+  modelCornersVertexAttributeItem: ComponentAttribute["item"];
+  modelCornersVertexAttributeRange: ComponentAttribute["range"];
+  modelCornersVertexAttributeColorMap: ComponentAttribute["colorMap"];
+  modelCornersVertexAttributeStoredConfig: ComponentAttribute["storedConfig"];
+  setModelCornersVertexAttribute: ComponentAttribute["setAttribute"];
+  setModelCornersVertexAttributeName: ComponentAttribute["setName"];
+  setModelCornersVertexAttributeItem: ComponentAttribute["setItem"];
+  setModelCornersVertexAttributeRange: ComponentAttribute["setRange"];
+  setModelCornersVertexAttributeColorMap: ComponentAttribute["setColorMap"];
+  modelCornersVertexAttributeNoDataColor: ComponentAttribute["noDataColor"];
+  setModelCornersVertexAttributeNoDataColor: ComponentAttribute["setNoDataColor"];
 }
 
-type ModelCornersVertexAttributeGetters = Pick<
-  ModelCornersVertexAttributeApi,
-  | "modelCornersVertexAttributeStoredConfig"
-  | "modelCornersVertexAttributeName"
-  | "modelCornersVertexAttributeItem"
-  | "modelCornersVertexAttributeRange"
-  | "modelCornersVertexAttributeColorMap"
-  | "modelCornersVertexAttributeNoDataColor"
-  | "modelCornersVertexAttributeTimeStep"
-> & {
-  modelCornersVertexAttributeLastItem: (
-    modelId: ModelId,
-    componentId: string | undefined,
-    name: AttributeName | undefined,
-  ) => number;
-};
-
-// oxlint-disable-next-line max-lines-per-function
-function useModelCornersVertexAttributeGetters(
-  modelCornersCommonStyle: ReturnType<typeof useModelCornersCommonStyle>,
-): ModelCornersVertexAttributeGetters {
-  const { attributeTimeStep } = useAttributeTimeStepStyle();
-  function modelCornersVertexAttribute(modelId: ModelId, cornerId?: CornerId): AttributeState {
-    // oxlint-disable-next-line no-unsafe-type-assertion -- vertex is a StyleValues sub-object stored under a StyleValues index signature.
-    return modelCornersCommonStyle.modelCornerColoring(modelId, cornerId).vertex as AttributeState;
-  }
-  function modelCornersVertexAttributeStoredConfig(
-    modelId: ModelId,
-    cornerId: CornerId | undefined,
-    name: AttributeName | undefined,
-    item: AttributeItem | undefined,
-  ): AttributeStoredConfig {
-    const storedConfig =
-      name !== undefined && item !== undefined
-        ? modelCornersVertexAttribute(modelId, cornerId).storedConfigs?.[name]?.[item]
-        : undefined;
-    if (storedConfig !== undefined) {
-      return storedConfig;
-    }
-    return defaultAttributeStoredConfig();
-  }
-  function modelCornersVertexAttributeName(
-    modelId: ModelId,
-    cornerId?: CornerId,
-  ): AttributeName | undefined {
-    return modelCornersVertexAttribute(modelId, cornerId).name;
-  }
-  function modelCornersVertexAttributeLastItem(
-    modelId: ModelId,
-    cornerId: CornerId | undefined,
-    name: AttributeName | undefined,
-  ): number {
-    if (name === undefined) {
-      return 0;
-    }
-    const { storedConfigs } = modelCornersVertexAttribute(modelId, cornerId);
-    return storedConfigs?.[name]?.lastItem ?? 0;
-  }
-  function modelCornersVertexAttributeItem(modelId: ModelId, cornerId?: CornerId): AttributeItem {
-    const vertexAttribute = modelCornersVertexAttribute(modelId, cornerId);
-    return (
-      vertexAttribute.item ??
-      modelCornersVertexAttributeLastItem(modelId, cornerId, vertexAttribute.name)
-    );
-  }
-  function modelCornersVertexAttributeRange(modelId: ModelId, cornerId?: CornerId): AttributeRange {
-    const name = modelCornersVertexAttributeName(modelId, cornerId);
-    const item = modelCornersVertexAttributeItem(modelId, cornerId);
-    const { minimum, maximum } = modelCornersVertexAttributeStoredConfig(
-      modelId,
-      cornerId,
-      name,
-      item,
-    );
-    return [minimum, maximum];
-  }
-  function modelCornersVertexAttributeColorMap(
-    modelId: ModelId,
-    cornerId?: CornerId,
-  ): AttributeColorMap | undefined {
-    const name = modelCornersVertexAttributeName(modelId, cornerId);
-    const item = modelCornersVertexAttributeItem(modelId, cornerId);
-    return modelCornersVertexAttributeStoredConfig(modelId, cornerId, name, item).colorMap;
-  }
-  function modelCornersVertexAttributeNoDataColor(
-    modelId: ModelId,
-    cornerId?: CornerId,
-  ): ColorRGBA {
-    const name = modelCornersVertexAttributeName(modelId, cornerId);
-    const item = modelCornersVertexAttributeItem(modelId, cornerId);
-    return modelCornersVertexAttributeStoredConfig(modelId, cornerId, name, item).no_data_color;
-  }
-  function modelCornersVertexAttributeTimeStep(
-    modelId: ModelId,
-    cornerId?: CornerId,
-  ): AttributeTimeStep | undefined {
-    return attributeTimeStep(
-      modelId,
-      attributeSchema.$id,
-      modelCornersVertexAttribute(modelId, cornerId).name,
-    );
-  }
-  return {
-    modelCornersVertexAttributeStoredConfig,
-    modelCornersVertexAttributeName,
-    modelCornersVertexAttributeLastItem,
-    modelCornersVertexAttributeItem,
-    modelCornersVertexAttributeRange,
-    modelCornersVertexAttributeColorMap,
-    modelCornersVertexAttributeNoDataColor,
-    modelCornersVertexAttributeTimeStep,
-  };
-}
-
-// oxlint-disable-next-line max-lines-per-function
-function useModelCornersVertexAttribute(): ModelCornersVertexAttributeApi {
-  const { setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+// The coloring of the corners by an attribute of their vertexs
+function useModelCornersVertexAttribute(): UseModelCornersVertexAttributeReturn {
   const dataStore = useDataStore();
   const modelCornersCommonStyle = useModelCornersCommonStyle();
-  const {
-    modelCornersVertexAttributeStoredConfig,
-    modelCornersVertexAttributeName,
-    modelCornersVertexAttributeLastItem,
-    modelCornersVertexAttributeItem,
-    modelCornersVertexAttributeRange,
-    modelCornersVertexAttributeColorMap,
-    modelCornersVertexAttributeNoDataColor,
-    modelCornersVertexAttributeTimeStep,
-  } = useModelCornersVertexAttributeGetters(modelCornersCommonStyle);
-  const viewerStore = useViewerStore();
-  async function mutateModelCornersVertexStyle(
-    modelId: ModelId,
-    cornerIds: CornerId[],
-    values: Record<string, unknown>,
-  ): Promise<void> {
-    const tasks: Promise<void>[] = [
-      modelCornersCommonStyle.mutateModelCornersColoring(modelId, cornerIds, {
-        vertex: values,
-      }),
-    ];
-    const totalCornerIds = await dataStore.getCornersGeodeIds(modelId);
-    if (cornerIds.length === totalCornerIds.length) {
-      tasks.push(
-        modelCornersCommonStyle.mutateModelCornersTypeColoring(modelId, {
-          vertex: values,
-        }),
-      );
-    }
-    await Promise.all(tasks);
-  }
-  async function setModelCornersVertexAttributeStoredConfig(
-    modelId: ModelId,
-    cornerIds: CornerId[],
-    name: AttributeName | undefined,
-    item: AttributeItem | undefined,
-    config: Partial<AttributeStoredConfig>,
-  ): Promise<void> {
-    if (name === undefined || item === undefined) {
-      return;
-    }
-    await mutateModelCornersVertexStyle(modelId, cornerIds, {
-      storedConfigs: { [name]: { lastItem: item, [item]: config } },
-    });
-  }
-  async function setModelCornersVertexAttribute(
-    modelId: ModelId,
-    cornerIds: CornerId[],
-    {
-      name,
-      item,
-      minimum,
-      maximum,
-      colorMap,
-      no_data_color = DEFAULT_NO_DATA_COLOR,
-    }: ValidAttributeInput,
-  ): Promise<unknown> {
-    await mutateModelCornersVertexStyle(modelId, cornerIds, { name, item });
-    await setModelCornersVertexAttributeStoredConfig(modelId, cornerIds, name, item, {
-      minimum,
-      maximum,
-      colorMap,
-      no_data_color,
-    });
-    const points = [...getRGBPointsFromPreset(colorMap)];
-    const corner_viewer_ids = await dataStore.getMeshComponentsViewerIds(modelId, cornerIds);
-    const params = {
-      id: modelId,
-      block_ids: corner_viewer_ids,
-      name: seriesArrayName(modelId, attributeSchema.$id, name),
-      item,
-      points,
-      minimum,
-      maximum,
-      no_data_color,
-    };
-    const result = await viewerStore.request({
-      schema: attributeSchema,
-      params,
-    });
-    return result;
-  }
-  async function applyVertexAttribute(modelId: ModelId, cornerIds: CornerId[]): Promise<void> {
-    const name = modelCornersVertexAttributeName(modelId, cornerIds[0]);
-    const item = modelCornersVertexAttributeItem(modelId, cornerIds[0]);
-    const storedConfig = modelCornersVertexAttributeStoredConfig(modelId, cornerIds[0], name, item);
-    const attribute: AttributeInput = {
-      name,
-      item,
-      minimum: storedConfig.minimum,
-      maximum: storedConfig.maximum,
-      colorMap: storedConfig.colorMap,
-      no_data_color: storedConfig.no_data_color,
-    };
-    if (isAttributeValid(attribute)) {
-      await setModelCornersVertexAttribute(modelId, cornerIds, attribute);
-    }
-  }
-  async function setModelCornersVertexAttributeName(
-    modelId: ModelId,
-    cornerIds: CornerId[],
-    name: AttributeName,
-  ): Promise<void> {
-    const item = modelCornersVertexAttributeLastItem(modelId, cornerIds[0], name);
-    await mutateModelCornersVertexStyle(modelId, cornerIds, { name, item });
-    await applyVertexAttribute(modelId, cornerIds);
-  }
-  async function setModelCornersVertexAttributeItem(
-    modelId: ModelId,
-    cornerIds: CornerId[],
-    item: AttributeItem,
-  ): Promise<void> {
-    await mutateModelCornersVertexStyle(modelId, cornerIds, { item });
-    await applyVertexAttribute(modelId, cornerIds);
-  }
-  async function setModelCornersVertexAttributeTimeStep(
-    modelId: ModelId,
-    cornerIds: CornerId[],
-    timeStep: AttributeTimeStep,
-  ): Promise<void> {
-    const name = modelCornersVertexAttributeName(modelId, cornerIds[0]);
-    if (name === undefined) {
-      return;
-    }
-    await setAttributeTimeStep(modelId, attributeSchema.$id, name, timeStep);
-    await Promise.all([
-      applyVertexAttribute(modelId, cornerIds),
-      reapplySameSeries(
-        await dataStore.getCornersGeodeIds(modelId),
-        cornerIds,
-        (id) => {
-          if (
-            modelCornersCommonStyle.modelCornerColoring(modelId, id).active === "vertex" &&
-            modelCornersVertexAttributeName(modelId, id) === name
-          ) {
-            return [
-              modelCornersVertexAttributeItem(modelId, id),
-              modelCornersVertexAttributeRange(modelId, id),
-              modelCornersVertexAttributeColorMap(modelId, id),
-              JSON.stringify(modelCornersVertexAttributeNoDataColor(modelId, id)),
-            ].join("|");
-          }
-          return undefined;
-        },
-        async (ids) => {
-          await applyVertexAttribute(modelId, ids);
-        },
-      ),
-    ]);
-  }
-  async function setModelCornersVertexAttributeRange(
-    modelId: ModelId,
-    cornerIds: CornerId[],
-    minimum: AttributeRangeMinimum,
-    maximum: AttributeRangeMaximum,
-  ): Promise<void> {
-    const name = modelCornersVertexAttributeName(modelId, cornerIds[0]);
-    const item = modelCornersVertexAttributeItem(modelId, cornerIds[0]);
-    await setModelCornersVertexAttributeStoredConfig(modelId, cornerIds, name, item, {
-      minimum,
-      maximum,
-    });
-    await applyVertexAttribute(modelId, cornerIds);
-  }
-  async function setModelCornersVertexAttributeColorMap(
-    modelId: ModelId,
-    cornerIds: CornerId[],
-    colorMap: AttributeColorMap | undefined,
-  ): Promise<void> {
-    const name = modelCornersVertexAttributeName(modelId, cornerIds[0]);
-    const item = modelCornersVertexAttributeItem(modelId, cornerIds[0]);
-    await setModelCornersVertexAttributeStoredConfig(modelId, cornerIds, name, item, { colorMap });
-    await applyVertexAttribute(modelId, cornerIds);
-  }
-  async function setModelCornersVertexAttributeNoDataColor(
-    modelId: ModelId,
-    cornerIds: CornerId[],
-    no_data_color: ColorRGBA,
-  ): Promise<void> {
-    const name = modelCornersVertexAttributeName(modelId, cornerIds[0]);
-    const item = modelCornersVertexAttributeItem(modelId, cornerIds[0]);
-    const storedConfig = modelCornersVertexAttributeStoredConfig(modelId, cornerIds[0], name, item);
-    await setModelCornersVertexAttributeStoredConfig(modelId, cornerIds, name, item, {
-      ...storedConfig,
-      no_data_color,
-    });
-    await applyVertexAttribute(modelId, cornerIds);
-  }
+  const attribute = useComponentAttribute({
+    schema: viewer_schemas.opengeodeweb_viewer.model.corners.attribute.vertex.attribute,
+    element: "vertex",
+    coloring: modelCornersCommonStyle.modelCornerColoring,
+    mutateColoring: modelCornersCommonStyle.mutateModelCornersColoring,
+    mutateTypeColoring: modelCornersCommonStyle.mutateModelCornersTypeColoring,
+    typeComponentIds: dataStore.getCornersGeodeIds,
+  });
   return {
-    modelCornersVertexAttributeName,
-    modelCornersVertexAttributeTimeStep,
-    setModelCornersVertexAttributeTimeStep,
-    modelCornersVertexAttributeItem,
-    modelCornersVertexAttributeRange,
-    modelCornersVertexAttributeColorMap,
-    modelCornersVertexAttributeStoredConfig,
-    setModelCornersVertexAttribute,
-    setModelCornersVertexAttributeName,
-    setModelCornersVertexAttributeItem,
-    setModelCornersVertexAttributeRange,
-    setModelCornersVertexAttributeColorMap,
-    modelCornersVertexAttributeNoDataColor,
-    setModelCornersVertexAttributeNoDataColor,
+    modelCornersVertexAttributeName: attribute.name,
+    modelCornersVertexAttributeTimeStep: attribute.timeStep,
+    setModelCornersVertexAttributeTimeStep: attribute.setTimeStep,
+    modelCornersVertexAttributeItem: attribute.item,
+    modelCornersVertexAttributeRange: attribute.range,
+    modelCornersVertexAttributeColorMap: attribute.colorMap,
+    modelCornersVertexAttributeStoredConfig: attribute.storedConfig,
+    setModelCornersVertexAttribute: attribute.setAttribute,
+    setModelCornersVertexAttributeName: attribute.setName,
+    setModelCornersVertexAttributeItem: attribute.setItem,
+    setModelCornersVertexAttributeRange: attribute.setRange,
+    setModelCornersVertexAttributeColorMap: attribute.setColorMap,
+    modelCornersVertexAttributeNoDataColor: attribute.noDataColor,
+    setModelCornersVertexAttributeNoDataColor: attribute.setNoDataColor,
   };
 }
+
 export { useModelCornersVertexAttribute };

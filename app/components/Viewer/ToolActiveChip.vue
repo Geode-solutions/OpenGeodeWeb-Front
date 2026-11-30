@@ -1,15 +1,17 @@
 <script setup lang="ts">
-interface Props {
-  label: string;
-  color: string;
-  icon?: string;
-}
+import type { CssColor, IconName, Label } from "@ogw_front/types/ui";
 
+interface Props {
+  label: Label;
+  color: CssColor;
+  icon?: IconName;
+}
 const { label, color, icon = "" } = defineProps<Props>();
 
-const emit = defineEmits<{
+interface Emits {
   close: [];
-}>();
+}
+const emit = defineEmits<Emits>();
 
 defineOptions({ inheritAttrs: false });
 </script>

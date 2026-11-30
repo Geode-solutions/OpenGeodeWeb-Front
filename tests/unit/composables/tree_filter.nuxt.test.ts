@@ -43,6 +43,7 @@ describe("useTreeFilter geode_id", () => {
   test("a full geode_id returns every data sharing it", () => {
     const { search, processedItems } = useTreeFilter(buildItems());
     search.value = SHARED_GEODE_ID;
+
     expect(
       firstGroupChildIds(processedItems.value).toSorted((left, right) => left.localeCompare(right)),
     ).toStrictEqual([FIRST_ID, SECOND_ID]);
@@ -51,12 +52,14 @@ describe("useTreeFilter geode_id", () => {
   test("a geode_id prefix filters like title and id", () => {
     const { search, processedItems } = useTreeFilter(buildItems());
     search.value = SHARED_GEODE_ID.slice(0, PREFIX_LENGTH);
+
     expect(firstGroupChildIds(processedItems.value)).toHaveLength(2);
   });
 
   test("a group whose title matches but no child does is hidden", () => {
     const { search, processedItems } = useTreeFilter(buildItems());
     search.value = "BRep";
+
     expect(processedItems.value).toHaveLength(0);
   });
 
@@ -73,6 +76,7 @@ describe("useTreeFilter geode_id", () => {
     ];
     const { sortType, processedItems } = useTreeFilter(items, { recursiveSort: true });
     sortType.value = "id";
+
     expect(firstGroupChildIds(processedItems.value)).toStrictEqual([SECOND_ID, FIRST_ID]);
   });
 });

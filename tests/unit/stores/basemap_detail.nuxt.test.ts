@@ -249,8 +249,11 @@ describe("basemap detail store", () => {
     const { basemap, detail } = await setupWithBase();
     await vi.advanceTimersByTimeAsync(REST_DELAY);
     const params: unknown = expect.objectContaining({ margin: false, max_pixels: 1000 });
+
     expect(backRequest).toHaveBeenLastCalledWith(expect.objectContaining({ params }));
+
     const apply: unknown = expect.objectContaining({ detail_of: basemap.basemapId });
+
     expect(viewerRequest).toHaveBeenCalledWith(expect.objectContaining({ params: apply }));
     expect(detail.detailId).toBe("detail-1");
   });
@@ -261,6 +264,7 @@ describe("basemap detail store", () => {
     backRequest.mockClear();
     panCameraSlightly();
     await vi.advanceTimersByTimeAsync(REST_DELAY);
+
     expect(backRequest).not.toHaveBeenCalled();
   });
 
@@ -270,6 +274,7 @@ describe("basemap detail store", () => {
     await vi.advanceTimersByTimeAsync(REST_DELAY);
     zoomCamera(4);
     await flush();
+
     expect(detail.detailId).toBeUndefined();
     expect(deregisterObject).toHaveBeenCalledWith("detail-1");
   });
@@ -279,6 +284,7 @@ describe("basemap detail store", () => {
     await vi.advanceTimersByTimeAsync(REST_DELAY);
     zoomCamera(0.4);
     await vi.advanceTimersByTimeAsync(REST_DELAY);
+
     expect(detail.detailId).toBe("detail-2");
     expect(deregisterObject).toHaveBeenCalledWith("detail-1");
   });
@@ -286,6 +292,7 @@ describe("basemap detail store", () => {
   test("no detail when the base is already fine enough", async () => {
     const { detail } = await setupWithBase({ baseColumns: 64 });
     await vi.advanceTimersByTimeAsync(REST_DELAY);
+
     expect(detail.detailId).toBeUndefined();
   });
 
@@ -295,6 +302,7 @@ describe("basemap detail store", () => {
     moveCamera();
     resolveDetail();
     await flush();
+
     expect(detail.detailId).toBeUndefined();
     expect(deleteRequest).toHaveBeenCalledWith(
       expect.objectContaining({ params: { id: "detail-1" } }),
@@ -306,6 +314,7 @@ describe("basemap detail store", () => {
     await vi.advanceTimersByTimeAsync(REST_DELAY);
     await basemap.rebuild();
     await flush();
+
     expect(detail.detailId).toBeUndefined();
     expect(deregisterObject).toHaveBeenCalledWith("detail-1");
   });
@@ -317,6 +326,7 @@ describe("basemap detail store", () => {
     await basemap.setOpacity("satellite", 0.5);
     await flush();
     const ids = viewerRequest.mock.calls.map(([request]) => request.params.id);
+
     expect(ids).toContain("detail-1");
   });
 
@@ -324,6 +334,7 @@ describe("basemap detail store", () => {
     const { detail } = await setupWithBase();
     viewerRequest.mockImplementation(refuseDetail);
     await vi.advanceTimersByTimeAsync(REST_DELAY);
+
     expect(deregisterObject).toHaveBeenCalledWith("detail-1");
     expect(deleteRequest).toHaveBeenCalledWith(
       expect.objectContaining({ params: { id: "detail-1" } }),
@@ -343,6 +354,7 @@ describe("basemap detail store", () => {
       viewerRequest.mock.calls.map(([request]) => request),
       "detail-1",
     );
+
     expect(sent.at(-1)?.params.layers?.[0]?.opacity).toBe(0.5);
   });
 
@@ -353,6 +365,7 @@ describe("basemap detail store", () => {
     deleteRequest.mockClear();
     basemap.reset();
     await flush();
+
     expect(detail.detailId).toBeUndefined();
     expect(deregisterObject).not.toHaveBeenCalled();
     expect(deleteRequest).not.toHaveBeenCalled();
@@ -361,23 +374,31 @@ describe("basemap detail store", () => {
   test("no finer zoom: the same view builds nothing, a closer view asks again", async () => {
     const { detail } = await setupWithBase({ detailZooms: [14] });
     await vi.advanceTimersByTimeAsync(REST_DELAY);
+
     expect(detail.detailId).toBeUndefined();
+
     backRequest.mockClear();
     panCameraSlightly();
     await vi.advanceTimersByTimeAsync(REST_DELAY);
+
     expect(backRequest).not.toHaveBeenCalled();
+
     zoomCamera(0.4);
     await vi.advanceTimersByTimeAsync(REST_DELAY);
     const params: unknown = expect.objectContaining({ margin: false });
+
     expect(backRequest).toHaveBeenCalledWith(expect.objectContaining({ params }));
   });
 
   test("a remembered step removes the detail still shown", async () => {
     const { detail } = await setupWithBase({ detailZooms: [DETAIL_ZOOM, 14] });
     await vi.advanceTimersByTimeAsync(REST_DELAY);
+
     expect(detail.detailId).toBe("detail-1");
+
     zoomCamera(0.4);
     await vi.advanceTimersByTimeAsync(REST_DELAY);
+
     expect(detail.detailId).toBeUndefined();
     expect(deregisterObject).toHaveBeenCalledWith("detail-1");
     expect(deleteRequest).toHaveBeenCalledWith(
@@ -391,13 +412,18 @@ describe("basemap detail store", () => {
     // Plan stays in the base: hiding it only recomposes, and the next detail is built without it
     await basemap.setMaps(["satellite"]);
     await vi.advanceTimersByTimeAsync(REST_DELAY);
+
     expect(detail.detailId).toBe("detail-1");
+
     backRequest.mockClear();
     await basemap.setMaps(["satellite", "plan"]);
     await flush();
+
     expect(detail.detailId).toBeUndefined();
+
     await vi.advanceTimersByTimeAsync(REST_DELAY);
     const params: unknown = expect.objectContaining({ maps: ["satellite", "plan"], margin: false });
+
     expect(backRequest).toHaveBeenCalledWith(expect.objectContaining({ params }));
   });
 
@@ -406,6 +432,7 @@ describe("basemap detail store", () => {
     await vi.advanceTimersByTimeAsync(REST_DELAY);
     await basemap.setMaps([]);
     await vi.advanceTimersByTimeAsync(REST_DELAY);
+
     expect(detail.detailId).toBeUndefined();
     expect(deregisterObject).toHaveBeenCalledWith("detail-1");
   });

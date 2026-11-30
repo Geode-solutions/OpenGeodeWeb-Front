@@ -56,6 +56,7 @@ describe("mesh edges", () => {
           maximum: edge_attribute.maximum,
           no_data_color: DEFAULT_NO_DATA_COLOR,
         };
+
         expect(spy).toHaveBeenCalledWith({ schema, params });
         expect(dataStyleStore.meshEdgesEdgeAttributeName(id)).toBe(edge_attribute.name);
         expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -66,6 +67,7 @@ describe("mesh edges", () => {
         const edge_attribute = { name: "edges", item: 2 };
         await dataStyleStore.setMeshEdgesEdgeAttributeName(id, edge_attribute.name);
         await dataStyleStore.setMeshEdgesEdgeAttributeItem(id, edge_attribute.item);
+
         expect(dataStyleStore.meshEdgesEdgeAttributeName(id)).toBe(edge_attribute.name);
         expect(dataStyleStore.meshEdgesEdgeAttributeItem(id)).toBe(edge_attribute.item);
       });
@@ -74,6 +76,7 @@ describe("mesh edges", () => {
         const dataStyleStore = useDataStyleStore();
         await dataStyleStore.setMeshEdgesEdgeAttributeRange(id, range[0], range[1]);
         await dataStyleStore.setMeshEdgesEdgeAttributeColorMap(id, "budaS");
+
         expect(dataStyleStore.meshEdgesEdgeAttributeRange(id)).toStrictEqual(range);
         expect(dataStyleStore.meshEdgesEdgeAttributeColorMap(id)).toBe("budaS");
       });
@@ -82,6 +85,7 @@ describe("mesh edges", () => {
         const dataStyleStore = useDataStyleStore();
         await dataStyleStore.setMeshEdgesEdgeAttributeName(id, "cycle_id");
         await dataStyleStore.setMeshEdgesEdgeAttributeItem(id, 0);
+
         expect(dataStyleStore.meshEdgesEdgeAttributeName(id)).toBe("cycle_id");
         expect(dataStyleStore.meshEdgesEdgeAttributeItem(id)).toBe(0);
       });
@@ -90,6 +94,7 @@ describe("mesh edges", () => {
         const dataStyleStore = useDataStyleStore();
         const edge_attribute = { name: "edges", item: 2 };
         await dataStyleStore.setMeshEdgesEdgeAttributeName(id, edge_attribute.name);
+
         expect(dataStyleStore.meshEdgesEdgeAttributeName(id)).toBe(edge_attribute.name);
         expect(dataStyleStore.meshEdgesEdgeAttributeItem(id)).toBe(edge_attribute.item);
         expect(dataStyleStore.meshEdgesEdgeAttributeRange(id)).toStrictEqual(range);
@@ -102,8 +107,11 @@ describe("mesh edges", () => {
       const viewerStore = useViewerStore();
       const coloringName = "constant";
       const result = dataStyleStore.setMeshEdgesActiveColoring(id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshEdgesActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -114,8 +122,11 @@ describe("mesh edges", () => {
       await dataStyleStore.setMeshEdgesVertexAttributeName(id, default_vertex_attribute.name);
       const coloringName = "vertex";
       const result = dataStyleStore.setMeshEdgesActiveColoring(id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshEdgesActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -126,8 +137,11 @@ describe("mesh edges", () => {
       await dataStyleStore.setMeshEdgesEdgeAttributeName(id, default_edge_attribute.name);
       const coloringName = "edge";
       const result = dataStyleStore.setMeshEdgesActiveColoring(id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshEdgesActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -136,8 +150,11 @@ describe("mesh edges", () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyMeshEdgesStyle(id);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });

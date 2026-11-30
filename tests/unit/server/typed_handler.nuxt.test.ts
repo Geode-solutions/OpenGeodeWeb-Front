@@ -56,6 +56,7 @@ describe("typed event handler", () => {
         greeting: `Hello ${name}`,
       }));
       const response = await post(handler, { name: "Geode" });
+
       expect(response.status).toBe(SUCCESS);
       await expect(response.json()).resolves.toStrictEqual({ greeting: "Hello Geode" });
     },
@@ -67,6 +68,7 @@ describe("typed event handler", () => {
     async () => {
       const handler = defineTypedEventHandler(typedSchema, ({ name }) => ({ greeting: name }));
       const response = await post(handler, { wrong: "key" });
+
       expect(response.status).toBe(BAD_REQUEST);
       await expect(response.json()).resolves.toMatchObject({
         code: BAD_REQUEST,
@@ -87,6 +89,7 @@ describe("typed event handler", () => {
         });
       });
       const response = await post(handler, { name: "Geode" });
+
       expect(response.status).toBe(NOT_FOUND);
       await expect(response.json()).resolves.toStrictEqual({
         code: NOT_FOUND,
@@ -106,6 +109,7 @@ describe("typed event handler", () => {
         () => ({ wrong: true }) as unknown as { greeting: string },
       );
       const response = await post(handler, { name: "Geode" });
+
       expect(response.status).toBe(INTERNAL_SERVER_ERROR);
     },
     TIMEOUT_MS,
@@ -120,6 +124,7 @@ describe("raw event handler", () => {
         throw new Error("boom");
       });
       const response = await post(handler, {});
+
       expect(response.status).toBe(INTERNAL_SERVER_ERROR);
       await expect(response.json()).resolves.toStrictEqual({
         code: INTERNAL_SERVER_ERROR,

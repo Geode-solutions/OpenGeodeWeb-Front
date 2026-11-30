@@ -67,6 +67,7 @@ describe("zoom box overlay", () => {
     async () => {
       const zoomToBox = await mountOverlay();
       await drag(SQUARE_DRAG);
+
       expect(zoomToBox).toHaveBeenCalledExactlyOnceWith(
         { start: { x: 10, y: 10 }, end: { x: 110, y: 60 } },
         { width: WIDTH, height: HEIGHT },
@@ -83,10 +84,12 @@ describe("zoom box overlay", () => {
       overlay.dispatchEvent(pointer("pointerdown", START));
       overlay.dispatchEvent(pointer("pointermove", SQUARE_DRAG));
       await nextTick();
+
       expect(document.querySelector(RECTANGLE)).toHaveProperty("style.width", "100px");
 
       overlay.dispatchEvent(pointer("pointerup", SQUARE_DRAG, 0));
       await nextTick();
+
       expect(document.querySelector(RECTANGLE)).toBeNull();
     },
     TIMEOUT,
@@ -101,6 +104,7 @@ describe("zoom box overlay", () => {
     async (_case, target, buttons) => {
       const zoomToBox = await mountOverlay();
       await drag(target, buttons);
+
       expect(zoomToBox).not.toHaveBeenCalled();
     },
     TIMEOUT,

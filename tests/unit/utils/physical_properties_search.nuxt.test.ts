@@ -97,6 +97,7 @@ describe("physical properties search and sort", () => {
       { ...formattedComponent("surface-b", "boundary 2", "Surface"), physical_value: "1" },
       { ...formattedComponent("surface-a", "boundary 10", "Surface"), physical_value: "1" },
     ];
+
     expect(sortPhysicalPropertyLeaves(leaves, "name").map((leaf) => leaf.title)).toStrictEqual([
       "boundary 2",
       "boundary 10",

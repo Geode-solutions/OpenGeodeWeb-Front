@@ -2,6 +2,7 @@
 import type { Opacity, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ImageId } from "@ogw_front/types/identifiers";
+import type { MenuItemIndex } from "@ogw_front/types/ui";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import ViewerOptionsOpacitySlider from "@ogw_front/components/Viewer/Options/Sliders/Opacity.vue";
 import ViewerOptionsVisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
@@ -15,9 +16,8 @@ const { applyBatchStyle } = useBatchStyle();
 
 interface Props {
   dataId: DataId;
-  index: number;
+  index: MenuItemIndex;
 }
-
 const { dataId, index } = defineProps<Props>();
 
 const visibility = computed<Visibility | undefined>({

@@ -50,6 +50,7 @@ describe("useProjectCrs composable", () => {
   test("an empty batch does not read the data", async () => {
     const allItems = vi.spyOn(useDataStore(), "allItems");
     await useProjectCrs().harmonizeImportedCrs([]);
+
     expect(allItems).not.toHaveBeenCalled();
   });
 
@@ -57,6 +58,7 @@ describe("useProjectCrs composable", () => {
     const { addSuccess, addWarning } = spyFeedback();
     setItems([dataItem("a", "1"), dataItem("b", "2")]);
     await useProjectCrs().harmonizeImportedCrs(["b"]);
+
     expect(convertCrs).not.toHaveBeenCalled();
     expect(addSuccess).not.toHaveBeenCalled();
     expect(addWarning).not.toHaveBeenCalled();
@@ -69,6 +71,7 @@ describe("useProjectCrs composable", () => {
       dataItem("older", "0", LAMBERT),
     ]);
     await useProjectCrs().harmonizeImportedCrs(["new"]);
+
     expect(convertCrs).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ data_id: "new" }),
       LAMBERT,
@@ -81,6 +84,7 @@ describe("useProjectCrs composable", () => {
     useCrsStore().setProjectCrs(UTM);
     setItems([dataItem("new", "1", UTM)]);
     await useProjectCrs().harmonizeImportedCrs(["new"], LAMBERT);
+
     expect(convertCrs).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ data_id: "new" }),
       LAMBERT,
@@ -93,6 +97,7 @@ describe("useProjectCrs composable", () => {
     useCrsStore().setProjectCrs(UTM);
     setItems([dataItem("older", "0", LAMBERT), dataItem("new", "1", LAMBERT)]);
     await useProjectCrs().harmonizeImportedCrs(["new"]);
+
     expect(convertCrs).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ data_id: "new" }),
       UTM,
@@ -103,6 +108,7 @@ describe("useProjectCrs composable", () => {
   test("an empty project takes its reference from the oldest imported data", async () => {
     setItems([dataItem("b", "2", UTM), dataItem("a", "1", LAMBERT)]);
     await useProjectCrs().harmonizeImportedCrs(["a", "b"]);
+
     expect(convertCrs).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ data_id: "b" }),
       LAMBERT,
@@ -114,6 +120,7 @@ describe("useProjectCrs composable", () => {
     const { addSuccess, addWarning } = spyFeedback();
     setItems([dataItem("a", "1", LAMBERT), dataItem("b", "2", { ...LAMBERT, name: "other name" })]);
     await useProjectCrs().harmonizeImportedCrs(["b"]);
+
     expect(convertCrs).not.toHaveBeenCalled();
     expect(addSuccess).not.toHaveBeenCalled();
     expect(addWarning).not.toHaveBeenCalled();
@@ -123,6 +130,7 @@ describe("useProjectCrs composable", () => {
     const { addSuccess } = spyFeedback();
     setItems([dataItem("a", "1", LAMBERT), dataItem("b", "2", UTM), dataItem("c", "3", UTM)]);
     await useProjectCrs().harmonizeImportedCrs(["b", "c"]);
+
     expect(convertCrs).toHaveBeenCalledTimes(2);
     expect(addSuccess).toHaveBeenCalledExactlyOnceWith("Converted to EPSG:2154: b, c");
   });
@@ -144,7 +152,9 @@ describe("useProjectCrs composable", () => {
       "Could not convert to EPSG:2154: b",
       expect.objectContaining({ label: "Edit CRS" }),
     );
+
     captured.action?.onClick();
+
     expect(requestCrsEdit).toHaveBeenCalledExactlyOnceWith("b");
   });
 
@@ -157,6 +167,7 @@ describe("useProjectCrs composable", () => {
       linked: [{ id: "c", crs: LAMBERT, implausible: false }],
     });
     await useProjectCrs().harmonizeImportedCrs(["b", "c"]);
+
     expect(assignCrs).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ data_id: "b" }),
       LAMBERT,
@@ -174,6 +185,7 @@ describe("useProjectCrs composable", () => {
       linked: [{ id: "grid", unsupported: true }],
     });
     await useProjectCrs().harmonizeImportedCrs(["b", "grid"]);
+
     expect(addWarning).toHaveBeenCalledExactlyOnceWith(
       "b: these coordinates do not match EPSG:2154. Georeference the data?",
       expect.objectContaining({ label: "Georeference" }),
@@ -185,6 +197,7 @@ describe("useProjectCrs composable", () => {
     setItems([dataItem("a", "1", LAMBERT), dataItem("b", "2")]);
     assignCrs.mockRejectedValue(new Error("back"));
     await useProjectCrs().harmonizeImportedCrs(["b"]);
+
     expect(addWarning).toHaveBeenCalledExactlyOnceWith(
       "No CRS, project in EPSG:2154: b",
       expect.objectContaining({ label: "Edit CRS" }),
@@ -197,6 +210,7 @@ describe("useProjectCrs composable", () => {
       dataItem("b", "2"),
     ]);
     await useProjectCrs().adoptProjectCrs(UTM);
+
     expect(assignCrs).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ data_id: "b" }),
       UTM,
@@ -213,6 +227,7 @@ describe("useProjectCrs composable", () => {
     const { harmonizeImportedCrs } = useProjectCrs();
 
     await expect(harmonizeImportedCrs(["x"])).rejects.toThrow("db");
+
     const first = harmonizeImportedCrs(["b"]);
     const second = harmonizeImportedCrs(["b"]);
     await vi.waitFor(() => {
@@ -222,10 +237,12 @@ describe("useProjectCrs composable", () => {
         { focus: false },
       );
     });
+
     expect(allItems).toHaveBeenCalledTimes(2);
 
     pendingConversion.resolve(undefined);
     await Promise.all([first, second]);
+
     expect(allItems).toHaveBeenCalledTimes(3);
     expect(convertCrs).toHaveBeenCalledTimes(2);
   });

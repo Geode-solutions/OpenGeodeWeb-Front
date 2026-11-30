@@ -1,4 +1,5 @@
 import type { Vector3, vtkCamera } from "./vtk_types";
+import type { Bounds } from "@ogw_front/types/geometry";
 
 const COORDINATES = 3;
 const HALF_DIVISOR = 2;
@@ -15,7 +16,7 @@ interface WritablePoints {
 function explodeAlongZ(
   compactPoints: Float64Array,
   points: WritablePoints,
-  explodedBounds: number[],
+  explodedBounds: Bounds,
 ): void {
   let compactZMin = Infinity;
   let compactZMax = -Infinity;
@@ -36,13 +37,13 @@ function explodeAlongZ(
   }
 }
 
-function boundsCenter(bounds: number[]): Vector3 {
+function boundsCenter(bounds: Bounds): Vector3 {
   const [xMin = 0, xMax = 0, yMin = 0, yMax = 0, zMin = 0, zMax = 0] = bounds;
   return [(xMin + xMax) / HALF_DIVISOR, (yMin + yMax) / HALF_DIVISOR, (zMin + zMax) / HALF_DIVISOR];
 }
 
 // The camera keeps its orientation and zoom, and moves with the center of the scene as it explodes
-function followCenter(camera: vtkCamera, boundsBefore: number[], boundsAfter: number[]): void {
+function followCenter(camera: vtkCamera, boundsBefore: Bounds, boundsAfter: Bounds): void {
   const before = boundsCenter(boundsBefore);
   const after = boundsCenter(boundsAfter);
   const offset = after.map((value, axis) => value - (before[axis] ?? 0));

@@ -47,6 +47,7 @@ describe("step", () => {
         },
       },
     );
+
     expect(wrapper.exists()).toBe(true);
   });
 });

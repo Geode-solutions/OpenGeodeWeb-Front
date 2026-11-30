@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { FileExtension } from "@ogw_front/types/files";
 import schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 
 import FetchingData from "@ogw_front/components/FetchingData.vue";
@@ -8,33 +9,25 @@ import { useBackStore } from "@ogw_front/stores/back";
 const schema = schemas.opengeodeweb_back.allowed_files;
 
 interface Emits {
-  update_values: [values: { files: unknown[]; autoUpload: boolean; time_series?: string[] }];
+  update_values: [values: { files: unknown[]; autoUpload: boolean; time_series?: FileExtension[] }];
   increment_step: [];
   decrement_step: [];
 }
-
 const emit = defineEmits<Emits>();
 
 interface Props {
   multiple: boolean;
-  files?: File[];
-  autoUpload?: boolean;
-  showOverlay?: boolean;
-  timeSeries?: boolean;
+  files: File[];
+  autoUpload: boolean;
+  showOverlay: boolean;
+  timeSeries: boolean;
 }
-
-const {
-  multiple,
-  files = [],
-  autoUpload = true,
-  showOverlay = true,
-  timeSeries = false,
-} = defineProps<Props>();
+const { multiple, files, autoUpload, showOverlay, timeSeries } = defineProps<Props>();
 
 const internal_files = ref<File[]>(files);
 const internal_auto_upload = ref<boolean>(autoUpload);
 const accept = ref<string>("");
-const time_series = ref<string[]>([]);
+const timeSeriesExtensions = ref<FileExtension[]>([]);
 const loading = ref<boolean>(false);
 
 watch(
@@ -59,7 +52,7 @@ function files_uploaded_event(value: unknown[]): void {
       emit("update_values", {
         files: value,
         autoUpload: false,
-        time_series: time_series.value,
+        time_series: timeSeriesExtensions.value,
       });
     } else {
       emit("update_values", { files: value, autoUpload: false });
@@ -72,8 +65,8 @@ async function get_allowed_files(): Promise<void> {
   toggle_loading();
   const backStore = useBackStore();
   const response = await backStore.request({ schema });
-  time_series.value = timeSeries ? response.time_series_extensions : [];
-  accept.value = [...response.data_extensions, ...time_series.value]
+  timeSeriesExtensions.value = timeSeries ? response.time_series_extensions : [];
+  accept.value = [...response.data_extensions, ...timeSeriesExtensions.value]
     .map((extension) => `.${extension}`)
     .join(",");
   toggle_loading();

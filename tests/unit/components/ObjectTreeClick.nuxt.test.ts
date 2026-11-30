@@ -23,9 +23,18 @@ describe("object tree row click", () => {
   ])("clicking $name activates it without changing its visibility", async ({ selected }) => {
     const wrapper = await mountSuspended(CommonTreeView, {
       global: { plugins: [vuetify, pinia] },
-      props: { items, selected, isRowViewable: alwaysViewable },
+      props: {
+        items,
+        selected,
+        opened: [],
+        active: [],
+        scrollTop: 0,
+        options: {},
+        isRowViewable: alwaysViewable,
+      },
     });
     const rows = wrapper.findAll("[data-testid='treeRowWrapper']");
+
     expect(rows).toHaveLength(items.length);
 
     await rows[1]?.trigger("click");

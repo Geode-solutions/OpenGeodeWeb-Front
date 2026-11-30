@@ -18,12 +18,15 @@ describe("app store", () => {
   beforeEach(() => {
     setupActivePinia();
   });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
+
   describe("state", () => {
     test("initial state", () => {
       const appStore = useAppStore();
+
       expectTypeOf(appStore.stores).toBeArray();
       expectTypeOf(appStore.exportStores).toBeFunction();
       expectTypeOf(appStore.importStores).toBeFunction();
@@ -160,6 +163,7 @@ describe("app store", () => {
       test("return empty snapshot when no stores registered", async () => {
         const appStore = useAppStore();
         const snapshot = await appStore.exportStores();
+
         expect(snapshot).toStrictEqual({});
       });
     });
@@ -182,6 +186,7 @@ describe("app store", () => {
           backStore: { other: "data" },
         };
         await appStore.importStores(snapshot);
+
         expect(userStore.importStores).toHaveBeenCalledTimes(CALL_COUNT_ONCE);
         expect(backStore.importStores).toHaveBeenCalledTimes(CALL_COUNT_ONCE);
       });
@@ -205,6 +210,7 @@ describe("app store", () => {
           withoutImport: { data: "ignored" },
         };
         await appStore.importStores(snapshot);
+
         expect(mock_store_1.importStores).toHaveBeenCalledTimes(CALL_COUNT_ONCE);
         expect(mock_store_2.importStores).toBeUndefined();
       });
@@ -218,6 +224,7 @@ describe("app store", () => {
         };
         appStore.registerStore(mock_store);
         await appStore.importStores({});
+
         expect(consola_warn_spy).toHaveBeenCalledWith(
           expect.stringContaining("Stores not found in snapshot: testStore"),
         );

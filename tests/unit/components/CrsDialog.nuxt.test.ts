@@ -170,8 +170,10 @@ async function assignAnswered(
     .querySelector('[data-testid="crsAssignButton"]')
     ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
   await flushPromises();
+
   // The CRS is assigned anyway: the success feedback still follows
   expect(wrapper.emitted("assigned")?.length).toBe(EXPECTED_EVENT_COUNT);
+
   wrapper.unmount();
   return useFeedbackStore().feedbacks.filter((feedback) => feedback.type === "warning");
 }
@@ -199,10 +201,14 @@ describe("crs dialog component", () => {
       attachTo: document.body,
     });
     await flushPromises();
+
     expect(document.body.querySelector('[data-testid="crsSelectorStub"]')).toBeNull();
+
     storedItem.value = mockItem;
     await flushPromises();
+
     expect(document.body.querySelector('[data-testid="crsSelectorStub"]')).not.toBeNull();
+
     wrapper.unmount();
   });
 
@@ -231,6 +237,7 @@ describe("crs dialog component", () => {
     const assignButton = document.body.querySelector<HTMLButtonElement>(
       '[data-testid="crsAssignButton"]',
     );
+
     expect(assignButton?.disabled).toBe(true);
 
     document.body
@@ -246,6 +253,7 @@ describe("crs dialog component", () => {
     );
     expect(wrapper.emitted("assigned")?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(wrapper.emitted("update:show")?.[FIRST_EVENT_INDEX]).toStrictEqual([false]);
+
     wrapper.unmount();
   });
 
@@ -281,6 +289,7 @@ describe("crs dialog component", () => {
 
     expect(request).toHaveBeenCalledTimes(EXPECTED_REQUEST_COUNT);
     expect(assignButton?.disabled).toBe(true);
+
     wrapper.unmount();
   });
 
@@ -298,6 +307,7 @@ describe("crs dialog component", () => {
     // The mode depends on the current crs: neither is offered before it is known
     expect(document.body.querySelector('[data-testid="crsModeAlign"]')).toBeNull();
     expect(document.body.querySelector('[data-testid="crsModeConvert"]')).toBeNull();
+
     wrapper.unmount();
   });
 
@@ -335,6 +345,7 @@ describe("crs dialog component", () => {
     expect(convertCrs).not.toHaveBeenCalled();
     expect(wrapper.emitted("converted")?.length).toBe(EXPECTED_EVENT_COUNT);
     expect(useCrsShortlist().recent.value).toStrictEqual([LAMBERT]);
+
     wrapper.unmount();
   });
 
@@ -354,11 +365,14 @@ describe("crs dialog component", () => {
     await flushPromises();
 
     expect(document.body.querySelector('[data-testid="crsModeConvert"]')).toBeNull();
+
     document.body
       .querySelector('[data-testid="crsModeAlign"]')
       ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await flushPromises();
+
     expect(document.body.querySelector('[data-testid="crsStartAlignButton"]')).not.toBeNull();
+
     wrapper.unmount();
   });
 
@@ -379,6 +393,7 @@ describe("crs dialog component", () => {
     expect(document.body.querySelector('[data-testid="crsModeAlign"]')?.textContent).toContain(
       "Georeference",
     );
+
     wrapper.unmount();
   });
 
@@ -423,11 +438,13 @@ describe("crs dialog component", () => {
       ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await flushPromises();
     const warnings = useFeedbackStore().feedbacks.filter(({ type }) => type === "warning");
+
     expect(warnings.map(({ description }) => description)).toStrictEqual([
       `${mockItem.name} cannot hold a CRS`,
     ]);
     expect(wrapper.emitted("assigned")).toBeUndefined();
     expect(wrapper.emitted("update:show")).toStrictEqual([[false]]);
+
     wrapper.unmount();
   });
 
@@ -447,6 +464,7 @@ describe("crs dialog component", () => {
     await flushPromises();
 
     expect(updateItem).toHaveBeenCalledWith("item-1", { crs: UTM_RESPONSE.crs_info });
+
     wrapper.unmount();
   });
 
@@ -467,6 +485,7 @@ describe("crs dialog component", () => {
     await flushPromises();
 
     expect(updateItem).not.toHaveBeenCalled();
+
     wrapper.unmount();
   });
 
@@ -497,6 +516,7 @@ describe("crs dialog component", () => {
     expect(updateItem).toHaveBeenLastCalledWith("item-1", { crs: LAMBERT });
     // Offered again as a recent CRS in the next CRS selectors
     expect(useCrsShortlist().recent.value).toStrictEqual([LAMBERT]);
+
     wrapper.unmount();
   });
 
@@ -522,6 +542,7 @@ describe("crs dialog component", () => {
     await flushPromises();
 
     expect(useCrsShortlist().recent.value).toStrictEqual([LAMBERT]);
+
     wrapper.unmount();
   });
 
@@ -534,15 +555,21 @@ describe("crs dialog component", () => {
       attachTo: document.body,
     });
     await flushPromises();
+
     // Changing the crs of a georeferenced data is reprojecting it
     expect(document.body.querySelector('[data-testid="crsConvertButton"]')).not.toBeNull();
     expect(scopeValue()).toBe("all");
+
     click('[data-testid="crsModeAssign"]');
     await flushPromises();
+
     expect(scopeValue()).toBe("one");
+
     click('[data-testid="crsModeConvert"]');
     await flushPromises();
+
     expect(scopeValue()).toBe("all");
+
     wrapper.unmount();
   });
 
@@ -560,6 +587,7 @@ describe("crs dialog component", () => {
     await flushPromises();
     click('[data-testid="crsAssignButton"]');
     await flushPromises();
+
     // Checked first: nothing is relabeled, the dialog stays open
     expect(request).toHaveBeenLastCalledWith(
       expect.objectContaining({ params: { id: "item-1", only_plausible: true, ...LAMBERT } }),
@@ -571,12 +599,15 @@ describe("crs dialog component", () => {
     );
     // Not used yet: the user may convert instead
     expect(useCrsShortlist().recent.value).toStrictEqual([]);
+
     click('[data-testid="crsAssignAnyway"]');
     await flushPromises();
+
     expect(request).toHaveBeenLastCalledWith(
       expect.objectContaining({ params: { id: "item-1", ...LAMBERT } }),
       expect.anything(),
     );
+
     wrapper.unmount();
   });
 
@@ -596,8 +627,10 @@ describe("crs dialog component", () => {
     await flushPromises();
     click('[data-testid="crsConvertInstead"]');
     await flushPromises();
+
     expect(document.body.querySelector('[data-testid="crsConvertButton"]')).not.toBeNull();
     expect(document.body.querySelector('[data-testid="crsAssignMismatch"]')).toBeNull();
+
     wrapper.unmount();
   });
 
@@ -626,6 +659,7 @@ describe("crs dialog component", () => {
       [{ data_id: "item-1", name: "Points", crs: UTM }],
       LAMBERT,
     );
+
     wrapper.unmount();
   });
 
@@ -665,10 +699,13 @@ describe("crs dialog component", () => {
       [{ data_id: "item-1", name: "Points", crs: LAMBERT }],
       LAMBERT,
     );
+
     const warnings = useFeedbackStore().feedbacks.filter((feedback) => feedback.type === "warning");
+
     expect(warnings.map((warning) => warning.description)).toStrictEqual([
       "Wells: these coordinates do not match EPSG:2154. Georeference the data?",
     ]);
+
     wrapper.unmount();
   });
 
@@ -692,6 +729,7 @@ describe("crs dialog component", () => {
 
     expect(convertCrs).toHaveBeenCalledWith(mockItem, LAMBERT);
     expect(changeProjectCrs).not.toHaveBeenCalled();
+
     wrapper.unmount();
   });
 });

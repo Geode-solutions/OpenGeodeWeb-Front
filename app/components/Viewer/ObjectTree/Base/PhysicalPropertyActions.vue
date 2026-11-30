@@ -1,16 +1,18 @@
 <script setup lang="ts">
+import type { ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { PhysicalPropertyNode } from "@ogw_front/utils/physical_properties_tree";
+import type { PhysicalValue } from "@ogw_front/types/attribute";
+import type { Tooltip } from "@ogw_front/types/ui";
 import { usePhysicalPropertyColoring } from "@ogw_front/composables/physical_property_coloring";
 
 interface Props {
-  modelId: string;
+  modelId: ModelId;
   // A row of the physical properties tree: a component listed under a property carries its value
-  row: { id: string; physical_value?: string };
+  row: { id: TreeNodeId; physical_value?: PhysicalValue };
   // The property of the row, whole even when a search hides some of its components: undefined
   // On a component row
   node: PhysicalPropertyNode | undefined;
 }
-
 const { modelId, row, node: rowNode } = defineProps<Props>();
 
 const { isColoredBy, toggleColoring } = usePhysicalPropertyColoring(modelId);
@@ -23,7 +25,7 @@ const node = computed<PhysicalPropertyNode | undefined>(() => {
   return rowNode;
 });
 const active = computed<boolean>(() => node.value !== undefined && isColoredBy(node.value));
-const tooltip = computed<string>(() =>
+const tooltip = computed<Tooltip>(() =>
   active.value ? "Remove the coloring by this property" : "Color the model by this property",
 );
 

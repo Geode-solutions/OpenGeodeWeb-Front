@@ -6,7 +6,7 @@ import type { ModelPhysicalPropertyRecord } from "@ogw_internal/database/tables/
 import type { Ref } from "vue";
 import { consola } from "consola";
 import { liveObservable } from "@ogw_front/utils/live_observable";
-import { modelPhysicalPropertiesDb } from "@ogw_internal/database/database.js";
+import { modelPhysicalPropertiesDb } from "@ogw_internal/database/accessors.js";
 import { modelPhysicalPropertiesOf } from "@ogw_internal/database/queries.js";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useObservable } from "@vueuse/rxjs";
