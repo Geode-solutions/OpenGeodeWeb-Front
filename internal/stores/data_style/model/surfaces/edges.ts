@@ -2,6 +2,7 @@ import {
   type ModelComponentEdgesStyle,
   useModelComponentEdgesStyle,
 } from "@ogw_internal/stores/data_style/model/edges/component";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 
 interface UseModelSurfacesEdgesStyleReturn {
   modelSurfaceEdgesVisibility: ModelComponentEdgesStyle["visibility"];
@@ -25,8 +26,8 @@ interface UseModelSurfacesEdgesStyleReturn {
   applyModelSurfacesEdgesStyle: ModelComponentEdgesStyle["applyEdgesStyle"];
 }
 
-export function useModelSurfacesEdgesStyle(): UseModelSurfacesEdgesStyleReturn {
-  const edges = useModelComponentEdgesStyle("Surface");
+export function useModelSurfacesEdgesStyle(sceneId: SceneId): UseModelSurfacesEdgesStyleReturn {
+  const edges = useModelComponentEdgesStyle(sceneId, "Surface");
   return {
     modelSurfaceEdgesVisibility: edges.visibility,
     modelSurfaceEdgesWidth: edges.width,

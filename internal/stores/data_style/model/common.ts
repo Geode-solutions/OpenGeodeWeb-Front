@@ -7,6 +7,7 @@ import {
 } from "./common_mutations";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { ParamsOf } from "@ogw_shared/utils/types.js";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -62,12 +63,14 @@ interface UseModelCommonStyleReturn {
 }
 
 // oxlint-disable-next-line max-lines-per-function
-export function useModelCommonStyle(): UseModelCommonStyleReturn {
+export function useModelCommonStyle(sceneId: SceneId): UseModelCommonStyleReturn {
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
-  const { mutateComponentStyle, mutateModelComponentTypeStyle } = useModelComponentStyleMutations();
-  const { mutateComponentStyles } = useModelComponentsStyleMutation();
-  const { bulkMutateComponentStylesPerComponent } = useModelComponentsPerComponentStyleMutation();
+  const { mutateComponentStyle, mutateModelComponentTypeStyle } =
+    useModelComponentStyleMutations(sceneId);
+  const { mutateComponentStyles } = useModelComponentsStyleMutation(sceneId);
+  const { bulkMutateComponentStylesPerComponent } =
+    useModelComponentsPerComponentStyleMutation(sceneId);
   async function setModelTypeColor(
     modelId: ModelId,
     component_ids: string[],
@@ -96,6 +99,7 @@ export function useModelCommonStyle(): UseModelCommonStyleReturn {
       throw new Error(`Unknown model color mode: ${activeColoring}`);
     }
     const params = {
+      scene_id: sceneId,
       id: modelId,
       block_ids: viewer_ids,
       color_mode: activeColoring,
@@ -150,7 +154,7 @@ export function useModelCommonStyle(): UseModelCommonStyleReturn {
     if (!viewer_ids?.length) {
       return undefined;
     }
-    const params = { id: modelId, block_ids: viewer_ids, visibility };
+    const params = { scene_id: sceneId, id: modelId, block_ids: viewer_ids, visibility };
     const result = await viewerStore.request(
       { schema, params },
       {

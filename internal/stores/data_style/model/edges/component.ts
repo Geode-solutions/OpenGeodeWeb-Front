@@ -18,7 +18,7 @@ import {
   EDGES_DEFAULT_VISIBILITY,
   EDGES_DEFAULT_WIDTH,
 } from "@ogw_front/utils/default_styles/constants";
-import type { ModelId } from "@ogw_front/types/identifiers";
+import type { ModelId, SceneId } from "@ogw_front/types/identifiers";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { groupBy } from "@ogw_internal/stores/data_style/model/component_style";
@@ -60,12 +60,12 @@ interface EdgesStyle {
 
 // Return type is inferred, see ModelComponentEdgesStyle: signatures live on the functions only
 // oxlint-disable-next-line max-lines-per-function, max-statements, typescript/explicit-function-return-type, typescript/explicit-module-boundary-types
-function useModelComponentEdgesStyle(type: EdgesComponentType) {
+function useModelComponentEdgesStyle(sceneId: SceneId, type: EdgesComponentType) {
   const dataStore = useDataStore();
-  const dataStyleState = useDataStyleState();
-  const modelCommonStyle = useModelCommonStyle();
+  const dataStyleState = useDataStyleState(sceneId);
+  const modelCommonStyle = useModelCommonStyle(sceneId);
   const viewerStore = useViewerStore();
-  const { seriesArrayName } = useAttributeTimeStepStyle();
+  const { seriesArrayName } = useAttributeTimeStepStyle(sceneId);
   const schemas = modelSchemas[COMPONENT_TYPE_KEYS[type]].edges;
 
   // Without an explicit edges style, components follow the model edges style
@@ -186,7 +186,7 @@ function useModelComponentEdgesStyle(type: EdgesComponentType) {
     const { style, ...params } = values;
     const result = await viewerStore.request(
       // oxlint-disable-next-line no-unsafe-type-assertion, no-unnecessary-type-assertion -- params match the edges schema of every component type.
-      { schema, params: { id: modelId, block_ids, ...params } } as Parameters<
+      { schema, params: { scene_id: sceneId, id: modelId, block_ids, ...params } } as Parameters<
         typeof viewerStore.request
       >[0],
       {

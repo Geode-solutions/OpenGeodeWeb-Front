@@ -1,6 +1,7 @@
 import { type ComponentStyleFunctions, dispatchToComponentTypes } from "./visibility_dispatch";
 import { MESH_COMPONENT_TYPES } from "@ogw_front/utils/default_styles";
 import type { ModelId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
@@ -30,22 +31,20 @@ interface UseModelVisibilityStyleReturn {
 
 // oxlint-disable-next-line max-lines-per-function
 function useModelVisibilityStyle(
+  sceneId: SceneId,
   componentStyleFunctions: ComponentStyleFunctions,
 ): UseModelVisibilityStyleReturn {
   const dataStore = useDataStore();
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useDataStyleState(sceneId);
   const hybridViewerStore = useHybridViewerStore();
   const viewerStore = useViewerStore();
-  const modelCommonStyle = useModelCommonStyle();
+  const modelCommonStyle = useModelCommonStyle(sceneId);
   function modelVisibility(modelId: ModelId): Visibility | undefined {
     return dataStyleState.getStyle(modelId).visibility;
   }
   async function setModelVisibility(modelId: ModelId, visibility: Visibility): Promise<unknown> {
     const schema = model_schemas.visibility;
-    const params = {
-      id: modelId,
-      visibility,
-    };
+    const params = { scene_id: sceneId, id: modelId, visibility };
     const result = await viewerStore.request(
       {
         schema,
@@ -116,11 +115,11 @@ function useModelVisibilityStyle(
     return results;
   }
   function modelComponentVisibility(modelId: ModelId, componentId: string): Visibility {
-    const selection = useModelSelection(modelId, dataStyleState);
+    const selection = useModelSelection(sceneId, modelId, dataStyleState);
     return selection.value.includes(componentId);
   }
   function modelComponentTypeVisibility(modelId: ModelId, componentType: string): Visibility {
-    const selection = useModelSelection(modelId, dataStyleState);
+    const selection = useModelSelection(sceneId, modelId, dataStyleState);
     return selection.value.includes(componentType);
   }
   return {

@@ -1,5 +1,6 @@
 import type { ComputedRef } from "vue";
 import type { ModelId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useModelBlocksStyle } from "./blocks";
@@ -26,15 +27,15 @@ type UseModelStyleReturn = ReturnType<typeof useModelColorStyle> &
   };
 
 // oxlint-disable-next-line max-lines-per-function, max-statements
-function useModelStyle(): UseModelStyleReturn {
+function useModelStyle(sceneId: SceneId): UseModelStyleReturn {
   const dataStore = useDataStore();
-  const dataStyleState = useDataStyleState();
-  const modelCornersStyle = useModelCornersStyle();
-  const modelBlocksStyle = useModelBlocksStyle();
-  const modelEdgesStyle = useModelEdgesStyle();
-  const modelLinesStyle = useModelLinesStyle();
-  const modelPointsStyle = useModelPointsStyle();
-  const modelSurfacesStyle = useModelSurfacesStyle();
+  const dataStyleState = useDataStyleState(sceneId);
+  const modelCornersStyle = useModelCornersStyle(sceneId);
+  const modelBlocksStyle = useModelBlocksStyle(sceneId);
+  const modelEdgesStyle = useModelEdgesStyle(sceneId);
+  const modelLinesStyle = useModelLinesStyle(sceneId);
+  const modelPointsStyle = useModelPointsStyle(sceneId);
+  const modelSurfacesStyle = useModelSurfacesStyle(sceneId);
 
   const componentStyleFunctions = {
     Corner: modelCornersStyle,
@@ -43,11 +44,11 @@ function useModelStyle(): UseModelStyleReturn {
     Block: modelBlocksStyle,
   };
 
-  const modelColorStyle = useModelColorStyle(componentStyleFunctions);
-  const modelVisibilityStyle = useModelVisibilityStyle(componentStyleFunctions);
+  const modelColorStyle = useModelColorStyle(sceneId, componentStyleFunctions);
+  const modelVisibilityStyle = useModelVisibilityStyle(sceneId, componentStyleFunctions);
 
   function visibleMeshComponents(modelId: ModelId): ComputedRef<string[]> {
-    return useModelSelection(modelId, dataStyleState);
+    return useModelSelection(sceneId, modelId, dataStyleState);
   }
 
   async function applyModelStyle(modelId: ModelId): Promise<unknown[]> {

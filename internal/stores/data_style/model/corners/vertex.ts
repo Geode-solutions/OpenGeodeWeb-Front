@@ -1,3 +1,4 @@
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // oxlint-disable eslint/max-lines
 import type {
   AttributeColorMap,
@@ -102,9 +103,10 @@ type ModelCornersVertexAttributeGetters = Pick<
 
 // oxlint-disable-next-line max-lines-per-function
 function useModelCornersVertexAttributeGetters(
+  sceneId: SceneId,
   modelCornersCommonStyle: ReturnType<typeof useModelCornersCommonStyle>,
 ): ModelCornersVertexAttributeGetters {
-  const { attributeTimeStep } = useAttributeTimeStepStyle();
+  const { attributeTimeStep } = useAttributeTimeStepStyle(sceneId);
   function modelCornersVertexAttribute(modelId: ModelId, cornerId?: CornerId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- vertex is a StyleValues sub-object stored under a StyleValues index signature.
     return modelCornersCommonStyle.modelCornerColoring(modelId, cornerId).vertex as AttributeState;
@@ -198,10 +200,10 @@ function useModelCornersVertexAttributeGetters(
 }
 
 // oxlint-disable-next-line max-lines-per-function
-function useModelCornersVertexAttribute(): ModelCornersVertexAttributeApi {
-  const { setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+function useModelCornersVertexAttribute(sceneId: SceneId): ModelCornersVertexAttributeApi {
+  const { setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle(sceneId);
   const dataStore = useDataStore();
-  const modelCornersCommonStyle = useModelCornersCommonStyle();
+  const modelCornersCommonStyle = useModelCornersCommonStyle(sceneId);
   const {
     modelCornersVertexAttributeStoredConfig,
     modelCornersVertexAttributeName,
@@ -211,7 +213,7 @@ function useModelCornersVertexAttribute(): ModelCornersVertexAttributeApi {
     modelCornersVertexAttributeColorMap,
     modelCornersVertexAttributeNoDataColor,
     modelCornersVertexAttributeTimeStep,
-  } = useModelCornersVertexAttributeGetters(modelCornersCommonStyle);
+  } = useModelCornersVertexAttributeGetters(sceneId, modelCornersCommonStyle);
   const viewerStore = useViewerStore();
   async function mutateModelCornersVertexStyle(
     modelId: ModelId,
@@ -269,6 +271,7 @@ function useModelCornersVertexAttribute(): ModelCornersVertexAttributeApi {
     const points = [...getRGBPointsFromPreset(colorMap)];
     const corner_viewer_ids = await dataStore.getMeshComponentsViewerIds(modelId, cornerIds);
     const params = {
+      scene_id: sceneId,
       id: modelId,
       block_ids: corner_viewer_ids,
       name: seriesArrayName(modelId, attributeSchema.$id, name),

@@ -7,6 +7,7 @@ import type {
 } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
 // oxlint-disable eslint/max-lines
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
 import { dispatchToComponentTypes } from "./visibility";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -83,7 +84,10 @@ async function applyAttributeAccessors(
 }
 
 // oxlint-disable-next-line max-lines-per-function
-function useModelColorStyle(componentStyleFunctions: ComponentStyleFunctions): {
+function useModelColorStyle(
+  sceneId: SceneId,
+  componentStyleFunctions: ComponentStyleFunctions,
+): {
   getModelColor: (modelId: ModelId) => ColorRGBA | undefined;
   getModelActiveColoring: (modelId: ModelId) => unknown;
   getModelComponentColor: (modelId: ModelId, componentId: string) => unknown;
@@ -110,8 +114,8 @@ function useModelColorStyle(componentStyleFunctions: ComponentStyleFunctions): {
   ) => Promise<unknown[]>;
 } {
   const dataStore = useDataStore();
-  const dataStyleState = useDataStyleState();
-  const modelCommonStyle = useModelCommonStyle();
+  const dataStyleState = useDataStyleState(sceneId);
+  const modelCommonStyle = useModelCommonStyle(sceneId);
   // oxlint-disable-next-line no-unsafe-type-assertion -- componentStyleFunctions is a dynamic dispatch table typed any by design; see ComponentStyleFunctions comment above.
   const Surface = componentStyleFunctions.Surface as DynamicStyleFunctions;
   // oxlint-disable-next-line no-unsafe-type-assertion -- componentStyleFunctions is a dynamic dispatch table typed any by design; see ComponentStyleFunctions comment above.

@@ -1,3 +1,4 @@
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Local imports
 import type { PointSize, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
@@ -6,14 +7,14 @@ import { useModelPointsSizeStyle } from "./size";
 import { useModelPointsVisibilityStyle } from "./visibility";
 import { whenDefined } from "@ogw_internal/stores/data_style/when_defined";
 
-export function useModelPointsStyle(): {
+export function useModelPointsStyle(sceneId: SceneId): {
   applyModelPointsStyle: (modelId: ModelId) => Promise<unknown[]>;
 } & ReturnType<typeof useModelPointsCommonStyle> &
   ReturnType<typeof useModelPointsVisibilityStyle> &
   ReturnType<typeof useModelPointsSizeStyle> {
-  const modelPointsCommonStyle = useModelPointsCommonStyle();
-  const modelPointsVisibilityStyle = useModelPointsVisibilityStyle();
-  const modelPointsSizeStyle = useModelPointsSizeStyle();
+  const modelPointsCommonStyle = useModelPointsCommonStyle(sceneId);
+  const modelPointsVisibilityStyle = useModelPointsVisibilityStyle(sceneId);
+  const modelPointsSizeStyle = useModelPointsSizeStyle(sceneId);
 
   async function applyModelPointsStyle(modelId: ModelId): Promise<unknown[]> {
     const style = modelPointsCommonStyle.modelPointsStyle(modelId);

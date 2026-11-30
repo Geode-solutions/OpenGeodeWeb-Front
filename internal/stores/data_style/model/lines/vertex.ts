@@ -1,3 +1,4 @@
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // oxlint-disable eslint/max-lines
 import type {
   AttributeColorMap,
@@ -113,9 +114,10 @@ type ModelLinesVertexAttributeGetters = Pick<
 
 // oxlint-disable-next-line max-lines-per-function
 function useModelLinesVertexAttributeGetters(
+  sceneId: SceneId,
   modelLinesCommonStyle: ReturnType<typeof useModelLinesCommonStyle>,
 ): ModelLinesVertexAttributeGetters {
-  const { attributeTimeStep } = useAttributeTimeStepStyle();
+  const { attributeTimeStep } = useAttributeTimeStepStyle(sceneId);
   function modelLinesVertexAttribute(modelId: ModelId, lineId?: LineId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return modelLinesCommonStyle.modelLineColoring(modelId, lineId).vertex as AttributeState;
@@ -204,10 +206,10 @@ function useModelLinesVertexAttributeGetters(
 }
 
 // oxlint-disable-next-line max-lines-per-function
-function useModelLinesVertexAttribute(): UseModelLinesVertexAttributeReturn {
-  const { setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+function useModelLinesVertexAttribute(sceneId: SceneId): UseModelLinesVertexAttributeReturn {
+  const { setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle(sceneId);
   const dataStore = useDataStore();
-  const modelLinesCommonStyle = useModelLinesCommonStyle();
+  const modelLinesCommonStyle = useModelLinesCommonStyle(sceneId);
   const {
     modelLinesVertexAttributeStoredConfig,
     modelLinesVertexAttributeName,
@@ -217,7 +219,7 @@ function useModelLinesVertexAttribute(): UseModelLinesVertexAttributeReturn {
     modelLinesVertexAttributeColorMap,
     modelLinesVertexAttributeNoDataColor,
     modelLinesVertexAttributeTimeStep,
-  } = useModelLinesVertexAttributeGetters(modelLinesCommonStyle);
+  } = useModelLinesVertexAttributeGetters(sceneId, modelLinesCommonStyle);
   const viewerStore = useViewerStore();
   async function mutateModelLinesVertexStyle(
     modelId: ModelId,
@@ -283,6 +285,7 @@ function useModelLinesVertexAttribute(): UseModelLinesVertexAttributeReturn {
     const points = [...getRGBPointsFromPreset(colorMap)];
     const line_viewer_ids = await dataStore.getMeshComponentsViewerIds(modelId, lineIds);
     const params = {
+      scene_id: sceneId,
       id: modelId,
       block_ids: line_viewer_ids,
       name: seriesArrayName(modelId, attributeSchema.$id, name),

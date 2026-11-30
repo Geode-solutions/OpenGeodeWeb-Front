@@ -1,3 +1,4 @@
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // oxlint-disable eslint/max-lines
 import type {
   AttributeColorMap,
@@ -113,9 +114,10 @@ type ModelLinesEdgeAttributeGetters = Pick<
 
 // oxlint-disable-next-line max-lines-per-function
 function useModelLinesEdgeAttributeGetters(
+  sceneId: SceneId,
   modelLinesCommonStyle: ReturnType<typeof useModelLinesCommonStyle>,
 ): ModelLinesEdgeAttributeGetters {
-  const { attributeTimeStep } = useAttributeTimeStepStyle();
+  const { attributeTimeStep } = useAttributeTimeStepStyle(sceneId);
   function modelLinesEdgeAttribute(modelId: ModelId, lineId?: LineId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.edge shape is defined by the data style schema.
     return modelLinesCommonStyle.modelLineColoring(modelId, lineId).edge as AttributeState;
@@ -203,10 +205,10 @@ function useModelLinesEdgeAttributeGetters(
 }
 
 // oxlint-disable-next-line max-lines-per-function
-function useModelLinesEdgeAttribute(): UseModelLinesEdgeAttributeReturn {
-  const { setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+function useModelLinesEdgeAttribute(sceneId: SceneId): UseModelLinesEdgeAttributeReturn {
+  const { setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle(sceneId);
   const dataStore = useDataStore();
-  const modelLinesCommonStyle = useModelLinesCommonStyle();
+  const modelLinesCommonStyle = useModelLinesCommonStyle(sceneId);
   const {
     modelLinesEdgeAttributeStoredConfig,
     modelLinesEdgeAttributeName,
@@ -216,7 +218,7 @@ function useModelLinesEdgeAttribute(): UseModelLinesEdgeAttributeReturn {
     modelLinesEdgeAttributeColorMap,
     modelLinesEdgeAttributeNoDataColor,
     modelLinesEdgeAttributeTimeStep,
-  } = useModelLinesEdgeAttributeGetters(modelLinesCommonStyle);
+  } = useModelLinesEdgeAttributeGetters(sceneId, modelLinesCommonStyle);
   const viewerStore = useViewerStore();
   async function mutateModelLinesEdgeStyle(
     modelId: ModelId,
@@ -282,6 +284,7 @@ function useModelLinesEdgeAttribute(): UseModelLinesEdgeAttributeReturn {
     const points = [...getRGBPointsFromPreset(colorMap)];
     const line_viewer_ids = await dataStore.getMeshComponentsViewerIds(modelId, lineIds);
     const params = {
+      scene_id: sceneId,
       id: modelId,
       block_ids: line_viewer_ids,
       name: seriesArrayName(modelId, attributeSchema.$id, name),

@@ -13,12 +13,12 @@ import type {
   AttributeState,
   AttributeStoredConfig,
 } from "@ogw_internal/stores/data_style/attribute_types";
+import type { ModelId, SceneId } from "@ogw_front/types/identifiers";
 import {
   POINTS_DEFAULT_COLOR,
   POINTS_DEFAULT_SIZE,
   POINTS_DEFAULT_VISIBILITY,
 } from "@ogw_front/utils/default_styles/constants";
-import type { ModelId } from "@ogw_front/types/identifiers";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { groupBy } from "@ogw_internal/stores/data_style/model/component_style";
@@ -61,12 +61,12 @@ interface PointsStyle {
 
 // Return type is inferred, see ModelComponentPointsStyle: signatures live on the functions only
 // oxlint-disable-next-line max-lines-per-function, max-statements, typescript/explicit-function-return-type, typescript/explicit-module-boundary-types
-function useModelComponentPointsStyle(type: PointsComponentType) {
+function useModelComponentPointsStyle(sceneId: SceneId, type: PointsComponentType) {
   const dataStore = useDataStore();
-  const dataStyleState = useDataStyleState();
-  const modelCommonStyle = useModelCommonStyle();
+  const dataStyleState = useDataStyleState(sceneId);
+  const modelCommonStyle = useModelCommonStyle(sceneId);
   const viewerStore = useViewerStore();
-  const { seriesArrayName } = useAttributeTimeStepStyle();
+  const { seriesArrayName } = useAttributeTimeStepStyle(sceneId);
   const schemas = modelSchemas[COMPONENT_TYPE_KEYS[type]].points;
 
   // Without an explicit points style, components follow the model points style
@@ -189,7 +189,7 @@ function useModelComponentPointsStyle(type: PointsComponentType) {
     const { style, ...params } = values;
     const result = await viewerStore.request(
       // oxlint-disable-next-line no-unsafe-type-assertion, no-unnecessary-type-assertion -- params match the points schema of every component type.
-      { schema, params: { id: modelId, block_ids, ...params } } as Parameters<
+      { schema, params: { scene_id: sceneId, id: modelId, block_ids, ...params } } as Parameters<
         typeof viewerStore.request
       >[0],
       {

@@ -1,3 +1,4 @@
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // oxlint-disable eslint/max-lines
 import type {
   AttributeColorMap,
@@ -117,9 +118,10 @@ type ModelBlocksPolyhedronAttributeGetters = Pick<
 
 // oxlint-disable-next-line max-lines-per-function
 function useModelBlocksPolyhedronAttributeGetters(
+  sceneId: SceneId,
   modelBlocksCommonStyle: ReturnType<typeof useModelBlocksCommonStyle>,
 ): ModelBlocksPolyhedronAttributeGetters {
-  const { attributeTimeStep } = useAttributeTimeStepStyle();
+  const { attributeTimeStep } = useAttributeTimeStepStyle(sceneId);
   function modelBlocksPolyhedronAttribute(modelId: ModelId, blockId?: BlockId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.polyhedron shape is defined by the data style schema.
     return modelBlocksCommonStyle.modelBlockColoring(modelId, blockId).polyhedron as AttributeState;
@@ -214,10 +216,12 @@ function useModelBlocksPolyhedronAttributeGetters(
 }
 
 // oxlint-disable-next-line max-lines-per-function
-function useModelBlocksPolyhedronAttribute(): UseModelBlocksPolyhedronAttributeReturn {
-  const { setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+function useModelBlocksPolyhedronAttribute(
+  sceneId: SceneId,
+): UseModelBlocksPolyhedronAttributeReturn {
+  const { setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle(sceneId);
   const dataStore = useDataStore();
-  const modelBlocksCommonStyle = useModelBlocksCommonStyle();
+  const modelBlocksCommonStyle = useModelBlocksCommonStyle(sceneId);
   const {
     modelBlocksPolyhedronAttributeStoredConfig,
     modelBlocksPolyhedronAttributeName,
@@ -227,7 +231,7 @@ function useModelBlocksPolyhedronAttribute(): UseModelBlocksPolyhedronAttributeR
     modelBlocksPolyhedronAttributeColorMap,
     modelBlocksPolyhedronAttributeNoDataColor,
     modelBlocksPolyhedronAttributeTimeStep,
-  } = useModelBlocksPolyhedronAttributeGetters(modelBlocksCommonStyle);
+  } = useModelBlocksPolyhedronAttributeGetters(sceneId, modelBlocksCommonStyle);
   const viewerStore = useViewerStore();
   async function mutateModelBlocksPolyhedronStyle(
     modelId: ModelId,
@@ -293,6 +297,7 @@ function useModelBlocksPolyhedronAttribute(): UseModelBlocksPolyhedronAttributeR
     const points = [...getRGBPointsFromPreset(colorMap)];
     const viewer_ids = await dataStore.getMeshComponentsViewerIds(modelId, blockIds);
     const params = {
+      scene_id: sceneId,
       id: modelId,
       block_ids: viewer_ids,
       name: seriesArrayName(modelId, modelBlockPolyhedronAttributeSchema.$id, name),

@@ -1,3 +1,4 @@
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Third party imports
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -14,14 +15,14 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.model.points.visibility;
 
-export function useModelPointsVisibilityStyle(): {
+export function useModelPointsVisibilityStyle(sceneId: SceneId): {
   modelPointsVisibility: (modelId: ModelId) => Visibility | undefined;
   setModelPointsVisibility: (modelId: ModelId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const modelPointsCommonStyle = useModelPointsCommonStyle();
+  const modelPointsCommonStyle = useModelPointsCommonStyle(sceneId);
   const componentsPointsStyles = POINTS_COMPONENT_TYPES.map((type) =>
-    useModelComponentPointsStyle(type),
+    useModelComponentPointsStyle(sceneId, type),
   );
 
   function modelPointsVisibility(modelId: ModelId): Visibility | undefined {
@@ -33,7 +34,7 @@ export function useModelPointsVisibilityStyle(): {
     modelId: ModelId,
     visibility: Visibility,
   ): Promise<unknown> {
-    const params = { id: modelId, visibility };
+    const params = { scene_id: sceneId, id: modelId, visibility };
     const result = await viewerStore.request(
       { schema, params },
       {

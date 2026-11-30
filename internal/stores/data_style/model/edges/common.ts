@@ -1,12 +1,13 @@
 import type { ModelId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 
-export function useModelEdgesCommonStyle(): {
+export function useModelEdgesCommonStyle(sceneId: SceneId): {
   modelEdgesStyle: (modelId: ModelId) => StyleValues;
   mutateModelEdgesStyle: (modelId: ModelId, values: StyleValues) => Promise<string>;
 } {
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useDataStyleState(sceneId);
 
   async function mutateModelEdgesStyle(modelId: ModelId, values: StyleValues): Promise<string> {
     const result = await dataStyleState.mutateStyle(modelId, {

@@ -1,3 +1,4 @@
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // oxlint-disable eslint/max-lines
 import type {
   AttributeColorMap,
@@ -116,9 +117,10 @@ type ModelBlocksVertexAttributeGetters = Pick<
 
 // oxlint-disable-next-line max-lines-per-function
 function useModelBlocksVertexAttributeGetters(
+  sceneId: SceneId,
   modelBlocksCommonStyle: ReturnType<typeof useModelBlocksCommonStyle>,
 ): ModelBlocksVertexAttributeGetters {
-  const { attributeTimeStep } = useAttributeTimeStepStyle();
+  const { attributeTimeStep } = useAttributeTimeStepStyle(sceneId);
   function modelBlocksVertexAttribute(modelId: ModelId, blockId?: BlockId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return modelBlocksCommonStyle.modelBlockColoring(modelId, blockId).vertex as AttributeState;
@@ -207,10 +209,10 @@ function useModelBlocksVertexAttributeGetters(
 }
 
 // oxlint-disable-next-line max-lines-per-function
-function useModelBlocksVertexAttribute(): UseModelBlocksVertexAttributeReturn {
-  const { setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+function useModelBlocksVertexAttribute(sceneId: SceneId): UseModelBlocksVertexAttributeReturn {
+  const { setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle(sceneId);
   const dataStore = useDataStore();
-  const modelBlocksCommonStyle = useModelBlocksCommonStyle();
+  const modelBlocksCommonStyle = useModelBlocksCommonStyle(sceneId);
   const {
     modelBlocksVertexAttributeStoredConfig,
     modelBlocksVertexAttributeName,
@@ -220,7 +222,7 @@ function useModelBlocksVertexAttribute(): UseModelBlocksVertexAttributeReturn {
     modelBlocksVertexAttributeColorMap,
     modelBlocksVertexAttributeNoDataColor,
     modelBlocksVertexAttributeTimeStep,
-  } = useModelBlocksVertexAttributeGetters(modelBlocksCommonStyle);
+  } = useModelBlocksVertexAttributeGetters(sceneId, modelBlocksCommonStyle);
   const viewerStore = useViewerStore();
   async function mutateModelBlocksVertexStyle(
     modelId: ModelId,
@@ -286,6 +288,7 @@ function useModelBlocksVertexAttribute(): UseModelBlocksVertexAttributeReturn {
     const points = [...getRGBPointsFromPreset(colorMap)];
     const block_viewer_ids = await dataStore.getMeshComponentsViewerIds(modelId, blockIds);
     const params = {
+      scene_id: sceneId,
       id: modelId,
       block_ids: block_viewer_ids,
       name: seriesArrayName(modelId, attributeSchema.$id, name),

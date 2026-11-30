@@ -1,3 +1,4 @@
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // oxlint-disable eslint/max-lines
 import type {
   AttributeColorMap,
@@ -117,9 +118,10 @@ type ModelSurfacesVertexAttributeGetters = Pick<
 
 // oxlint-disable-next-line max-lines-per-function
 function useModelSurfacesVertexAttributeGetters(
+  sceneId: SceneId,
   modelSurfacesCommonStyle: ReturnType<typeof useModelSurfacesCommonStyle>,
 ): ModelSurfacesVertexAttributeGetters {
-  const { attributeTimeStep } = useAttributeTimeStepStyle();
+  const { attributeTimeStep } = useAttributeTimeStepStyle(sceneId);
   function modelSurfacesVertexAttribute(modelId: ModelId, surfaceId?: SurfaceId): AttributeState {
     return (
       // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
@@ -219,10 +221,10 @@ function useModelSurfacesVertexAttributeGetters(
 }
 
 // oxlint-disable-next-line max-lines-per-function
-function useModelSurfacesVertexAttribute(): UseModelSurfacesVertexAttributeReturn {
-  const { setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+function useModelSurfacesVertexAttribute(sceneId: SceneId): UseModelSurfacesVertexAttributeReturn {
+  const { setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle(sceneId);
   const dataStore = useDataStore();
-  const modelSurfacesCommonStyle = useModelSurfacesCommonStyle();
+  const modelSurfacesCommonStyle = useModelSurfacesCommonStyle(sceneId);
   const {
     modelSurfacesVertexAttributeStoredConfig,
     modelSurfacesVertexAttributeName,
@@ -232,7 +234,7 @@ function useModelSurfacesVertexAttribute(): UseModelSurfacesVertexAttributeRetur
     modelSurfacesVertexAttributeColorMap,
     modelSurfacesVertexAttributeNoDataColor,
     modelSurfacesVertexAttributeTimeStep,
-  } = useModelSurfacesVertexAttributeGetters(modelSurfacesCommonStyle);
+  } = useModelSurfacesVertexAttributeGetters(sceneId, modelSurfacesCommonStyle);
   const viewerStore = useViewerStore();
   async function mutateModelSurfacesVertexStyle(
     modelId: ModelId,
@@ -287,6 +289,7 @@ function useModelSurfacesVertexAttribute(): UseModelSurfacesVertexAttributeRetur
     const points = [...getRGBPointsFromPreset(colorMap)];
     const surface_viewer_ids = await dataStore.getMeshComponentsViewerIds(modelId, surfaceIds);
     const params = {
+      scene_id: sceneId,
       id: modelId,
       block_ids: surface_viewer_ids,
       name: seriesArrayName(modelId, attributeSchema.$id, name),

@@ -1,3 +1,4 @@
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Third party imports
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -21,12 +22,12 @@ interface ModelEdgesVisibilityStyleApi {
   applyModelEdgesStyle: (modelId: ModelId) => Promise<unknown[]>;
 }
 
-export function useModelEdgesVisibilityStyle(): ModelEdgesVisibilityStyleApi {
+export function useModelEdgesVisibilityStyle(sceneId: SceneId): ModelEdgesVisibilityStyleApi {
   const viewerStore = useViewerStore();
-  const modelEdgesCommonStyle = useModelEdgesCommonStyle();
-  const modelEdgesWidthStyle = useModelEdgesWidthStyle();
+  const modelEdgesCommonStyle = useModelEdgesCommonStyle(sceneId);
+  const modelEdgesWidthStyle = useModelEdgesWidthStyle(sceneId);
   const componentsEdgesStyles = EDGES_COMPONENT_TYPES.map((type) =>
-    useModelComponentEdgesStyle(type),
+    useModelComponentEdgesStyle(sceneId, type),
   );
 
   function modelEdgesVisibility(modelId: ModelId): Visibility | undefined {
@@ -41,7 +42,7 @@ export function useModelEdgesVisibilityStyle(): ModelEdgesVisibilityStyleApi {
     modelId: ModelId,
     visibility: Visibility,
   ): Promise<unknown> {
-    const params = { id: modelId, visibility };
+    const params = { scene_id: sceneId, id: modelId, visibility };
     const result = await viewerStore.request(
       { schema, params },
       {
