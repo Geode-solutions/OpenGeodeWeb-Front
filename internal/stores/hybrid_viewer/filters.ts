@@ -6,80 +6,12 @@ import viewer_schemas, {
 } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import type { AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { SliceAxis } from "@ogw_front/utils/slice";
 import { useHybridViewerCamera } from "./camera";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
-async function requestAndRender<Schema extends JsonRpcSchema>(
-  schema: Schema,
-  params: ParamsOf<Schema>,
-): Promise<ResponseOf<Schema>> {
-  const viewerStore = useViewerStore();
-  const { remoteRender } = useHybridViewerCore();
-  const response = await viewerStore.request({
-    schema,
-    params,
-  });
-  await remoteRender();
-  return response;
-}
-
-async function setClippingPlanes(
-  ids: string[],
-  planes: ViewerClippingPlanesParams["planes"],
-): Promise<void> {
-  await requestAndRender(viewer_schemas.opengeodeweb_viewer.viewer.clipping_planes, {
-    ids,
-    planes,
-  });
-}
-async function setShrink(ids: string[], shrink_factor: number): Promise<void> {
-  await requestAndRender(viewer_schemas.opengeodeweb_viewer.viewer.shrink, {
-    ids,
-    shrink_factor,
-  });
-}
-// The simplified view shown while the camera moves follows the explosion, and so does the camera
-function explodeLightViewables(explodedBounds: { id: DataId; bounds: number[] }[]): void {
-  const { genericRenderWindow } = useHybridViewerCore();
-  const { hybridDb } = useHybridViewerScene();
-  const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
-  const boundsBefore = renderer.computeVisiblePropBounds();
-  for (const { id, bounds } of explodedBounds) {
-    const entry = hybridDb[id];
-    if (entry) {
-      const points = entry.polydata.getPoints();
-      explodeAlongZ(entry.compactPoints, points.getData(), bounds);
-      points.modified();
-      entry.polydata.modified();
-    }
-  }
-  const camera = renderer.getActiveCamera();
-  followCenter(camera, boundsBefore, renderer.computeVisiblePropBounds());
-  renderer.resetCameraClippingRange();
-}
-async function setExplode(ids: string[], explode_factor: number): Promise<void> {
-  const viewerStore = useViewerStore();
-  const { exploded_bounds } = await viewerStore.request({
-    schema: viewer_schemas.opengeodeweb_viewer.viewer.explode,
-    params: { ids, explode_factor },
-  });
-  explodeLightViewables(exploded_bounds);
-  await useHybridViewerCamera().syncRemoteCameraAsync();
-}
-async function setSlice(
-  ids: string[],
-  slices: { axis: SliceAxis; index: number }[],
-): Promise<[number, number, number]> {
-  const {
-    max_indices: [max_i = 0, max_j = 0, max_k = 0],
-  } = await requestAndRender(viewer_schemas.opengeodeweb_viewer.viewer.slice, {
-    ids,
-    slices,
-  });
-  return [max_i, max_j, max_k];
-}
 interface ThresholdAttribute {
   name: string;
   location: "point" | "cell";
@@ -96,18 +28,54 @@ interface Threshold {
   maximum: number | undefined;
   thresholdAttribute: ThresholdAttribute | undefined;
 }
-async function setThreshold(ids: string[], attributes: ThresholdAttribute[]): Promise<void> {
-  await requestAndRender(viewer_schemas.opengeodeweb_viewer.viewer.threshold, {
-    ids,
-    attributes,
+
+async function requestAndRender<Schema extends JsonRpcSchema>(
+  sceneId: SceneId,
+  schema: Schema,
+  params: ParamsOf<Schema>,
+): Promise<ResponseOf<Schema>> {
+  const viewerStore = useViewerStore();
+  const { remoteRender } = useHybridViewerCore(sceneId);
+  const response = await viewerStore.request({
+    schema,
+    params,
   });
+  await remoteRender();
+  return response;
 }
-function useHybridViewerFilters(): {
-  setClippingPlanes: typeof setClippingPlanes;
-  setShrink: typeof setShrink;
-  setExplode: typeof setExplode;
-  setSlice: typeof setSlice;
-  setThreshold: typeof setThreshold;
+
+// The simplified view shown while the camera moves follows the explosion, and so does the camera
+function explodeLightViewables(
+  sceneId: SceneId,
+  explodedBounds: { id: DataId; bounds: number[] }[],
+): void {
+  const { genericRenderWindow } = useHybridViewerCore(sceneId);
+  const { hybridDb } = useHybridViewerScene(sceneId);
+  const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
+  const boundsBefore = renderer.computeVisiblePropBounds();
+  for (const { id, bounds } of explodedBounds) {
+    const entry = hybridDb[id];
+    if (entry) {
+      const points = entry.polydata.getPoints();
+      explodeAlongZ(entry.compactPoints, points.getData(), bounds);
+      points.modified();
+      entry.polydata.modified();
+    }
+  }
+  const camera = renderer.getActiveCamera();
+  followCenter(camera, boundsBefore, renderer.computeVisiblePropBounds());
+  renderer.resetCameraClippingRange();
+}
+
+function useHybridViewerFilters(sceneId: SceneId): {
+  setClippingPlanes: (ids: string[], planes: ViewerClippingPlanesParams["planes"]) => Promise<void>;
+  setShrink: (ids: string[], shrink_factor: number) => Promise<void>;
+  setExplode: (ids: string[], explode_factor: number) => Promise<void>;
+  setSlice: (
+    ids: string[],
+    slices: { axis: SliceAxis; index: number }[],
+  ) => Promise<[number, number, number]>;
+  setThreshold: (ids: string[], attributes: ThresholdAttribute[]) => Promise<void>;
   getThresholds: (dataId: DataId) => Threshold[];
   addThreshold: (dataId: DataId) => void;
   removeThreshold: (dataId: DataId, index: number) => void;
@@ -115,6 +83,57 @@ function useHybridViewerFilters(): {
 } {
   const thresholds = reactive<Record<string, Threshold[]>>({});
   let lastThresholdId = 0;
+
+  async function setClippingPlanes(
+    ids: string[],
+    planes: ViewerClippingPlanesParams["planes"],
+  ): Promise<void> {
+    await requestAndRender(sceneId, viewer_schemas.opengeodeweb_viewer.viewer.clipping_planes, {
+      scene_id: sceneId,
+      ids,
+      planes,
+    });
+  }
+
+  async function setShrink(ids: string[], shrink_factor: number): Promise<void> {
+    await requestAndRender(sceneId, viewer_schemas.opengeodeweb_viewer.viewer.shrink, {
+      scene_id: sceneId,
+      ids,
+      shrink_factor,
+    });
+  }
+
+  async function setExplode(ids: string[], explode_factor: number): Promise<void> {
+    const viewerStore = useViewerStore();
+    const { exploded_bounds } = await viewerStore.request({
+      schema: viewer_schemas.opengeodeweb_viewer.viewer.explode,
+      params: { scene_id: sceneId, ids, explode_factor },
+    });
+    explodeLightViewables(sceneId, exploded_bounds);
+    await useHybridViewerCamera(sceneId).syncRemoteCameraAsync();
+  }
+
+  async function setSlice(
+    ids: string[],
+    slices: { axis: SliceAxis; index: number }[],
+  ): Promise<[number, number, number]> {
+    const {
+      max_indices: [max_i = 0, max_j = 0, max_k = 0],
+    } = await requestAndRender(sceneId, viewer_schemas.opengeodeweb_viewer.viewer.slice, {
+      scene_id: sceneId,
+      ids,
+      slices,
+    });
+    return [max_i, max_j, max_k];
+  }
+
+  async function setThreshold(ids: string[], attributes: ThresholdAttribute[]): Promise<void> {
+    await requestAndRender(sceneId, viewer_schemas.opengeodeweb_viewer.viewer.threshold, {
+      scene_id: sceneId,
+      ids,
+      attributes,
+    });
+  }
 
   function getThresholds(dataId: DataId): Threshold[] {
     return thresholds[dataId] ?? [];
