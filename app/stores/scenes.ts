@@ -86,6 +86,13 @@ export const useScenesStore = defineStore("scenes", () => {
     await deleteIfHidden([dataId]);
   }
 
+  // An unknown id would create the stores of a scene that does not exist
+  function assertScene(sceneId: SceneId): void {
+    if (!scenes.value.some((scene) => scene.id === sceneId)) {
+      throw new Error(`Unknown scene: ${sceneId}`);
+    }
+  }
+
   async function newScene(): Promise<SceneId> {
     counter.value += 1;
     const sceneId = `scene_${counter.value}`;
@@ -109,6 +116,7 @@ export const useScenesStore = defineStore("scenes", () => {
     if (sourceId === undefined) {
       throw new Error("A duplicated scene needs its source scene");
     }
+    assertScene(sourceId);
     const sceneId = await newScene();
     const content = [...(contents.value[sourceId] ?? [])];
     contents.value[sceneId] = content;
@@ -120,6 +128,7 @@ export const useScenesStore = defineStore("scenes", () => {
   }
 
   async function closeScene(sceneId: SceneId): Promise<void> {
+    assertScene(sceneId);
     if (scenes.value.length <= 1) {
       throw new Error("The last scene cannot be closed");
     }

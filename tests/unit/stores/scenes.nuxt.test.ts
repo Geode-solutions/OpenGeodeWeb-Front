@@ -189,6 +189,16 @@ describe("scenes store", () => {
     expect(scenesStore.scenes).toHaveLength(1);
   });
 
+  test("unknown scene ids are rejected", async () => {
+    const scenesStore = useScenesStore();
+    await scenesStore.createScene("empty");
+
+    await expect(scenesStore.createScene("duplicate", "scene_9")).rejects.toThrow("Unknown scene");
+    await expect(scenesStore.closeScene("scene_9")).rejects.toThrow("Unknown scene");
+    expect(scenesStore.scenes).toHaveLength(2);
+    expect(fakeStores.size).toBe(0);
+  });
+
   test("closeScene refuses the last scene", async () => {
     const scenesStore = useScenesStore();
 
