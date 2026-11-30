@@ -1,9 +1,12 @@
 // Third party imports
-import { beforeEach, describe, expect, expectTypeOf, test } from "vitest";
+import { beforeEach, describe, expect, expectTypeOf, test, vi } from "vitest";
 
 // Local imports
 import { setupActivePinia } from "@ogw_tests/utils";
+import { treeviewConfigDb } from "@ogw_internal/database/database";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+
+const WIDER_PANEL = 400;
 
 function sortByTitle(itemA: { title: string }, itemB: { title: string }): number {
   return itemA.title.localeCompare(itemB.title, undefined, {
@@ -18,14 +21,14 @@ describe("treeview store state", () => {
   });
 
   test("initial state", () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     expectTypeOf(treeviewStore.items).toBeArray();
   });
 });
 
 describe("treeview store actions", () => {
   test("addItem sorted check", () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     const testItems = [
       {
         geode_object_type: "BRep" as const,
@@ -75,7 +78,7 @@ describe("treeview store actions", () => {
 });
 
 function viewColor(id: string): string | undefined {
-  return useTreeviewStore().opened_views.find((view) => view.id === id)?.color;
+  return useTreeviewStore("scene_1").opened_views.find((view) => view.id === id)?.color;
 }
 
 describe("treeview store model tree link", () => {
@@ -84,7 +87,7 @@ describe("treeview store model tree link", () => {
   });
 
   test("each opened model tree gets its own color", () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.displayAdditionalTree("b", "corbi", "BRep");
     expect(viewColor("a")).toBeDefined();
@@ -93,7 +96,7 @@ describe("treeview store model tree link", () => {
   });
 
   test("a color stays with its tree when another one closes", () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.displayAdditionalTree("b", "corbi", "BRep");
     const colorB = viewColor("b");
@@ -105,7 +108,7 @@ describe("treeview store model tree link", () => {
   });
 
   test("model trees restored without a color get distinct ones", () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     treeviewStore.importStores({
       opened_views: [
         { type: "object", id: "main", title: "Objects", scrollTop: 0, opened: [] },
@@ -120,7 +123,7 @@ describe("treeview store model tree link", () => {
   });
 
   test("hovered model is shared and cleared", () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     treeviewStore.setHoveredModel("a");
     expect(treeviewStore.hoveredModelId).toBe("a");
     treeviewStore.setHoveredModel(undefined);
@@ -128,7 +131,7 @@ describe("treeview store model tree link", () => {
   });
 
   test("closing a hovered view clears the hovered model", () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.setHoveredModel("a");
     treeviewStore.closeView("a");
@@ -136,7 +139,7 @@ describe("treeview store model tree link", () => {
   });
 
   test("closing another view keeps the hovered model", () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.setHoveredModel("b");
     treeviewStore.closeView("a");
@@ -144,10 +147,35 @@ describe("treeview store model tree link", () => {
   });
 
   test("removing a hovered data clears the hovered model", () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     treeviewStore.addItem("BRep", "corbi", "a", "geode-a", "model");
     treeviewStore.setHoveredModel("a");
     treeviewStore.removeItem("a");
     expect(treeviewStore.hoveredModelId).toBeUndefined();
+  });
+});
+
+describe("treeview store per scene", () => {
+  beforeEach(() => {
+    setupActivePinia();
+  });
+
+  test("opened views are kept per scene", () => {
+    useTreeviewStore("scene_1").displayAdditionalTree("a", "corbi", "BRep");
+    expect(useTreeviewStore("scene_1").opened_views.map((view) => view.id)).toContain("a");
+    expect(useTreeviewStore("scene_2").opened_views.map((view) => view.id)).not.toContain("a");
+  });
+
+  test("each scene saves its own config row", async () => {
+    useTreeviewStore("scene_1").displayAdditionalTree("a", "corbi", "BRep");
+    useTreeviewStore("scene_2").setPanelWidth(WIDER_PANEL);
+    await vi.waitFor(async () => {
+      const row1 = await treeviewConfigDb().get("scene_1");
+      const row2 = await treeviewConfigDb().get("scene_2");
+      expect(row1?.opened_views.map((view) => view.id)).toContain("a");
+      expect(row2?.panelWidth).toBe(WIDER_PANEL);
+    });
+    const row2 = await treeviewConfigDb().get("scene_2");
+    expect(row2?.opened_views.map((view) => view.id)).not.toContain("a");
   });
 });

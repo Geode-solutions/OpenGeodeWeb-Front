@@ -12,8 +12,8 @@ import type {
   OpenedView,
   TreeviewConfigRecord,
 } from "@ogw_internal/database/tables/treeview_config";
+import { type Ref, ref, watch } from "vue";
 import type { TreeGroup, TreeNode } from "@ogw_front/types/tree";
-import { ref, watch } from "vue";
 import { consola } from "consola";
 // Not auto-fixable (eslint's sort-imports core rule has no autofixer) and this file's import order doesn't match its syntax-kind-then-alphabetical requirement - left as-is rather than manually reordered across the codebase for a purely cosmetic rule.
 // oxlint-disable eslint/sort-imports, eslint/max-lines
@@ -23,7 +23,7 @@ import {
   physicalPropertiesViewId,
   viewModelId,
 } from "@ogw_front/utils/treeview";
-import { INITIAL_SCENE_ID } from "@ogw_internal/stores/scenes/types";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { treeviewConfigDb } from "@ogw_internal/database/database";
 
 const PANEL_WIDTH = 300;
@@ -89,8 +89,65 @@ function snapshotSelectionIds(snapshot: ReadonlyTreeviewSnapshot | undefined): s
   );
 }
 
+interface TreeviewStoreSetup {
+  items: Ref<TreeviewGroup[]>;
+  selection: Ref<string[]>;
+  activeItems: Ref<string[]>;
+  opened_views: Ref<OpenedView[]>;
+  panelWidth: Ref<number>;
+  additionalPanelWidth: Ref<number>;
+  isImporting: Ref<boolean>;
+  pendingImports: Ref<PendingImport[]>;
+  rowHeights: Ref<number[]>;
+  hoveredModelId: Ref<string | undefined>;
+  openedModelColor: (modelId: string) => string | undefined;
+  viewColor: (viewId: string) => string | undefined;
+  setHoveredModel: (id: string | undefined) => void;
+  addItem: (
+    geodeObjectType: GeodeObjectType,
+    name: string,
+    dataId: DataId,
+    geodeId: GeodeId,
+    viewerObjectType: ViewerObjectType,
+  ) => void;
+  whilePendingImport: <Result>(
+    geodeObjectType: GeodeObjectType,
+    filename: string,
+    conversion: Promise<Result>,
+  ) => Promise<Result>;
+  untilLoaded: <Result>(dataId: DataId, importing: Promise<Result>) => Promise<Result>;
+  removeItem: (dataId: DataId) => void;
+  renameItem: (dataId: DataId, newName: string) => void;
+  displayAdditionalTree: (
+    id: string,
+    title: string | undefined,
+    geodeObjectType: GeodeObjectType,
+  ) => void;
+  displayPhysicalPropertiesTree: (
+    modelId: string,
+    title: string | undefined,
+    geodeObjectType: GeodeObjectType | undefined,
+  ) => void;
+  closeView: (id: string) => void;
+  toggleView: (id: string) => void;
+  setCollapsed: (id: string, collapsed: boolean) => void;
+  toggleCollapsed: (id: string) => void;
+  setAllCollapsed: (collapsed: boolean) => void;
+  moveView: (fromIndex: number, toIndex: number) => void;
+  importStores: (snapshot: ReadonlyTreeviewSnapshot | undefined) => void;
+  displayFileTree: () => void;
+  setPanelWidth: (width: number) => void;
+  setAdditionalPanelWidth: (width: number) => void;
+  setScrollTop: (viewId: string, scrollTop: number) => void;
+  setOpened: (viewId: string, opened: readonly string[]) => void;
+  setRowHeights: (heights: readonly number[]) => void;
+  exportStores: () => Omit<TreeviewConfigRecord, "scene_id">;
+  finalizeImportSelection: () => void;
+  clear: () => void;
+}
+
 // oxlint-disable-next-line max-lines-per-function, max-statements
-export const useTreeviewStore = defineStore("treeview", () => {
+function setupTreeviewStore(sceneId: SceneId): TreeviewStoreSetup {
   const items = ref<TreeviewGroup[]>([]);
   const selection = ref<string[]>([]);
   const activeItems = ref<string[]>([]);
@@ -109,7 +166,7 @@ export const useTreeviewStore = defineStore("treeview", () => {
 
   async function loadConfig(): Promise<void> {
     try {
-      const config = await treeviewConfigTable.get(INITIAL_SCENE_ID);
+      const config = await treeviewConfigTable.get(sceneId);
       if (config?.opened_views) {
         opened_views.value = withModelTreeColors(config.opened_views);
       }
@@ -145,7 +202,7 @@ export const useTreeviewStore = defineStore("treeview", () => {
       // Best-effort persistence: a failure is logged, not thrown.
       try {
         await treeviewConfigTable.put({
-          scene_id: INITIAL_SCENE_ID,
+          scene_id: sceneId,
           opened_views: clean_opened_views,
           panelWidth: panelWidth.value,
           additionalPanelWidth: additionalPanelWidth.value,
@@ -521,6 +578,22 @@ export const useTreeviewStore = defineStore("treeview", () => {
     finalizeImportSelection,
     clear,
   };
-});
+}
 
+type TreeviewStoreDefinition = ReturnType<typeof defineStore<string, TreeviewStoreSetup>>;
+
+// A scene keeps the store definition it was given first
+const treeviewStoreDefinitions = new Map<SceneId, TreeviewStoreDefinition>();
+
+// Each scene has its own tree view: its items, opened views and selection
+function useTreeviewStore(sceneId: SceneId): ReturnType<TreeviewStoreDefinition> {
+  let definition = treeviewStoreDefinitions.get(sceneId);
+  if (!definition) {
+    definition = defineStore(`treeview-${sceneId}`, () => setupTreeviewStore(sceneId));
+    treeviewStoreDefinitions.set(sceneId, definition);
+  }
+  return definition();
+}
+
+export { useTreeviewStore };
 export type { TreeviewSnapshot };

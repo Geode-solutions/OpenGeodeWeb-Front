@@ -6,7 +6,7 @@ import { setupActivePinia } from "@ogw_tests/utils";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 function modelView(id: string): { collapsed?: boolean; opened: string[] } | undefined {
-  return useTreeviewStore().opened_views.find((view) => view.id === id);
+  return useTreeviewStore("scene_1").opened_views.find((view) => view.id === id);
 }
 
 describe("treeview store collapsed model tree", () => {
@@ -15,7 +15,7 @@ describe("treeview store collapsed model tree", () => {
   });
 
   test("collapsing a model tree keeps it open with its state", () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.setOpened("a", ["Surface"]);
     treeviewStore.toggleCollapsed("a");
@@ -26,7 +26,7 @@ describe("treeview store collapsed model tree", () => {
   });
 
   test("the row button closes a collapsed model tree", () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.toggleCollapsed("a");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
@@ -34,7 +34,7 @@ describe("treeview store collapsed model tree", () => {
   });
 
   test("all the model trees collapse and show again at once", () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.displayAdditionalTree("b", "cube", "BRep");
     treeviewStore.toggleCollapsed("a");
@@ -48,7 +48,7 @@ describe("treeview store collapsed model tree", () => {
   });
 
   test("model trees move among themselves, the objects tree stays first", () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.displayAdditionalTree("b", "cube", "BRep");
     treeviewStore.displayAdditionalTree("c", "test", "BRep");
@@ -70,7 +70,7 @@ describe("treeview store collapsed model tree", () => {
   });
 
   test("the first model tree moves while the objects tree is closed", () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.displayAdditionalTree("b", "cube", "BRep");
     treeviewStore.toggleView("main");
@@ -79,7 +79,7 @@ describe("treeview store collapsed model tree", () => {
   });
 
   test("a model tree is collapsed or shown explicitly", () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.setCollapsed("a", true);
     treeviewStore.setCollapsed("a", true);
