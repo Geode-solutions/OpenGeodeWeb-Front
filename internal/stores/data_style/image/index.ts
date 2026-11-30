@@ -1,5 +1,6 @@
 import type { Opacity, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ImageId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Third party imports
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -22,16 +23,16 @@ interface ImageStyleStore {
 
 // An image shows its own colors: only its visibility and its opacity are styled
 // oxlint-disable-next-line max-lines-per-function
-export function useImageStyle(): ImageStyleStore {
+export function useImageStyle(sceneId: SceneId): ImageStyleStore {
   const hybridViewerStore = useHybridViewerStore();
   const viewerStore = useViewerStore();
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useDataStyleState(sceneId);
 
   function imageVisibility(imageId: ImageId): Visibility | undefined {
     return dataStyleState.getStyle(imageId).visibility;
   }
   async function setImageVisibility(imageId: ImageId, visibility: Visibility): Promise<unknown> {
-    const params = { id: imageId, visibility };
+    const params = { scene_id: sceneId, id: imageId, visibility };
     const result = await viewerStore.request(
       {
         schema: imageSchemas.visibility,
@@ -53,7 +54,7 @@ export function useImageStyle(): ImageStyleStore {
     return dataStyleState.getStyle(imageId).opacity as Opacity | undefined;
   }
   async function setImageOpacity(imageId: ImageId, opacity: Opacity): Promise<unknown> {
-    const params = { id: imageId, opacity };
+    const params = { scene_id: sceneId, id: imageId, opacity };
     const result = await viewerStore.request(
       {
         schema: imageSchemas.opacity,
@@ -87,7 +88,7 @@ export function useImageStyle(): ImageStyleStore {
             return applied;
           }),
         );
-      } else if (key === "data_id") {
+      } else if (key === "data_id" || key === "scene_id") {
         continue;
       } else {
         throw new Error(`Unknown image key: ${key}`);
