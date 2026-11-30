@@ -72,6 +72,7 @@ describe("global objects basemap category", () => {
 
   test("comes first once data is in the project crs", async () => {
     const wrapper = await mountTree(true);
+
     expect(treeItems(wrapper)[0]?.id).toBe("basemap");
     expect(treeSelection(wrapper)).toStrictEqual(["basemap:satellite"]);
     // The data selection, saved with the project, never holds the basemap rows
@@ -80,6 +81,7 @@ describe("global objects basemap category", () => {
 
   test("is absent without data in a crs", async () => {
     const wrapper = await mountTree(false);
+
     expect(treeItems(wrapper).map(({ id }) => id)).not.toContain("basemap");
   });
 
@@ -88,6 +90,7 @@ describe("global objects basemap category", () => {
     const treeviewStore = useTreeviewStore();
     await wrapper.get('[data-testid="routesEye"]').trigger("click");
     await flushPromises();
+
     expect(useBasemapStore().setMaps).toHaveBeenCalledWith(["satellite", "routes"]);
     expect(treeSelection(wrapper)).toStrictEqual(["basemap:satellite", "basemap:routes"]);
     expect(treeviewStore.selection).toStrictEqual([]);
@@ -97,6 +100,7 @@ describe("global objects basemap category", () => {
   test("right click on a map opens the basemap menu", async () => {
     const wrapper = await mountTree(true);
     await wrapper.get('[data-testid="planRow"]').trigger("click");
+
     expect(wrapper.emitted("show-menu")).toStrictEqual([
       [expect.objectContaining({ itemId: "basemap:plan", context_type: "basemap" })],
     ]);

@@ -16,6 +16,7 @@ describe("taken port detection", () => {
     const error = new Error(
       "OSError: [Errno 10048] error while attempting to bind on address ('127.0.0.1', 56583): [winerror 10048] only one usage of each socket address (protocol/network address/port) is normally permitted",
     );
+
     expect(isPortInUseError(error)).toBe(true);
   });
 

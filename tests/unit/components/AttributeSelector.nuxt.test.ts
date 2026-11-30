@@ -157,10 +157,12 @@ describe("attributeSelector attribute names", () => {
 
     rerenders.value += 1;
     await flushPromises();
+
     expect(nbNamesRequests).toBe(nbRequestsAfterMount);
 
     componentIds.value = ["other_component"];
     await flushPromises();
+
     expect(nbNamesRequests).toBe(nbRequestsAfterMount + 1);
   });
 });

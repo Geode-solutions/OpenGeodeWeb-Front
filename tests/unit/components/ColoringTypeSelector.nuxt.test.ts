@@ -38,11 +38,13 @@ async function mountSelector(coloringStyleKey: string): Promise<VueWrapper> {
 describe("coloringTypeSelector", () => {
   test("shows the opacity slider when coloring with an attribute", async () => {
     const wrapper = await mountSelector("vertex");
+
     expect(wrapper.find('[data-testid="opacitySlider"]').exists()).toBe(true);
   });
 
   test("hides the opacity slider when the color picker edits it", async () => {
     const wrapper = await mountSelector("constant");
+
     expect(wrapper.find('[data-testid="opacitySlider"]').exists()).toBe(false);
   });
 });

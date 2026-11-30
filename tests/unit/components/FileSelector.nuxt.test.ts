@@ -60,6 +60,7 @@ describe("file selector", () => {
     await v_btn.trigger("click");
     await flushPromises();
     await flushPromises();
+
     expect(wrapper.emitted()).toHaveProperty("update_values");
     expect(wrapper.emitted<unknown[]>().update_values).toHaveLength(EXPECTED_LENGTH);
     expect(wrapper.emitted<unknown[]>().update_values?.[FIRST_INDEX]?.[FIRST_INDEX]).toStrictEqual({
@@ -96,6 +97,7 @@ describe("file selector", () => {
       });
 
       await flushPromises();
+
       expect(wrapper.vm.files).toStrictEqual(files);
       expect(wrapper.emitted()).toHaveProperty("update_values");
       expect(wrapper.emitted<unknown[]>().update_values).toHaveLength(EXPECTED_LENGTH);
@@ -122,8 +124,11 @@ describe("file selector", () => {
       await flushPromises();
 
       const file_uploader = wrapper.findComponent(FileUploader);
+
       expect(wrapper.vm.files).toStrictEqual(files);
+
       const upload_files = vi.spyOn(file_uploader.vm, "upload_files");
+
       expect(upload_files).not.toHaveBeenCalled();
     });
   });

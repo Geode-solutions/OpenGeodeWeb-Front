@@ -76,6 +76,7 @@ describe("thresholdFilter time steps", () => {
     await flushPromises();
     cardState.attributeName = "temp";
     await settle();
+
     expect(setThreshold).toHaveBeenLastCalledWith(
       ["id"],
       [expect.objectContaining({ name: "temp@0" })],
@@ -115,6 +116,7 @@ describe("thresholdFilter time steps", () => {
       string,
       unknown
     >;
+
     expect(restoredState.selectedSourceIndex).toBe(0);
     expect(restoredState.attributeName).toBe("temp");
   });

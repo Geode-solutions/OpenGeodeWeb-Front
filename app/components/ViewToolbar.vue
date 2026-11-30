@@ -45,10 +45,8 @@ async function handleZScalingClose(): Promise<void> {
 
 onKeyStroke("Escape", () => {
   const openMenuKeys = Object.keys(openSubMenus.value).filter((key) => openSubMenus.value[key]);
-  if (openMenuKeys.length > 0) {
-    for (const key of openMenuKeys) {
-      openSubMenus.value[key] = false;
-    }
+  for (const key of openMenuKeys) {
+    openSubMenus.value[key] = false;
   }
 });
 </script>

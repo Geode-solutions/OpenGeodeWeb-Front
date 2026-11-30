@@ -19,6 +19,7 @@ describe("treeview store state", () => {
 
   test("initial state", () => {
     const treeviewStore = useTreeviewStore();
+
     expectTypeOf(treeviewStore.items).toBeArray();
   });
 });
@@ -59,15 +60,20 @@ describe("treeview store actions", () => {
         testItem.viewer_object_type,
       );
       const itemsCopy = [...treeviewStore.items];
+
       expect(treeviewStore.items).toStrictEqual(itemsCopy.toSorted(sortByTitle));
 
       for (const item of treeviewStore.items) {
         const childrenCopy = [...item.children];
+
         expect(item.children).toStrictEqual(childrenCopy.toSorted(sortByTitle));
       }
     }
+
     expect(treeviewStore.selection).toHaveLength(testItems.length);
+
     const children = treeviewStore.items.flatMap((item) => item.children);
+
     expect(children.map((child) => child.geode_id).toSorted()).toStrictEqual(
       testItems.map((testItem) => testItem.geode_id).toSorted(),
     );
@@ -87,6 +93,7 @@ describe("treeview store model tree link", () => {
     const treeviewStore = useTreeviewStore();
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.displayAdditionalTree("b", "corbi", "BRep");
+
     expect(viewColor("a")).toBeDefined();
     expect(viewColor("b")).toBeDefined();
     expect(viewColor("a")).not.toBe(viewColor("b"));
@@ -98,9 +105,12 @@ describe("treeview store model tree link", () => {
     treeviewStore.displayAdditionalTree("b", "corbi", "BRep");
     const colorB = viewColor("b");
     treeviewStore.closeView("a");
+
     expect(viewColor("b")).toBe(colorB);
+
     // The freed color goes to the next tree, never the one still in use
     treeviewStore.displayAdditionalTree("c", "other", "BRep");
+
     expect(viewColor("c")).not.toBe(colorB);
   });
 
@@ -113,6 +123,7 @@ describe("treeview store model tree link", () => {
         { type: "component", id: "b", title: "corbi", scrollTop: 0, opened: [] },
       ],
     });
+
     expect(viewColor("main")).toBeUndefined();
     expect(viewColor("a")).toBeDefined();
     expect(viewColor("b")).toBeDefined();
@@ -122,8 +133,11 @@ describe("treeview store model tree link", () => {
   test("hovered model is shared and cleared", () => {
     const treeviewStore = useTreeviewStore();
     treeviewStore.setHoveredModel("a");
+
     expect(treeviewStore.hoveredModelId).toBe("a");
+
     treeviewStore.setHoveredModel(undefined);
+
     expect(treeviewStore.hoveredModelId).toBeUndefined();
   });
 
@@ -132,6 +146,7 @@ describe("treeview store model tree link", () => {
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.setHoveredModel("a");
     treeviewStore.closeView("a");
+
     expect(treeviewStore.hoveredModelId).toBeUndefined();
   });
 
@@ -140,6 +155,7 @@ describe("treeview store model tree link", () => {
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.setHoveredModel("b");
     treeviewStore.closeView("a");
+
     expect(treeviewStore.hoveredModelId).toBe("b");
   });
 
@@ -148,6 +164,7 @@ describe("treeview store model tree link", () => {
     treeviewStore.addItem("BRep", "corbi", "a", "geode-a", "model");
     treeviewStore.setHoveredModel("a");
     treeviewStore.removeItem("a");
+
     expect(treeviewStore.hoveredModelId).toBeUndefined();
   });
 });

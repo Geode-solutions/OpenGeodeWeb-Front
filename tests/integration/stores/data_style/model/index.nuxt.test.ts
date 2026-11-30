@@ -44,11 +44,14 @@ describe("model", () => {
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       const result = dataStyleStore.setModelVisibility(id, visibility);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       await sleep(SLEEP_MS);
       const schema = model_schemas.visibility;
       const params = { id, visibility };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {

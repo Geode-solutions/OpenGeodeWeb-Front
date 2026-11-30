@@ -62,6 +62,7 @@ describe("model blocks points", () => {
       await dataStyleStore.setModelBlocksPointsVisibility(id, block_geode_ids, true);
       await dataStyleStore.setModelBlocksPointsSize(id, block_geode_ids, POINTS_SIZE);
       await sleep(SLEEP_MS);
+
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_blocks_points_schemas.visibility,
@@ -82,10 +83,12 @@ describe("model blocks points", () => {
           response_function: expect.any(Function),
         },
       );
+
       for (const block_geode_id of block_geode_ids) {
         expect(dataStyleStore.modelBlockPointsVisibility(id, block_geode_id)).toBe(true);
         expect(dataStyleStore.modelBlockPointsSize(id, block_geode_id)).toBe(POINTS_SIZE);
       }
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     },
     TEST_TIMEOUT_MS,
@@ -104,6 +107,7 @@ describe("model blocks points", () => {
       spy.mockClear();
       await dataStyleStore.setModelBlocksPointsColor(id, [block_geode_id], color);
       await sleep(SLEEP_MS);
+
       expect(spy).toHaveBeenCalledWith(
         { schema: model_blocks_points_schemas.color, params: { id, block_ids, color } },
         {
@@ -152,6 +156,7 @@ describe("model blocks points", () => {
         maximum: MAXIMUM_RANGE,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith(
         { schema: model_blocks_points_schemas.attribute.vertex.attribute, params },
         {
@@ -159,7 +164,9 @@ describe("model blocks points", () => {
           response_function: expect.any(Function),
         },
       );
+
       const block_geode_id = firstElement(block_geode_ids);
+
       expect(dataStyleStore.modelBlockPointsActiveColoring(id, block_geode_id)).toBe("vertex");
       expect(dataStyleStore.modelBlockPointsVertexAttributeName(id, block_geode_id)).toBe(name);
     },

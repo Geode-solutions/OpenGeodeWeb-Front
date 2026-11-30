@@ -61,6 +61,7 @@ describe("screenshot", () => {
       global: { plugins: [vuetify] },
       props: { modelValue: true },
     });
+
     expect(wrapper.find('[data-testid="screenshotIncludeBackgroundSwitch"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="screenshotBackgroundColorPicker"]').exists()).toBe(false);
   });
@@ -96,19 +97,23 @@ describe("screenshot", () => {
 
   test("initialises the size from the view and locks its ratio", async () => {
     const state = await mountScreenshot();
+
     expect(state.screenshot_size).toStrictEqual({ width: VIEW_WIDTH, height: VIEW_HEIGHT });
 
     // oxlint-disable-next-line no-unsafe-type-assertion -- script setup functions are not typed on vm
     (state.setWidth as SizeSetter)(LOCKED_WIDTH);
+
     expect(state.screenshot_size).toStrictEqual({ width: LOCKED_WIDTH, height: LOCKED_HEIGHT });
 
     // oxlint-disable-next-line no-unsafe-type-assertion -- script setup functions are not typed on vm
     (state.setHeight as SizeSetter)(EDITED_HEIGHT);
+
     expect(state.screenshot_size).toStrictEqual({ width: EDITED_WIDTH, height: EDITED_HEIGHT });
 
     // A cleared field keeps the current size
     // oxlint-disable-next-line no-unsafe-type-assertion -- script setup functions are not typed on vm
     (state.setWidth as SizeSetter)(undefined);
+
     expect(state.screenshot_size).toStrictEqual({ width: EDITED_WIDTH, height: EDITED_HEIGHT });
   });
 
@@ -116,10 +121,12 @@ describe("screenshot", () => {
     const state = await mountScreenshot();
     // oxlint-disable-next-line no-unsafe-type-assertion -- script setup functions are not typed on vm
     (state.setWidth as SizeSetter)(MAX_SIZE * 2);
+
     expect(state.screenshot_size).toStrictEqual({ width: MAX_SIZE, height: CLAMPED_HEIGHT });
 
     // oxlint-disable-next-line no-unsafe-type-assertion -- script setup functions are not typed on vm
     (state.setHeight as SizeSetter)(0);
+
     expect(state.screenshot_size).toStrictEqual({ width: 1, height: 1 });
   });
 
@@ -127,6 +134,7 @@ describe("screenshot", () => {
     const state = await mountScreenshot();
     // oxlint-disable-next-line no-unsafe-type-assertion -- script setup functions are not typed on vm
     (state.setHeight as SizeSetter)(MAX_SIZE);
+
     expect(state.screenshot_size).toStrictEqual({ width: MAX_SIZE, height: CLAMPED_HEIGHT });
   });
 
@@ -139,6 +147,7 @@ describe("screenshot", () => {
       global: { plugins: [vuetify] },
       props: { modelValue: true },
     });
+
     expect(sizeInput(wrapper, "screenshotWidthInput")).toBe(String(VIEW_WIDTH));
 
     // oxlint-disable-next-line no-unsafe-type-assertion -- script setup refs are not typed on vm
@@ -146,6 +155,7 @@ describe("screenshot", () => {
     await flushPromises();
 
     const width_input = wrapper.find('[data-testid="screenshotWidthInput"] input');
+
     expect(width_input.attributes("readonly")).toBeDefined();
     expect(sizeInput(wrapper, "screenshotWidthInput")).toBe(String(WINDOW_WIDTH * PIXEL_RATIO));
     expect(sizeInput(wrapper, "screenshotHeightInput")).toBe(String(WINDOW_HEIGHT * PIXEL_RATIO));

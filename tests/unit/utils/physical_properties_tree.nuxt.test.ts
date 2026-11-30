@@ -100,6 +100,7 @@ describe("physical properties tree", () => {
         component(UNKNOWN_ID, [BOUNDARY_PRESSURE]),
       ]),
     ];
+
     expect(physicalPropertyNodes(properties, COMPONENTS)).toStrictEqual([
       {
         id: "physical_properties:boundary_pressure",
@@ -134,6 +135,7 @@ describe("physical properties tree", () => {
       component(BLOCK_ID, [0.1], [0.2]),
       component(UNKNOWN_ID, [0.05], [0.3]),
     ]);
+
     expect(physicalPropertyColoring(porosity)).toStrictEqual({
       item: 0,
       minimum: 0.05,
@@ -146,22 +148,27 @@ describe("physical properties tree", () => {
       component(SURFACE_ID, [null, null, 0]),
       component(SECOND_SURFACE_ID, [null, 0.5, null]),
     ]);
+
     expect(physicalPropertyColoring(displacement)).toStrictEqual({
       item: 1,
       minimum: 0.5,
       maximum: 0.5,
     });
+
     const free = physicalProperty("boundary_displacement", "displacement", [
       component(SURFACE_ID, [null, null, null]),
     ]);
+
     expect(physicalPropertyColoring(free)).toBeUndefined();
   });
 
   test("a property on no component of the tree is left out", () => {
     expect(physicalPropertyNodes([], COMPONENTS)).toStrictEqual([]);
+
     const onUnknownComponent = physicalProperty("porosity", "porosity", [
       component(UNKNOWN_ID, [POROSITY]),
     ]);
+
     expect(physicalPropertyNodes([onUnknownComponent], COMPONENTS)).toStrictEqual([]);
   });
 });

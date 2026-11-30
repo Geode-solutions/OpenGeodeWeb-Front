@@ -25,6 +25,7 @@ describe("microservices busy indicator", () => {
     const wrapper = mount(MicroservicesBusyIndicator, {
       global: { plugins: [vuetify, pinia] },
     });
+
     expect(wrapper.find('[data-testid="microservicesBusyIndicator"]').exists()).toBe(false);
   });
 
@@ -35,9 +36,12 @@ describe("microservices busy indicator", () => {
     });
     backStore.request_counter = ONE_REQUEST;
     await wrapper.vm.$nextTick();
+
     expect(wrapper.find('[data-testid="microservicesBusyIndicator"]').exists()).toBe(true);
+
     backStore.request_counter = NO_REQUEST;
     await wrapper.vm.$nextTick();
+
     expect(wrapper.find('[data-testid="microservicesBusyIndicator"]').exists()).toBe(false);
   });
 });

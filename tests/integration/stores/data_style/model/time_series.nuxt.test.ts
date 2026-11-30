@@ -56,6 +56,7 @@ describe("model time series", () => {
       maximum: temperature.maximum,
       no_data_color: DEFAULT_NO_DATA_COLOR,
     };
+
     expect(spy).toHaveBeenCalledWith({ schema, params });
   });
 
@@ -65,8 +66,11 @@ describe("model time series", () => {
     const surface_ids = await dataStore.getSurfacesGeodeIds(id);
     const line_ids = await dataStore.getLinesGeodeIds(id);
     await dataStyleStore.setModelLinesEdgeAttribute(id, line_ids, temperature);
+
     expect(dataStyleStore.modelLinesEdgeAttributeTimeStep(id, line_ids[0])).toBeUndefined();
+
     await dataStyleStore.setModelLinesEdgeAttributeTimeStep(id, line_ids, LINES_TIME_STEP);
+
     expect(dataStyleStore.modelLinesEdgeAttributeTimeStep(id, line_ids[0])).toBe(LINES_TIME_STEP);
     expect(dataStyleStore.modelSurfacesPolygonAttributeTimeStep(id, surface_ids[0])).toBe(
       SURFACES_TIME_STEP,

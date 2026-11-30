@@ -25,6 +25,7 @@ describe("object tree row click", () => {
       props: { items, selected },
     });
     const rows = wrapper.findAll("[data-testid='treeRowWrapper']");
+
     expect(rows).toHaveLength(items.length);
 
     await rows[1]?.trigger("click");

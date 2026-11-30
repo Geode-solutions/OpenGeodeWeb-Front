@@ -53,6 +53,7 @@ describe("object tree hover highlight", () => {
 
     onHoverEnter.mockClear();
     tree.vm.$emit("hover:enter", { item, immediate: true });
+
     expect(onHoverEnter).toHaveBeenCalledWith(
       expect.any(String),
       expect.anything(),
@@ -62,6 +63,7 @@ describe("object tree hover highlight", () => {
 
     onHoverEnter.mockClear();
     tree.vm.$emit("hover:enter", { item });
+
     expect(onHoverEnter).toHaveBeenCalledWith(
       expect.any(String),
       expect.anything(),

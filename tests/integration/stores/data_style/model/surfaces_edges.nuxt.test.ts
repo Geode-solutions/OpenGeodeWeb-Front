@@ -62,6 +62,7 @@ describe("model surfaces edges", () => {
       await dataStyleStore.setModelSurfacesEdgesVisibility(id, surface_ids, true);
       await dataStyleStore.setModelSurfacesEdgesWidth(id, surface_ids, EDGES_WIDTH);
       await sleep(SLEEP_MS);
+
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_surfaces_edges_schemas.visibility,
@@ -82,10 +83,12 @@ describe("model surfaces edges", () => {
           response_function: expect.any(Function),
         },
       );
+
       for (const surface_id of surface_ids) {
         expect(dataStyleStore.modelSurfaceEdgesVisibility(id, surface_id)).toBe(true);
         expect(dataStyleStore.modelSurfaceEdgesWidth(id, surface_id)).toBe(EDGES_WIDTH);
       }
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     },
     TEST_TIMEOUT_MS,
@@ -104,6 +107,7 @@ describe("model surfaces edges", () => {
       spy.mockClear();
       await dataStyleStore.setModelSurfacesEdgesColor(id, [surface_id], color);
       await sleep(SLEEP_MS);
+
       expect(spy).toHaveBeenCalledWith(
         { schema: model_surfaces_edges_schemas.color, params: { id, block_ids, color } },
         {
@@ -148,6 +152,7 @@ describe("model surfaces edges", () => {
         maximum: MAXIMUM_RANGE,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith(
         { schema: model_surfaces_edges_schemas.attribute.vertex.attribute, params },
         {
@@ -155,7 +160,9 @@ describe("model surfaces edges", () => {
           response_function: expect.any(Function),
         },
       );
+
       const surface_id = firstElement(surface_ids);
+
       expect(dataStyleStore.modelSurfaceEdgesActiveColoring(id, surface_id)).toBe("vertex");
       expect(dataStyleStore.modelSurfaceEdgesVertexAttributeName(id, surface_id)).toBe(name);
     },
@@ -170,6 +177,7 @@ describe("model surfaces edges", () => {
       const surface_id = firstElement(await dataStore.getSurfacesGeodeIds(id));
       await dataStyleStore.setModelEdgesVisibility(id, false);
       await sleep(SLEEP_MS);
+
       expect(dataStyleStore.modelSurfaceEdgesVisibility(id, surface_id)).toBe(false);
     },
     TEST_TIMEOUT_MS,

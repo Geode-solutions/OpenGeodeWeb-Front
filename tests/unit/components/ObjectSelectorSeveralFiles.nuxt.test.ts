@@ -51,6 +51,7 @@ describe("object selector", () => {
       await flushPromises();
       const emitted = wrapper.emitted<unknown[]>();
       wrapper.unmount();
+
       expect(emitted.update_values?.[FIRST_INDEX]?.[FIRST_INDEX]).toStrictEqual({
         geode_object_types: { "mesh.vtu": ["TetrahedralSolid3D"], "model.og_brep": ["BRep"] },
       });
@@ -75,11 +76,14 @@ describe("object selector", () => {
         props: { filenames: ["a.og_brep", "b.og_brep", "mesh.vtu"] },
       });
       await flushPromises();
+
       expect(wrapper.find('[data-testid="perFileObjectSelector"]').exists()).toBe(false);
       expect(wrapper.text()).toContain("Choose the data type for: a.og_brep, b.og_brep");
+
       await wrapper.findComponent(components.VCard).trigger("click");
       const emitted = wrapper.emitted<unknown[]>();
       wrapper.unmount();
+
       expect(emitted.update_values?.[FIRST_INDEX]?.[FIRST_INDEX]).toStrictEqual({
         geode_object_types: {
           "a.og_brep": ["BRep"],
@@ -101,11 +105,14 @@ describe("object selector", () => {
         props: { filenames: ["mesh.vtu", "file.toto"] },
       });
       await flushPromises();
+
       expect(wrapper.text()).toContain("Not supported, will be skipped:");
       expect(wrapper.emitted().update_values).toBeUndefined();
+
       await wrapper.find('[data-testid="confirmDataTypesButton"]').trigger("click");
       const emitted = wrapper.emitted<unknown[]>();
       wrapper.unmount();
+
       expect(emitted.update_values?.[FIRST_INDEX]?.[FIRST_INDEX]).toStrictEqual({
         geode_object_types: { "mesh.vtu": ["TetrahedralSolid3D"] },
       });
@@ -133,10 +140,13 @@ describe("object selector", () => {
         props: { filenames: ["a.vtp", "b.vtu"] },
       });
       await flushPromises();
+
       expect(wrapper.findAllComponents(components.VSelect)).toHaveLength(2);
+
       await wrapper.find('[data-testid="confirmDataTypesButton"]').trigger("click");
       const emitted = wrapper.emitted<unknown[]>();
       wrapper.unmount();
+
       expect(emitted.update_values?.[FIRST_INDEX]?.[FIRST_INDEX]).toStrictEqual({
         geode_object_types: { "a.vtp": ["PolygonalSurface3D"], "b.vtu": ["TetrahedralSolid3D"] },
       });
@@ -157,11 +167,14 @@ describe("object selector", () => {
         props: { filenames: ["mesh.vtu", "file.toto"] },
       });
       await flushPromises();
+
       expect(wrapper.text()).toContain("TriangulatedSurface3D");
       expect(wrapper.text()).toContain("TetrahedralSolid3D");
+
       await wrapper.find('[data-testid="confirmDataTypesButton"]').trigger("click");
       const emitted = wrapper.emitted<unknown[]>();
       wrapper.unmount();
+
       expect(emitted.update_values?.[FIRST_INDEX]?.[FIRST_INDEX]).toStrictEqual({
         geode_object_types: { "mesh.vtu": ["TriangulatedSurface3D", "TetrahedralSolid3D"] },
       });
@@ -183,12 +196,17 @@ describe("object selector", () => {
         props: { filenames: ["a.vtu", "b.vtu"] },
       });
       await flushPromises();
+
       expect(wrapper.emitted().update_values).toBeUndefined();
+
       const v_cards = wrapper.findAllComponents(components.VCard);
+
       expect(v_cards).toHaveLength(Object.keys(tie.allowed_objects).length);
+
       await v_cards[SECOND_INDEX]?.trigger("click");
       const emitted = wrapper.emitted<unknown[]>();
       wrapper.unmount();
+
       expect(emitted.update_values).toHaveLength(EXPECTED_LENGTH);
       expect(emitted.update_values?.[FIRST_INDEX]?.[FIRST_INDEX]).toStrictEqual({
         geode_object_types: { "a.vtu": ["TetrahedralSolid3D"], "b.vtu": ["TetrahedralSolid3D"] },

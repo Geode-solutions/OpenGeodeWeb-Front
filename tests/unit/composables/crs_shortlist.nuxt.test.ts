@@ -28,14 +28,18 @@ describe("crs shortlist", () => {
     for (const code of ["1", "2", "3", "4", "5", "6", "3"]) {
       recordUse(epsg(code));
     }
+
     expect(recent.value.map(({ code }) => code)).toStrictEqual(["3", "6", "5", "4", "2"]);
   });
 
   test("toggles a favorite", () => {
     const { favorites, toggleFavorite } = useCrsShortlist();
     toggleFavorite(LAMBERT);
+
     expect(favorites.value).toStrictEqual([LAMBERT]);
+
     toggleFavorite(LAMBERT);
+
     expect(favorites.value).toStrictEqual([]);
   });
 
@@ -44,6 +48,7 @@ describe("crs shortlist", () => {
     recordUse(LAMBERT);
     recordUse(UTM);
     toggleFavorite(LAMBERT);
+
     expect(recent.value).toStrictEqual([UTM, LAMBERT]);
   });
 
@@ -59,11 +64,13 @@ describe("crs shortlist", () => {
       code: "4812",
       name: "GCS_Voirol_Unifie_1960_Paris",
     });
+
     expect(recent.value).toHaveLength(2);
   });
 
   test("reads the favorites stored by a previous launch", () => {
     localStorage.setItem("ogw-crsFavorites", JSON.stringify([LAMBERT]));
+
     expect(useCrsShortlist().favorites.value).toStrictEqual([LAMBERT]);
   });
 
@@ -71,6 +78,7 @@ describe("crs shortlist", () => {
     const { recordUse } = useCrsShortlist();
     recordUse({ ...LAMBERT, extra: 1 } as CRS);
     await nextTick();
+
     expect(localStorage.getItem("ogw-crsHistory")).toBe(JSON.stringify([LAMBERT]));
   });
 });

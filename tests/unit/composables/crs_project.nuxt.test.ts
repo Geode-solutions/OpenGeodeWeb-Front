@@ -76,6 +76,7 @@ describe("useCrs composable project", () => {
       { data_id: "b", name: "B", crs: LAMBERT },
       { data_id: "c", name: "C", crs: UTM },
     ]);
+
     expect(request).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ params: { id: "a", linked_ids: ["c"], ...LAMBERT } }),
     );
@@ -84,6 +85,7 @@ describe("useCrs composable project", () => {
   test("followProject does nothing without project crs", async () => {
     mockCrsItems([]);
     await useCrs().followProject([{ data_id: "a", name: "A", crs: UTM }]);
+
     expect(request).not.toHaveBeenCalled();
   });
 
@@ -93,6 +95,7 @@ describe("useCrs composable project", () => {
     request.mockRejectedValueOnce(new Error("Coordinates cannot be converted to EPSG:2154"));
     const warning = vi.spyOn(useFeedbackStore(), "add_warning");
     await useCrs().followProject([{ data_id: "a", name: "A", crs: UTM }]);
+
     expect(warning).toHaveBeenCalledExactlyOnceWith(
       "Cannot convert A to EPSG:2154. Check its CRS (Assign) or georeference it.",
       expect.objectContaining({ label: "Edit CRS" }),
@@ -105,6 +108,7 @@ describe("useCrs composable project", () => {
     useCrsStore().setProjectCrs(UTM);
     request.mockRejectedValueOnce(new Error("Coordinates cannot be converted to EPSG:2154"));
     await useCrs().followProject([{ data_id: "a", name: "A", crs: UTM }], LAMBERT);
+
     expect(request).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ params: { id: "a", ...LAMBERT } }),
     );

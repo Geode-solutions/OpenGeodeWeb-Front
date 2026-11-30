@@ -64,6 +64,7 @@ describe("virtual tree composable", () => {
   describe("details", () => {
     test("an item with details is an expandable leaf", () => {
       const { tree } = setupDetailsTree();
+
       expect(rows(tree)).toStrictEqual([
         ["Surface", 0, false, true],
         ["S", 1, true, true],
@@ -73,6 +74,7 @@ describe("virtual tree composable", () => {
 
     test("opening an item lists its details under it", () => {
       const { tree } = setupDetailsTree({ opened: ["Surface", "S", "S:boundaries"] });
+
       expect(rows(tree)).toStrictEqual([
         ["Surface", 0, false, true],
         ["S", 1, true, true],
@@ -88,6 +90,7 @@ describe("virtual tree composable", () => {
         opened: ["Surface", "S", "S:boundaries"],
         search: "Surface S",
       });
+
       expect(rows(tree)).toStrictEqual([
         ["Surface", 0, false, true],
         ["S", 1, true, false],
@@ -97,14 +100,17 @@ describe("virtual tree composable", () => {
     test("selecting an item with details only selects the item itself", () => {
       const { tree, emit } = setupDetailsTree();
       tree.toggleSelect(surface);
+
       expect(emit).toHaveBeenLastCalledWith("update:selected", ["S"]);
 
       tree.toggleSelect(surfaces);
+
       expect(emit).toHaveBeenLastCalledWith("update:selected", ["Surface", "S", "T"]);
     });
 
     test("an item visibility does not depend on its details", () => {
       const { tree } = setupDetailsTree({ selected: ["line1", "line2"] });
+
       expect(tree.isSelected(surface)).toBe(false);
       expect(tree.getIndeterminate(surface)).toBe(false);
       expect(tree.isSelected(boundaries)).toBe(true);
@@ -114,6 +120,7 @@ describe("virtual tree composable", () => {
     test("selecting a details group selects its components", () => {
       const { tree, emit } = setupDetailsTree({ selected: ["S"] });
       tree.toggleSelect(boundaries);
+
       expect(emit).toHaveBeenLastCalledWith("update:selected", [
         "S",
         "S:boundaries",
@@ -141,18 +148,22 @@ describe("virtual tree composable", () => {
 
       props.value.search = "lea";
       await nextTick();
+
       expect(emit).toHaveBeenLastCalledWith("update:opened", ["root", "inner", "other"]);
+
       // As the tree owner does
       props.value.opened = ["root", "inner", "other"];
       emit.mockClear();
 
       props.value.search = "leaf";
       await nextTick();
+
       // Typing on does not open the groups again
       expect(emit).not.toHaveBeenCalled();
 
       props.value.search = "";
       await nextTick();
+
       expect(emit).toHaveBeenLastCalledWith("update:opened", ["root"]);
     });
   });

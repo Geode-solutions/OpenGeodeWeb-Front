@@ -19,6 +19,7 @@ describe("viewer rendering warnings", () => {
       const request = mockAs<ViewerRequest>(vi.fn().mockResolvedValue({ warnings: [WARNING] }));
       await showRenderingWarnings(request);
       const feedbackStore = useFeedbackStore();
+
       expect(feedbackStore.feedbacks).toHaveLength(1);
       expect(feedbackStore.feedbacks[0]?.type).toBe("warning");
       expect(feedbackStore.feedbacks[0]?.description).toBe(WARNING);
@@ -31,6 +32,7 @@ describe("viewer rendering warnings", () => {
     async () => {
       const request = mockAs<ViewerRequest>(vi.fn().mockResolvedValue({ warnings: [] }));
       await showRenderingWarnings(request);
+
       expect(useFeedbackStore().feedbacks).toHaveLength(0);
     },
     TIMEOUT,
@@ -40,6 +42,7 @@ describe("viewer rendering warnings", () => {
     "failed request is not thrown",
     async () => {
       const request = mockAs<ViewerRequest>(vi.fn().mockRejectedValue(new Error("timeout")));
+
       await expect(showRenderingWarnings(request)).resolves.toBeUndefined();
       expect(useFeedbackStore().feedbacks).toHaveLength(0);
     },

@@ -67,6 +67,7 @@ describe("missing files selector", () => {
     });
 
     const file_uploader = wrapper.findComponent(FileUploader);
+
     expect(file_uploader.exists()).toBe(true);
 
     const v_file_input = file_uploader.find('input[type="file"]');
@@ -86,6 +87,7 @@ describe("missing files selector", () => {
     await v_btn.trigger("click");
     await flushPromises();
     await flushPromises();
+
     expect(wrapper.emitted()).toHaveProperty("update_values");
     expect(wrapper.emitted<unknown[]>().update_values).toHaveLength(EXPECTED_LENGTH);
     expect(wrapper.emitted<unknown[]>().update_values?.[FIRST_INDEX]?.[FIRST_INDEX]).toStrictEqual({
@@ -176,6 +178,7 @@ describe("missing files selector", () => {
     expect(wrapper.text()).toContain("Skipped if mandatory files are not added");
 
     await wrapper.find('[data-testid="skipMissingFilesButton"]').trigger("click");
+
     expect(wrapper.emitted<unknown[]>().update_values?.[FIRST_INDEX]?.[FIRST_INDEX]).toStrictEqual({
       skipped_files: ["a.vtu"],
     });

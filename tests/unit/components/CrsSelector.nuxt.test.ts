@@ -53,6 +53,7 @@ describe("crs selector", () => {
     await wrapper.vm.$nextTick();
     // A click on the row selects it: no checkbox column
     await wrapper.find("tbody tr").trigger("click");
+
     expect(wrapper.emitted()).toHaveProperty("update:modelValue");
     expect(wrapper.emitted<unknown[]>()["update:modelValue"]).toHaveLength(EXPECTED_LENGTH);
     expect(
@@ -78,6 +79,7 @@ describe("crs selector", () => {
     });
     await wrapper.vm.$nextTick();
     await wrapper.findAll("tbody tr")[ESRI_INDEX]?.trigger("click");
+
     expect(
       wrapper.emitted<unknown[]>()["update:modelValue"]?.[FIRST_INDEX]?.[FIRST_INDEX],
     ).toStrictEqual(crs_list[ESRI_INDEX]);
@@ -98,8 +100,11 @@ describe("crs selector", () => {
     });
     await wrapper.vm.$nextTick();
     const headers = wrapper.findAll("th").map((header) => header.text());
+
     expect(headers).toStrictEqual(["Code", "Name"]);
+
     const cells = wrapper.findAll("tbody td").map((cell) => cell.text());
+
     expect(cells).toStrictEqual(["EPSG:2154", "RGF93 v1 / Lambert-93"]);
   });
 
@@ -123,6 +128,7 @@ describe("crs selector", () => {
     });
     await wrapper.vm.$nextTick();
     await wrapper.find("tbody tr").trigger("keydown", { key: "Enter" });
+
     expect(
       wrapper.emitted<unknown[]>()["update:modelValue"]?.[FIRST_INDEX]?.[FIRST_INDEX],
     ).toStrictEqual(crs_list[FIRST_INDEX]);
@@ -140,6 +146,7 @@ describe("crs selector", () => {
       props: { geodeObjectType: "BRep" },
     });
     const options = wrapper.findComponent(VDataTable).props("itemsPerPageOptions");
+
     expect(options).not.toContainEqual(expect.objectContaining({ value: -1 }));
     expect(options).not.toContain(-1);
   });
@@ -156,6 +163,7 @@ describe("crs selector", () => {
       },
       props: { geodeObjectType: "BRep" },
     });
+
     expect(wrapper.text()).toContain("Loading... Please wait");
   });
 });

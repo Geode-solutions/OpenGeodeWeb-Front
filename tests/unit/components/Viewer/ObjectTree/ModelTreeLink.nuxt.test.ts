@@ -55,11 +55,14 @@ describe("model tree link in the objects tree", () => {
 
   test("the expand button takes the color of the opened model tree", async () => {
     const wrapper = await mountObjects();
+
     expect(expandButtonColor(wrapper)).toBeUndefined();
+
     const treeviewStore = useTreeviewStore();
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     await flushPromises();
     const color = treeviewStore.opened_views.find((view) => view.id === "a")?.color;
+
     expect(color).toBeDefined();
     expect(expandButtonColor(wrapper)).toBe(color);
   });
@@ -68,8 +71,11 @@ describe("model tree link in the objects tree", () => {
     const wrapper = await mountObjects();
     const treeviewStore = useTreeviewStore();
     await wrapper.get('[data-testid="modelRow"]').trigger("mouseenter");
+
     expect(treeviewStore.hoveredModelId).toBe("a");
+
     await wrapper.get('[data-testid="modelRow"]').trigger("mouseleave");
+
     expect(treeviewStore.hoveredModelId).toBeUndefined();
   });
 
@@ -78,9 +84,12 @@ describe("model tree link in the objects tree", () => {
     const treeviewStore = useTreeviewStore();
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     const tree = wrapper.getComponent({ name: "CommonTreeView" });
+
     expect(tree.props("linked")).toBeUndefined();
+
     treeviewStore.setHoveredModel("a");
     await flushPromises();
+
     expect(tree.props("linked")).toStrictEqual({
       id: "a",
       color: treeviewStore.opened_views.find((view) => view.id === "a")?.color,

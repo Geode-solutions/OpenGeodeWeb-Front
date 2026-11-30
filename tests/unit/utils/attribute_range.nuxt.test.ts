@@ -40,6 +40,7 @@ describe("attribute range", () => {
   test("rethrows a failed back request and retries it on the next call", async () => {
     const schema = back_schemas.opengeodeweb_back.vertex_attribute_range;
     const nbRequestsBefore = nbRequests;
+
     await expect(fetchAttributeRange(schema, { id: "id" }, MISSING_ATTRIBUTE)).rejects.toThrow(
       "Attribute not found",
     );

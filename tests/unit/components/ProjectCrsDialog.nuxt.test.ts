@@ -88,11 +88,13 @@ describe("project crs dialog", () => {
       attachTo: document.body,
     });
     await flushPromises();
+
     expect(document.body.textContent).toContain("Project CRS");
     expect(document.body.querySelector('[data-testid="projectCrsCurrent"]')?.textContent).toContain(
       "EPSG:2154",
     );
     expect(document.body.querySelector('[data-testid="crsModeAssign"]')).toBeNull();
+
     wrapper.unmount();
   });
 
@@ -107,6 +109,7 @@ describe("project crs dialog", () => {
     await flushPromises();
     click("projectCrsApply");
     await flushPromises();
+
     // The composable reads the data itself
     expect(changeProjectCrs).toHaveBeenCalledWith(UTM);
     // Then the data without CRS take it
@@ -115,6 +118,7 @@ describe("project crs dialog", () => {
     // Offered again as a recent CRS in the next CRS selectors
     expect(useCrsShortlist().recent.value).toStrictEqual([UTM]);
     expect(wrapper.emitted("update:show")).toStrictEqual([[false]]);
+
     wrapper.unmount();
   });
 
@@ -130,10 +134,12 @@ describe("project crs dialog", () => {
     await flushPromises();
     click("projectCrsApply");
     await flushPromises();
+
     expect(adoptProjectCrs).not.toHaveBeenCalled();
     expect(wrapper.emitted("update:show")).toBeUndefined();
     expect(wrapper.emitted("changed")).toBeUndefined();
     expect(useCrsShortlist().recent.value).toStrictEqual([]);
+
     wrapper.unmount();
   });
 });

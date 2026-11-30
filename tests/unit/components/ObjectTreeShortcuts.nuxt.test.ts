@@ -60,6 +60,7 @@ describe("object tree keyboard shortcuts", () => {
       props: { items, ...props },
     });
     await wrapper.find(".common-tree-view-wrapper").trigger("keydown", event);
+
     expect(wrapper.emitted("update:active")?.at(-1)).toStrictEqual(expected);
   });
 });
