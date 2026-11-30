@@ -9,6 +9,7 @@ import type {
   AttributeStoredConfig,
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -36,8 +37,10 @@ interface UseMeshPointsVertexAttributeConfigWriterReturn {
   ) => Promise<string>;
 }
 
-function useMeshPointsVertexAttributeConfig(): UseMeshPointsVertexAttributeConfigReturn {
-  const meshPointsCommonStyle = useMeshPointsCommonStyle();
+function useMeshPointsVertexAttributeConfig(
+  sceneId: SceneId,
+): UseMeshPointsVertexAttributeConfigReturn {
+  const meshPointsCommonStyle = useMeshPointsCommonStyle(sceneId);
   function meshPointsVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshPointsCommonStyle.meshPointsColoring(meshId).vertex as AttributeState;
@@ -88,12 +91,14 @@ interface UseMeshPointsVertexAttributeConfigValuesReturn {
   meshPointsVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useMeshPointsVertexAttributeConfigValues(): UseMeshPointsVertexAttributeConfigValuesReturn {
+function useMeshPointsVertexAttributeConfigValues(
+  sceneId: SceneId,
+): UseMeshPointsVertexAttributeConfigValuesReturn {
   const {
     meshPointsVertexAttributeName,
     meshPointsVertexAttributeItem,
     meshPointsVertexAttributeStoredConfig,
-  } = useMeshPointsVertexAttributeConfig();
+  } = useMeshPointsVertexAttributeConfig(sceneId);
   function meshPointsVertexAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshPointsVertexAttributeName(meshId);
     const item = meshPointsVertexAttributeItem(meshId);
@@ -119,8 +124,10 @@ function useMeshPointsVertexAttributeConfigValues(): UseMeshPointsVertexAttribut
   };
 }
 
-function useMeshPointsVertexAttributeConfigWriter(): UseMeshPointsVertexAttributeConfigWriterReturn {
-  const meshPointsCommonStyle = useMeshPointsCommonStyle();
+function useMeshPointsVertexAttributeConfigWriter(
+  sceneId: SceneId,
+): UseMeshPointsVertexAttributeConfigWriterReturn {
+  const meshPointsCommonStyle = useMeshPointsCommonStyle(sceneId);
   async function mutateMeshPointsVertexStyle(
     meshId: MeshId,
     values: Record<string, unknown>,

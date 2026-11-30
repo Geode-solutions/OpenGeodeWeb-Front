@@ -1,15 +1,16 @@
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 
-export function useMeshPolygonsCommonStyle(): {
+export function useMeshPolygonsCommonStyle(sceneId: SceneId): {
   meshPolygonsStyle: (meshId: MeshId) => StyleValues;
   meshPolygonsColoring: (meshId: MeshId) => StyleValues;
   mutateMeshPolygonsStyle: (meshId: MeshId, values: StyleValues) => Promise<string>;
   mutateMeshPolygonsColoring: (meshId: MeshId, values: StyleValues) => Promise<string>;
   mutateMeshPolygonsPolygonStyle: (meshId: MeshId, values: StyleValues) => Promise<string>;
 } {
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useDataStyleState(sceneId);
 
   async function mutateMeshPolygonsStyle(meshId: MeshId, values: StyleValues): Promise<string> {
     const result = await dataStyleState.mutateStyle(meshId, {

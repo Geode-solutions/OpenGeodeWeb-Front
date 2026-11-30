@@ -1,5 +1,6 @@
 import type { ColorRGBA, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Third party imports
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -19,17 +20,17 @@ interface MeshBaseStyle {
   setMeshColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 }
 
-export function useMeshBaseStyle(): MeshBaseStyle {
+export function useMeshBaseStyle(sceneId: SceneId): MeshBaseStyle {
   const hybridViewerStore = useHybridViewerStore();
   const viewerStore = useViewerStore();
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useDataStyleState(sceneId);
 
   function meshVisibility(meshId: MeshId): Visibility | undefined {
     return dataStyleState.getStyle(meshId).visibility;
   }
   async function setMeshVisibility(meshId: MeshId, visibility: Visibility): Promise<unknown> {
     const schema = meshSchemas.visibility;
-    const params = { id: meshId, visibility };
+    const params = { scene_id: sceneId, id: meshId, visibility };
     const result = await viewerStore.request(
       {
         schema,
@@ -55,7 +56,7 @@ export function useMeshBaseStyle(): MeshBaseStyle {
 
   async function setMeshColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
     const schema = meshSchemas.color;
-    const params = { id: meshId, color };
+    const params = { scene_id: sceneId, id: meshId, color };
     const result = await viewerStore.request(
       {
         schema,

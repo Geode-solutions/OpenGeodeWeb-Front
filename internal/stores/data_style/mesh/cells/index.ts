@@ -1,3 +1,4 @@
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Third party imports
 
 // Local imports
@@ -132,13 +133,13 @@ type UseMeshCellsStyleReturn = ReturnType<typeof useMeshCellsCommonStyle> & {
   ReturnType<typeof useMeshCellsVertexAttributeStyle> &
   ReturnType<typeof useMeshCellsCellAttributeStyle>;
 
-export function useMeshCellsStyle(): UseMeshCellsStyleReturn {
-  const meshCellsCommonStyle = useMeshCellsCommonStyle();
-  const meshCellsVisibility = useMeshCellsVisibilityStyle();
-  const meshCellsColorStyle = useMeshCellsColorStyle();
-  const meshCellsTexturesStore = useMeshCellsTexturesStyle();
-  const meshCellsVertexAttributeStyle = useMeshCellsVertexAttributeStyle();
-  const meshCellsCellAttributeStyle = useMeshCellsCellAttributeStyle();
+export function useMeshCellsStyle(sceneId: SceneId): UseMeshCellsStyleReturn {
+  const meshCellsCommonStyle = useMeshCellsCommonStyle(sceneId);
+  const meshCellsVisibility = useMeshCellsVisibilityStyle(sceneId);
+  const meshCellsColorStyle = useMeshCellsColorStyle(sceneId);
+  const meshCellsTexturesStore = useMeshCellsTexturesStyle(sceneId);
+  const meshCellsVertexAttributeStyle = useMeshCellsVertexAttributeStyle(sceneId);
+  const meshCellsCellAttributeStyle = useMeshCellsCellAttributeStyle(sceneId);
 
   const activeColoringDeps: MeshCellsActiveColoringDeps = {
     commonStyle: meshCellsCommonStyle,

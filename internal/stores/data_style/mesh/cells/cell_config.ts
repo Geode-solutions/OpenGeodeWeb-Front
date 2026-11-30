@@ -9,6 +9,7 @@ import type {
   AttributeStoredConfig,
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -36,8 +37,8 @@ interface UseMeshCellsCellAttributeConfigWriterReturn {
   ) => Promise<string>;
 }
 
-function useMeshCellsCellAttributeConfig(): UseMeshCellsCellAttributeConfigReturn {
-  const meshCellsCommonStyle = useMeshCellsCommonStyle();
+function useMeshCellsCellAttributeConfig(sceneId: SceneId): UseMeshCellsCellAttributeConfigReturn {
+  const meshCellsCommonStyle = useMeshCellsCommonStyle(sceneId);
   function meshCellsCellAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.cell shape is defined by the data style schema.
     return meshCellsCommonStyle.meshCellsColoring(meshId).cell as AttributeState;
@@ -85,12 +86,14 @@ interface UseMeshCellsCellAttributeConfigValuesReturn {
   meshCellsCellAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useMeshCellsCellAttributeConfigValues(): UseMeshCellsCellAttributeConfigValuesReturn {
+function useMeshCellsCellAttributeConfigValues(
+  sceneId: SceneId,
+): UseMeshCellsCellAttributeConfigValuesReturn {
   const {
     meshCellsCellAttributeName,
     meshCellsCellAttributeItem,
     meshCellsCellAttributeStoredConfig,
-  } = useMeshCellsCellAttributeConfig();
+  } = useMeshCellsCellAttributeConfig(sceneId);
   function meshCellsCellAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshCellsCellAttributeName(meshId);
     const item = meshCellsCellAttributeItem(meshId);
@@ -116,8 +119,10 @@ function useMeshCellsCellAttributeConfigValues(): UseMeshCellsCellAttributeConfi
   };
 }
 
-function useMeshCellsCellAttributeConfigWriter(): UseMeshCellsCellAttributeConfigWriterReturn {
-  const meshCellsCommonStyle = useMeshCellsCommonStyle();
+function useMeshCellsCellAttributeConfigWriter(
+  sceneId: SceneId,
+): UseMeshCellsCellAttributeConfigWriterReturn {
+  const meshCellsCommonStyle = useMeshCellsCommonStyle(sceneId);
   async function mutateMeshCellsCellStyle(
     meshId: MeshId,
     values: Record<string, unknown>,

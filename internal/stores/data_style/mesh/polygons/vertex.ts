@@ -8,6 +8,7 @@ import type {
 } from "@geode/opengeodeweb-viewer/schema_types";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
 // Third party imports
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
@@ -31,8 +32,11 @@ const meshPolygonsVertexAttributeSchemas =
   viewer_schemas.opengeodeweb_viewer.mesh.polygons.attribute.vertex;
 
 // oxlint-disable-next-line max-lines-per-function
-function useMeshPolygonsVertexAttributeStyle(): UseMeshPolygonsVertexAttributeStyleReturn {
-  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+function useMeshPolygonsVertexAttributeStyle(
+  sceneId: SceneId,
+): UseMeshPolygonsVertexAttributeStyleReturn {
+  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
+    useAttributeTimeStepStyle(sceneId);
   const viewerStore = useViewerStore();
   const {
     meshPolygonsVertexAttribute,
@@ -40,14 +44,14 @@ function useMeshPolygonsVertexAttributeStyle(): UseMeshPolygonsVertexAttributeSt
     meshPolygonsVertexAttributeLastItem,
     meshPolygonsVertexAttributeItem,
     meshPolygonsVertexAttributeStoredConfig,
-  } = useMeshPolygonsVertexAttributeConfig();
+  } = useMeshPolygonsVertexAttributeConfig(sceneId);
   const {
     meshPolygonsVertexAttributeRange,
     meshPolygonsVertexAttributeColorMap,
     meshPolygonsVertexAttributeNoDataColor,
-  } = useMeshPolygonsVertexAttributeConfigValues();
+  } = useMeshPolygonsVertexAttributeConfigValues(sceneId);
   const { mutateMeshPolygonsVertexStyle, setMeshPolygonsVertexAttributeStoredConfig } =
-    useMeshPolygonsVertexAttributeConfigWriter();
+    useMeshPolygonsVertexAttributeConfigWriter(sceneId);
   function meshPolygonsVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
@@ -79,6 +83,7 @@ function useMeshPolygonsVertexAttributeStyle(): UseMeshPolygonsVertexAttributeSt
     const points = [...getRGBPointsFromPreset(colorMap)];
     const schema = meshPolygonsVertexAttributeSchemas.attribute;
     const params = {
+      scene_id: sceneId,
       id: meshId,
       name: seriesArrayName(meshId, attributeNamesSchema.$id, name),
       item,

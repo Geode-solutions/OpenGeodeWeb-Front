@@ -1,3 +1,4 @@
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Third party imports
 
 // Local imports
@@ -139,13 +140,13 @@ type UseMeshPolygonsStyleReturn = ReturnType<typeof useMeshPolygonsCommonStyle> 
   ReturnType<typeof useMeshPolygonsVertexAttributeStyle> &
   ReturnType<typeof useMeshPolygonsPolygonAttributeStyle>;
 
-export function useMeshPolygonsStyle(): UseMeshPolygonsStyleReturn {
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle();
-  const meshPolygonsVisibility = useMeshPolygonsVisibilityStyle();
-  const meshPolygonsColorStyle = useMeshPolygonsColorStyle();
-  const meshPolygonsTexturesStore = useMeshPolygonsTexturesStyle();
-  const meshPolygonsVertexAttributeStyle = useMeshPolygonsVertexAttributeStyle();
-  const meshPolygonsPolygonAttributeStyle = useMeshPolygonsPolygonAttributeStyle();
+export function useMeshPolygonsStyle(sceneId: SceneId): UseMeshPolygonsStyleReturn {
+  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle(sceneId);
+  const meshPolygonsVisibility = useMeshPolygonsVisibilityStyle(sceneId);
+  const meshPolygonsColorStyle = useMeshPolygonsColorStyle(sceneId);
+  const meshPolygonsTexturesStore = useMeshPolygonsTexturesStyle(sceneId);
+  const meshPolygonsVertexAttributeStyle = useMeshPolygonsVertexAttributeStyle(sceneId);
+  const meshPolygonsPolygonAttributeStyle = useMeshPolygonsPolygonAttributeStyle(sceneId);
 
   const activeColoringDeps: MeshPolygonsActiveColoringDeps = {
     commonStyle: meshPolygonsCommonStyle,

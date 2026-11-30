@@ -8,6 +8,7 @@ import type {
 } from "@geode/opengeodeweb-viewer/schema_types";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
 // Third party imports
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
@@ -31,8 +32,11 @@ const meshPolyhedraPolyhedronAttributeSchemas =
   viewer_schemas.opengeodeweb_viewer.mesh.polyhedra.attribute.polyhedron;
 
 // oxlint-disable-next-line max-lines-per-function
-function useMeshPolyhedraPolyhedronAttributeStyle(): UseMeshPolyhedraPolyhedronAttributeStyleReturn {
-  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+function useMeshPolyhedraPolyhedronAttributeStyle(
+  sceneId: SceneId,
+): UseMeshPolyhedraPolyhedronAttributeStyleReturn {
+  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
+    useAttributeTimeStepStyle(sceneId);
   const viewerStore = useViewerStore();
   const {
     meshPolyhedraPolyhedronAttribute,
@@ -40,14 +44,14 @@ function useMeshPolyhedraPolyhedronAttributeStyle(): UseMeshPolyhedraPolyhedronA
     meshPolyhedraPolyhedronAttributeLastItem,
     meshPolyhedraPolyhedronAttributeItem,
     meshPolyhedraPolyhedronAttributeStoredConfig,
-  } = useMeshPolyhedraPolyhedronAttributeConfig();
+  } = useMeshPolyhedraPolyhedronAttributeConfig(sceneId);
   const {
     meshPolyhedraPolyhedronAttributeRange,
     meshPolyhedraPolyhedronAttributeColorMap,
     meshPolyhedraPolyhedronAttributeNoDataColor,
-  } = useMeshPolyhedraPolyhedronAttributeConfigValues();
+  } = useMeshPolyhedraPolyhedronAttributeConfigValues(sceneId);
   const { mutateMeshPolyhedraPolyhedronStyle, setMeshPolyhedraPolyhedronAttributeStoredConfig } =
-    useMeshPolyhedraPolyhedronAttributeConfigWriter();
+    useMeshPolyhedraPolyhedronAttributeConfigWriter(sceneId);
   function meshPolyhedraPolyhedronAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
@@ -79,6 +83,7 @@ function useMeshPolyhedraPolyhedronAttributeStyle(): UseMeshPolyhedraPolyhedronA
     const points = [...getRGBPointsFromPreset(colorMap)];
     const schema = meshPolyhedraPolyhedronAttributeSchemas.attribute;
     const params = {
+      scene_id: sceneId,
       id: meshId,
       name: seriesArrayName(meshId, attributeNamesSchema.$id, name),
       item,

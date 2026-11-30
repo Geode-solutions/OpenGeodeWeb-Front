@@ -9,6 +9,7 @@ import type {
   AttributeStoredConfig,
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -39,8 +40,10 @@ interface UseMeshPolyhedraVertexAttributeConfigWriterReturn {
   ) => Promise<string>;
 }
 
-function useMeshPolyhedraVertexAttributeConfig(): UseMeshPolyhedraVertexAttributeConfigReturn {
-  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle();
+function useMeshPolyhedraVertexAttributeConfig(
+  sceneId: SceneId,
+): UseMeshPolyhedraVertexAttributeConfigReturn {
+  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle(sceneId);
   function meshPolyhedraVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshPolyhedraCommonStyle.meshPolyhedraColoring(meshId).vertex as AttributeState;
@@ -91,12 +94,14 @@ interface UseMeshPolyhedraVertexAttributeConfigValuesReturn {
   meshPolyhedraVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useMeshPolyhedraVertexAttributeConfigValues(): UseMeshPolyhedraVertexAttributeConfigValuesReturn {
+function useMeshPolyhedraVertexAttributeConfigValues(
+  sceneId: SceneId,
+): UseMeshPolyhedraVertexAttributeConfigValuesReturn {
   const {
     meshPolyhedraVertexAttributeName,
     meshPolyhedraVertexAttributeItem,
     meshPolyhedraVertexAttributeStoredConfig,
-  } = useMeshPolyhedraVertexAttributeConfig();
+  } = useMeshPolyhedraVertexAttributeConfig(sceneId);
   function meshPolyhedraVertexAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshPolyhedraVertexAttributeName(meshId);
     const item = meshPolyhedraVertexAttributeItem(meshId);
@@ -122,8 +127,10 @@ function useMeshPolyhedraVertexAttributeConfigValues(): UseMeshPolyhedraVertexAt
   };
 }
 
-function useMeshPolyhedraVertexAttributeConfigWriter(): UseMeshPolyhedraVertexAttributeConfigWriterReturn {
-  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle();
+function useMeshPolyhedraVertexAttributeConfigWriter(
+  sceneId: SceneId,
+): UseMeshPolyhedraVertexAttributeConfigWriterReturn {
+  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle(sceneId);
   async function mutateMeshPolyhedraVertexStyle(
     meshId: MeshId,
     values: Record<string, unknown>,

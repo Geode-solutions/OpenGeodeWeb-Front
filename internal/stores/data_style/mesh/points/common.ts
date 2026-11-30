@@ -1,16 +1,17 @@
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 
-export function useMeshPointsCommonStyle(): {
+export function useMeshPointsCommonStyle(sceneId: SceneId): {
   meshPointsStyle: (meshId: MeshId) => StyleValues;
   meshPointsColoring: (meshId: MeshId) => StyleValues;
   mutateMeshPointsColoring: (meshId: MeshId, values: StyleValues) => Promise<string>;
   mutateMeshPointsStyle: (meshId: MeshId, values: StyleValues) => Promise<string>;
   mutateMeshPointsVisibility: (response: { id: string; visibility: Visibility }) => Promise<string>;
 } {
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useDataStyleState(sceneId);
 
   async function mutateMeshPointsStyle(meshId: MeshId, values: StyleValues): Promise<string> {
     const result = await dataStyleState.mutateStyle(meshId, {

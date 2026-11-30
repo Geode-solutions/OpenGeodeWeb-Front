@@ -9,6 +9,7 @@ import type {
   AttributeStoredConfig,
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -36,8 +37,10 @@ interface UseMeshCellsVertexAttributeConfigWriterReturn {
   ) => Promise<string>;
 }
 
-function useMeshCellsVertexAttributeConfig(): UseMeshCellsVertexAttributeConfigReturn {
-  const meshCellsCommonStyle = useMeshCellsCommonStyle();
+function useMeshCellsVertexAttributeConfig(
+  sceneId: SceneId,
+): UseMeshCellsVertexAttributeConfigReturn {
+  const meshCellsCommonStyle = useMeshCellsCommonStyle(sceneId);
   function meshCellsVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshCellsCommonStyle.meshCellsColoring(meshId).vertex as AttributeState;
@@ -88,12 +91,14 @@ interface UseMeshCellsVertexAttributeConfigValuesReturn {
   meshCellsVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useMeshCellsVertexAttributeConfigValues(): UseMeshCellsVertexAttributeConfigValuesReturn {
+function useMeshCellsVertexAttributeConfigValues(
+  sceneId: SceneId,
+): UseMeshCellsVertexAttributeConfigValuesReturn {
   const {
     meshCellsVertexAttributeName,
     meshCellsVertexAttributeItem,
     meshCellsVertexAttributeStoredConfig,
-  } = useMeshCellsVertexAttributeConfig();
+  } = useMeshCellsVertexAttributeConfig(sceneId);
   function meshCellsVertexAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshCellsVertexAttributeName(meshId);
     const item = meshCellsVertexAttributeItem(meshId);
@@ -119,8 +124,10 @@ function useMeshCellsVertexAttributeConfigValues(): UseMeshCellsVertexAttributeC
   };
 }
 
-function useMeshCellsVertexAttributeConfigWriter(): UseMeshCellsVertexAttributeConfigWriterReturn {
-  const meshCellsCommonStyle = useMeshCellsCommonStyle();
+function useMeshCellsVertexAttributeConfigWriter(
+  sceneId: SceneId,
+): UseMeshCellsVertexAttributeConfigWriterReturn {
+  const meshCellsCommonStyle = useMeshCellsCommonStyle(sceneId);
   async function mutateMeshCellsVertexStyle(
     meshId: MeshId,
     values: Record<string, unknown>,

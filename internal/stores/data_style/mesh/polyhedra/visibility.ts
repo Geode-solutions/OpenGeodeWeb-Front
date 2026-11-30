@@ -1,3 +1,4 @@
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Third party imports
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -10,12 +11,12 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.polyhedra.visibility;
 
-export function useMeshPolyhedraVisibilityStyle(): {
+export function useMeshPolyhedraVisibilityStyle(sceneId: SceneId): {
   meshPolyhedraVisibility: (meshId: MeshId) => Visibility | undefined;
   setMeshPolyhedraVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle();
+  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle(sceneId);
 
   function meshPolyhedraVisibility(meshId: MeshId): Visibility | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- visibility is defined as boolean in the data style schema.
@@ -25,7 +26,7 @@ export function useMeshPolyhedraVisibilityStyle(): {
     meshId: MeshId,
     visibility: Visibility,
   ): Promise<unknown> {
-    const params = { id: meshId, visibility };
+    const params = { scene_id: sceneId, id: meshId, visibility };
     const result = await viewerStore.request(
       {
         schema,

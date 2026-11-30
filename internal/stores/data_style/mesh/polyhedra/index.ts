@@ -1,3 +1,4 @@
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Third party imports
 
 // Local imports
@@ -131,12 +132,12 @@ type UseMeshPolyhedraStyleReturn = ReturnType<typeof useMeshPolyhedraCommonStyle
   ReturnType<typeof useMeshPolyhedraVertexAttributeStyle> &
   ReturnType<typeof useMeshPolyhedraPolyhedronAttributeStyle>;
 
-export function useMeshPolyhedraStyle(): UseMeshPolyhedraStyleReturn {
-  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle();
-  const meshPolyhedraVisibility = useMeshPolyhedraVisibilityStyle();
-  const meshPolyhedraColorStyle = useMeshPolyhedraColorStyle();
-  const meshPolyhedraVertexAttributeStyle = useMeshPolyhedraVertexAttributeStyle();
-  const meshPolyhedraPolyhedronAttributeStyle = useMeshPolyhedraPolyhedronAttributeStyle();
+export function useMeshPolyhedraStyle(sceneId: SceneId): UseMeshPolyhedraStyleReturn {
+  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle(sceneId);
+  const meshPolyhedraVisibility = useMeshPolyhedraVisibilityStyle(sceneId);
+  const meshPolyhedraColorStyle = useMeshPolyhedraColorStyle(sceneId);
+  const meshPolyhedraVertexAttributeStyle = useMeshPolyhedraVertexAttributeStyle(sceneId);
+  const meshPolyhedraPolyhedronAttributeStyle = useMeshPolyhedraPolyhedronAttributeStyle(sceneId);
 
   const activeColoringDeps: MeshPolyhedraActiveColoringDeps = {
     commonStyle: meshPolyhedraCommonStyle,

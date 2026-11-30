@@ -1,3 +1,4 @@
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Third party imports
 import viewer_schemas, {
   type MeshApplyTexturesParams,
@@ -11,7 +12,7 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.apply_textures;
 
-export function useMeshPolygonsTexturesStyle(): {
+export function useMeshPolygonsTexturesStyle(sceneId: SceneId): {
   meshPolygonsTextures: (meshId: MeshId) => MeshApplyTexturesParams["textures"] | undefined;
   setMeshPolygonsTextures: (
     meshId: MeshId,
@@ -19,7 +20,7 @@ export function useMeshPolygonsTexturesStyle(): {
   ) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle();
+  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle(sceneId);
 
   function meshPolygonsTextures(meshId: MeshId): MeshApplyTexturesParams["textures"] | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- textures shape is defined by the data style schema.
@@ -31,7 +32,7 @@ export function useMeshPolygonsTexturesStyle(): {
     meshId: MeshId,
     textures: MeshApplyTexturesParams["textures"],
   ): Promise<unknown> {
-    const params = { id: meshId, textures };
+    const params = { scene_id: sceneId, id: meshId, textures };
     const result = await viewerStore.request(
       {
         schema,

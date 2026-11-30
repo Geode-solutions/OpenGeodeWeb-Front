@@ -9,6 +9,7 @@ import type {
   AttributeStoredConfig,
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -36,8 +37,8 @@ interface UseMeshEdgesEdgeAttributeConfigWriterReturn {
   ) => Promise<string>;
 }
 
-function useMeshEdgesEdgeAttributeConfig(): UseMeshEdgesEdgeAttributeConfigReturn {
-  const meshEdgesCommonStyle = useMeshEdgesCommonStyle();
+function useMeshEdgesEdgeAttributeConfig(sceneId: SceneId): UseMeshEdgesEdgeAttributeConfigReturn {
+  const meshEdgesCommonStyle = useMeshEdgesCommonStyle(sceneId);
   function meshEdgesEdgeAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.edge shape is defined by the data style schema.
     return meshEdgesCommonStyle.meshEdgesColoring(meshId).edge as AttributeState;
@@ -85,12 +86,14 @@ interface UseMeshEdgesEdgeAttributeConfigValuesReturn {
   meshEdgesEdgeAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useMeshEdgesEdgeAttributeConfigValues(): UseMeshEdgesEdgeAttributeConfigValuesReturn {
+function useMeshEdgesEdgeAttributeConfigValues(
+  sceneId: SceneId,
+): UseMeshEdgesEdgeAttributeConfigValuesReturn {
   const {
     meshEdgesEdgeAttributeName,
     meshEdgesEdgeAttributeItem,
     meshEdgesEdgeAttributeStoredConfig,
-  } = useMeshEdgesEdgeAttributeConfig();
+  } = useMeshEdgesEdgeAttributeConfig(sceneId);
   function meshEdgesEdgeAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshEdgesEdgeAttributeName(meshId);
     const item = meshEdgesEdgeAttributeItem(meshId);
@@ -116,8 +119,10 @@ function useMeshEdgesEdgeAttributeConfigValues(): UseMeshEdgesEdgeAttributeConfi
   };
 }
 
-function useMeshEdgesEdgeAttributeConfigWriter(): UseMeshEdgesEdgeAttributeConfigWriterReturn {
-  const meshEdgesCommonStyle = useMeshEdgesCommonStyle();
+function useMeshEdgesEdgeAttributeConfigWriter(
+  sceneId: SceneId,
+): UseMeshEdgesEdgeAttributeConfigWriterReturn {
+  const meshEdgesCommonStyle = useMeshEdgesCommonStyle(sceneId);
   async function mutateMeshEdgesEdgeStyle(
     meshId: MeshId,
     values: Record<string, unknown>,

@@ -3,6 +3,7 @@ import type { AttributeTimeStep } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 
 // Local imports
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useMeshBaseStyle } from "./base_style";
 import { useMeshCellsStyle } from "./cells";
@@ -13,7 +14,7 @@ import { useMeshPolyhedraStyle } from "./polyhedra";
 import { whenDefined } from "@ogw_internal/stores/data_style/when_defined";
 
 // oxlint-disable-next-line max-lines-per-function
-export function useMeshStyle(): {
+export function useMeshStyle(sceneId: SceneId): {
   meshVisibility: (meshId: MeshId) => Visibility | undefined;
   setMeshVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
   meshColor: (meshId: MeshId) => ColorRGBA | undefined;
@@ -24,13 +25,13 @@ export function useMeshStyle(): {
   ReturnType<typeof useMeshCellsStyle> &
   ReturnType<typeof useMeshPolygonsStyle> &
   ReturnType<typeof useMeshPolyhedraStyle> {
-  const dataStyleState = useDataStyleState();
-  const { meshVisibility, setMeshVisibility, meshColor, setMeshColor } = useMeshBaseStyle();
-  const meshPointsStyle = useMeshPointsStyle();
-  const meshEdgesStyle = useMeshEdgesStyle();
-  const meshCellsStyle = useMeshCellsStyle();
-  const meshPolygonsStyle = useMeshPolygonsStyle();
-  const meshPolyhedraStyle = useMeshPolyhedraStyle();
+  const dataStyleState = useDataStyleState(sceneId);
+  const { meshVisibility, setMeshVisibility, meshColor, setMeshColor } = useMeshBaseStyle(sceneId);
+  const meshPointsStyle = useMeshPointsStyle(sceneId);
+  const meshEdgesStyle = useMeshEdgesStyle(sceneId);
+  const meshCellsStyle = useMeshCellsStyle(sceneId);
+  const meshPolygonsStyle = useMeshPolygonsStyle(sceneId);
+  const meshPolyhedraStyle = useMeshPolyhedraStyle(sceneId);
 
   const pointsCard = {
     key: "points",
@@ -129,7 +130,8 @@ export function useMeshStyle(): {
         key === "surfaces" ||
         key === "blocks" ||
         key === "attributes" ||
-        key === "data_id"
+        key === "data_id" ||
+        key === "scene_id"
       ) {
         // These keys are either handled elsewhere or not applicable to mesh objects
         continue;

@@ -8,6 +8,7 @@ import type {
 } from "@geode/opengeodeweb-viewer/schema_types";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
 // Third party imports
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
@@ -30,8 +31,9 @@ const attributeNamesSchema = back_schemas.opengeodeweb_back.cell_attribute_names
 const meshCellsCellAttributeSchemas = viewer_schemas.opengeodeweb_viewer.mesh.cells.attribute.cell;
 
 // oxlint-disable-next-line max-lines-per-function
-function useMeshCellsCellAttributeStyle(): UseMeshCellsCellAttributeStyleReturn {
-  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+function useMeshCellsCellAttributeStyle(sceneId: SceneId): UseMeshCellsCellAttributeStyleReturn {
+  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
+    useAttributeTimeStepStyle(sceneId);
   const viewerStore = useViewerStore();
   const {
     meshCellsCellAttribute,
@@ -39,14 +41,14 @@ function useMeshCellsCellAttributeStyle(): UseMeshCellsCellAttributeStyleReturn 
     meshCellsCellAttributeLastItem,
     meshCellsCellAttributeItem,
     meshCellsCellAttributeStoredConfig,
-  } = useMeshCellsCellAttributeConfig();
+  } = useMeshCellsCellAttributeConfig(sceneId);
   const {
     meshCellsCellAttributeRange,
     meshCellsCellAttributeColorMap,
     meshCellsCellAttributeNoDataColor,
-  } = useMeshCellsCellAttributeConfigValues();
+  } = useMeshCellsCellAttributeConfigValues(sceneId);
   const { mutateMeshCellsCellStyle, setMeshCellsCellAttributeStoredConfig } =
-    useMeshCellsCellAttributeConfigWriter();
+    useMeshCellsCellAttributeConfigWriter(sceneId);
   function meshCellsCellAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(meshId, attributeNamesSchema.$id, meshCellsCellAttribute(meshId).name);
   }
@@ -74,6 +76,7 @@ function useMeshCellsCellAttributeStyle(): UseMeshCellsCellAttributeStyleReturn 
     const points = [...getRGBPointsFromPreset(colorMap)];
     const schema = meshCellsCellAttributeSchemas.attribute;
     const params = {
+      scene_id: sceneId,
       id: meshId,
       name: seriesArrayName(meshId, attributeNamesSchema.$id, name),
       item,

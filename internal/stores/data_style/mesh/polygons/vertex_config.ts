@@ -9,6 +9,7 @@ import type {
   AttributeStoredConfig,
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -39,8 +40,10 @@ interface UseMeshPolygonsVertexAttributeConfigWriterReturn {
   ) => Promise<string>;
 }
 
-function useMeshPolygonsVertexAttributeConfig(): UseMeshPolygonsVertexAttributeConfigReturn {
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle();
+function useMeshPolygonsVertexAttributeConfig(
+  sceneId: SceneId,
+): UseMeshPolygonsVertexAttributeConfigReturn {
+  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle(sceneId);
   function meshPolygonsVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshPolygonsCommonStyle.meshPolygonsColoring(meshId).vertex as AttributeState;
@@ -91,12 +94,14 @@ interface UseMeshPolygonsVertexAttributeConfigValuesReturn {
   meshPolygonsVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useMeshPolygonsVertexAttributeConfigValues(): UseMeshPolygonsVertexAttributeConfigValuesReturn {
+function useMeshPolygonsVertexAttributeConfigValues(
+  sceneId: SceneId,
+): UseMeshPolygonsVertexAttributeConfigValuesReturn {
   const {
     meshPolygonsVertexAttributeName,
     meshPolygonsVertexAttributeItem,
     meshPolygonsVertexAttributeStoredConfig,
-  } = useMeshPolygonsVertexAttributeConfig();
+  } = useMeshPolygonsVertexAttributeConfig(sceneId);
   function meshPolygonsVertexAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshPolygonsVertexAttributeName(meshId);
     const item = meshPolygonsVertexAttributeItem(meshId);
@@ -122,8 +127,10 @@ function useMeshPolygonsVertexAttributeConfigValues(): UseMeshPolygonsVertexAttr
   };
 }
 
-function useMeshPolygonsVertexAttributeConfigWriter(): UseMeshPolygonsVertexAttributeConfigWriterReturn {
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle();
+function useMeshPolygonsVertexAttributeConfigWriter(
+  sceneId: SceneId,
+): UseMeshPolygonsVertexAttributeConfigWriterReturn {
+  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle(sceneId);
   async function mutateMeshPolygonsVertexStyle(
     meshId: MeshId,
     values: Record<string, unknown>,

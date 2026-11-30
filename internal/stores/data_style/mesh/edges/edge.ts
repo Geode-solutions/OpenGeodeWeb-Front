@@ -8,6 +8,7 @@ import type {
 } from "@geode/opengeodeweb-viewer/schema_types";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
 // Third party imports
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
@@ -30,8 +31,9 @@ const attributeNamesSchema = back_schemas.opengeodeweb_back.edge_attribute_names
 const meshEdgesEdgeAttributeSchemas = viewer_schemas.opengeodeweb_viewer.mesh.edges.attribute.edge;
 
 // oxlint-disable-next-line max-lines-per-function
-function useMeshEdgesEdgeAttributeStyle(): UseMeshEdgesEdgeAttributeStyleReturn {
-  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+function useMeshEdgesEdgeAttributeStyle(sceneId: SceneId): UseMeshEdgesEdgeAttributeStyleReturn {
+  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
+    useAttributeTimeStepStyle(sceneId);
   const viewerStore = useViewerStore();
   const {
     meshEdgesEdgeAttribute,
@@ -39,14 +41,14 @@ function useMeshEdgesEdgeAttributeStyle(): UseMeshEdgesEdgeAttributeStyleReturn 
     meshEdgesEdgeAttributeLastItem,
     meshEdgesEdgeAttributeItem,
     meshEdgesEdgeAttributeStoredConfig,
-  } = useMeshEdgesEdgeAttributeConfig();
+  } = useMeshEdgesEdgeAttributeConfig(sceneId);
   const {
     meshEdgesEdgeAttributeRange,
     meshEdgesEdgeAttributeColorMap,
     meshEdgesEdgeAttributeNoDataColor,
-  } = useMeshEdgesEdgeAttributeConfigValues();
+  } = useMeshEdgesEdgeAttributeConfigValues(sceneId);
   const { mutateMeshEdgesEdgeStyle, setMeshEdgesEdgeAttributeStoredConfig } =
-    useMeshEdgesEdgeAttributeConfigWriter();
+    useMeshEdgesEdgeAttributeConfigWriter(sceneId);
   function meshEdgesEdgeAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(meshId, attributeNamesSchema.$id, meshEdgesEdgeAttribute(meshId).name);
   }
@@ -74,6 +76,7 @@ function useMeshEdgesEdgeAttributeStyle(): UseMeshEdgesEdgeAttributeStyleReturn 
     const points = [...getRGBPointsFromPreset(colorMap)];
     const schema = meshEdgesEdgeAttributeSchemas.attribute;
     const params = {
+      scene_id: sceneId,
       id: meshId,
       name: seriesArrayName(meshId, attributeNamesSchema.$id, name),
       item,

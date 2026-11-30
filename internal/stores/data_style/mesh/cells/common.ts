@@ -1,15 +1,16 @@
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 
-export function useMeshCellsCommonStyle(): {
+export function useMeshCellsCommonStyle(sceneId: SceneId): {
   meshCellsStyle: (meshId: MeshId) => StyleValues;
   meshCellsColoring: (meshId: MeshId) => StyleValues;
   mutateMeshCellsStyle: (meshId: MeshId, values: StyleValues) => Promise<string>;
   mutateMeshCellsColoring: (meshId: MeshId, values: StyleValues) => Promise<string>;
   mutateMeshCellsCellStyle: (meshId: MeshId, values: StyleValues) => Promise<string>;
 } {
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useDataStyleState(sceneId);
 
   async function mutateMeshCellsStyle(meshId: MeshId, values: StyleValues): Promise<string> {
     const result = await dataStyleState.mutateStyle(meshId, {

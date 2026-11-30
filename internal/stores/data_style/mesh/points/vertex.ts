@@ -8,6 +8,7 @@ import type {
 } from "@geode/opengeodeweb-viewer/schema_types";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
 // Third party imports
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
@@ -31,8 +32,11 @@ const meshPointsVertexAttributeSchemas =
   viewer_schemas.opengeodeweb_viewer.mesh.points.attribute.vertex;
 
 // oxlint-disable-next-line max-lines-per-function
-function useMeshPointsVertexAttributeStyle(): UseMeshPointsVertexAttributeStyleReturn {
-  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+function useMeshPointsVertexAttributeStyle(
+  sceneId: SceneId,
+): UseMeshPointsVertexAttributeStyleReturn {
+  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
+    useAttributeTimeStepStyle(sceneId);
   const viewerStore = useViewerStore();
   const {
     meshPointsVertexAttribute,
@@ -40,14 +44,14 @@ function useMeshPointsVertexAttributeStyle(): UseMeshPointsVertexAttributeStyleR
     meshPointsVertexAttributeLastItem,
     meshPointsVertexAttributeItem,
     meshPointsVertexAttributeStoredConfig,
-  } = useMeshPointsVertexAttributeConfig();
+  } = useMeshPointsVertexAttributeConfig(sceneId);
   const {
     meshPointsVertexAttributeRange,
     meshPointsVertexAttributeColorMap,
     meshPointsVertexAttributeNoDataColor,
-  } = useMeshPointsVertexAttributeConfigValues();
+  } = useMeshPointsVertexAttributeConfigValues(sceneId);
   const { mutateMeshPointsVertexStyle, setMeshPointsVertexAttributeStoredConfig } =
-    useMeshPointsVertexAttributeConfigWriter();
+    useMeshPointsVertexAttributeConfigWriter(sceneId);
   function meshPointsVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
@@ -79,6 +83,7 @@ function useMeshPointsVertexAttributeStyle(): UseMeshPointsVertexAttributeStyleR
     const points = [...getRGBPointsFromPreset(colorMap)];
     const schema = meshPointsVertexAttributeSchemas.attribute;
     const params = {
+      scene_id: sceneId,
       id: meshId,
       name: seriesArrayName(meshId, attributeNamesSchema.$id, name),
       item,
