@@ -1,7 +1,7 @@
 // Third party imports
+import { ref, toRaw } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { defineStore } from "pinia";
-import { ref } from "vue";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
@@ -12,29 +12,23 @@ import {
   type SceneLink,
   type SceneMode,
   type SceneRecord,
+  type ScenesSnapshot,
 } from "@ogw_internal/stores/scenes/types";
 import {
   addToSceneStores,
   deleteHiddenFromProject,
+  disposeEverySceneStores,
   disposeSceneStores,
   duplicateSceneStores,
   removeFromSceneStores,
 } from "@ogw_internal/stores/scenes/scene_stores";
 import { joinLink, leaveLinks, linkedScenes } from "@ogw_internal/stores/scenes/links";
-import { afterViewerReset } from "@ogw_front/composables/viewer_reset";
+import { openViewerScene } from "@ogw_internal/stores/scenes/viewer_scene";
 import { propagateToLinkedScenes } from "@ogw_internal/stores/scenes/camera_link";
 import { useImportState } from "@ogw_internal/stores/scenes/import_state";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
-
-interface ScenesSnapshot {
-  scenes: SceneRecord[];
-  contents: Record<SceneId, DataId[]>;
-  links: SceneLink[];
-  lastUsedSceneId: SceneId;
-  counter: number;
-}
 
 // An unknown id would create the stores of a scene that does not exist
 function assertScene(scenes: readonly SceneRecord[], sceneId: SceneId): void {
@@ -92,13 +86,7 @@ export const useScenesStore = defineStore("scenes", () => {
   async function newScene(): Promise<SceneId> {
     counter.value += 1;
     const sceneId = `scene_${counter.value}`;
-    const viewerStore = useViewerStore();
-    const { view_id } = await viewerStore.request({
-      schema: viewerSchemas.create_scene,
-      params: { scene_id: sceneId },
-    });
-    // A new viewer scene draws the app colors, not its own
-    await afterViewerReset(viewerStore.request, sceneId);
+    const view_id = await openViewerScene(sceneId);
     scenes.value.push({ id: sceneId, name: `Scene ${counter.value}`, view_id });
     contents.value[sceneId] = [];
     return sceneId;
@@ -170,14 +158,6 @@ export const useScenesStore = defineStore("scenes", () => {
     };
   }
 
-  function importStores(snapshot: ScenesSnapshot): void {
-    scenes.value = structuredClone(snapshot.scenes);
-    contents.value = structuredClone(snapshot.contents);
-    links.value = structuredClone(snapshot.links);
-    lastUsedSceneId.value = snapshot.lastUsedSceneId;
-    counter.value = snapshot.counter;
-  }
-
   function clear(): void {
     scenes.value = [];
     contents.value = {};
@@ -187,15 +167,27 @@ export const useScenesStore = defineStore("scenes", () => {
     importState.pendingImports.value = [];
   }
 
+  // The viewer scenes of a project are created again, empty: its data are added to them by addData
+  async function importStores(snapshot: ScenesSnapshot): Promise<void> {
+    await disposeEverySceneStores(scenes.value);
+    clear();
+    scenes.value = await Promise.all(
+      snapshot.scenes.map(async (scene) => {
+        const view_id = await openViewerScene(scene.id);
+        return { id: scene.id, name: scene.name, view_id };
+      }),
+    );
+    contents.value = Object.fromEntries(scenes.value.map((scene) => [scene.id, []]));
+    links.value = structuredClone(toRaw(snapshot.links));
+    lastUsedSceneId.value = snapshot.lastUsedSceneId;
+    counter.value = snapshot.counter;
+  }
+
   // The viewer may hold the scenes of an earlier connection, after a reload or a reconnection: the viewer and the
   // Front start over from scene_1 alone
   async function resetScenes(): Promise<SceneId> {
     await useViewerStore().request({ schema: viewerSchemas.reset_scenes, params: {} });
-    await Promise.all(
-      scenes.value.map(async (scene) => {
-        await disposeSceneStores(scene.id);
-      }),
-    );
+    await disposeEverySceneStores(scenes.value);
     clear();
     return createScene("empty");
   }
@@ -221,4 +213,4 @@ export const useScenesStore = defineStore("scenes", () => {
   };
 });
 
-export type { ScenesSnapshot };
+export type { SceneId, ScenesSnapshot } from "@ogw_internal/stores/scenes/types";

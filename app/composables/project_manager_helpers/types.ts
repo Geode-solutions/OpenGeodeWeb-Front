@@ -6,6 +6,7 @@ import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type { ModelComponentRecord } from "@ogw_internal/stores/data/model/mesh_components";
 import type { ModelComponentRelationRecord } from "@ogw_internal/stores/data/model/relations";
 import type { NewDataItem } from "@ogw_front/stores/data";
+import type { ScenesSnapshot } from "@ogw_internal/stores/scenes/types";
 import type { TreeviewSnapshot } from "@ogw_front/stores/treeview";
 // Projects saved before data_id existed hold the data id of their rows as `id`
 interface ProjectDataSnapshot {
@@ -17,13 +18,19 @@ interface ProjectDataSnapshot {
   )[];
 }
 
+// Each store of a scene is saved under its own id, as the registry exports it
 interface ProjectSnapshot {
-  treeview?: TreeviewSnapshot;
+  scenes?: ScenesSnapshot;
   data?: ProjectDataSnapshot;
-  hybridViewer?: CameraSnapshot;
-  dataStyle?: DataStyleSnapshot;
   crs?: { projectCrs?: CRS };
   basemap?: BasemapSnapshot;
+  [treeviewId: `treeview-${string}`]: TreeviewSnapshot | undefined;
+  [hybridViewerId: `hybridViewer-${string}`]: CameraSnapshot | undefined;
+  [dataStyleId: `dataStyle-${string}`]: DataStyleSnapshot | undefined;
+  // Projects saved with a single scene hold the stores of that scene under their own name
+  treeview?: TreeviewSnapshot;
+  hybridViewer?: CameraSnapshot;
+  dataStyle?: DataStyleSnapshot;
 }
 
 export type { ProjectSnapshot };

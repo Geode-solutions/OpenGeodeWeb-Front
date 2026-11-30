@@ -38,6 +38,8 @@ function fakeSceneStore(storeId: string, sceneId: string): Record<string, unknow
     importStores: resolves(),
     clear: resolves(),
     finalizeImportSelection: vi.fn<() => void>(),
+    initHybridViewer: resolves(),
+    remoteRender: resolves(),
   };
   fakeStores.set(key, instance);
   return instance;

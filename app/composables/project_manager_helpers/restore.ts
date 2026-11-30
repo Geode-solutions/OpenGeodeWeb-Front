@@ -1,4 +1,5 @@
 import type { ProjectSnapshot } from "@ogw_front/composables/project_manager_helpers/types";
+import type { ScenesSnapshot } from "@ogw_internal/stores/scenes/types";
 import { importProjectToViewer } from "@ogw_front/composables/project_manager_helpers/viewer_session";
 import { importWorkflowFromSnapshot } from "@ogw_front/utils/import_workflow";
 import { oldestCrs } from "@ogw_front/utils/crs";
@@ -7,8 +8,23 @@ import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+
+type ScenesProject = ProjectSnapshot & { scenes: ScenesSnapshot };
+
+// The scenes are restored first: they create the stores of each scene
+function withScenes(snapshot: ProjectSnapshot): ScenesProject {
+  if (snapshot.scenes === undefined) {
+    throw new Error("The project has no scenes");
+  }
+  return { ...snapshot, scenes: snapshot.scenes };
+}
+
+function sceneIds(project: ScenesProject): string[] {
+  return project.scenes.scenes.map((scene) => scene.id);
+}
 
 // After every data item is added: on partial data the project CRS would follow them.
 // A project saved without a project CRS takes the one of its oldest data, read in the
@@ -22,46 +38,61 @@ function restoreCrs(snapshot: ProjectSnapshot): void {
   }
 }
 
-async function restoreData(snapshot: ProjectSnapshot): Promise<void> {
+async function restoreData(project: ScenesProject): Promise<void> {
   const dataStore = useDataStore();
-  const treeviewStore = useTreeviewStore();
-  const hybridViewerStore = useHybridViewerStore();
 
-  treeviewStore.importStores(snapshot.treeview);
-  if (snapshot.data !== undefined) {
-    await dataStore.importStores(snapshot.data);
+  for (const sceneId of sceneIds(project)) {
+    useTreeviewStore(sceneId).importStores(project[`treeview-${sceneId}`]);
   }
-  await hybridViewerStore.initHybridViewer();
-  await importWorkflowFromSnapshot(snapshot.data?.items ?? []);
+  if (project.data !== undefined) {
+    await dataStore.importStores(project.data);
+  }
+  await Promise.all(
+    sceneIds(project).map(async (sceneId) => {
+      await useHybridViewerStore(sceneId).initHybridViewer();
+    }),
+  );
+  await importWorkflowFromSnapshot(project.data?.items ?? [], project.scenes.contents);
 }
 
-async function restoreViews(snapshot: ProjectSnapshot): Promise<void> {
-  const dataStyleStore = useDataStyleStore();
-  const hybridViewerStore = useHybridViewerStore();
-  const basemapStore = useBasemapStore();
-
-  restoreCrs(snapshot);
-  await basemapStore.importStores(snapshot.basemap);
-  await hybridViewerStore.importStores(snapshot.hybridViewer);
-  if (snapshot.dataStyle !== undefined) {
-    await dataStyleStore.importStores(snapshot.dataStyle);
+async function restoreSceneView(project: ScenesProject, sceneId: string): Promise<void> {
+  const dataStyleStore = useDataStyleStore(sceneId);
+  await useHybridViewerStore(sceneId).importStores(project[`hybridViewer-${sceneId}`]);
+  const dataStyle = project[`dataStyle-${sceneId}`];
+  if (dataStyle !== undefined) {
+    await dataStyleStore.importStores(dataStyle);
   }
   await dataStyleStore.applyAllStylesFromState();
 }
 
-// Loads a project snapshot into the (already reset) viewer and stores.
+async function restoreViews(project: ScenesProject): Promise<void> {
+  restoreCrs(project);
+  await useBasemapStore().importStores(project.basemap);
+  await Promise.all(
+    sceneIds(project).map(async (sceneId) => {
+      await restoreSceneView(project, sceneId);
+    }),
+  );
+}
+
+// Loads a project snapshot into the (already reset) viewer and stores: its scenes first, then the stores of
+// Each scene
 async function restoreProject(snapshot: ProjectSnapshot): Promise<void> {
   const viewerStore = useViewerStore();
-  const treeviewStore = useTreeviewStore();
+  const scenesStore = useScenesStore();
+  const project = withScenes(snapshot);
 
-  treeviewStore.isImporting = true;
+  scenesStore.isImporting = true;
 
   await importProjectToViewer(viewerStore.client);
-  await restoreData(snapshot);
-  await restoreViews(snapshot);
+  await scenesStore.importStores(project.scenes);
+  await restoreData(project);
+  await restoreViews(project);
 
-  treeviewStore.finalizeImportSelection();
-  treeviewStore.isImporting = false;
+  for (const sceneId of sceneIds(project)) {
+    useTreeviewStore(sceneId).finalizeImportSelection();
+  }
+  scenesStore.isImporting = false;
 }
 
 export { restoreProject };

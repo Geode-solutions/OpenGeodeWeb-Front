@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
+import { mockViewer } from "@ogw_tests/unit/stores/scenes_helpers";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
@@ -9,15 +10,10 @@ import { useTreeviewStore } from "@ogw_front/stores/treeview";
 vi.setConfig({ testTimeout: 10_000 });
 
 describe("scenes store import state", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     setupActivePinia();
-    useScenesStore().importStores({
-      scenes: [{ id: "scene_1", name: "Scene 1", view_id: "view_scene_1" }],
-      contents: { scene_1: [] },
-      links: [],
-      lastUsedSceneId: "scene_1",
-      counter: 1,
-    });
+    mockViewer();
+    await useScenesStore().createScene("empty");
   });
 
   test("whilePendingImport lists the file until its conversion is done", async () => {

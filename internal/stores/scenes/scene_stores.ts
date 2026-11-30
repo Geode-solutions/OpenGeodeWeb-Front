@@ -4,8 +4,8 @@ import { toRaw } from "vue";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
+import type { SceneId, SceneRecord } from "./types";
 import type { DataItem } from "@ogw_internal/database/tables/data";
-import type { SceneId } from "./types";
 import { disposeSceneScope } from "./scene_scope";
 import { treeviewConfigDb } from "@ogw_internal/database/database";
 import { useAppStore } from "@ogw_front/stores/app";
@@ -132,9 +132,18 @@ async function disposeSceneStores(sceneId: SceneId): Promise<void> {
   disposeSceneScope(sceneId);
 }
 
+async function disposeEverySceneStores(scenes: readonly SceneRecord[]): Promise<void> {
+  await Promise.all(
+    scenes.map(async (scene) => {
+      await disposeSceneStores(scene.id);
+    }),
+  );
+}
+
 export {
   addToSceneStores,
   deleteHiddenFromProject,
+  disposeEverySceneStores,
   disposeSceneStores,
   duplicateSceneStores,
   removeFromSceneStores,
