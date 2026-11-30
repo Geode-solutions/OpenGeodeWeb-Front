@@ -21,6 +21,7 @@ import {
   removeFromSceneStores,
 } from "@ogw_internal/stores/scenes/scene_stores";
 import { joinLink, leaveLinks, linkedScenes } from "@ogw_internal/stores/scenes/links";
+import { afterViewerReset } from "@ogw_front/composables/viewer_reset";
 import { propagateToLinkedScenes } from "@ogw_internal/stores/scenes/camera_link";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -101,10 +102,13 @@ export const useScenesStore = defineStore("scenes", () => {
   async function newScene(): Promise<SceneId> {
     counter.value += 1;
     const sceneId = `scene_${counter.value}`;
-    const { view_id } = await useViewerStore().request({
+    const viewerStore = useViewerStore();
+    const { view_id } = await viewerStore.request({
       schema: viewerSchemas.create_scene,
       params: { scene_id: sceneId },
     });
+    // A new viewer scene draws the app colors, not its own
+    await afterViewerReset(viewerStore.request, sceneId);
     scenes.value.push({ id: sceneId, name: `Scene ${counter.value}`, view_id });
     contents.value[sceneId] = [];
     return sceneId;

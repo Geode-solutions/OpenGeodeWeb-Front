@@ -29,7 +29,7 @@ describe("after a viewer reset", () => {
 
   test("leaves the viewer as is for an app without scene colors nor overlay", async () => {
     const { request } = recordRequests();
-    await afterViewerReset(request);
+    await afterViewerReset(request, "scene_1");
     expect(request).not.toHaveBeenCalled();
   });
 
@@ -37,15 +37,20 @@ describe("after a viewer reset", () => {
     setSceneColors({ background: BRAND_BACKGROUND, text: BRAND_TEXT });
     setOrientationOverlay(true);
     const { request, schemas } = recordRequests();
-    await afterViewerReset(request);
+    await afterViewerReset(request, "scene_1");
     expect(schemas).toStrictEqual([set_background_color, set_text_style, set_orientation_widget]);
     expect(request).toHaveBeenCalledWith({
       schema: set_background_color,
-      params: { color: { red: 160, green: 180, blue: 187 } },
+      params: { scene_id: "scene_1", color: { red: 160, green: 180, blue: 187 } },
     });
     expect(request).toHaveBeenCalledWith({
       schema: set_text_style,
-      params: { color: { red: 31, green: 46, blue: 51 }, font_family: "arial", opacity: 1 },
+      params: {
+        scene_id: "scene_1",
+        color: { red: 31, green: 46, blue: 51 },
+        font_family: "arial",
+        opacity: 1,
+      },
     });
   });
 
@@ -56,7 +61,9 @@ describe("after a viewer reset", () => {
       .fn<(args: { schema: unknown }) => Promise<unknown>>()
       .mockRejectedValueOnce(new Error("timeout"))
       .mockResolvedValue({});
-    await expect(afterViewerReset(mockAs<ViewerRequest>(request))).resolves.toBeUndefined();
+    await expect(
+      afterViewerReset(mockAs<ViewerRequest>(request), "scene_1"),
+    ).resolves.toBeUndefined();
     expect(request.mock.calls.map(([args]) => args.schema)).toStrictEqual([
       set_background_color,
       set_orientation_widget,
@@ -67,7 +74,7 @@ describe("after a viewer reset", () => {
     const { request } = recordRequests();
     await setOrientationMarkerVisibility(false, request);
     expect(useOrientationMarkerVisible().value).toBe(false);
-    await afterViewerReset(request);
+    await afterViewerReset(request, "scene_1");
     expect(useOrientationMarkerVisible().value).toBe(true);
   });
 });

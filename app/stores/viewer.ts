@@ -19,7 +19,6 @@ import {
 } from "./viewer_helpers/actions.js";
 import { useMicroserviceVersion, useRequestCounter } from "@ogw_internal/stores/microservice";
 import { Status } from "@ogw_front/utils/status";
-import { afterViewerReset } from "@ogw_front/composables/viewer_reset";
 import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
@@ -123,7 +122,6 @@ export const useViewerStore = defineStore(
           if (scenesStore.scenes.length === 0) {
             await scenesStore.createScene("empty");
           }
-          await afterViewerReset(request);
           status.value = Status.CONNECTED;
         } catch (error) {
           status.value = Status.NOT_CONNECTED;

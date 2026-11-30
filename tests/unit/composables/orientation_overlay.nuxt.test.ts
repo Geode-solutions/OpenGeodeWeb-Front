@@ -22,7 +22,7 @@ describe("orientation marker sent to the viewer", () => {
   test("is the scene style choice without the overlay", () => {
     setOrientationOverlay(false);
     expect(viewerOrientationMarker("compass")).toBe("compass");
-    expect(hideViewerMarkerRequest()).toBeUndefined();
+    expect(hideViewerMarkerRequest("scene_1")).toBeUndefined();
   });
 
   test("hides the VTK marker after a viewer reset only with the overlay", async () => {
@@ -30,14 +30,14 @@ describe("orientation marker sent to the viewer", () => {
       await Promise.reject(new Error("unknown marker"));
     });
     setOrientationOverlay(false);
-    await hideViewerMarker(request);
+    await hideViewerMarker("scene_1", request);
     expect(request).not.toHaveBeenCalled();
     setOrientationOverlay(true);
     // An older viewer rejecting the "none" marker does not fail the reset
-    await expect(hideViewerMarker(request)).resolves.toBeUndefined();
+    await expect(hideViewerMarker("scene_1", request)).resolves.toBeUndefined();
     expect(request).toHaveBeenCalledWith({
       schema: set_orientation_widget,
-      params: { marker: "none" },
+      params: { scene_id: "scene_1", marker: "none" },
     });
   });
 
@@ -53,11 +53,11 @@ describe("orientation marker sent to the viewer", () => {
       return "image";
     }
     setOrientationOverlay(false);
-    await expect(withViewerMarker("compass", request, capture)).resolves.toBe("image");
+    await expect(withViewerMarker("scene_1", "compass", request, capture)).resolves.toBe("image");
     expect(calls).toStrictEqual(["capture"]);
     calls.length = 0;
     setOrientationOverlay(true);
-    await expect(withViewerMarker("compass", request, capture)).resolves.toBe("image");
+    await expect(withViewerMarker("scene_1", "compass", request, capture)).resolves.toBe("image");
     expect(calls).toStrictEqual(["compass", "capture", "none"]);
   });
 
@@ -69,7 +69,7 @@ describe("orientation marker sent to the viewer", () => {
     });
     setOrientationOverlay(true);
     await expect(
-      withViewerMarker("axes", request, async () => {
+      withViewerMarker("scene_1", "axes", request, async () => {
         await Promise.reject(new Error("capture failed"));
       }),
     ).rejects.toThrow("capture failed");

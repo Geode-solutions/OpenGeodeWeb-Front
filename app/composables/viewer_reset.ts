@@ -1,4 +1,5 @@
 import type { ColorRGB, ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { ViewerRequest } from "@ogw_front/stores/viewer_helpers/request";
 // Third party imports
 import { consola } from "consola";
@@ -18,19 +19,20 @@ function toViewerColor({ red, green, blue }: ColorRGBA): ColorRGB {
 
 // A reset viewer draws its own scene colors: give it the app's (`ogwFront.sceneColors`), which the default
 // Scene style shows
-async function applyAppSceneColors(request: ViewerRequest): Promise<void> {
+async function applyAppSceneColors(request: ViewerRequest, sceneId: SceneId): Promise<void> {
   const sceneColors = getSceneColors();
   const { background_color, text } = getDefaultSceneStyle();
   if (sceneColors.background) {
     await request({
       schema: viewer_schemas.opengeodeweb_viewer.viewer.set_background_color,
-      params: { color: toViewerColor(background_color) },
+      params: { scene_id: sceneId, color: toViewerColor(background_color) },
     });
   }
   if (sceneColors.text) {
     await request({
       schema: viewer_schemas.opengeodeweb_viewer.viewer.set_text_style,
       params: {
+        scene_id: sceneId,
         color: toViewerColor(text.color),
         font_family: text.font_family,
         opacity: text.color.alpha,
@@ -39,16 +41,16 @@ async function applyAppSceneColors(request: ViewerRequest): Promise<void> {
   }
 }
 
-// To call after each viewer reset (reset_visualization), which brings back the viewer's own scene. Neither
-// Step fails the reset: the viewer stays usable with its own colors, and the marker is hidden either way
-async function afterViewerReset(request: ViewerRequest): Promise<void> {
+// To call on each new or reset viewer scene, which draws the viewer's own colors and marker. Neither step fails
+// The scene: the viewer stays usable with its own colors, and the marker is hidden either way
+async function afterViewerReset(request: ViewerRequest, sceneId: SceneId): Promise<void> {
   resetOrientationMarkerVisibility();
   try {
-    await applyAppSceneColors(request);
+    await applyAppSceneColors(request, sceneId);
   } catch (error) {
     consola.warn("[SceneColors] The viewer kept its own scene colors:", error);
   }
-  await hideViewerMarker(request);
+  await hideViewerMarker(sceneId, request);
 }
 
 export { afterViewerReset, toViewerColor };

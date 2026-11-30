@@ -155,9 +155,9 @@ describe("orientation marker sent to the viewer", () => {
     setupActivePinia();
     setOrientationOverlay(true);
     expect(viewerOrientationMarker("compass")).toBe("none");
-    expect(hideViewerMarkerRequest()).toStrictEqual({
+    expect(hideViewerMarkerRequest("scene_1")).toStrictEqual({
       schema: set_orientation_widget,
-      params: { marker: "none" },
+      params: { scene_id: "scene_1", marker: "none" },
     });
     const viewerStore = useViewerStore();
     viewerStore.request = mockAs<typeof viewerStore.request>(
