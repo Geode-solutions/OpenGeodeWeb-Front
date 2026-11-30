@@ -4,15 +4,17 @@ import type {
 } from "@geode/opengeodeweb-microservice/data_types";
 import { type MenuItems, menusData } from "./menu_helpers/menus_data.js";
 import type { DataIdentified } from "@ogw_front/types/identifiers";
+import type { ModelComponentType } from "./menu_helpers/model.js";
 
-// What the menus of an entry are chosen by: its viewer_object_type and geode_object_type, or keys when it is not a data
+// What the menus of an entry are chosen by: its viewer_object_type and geode_object_type, or keys when it is not a data.
+// A model component (or component type) menu is chosen by its mesh component type
 type MenuViewerObjectType =
   | ViewerObjectType
   | "scene"
   | "basemap"
   | "model_component"
   | "model_component_type";
-type MenuObjectType = GeodeObjectType | "scene" | "Basemap" | "Map" | "component" | "type";
+type MenuObjectType = GeodeObjectType | ModelComponentType | "scene" | "Basemap" | "Map";
 
 interface MenuMetaData extends Partial<DataIdentified> {
   viewer_object_type?: MenuViewerObjectType;

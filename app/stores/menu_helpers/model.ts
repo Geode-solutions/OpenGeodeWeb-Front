@@ -14,12 +14,22 @@ const modelMenus: Record<string, MenuItems> = {
   StructuralModel: Model_menu,
 };
 
-const modelComponentTypeMenus: Record<string, MenuItems> = {
-  type: Model_menu,
+type ModelComponentType = "Corner" | "Line" | "Surface" | "Block";
+
+// A component or component type menu only offers what its mesh type has.
+// Lines are edges themselves, corners are points themselves
+const modelComponentTypeMenus: Record<ModelComponentType, MenuItems> = {
+  Corner: [ModelStyleOptions],
+  Line: [ModelPointsOptions, ModelStyleOptions],
+  Surface: Model_menu,
+  Block: Model_menu,
 };
 
-const modelComponentMenus: Record<string, MenuItems> = {
-  component: Model_menu,
-};
+const modelComponentMenus: Record<ModelComponentType, MenuItems> = modelComponentTypeMenus;
 
-export { modelComponentMenus, modelComponentTypeMenus, modelMenus };
+function isModelComponentType(type: string | undefined): type is ModelComponentType {
+  return type !== undefined && Object.hasOwn(modelComponentTypeMenus, type);
+}
+
+export { isModelComponentType, modelComponentMenus, modelComponentTypeMenus, modelMenus };
+export type { ModelComponentType };
