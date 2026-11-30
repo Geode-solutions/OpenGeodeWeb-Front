@@ -1,4 +1,5 @@
 import { centerCameraOnPosition, useHybridViewerCamera } from "./camera";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { Status } from "@ogw_front/utils/status";
 import type { ViewStreamLike } from "./vtk_types";
 import { WHEEL_TIME_OUT_MS } from "./constants";
@@ -14,8 +15,9 @@ interface HybridViewerViewport {
   viewStream: Ref<ViewStreamLike | undefined>;
 }
 
-async function resize(width: number, height: number): Promise<void> {
-  const { genericRenderWindow, remoteRender, status, viewStream } = useHybridViewerCore();
+// Resizes the scene's own view only: its local canvas, its view stream and its remote render
+async function resizeView(sceneId: SceneId, width: number, height: number): Promise<void> {
+  const { genericRenderWindow, remoteRender, status, viewStream } = useHybridViewerCore(sceneId);
   const viewerStore = useViewerStore();
   if (viewerStore.status !== Status.CONNECTED || status.value !== Status.CREATED) {
     return;
@@ -46,14 +48,16 @@ async function resize(width: number, height: number): Promise<void> {
 }
 
 async function performClickPicking(
+  sceneId: SceneId,
   event: MouseEvent,
   containerElement: HTMLElement,
 ): Promise<void> {
-  const { genericRenderWindow } = useHybridViewerCore();
-  const { syncRemoteCamera } = useHybridViewerCamera();
+  const { genericRenderWindow } = useHybridViewerCore(sceneId);
+  const { syncRemoteCamera } = useHybridViewerCamera(sceneId);
   const viewerStore = useViewerStore();
   const rect = containerElement.getBoundingClientRect();
   const pickedPos = await viewerStore.pick_world_position(
+    sceneId,
     event.clientX - rect.left,
     rect.height - (event.clientY - rect.top),
   );
@@ -67,14 +71,14 @@ async function performClickPicking(
   syncRemoteCamera();
 }
 
-function setContainer(container: ContainerRef | undefined): void {
+function attachContainer(sceneId: SceneId, container: ContainerRef | undefined): void {
   if (!container || !container.value) {
     return;
   }
   const containerElement = container.value.$el;
-  const { genericRenderWindow, is_picking, is_moving } = useHybridViewerCore();
-  const { syncRemoteCamera } = useHybridViewerCamera();
-  const { hoverHighlight } = useHybridViewerHighlight();
+  const { genericRenderWindow, is_picking, is_moving } = useHybridViewerCore(sceneId);
+  const { syncRemoteCamera } = useHybridViewerCamera(sceneId);
+  const { hoverHighlight } = useHybridViewerHighlight(sceneId);
   if (!genericRenderWindow.value) {
     return;
   }
@@ -92,7 +96,7 @@ function setContainer(container: ContainerRef | undefined): void {
     transition: "opacity 0.1s ease-in",
     zIndex: 1,
   });
-  void resize(containerElement.offsetWidth, containerElement.offsetHeight);
+  void resizeView(sceneId, containerElement.offsetWidth, containerElement.offsetHeight);
   let has_dragged = false;
   useMousePressed({
     target: containerElement,
@@ -104,7 +108,7 @@ function setContainer(container: ContainerRef | undefined): void {
         return;
       }
       if (event.button === 0 && is_picking.value) {
-        void performClickPicking(event, containerElement);
+        void performClickPicking(sceneId, event, containerElement);
         is_picking.value = false;
         return;
       }
@@ -155,8 +159,17 @@ function setContainer(container: ContainerRef | undefined): void {
     }, WHEEL_TIME_OUT_MS);
   });
 }
-function useHybridViewerViewport(): HybridViewerViewport {
-  const { viewStream } = useHybridViewerCore();
+function useHybridViewerViewport(sceneId: SceneId): HybridViewerViewport {
+  const { viewStream } = useHybridViewerCore(sceneId);
+
+  function setContainer(container: ContainerRef | undefined): void {
+    attachContainer(sceneId, container);
+  }
+
+  async function resize(width: number, height: number): Promise<void> {
+    await resizeView(sceneId, width, height);
+  }
+
   return {
     setContainer,
     resize,
@@ -164,4 +177,5 @@ function useHybridViewerViewport(): HybridViewerViewport {
   };
 }
 export { performClickPicking, useHybridViewerViewport };
+export type { HybridViewerViewport };
 export type { ViewStreamLike } from "./vtk_types";

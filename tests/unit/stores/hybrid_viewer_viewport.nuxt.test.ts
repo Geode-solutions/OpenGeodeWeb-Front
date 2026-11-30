@@ -1,8 +1,11 @@
 // Third party imports
-import { describe, expect, test, vi } from "vitest";
+import { type Mock, afterEach, describe, expect, test, vi } from "vitest";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { Status } from "@ogw_front/utils/status";
+import { disposeSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
+import { mockViewer } from "@ogw_tests/unit/stores/scenes_helpers";
 import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerViewport } from "@ogw_internal/stores/hybrid_viewer/viewport";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -12,25 +15,59 @@ const HEIGHT = 600.6;
 const ROUNDED_WIDTH = 800;
 const ROUNDED_HEIGHT = 601;
 
+type SetSize = (width: number, height: number) => void;
+
+// A created scene viewer, with the view stream of its own view
+function createdViewer(sceneId: string): Mock<SetSize> {
+  const core = useHybridViewerCore(sceneId);
+  core.status.value = Status.CREATED;
+  const renderWindow = {
+    getApiSpecificRenderWindow: (): unknown => ({
+      getCanvas: (): HTMLCanvasElement => document.createElement("canvas"),
+      setSize: vi.fn<SetSize>(),
+    }),
+    getRenderWindow: (): { render: () => void } => ({ render: vi.fn<() => void>() }),
+  };
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  core.genericRenderWindow.value = renderWindow as never;
+  const setSize = vi.fn<SetSize>();
+  core.viewStream.value = {
+    setSize,
+    onImageReady: vi.fn<() => void>(),
+  };
+  return setSize;
+}
+
 describe("hybrid viewer resize", () => {
+  afterEach(() => {
+    disposeSceneScope("scene_1");
+    disposeSceneScope("scene_2");
+  });
+
   test("stores the rounded view size used as the default screenshot size", async () => {
     const viewerStore = useViewerStore();
     viewerStore.status = Status.CONNECTED;
-    const core = useHybridViewerCore();
-    core.status.value = Status.CREATED;
-    const renderWindow = {
-      getApiSpecificRenderWindow: (): unknown => ({
-        getCanvas: (): HTMLCanvasElement => document.createElement("canvas"),
-        setSize: vi.fn<(width: number, height: number) => void>(),
-      }),
-      getRenderWindow: (): { render: () => void } => ({ render: vi.fn<() => void>() }),
-    };
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    core.genericRenderWindow.value = renderWindow as never;
-    vi.spyOn(core, "remoteRender").mockResolvedValue();
+    mockViewer();
+    createdViewer("scene_1");
 
-    await useHybridViewerViewport().resize(WIDTH, HEIGHT);
+    await useHybridViewerViewport("scene_1").resize(WIDTH, HEIGHT);
 
     expect(viewerStore.view_size).toStrictEqual({ width: ROUNDED_WIDTH, height: ROUNDED_HEIGHT });
+  });
+
+  test("resize targets its own view", async () => {
+    useViewerStore().status = Status.CONNECTED;
+    const request = mockViewer();
+    const firstSetSize = createdViewer("scene_1");
+    const secondSetSize = createdViewer("scene_2");
+
+    await useHybridViewerViewport("scene_2").resize(WIDTH, HEIGHT);
+
+    expect(secondSetSize).toHaveBeenCalledExactlyOnceWith(WIDTH, HEIGHT);
+    expect(firstSetSize).not.toHaveBeenCalled();
+    // The only request renders the resized view
+    expect(request.mock.calls.map(([sent]) => sent)).toStrictEqual([
+      { schema: viewer_schemas.opengeodeweb_viewer.viewer.render, params: { scene_id: "scene_2" } },
+    ]);
   });
 });
