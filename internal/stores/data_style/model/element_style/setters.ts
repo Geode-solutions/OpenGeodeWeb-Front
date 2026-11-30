@@ -20,21 +20,21 @@ export function useElementStyleSetters(
   requestElement: ElementStyleRequest,
 ): ElementStyleSetters {
   return {
-    setVisibility: async (modelId, componentIds, visibility) => {
+    setVisibility: async (modelId, componentIds, visibility): Promise<unknown> => {
       const result = await requestElement(modelId, componentIds, schemas.visibility, {
         visibility,
         style: { visibility },
       });
       return result;
     },
-    setSize: async (modelId, componentIds, size) => {
+    setSize: async (modelId, componentIds, size): Promise<unknown> => {
       const result = await requestElement(modelId, componentIds, schemas.size, {
         [sizeKey]: size,
         style: { [sizeKey]: size },
       });
       return result;
     },
-    setColor: async (modelId, componentIds, color) => {
+    setColor: async (modelId, componentIds, color): Promise<unknown> => {
       const result = await requestElement(modelId, componentIds, schemas.color, {
         color,
         style: { coloring: { active: "constant", constant: color } },

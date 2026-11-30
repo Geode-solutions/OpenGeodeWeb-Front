@@ -54,7 +54,7 @@ export function useElementAttributeSetters({
   const { mutateVertexAttribute, mutateStoredConfig } = mutations;
 
   return {
-    setActiveColoring: async (modelId, componentIds, activeColoring) => {
+    setActiveColoring: async (modelId, componentIds, activeColoring): Promise<unknown> => {
       await mutateElement(modelId, componentIds, { coloring: { active: activeColoring } });
       if (activeColoring === "vertex") {
         const result = await applyVertexAttribute(modelId, componentIds);
@@ -67,24 +67,28 @@ export function useElementAttributeSetters({
       );
       return result;
     },
-    setVertexAttributeName: async (modelId, componentIds, name) => {
+    setVertexAttributeName: async (modelId, componentIds, name): Promise<unknown> => {
       const item = getters.lastItem(modelId, componentIds[0], name);
       await mutateVertexAttribute(modelId, componentIds, { name, item });
       return applyVertexAttribute(modelId, componentIds);
     },
-    setVertexAttributeItem: async (modelId, componentIds, item) => {
+    setVertexAttributeItem: async (modelId, componentIds, item): Promise<unknown> => {
       await mutateVertexAttribute(modelId, componentIds, { item });
       return applyVertexAttribute(modelId, componentIds);
     },
-    setVertexAttributeRange: async (modelId, componentIds, minimum, maximum) => {
+    setVertexAttributeRange: async (modelId, componentIds, minimum, maximum): Promise<unknown> => {
       await mutateStoredConfig(modelId, componentIds, { minimum, maximum });
       return applyVertexAttribute(modelId, componentIds);
     },
-    setVertexAttributeColorMap: async (modelId, componentIds, colorMap) => {
+    setVertexAttributeColorMap: async (modelId, componentIds, colorMap): Promise<unknown> => {
       await mutateStoredConfig(modelId, componentIds, { colorMap });
       return applyVertexAttribute(modelId, componentIds);
     },
-    setVertexAttributeNoDataColor: async (modelId, componentIds, no_data_color) => {
+    setVertexAttributeNoDataColor: async (
+      modelId,
+      componentIds,
+      no_data_color,
+    ): Promise<unknown> => {
       await mutateStoredConfig(modelId, componentIds, { no_data_color });
       return applyVertexAttribute(modelId, componentIds);
     },

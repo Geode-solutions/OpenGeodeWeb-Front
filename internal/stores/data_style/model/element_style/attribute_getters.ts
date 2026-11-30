@@ -57,7 +57,7 @@ export function useElementAttributeGetters(
     lastItem,
     vertexAttributeItem,
     storedConfig,
-    vertexAttributeRange: (modelId, componentId) => {
+    vertexAttributeRange: (modelId, componentId): AttributeRange => {
       const { minimum, maximum } = storedConfig(modelId, componentId);
       return [minimum, maximum];
     },
