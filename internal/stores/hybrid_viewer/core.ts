@@ -1,6 +1,8 @@
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { Status } from "@ogw_front/utils/status";
 import type { ViewStreamLike } from "./vtk_types";
 import type { vtkGenericRenderWindow as VtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
+import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -16,8 +18,16 @@ function requireRenderWindow(holder: GenericRenderWindowHolder): VtkGenericRende
   return holder.value;
 }
 
-// Render-window, status and drag/pick state shared across the hybrid viewer's slice composables (app/stores/hybrid_viewer.ts and internal/stores/hybrid_viewer/*), plus the debounced remote-render call they all trigger. Shared via createSharedComposable (a singleton per mounted tree, not a Pinia store) so those slices can depend on it directly instead of on the composed hybridViewer store, which would create an import cycle; a real Pinia store here would also pull its own $id/$patch/... properties into the composed store's spread and collapse its inferred type.
-const useHybridViewerCore = createSharedComposable(() => {
+interface HybridViewerCore {
+  genericRenderWindow: GenericRenderWindowHolder;
+  status: Ref<string>;
+  is_moving: Ref<boolean>;
+  is_picking: Ref<boolean>;
+  viewStream: Ref<ViewStreamLike | undefined>;
+  remoteRender: () => Promise<void>;
+}
+
+function createHybridViewerCore(sceneId: SceneId): HybridViewerCore {
   const genericRenderWindow = reactive<GenericRenderWindowHolder>({});
   const status = ref(Status.NOT_CREATED);
   const is_moving = ref(false);
@@ -27,6 +37,7 @@ const useHybridViewerCore = createSharedComposable(() => {
   let renderPromise: Promise<void> | undefined = undefined;
   let renderPending = false;
 
+  // Renders the scene's own view only
   async function remoteRender(): Promise<void> {
     if (renderPromise) {
       renderPending = true;
@@ -38,7 +49,7 @@ const useHybridViewerCore = createSharedComposable(() => {
       try {
         const viewerStore = useViewerStore();
         const schema = viewer_schemas.opengeodeweb_viewer.viewer.render;
-        await viewerStore.request({ schema });
+        await viewerStore.request({ schema, params: { scene_id: sceneId } });
       } finally {
         renderPromise = undefined;
         if (renderPending) {
@@ -58,7 +69,12 @@ const useHybridViewerCore = createSharedComposable(() => {
     viewStream,
     remoteRender,
   };
-});
+}
+
+// Render-window, status and drag/pick state shared across the hybrid viewer's slice composables (app/stores/hybrid_viewer.ts and internal/stores/hybrid_viewer/*), plus the debounced remote-render call they all trigger. One instance per scene (runInSceneScope, not a Pinia store) so those slices can depend on it directly instead of on the composed hybridViewer store, which would create an import cycle; a real Pinia store here would also pull its own $id/$patch/... properties into the composed store's spread and collapse its inferred type.
+function useHybridViewerCore(sceneId: SceneId): HybridViewerCore {
+  return runInSceneScope(sceneId, "hybridViewerCore", () => createHybridViewerCore(sceneId));
+}
 
 export { requireRenderWindow, useHybridViewerCore };
-export type { GenericRenderWindowHolder };
+export type { GenericRenderWindowHolder, HybridViewerCore };

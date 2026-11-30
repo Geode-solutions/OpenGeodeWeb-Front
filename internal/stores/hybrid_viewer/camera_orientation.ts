@@ -13,15 +13,20 @@ import {
   getCameraOptions,
 } from "./camera_animation";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { dot } from "@kitware/vtk.js/Common/Core/Math";
 
-function animateCameraOrientation(orientation: string, syncRemoteCamera: () => void): void {
+function animateCameraOrientation(
+  sceneId: SceneId,
+  orientation: string,
+  syncRemoteCamera: () => void,
+): void {
   const config = ORIENTATIONS[orientation.toLowerCase()];
   if (!config) {
     return;
   }
-  const { genericRenderWindow, is_moving } = useHybridViewerCore();
-  const imageStyle = getImageStyle();
+  const { genericRenderWindow, is_moving } = useHybridViewerCore(sceneId);
+  const imageStyle = getImageStyle(sceneId);
   const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
   const camera = renderer.getActiveCamera();
   const startState = getCameraOptions(camera);

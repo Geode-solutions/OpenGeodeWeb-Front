@@ -1,20 +1,23 @@
-import { ACTOR_COLOR, RGB_MAX } from "./constants";
-import type { HybridDb, HybridDbEntry, vtkActor as VtkActorInstance, vtkCamera } from "./vtk_types";
+import type {
+  HybridDb,
+  vtkActor as VtkActorInstance,
+  vtkGenericRenderWindow as VtkGenericRenderWindow,
+  vtkCamera,
+} from "./vtk_types";
+import { createHybridDbEntry, fetchBinaryLightViewable } from "./light_viewable";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import viewer_schemas, {
   type ViewerSetBackgroundColorParams,
 } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import { RGB_MAX } from "./constants";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
-import { base64ToArrayBuffer } from "./base64";
 import { getCameraOptions } from "./camera_animation";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
-import { useDataStore } from "@ogw_front/stores/data";
+import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
 import { useViewerStore } from "@ogw_front/stores/viewer";
-import { newInstance as vtkActor } from "@kitware/vtk.js/Rendering/Core/Actor";
-import { newInstance as vtkMapper } from "@kitware/vtk.js/Rendering/Core/Mapper";
-import type vtkPolyData from "@kitware/vtk.js/Common/DataModel/PolyData";
-import { newInstance as vtkXMLPolyDataReader } from "@kitware/vtk.js/IO/XML/XMLPolyDataReader";
+import { newInstance as vtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 
 // The local renderer shows while the camera moves: it starts on the scene background the viewer gets after a reset
 function localBackgroundColor(): [number, number, number] {
@@ -22,8 +25,19 @@ function localBackgroundColor(): [number, number, number] {
   return [red / RGB_MAX, green / RGB_MAX, blue / RGB_MAX];
 }
 
-async function setBackgroundColor(color: ViewerSetBackgroundColorParams["color"]): Promise<void> {
-  const { genericRenderWindow, remoteRender } = useHybridViewerCore();
+// The render window drawing the scene locally while its camera moves
+function createLocalRenderWindow(): VtkGenericRenderWindow {
+  return vtkGenericRenderWindow({
+    background: localBackgroundColor(),
+    listenWindowResize: false,
+  });
+}
+
+async function applyBackgroundColor(
+  sceneId: SceneId,
+  color: ViewerSetBackgroundColorParams["color"],
+): Promise<void> {
+  const { genericRenderWindow, remoteRender } = useHybridViewerCore(sceneId);
   const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
   renderer.setBackground([color.red / RGB_MAX, color.green / RGB_MAX, color.blue / RGB_MAX]);
   const renderWindow = requireRenderWindow(genericRenderWindow).getRenderWindow();
@@ -31,6 +45,7 @@ async function setBackgroundColor(color: ViewerSetBackgroundColorParams["color"]
   const viewerStore = useViewerStore();
   const schema = viewer_schemas.opengeodeweb_viewer.viewer.set_background_color;
   const params = {
+    scene_id: sceneId,
     color,
   };
   await viewerStore.request({
@@ -49,39 +64,23 @@ function followZScaling(camera: vtkCamera, ratio: number): void {
   camera.setPosition(positionX, positionY, positionZ + offset);
 }
 
-async function fetchBinaryLightViewable(dataId: DataId): Promise<string | undefined> {
-  const dataStore = useDataStore();
-  const isViewable = await dataStore.fetchIsViewable(dataId);
-  if (!isViewable) {
-    return undefined;
-  }
-  const value = await dataStore.item(dataId);
-  return value.binary_light_viewable;
+interface HybridViewerScene {
+  hybridDb: HybridDb;
+  zScale: Ref<number>;
+  addItem: (dataId: DataId) => Promise<void>;
+  removeItem: (dataId: DataId) => void;
+  setVisibility: (dataId: DataId, visibility: Visibility) => void;
+  setZScaling: (z_scale: number) => Promise<void>;
+  setBackgroundColor: (color: ViewerSetBackgroundColorParams["color"]) => Promise<void>;
+  clear: () => void;
 }
 
-function createHybridDbEntry(binaryLightViewable: string, zScale: number): HybridDbEntry {
-  const reader = vtkXMLPolyDataReader();
-  reader.parseAsArrayBuffer(base64ToArrayBuffer(binaryLightViewable));
-  const actor = vtkActor();
-  const mapper = vtkMapper();
-  // oxlint-disable-next-line no-unsafe-type-assertion -- vtk.js's algorithm interface types getOutputData as `any`; this reader always produces polydata.
-  const polydata = reader.getOutputData(0) as unknown as vtkPolyData;
-  mapper.setInputData(polydata);
-  const property = actor.getProperty();
-  property.setColor(ACTOR_COLOR);
-  actor.setMapper(mapper);
-  actor.setScale(1, 1, zScale);
-  const compactPoints = Float64Array.from(polydata.getPoints().getData());
-  return { actor, polydata, mapper, compactPoints };
-}
-
-// Shared via createSharedComposable (rather than merged into the parent hybridViewer store) so sibling slices, e.g. camera.ts and ruler.ts, can read hybridDb/setZScaling directly without importing the parent store and creating a cycle. A Pinia store would work too but its $id/$patch/... properties would leak into the composed store's spread and collapse its inferred type.
-const useHybridViewerScene = createSharedComposable(() => {
+function createHybridViewerScene(sceneId: SceneId): HybridViewerScene {
   const hybridDb = reactive<HybridDb>({});
   const zScale = ref(1);
 
   async function addItem(dataId: DataId): Promise<void> {
-    const { genericRenderWindow } = useHybridViewerCore();
+    const { genericRenderWindow } = useHybridViewerCore(sceneId);
     if (!genericRenderWindow.value) {
       return;
     }
@@ -105,7 +104,7 @@ const useHybridViewerScene = createSharedComposable(() => {
   }
 
   function removeItem(dataId: DataId): void {
-    const { genericRenderWindow } = useHybridViewerCore();
+    const { genericRenderWindow } = useHybridViewerCore(sceneId);
     if (!hybridDb[dataId]) {
       return;
     }
@@ -117,7 +116,7 @@ const useHybridViewerScene = createSharedComposable(() => {
   }
 
   function setVisibility(dataId: DataId, visibility: Visibility): void {
-    const { genericRenderWindow } = useHybridViewerCore();
+    const { genericRenderWindow } = useHybridViewerCore(sceneId);
     if (!hybridDb[dataId]) {
       return;
     }
@@ -127,7 +126,7 @@ const useHybridViewerScene = createSharedComposable(() => {
   }
 
   async function setZScaling(z_scale: number): Promise<void> {
-    const { genericRenderWindow, remoteRender } = useHybridViewerCore();
+    const { genericRenderWindow, remoteRender } = useHybridViewerCore(sceneId);
     const ratio = z_scale / zScale.value;
     zScale.value = z_scale;
     const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
@@ -145,20 +144,26 @@ const useHybridViewerScene = createSharedComposable(() => {
     await viewerStore.request({
       schema: viewer_schemas.opengeodeweb_viewer.viewer.set_z_scaling,
       params: {
+        scene_id: sceneId,
         z_scale,
       },
     });
     await viewerStore.request({
       schema: viewer_schemas.opengeodeweb_viewer.viewer.update_camera,
       params: {
+        scene_id: sceneId,
         camera_options: getCameraOptions(camera),
       },
     });
     await remoteRender();
   }
 
+  async function setBackgroundColor(color: ViewerSetBackgroundColorParams["color"]): Promise<void> {
+    await applyBackgroundColor(sceneId, color);
+  }
+
   function clear(): void {
-    const { genericRenderWindow } = useHybridViewerCore();
+    const { genericRenderWindow } = useHybridViewerCore(sceneId);
     const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
     for (const actor of renderer.getActors()) {
       renderer.removeActor(actor);
@@ -180,6 +185,12 @@ const useHybridViewerScene = createSharedComposable(() => {
     setBackgroundColor,
     clear,
   };
-});
+}
 
-export { followZScaling, localBackgroundColor, useHybridViewerScene };
+// One instance per scene (runInSceneScope, rather than merged into the parent hybridViewer store) so sibling slices, e.g. camera.ts and ruler.ts, can read hybridDb/setZScaling directly without importing the parent store and creating a cycle. A Pinia store would work too but its $id/$patch/... properties would leak into the composed store's spread and collapse its inferred type.
+function useHybridViewerScene(sceneId: SceneId): HybridViewerScene {
+  return runInSceneScope(sceneId, "hybridViewerScene", () => createHybridViewerScene(sceneId));
+}
+
+export { createLocalRenderWindow, followZScaling, localBackgroundColor, useHybridViewerScene };
+export type { HybridViewerScene };

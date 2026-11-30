@@ -1,4 +1,5 @@
 import type { CameraOptions, Vector3, vtkCamera, vtkOpenGLRenderWindow } from "./vtk_types";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { dot } from "@kitware/vtk.js/Common/Core/Math";
 import { useHybridViewerCore } from "./core";
 
@@ -38,8 +39,8 @@ const ORIENTATIONS: Record<string, OrientationConfig> = {
   },
 };
 
-function getImageStyle(): CSSStyleDeclaration | undefined {
-  const { genericRenderWindow } = useHybridViewerCore();
+function getImageStyle(sceneId: SceneId): CSSStyleDeclaration | undefined {
+  const { genericRenderWindow } = useHybridViewerCore(sceneId);
   if (!genericRenderWindow.value) {
     return undefined;
   }
