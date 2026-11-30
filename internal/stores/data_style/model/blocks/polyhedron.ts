@@ -364,10 +364,11 @@ function useModelBlocksPolyhedronAttribute(): UseModelBlocksPolyhedronAttributeR
     }
     await setAttributeTimeStep(modelId, modelBlockPolyhedronAttributeSchema.$id, name, timeStep);
     let reapplied = false;
+    const allBlocksIds = await dataStore.getBlocksGeodeIds(modelId);
     const [applied] = await Promise.all([
       applyPolyhedronAttribute(modelId, blockIds),
       reapplySameSeries(
-        await dataStore.getBlocksGeodeIds(modelId),
+        allBlocksIds,
         blockIds,
         (id) => {
           if (

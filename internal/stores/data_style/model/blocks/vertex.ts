@@ -350,10 +350,11 @@ function useModelBlocksVertexAttribute(): UseModelBlocksVertexAttributeReturn {
       return;
     }
     await setAttributeTimeStep(modelId, attributeSchema.$id, name, timeStep);
+    const allBlocksIds = await dataStore.getBlocksGeodeIds(modelId);
     await Promise.all([
       applyVertexAttribute(modelId, blockIds),
       reapplySameSeries(
-        await dataStore.getBlocksGeodeIds(modelId),
+        allBlocksIds,
         blockIds,
         (id) => {
           if (

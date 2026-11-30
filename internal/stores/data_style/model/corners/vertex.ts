@@ -327,10 +327,11 @@ function useModelCornersVertexAttribute(): ModelCornersVertexAttributeApi {
       return;
     }
     await setAttributeTimeStep(modelId, attributeSchema.$id, name, timeStep);
+    const allCornersIds = await dataStore.getCornersGeodeIds(modelId);
     await Promise.all([
       applyVertexAttribute(modelId, cornerIds),
       reapplySameSeries(
-        await dataStore.getCornersGeodeIds(modelId),
+        allCornersIds,
         cornerIds,
         (id) => {
           if (

@@ -354,10 +354,11 @@ function useModelSurfacesVertexAttribute(): UseModelSurfacesVertexAttributeRetur
       return;
     }
     await setAttributeTimeStep(modelId, attributeSchema.$id, name, timeStep);
+    const allSurfacesIds = await dataStore.getSurfacesGeodeIds(modelId);
     await Promise.all([
       applyVertexAttribute(modelId, surfaceIds),
       reapplySameSeries(
-        await dataStore.getSurfacesGeodeIds(modelId),
+        allSurfacesIds,
         surfaceIds,
         (id) => {
           if (

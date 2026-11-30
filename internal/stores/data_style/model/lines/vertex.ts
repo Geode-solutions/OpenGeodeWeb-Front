@@ -345,10 +345,11 @@ function useModelLinesVertexAttribute(): UseModelLinesVertexAttributeReturn {
       return;
     }
     await setAttributeTimeStep(modelId, attributeSchema.$id, name, timeStep);
+    const allLinesIds = await dataStore.getLinesGeodeIds(modelId);
     await Promise.all([
       applyVertexAttribute(modelId, lineIds),
       reapplySameSeries(
-        await dataStore.getLinesGeodeIds(modelId),
+        allLinesIds,
         lineIds,
         (id) => {
           if (
