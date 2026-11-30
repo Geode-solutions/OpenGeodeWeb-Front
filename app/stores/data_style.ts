@@ -125,9 +125,10 @@ function setupDataStyleStore(sceneId: SceneId): DataStyleStoreSetup {
 
   // oxlint-disable-next-line prefer-readonly-parameter-types -- ObjectStyle (external type) has a mutable index signature and mutable nested StyleValues fields that can't be marked readonly from here.
   async function importStores(snapshot: DataStyleSnapshot): Promise<void> {
-    const stylesSnapshot = snapshot.styles;
-    const componentStylesSnapshot = snapshot.componentStyles;
-    const modelComponentTypeStylesSnapshot = snapshot.modelComponentTypeStyles ?? {};
+    // The snapshot of another scene holds its reactive styles, which IndexedDB cannot clone
+    const stylesSnapshot = toRaw(snapshot.styles);
+    const componentStylesSnapshot = toRaw(snapshot.componentStyles);
+    const modelComponentTypeStylesSnapshot = toRaw(snapshot.modelComponentTypeStyles ?? {});
 
     const styles = Object.entries(stylesSnapshot).map(
       // oxlint-disable-next-line prefer-readonly-parameter-types -- same external ObjectStyle limitation as above.

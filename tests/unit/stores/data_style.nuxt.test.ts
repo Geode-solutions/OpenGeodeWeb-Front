@@ -4,6 +4,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 // Local imports
 import { mockViewer, sentRequests } from "@ogw_tests/unit/stores/image_style_helpers";
+import { dataStyleDb } from "@ogw_internal/database/database";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 
@@ -11,6 +12,12 @@ vi.setConfig({ testTimeout: 10_000 });
 
 const points_schemas = viewer_schemas.opengeodeweb_viewer.mesh.points;
 const RED = { red: 255, green: 0, blue: 0, alpha: 1 };
+
+// The style rows a scene holds for a data
+async function storedStyle(sceneId: string, dataId: string): Promise<unknown> {
+  const style = await dataStyleDb().get([sceneId, dataId]);
+  return style;
+}
 
 describe("data style store by scene", () => {
   // Styles persist in the database between tests: each test styles its own mesh
@@ -39,5 +46,23 @@ describe("data style store by scene", () => {
     expect(sentRequests(request)).toStrictEqual([
       { schema: points_schemas.color, params: { scene_id: "scene_1", id: meshId, color: RED } },
     ]);
+  });
+
+  test("a duplicated scene styles its own copy", async () => {
+    mockViewer();
+    const source = useDataStyleStore("scene_1");
+    await source.addDataStyle(meshId, "PointSet3D");
+    await vi.waitFor(() => {
+      expect(source.styles[meshId]).toBeDefined();
+    });
+    const sourceColor = source.meshPointsColor(meshId);
+    const copy = useDataStyleStore("scene_3");
+
+    await copy.importStores(source.exportStores());
+    await copy.setMeshPointsColor(meshId, RED);
+
+    expect(source.meshPointsColor(meshId)).toStrictEqual(sourceColor);
+    await expect(storedStyle("scene_1", meshId)).resolves.toMatchObject({ scene_id: "scene_1" });
+    await expect(storedStyle("scene_3", meshId)).resolves.toMatchObject({ scene_id: "scene_3" });
   });
 });

@@ -84,12 +84,13 @@ export function useDataStyleState(sceneId: SceneId): DataStyleStateApi {
     return merge({ coloring: {} }, modelComponentTypeStyles.value[cacheKey]);
   }
 
+  // Deletes the styles of this scene only: the other scenes keep theirs
   async function clear(): Promise<void> {
     await Promise.all([
-      dataStyleTable.clear(),
-      modelComponentDataStyleTable.clear(),
-      modelComponentTypeDataStyleTable.clear(),
-      sceneStyleDb().clear(),
+      dataStyleTable.where("scene_id").equals(sceneId).delete(),
+      modelComponentDataStyleTable.where("scene_id").equals(sceneId).delete(),
+      modelComponentTypeDataStyleTable.where("scene_id").equals(sceneId).delete(),
+      sceneStyleDb().delete(sceneId),
     ]);
     modelComponentTypeStyles.value = {};
     componentStyles.value = {};
