@@ -61,6 +61,7 @@ describe("clipping plane card", () => {
     const plane: ClippingPlaneGeometry = { origin: [0, 0, 0], normal: [1, 0, 0], opacity: OPACITY };
     const wrapper = await mountCard(plane);
     const isDefaultPasted = paste(axisInput(wrapper, "planeOriginInput", 1), PASTED_POINT);
+
     expect(isDefaultPasted).toBe(false);
     expect(plane.origin).toStrictEqual([EASTING, NORTHING, DEPTH]);
   });
@@ -69,6 +70,7 @@ describe("clipping plane card", () => {
     const plane: ClippingPlaneGeometry = { origin: [0, 0, 0], normal: [1, 0, 0], opacity: OPACITY };
     const wrapper = await mountCard(plane);
     paste(axisInput(wrapper, "planeNormalInput", 0), "0 0.5 -1");
+
     expect(plane.normal).toStrictEqual([0, HALF, -1]);
   });
 
@@ -76,6 +78,7 @@ describe("clipping plane card", () => {
     const plane: ClippingPlaneGeometry = { origin: [1, 2, 3], normal: [1, 0, 0], opacity: OPACITY };
     const wrapper = await mountCard(plane);
     const isDefaultPasted = paste(axisInput(wrapper, "planeOriginInput", 0), "42");
+
     expect(isDefaultPasted).toBe(true);
     expect(plane.origin).toStrictEqual([1, 2, 3]);
   });

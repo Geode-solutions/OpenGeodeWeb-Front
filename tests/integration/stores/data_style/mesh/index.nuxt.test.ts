@@ -33,10 +33,13 @@ describe("mesh", () => {
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
       const result = dataStyleStore.setMeshVisibility(id, visibility);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       const schema = mesh_schemas.visibility;
       const params = { id, visibility };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -54,8 +57,11 @@ describe("mesh", () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyMeshStyle(id);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });

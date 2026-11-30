@@ -32,10 +32,12 @@ describe("ruler hover highlight", () => {
     ruler.is_ruler_active.value = true;
     ruler.ruler_snap.value = true;
     await nextTick();
+
     expect(hover_highlight_field_type.value).toBe("POINT");
 
     ruler.deactivateRuler();
     await nextTick();
+
     expect(is_hover_highlight.value).toBe(true);
     expect(hover_highlight_field_type.value).toBe("CELL");
   });

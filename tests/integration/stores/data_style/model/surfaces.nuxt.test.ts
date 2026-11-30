@@ -51,6 +51,7 @@ describe("model surfaces", () => {
   afterAll(async () => {
     await cleanupBackend(projectFolderPath);
   });
+
   describe("surfaces visibility", () => {
     test(
       "visibility true",
@@ -64,11 +65,14 @@ describe("model surfaces", () => {
         const spy = vi.spyOn(viewerStore, "request");
         spy.mockClear();
         const result = dataStyleStore.setModelSurfacesVisibility(id, surface_ids, visibility);
+
         expect(result).toBeInstanceOf(Promise);
+
         await result;
         await sleep(SLEEP_MS);
         const schema = model_surfaces_schemas.visibility;
         const params = { id, block_ids: surface_viewer_ids, visibility };
+
         expect(spy).toHaveBeenCalledWith(
           { schema, params },
           {
@@ -76,9 +80,11 @@ describe("model surfaces", () => {
             response_function: expect.any(Function),
           },
         );
+
         for (const surface_id of surface_ids) {
           expect(dataStyleStore.modelSurfaceVisibility(id, surface_id)).toBe(visibility);
         }
+
         expect(viewerStore.status).toBe(Status.CONNECTED);
       },
       TEST_TIMEOUT_MS,
@@ -98,11 +104,14 @@ describe("model surfaces", () => {
         const spy = vi.spyOn(viewerStore, "request");
         spy.mockClear();
         const result = dataStyleStore.setModelSurfacesColor(id, surface_ids, color);
+
         expect(result).toBeInstanceOf(Promise);
+
         await result;
         await sleep(SLEEP_MS);
         const schema = model_surfaces_schemas.color;
         const params = { id, block_ids: surface_viewer_ids, color, color_mode: "constant" };
+
         expect(spy).toHaveBeenCalledWith(
           { schema, params },
           {
@@ -110,14 +119,17 @@ describe("model surfaces", () => {
             response_function: expect.any(Function),
           },
         );
+
         for (const surface_id of surface_ids) {
           expect(dataStyleStore.modelSurfaceColor(id, surface_id)).toStrictEqual(color);
         }
+
         expect(viewerStore.status).toBe(Status.CONNECTED);
       },
       TEST_TIMEOUT_MS,
     );
   });
+
   describe("surfaces vertex attribute", () => {
     test(
       "coloring vertex attribute",
@@ -157,7 +169,9 @@ describe("model surfaces", () => {
           surfaceIds,
           vertex_attribute,
         );
+
         expect(result).toBeInstanceOf(Promise);
+
         await result;
         await sleep(SLEEP_MS);
         const schema = model_surfaces_schemas.attribute.vertex.attribute;
@@ -172,8 +186,11 @@ describe("model surfaces", () => {
           maximum: vertex_attribute.maximum,
           no_data_color: DEFAULT_NO_DATA_COLOR,
         };
+
         expect(spy).toHaveBeenCalledWith({ schema, params });
+
         const surface_id = firstElement(surfaceIds);
+
         expect(dataStyleStore.modelSurfacesVertexAttributeName(id, surface_id)).toBe(
           vertex_attribute.name,
         );
@@ -206,6 +223,7 @@ describe("model surfaces", () => {
           MAX_RANGE_TEST_VALUE,
         );
         await dataStyleStore.setModelSurfacesVertexAttributeColorMap(id, surfaceIds, "berlin");
+
         expect(dataStyleStore.modelSurfacesVertexAttributeItem(id, surface_id)).toBe(1);
         expect(dataStyleStore.modelSurfacesVertexAttributeRange(id, surface_id)).toStrictEqual([
           0,
@@ -214,6 +232,7 @@ describe("model surfaces", () => {
         expect(dataStyleStore.modelSurfacesVertexAttributeColorMap(id, surface_id)).toBe("berlin");
 
         await dataStyleStore.setModelSurfacesVertexAttributeItem(id, surfaceIds, 0);
+
         expect(dataStyleStore.modelSurfacesVertexAttributeItem(id, surface_id)).toBe(0);
         expect(dataStyleStore.modelSurfacesVertexAttributeRange(id, surface_id)).toStrictEqual([
           MINIMUM_RANGE,
@@ -245,6 +264,7 @@ describe("model surfaces", () => {
         await dataStyleStore.setModelSurfacesVertexAttributeColorMap(id, surfaceIds, "budaS");
         await sleep(SLEEP_MS);
         const lastCall = assertDefined(spy.mock.calls.at(-1), "Expected spy to have been called");
+
         expect(lastCall[0].schema).toStrictEqual(model_surfaces_schemas.attribute.vertex.attribute);
         expect(lastCall[0].params).toStrictEqual(
           expect.objectContaining({
@@ -270,6 +290,7 @@ describe("model surfaces", () => {
         const surface_id = firstElement(surfaceIds);
         await dataStyleStore.setModelSurfacesVertexAttributeName(id, surfaceIds, "points");
         await dataStyleStore.setModelSurfacesVertexAttributeItem(id, surfaceIds, 2);
+
         expect(dataStyleStore.modelSurfacesVertexAttributeName(id, surface_id)).toBe("points");
         expect(dataStyleStore.modelSurfacesVertexAttributeItem(id, surface_id)).toBe(2);
       },
@@ -291,6 +312,7 @@ describe("model surfaces", () => {
         );
         await dataStyleStore.setModelSurfacesVertexAttributeColorMap(id, surfaceIds, "budaS");
         await sleep(SLEEP_MS);
+
         expect(dataStyleStore.modelSurfacesVertexAttributeRange(id, surface_id)).toStrictEqual([
           MINIMUM_RANGE,
           MAXIMUM_RANGE,
@@ -309,6 +331,7 @@ describe("model surfaces", () => {
         const surface_id = firstElement(surfaceIds);
         await dataStyleStore.setModelSurfacesVertexAttributeName(id, surfaceIds, "unique_vertices");
         await dataStyleStore.setModelSurfacesVertexAttributeItem(id, surfaceIds, 0);
+
         expect(dataStyleStore.modelSurfacesVertexAttributeName(id, surface_id)).toBe(
           "unique_vertices",
         );
@@ -325,6 +348,7 @@ describe("model surfaces", () => {
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
         await dataStyleStore.setModelSurfacesVertexAttributeName(id, surfaceIds, "points");
+
         expect(dataStyleStore.modelSurfacesVertexAttributeName(id, surface_id)).toBe("points");
         expect(dataStyleStore.modelSurfacesVertexAttributeItem(id, surface_id)).toBe(2);
         expect(dataStyleStore.modelSurfacesVertexAttributeRange(id, surface_id)).toStrictEqual([
@@ -376,7 +400,9 @@ describe("model surfaces", () => {
           surfaceIds,
           polygon_attribute,
         );
+
         expect(result).toBeInstanceOf(Promise);
+
         await result;
         await sleep(SLEEP_MS);
         const schema = model_surfaces_schemas.attribute.polygon.attribute;
@@ -391,8 +417,11 @@ describe("model surfaces", () => {
           maximum: polygon_attribute.maximum,
           no_data_color: DEFAULT_NO_DATA_COLOR,
         };
+
         expect(spy).toHaveBeenCalledWith({ schema, params });
+
         const surface_id = firstElement(surfaceIds);
+
         expect(dataStyleStore.modelSurfacesPolygonAttributeName(id, surface_id)).toBe(
           polygon_attribute.name,
         );
@@ -425,6 +454,7 @@ describe("model surfaces", () => {
           MAX_RANGE_TEST_VALUE,
         );
         await dataStyleStore.setModelSurfacesPolygonAttributeColorMap(id, surfaceIds, "berlin");
+
         expect(dataStyleStore.modelSurfacesPolygonAttributeItem(id, surface_id)).toBe(1);
         expect(dataStyleStore.modelSurfacesPolygonAttributeRange(id, surface_id)).toStrictEqual([
           0,
@@ -433,6 +463,7 @@ describe("model surfaces", () => {
         expect(dataStyleStore.modelSurfacesPolygonAttributeColorMap(id, surface_id)).toBe("berlin");
 
         await dataStyleStore.setModelSurfacesPolygonAttributeItem(id, surfaceIds, 0);
+
         expect(dataStyleStore.modelSurfacesPolygonAttributeItem(id, surface_id)).toBe(0);
         expect(dataStyleStore.modelSurfacesPolygonAttributeRange(id, surface_id)).toStrictEqual([
           MINIMUM_RANGE,
@@ -458,16 +489,21 @@ describe("model surfaces", () => {
           surfaceIds,
           "test_attribute",
         );
+
         expect(result).toBeInstanceOf(Promise);
+
         await result;
         await sleep(SLEEP_MS);
+
         // No request sent yet since minimum/maximum/colorMap are still undefined
         expect(spy).not.toHaveBeenCalled();
+
         for (const surface_id of surfaceIds) {
           expect(dataStyleStore.modelSurfacesPolygonAttributeName(id, surface_id)).toBe(
             "test_attribute",
           );
         }
+
         expect(viewerStore.status).toBe(Status.CONNECTED);
       },
       TEST_TIMEOUT_MS,
@@ -493,6 +529,7 @@ describe("model surfaces", () => {
         await dataStyleStore.setModelSurfacesPolygonAttributeColorMap(id, surfaceIds, "budaS");
         await sleep(SLEEP_MS);
         const lastCall = assertDefined(spy.mock.calls.at(-1), "Expected spy to have been called");
+
         expect(lastCall[0].schema).toStrictEqual(
           model_surfaces_schemas.attribute.polygon.attribute,
         );
@@ -524,6 +561,7 @@ describe("model surfaces", () => {
           "triangle_vertices",
         );
         await dataStyleStore.setModelSurfacesPolygonAttributeItem(id, surfaceIds, 2);
+
         expect(dataStyleStore.modelSurfacesPolygonAttributeName(id, surface_id)).toBe(
           "triangle_vertices",
         );
@@ -547,6 +585,7 @@ describe("model surfaces", () => {
         );
         await dataStyleStore.setModelSurfacesPolygonAttributeColorMap(id, surfaceIds, "budaS");
         await sleep(SLEEP_MS);
+
         expect(dataStyleStore.modelSurfacesPolygonAttributeRange(id, surface_id)).toStrictEqual([
           MINIMUM_RANGE,
           MAXIMUM_RANGE,
@@ -569,6 +608,7 @@ describe("model surfaces", () => {
           "triangle_adjacents",
         );
         await dataStyleStore.setModelSurfacesPolygonAttributeItem(id, surfaceIds, 0);
+
         expect(dataStyleStore.modelSurfacesPolygonAttributeName(id, surface_id)).toBe(
           "triangle_adjacents",
         );
@@ -589,6 +629,7 @@ describe("model surfaces", () => {
           surfaceIds,
           "triangle_vertices",
         );
+
         expect(dataStyleStore.modelSurfacesPolygonAttributeName(id, surface_id)).toBe(
           "triangle_vertices",
         );
@@ -610,8 +651,11 @@ describe("model surfaces", () => {
         const dataStyleStore = useDataStyleStore();
         const viewerStore = useViewerStore();
         const result = dataStyleStore.applyModelSurfacesStyle(id);
+
         expect(result).toBeInstanceOf(Promise);
+
         await result;
+
         expect(viewerStore.status).toBe(Status.CONNECTED);
       },
       TEST_TIMEOUT_MS,
@@ -629,8 +673,11 @@ describe("model surfaces", () => {
         const surface_id = firstElement(surface_ids);
         const coloringName = "constant";
         const result = dataStyleStore.setModelComponentActiveColoring(id, surface_id, coloringName);
+
         expect(result).toBeInstanceOf(Promise);
+
         await result;
+
         expect(dataStyleStore.modelSurfaceActiveColoring(id, surface_id)).toBe(coloringName);
         expect(viewerStore.status).toBe(Status.CONNECTED);
       },
@@ -648,8 +695,11 @@ describe("model surfaces", () => {
         await dataStyleStore.setModelSurfacesVertexAttributeName(id, [surface_id], "points");
         const coloringName = "vertex";
         const result = dataStyleStore.setModelComponentActiveColoring(id, surface_id, coloringName);
+
         expect(result).toBeInstanceOf(Promise);
+
         await result;
+
         expect(dataStyleStore.modelSurfaceActiveColoring(id, surface_id)).toBe(coloringName);
         expect(viewerStore.status).toBe(Status.CONNECTED);
       },
@@ -671,8 +721,11 @@ describe("model surfaces", () => {
         );
         const coloringName = "polygon";
         const result = dataStyleStore.setModelComponentActiveColoring(id, surface_id, coloringName);
+
         expect(result).toBeInstanceOf(Promise);
+
         await result;
+
         expect(dataStyleStore.modelSurfaceActiveColoring(id, surface_id)).toBe(coloringName);
         expect(viewerStore.status).toBe(Status.CONNECTED);
       },

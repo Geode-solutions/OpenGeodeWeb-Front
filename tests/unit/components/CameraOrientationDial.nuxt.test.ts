@@ -19,11 +19,13 @@ vi.setConfig({ testTimeout: 10_000 });
 describe("camera orientations", () => {
   test("read the world axes with the axes marker", () => {
     const labels = cameraOrientations("axes").map(({ label }) => label);
+
     expect(labels).toStrictEqual(["Z+", "Z-", "Y+", "Y-", "X+", "X-"]);
   });
 
   test("read the compass directions with the compass marker", () => {
     const orientations = cameraOrientations("compass");
+
     expect(orientations.map(({ label }) => label)).toStrictEqual([
       "Up",
       "Down",
@@ -40,6 +42,7 @@ describe("camera orientations", () => {
 
   test("tell up and down apart with the compass marker only", () => {
     const orientations = cameraOrientations("compass");
+
     expect(orientations.find(({ label }) => label === "Up")?.vertical).toBe("up");
     expect(orientations.find(({ label }) => label === "Down")?.vertical).toBe("down");
     expect(cameraOrientations("axes").every(({ vertical }) => vertical === undefined)).toBe(true);
@@ -49,6 +52,7 @@ describe("camera orientations", () => {
 describe("orientation cube style", () => {
   test("follows the light theme: light faces, dark labels, inverted on hover", () => {
     const style = orientationCubeStyle({ surface: "#FFFFFF", "on-surface": "#000000" });
+
     expect(style.faceColor).toBe("rgba(217, 217, 217, 1)");
     expect(style.fontColor).toBe("rgba(0, 0, 0, 1)");
     expect(style.edgeColor).toBe("rgba(0, 0, 0, 0.4)");
@@ -58,6 +62,7 @@ describe("orientation cube style", () => {
 
   test("falls back on the dark cube without usable theme colors", () => {
     const style = orientationCubeStyle({ surface: undefined, "on-surface": "not a color" });
+
     expect(style.fontColor).toBe("rgba(255, 255, 255, 1)");
     expect(style.hoveredFontColor).toBe("rgba(33, 33, 33, 1)");
   });
@@ -68,6 +73,7 @@ describe("camera orientation dial", () => {
     const wrapper = await mountCompassDial();
     // Looking east: east is ahead (top of the dial), north on the left, south on the right
     const east = dialOffset(wrapper, "XPlus");
+
     expect(east.x).toBeCloseTo(0);
     expect(east.y).toBeCloseTo(-BUTTON_RADIUS * MIN_TILT);
     expect(dialOffset(wrapper, "YPlus").x).toBeCloseTo(-BUTTON_RADIUS);
@@ -77,6 +83,7 @@ describe("camera orientation dial", () => {
 
   test("keeps up and down apart from the dial", async () => {
     const wrapper = await mountCompassDial();
+
     expect(dialOffset(wrapper, "ZPlus").y).toBeLessThan(0);
     expect(dialOffset(wrapper, "ZMinus").y).toBeGreaterThan(0);
     expect(dialOffset(wrapper, "ZPlus").x).toBe(dialOffset(wrapper, "ZMinus").x);
@@ -84,9 +91,12 @@ describe("camera orientation dial", () => {
 
   test("marks the north and selects the clicked orientation", async () => {
     const wrapper = await mountCompassDial();
+
     expect(dialButton(wrapper, "YPlus").classes()).toContain("north");
     expect(dialButton(wrapper, "YMinus").classes()).not.toContain("north");
+
     await dialButton(wrapper, "YPlus").trigger("click");
+
     expect(wrapper.emitted("select")).toStrictEqual([["yplus"]]);
   });
 });

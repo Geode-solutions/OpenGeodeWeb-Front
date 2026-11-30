@@ -33,6 +33,7 @@ describe("object tree row click", () => {
       },
     });
     const rows = wrapper.findAll("[data-testid='treeRowWrapper']");
+
     expect(rows).toHaveLength(items.length);
 
     await rows[1]?.trigger("click");

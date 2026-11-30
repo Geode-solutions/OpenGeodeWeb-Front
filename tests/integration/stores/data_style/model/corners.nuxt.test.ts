@@ -42,6 +42,7 @@ describe("model corners", () => {
         maximum: undefined,
         colorMap: undefined,
       };
+
       expect(isAttributeValid(attribute)).toBe(false);
     });
 
@@ -53,14 +54,19 @@ describe("model corners", () => {
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       const result = dataStyleStore.setModelCornersVertexAttributeName(id, cornerIds, "points");
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       await sleep(SLEEP_MS);
+
       // No request sent yet since minimum/maximum/colorMap are still undefined
       expect(spy).not.toHaveBeenCalled();
+
       for (const corner_id of cornerIds) {
         expect(dataStyleStore.modelCornersVertexAttributeName(id, corner_id)).toBe("points");
       }
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -82,6 +88,7 @@ describe("model corners", () => {
       await dataStyleStore.setModelCornersVertexAttributeColorMap(id, cornerIds, "budaS");
       await sleep(SLEEP_MS);
       const lastCall = assertDefined(spy.mock.calls.at(-1));
+
       expect(lastCall[0].schema).toStrictEqual(model_corners_schemas.attribute.vertex.attribute);
       expect(lastCall[0].params).toStrictEqual(
         expect.objectContaining({
@@ -104,6 +111,7 @@ describe("model corners", () => {
       const corner_id = assertDefined(cornerIds[0]);
       await dataStyleStore.setModelCornersVertexAttributeName(id, cornerIds, "points");
       await dataStyleStore.setModelCornersVertexAttributeItem(id, cornerIds, 2);
+
       expect(dataStyleStore.modelCornersVertexAttributeName(id, corner_id)).toBe("points");
       expect(dataStyleStore.modelCornersVertexAttributeItem(id, corner_id)).toBe(2);
     });
@@ -121,6 +129,7 @@ describe("model corners", () => {
       );
       await dataStyleStore.setModelCornersVertexAttributeColorMap(id, cornerIds, "budaS");
       await sleep(SLEEP_MS);
+
       expect(dataStyleStore.modelCornersVertexAttributeRange(id, corner_id)).toStrictEqual([
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
@@ -135,6 +144,7 @@ describe("model corners", () => {
       const corner_id = assertDefined(cornerIds[0]);
       await dataStyleStore.setModelCornersVertexAttributeName(id, cornerIds, "unique_vertices");
       await dataStyleStore.setModelCornersVertexAttributeItem(id, cornerIds, 0);
+
       expect(dataStyleStore.modelCornersVertexAttributeName(id, corner_id)).toBe("unique_vertices");
       expect(dataStyleStore.modelCornersVertexAttributeItem(id, corner_id)).toBe(0);
     });
@@ -145,6 +155,7 @@ describe("model corners", () => {
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const corner_id = assertDefined(cornerIds[0]);
       await dataStyleStore.setModelCornersVertexAttributeName(id, cornerIds, "points");
+
       expect(dataStyleStore.modelCornersVertexAttributeName(id, corner_id)).toBe("points");
       expect(dataStyleStore.modelCornersVertexAttributeItem(id, corner_id)).toBe(2);
       expect(dataStyleStore.modelCornersVertexAttributeRange(id, corner_id)).toStrictEqual([
@@ -160,8 +171,11 @@ describe("model corners", () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyModelCornersStyle(id);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });
@@ -175,8 +189,11 @@ describe("model corners", () => {
       const corner_id = assertDefined(corner_ids[0]);
       const coloringName = "constant";
       const result = dataStyleStore.setModelComponentActiveColoring(id, corner_id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.modelCornerActiveColoring(id, corner_id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -190,8 +207,11 @@ describe("model corners", () => {
       await dataStyleStore.setModelCornersVertexAttributeName(id, [corner_id], "points");
       const coloringName = "vertex";
       const result = dataStyleStore.setModelComponentActiveColoring(id, corner_id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.modelCornerActiveColoring(id, corner_id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });

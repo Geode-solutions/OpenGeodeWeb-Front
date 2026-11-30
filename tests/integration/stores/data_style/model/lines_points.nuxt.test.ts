@@ -63,6 +63,7 @@ describe("model lines points", () => {
       await dataStyleStore.setModelLinesPointsVisibility(id, line_ids, true);
       await dataStyleStore.setModelLinesPointsSize(id, line_ids, POINTS_SIZE);
       await sleep(SLEEP_MS);
+
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_lines_points_schemas.visibility,
@@ -83,10 +84,12 @@ describe("model lines points", () => {
           response_function: expect.any(Function),
         },
       );
+
       for (const line_id of line_ids) {
         expect(dataStyleStore.modelLinePointsVisibility(id, line_id)).toBe(true);
         expect(dataStyleStore.modelLinePointsSize(id, line_id)).toBe(POINTS_SIZE);
       }
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     },
     TEST_TIMEOUT_MS,
@@ -105,6 +108,7 @@ describe("model lines points", () => {
       spy.mockClear();
       await dataStyleStore.setModelLinesPointsColor(id, [line_id], color);
       await sleep(SLEEP_MS);
+
       expect(spy).toHaveBeenCalledWith(
         { schema: model_lines_points_schemas.color, params: { id, block_ids, color } },
         {
@@ -149,6 +153,7 @@ describe("model lines points", () => {
         maximum: MAXIMUM_RANGE,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith(
         { schema: model_lines_points_schemas.attribute.vertex.attribute, params },
         {
@@ -156,7 +161,9 @@ describe("model lines points", () => {
           response_function: expect.any(Function),
         },
       );
+
       const line_id = firstElement(lineIds);
+
       expect(dataStyleStore.modelLinePointsActiveColoring(id, line_id)).toBe("vertex");
       expect(dataStyleStore.modelLinePointsVertexAttributeName(id, line_id)).toBe(name);
     },

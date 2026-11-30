@@ -19,12 +19,15 @@ describe("activity store", () => {
   test("a request goes from running to success", () => {
     const activityStore = useActivityStore();
     const entryId = activityStore.start_request({ ...request, params: { id: "123" } });
+
     expect(activityStore.running).toHaveLength(1);
     expect(activityStore.entries[FIRST_INDEX]).toMatchObject({
       status: "running",
       params: '{"id":"123"}',
     });
+
     activityStore.finish_request(entryId, { status: "success" });
+
     expect(activityStore.running).toHaveLength(0);
     expect(activityStore.entries[FIRST_INDEX]?.status).toBe("success");
     expect(activityStore.unseen_errors).toBe(0);
@@ -34,6 +37,7 @@ describe("activity store", () => {
     const activityStore = useActivityStore();
     const entryId = activityStore.start_request(request);
     activityStore.finish_request(entryId, { status: "success" });
+
     expect(activityStore.entries[FIRST_INDEX]?.duration_ms).toBeGreaterThanOrEqual(0);
   });
 
@@ -50,9 +54,12 @@ describe("activity store", () => {
     const entryId = activityStore.start_request(request);
     activityStore.finish_request(entryId, { status: "error", error: "Boom" });
     activityStore.log({ ...request, status: "timeout", error: "Too slow" });
+
     expect(activityStore.error_count).toBe(2);
     expect(activityStore.unseen_errors).toBe(2);
+
     activityStore.mark_errors_seen();
+
     expect(activityStore.unseen_errors).toBe(0);
     expect(activityStore.error_count).toBe(2);
   });
@@ -60,6 +67,7 @@ describe("activity store", () => {
   test("finishing an unknown request does nothing", () => {
     const activityStore = useActivityStore();
     activityStore.finish_request(-1, { status: "error", error: "Boom" });
+
     expect(activityStore.entries).toHaveLength(0);
     expect(activityStore.unseen_errors).toBe(0);
   });
@@ -69,6 +77,7 @@ describe("activity store", () => {
     for (let index = 0; index <= MAX_ENTRIES; index += 1) {
       activityStore.log({ ...request, status: "success", label: String(index) });
     }
+
     expect(activityStore.entries).toHaveLength(MAX_ENTRIES);
     expect(activityStore.entries[FIRST_INDEX]?.label).toBe("1");
   });
@@ -78,6 +87,7 @@ describe("activity store", () => {
     activityStore.log({ ...request, status: "error", error: "Boom" });
     activityStore.start_request(request);
     activityStore.clear();
+
     expect(activityStore.entries).toHaveLength(1);
     expect(activityStore.entries[FIRST_INDEX]?.status).toBe("running");
     expect(activityStore.unseen_errors).toBe(0);

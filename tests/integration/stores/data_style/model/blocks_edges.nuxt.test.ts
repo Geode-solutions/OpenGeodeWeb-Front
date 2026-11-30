@@ -63,6 +63,7 @@ describe("model blocks edges", () => {
       await dataStyleStore.setModelBlocksEdgesVisibility(id, block_geode_ids, true);
       await dataStyleStore.setModelBlocksEdgesWidth(id, block_geode_ids, EDGES_WIDTH);
       await sleep(SLEEP_MS);
+
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_blocks_edges_schemas.visibility,
@@ -83,10 +84,12 @@ describe("model blocks edges", () => {
           response_function: expect.any(Function),
         },
       );
+
       for (const block_geode_id of block_geode_ids) {
         expect(dataStyleStore.modelBlockEdgesVisibility(id, block_geode_id)).toBe(true);
         expect(dataStyleStore.modelBlockEdgesWidth(id, block_geode_id)).toBe(EDGES_WIDTH);
       }
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     },
     TEST_TIMEOUT_MS,
@@ -105,6 +108,7 @@ describe("model blocks edges", () => {
       spy.mockClear();
       await dataStyleStore.setModelBlocksEdgesColor(id, [block_geode_id], color);
       await sleep(SLEEP_MS);
+
       expect(spy).toHaveBeenCalledWith(
         { schema: model_blocks_edges_schemas.color, params: { id, block_ids, color } },
         {
@@ -149,6 +153,7 @@ describe("model blocks edges", () => {
         maximum: MAXIMUM_RANGE,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith(
         { schema: model_blocks_edges_schemas.attribute.vertex.attribute, params },
         {
@@ -156,7 +161,9 @@ describe("model blocks edges", () => {
           response_function: expect.any(Function),
         },
       );
+
       const block_geode_id = firstElement(blockGeodeIds);
+
       expect(dataStyleStore.modelBlockEdgesActiveColoring(id, block_geode_id)).toBe("vertex");
       expect(dataStyleStore.modelBlockEdgesVertexAttributeName(id, block_geode_id)).toBe(name);
     },

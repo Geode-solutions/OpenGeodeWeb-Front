@@ -37,6 +37,7 @@ describe("packages versions", () => {
       },
       props: { schema },
     });
+
     expect(wrapper.exists()).toBe(true);
   });
 });

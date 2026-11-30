@@ -68,6 +68,7 @@ describe("object tree keyboard shortcuts", () => {
       },
     });
     await wrapper.find(".common-tree-view-wrapper").trigger("keydown", event);
+
     expect(wrapper.emitted("update:active")?.at(-1)).toStrictEqual(expected);
   });
 });

@@ -51,6 +51,7 @@ describe("item label tooltip", () => {
       global: { plugins: [vuetify, pinia], stubs: { VTooltip: VTooltipStub } },
       props: { item: leaf({ id: DATA_ID, geode_id: GEODE_ID, title: "cube" }), isLeaf: true },
     });
+
     expect(wrapper.get('[data-testid="tooltipIdValue"]').text()).toBe(GEODE_ID);
     expect(wrapper.find(`[data-testid="treeRow-${DATA_ID}"]`).exists()).toBe(true);
   });
@@ -63,6 +64,7 @@ describe("item label tooltip", () => {
         isLeaf: true,
       },
     });
+
     expect(wrapper.find('[data-testid="tooltipIdValue"]').exists()).toBe(false);
   });
 
@@ -82,8 +84,11 @@ describe("item label tooltip", () => {
         showCrs: true,
       },
     });
+
     expect(wrapper.get('[data-testid="tooltipCrsValue"]').text()).toContain("EPSG:2154");
+
     await wrapper.get('[data-testid="editCrsBtn"]').trigger("click");
+
     expect(crsStore.crsEditRequest).toBe(DATA_ID);
   });
 
@@ -99,6 +104,7 @@ describe("item label tooltip", () => {
         showCrs: true,
       },
     });
+
     expect(refItem).not.toHaveBeenCalled();
   });
 
@@ -107,6 +113,7 @@ describe("item label tooltip", () => {
       global: { plugins: [vuetify, pinia], stubs: { VTooltip: VTooltipStub } },
       props: { item: leaf({ id: DATA_ID, geode_id: GEODE_ID, title: "cube" }), isLeaf: true },
     });
+
     expect(wrapper.find('[data-testid="tooltipCrsValue"]').exists()).toBe(false);
   });
 
@@ -131,6 +138,7 @@ describe("item label tooltip", () => {
       isLeaf: true,
       showCrs: true,
     });
+
     expect(wrapper.get('[data-testid="tooltipCrsValue"]').text()).toContain("EPSG:2154");
   });
 });
@@ -157,6 +165,7 @@ describe("item label crs mismatch", () => {
 
   test("warns about data in another crs than the project", async () => {
     const wrapper = await mountRow("b");
+
     expect(wrapper.find('[data-testid="crsMismatchIcon"]').exists()).toBe(true);
     expect(wrapper.text()).toContain(
       "In EPSG:32631, project in EPSG:2154. Convert it to show it on the map.",
@@ -167,15 +176,19 @@ describe("item label crs mismatch", () => {
     const wrapper = await mountRow("b");
     const crsStore = useCrsStore();
     await wrapper.find('[data-testid="crsMismatchIcon"]').trigger("click");
+
     // No app hosts the dialog yet: nothing is asked
     expect(crsStore.crsEditRequest).toBeUndefined();
+
     crsStore.enableCrsEdit();
     await wrapper.find('[data-testid="crsMismatchIcon"]').trigger("click");
+
     expect(crsStore.crsEditRequest).toBe("b");
   });
 
   test("warns about data without crs once the project has one", async () => {
     const wrapper = await mountRow("local");
+
     expect(wrapper.find('[data-testid="crsMismatchIcon"]').exists()).toBe(true);
     expect(wrapper.text()).toContain(
       "No CRS, project in EPSG:2154. Georeference it to show it on the map.",
@@ -190,6 +203,7 @@ describe("item label crs mismatch", () => {
     // oxlint-disable no-await-in-loop
     for (const [id, showCrs] of rows) {
       const wrapper = await mountRow(id, showCrs);
+
       expect(wrapper.find('[data-testid="crsMismatchIcon"]').exists()).toBe(false);
     }
     // oxlint-enable no-await-in-loop

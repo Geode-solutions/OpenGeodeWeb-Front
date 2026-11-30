@@ -27,6 +27,7 @@ describe("back store", () => {
 
   test("state", () => {
     const backStore = useBackStore();
+
     expectTypeOf(backStore.default_local_port).toBeString();
     expectTypeOf(backStore.request_counter).toBeNumber();
     expectTypeOf(backStore.status).toBeString();
@@ -37,6 +38,7 @@ describe("back store", () => {
       const infraStore = useInfraStore();
       const backStore = useBackStore();
       infraStore.app_mode = appMode.CLOUD;
+
       expect(backStore.protocol).toBe("https");
     });
 
@@ -44,8 +46,11 @@ describe("back store", () => {
       const infraStore = useInfraStore();
       const backStore = useBackStore();
       infraStore.app_mode = appMode.BROWSER;
+
       expect(backStore.protocol).toBe("http");
+
       infraStore.app_mode = appMode.DESKTOP;
+
       expect(backStore.protocol).toBe("http");
     });
   });
@@ -55,6 +60,7 @@ describe("back store", () => {
       const infraStore = useInfraStore();
       const backStore = useBackStore();
       infraStore.app_mode = appMode.CLOUD;
+
       expect(backStore.port).toBe(PORT_443);
     });
 
@@ -62,8 +68,11 @@ describe("back store", () => {
       const infraStore = useInfraStore();
       const backStore = useBackStore();
       infraStore.app_mode = appMode.BROWSER;
+
       expect(backStore.port).toBe(backStore.default_local_port);
+
       infraStore.app_mode = appMode.DESKTOP;
+
       expect(backStore.port).toBe(backStore.default_local_port);
     });
 
@@ -72,6 +81,7 @@ describe("back store", () => {
       const backStore = useBackStore();
       infraStore.app_mode = appMode.DESKTOP;
       backStore.default_local_port = PORT_12;
+
       expect(backStore.port).toBe(PORT_12);
     });
   });
@@ -82,6 +92,7 @@ describe("back store", () => {
       const backStore = useBackStore();
       infraStore.app_mode = appMode.BROWSER;
       infraStore.domain_name = "localhost";
+
       // The local back only listens on IPv4: localhost would make browsers try ::1 first
       expect(backStore.base_url).toBe(`http://127.0.0.1:${PORT_5000}`);
     });
@@ -91,6 +102,7 @@ describe("back store", () => {
       const backStore = useBackStore();
       infraStore.app_mode = appMode.CLOUD;
       infraStore.domain_name = "example.com";
+
       expect(backStore.base_url).toBe(`https://example.com:${PORT_443}/geode`);
     });
   });
@@ -99,12 +111,14 @@ describe("back store", () => {
     test("is_busy", () => {
       const backStore = useBackStore();
       backStore.request_counter = EXPECTED_ONE_REQUEST;
+
       expect(backStore.is_busy).toBe(true);
     });
 
     test("not is_busy", () => {
       const backStore = useBackStore();
       backStore.request_counter = EXPECTED_NO_REQUEST;
+
       expect(backStore.is_busy).toBe(false);
     });
   });
@@ -123,6 +137,7 @@ describe("geode store actions", () => {
       (backStore as { base_url: string }).base_url = "";
       getFakeCall.mockReturnValue({});
       await backStore.ping();
+
       expect(backStore.status).toBe(Status.CONNECTED);
     });
 
@@ -132,6 +147,7 @@ describe("geode store actions", () => {
       getFakeCall.mockImplementation(() => {
         throw createError({ status: STATUS_500 });
       });
+
       await expect(backStore.ping()).rejects.toThrow("500");
       expect(backStore.status).toBe(Status.NOT_CONNECTED);
     });
@@ -140,10 +156,15 @@ describe("geode store actions", () => {
   describe("request counter", () => {
     test("increment/decrement", () => {
       const backStore = useBackStore();
+
       expect(backStore.request_counter).toBe(EXPECTED_NO_REQUEST);
+
       backStore.start_request();
+
       expect(backStore.request_counter).toBe(EXPECTED_ONE_REQUEST);
+
       backStore.stop_request();
+
       expect(backStore.request_counter).toBe(EXPECTED_NO_REQUEST);
     });
   });

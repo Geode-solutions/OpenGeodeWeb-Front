@@ -63,6 +63,7 @@ describe("model surfaces points", () => {
       await dataStyleStore.setModelSurfacesPointsVisibility(id, surface_ids, true);
       await dataStyleStore.setModelSurfacesPointsSize(id, surface_ids, POINTS_SIZE);
       await sleep(SLEEP_MS);
+
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_surfaces_points_schemas.visibility,
@@ -83,10 +84,12 @@ describe("model surfaces points", () => {
           response_function: expect.any(Function),
         },
       );
+
       for (const surface_id of surface_ids) {
         expect(dataStyleStore.modelSurfacePointsVisibility(id, surface_id)).toBe(true);
         expect(dataStyleStore.modelSurfacePointsSize(id, surface_id)).toBe(POINTS_SIZE);
       }
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     },
     TEST_TIMEOUT_MS,
@@ -105,6 +108,7 @@ describe("model surfaces points", () => {
       spy.mockClear();
       await dataStyleStore.setModelSurfacesPointsColor(id, [surface_id], color);
       await sleep(SLEEP_MS);
+
       expect(spy).toHaveBeenCalledWith(
         { schema: model_surfaces_points_schemas.color, params: { id, block_ids, color } },
         {
@@ -149,6 +153,7 @@ describe("model surfaces points", () => {
         maximum: MAXIMUM_RANGE,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith(
         { schema: model_surfaces_points_schemas.attribute.vertex.attribute, params },
         {
@@ -156,7 +161,9 @@ describe("model surfaces points", () => {
           response_function: expect.any(Function),
         },
       );
+
       const surface_id = firstElement(surfaceIds);
+
       expect(dataStyleStore.modelSurfacePointsActiveColoring(id, surface_id)).toBe("vertex");
       expect(dataStyleStore.modelSurfacePointsVertexAttributeName(id, surface_id)).toBe(name);
     },
@@ -171,6 +178,7 @@ describe("model surfaces points", () => {
       const surface_id = firstElement(await dataStore.getSurfacesGeodeIds(id));
       await dataStyleStore.setModelPointsVisibility(id, false);
       await sleep(SLEEP_MS);
+
       expect(dataStyleStore.modelSurfacePointsVisibility(id, surface_id)).toBe(false);
     },
     TEST_TIMEOUT_MS,

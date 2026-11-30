@@ -37,12 +37,15 @@ describe("phosphor icon set", () => {
     const missing = Object.values(PHOSPHOR_ALIASES)
       .flatMap((icon) => iconNames(String(icon)))
       .filter((name) => !PHOSPHOR_GLYPHS.has(name));
+
     expect(missing).toStrictEqual([]);
+
     const vuetify = createVuetify({ components, icons: phosphorIconOptions() });
     const wrapper = mount(
       { template: '<v-icon icon="$close" />' },
       { global: { plugins: [vuetify] } },
     );
+
     expect(wrapper.classes()).toContain("ph");
     expect(wrapper.classes()).toContain("ph-x");
   });

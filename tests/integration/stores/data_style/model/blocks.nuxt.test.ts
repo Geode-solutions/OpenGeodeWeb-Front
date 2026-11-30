@@ -51,11 +51,14 @@ describe("model blocks", () => {
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       const result = dataStyleStore.setModelBlocksVisibility(id, block_ids, visibility);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       await sleep(SLEEP_MS);
       const schema = model_blocks_schemas.visibility;
       const params = { id, block_ids: block_viewer_ids, visibility };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -63,9 +66,11 @@ describe("model blocks", () => {
           response_function: expect.any(Function),
         },
       );
+
       for (const block_id of block_ids) {
         expect(dataStyleStore.modelBlockVisibility(id, block_id)).toBe(visibility);
       }
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });
@@ -83,6 +88,7 @@ describe("model blocks", () => {
       await sleep(SLEEP_MS);
       const schema = model_blocks_schemas.color;
       const params = { id, block_ids: block_viewer_ids, color, color_mode: "constant" };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -90,12 +96,15 @@ describe("model blocks", () => {
           response_function: expect.any(Function),
         },
       );
+
       for (const block_id of block_ids) {
         expect(dataStyleStore.modelBlockColor(id, block_id)).toStrictEqual(color);
       }
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });
+
   describe("blocks vertex attribute", () => {
     test("coloring vertex attribute — no request until range+colormap set", async () => {
       const dataStyleStore = useDataStyleStore();
@@ -106,11 +115,14 @@ describe("model blocks", () => {
       spy.mockClear();
       await dataStyleStore.setModelBlocksVertexAttributeName(id, blockIds, "points");
       await sleep(SLEEP_MS);
+
       // No request sent yet since minimum/maximum/colorMap are still undefined
       expect(spy).not.toHaveBeenCalled();
+
       for (const block_id of blockIds) {
         expect(dataStyleStore.modelBlocksVertexAttributeName(id, block_id)).toBe("points");
       }
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -132,6 +144,7 @@ describe("model blocks", () => {
       await dataStyleStore.setModelBlocksVertexAttributeColorMap(id, blockIds, "budaS");
       await sleep(SLEEP_MS);
       const lastCall = assertDefined(spy.mock.calls.at(-1));
+
       expect(lastCall[0].schema).toStrictEqual(model_blocks_schemas.attribute.vertex.attribute);
       expect(lastCall[0].params).toStrictEqual(
         expect.objectContaining({
@@ -154,6 +167,7 @@ describe("model blocks", () => {
       const block_id = assertDefined(blockIds[0]);
       await dataStyleStore.setModelBlocksVertexAttributeName(id, blockIds, "points");
       await dataStyleStore.setModelBlocksVertexAttributeItem(id, blockIds, 2);
+
       expect(dataStyleStore.modelBlocksVertexAttributeName(id, block_id)).toBe("points");
       expect(dataStyleStore.modelBlocksVertexAttributeItem(id, block_id)).toBe(2);
     });
@@ -171,6 +185,7 @@ describe("model blocks", () => {
       );
       await dataStyleStore.setModelBlocksVertexAttributeColorMap(id, blockIds, "budaS");
       await sleep(SLEEP_MS);
+
       expect(dataStyleStore.modelBlocksVertexAttributeRange(id, block_id)).toStrictEqual([
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
@@ -185,6 +200,7 @@ describe("model blocks", () => {
       const block_id = assertDefined(blockIds[0]);
       await dataStyleStore.setModelBlocksVertexAttributeName(id, blockIds, "unique_vertices");
       await dataStyleStore.setModelBlocksVertexAttributeItem(id, blockIds, 0);
+
       expect(dataStyleStore.modelBlocksVertexAttributeName(id, block_id)).toBe("unique_vertices");
       expect(dataStyleStore.modelBlocksVertexAttributeItem(id, block_id)).toBe(0);
     });
@@ -195,6 +211,7 @@ describe("model blocks", () => {
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
       await dataStyleStore.setModelBlocksVertexAttributeName(id, blockIds, "points");
+
       expect(dataStyleStore.modelBlocksVertexAttributeName(id, block_id)).toBe("points");
       expect(dataStyleStore.modelBlocksVertexAttributeItem(id, block_id)).toBe(2);
       expect(dataStyleStore.modelBlocksVertexAttributeRange(id, block_id)).toStrictEqual([
@@ -218,16 +235,21 @@ describe("model blocks", () => {
         blockIds,
         "test_attribute",
       );
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       await sleep(SLEEP_MS);
+
       // No request sent yet since minimum/maximum/colorMap are still undefined
       expect(spy).not.toHaveBeenCalled();
+
       for (const block_id of blockIds) {
         expect(dataStyleStore.modelBlocksPolyhedronAttributeName(id, block_id)).toBe(
           "test_attribute",
         );
       }
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -249,6 +271,7 @@ describe("model blocks", () => {
       await dataStyleStore.setModelBlocksPolyhedronAttributeColorMap(id, blockIds, "budaS");
       await sleep(SLEEP_MS);
       const lastCall = assertDefined(spy.mock.calls.at(-1));
+
       expect(lastCall[0].schema).toStrictEqual(model_blocks_schemas.attribute.polyhedron.attribute);
       expect(lastCall[0].params).toStrictEqual(
         expect.objectContaining({
@@ -275,6 +298,7 @@ describe("model blocks", () => {
         "tetrahedron_vertices",
       );
       await dataStyleStore.setModelBlocksPolyhedronAttributeItem(id, blockIds, 2);
+
       expect(dataStyleStore.modelBlocksPolyhedronAttributeName(id, block_id)).toBe(
         "tetrahedron_vertices",
       );
@@ -294,6 +318,7 @@ describe("model blocks", () => {
       );
       await dataStyleStore.setModelBlocksPolyhedronAttributeColorMap(id, blockIds, "budaS");
       await sleep(SLEEP_MS);
+
       expect(dataStyleStore.modelBlocksPolyhedronAttributeRange(id, block_id)).toStrictEqual([
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
@@ -312,6 +337,7 @@ describe("model blocks", () => {
         "tetrahedron_adjacents",
       );
       await dataStyleStore.setModelBlocksPolyhedronAttributeItem(id, blockIds, 0);
+
       expect(dataStyleStore.modelBlocksPolyhedronAttributeName(id, block_id)).toBe(
         "tetrahedron_adjacents",
       );
@@ -328,6 +354,7 @@ describe("model blocks", () => {
         blockIds,
         "tetrahedron_vertices",
       );
+
       expect(dataStyleStore.modelBlocksPolyhedronAttributeName(id, block_id)).toBe(
         "tetrahedron_vertices",
       );
@@ -345,8 +372,11 @@ describe("model blocks", () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyModelBlocksStyle(id);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });
@@ -360,8 +390,11 @@ describe("model blocks", () => {
       const block_id = assertDefined(block_ids[0]);
       const coloringName = "constant";
       const result = dataStyleStore.setModelComponentActiveColoring(id, block_id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.modelBlockActiveColoring(id, block_id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -375,8 +408,11 @@ describe("model blocks", () => {
       await dataStyleStore.setModelBlocksVertexAttributeName(id, [block_id], "points");
       const coloringName = "vertex";
       const result = dataStyleStore.setModelComponentActiveColoring(id, block_id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.modelBlockActiveColoring(id, block_id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -390,8 +426,11 @@ describe("model blocks", () => {
       await dataStyleStore.setModelBlocksPolyhedronAttributeName(id, [block_id], "test_attribute");
       const coloringName = "polyhedron";
       const result = dataStyleStore.setModelComponentActiveColoring(id, block_id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.modelBlockActiveColoring(id, block_id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });

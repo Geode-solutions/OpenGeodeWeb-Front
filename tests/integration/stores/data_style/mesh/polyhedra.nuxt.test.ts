@@ -38,10 +38,13 @@ describe("mesh polyhedra", () => {
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
       const result = dataStyleStore.setMeshPolyhedraVisibility(id, visibility);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       const schema = mesh_polyhedra_schemas.visibility;
       const params = { id, visibility };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -59,10 +62,13 @@ describe("mesh polyhedra", () => {
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
       const result = dataStyleStore.setMeshPolyhedraColor(id, color);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       const schema = mesh_polyhedra_schemas.color;
       const params = { id, color };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -79,8 +85,11 @@ describe("mesh polyhedra", () => {
       const viewerStore = useViewerStore();
       const coloringName = "constant";
       const result = dataStyleStore.setMeshPolyhedraActiveColoring(id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshPolyhedraActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -91,8 +100,11 @@ describe("mesh polyhedra", () => {
       await dataStyleStore.setMeshPolyhedraVertexAttributeName(id, default_vertex_attribute.name);
       const coloringName = "vertex";
       const result = dataStyleStore.setMeshPolyhedraActiveColoring(id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshPolyhedraActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -106,8 +118,11 @@ describe("mesh polyhedra", () => {
       );
       const coloringName = "polyhedron";
       const result = dataStyleStore.setMeshPolyhedraActiveColoring(id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshPolyhedraActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -117,8 +132,11 @@ describe("mesh polyhedra", () => {
     const dataStyleStore = useDataStyleStore();
     const viewerStore = useViewerStore();
     const result = dataStyleStore.applyMeshPolyhedraStyle(id);
+
     expect(result).toBeInstanceOf(Promise);
+
     await result;
+
     expect(viewerStore.status).toBe(Status.CONNECTED);
   });
 
@@ -144,6 +162,7 @@ describe("mesh polyhedra", () => {
         maximum: vertex_attribute.maximum,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith({
         schema: mesh_points_schemas.attribute.vertex.attribute,
         params,
