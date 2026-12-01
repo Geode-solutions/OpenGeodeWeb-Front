@@ -4,6 +4,7 @@ import { useDevicePixelRatio, useWindowSize } from "@vueuse/core";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 interface PixelSize {
@@ -37,7 +38,11 @@ function ratioOf(view_size: Readonly<PixelSize>): number {
   return isSized(view_size) ? view_size.width / view_size.height : 1;
 }
 
-function useScreenshotSize(include_ui: Readonly<Ref<boolean>>): ScreenshotSizeState {
+// The default size is the one of the view of the scene captured
+function useScreenshotSize(
+  sceneId: SceneId,
+  include_ui: Readonly<Ref<boolean>>,
+): ScreenshotSizeState {
   const viewerStore = useViewerStore();
   const { width: window_width, height: window_height } = useWindowSize();
   const { pixelRatio } = useDevicePixelRatio();
@@ -46,7 +51,7 @@ function useScreenshotSize(include_ui: Readonly<Ref<boolean>>): ScreenshotSizeSt
   const screenshot_size = ref<PixelSize>();
 
   function resetSize(): void {
-    const { view_size } = viewerStore;
+    const view_size = viewerStore.view_size_of(sceneId);
     if (isSized(view_size)) {
       screenshot_size.value = {
         width: clampSize(view_size.width),
@@ -59,7 +64,7 @@ function useScreenshotSize(include_ui: Readonly<Ref<boolean>>): ScreenshotSizeSt
   function setWidth(value: number | null | undefined): void {
     if (typeof value === "number") {
       // Cap the edited side so the derived one stays within the bounds and keeps the ratio
-      const ratio = ratioOf(viewerStore.view_size);
+      const ratio = ratioOf(viewerStore.view_size_of(sceneId));
       const width = clampSize(Math.min(value, MAX_SCREENSHOT_SIZE * ratio));
       const height = clampSize(width / ratio);
       screenshot_size.value = { width, height };
@@ -68,7 +73,7 @@ function useScreenshotSize(include_ui: Readonly<Ref<boolean>>): ScreenshotSizeSt
 
   function setHeight(value: number | null | undefined): void {
     if (typeof value === "number") {
-      const ratio = ratioOf(viewerStore.view_size);
+      const ratio = ratioOf(viewerStore.view_size_of(sceneId));
       const height = clampSize(Math.min(value, MAX_SCREENSHOT_SIZE / ratio));
       const width = clampSize(height * ratio);
       screenshot_size.value = { width, height };

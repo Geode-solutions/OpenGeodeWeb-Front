@@ -54,7 +54,10 @@ describe("hybrid viewer resize", () => {
 
     await useHybridViewerViewport("scene_1").resize(WIDTH, HEIGHT);
 
-    expect(viewerStore.view_size).toStrictEqual({ width: ROUNDED_WIDTH, height: ROUNDED_HEIGHT });
+    expect(viewerStore.view_size_of("scene_1")).toStrictEqual({
+      width: ROUNDED_WIDTH,
+      height: ROUNDED_HEIGHT,
+    });
   });
 
   test("resize targets its own view", async () => {

@@ -44,9 +44,14 @@ describe("viewer store", () => {
       "set_view_size",
       () => {
         const viewerStore = useViewerStore();
-        expect(viewerStore.view_size).toStrictEqual({ width: 0, height: 0 });
-        viewerStore.set_view_size(VIEW_WIDTH, VIEW_HEIGHT);
-        expect(viewerStore.view_size).toStrictEqual({ width: VIEW_WIDTH, height: VIEW_HEIGHT });
+        expect(viewerStore.view_size_of("scene_1")).toStrictEqual({ width: 0, height: 0 });
+        viewerStore.set_view_size("scene_1", VIEW_WIDTH, VIEW_HEIGHT);
+        expect(viewerStore.view_size_of("scene_1")).toStrictEqual({
+          width: VIEW_WIDTH,
+          height: VIEW_HEIGHT,
+        });
+        // The size of a scene does not give the size of another one
+        expect(viewerStore.view_size_of("scene_2")).toStrictEqual({ width: 0, height: 0 });
       },
       TIMEOUT,
     );

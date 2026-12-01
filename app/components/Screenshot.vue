@@ -12,6 +12,7 @@ import fileDownload from "js-file-download";
 import { useClipboardItems } from "@vueuse/core";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { withViewerMarker } from "@ogw_front/composables/orientation_overlay";
 
@@ -41,8 +42,11 @@ const output_extension = ref<ViewerTakeScreenshotParams["output_extension"]>("pn
 const include_background = ref<boolean>(true);
 const include_ui = ref<boolean>(false);
 const screenshot_type = ref<string>("file");
-const { screenshot_size, displayed_size, resetSize, setWidth, setHeight } =
-  useScreenshotSize(include_ui);
+const sceneId = useSceneId();
+const { screenshot_size, displayed_size, resetSize, setWidth, setHeight } = useScreenshotSize(
+  sceneId,
+  include_ui,
+);
 
 const { copy } = useClipboardItems();
 
@@ -70,9 +74,10 @@ async function deliverScreenshot(blob: Blob | Uint8Array, current_filename: stri
 
 async function takeSceneScreenshot(current_filename: string): Promise<void> {
   const viewerStore = useViewerStore();
-  const dataStyleStore = useDataStyleStore();
+  const dataStyleStore = useDataStyleStore(sceneId);
   const schema = viewer_schemas.opengeodeweb_viewer.viewer.take_screenshot;
   const params = {
+    scene_id: sceneId,
     filename: current_filename,
     output_extension: output_extension.value,
     include_background: include_background.value,
@@ -80,6 +85,7 @@ async function takeSceneScreenshot(current_filename: string): Promise<void> {
   };
   // The front orientation overlay is not part of the viewer image: the viewer draws its marker for the capture
   await withViewerMarker(
+    sceneId,
     dataStyleStore.sceneStyle.orientation_widget,
     (args) => viewerStore.request(args),
     async () => {
