@@ -16,6 +16,7 @@ import {
 } from "@ogw_internal/stores/scenes/types";
 import {
   addToSceneStores,
+  copySceneView,
   deleteHiddenFromProject,
   disposeEverySceneStores,
   disposeSceneStores,
@@ -76,10 +77,12 @@ export const useScenesStore = defineStore("scenes", () => {
     );
   }
 
-  async function newScene(): Promise<SceneId> {
+  // The scene is prepared before it is shown: its views mount as soon as it is listed
+  async function newScene(prepare?: (sceneId: SceneId) => void): Promise<SceneId> {
     counter.value += 1;
     const sceneId = `scene_${counter.value}`;
     const view_id = await openViewerScene(sceneId);
+    prepare?.(sceneId);
     scenes.value.push({ id: sceneId, name: freeSceneName(scenes.value), view_id });
     contents.value[sceneId] = [];
     return sceneId;
@@ -91,7 +94,9 @@ export const useScenesStore = defineStore("scenes", () => {
       throw new Error(`A project shows at most ${MAX_SCENES} scenes`);
     }
     assertScene(scenes.value, sourceId);
-    const sceneId = await newScene();
+    const sceneId = await newScene((newSceneId) => {
+      copySceneView(sourceId, newSceneId);
+    });
     const content = [...(contents.value[sourceId] ?? [])];
     contents.value[sceneId] = content;
     await duplicateSceneStores(sourceId, sceneId, content);

@@ -79,7 +79,7 @@ async function deleteHiddenFromProject(
   );
 }
 
-// Copies what the source scene shows, its styles, its tree and its camera
+// Copies what the source scene shows, its styles and its tree
 async function duplicateSceneStores(
   sourceId: SceneId,
   sceneId: SceneId,
@@ -99,8 +99,11 @@ async function duplicateSceneStores(
   const treeviewStore = useTreeviewStore(sceneId);
   treeviewStore.importStores(useTreeviewStore(sourceId).exportStores());
   treeviewStore.finalizeImportSelection();
+}
 
-  // Applied by the scene's hybrid viewer once it is created
+// Applied by the hybrid viewer of the scene when it is created: copied before the scene is shown, as its viewer
+// Reads them as soon as it mounts
+function copySceneView(sourceId: SceneId, sceneId: SceneId): void {
   const hybridViewerStore = useHybridViewerStore(sceneId);
   const { zScale, camera_options } = useHybridViewerStore(sourceId).exportStores();
   hybridViewerStore.zScale = zScale;
@@ -134,6 +137,7 @@ async function disposeEverySceneStores(scenes: readonly SceneRecord[]): Promise<
 export {
   addToSceneStores,
   addToViewerScene,
+  copySceneView,
   deleteHiddenFromProject,
   disposeEverySceneStores,
   disposeSceneStores,

@@ -1,5 +1,6 @@
 // Third party imports
 import { type Mock, beforeEach, describe, expect, test, vi } from "vitest";
+import { toRaw, watch } from "vue";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
@@ -71,6 +72,30 @@ describe("scenes store", () => {
     expect(sentTo(request, viewer.add_to_scene)).toStrictEqual(["scene_1", "scene_2"]);
     expect(fakeSceneStore("dataStyle", "scene_2").applyAllStylesFromState).toHaveBeenCalledWith();
     expect(scenesStore.links).toStrictEqual([]);
+  });
+
+  test("a duplicated scene holds the camera of its source before it is shown", async () => {
+    const scenesStore = useScenesStore();
+    const camera_options = { position: [1, 2, 3] };
+    fakeSceneStore("hybridViewer", "scene_1").exportStores = (): object => ({
+      zScale: 2,
+      camera_options,
+    });
+    let shownWith: unknown = undefined;
+    watch(
+      () => scenesStore.scenes.length,
+      () => {
+        shownWith = structuredClone(
+          toRaw(fakeSceneStore("hybridViewer", "scene_2").camera_options),
+        );
+      },
+      { flush: "sync" },
+    );
+
+    await scenesStore.createScene("duplicate", "scene_1");
+
+    expect(shownWith).toStrictEqual(camera_options);
+    expect(fakeSceneStore("hybridViewer", "scene_2").zScale).toBe(2);
   });
 
   test("createScene duplicate_linked links camera and content", async () => {
