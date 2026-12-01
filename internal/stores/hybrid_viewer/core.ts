@@ -34,10 +34,18 @@ function createHybridViewerCore(sceneId: SceneId): HybridViewerCore {
   const is_picking = ref(false);
   const viewStream = ref<ViewStreamLike | undefined>(undefined);
 
-  // A closed scene releases its view and its local render window
+  // A closed scene releases its view and its local render window. The interactor may still animate a move,
+  // Which must not render the deleted window, and the timers of a move find no window left
   onScopeDispose(() => {
     viewStream.value?.delete();
-    genericRenderWindow.value?.delete();
+    const renderWindow = genericRenderWindow.value;
+    genericRenderWindow.value = undefined;
+    if (renderWindow) {
+      const interactor = renderWindow.getInteractor();
+      interactor.disable();
+      interactor.delete();
+      renderWindow.delete();
+    }
   });
 
   let renderPromise: Promise<void> | undefined = undefined;

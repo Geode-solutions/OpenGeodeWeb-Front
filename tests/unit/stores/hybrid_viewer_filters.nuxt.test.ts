@@ -65,6 +65,10 @@ describe("hybrid viewer filters", () => {
     holder.value = mockAs<typeof holder.value>({
       getRenderer: (): typeof renderer => renderer,
       getRenderWindow: (): { render: () => void } => ({ render: vi.fn<() => void>() }),
+      getInteractor: (): { disable: () => void; delete: () => void } => ({
+        disable: vi.fn<() => void>(),
+        delete: vi.fn<() => void>(),
+      }),
       delete: vi.fn<() => void>(),
     });
     request.mockImplementation(async (sent) => {

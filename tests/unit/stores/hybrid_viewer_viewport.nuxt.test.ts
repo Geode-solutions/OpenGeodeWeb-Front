@@ -5,6 +5,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 // Local imports
 import { Status } from "@ogw_front/utils/status";
 import { disposeSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
+import { mockAs } from "@ogw_tests/utils";
 import { mockViewer } from "@ogw_tests/unit/stores/scenes_helpers";
 import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerViewport } from "@ogw_internal/stores/hybrid_viewer/viewport";
@@ -27,6 +28,10 @@ function createdViewer(sceneId: string): Mock<SetSize> {
       setSize: vi.fn<SetSize>(),
     }),
     getRenderWindow: (): { render: () => void } => ({ render: vi.fn<() => void>() }),
+    getInteractor: (): { disable: () => void; delete: () => void } => ({
+      disable: vi.fn<() => void>(),
+      delete: vi.fn<() => void>(),
+    }),
     delete: vi.fn<() => void>(),
   };
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
@@ -89,5 +94,23 @@ describe("hybrid viewer close", () => {
     disposeSceneScope("scene_1");
 
     expect(releaseView).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  test("a closed scene stops its interactor before releasing its render window", () => {
+    const interactor = { disable: vi.fn<() => void>(), delete: vi.fn<() => void>() };
+    const releaseWindow = vi.fn<() => void>();
+    const holder = useHybridViewerCore("scene_1").genericRenderWindow;
+    holder.value = mockAs<typeof holder.value>({
+      getInteractor: (): typeof interactor => interactor,
+      delete: releaseWindow,
+    });
+
+    disposeSceneScope("scene_1");
+
+    // A move animated after the close must not render the deleted window, nor its timers find it
+    expect(interactor.disable).toHaveBeenCalledExactlyOnceWith();
+    expect(interactor.delete).toHaveBeenCalledExactlyOnceWith();
+    expect(releaseWindow).toHaveBeenCalledExactlyOnceWith();
+    expect(holder.value).toBeUndefined();
   });
 });
