@@ -4,6 +4,7 @@ import {
   type SceneBoundsInfo,
   alignCameraToMainCamera,
   computeSceneBoundsInfo,
+  followsSceneCenter,
   resolveActiveActors,
 } from "@ogw_front/utils/clipping_planes";
 import {
@@ -136,8 +137,9 @@ function useClippingPlanesWidget({
     }
     const center = getSceneCenter();
     for (const plane of planes.value) {
-      if (!plane.origin || isReset) {
+      if (!plane.origin || (isReset && followsSceneCenter(plane))) {
         plane.origin = [...center];
+        plane.sceneCenter = [...center];
       }
     }
     syncWidgets();

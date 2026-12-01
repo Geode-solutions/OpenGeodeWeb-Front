@@ -1,5 +1,9 @@
+import type {
+  ClippingItemId,
+  ClippingPlane,
+  ClippingPlaneIndex,
+} from "@ogw_front/composables/clipping_planes_widget_entries";
 import type { ColorRGBA, Opacity } from "@geode/opengeodeweb-viewer/schema_types";
-import type { ClippingPlaneIndex } from "@ogw_front/composables/clipping_planes_widget_entries";
 import type { Coordinates } from "@ogw_front/types/geometry";
 import type { CssColor } from "@ogw_front/types/ui";
 
@@ -44,6 +48,13 @@ function getPlaneCssColor(index: ClippingPlaneIndex): CssColor {
   return `rgb(${rgb.map((channel) => Math.round(channel * RGB_MAX_VALUE)).join(",")})`;
 }
 
+function hasCoordinatesChanged(
+  coordinates: Readonly<Coordinates>,
+  current: Readonly<Coordinates> | undefined,
+): boolean {
+  return coordinates.some((val, idx) => Math.abs(val - (current?.[idx] ?? 0)) > CHANGE_THRESHOLD);
+}
+
 function hasPlaneChanged(
   origin: Readonly<Coordinates>,
   normal: Readonly<Coordinates>,
@@ -54,9 +65,29 @@ function hasPlaneChanged(
     return true;
   }
   return (
-    origin.some((val, idx) => Math.abs(val - (currentOrigin[idx] ?? 0)) > CHANGE_THRESHOLD) ||
-    normal.some((val, idx) => Math.abs(val - (currentNormal?.[idx] ?? 0)) > CHANGE_THRESHOLD)
+    hasCoordinatesChanged(origin, currentOrigin) || hasCoordinatesChanged(normal, currentNormal)
   );
+}
+
+// A plane given an origin is placed at the scene center: it follows it until moved
+function createClippingPlane(
+  id: ClippingItemId,
+  origin: Coordinates | undefined,
+  normal: Coordinates,
+): ClippingPlane {
+  const sceneCenter = origin && [...origin];
+  return { id, origin, sceneCenter, normal, opacity: DEFAULT_PLANE_OPACITY };
+}
+
+// A plane follows the scene center until the user moves it away from the center it was placed at
+function followsSceneCenter({
+  origin,
+  sceneCenter,
+}: Readonly<Pick<ClippingPlane, "origin" | "sceneCenter">>): boolean {
+  if (!origin) {
+    return true;
+  }
+  return sceneCenter !== undefined && !hasCoordinatesChanged(origin, sceneCenter);
 }
 
 // How a part of a clipping plane widget is drawn: its opacity and its color
@@ -116,6 +147,8 @@ export {
   getPlaneRgbaColor,
   getPlaneCssColor,
   hasPlaneChanged,
+  createClippingPlane,
+  followsSceneCenter,
   getPlaneStyle,
 };
 export {

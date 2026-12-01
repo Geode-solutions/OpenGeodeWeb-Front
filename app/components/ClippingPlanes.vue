@@ -6,7 +6,7 @@ import type {
 import {
   DEBOUNCE_DELAY,
   DEFAULT_NORMALS,
-  DEFAULT_PLANE_OPACITY,
+  createClippingPlane,
   getPlaneRgbaColor,
 } from "@ogw_front/utils/clipping_planes";
 import ClippingPlaneCard from "@ogw_front/components/ClippingPlaneCard.vue";
@@ -36,7 +36,7 @@ function newItemId(): ClippingPlane["id"] {
   return lastItemId;
 }
 function createPlane(origin: ClippingPlane["origin"], normal: number[]): ClippingPlane {
-  return { id: newItemId(), origin, normal, opacity: DEFAULT_PLANE_OPACITY };
+  return createClippingPlane(newItemId(), origin, normal);
 }
 const planes = ref<ClippingPlane[]>([createPlane(undefined, [1, 0, 0])]);
 const allItems = computed(() => dataStore.registeredItems);
