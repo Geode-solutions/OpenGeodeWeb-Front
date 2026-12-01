@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { type SceneId, useScenesStore } from "@ogw_front/stores/scenes";
 import HybridRenderingView from "@ogw_front/components/HybridRenderingView.vue";
-import SceneTitleBar from "@ogw_front/components/Scene/SceneTitleBar.vue";
+import SceneOverlay from "@ogw_front/components/Scene/SceneOverlay.vue";
 import { provideSceneId } from "@ogw_front/composables/scene_id";
 
 interface Props {
@@ -21,13 +21,13 @@ provideSceneId(sceneId);
     data-testid="sceneView"
     @pointerdown.capture="scenesStore.setLastUsed(sceneId)"
   >
-    <SceneTitleBar />
     <div class="scene-body">
       <HybridRenderingView>
         <template #ui>
           <slot name="ui" :scene-id="sceneId"></slot>
         </template>
       </HybridRenderingView>
+      <SceneOverlay />
     </div>
   </div>
 </template>
@@ -38,6 +38,9 @@ provideSceneId(sceneId);
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+}
+.scene-view:hover :deep(.scene-overlay-actions) {
+  opacity: 1;
 }
 .scene-body {
   position: relative;

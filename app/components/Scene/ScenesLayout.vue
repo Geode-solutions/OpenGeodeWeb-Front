@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { MAX_SCENES, type SceneMode } from "@ogw_internal/stores/scenes/types";
 import { computed, ref } from "vue";
 import CrsOverlays from "@ogw_front/components/Viewer/CrsOverlays.vue";
-import SceneAddMenu from "@ogw_front/components/Scene/SceneAddMenu.vue";
 import SceneView from "@ogw_front/components/Scene/SceneView.vue";
 import { useScenesStore } from "@ogw_front/stores/scenes";
 
@@ -20,7 +18,6 @@ const rowFraction = ref(HALF);
 const sceneCount = computed(() => scenesStore.scenes.length);
 const hasTwoColumns = computed(() => sceneCount.value >= TWO_COLUMNS_FROM);
 const hasTwoRows = computed(() => sceneCount.value >= TWO_ROWS_FROM);
-const isFull = computed(() => sceneCount.value >= MAX_SCENES);
 
 const gridStyle = computed(() => ({
   gridTemplateColumns: hasTwoColumns.value
@@ -68,11 +65,6 @@ function startResize(axis: "column" | "row", event: PointerEvent): void {
   target.addEventListener("pointermove", move);
   target.addEventListener("pointerup", stop);
 }
-
-// A duplicate copies the scene last used, passed explicitly
-async function addScene(mode: SceneMode): Promise<void> {
-  await scenesStore.createScene(mode, scenesStore.lastUsedSceneId);
-}
 </script>
 
 <template>
@@ -105,9 +97,6 @@ async function addScene(mode: SceneMode): Promise<void> {
     </div>
     <!-- The CRS tools are global: one of each, the alignment follows the scene it was opened from -->
     <CrsOverlays />
-    <div class="scenes-actions d-flex flex-column align-center">
-      <SceneAddMenu :disabled="isFull" @select="addScene" />
-    </div>
   </div>
 </template>
 
@@ -121,11 +110,6 @@ async function addScene(mode: SceneMode): Promise<void> {
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;
-}
-.scenes-actions {
-  flex: none;
-  width: 40px;
-  padding-top: 4px;
 }
 .scene-separator {
   z-index: 10;

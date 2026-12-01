@@ -19,14 +19,17 @@ function getSceneView(window: Page, index: number): Locator {
   return getSceneViews(window).nth(index);
 }
 
-// A click in a scene makes it the one the plus menu duplicates
+// A press in a scene makes it the last used one, where the imports go
+// The press is dispatched: a click would land on the viewer or one of its overlays
 async function focusScene(window: Page, index: number): Promise<void> {
-  await getSceneView(window, index).getByTestId("sceneTitleBar").click();
-  await moveMouseOutOfTheWay(window);
+  await getSceneView(window, index).evaluate((element) => {
+    element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  });
 }
 
-async function addScene(window: Page, mode: SceneCreationMode): Promise<void> {
-  await window.getByTestId("sceneAdd").click();
+// The plus menu of a scene duplicates that scene
+async function addScene(window: Page, mode: SceneCreationMode, index = 0): Promise<void> {
+  await getSceneView(window, index).getByTestId("sceneAdd").click();
   await window.getByTestId(`sceneAdd_${mode}`).click();
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);

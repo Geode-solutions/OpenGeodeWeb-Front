@@ -19,12 +19,12 @@ const items: { mode: SceneMode; title: string }[] = [
 </script>
 
 <template>
-  <v-menu location="left" :disabled="disabled">
+  <v-menu location="bottom" :disabled="disabled">
     <template #activator="{ props: menuProps }">
       <v-btn
         v-bind="menuProps"
         icon="ph-plus"
-        size="small"
+        size="x-small"
         variant="text"
         :disabled="disabled"
         data-testid="sceneAdd"
