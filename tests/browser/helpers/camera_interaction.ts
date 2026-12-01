@@ -139,6 +139,7 @@ export {
   setZScaling,
   resetCamera,
   rotateCamera,
+  commitPointerPosition,
   toggleCenterOnClick,
   toggleGridScale,
   toggleCameraManager,

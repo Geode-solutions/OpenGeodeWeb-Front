@@ -2,6 +2,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 // Local imports
+import { commitPointerPosition } from "./camera_interaction";
 import { moveMouseOutOfTheWay } from "./app_interaction";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
@@ -45,17 +46,25 @@ async function unlinkScene(window: Page, index: number): Promise<void> {
 }
 
 // Turns the camera of one scene by dragging in its own viewer
+// The drag starts between the tree view and the toolbar overlays, which cover part of the canvas
 async function rotateSceneCamera(window: Page, index: number, deltaX: number): Promise<void> {
-  const canvas = getSceneView(window, index).getByTestId("hybridViewer").locator("canvas");
+  const sceneView = getSceneView(window, index);
+  const canvas = sceneView.getByTestId("hybridViewer").locator("canvas");
   const box = await canvas.boundingBox();
   if (!box) {
     throw new Error(`Could not get bounding box of the viewer of scene ${index}.`);
   }
-  const startX = box.x + box.width / 2;
+  const treeViewBox = await sceneView.locator(".treeview-container").first().boundingBox();
+  const toolbarBox = await sceneView.locator(".view-toolbar").first().boundingBox();
+  const freeLeft = treeViewBox ? treeViewBox.x + treeViewBox.width : box.x;
+  const freeRight = toolbarBox ? toolbarBox.x : box.x + box.width;
+  const startX = (freeLeft + freeRight) / 2;
   const startY = box.y + box.height / 2;
+  const endX = startX + deltaX;
   await window.mouse.move(startX, startY);
   await window.mouse.down();
-  await window.mouse.move(startX + deltaX, startY, { steps: ROTATE_DRAG_STEPS });
+  await window.mouse.move(endX, startY, { steps: ROTATE_DRAG_STEPS });
+  await commitPointerPosition(canvas, endX, startY);
   await window.mouse.up();
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
