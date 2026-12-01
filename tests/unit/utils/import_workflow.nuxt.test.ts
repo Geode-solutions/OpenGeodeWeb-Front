@@ -177,6 +177,37 @@ describe("import workflow", () => {
 
     expect(ids).toStrictEqual(["first_a", "first_b", "second"]);
   });
+
+  test("resets and renders every scene linked on content to the import scene", async () => {
+    setup().request.mockResolvedValueOnce({
+      data: [{ id: "model.og_brep", name: "model", viewer_object_type: "mesh" }],
+    });
+    useScenesStore().$patch((state) => {
+      state.scenes.push({ id: "scene_2", name: "Scene 2", view_id: "view_scene_2" });
+      state.contents.scene_2 = [];
+      state.links = [{ id: "link_1", sceneIds: ["scene_1", "scene_2"], channels: ["content"] }];
+    });
+    const viewers = ["scene_1", "scene_2"].map((id) => {
+      const store = useHybridViewerStore(id);
+      store.resetCamera = mockAs<typeof store.resetCamera>(vi.fn());
+      store.remoteRender = mockAs<typeof store.remoteRender>(vi.fn());
+      return store;
+    });
+    useDataStore().addItem = mockAs<ReturnType<typeof useDataStore>["addItem"]>(
+      vi.fn().mockImplementation(() => {
+        for (const store of viewers) {
+          store.hybridDb["model.og_brep"] = mockAs<(typeof store.hybridDb)[string]>({});
+        }
+      }),
+    );
+
+    await importWorkflow([{ filename: "model.og_brep", geode_object_type: "BRep" }], "scene_1");
+
+    for (const store of viewers) {
+      expect(store.resetCamera).toHaveBeenCalledWith();
+      expect(store.remoteRender).toHaveBeenCalledWith();
+    }
+  });
 });
 
 describe("import file", () => {

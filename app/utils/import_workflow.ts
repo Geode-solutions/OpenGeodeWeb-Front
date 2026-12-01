@@ -47,10 +47,25 @@ async function importFile(
   return dataIds;
 }
 
+function isSceneEmpty(sceneId: SceneId): boolean {
+  return Object.keys(useHybridViewerStore(sceneId).hybridDb).length === 0;
+}
+
+// The scenes that show at least one of the data, whether imported there or through a content link
+function scenesShowing(dataIds: readonly string[]): SceneId[] {
+  return Object.entries(useScenesStore().contents)
+    .filter(([, content]) => content.some((id) => dataIds.includes(id)))
+    .map(([id]) => id);
+}
+
 async function importFiles(files: readonly FileToImport[], sceneId: SceneId): Promise<string[]> {
-  const hybridViewerStore = useHybridViewerStore(sceneId);
   // Files are imported concurrently and the viewer only frames the first actor to arrive, so the camera is reset once everything is loaded
-  const wasSceneEmpty = Object.keys(hybridViewerStore.hybridDb).length === 0;
+  // Scenes linked on content get the data too: the emptiness is taken for every scene before the import
+  const emptyScenes = new Set(
+    useScenesStore()
+      .scenes.map((scene) => scene.id)
+      .filter((id) => isSceneEmpty(id)),
+  );
   const chunk_size = 5;
   const chunks: FileToImport[][] = [];
   for (let i = 0; i < files.length; i += chunk_size) {
@@ -81,11 +96,15 @@ async function importFiles(files: readonly FileToImport[], sceneId: SceneId): Pr
     await processChunk(chunkIndex + 1);
   }
   await processChunk(0);
-  const isSceneFilled = Object.keys(hybridViewerStore.hybridDb).length > 0;
-  if (wasSceneEmpty && isSceneFilled) {
-    hybridViewerStore.resetCamera();
-  }
-  await hybridViewerStore.remoteRender();
+  await Promise.all(
+    [...new Set([sceneId, ...scenesShowing(results)])].map(async (id) => {
+      const hybridViewerStore = useHybridViewerStore(id);
+      if (emptyScenes.has(id) && !isSceneEmpty(id)) {
+        hybridViewerStore.resetCamera();
+      }
+      await hybridViewerStore.remoteRender();
+    }),
+  );
   if (errors.length > 0) {
     throw new AggregateError(errors, `${errors.length} file(s) could not be imported`);
   }
