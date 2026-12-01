@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // oxlint-disable id-length since vuetify require { r,g,b} format to work
-import { formatColorString, parseColorString } from "@ogw_front/utils/color_picker";
+import { formatColorString, parseColorString, parseHexColor } from "@ogw_front/utils/color_picker";
 import type { ColorMode } from "@ogw_front/types/ui";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import { useCopyToClipboard } from "@ogw_front/composables/copy_to_clipboard";
@@ -23,6 +23,8 @@ const { pressed } = useMousePressed({ target: colorPickerWrapperRef });
 
 const model = defineModel<ColorRGBA>();
 const { copy, copied } = useCopyToClipboard();
+// Browser eye dropper: picks the color of any pixel on the screen (Chromium, Electron)
+const { isSupported: isEyeDropperSupported, open: openEyeDropper } = useEyeDropper();
 
 const currentMode = ref<ColorMode>(disabledAlpha ? "rgb" : "rgba");
 const colorInputText = ref("");
@@ -75,6 +77,29 @@ function toggleMode(): void {
 async function copyToClipboard(): Promise<void> {
   const { r: red, g: green, b: blue, a: alpha } = vuetifyColor.value;
   await copy(formatColorString({ red, green, blue, alpha }, currentMode.value));
+}
+
+async function pickScreenColor(): Promise<void> {
+  let result: { sRGBHex: string } | undefined = undefined;
+  try {
+    result = await openEyeDropper();
+  } catch {
+    // The user cancelled the pick (Escape)
+    return;
+  }
+  if (!result) {
+    return;
+  }
+  const picked = parseHexColor(result.sRGBHex);
+  if (!picked) {
+    return;
+  }
+  const { red, green, blue } = picked;
+  // A screen pixel has no transparency: keep the current alpha
+  const { a: alpha } = vuetifyColor.value;
+  vuetifyColor.value = { r: red, g: green, b: blue, a: alpha };
+  model.value = { red, green, blue, alpha };
+  updateInputTextFromColor(red, green, blue, alpha);
 }
 
 function parseAndApplyText(text: string): boolean {
@@ -189,21 +214,35 @@ watch(
           </v-btn>
         </div>
 
-        <v-btn
-          data-testid="copyColorBtn"
-          icon
-          density="compact"
-          variant="text"
-          size="small"
-          @click="copyToClipboard"
-          v-tooltip="'Copy to clipboard'"
-        >
-          <v-icon
-            :icon="copied ? 'ph-check' : 'ph-copy'"
-            size="14"
-            :color="copied ? 'success' : undefined"
-          />
-        </v-btn>
+        <div class="d-flex align-center ga-1">
+          <v-btn
+            v-if="isEyeDropperSupported"
+            data-testid="eyeDropperBtn"
+            icon
+            density="compact"
+            variant="text"
+            size="small"
+            @click="pickScreenColor"
+            v-tooltip="'Pick a color from the screen'"
+          >
+            <v-icon icon="ph-eyedropper" size="18" />
+          </v-btn>
+          <v-btn
+            data-testid="copyColorBtn"
+            icon
+            density="compact"
+            variant="text"
+            size="small"
+            @click="copyToClipboard"
+            v-tooltip="'Copy to clipboard'"
+          >
+            <v-icon
+              :icon="copied ? 'ph-check' : 'ph-copy'"
+              size="18"
+              :color="copied ? 'success' : undefined"
+            />
+          </v-btn>
+        </div>
       </div>
 
       <input
