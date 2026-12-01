@@ -30,14 +30,19 @@ interface Threshold {
   thresholdAttribute: ThresholdAttribute | undefined;
 }
 
-// A filter changes the data, which the viewer renders in the calling scene only: the other scenes showing it are
-// Rendered here
-async function renderOtherScenesShowing(sceneId: SceneId, ids: readonly DataId[]): Promise<void> {
+// The other scenes showing at least one of the data
+async function otherScenesShowing(sceneId: SceneId, ids: readonly DataId[]): Promise<SceneId[]> {
   const { contents } = await loadScenesStore();
-  const showing = Object.keys(contents).filter(
+  return Object.keys(contents).filter(
     (otherId) =>
       otherId !== sceneId && ids.some((dataId) => (contents[otherId] ?? []).includes(dataId)),
   );
+}
+
+// A filter changes the data, which the viewer renders in the calling scene only: the other scenes showing it are
+// Rendered here
+async function renderOtherScenesShowing(sceneId: SceneId, ids: readonly DataId[]): Promise<void> {
+  const showing = await otherScenesShowing(sceneId, ids);
   await Promise.all(
     showing.map(async (otherId) => {
       await useHybridViewerCore(otherId).remoteRender();
@@ -126,8 +131,14 @@ function useHybridViewerFilters(sceneId: SceneId): {
       schema: viewer_schemas.opengeodeweb_viewer.viewer.explode,
       params: { scene_id: sceneId, ids, explode_factor },
     });
-    explodeLightViewables(sceneId, exploded_bounds);
-    await useHybridViewerCamera(sceneId).syncRemoteCameraAsync();
+    // The explosion moves the shared data: the simplified view of every scene showing it follows
+    const sceneIds = [sceneId, ...(await otherScenesShowing(sceneId, ids))];
+    await Promise.all(
+      sceneIds.map(async (id) => {
+        explodeLightViewables(id, exploded_bounds);
+        await useHybridViewerCamera(id).syncRemoteCameraAsync();
+      }),
+    );
     await renderOtherScenesShowing(sceneId, ids);
   }
 
