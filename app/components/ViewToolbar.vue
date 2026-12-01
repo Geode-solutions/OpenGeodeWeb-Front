@@ -55,6 +55,12 @@ onKeyStroke("Escape", () => {
 
 <template>
   <v-container :class="[$style.floatToolbar, 'pa-0', 'view-toolbar']" width="auto">
+    <!-- The host view puts its own buttons first, above the camera tools -->
+    <v-row v-if="$slots.first" dense>
+      <v-col>
+        <slot name="first"></slot>
+      </v-col>
+    </v-row>
     <v-row v-for="camera_option in camera_options" :key="camera_option.testId" dense>
       <v-col>
         <v-menu

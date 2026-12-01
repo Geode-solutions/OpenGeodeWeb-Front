@@ -3,6 +3,7 @@ import ColormapQuickPicker from "@ogw_front/components/Viewer/Options/ColormapQu
 import HybridViewerTooltip from "@ogw_front/components/HybridViewerTooltip.vue";
 import type { Milliseconds } from "@ogw_front/types/time";
 import OrientationOverlay from "@ogw_front/components/Viewer/OrientationOverlay.vue";
+import SceneAddMenu from "@ogw_front/components/Scene/SceneAddMenu.vue";
 import ViewToolbar from "@ogw_front/components/ViewToolbar.vue";
 import ZoomBoxOverlay from "@ogw_front/components/ZoomBoxOverlay.vue";
 
@@ -121,7 +122,11 @@ async function handleClick(event: PointerEvent): Promise<void> {
         :block-ids="quickColormap.block_ids"
       />
       <ZoomBoxOverlay v-if="hybridViewerStore.is_zoom_box_active" />
-      <ViewToolbar />
+      <ViewToolbar>
+        <template #first>
+          <SceneAddMenu />
+        </template>
+      </ViewToolbar>
       <OrientationOverlay />
       <slot name="ui"></slot>
       <HybridViewerTooltip :container-width="elementWidth" :container-height="elementHeight" />
