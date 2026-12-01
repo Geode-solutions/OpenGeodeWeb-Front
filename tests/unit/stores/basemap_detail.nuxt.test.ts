@@ -9,6 +9,7 @@ import { useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -61,12 +62,12 @@ async function flush(): Promise<void> {
 
 // Changes the camera: it is not at rest until the delay has passed
 function moveCamera(): void {
-  const hybridViewerStore = useHybridViewerStore();
+  const hybridViewerStore = useHybridViewerStore("scene_1");
   hybridViewerStore.is_moving = true;
 }
 
 function zoomCamera(factor: number): void {
-  const camera = useHybridViewerStore().camera_options;
+  const camera = useHybridViewerStore("scene_1").camera_options;
   Object.assign(camera, {
     position: [0, 0, 100 * factor],
     distance: 100 * factor,
@@ -74,7 +75,7 @@ function zoomCamera(factor: number): void {
 }
 
 function panCameraSlightly(): void {
-  const camera = useHybridViewerStore().camera_options;
+  const camera = useHybridViewerStore("scene_1").camera_options;
   Object.assign(camera, { position: [5, 5, 100], focal_point: [5, 5, 0] });
 }
 
@@ -209,7 +210,11 @@ describe("basemap detail store", () => {
       vi.fn().mockResolvedValue({}),
     );
     dataStore.deregisterObject = mockAs<typeof dataStore.deregisterObject>(deregisterObject);
-    const hybridViewerStore = useHybridViewerStore();
+    // Scene 1 is shown, without asking the viewer
+    useScenesStore().$patch({
+      scenes: [{ id: "scene_1", name: "Scene 1", view_id: "view_scene_1" }],
+    });
+    const hybridViewerStore = useHybridViewerStore("scene_1");
     hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(
       vi.fn().mockResolvedValue(undefined),
     );
@@ -226,7 +231,7 @@ describe("basemap detail store", () => {
       },
     });
     const basemap = useBasemapStore();
-    const detail = useBasemapDetailStore();
+    const detail = useBasemapDetailStore("scene_1");
     await basemap.setMaps(["satellite"]);
     await flush();
     backRequest.mockClear();

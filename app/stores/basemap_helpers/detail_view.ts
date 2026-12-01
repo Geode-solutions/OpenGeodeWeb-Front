@@ -11,6 +11,7 @@ import back_schemas, {
 } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { BasemapGrid } from "./builds.js";
 import type { MapStyle } from "@ogw_front/utils/basemap_tree";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -36,10 +37,10 @@ interface DetailView {
 }
 
 // The stores are taken once: a call still running after a project reset reaches its own stores
-function useDetailView(): DetailView {
+function useDetailView(sceneId: SceneId): DetailView {
   const backStore = useBackStore();
   const crsStore = useCrsStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const hybridViewerStore = useHybridViewerStore(sceneId);
 
   function viewportSize(): [number, number] | undefined {
     // The store holds the render window in a holder: the vtk.js typing of its API is partial

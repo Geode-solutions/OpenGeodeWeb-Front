@@ -3,6 +3,7 @@ import type { BasemapBuildResponse } from "@geode/opengeodeweb-back/opengeodeweb
 import type { BasemapGrid } from "./builds.js";
 import type { DetailLayers } from "./detail_layers.js";
 import type { DetailMap } from "./detail_map.js";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useBasemapViewer } from "./viewer.js";
 import { useDebounceFn } from "@vueuse/core";
@@ -23,10 +24,10 @@ const REST_DELAY_MILLISECONDS = 250;
 const DETAIL_NAME = "basemap detail";
 
 // Builds the detail of a view for the basemap shown, unless a newer refresh or base came meanwhile
-function useBuildDetail(detail: DetailMap, layers: DetailLayers): BuildDetail {
+function useBuildDetail(sceneId: SceneId, detail: DetailMap, layers: DetailLayers): BuildDetail {
   const basemapStore = useBasemapStore();
   const { discardMap } = useBasemapViewer();
-  const { detailRequest } = useDetailView();
+  const { detailRequest } = useDetailView(sceneId);
   const { newRefresh, isObsolete } = detail;
 
   // Shown unless a newer refresh or base came while it was applied
@@ -71,11 +72,15 @@ function useBuildDetail(detail: DetailMap, layers: DetailLayers): BuildDetail {
 }
 
 // The visible area of the basemap at the zoom of the screen, built when the camera rests
-function useDetailRefresh(detail: DetailMap, layers: DetailLayers): DetailRefresh {
+function useDetailRefresh(
+  sceneId: SceneId,
+  detail: DetailMap,
+  layers: DetailLayers,
+): DetailRefresh {
   const basemapStore = useBasemapStore();
-  const hybridViewerStore = useHybridViewerStore();
-  const { viewportSize, currentView } = useDetailView();
-  const build = useBuildDetail(detail, layers);
+  const hybridViewerStore = useHybridViewerStore(sceneId);
+  const { viewportSize, currentView } = useDetailView(sceneId);
+  const build = useBuildDetail(sceneId, detail, layers);
   const { shown, clear } = detail;
 
   async function refresh(): Promise<void> {

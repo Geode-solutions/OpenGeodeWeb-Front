@@ -3,6 +3,7 @@ import type { ComputedRef } from "vue";
 import { sameCrs } from "@ogw_front/utils/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useScenesStore } from "@ogw_front/stores/scenes";
 
 interface Georeferenced {
   // A map needs at least one data in the project CRS to lie under
@@ -17,7 +18,7 @@ interface Georeferenced {
 // Project would be misplaced: only the data in the project CRS are under the basemap
 function useGeoreferenced(): Georeferenced {
   const crsStore = useCrsStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const scenesStore = useScenesStore();
 
   function georeferencedIds(): string[] {
     return crsStore.crsItems
@@ -32,9 +33,12 @@ function useGeoreferenced(): Georeferenced {
   function dataBounds(): Extent | undefined {
     const georeferenced = new Set(georeferencedIds());
     return boxesExtent(
-      Object.entries(hybridViewerStore.hybridDb)
-        .filter(([id]) => georeferenced.has(id))
-        .map(([, entry]) => entry.polydata.getBounds()),
+      // The scenes showing a data hold the same geometry: any of them gives its bounds
+      scenesStore.scenes.flatMap((scene) =>
+        Object.entries(useHybridViewerStore(scene.id).hybridDb)
+          .filter(([id]) => georeferenced.has(id))
+          .map(([, entry]) => entry.polydata.getBounds()),
+      ),
     );
   }
 
