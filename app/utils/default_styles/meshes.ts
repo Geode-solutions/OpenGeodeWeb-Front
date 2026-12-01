@@ -1,4 +1,9 @@
 import {
+  CURVE_EDGES_DEFAULT_COLOR,
+  CURVE_EDGES_DEFAULT_WIDTH,
+  EDGES_DEFAULT_VISIBILITY,
+} from "./constants";
+import {
   type MeshCellsStyle,
   type MeshEdgesStyle,
   type MeshPointsStyle,
@@ -48,7 +53,11 @@ function edgedCurveDefaultStyle(): EdgedCurveStyle {
   return {
     visibility: true,
     points: meshPointsDefaultStyle(),
-    edges: meshEdgesDefaultStyle(),
+    edges: meshEdgesDefaultStyle(
+      EDGES_DEFAULT_VISIBILITY,
+      CURVE_EDGES_DEFAULT_WIDTH,
+      CURVE_EDGES_DEFAULT_COLOR,
+    ),
   };
 }
 
