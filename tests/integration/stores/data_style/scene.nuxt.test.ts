@@ -29,7 +29,7 @@ describe("scene style", () => {
   });
 
   test("scene text color", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
     const viewerStore = useViewerStore();
     const color = { red: RED, green: 0, blue: 0, alpha: 1 };
     const spy = vi.spyOn(viewerStore, "request");
@@ -48,7 +48,7 @@ describe("scene style", () => {
   });
 
   test("quick text changes keep both values", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
     const viewerStore = useViewerStore();
     const color = { red: 0, green: 0, blue: BLUE, alpha: HALF };
     const spy = vi.spyOn(viewerStore, "request");
@@ -70,7 +70,7 @@ describe("scene style", () => {
   });
 
   test("scene orientation widget", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
     const viewerStore = useViewerStore();
     const spy = vi.spyOn(viewerStore, "request");
     await dataStyleStore.setSceneOrientationWidget("compass");
@@ -85,7 +85,7 @@ describe("scene style", () => {
   });
 
   test("export then import scene style", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
     await dataStyleStore.setSceneFontFamily("times");
     // A saved project goes through JSON, which strips the live reactive proxies
     // oxlint-disable-next-line unicorn/prefer-structured-clone, no-unsafe-type-assertion -- JSON round-trip of a known-shape snapshot.

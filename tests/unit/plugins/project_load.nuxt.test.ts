@@ -38,7 +38,7 @@ vi.mock(import("@ogw_front/stores/hybrid_viewer"), async (importOriginal) => {
       save: () => void;
       load: () => void;
     } => {
-      const store = actual.useHybridViewerStore();
+      const store = actual.useHybridViewerStore("scene_1");
       store.initHybridViewer = vi.fn(async (): Promise<void> => {
         await Promise.resolve();
       });
@@ -65,9 +65,9 @@ describe("project import", () => {
     const stores = {
       app: useAppStore(),
       dataBase: useDataStore(),
-      treeview: useTreeviewStore(),
-      dataStyle: useDataStyleStore(),
-      hybrid: useHybridViewerStore(),
+      treeview: useTreeviewStore("scene_1"),
+      dataStyle: useDataStyleStore("scene_1"),
+      hybrid: useHybridViewerStore("scene_1"),
     };
 
     // NOTE: the real `useDataStore().importStores` now expects
@@ -134,7 +134,7 @@ describe("project import", () => {
     expect(item).toBeDefined();
     expect(item?.data_id).toBe("abc123");
 
-    const style = await database.data_style?.get("abc123");
+    const style = await database.data_style?.get(["scene_1", "abc123"]);
     expect(style).toBeDefined();
     expect(style?.data_id).toBe("abc123");
   });

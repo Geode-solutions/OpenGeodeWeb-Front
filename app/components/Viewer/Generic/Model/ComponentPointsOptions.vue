@@ -13,6 +13,7 @@ import ViewerOptionsSizeSlider from "@ogw_front/components/Viewer/Options/Slider
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 interface PointsTarget {
   componentType: "Surface" | "Line" | "Block";
@@ -27,8 +28,9 @@ interface Props {
 
 const { modelId, targets, referenceComponentId = undefined } = defineProps<Props>();
 
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const sceneId = useSceneId();
+const dataStyleStore = useDataStyleStore(sceneId);
+const hybridViewerStore = useHybridViewerStore(sceneId);
 
 // Each component type exposes its own points functions in the data style store
 const POINTS_STYLES = {

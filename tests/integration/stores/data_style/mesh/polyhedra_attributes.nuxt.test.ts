@@ -32,7 +32,7 @@ describe("mesh polyhedra", () => {
 
   describe("polyhedra vertex attribute", () => {
     test("coloring vertex attribute", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
 
       const spy = vi.spyOn(viewerStore, "request");
@@ -61,7 +61,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("stored configs 1 - select attribute points and item 2", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const vertex_attribute = { name: "points", item: 2 };
       await dataStyleStore.setMeshPolyhedraVertexAttributeName(id, vertex_attribute.name);
       await dataStyleStore.setMeshPolyhedraVertexAttributeItem(id, vertex_attribute.item);
@@ -70,7 +70,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       await dataStyleStore.setMeshPolyhedraVertexAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshPolyhedraVertexAttributeColorMap(id, "budaS");
       expect(dataStyleStore.meshPolyhedraVertexAttributeRange(id)).toStrictEqual(range);
@@ -78,7 +78,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("stored configs 3 - select polyhedra_around_vertex", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       await dataStyleStore.setMeshPolyhedraVertexAttributeName(id, "polyhedra_around_vertex");
       await dataStyleStore.setMeshPolyhedraVertexAttributeItem(id, 0);
       expect(dataStyleStore.meshPolyhedraVertexAttributeName(id)).toBe("polyhedra_around_vertex");
@@ -86,7 +86,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("stored configs 4 - switch back to points and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const vertex_attribute = { name: "points", item: 2 };
       await dataStyleStore.setMeshPolyhedraVertexAttributeName(id, vertex_attribute.name);
       expect(dataStyleStore.meshPolyhedraVertexAttributeName(id)).toBe(vertex_attribute.name);
@@ -98,7 +98,7 @@ describe("mesh polyhedra", () => {
 
   describe("polyhedra polyhedron attribute", () => {
     test("polyhedra polyhedron attribute", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
 
       const spy = vi.spyOn(viewerStore, "request");
@@ -129,7 +129,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("stored configs 1 - select attribute tetrahedron_vertices and item 2", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const polyhedron_attribute = { name: "tetrahedron_vertices", item: 2 };
       await dataStyleStore.setMeshPolyhedraPolyhedronAttributeName(id, polyhedron_attribute.name);
       await dataStyleStore.setMeshPolyhedraPolyhedronAttributeItem(id, polyhedron_attribute.item);
@@ -142,7 +142,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       await dataStyleStore.setMeshPolyhedraPolyhedronAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshPolyhedraPolyhedronAttributeColorMap(id, "budaS");
       expect(dataStyleStore.meshPolyhedraPolyhedronAttributeRange(id)).toStrictEqual(range);
@@ -150,7 +150,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("stored configs 3 - select tetrahedron_adjacents", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       await dataStyleStore.setMeshPolyhedraPolyhedronAttributeName(id, "tetrahedron_adjacents");
       await dataStyleStore.setMeshPolyhedraPolyhedronAttributeItem(id, 0);
       expect(dataStyleStore.meshPolyhedraPolyhedronAttributeName(id)).toBe("tetrahedron_adjacents");
@@ -158,7 +158,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("stored configs 4 - switch back to tetrahedron_vertices and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const polyhedron_attribute = { name: "tetrahedron_vertices", item: 2 };
       await dataStyleStore.setMeshPolyhedraPolyhedronAttributeName(id, polyhedron_attribute.name);
       expect(dataStyleStore.meshPolyhedraPolyhedronAttributeName(id)).toBe(

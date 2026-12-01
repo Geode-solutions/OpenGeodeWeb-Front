@@ -31,7 +31,7 @@ describe("mesh edges", () => {
 
   describe("edges", () => {
     test("edges visibility", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
@@ -52,7 +52,7 @@ describe("mesh edges", () => {
     });
 
     test("edges color red", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
@@ -74,7 +74,7 @@ describe("mesh edges", () => {
 
     describe("edges vertex attribute", () => {
       test("coloring vertex attribute", async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("scene_1");
         const viewerStore = useViewerStore();
 
         const spy = vi.spyOn(viewerStore, "request");
@@ -103,7 +103,7 @@ describe("mesh edges", () => {
       });
 
       test("stored configs 1 - select attribute points and item 2", async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("scene_1");
         const vertex_attribute = { name: "points", item: 2 };
         await dataStyleStore.setMeshEdgesVertexAttributeName(id, vertex_attribute.name);
         await dataStyleStore.setMeshEdgesVertexAttributeItem(id, vertex_attribute.item);
@@ -112,7 +112,7 @@ describe("mesh edges", () => {
       });
 
       test("stored configs 2 - set range and colormap", async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("scene_1");
         await dataStyleStore.setMeshEdgesVertexAttributeRange(id, range[0], range[1]);
         await dataStyleStore.setMeshEdgesVertexAttributeColorMap(id, "budaS");
         expect(dataStyleStore.meshEdgesVertexAttributeRange(id)).toStrictEqual(range);
@@ -120,7 +120,7 @@ describe("mesh edges", () => {
       });
 
       test("stored configs 3 - select edges_around_vertex", async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("scene_1");
         await dataStyleStore.setMeshEdgesVertexAttributeName(id, "edges_around_vertex");
         await dataStyleStore.setMeshEdgesVertexAttributeItem(id, 0);
         expect(dataStyleStore.meshEdgesVertexAttributeName(id)).toBe("edges_around_vertex");
@@ -128,7 +128,7 @@ describe("mesh edges", () => {
       });
 
       test("stored configs 4 - switch back to points and verify restoration", async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("scene_1");
         const vertex_attribute = { name: "points", item: 2 };
         await dataStyleStore.setMeshEdgesVertexAttributeName(id, vertex_attribute.name);
         expect(dataStyleStore.meshEdgesVertexAttributeName(id)).toBe(vertex_attribute.name);

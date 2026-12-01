@@ -33,7 +33,7 @@ describe("mesh polygons", () => {
 
   describe("polygons polygon attribute", () => {
     test("coloring polygon attribute", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const polygon_attribute = {
@@ -63,7 +63,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 1 - select attribute test_attribute and item 2", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const polygon_attribute = { name: "test_attribute", item: 2 };
       await dataStyleStore.setMeshPolygonsPolygonAttributeName(id, polygon_attribute.name);
       await dataStyleStore.setMeshPolygonsPolygonAttributeItem(id, polygon_attribute.item);
@@ -72,7 +72,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       await dataStyleStore.setMeshPolygonsPolygonAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshPolygonsPolygonAttributeColorMap(id, "budaS");
       expect(dataStyleStore.meshPolygonsPolygonAttributeRange(id)).toStrictEqual(range);
@@ -80,7 +80,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 3 - select dummy_attribute", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       await dataStyleStore.setMeshPolygonsPolygonAttributeName(id, "dummy_attribute");
       await dataStyleStore.setMeshPolygonsPolygonAttributeItem(id, 0);
       expect(dataStyleStore.meshPolygonsPolygonAttributeName(id)).toBe("dummy_attribute");
@@ -88,7 +88,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 4 - switch back to test_attribute and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const polygon_attribute = { name: "test_attribute", item: 2 };
       await dataStyleStore.setMeshPolygonsPolygonAttributeName(id, polygon_attribute.name);
       expect(dataStyleStore.meshPolygonsPolygonAttributeName(id)).toBe(polygon_attribute.name);
@@ -100,7 +100,7 @@ describe("mesh polygons", () => {
 
   describe("polygons active coloring", () => {
     test("coloring color", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const coloringName = "constant";
       const result = dataStyleStore.setMeshPolygonsActiveColoring(id, coloringName);
@@ -111,7 +111,7 @@ describe("mesh polygons", () => {
     });
 
     test("coloring vertex", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshPolygonsVertexAttributeName(id, default_vertex_attribute.name);
       const coloringName = "vertex";
@@ -123,7 +123,7 @@ describe("mesh polygons", () => {
     });
 
     test("coloring vertex restores the opacity", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       await dataStyleStore.setMeshPolygonsActiveColoring(id, "vertex");
@@ -140,7 +140,7 @@ describe("mesh polygons", () => {
     });
 
     test("coloring polygon", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshPolygonsPolygonAttributeName(id, default_polygon_attribute.name);
       const coloringName = "polygon";
@@ -152,7 +152,7 @@ describe("mesh polygons", () => {
     });
 
     test("coloring textures without textures", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const coloringName = "textures";
@@ -171,7 +171,7 @@ describe("mesh polygons", () => {
   });
 
   test("polygons apply default style", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
     const viewerStore = useViewerStore();
     const result = dataStyleStore.applyMeshPolygonsStyle(id);
     expect(result).toBeInstanceOf(Promise);

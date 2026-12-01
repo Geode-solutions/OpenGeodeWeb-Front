@@ -34,7 +34,7 @@ describe("mesh polygons vertex time series", () => {
   });
 
   test("sends the time step array name to the viewer", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
     const viewerStore = useViewerStore();
     const spy = vi.spyOn(viewerStore, "request");
     await dataStyleStore.setMeshPolygonsVertexAttribute(id, vertex_attribute);
@@ -53,7 +53,7 @@ describe("mesh polygons vertex time series", () => {
   });
 
   test("keeps the range when the time step changes", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
     await dataStyleStore.setMeshPolygonsVertexAttributeRange(id, MINIMUM_RANGE, MAXIMUM_RANGE);
     await dataStyleStore.setMeshPolygonsVertexAttributeTimeStep(id, 1);
     expect(dataStyleStore.meshPolygonsVertexAttributeRange(id)).toStrictEqual([
@@ -63,7 +63,7 @@ describe("mesh polygons vertex time series", () => {
   });
 
   test("keeps the time step when styles are re-applied", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
     const viewerStore = useViewerStore();
     await dataStyleStore.setMeshPolygonsActiveColoring(id, "vertex");
     const spy = vi.spyOn(viewerStore, "request");
@@ -81,7 +81,7 @@ describe("mesh polygons vertex time series", () => {
   });
 
   test("shares the time step between cards showing the same series", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
     const viewerStore = useViewerStore();
     await dataStyleStore.setMeshPointsVertexAttribute(id, { ...vertex_attribute });
     await dataStyleStore.setMeshPointsActiveColoring(id, "vertex");
@@ -102,7 +102,7 @@ describe("mesh polygons vertex time series", () => {
   });
 
   test("sends the plain name for a non temporal attribute", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
     const viewerStore = useViewerStore();
     const spy = vi.spyOn(viewerStore, "request");
     await dataStyleStore.setMeshPolygonsVertexAttribute(id, {

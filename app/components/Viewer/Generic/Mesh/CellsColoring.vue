@@ -22,9 +22,11 @@ import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Opti
 import { useBatchStyleModel } from "@ogw_front/composables/batch_style_model";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const sceneId = useSceneId();
+const dataStyleStore = useDataStyleStore(sceneId);
+const hybridViewerStore = useHybridViewerStore(sceneId);
 const { applyBatchStyle } = useBatchStyle();
 
 interface Props {

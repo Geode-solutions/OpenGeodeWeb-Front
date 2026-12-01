@@ -9,6 +9,7 @@ import type { JsonRpcSchema } from "@ogw_shared/utils/types";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 // Elements colored by the same attribute, with the store and back accesses of their data
 interface AttributeColoring {
@@ -67,7 +68,8 @@ function attributeSchemas(prefix: string, activeColoring: string): AttributeSche
 // Colormap, range and time step of the attributes colored by a scalar bar
 function useAttributeColoringStyle(colorings: Ref<AttributeColoring[]>): AttributeColoringStyle {
   const backStore = useBackStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const sceneId = useSceneId();
+  const hybridViewerStore = useHybridViewerStore(sceneId);
 
   const currentTimeSteps = ref<number[]>([]);
   const temporalColoring = shallowRef<AttributeColoring | undefined>(undefined);

@@ -36,7 +36,7 @@ describe("model points", () => {
 
   describe("points visibility", () => {
     test("visibility true", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
@@ -61,7 +61,7 @@ describe("model points", () => {
 
   describe("points size", () => {
     test("size 20", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const size = 20;
       const spy = vi.spyOn(viewerStore, "request");
@@ -85,7 +85,7 @@ describe("model points", () => {
   });
   describe("points style", () => {
     test("points apply style", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyModelPointsStyle(id);
       expect(result).toBeInstanceOf(Promise);

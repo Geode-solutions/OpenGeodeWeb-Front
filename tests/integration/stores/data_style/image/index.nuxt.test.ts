@@ -33,13 +33,13 @@ describe("image", () => {
   test("a raster image is imported as an image", async () => {
     const item = await useDataStore().item(id);
     expect(item.viewer_object_type).toBe("image");
-    expect(useDataStyleStore().imageVisibility(id)).toBe(true);
-    expect(useDataStyleStore().imageOpacity(id)).toBe(1);
+    expect(useDataStyleStore("scene_1").imageVisibility(id)).toBe(true);
+    expect(useDataStyleStore("scene_1").imageOpacity(id)).toBe(1);
   });
 
   describe("image visibility", () => {
     test.each([false, true])("visibility %s", async (visibility) => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       await dataStyleStore.setVisibility(id, visibility);
@@ -57,7 +57,7 @@ describe("image", () => {
 
   describe("image opacity", () => {
     test("opacity", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       await dataStyleStore.setImageOpacity(id, OPACITY);
@@ -75,7 +75,7 @@ describe("image", () => {
 
   describe("apply image default style", () => {
     test("apply image default style", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.applyImageStyle(id);
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -84,9 +84,9 @@ describe("image", () => {
 
   describe("raster image 3d", () => {
     test("is imported and styled as an image", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
-      const [imported] = await importFile("test.og_img3d", "RasterImage3D");
+      const [imported] = await importFile("test.og_img3d", "RasterImage3D", "scene_1");
       const id3d = assertDefined(imported, "No object imported from test.og_img3d");
       const item = await useDataStore().item(id3d);
       expect(item.viewer_object_type).toBe("image");

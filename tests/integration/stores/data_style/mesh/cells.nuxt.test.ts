@@ -48,7 +48,7 @@ describe("mesh cells", () => {
 
   describe("cells visibility", () => {
     test("visibility true", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
@@ -71,7 +71,7 @@ describe("mesh cells", () => {
 
   describe("cells color", () => {
     test("color red", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
@@ -106,7 +106,7 @@ describe("mesh cells", () => {
     });
 
     test("coloring vertex attribute - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const vertex_attribute = { name: "points", item: 2 };
@@ -133,7 +133,7 @@ describe("mesh cells", () => {
     });
 
     test("coloring vertex attribute - item switching", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const schema = mesh_cells_schemas.attribute.vertex.attribute;
@@ -179,7 +179,7 @@ describe("mesh cells", () => {
     });
 
     test("stored configs - restore previous item config", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       await dataStyleStore.setMeshCellsVertexAttributeItem(id, 0);
       const storedConfig0 = dataStyleStore.meshCellsVertexAttributeStoredConfig(id, "points", 0);
       await dataStyleStore.setMeshCellsVertexAttribute(id, {
@@ -198,7 +198,7 @@ describe("mesh cells", () => {
     });
 
     test("stored configs - select polygon_arround_vertex", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const result = dataStyleStore.setMeshCellsVertexAttribute(id, {
         name: "polygon_arround_vertex",
         item: 0,
@@ -215,7 +215,7 @@ describe("mesh cells", () => {
     });
 
     test("stored configs - switch back to points and verify state restoration", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const vertex_attribute = { name: "points", item: 2 };
       const result = dataStyleStore.setMeshCellsVertexAttribute(id, {
         name: vertex_attribute.name,
@@ -235,7 +235,7 @@ describe("mesh cells", () => {
 
   describe("cells cell attribute", () => {
     test("coloring cell attribute", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const cell_attribute = {
@@ -265,7 +265,7 @@ describe("mesh cells", () => {
     });
 
     test("stored configs 1 - select attribute RGB_data and item 2", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const cell_attribute = { name: "RGB_data", item: 2 };
       await dataStyleStore.setMeshCellsCellAttributeName(id, cell_attribute.name);
       await dataStyleStore.setMeshCellsCellAttributeItem(id, cell_attribute.item);
@@ -274,7 +274,7 @@ describe("mesh cells", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       await dataStyleStore.setMeshCellsCellAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshCellsCellAttributeColorMap(id, "budaS");
       expect(dataStyleStore.meshCellsCellAttributeRange(id)).toStrictEqual(range);
@@ -282,7 +282,7 @@ describe("mesh cells", () => {
     });
 
     test("stored configs 3 - select dummy_attribute", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       await dataStyleStore.setMeshCellsCellAttributeName(id, "dummy_attribute");
       await dataStyleStore.setMeshCellsCellAttributeItem(id, 0);
       expect(dataStyleStore.meshCellsCellAttributeName(id)).toBe("dummy_attribute");
@@ -290,7 +290,7 @@ describe("mesh cells", () => {
     });
 
     test("stored configs 4 - switch back to RGB_data and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const cell_attribute = { name: "RGB_data", item: 2 };
       await dataStyleStore.setMeshCellsCellAttributeName(id, cell_attribute.name);
       expect(dataStyleStore.meshCellsCellAttributeName(id)).toBe(cell_attribute.name);
@@ -302,7 +302,7 @@ describe("mesh cells", () => {
 
   describe("cells active coloring", () => {
     test("coloring color", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const coloringName = "constant";
       const result = dataStyleStore.setMeshCellsActiveColoring(id, coloringName);
@@ -313,7 +313,7 @@ describe("mesh cells", () => {
     });
 
     test("coloring vertex", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshCellsVertexAttribute(id, {
         name: default_vertex_attribute.name,
@@ -331,7 +331,7 @@ describe("mesh cells", () => {
     });
 
     test("coloring cell", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshCellsCellAttributeName(id, default_cell_attribute.name);
       const coloringName = "cell";
@@ -344,7 +344,7 @@ describe("mesh cells", () => {
   });
 
   test("cells apply default style", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
     const viewerStore = useViewerStore();
     const result = dataStyleStore.applyMeshCellsStyle(id);
     expect(result).toBeInstanceOf(Promise);
@@ -354,7 +354,7 @@ describe("mesh cells", () => {
 
   describe("points vertex attribute", () => {
     test("points vertex attribute", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const vertex_attribute = {

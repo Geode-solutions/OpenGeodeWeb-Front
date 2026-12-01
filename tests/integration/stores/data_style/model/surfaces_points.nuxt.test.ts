@@ -52,7 +52,7 @@ describe("model surfaces points", () => {
   test(
     "surfaces points visibility and size",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const surface_ids = await dataStore.getSurfacesGeodeIds(id);
@@ -94,7 +94,7 @@ describe("model surfaces points", () => {
   test(
     "single surface points color with opacity",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const surface_id = firstElement(await dataStore.getSurfacesGeodeIds(id));
@@ -120,7 +120,7 @@ describe("model surfaces points", () => {
   test(
     "surfaces points vertex attribute",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const surface_ids = await dataStore.getSurfacesGeodeIds(id);
@@ -165,7 +165,7 @@ describe("model surfaces points", () => {
   test(
     "model points visibility overrides components points",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const dataStore = useDataStore();
       const surface_id = firstElement(await dataStore.getSurfacesGeodeIds(id));
       await dataStyleStore.setModelPointsVisibility(id, false);

@@ -34,7 +34,7 @@ describe("model time series", () => {
   });
 
   test("sends the time step array name for the surfaces", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
     const viewerStore = useViewerStore();
     const dataStore = useDataStore();
     const surface_ids = await dataStore.getSurfacesGeodeIds(id);
@@ -60,7 +60,7 @@ describe("model time series", () => {
   });
 
   test("keeps one time step per component type", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
     const dataStore = useDataStore();
     const surface_ids = await dataStore.getSurfacesGeodeIds(id);
     const line_ids = await dataStore.getLinesGeodeIds(id);

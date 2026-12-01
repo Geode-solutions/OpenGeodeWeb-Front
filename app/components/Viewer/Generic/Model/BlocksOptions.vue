@@ -14,6 +14,7 @@ import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwi
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 interface Props {
   modelId: string;
@@ -31,8 +32,9 @@ const {
   activeTab = undefined,
 } = defineProps<Props>();
 
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const sceneId = useSceneId();
+const dataStyleStore = useDataStyleStore(sceneId);
+const hybridViewerStore = useHybridViewerStore(sceneId);
 
 const referenceBlockId = computed<string | undefined>(() =>
   collections ? targetBlockIds[0] : undefined,

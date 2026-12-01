@@ -9,6 +9,7 @@ import {
 import type { ModelId } from "@ogw_front/types/identifiers";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 // Components of the same type colored by the same attribute share the store methods, e.g. "modelBlocksPolyhedronAttributeName"
 interface ComponentGroup {
@@ -45,7 +46,8 @@ export function useModelAttributeStyle(
   modelIdRef: Ref<string>,
   blockViewerIdsRef: Ref<number[]>,
 ): AttributeColoringStyle {
-  const dataStyleStore = useDataStyleStore();
+  const sceneId = useSceneId();
+  const dataStyleStore = useDataStyleStore(sceneId);
   const dataStore = useDataStore();
 
   const colorings = shallowRef<AttributeColoring[]>([]);

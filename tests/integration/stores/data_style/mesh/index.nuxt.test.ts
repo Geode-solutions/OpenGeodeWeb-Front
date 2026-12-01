@@ -28,7 +28,7 @@ describe("mesh", () => {
 
   describe("mesh visibility", () => {
     test("visibility true", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
@@ -51,7 +51,7 @@ describe("mesh", () => {
 
   describe("apply mesh default style", () => {
     test("apply mesh default style", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyMeshStyle(id);
       expect(result).toBeInstanceOf(Promise);

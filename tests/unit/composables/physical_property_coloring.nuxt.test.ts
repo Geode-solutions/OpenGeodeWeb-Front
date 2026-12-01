@@ -1,6 +1,7 @@
 // oxlint-disable no-magic-numbers
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { runInScene } from "@ogw_tests/utils";
 
 // Local imports
 import type { PhysicalPropertyNode } from "@ogw_front/utils/physical_properties_tree";
@@ -54,7 +55,7 @@ describe("physical property coloring", () => {
   });
 
   test("colors the components carrying the property by its attribute", async () => {
-    const { isColoredBy, toggleColoring } = usePhysicalPropertyColoring(MODEL_ID);
+    const { isColoredBy, toggleColoring } = runInScene(() => usePhysicalPropertyColoring(MODEL_ID));
     expect(isColoredBy(POROSITY_NODE)).toBe(false);
 
     await toggleColoring(POROSITY_NODE);
@@ -73,7 +74,7 @@ describe("physical property coloring", () => {
   test("a second click gives the components their constant color back", async () => {
     style.activeColoring = "polyhedron";
     style.attributeName = "porosity_attribute";
-    const { isColoredBy, toggleColoring } = usePhysicalPropertyColoring(MODEL_ID);
+    const { isColoredBy, toggleColoring } = runInScene(() => usePhysicalPropertyColoring(MODEL_ID));
     expect(isColoredBy(POROSITY_NODE)).toBe(true);
 
     await toggleColoring(POROSITY_NODE);
@@ -85,7 +86,7 @@ describe("physical property coloring", () => {
   test("another attribute of the same element is not this property coloring", () => {
     style.activeColoring = "polyhedron";
     style.attributeName = "other";
-    const { isColoredBy } = usePhysicalPropertyColoring(MODEL_ID);
+    const { isColoredBy } = runInScene(() => usePhysicalPropertyColoring(MODEL_ID));
     expect(isColoredBy(POROSITY_NODE)).toBe(false);
   });
 });

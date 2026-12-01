@@ -47,7 +47,7 @@ describe("model edges", () => {
 
   describe("edges visibility", () => {
     test("visibility true", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
@@ -71,7 +71,7 @@ describe("model edges", () => {
   });
   describe("edges width", () => {
     test("model edges width overrides components", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const surface_id = firstElement(await dataStore.getSurfacesGeodeIds(id));
@@ -93,7 +93,7 @@ describe("model edges", () => {
   });
   describe("edges style", () => {
     test("edges apply style", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyModelEdgesStyle(id);
       expect(result).toBeInstanceOf(Promise);

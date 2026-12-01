@@ -8,14 +8,16 @@ import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useBatchStyle } from "@ogw_front/composables/batch_style";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 interface CapabilityConfig {
   available?: boolean;
   hasColorMap?: boolean;
 }
 
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const sceneId = useSceneId();
+const dataStyleStore = useDataStyleStore(sceneId);
+const hybridViewerStore = useHybridViewerStore(sceneId);
 const { applyBatchStyle } = useBatchStyle();
 
 interface Props {

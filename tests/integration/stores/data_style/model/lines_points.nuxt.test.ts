@@ -52,7 +52,7 @@ describe("model lines points", () => {
   test(
     "lines points visibility and size",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const line_ids = await dataStore.getLinesGeodeIds(id);
@@ -94,7 +94,7 @@ describe("model lines points", () => {
   test(
     "single line points color with opacity",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const line_id = firstElement(await dataStore.getLinesGeodeIds(id));
@@ -120,7 +120,7 @@ describe("model lines points", () => {
   test(
     "lines points vertex attribute",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const line_ids = await dataStore.getLinesGeodeIds(id);

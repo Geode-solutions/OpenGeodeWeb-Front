@@ -33,7 +33,7 @@ describe("mesh polyhedra", () => {
 
   describe("polyhedra", () => {
     test("polyhedra visibility", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
@@ -54,7 +54,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("polyhedra color red", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
@@ -75,7 +75,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("coloring color", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const coloringName = "constant";
       const result = dataStyleStore.setMeshPolyhedraActiveColoring(id, coloringName);
@@ -86,7 +86,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("coloring vertex", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshPolyhedraVertexAttributeName(id, default_vertex_attribute.name);
       const coloringName = "vertex";
@@ -98,7 +98,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("coloring polyhedron", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshPolyhedraPolyhedronAttributeName(
         id,
@@ -114,7 +114,7 @@ describe("mesh polyhedra", () => {
   });
 
   test("polyhedra apply default style", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("scene_1");
     const viewerStore = useViewerStore();
     const result = dataStyleStore.applyMeshPolyhedraStyle(id);
     expect(result).toBeInstanceOf(Promise);
@@ -124,7 +124,7 @@ describe("mesh polyhedra", () => {
 
   describe("points vertex attribute", () => {
     test("points vertex attribute", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const vertex_attribute = {

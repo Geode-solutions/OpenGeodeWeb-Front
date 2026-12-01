@@ -52,7 +52,7 @@ describe("model blocks edges", () => {
   test(
     "blocks edges visibility and width",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const block_geode_ids = await dataStore.getBlocksGeodeIds(id);
@@ -94,7 +94,7 @@ describe("model blocks edges", () => {
   test(
     "single block edges color with opacity",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const block_geode_id = firstElement(await dataStore.getBlocksGeodeIds(id));
@@ -120,7 +120,7 @@ describe("model blocks edges", () => {
   test(
     "blocks edges vertex attribute",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const block_geode_ids = await dataStore.getBlocksGeodeIds(id);

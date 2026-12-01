@@ -3,6 +3,7 @@ import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import ViewerOptionsColorPicker from "@ogw_front/components/Viewer/Options/ColorPicker.vue";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 interface Props {
   index: number;
@@ -10,7 +11,8 @@ interface Props {
 
 const { index } = defineProps<Props>();
 
-const dataStyleStore = useDataStyleStore();
+const sceneId = useSceneId();
+const dataStyleStore = useDataStyleStore(sceneId);
 
 const backgroundColor = computed<ColorRGBA>({
   get: () => dataStyleStore.sceneStyle.background_color,

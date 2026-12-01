@@ -7,6 +7,7 @@ import {
   useAttributeColoringStyle,
 } from "@ogw_front/composables/attribute_coloring_style";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 interface MeshElement {
   // Element type of the store methods, e.g. "MeshPoints" for "setMeshPointsVertexAttributeRange"
@@ -32,7 +33,8 @@ function isColoring(value: unknown): value is { active?: string } {
 export function useGlobalAttributeStyle(
   dataIdRef: Ref<string | undefined>,
 ): AttributeColoringStyle {
-  const dataStyleStore = useDataStyleStore();
+  const sceneId = useSceneId();
+  const dataStyleStore = useDataStyleStore(sceneId);
 
   function meshColoring(
     dataId: string,
