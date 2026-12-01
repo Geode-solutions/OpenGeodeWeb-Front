@@ -72,9 +72,9 @@ describe("after a viewer reset", () => {
 
   test("shows the orientation marker again", async () => {
     const { request } = recordRequests();
-    await setOrientationMarkerVisibility(false, request);
-    expect(useOrientationMarkerVisible().value).toBe(false);
+    await setOrientationMarkerVisibility("scene_1", false, request);
+    expect(useOrientationMarkerVisible("scene_1").value).toBe(false);
     await afterViewerReset(request, "scene_1");
-    expect(useOrientationMarkerVisible().value).toBe(true);
+    expect(useOrientationMarkerVisible("scene_1").value).toBe(true);
   });
 });

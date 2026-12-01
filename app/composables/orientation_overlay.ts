@@ -67,31 +67,32 @@ async function hideViewerMarker(
 
 interface AxesVisibilityRequest {
   schema: typeof viewer_schemas.opengeodeweb_viewer.viewer.axes;
-  params: { visibility: boolean };
+  params: { scene_id: SceneId; visibility: boolean };
 }
 
-// Whether the orientation marker shows. A viewer reset shows it again
-const orientationMarkerVisible = ref(true);
+// Whether the orientation marker of each scene shows. A viewer reset shows it again
+const orientationMarkersHidden = ref<Record<SceneId, boolean>>({});
 
-function useOrientationMarkerVisible(): Readonly<Ref<boolean>> {
-  return readonly(orientationMarkerVisible);
+function useOrientationMarkerVisible(sceneId: SceneId): Readonly<Ref<boolean>> {
+  return computed(() => orientationMarkersHidden.value[sceneId] !== true);
 }
 
 // The viewer keeps the visibility for its own marker (scene screenshots), the overlay follows it
 async function setOrientationMarkerVisibility(
+  sceneId: SceneId,
   visibility: boolean,
   request: (args: AxesVisibilityRequest) => Promise<unknown>,
 ): Promise<void> {
   await request({
     schema: viewer_schemas.opengeodeweb_viewer.viewer.axes,
-    params: { visibility },
+    params: { scene_id: sceneId, visibility },
   });
-  orientationMarkerVisible.value = visibility;
+  orientationMarkersHidden.value[sceneId] = !visibility;
 }
 
 // To call after each viewer reset, which shows the VTK marker again
-function resetOrientationMarkerVisibility(): void {
-  orientationMarkerVisible.value = true;
+function resetOrientationMarkerVisibility(sceneId: SceneId): void {
+  orientationMarkersHidden.value[sceneId] = false;
 }
 
 interface ViewerMarkerRequest {

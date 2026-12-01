@@ -44,7 +44,7 @@ async function applyAppSceneColors(request: ViewerRequest, sceneId: SceneId): Pr
 // To call on each new or reset viewer scene, which draws the viewer's own colors and marker. Neither step fails
 // The scene: the viewer stays usable with its own colors, and the marker is hidden either way
 async function afterViewerReset(request: ViewerRequest, sceneId: SceneId): Promise<void> {
-  resetOrientationMarkerVisibility();
+  resetOrientationMarkerVisibility(sceneId);
   try {
     await applyAppSceneColors(request, sceneId);
   } catch (error) {

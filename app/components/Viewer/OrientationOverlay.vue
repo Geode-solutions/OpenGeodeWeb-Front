@@ -9,13 +9,15 @@ import OrientationGlobe from "@ogw_front/components/Viewer/OrientationGlobe.vue"
 import { toCameraPose } from "@ogw_front/utils/orientation_gizmo";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 // Orientation marker drawn by the front in the bottom right corner of the viewer, where the viewer
 // Draws its VTK marker otherwise. Opt-in: see `ogwFront.orientationOverlay` in app.config.ts.
 const enabled = useOrientationOverlay();
-const markerVisible = useOrientationMarkerVisible();
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const sceneId = useSceneId();
+const markerVisible = useOrientationMarkerVisible(sceneId);
+const dataStyleStore = useDataStyleStore(sceneId);
+const hybridViewerStore = useHybridViewerStore(sceneId);
 
 const hasCamera = computed(() => toCameraPose(hybridViewerStore.camera_options) !== undefined);
 const marker = computed(() => dataStyleStore.sceneStyle.orientation_widget);

@@ -3,7 +3,7 @@ import type { VueWrapper } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
-import { setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { sceneProvide, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import OrientationOverlay from "@ogw_front/components/Viewer/OrientationOverlay.vue";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
@@ -18,7 +18,7 @@ function setOrientationOverlay(enabled: boolean): void {
 
 // Camera looking east from the west of the scene, a bit above it
 function setOverlayCamera(): void {
-  Object.assign(useHybridViewerStore().camera_options, {
+  Object.assign(useHybridViewerStore("scene_1").camera_options, {
     position: [-CAMERA_DISTANCE, 0, CAMERA_HEIGHT],
     focal_point: [0, 0, 0],
     view_up: [0, 0, 1],
@@ -32,7 +32,7 @@ async function mountOrientationOverlay(): Promise<VueWrapper> {
   const pinia = setupActivePinia();
   setOverlayCamera();
   const wrapper = await mountSuspended(OrientationOverlay, {
-    global: { plugins: [vuetify, pinia] },
+    global: { plugins: [vuetify, pinia], provide: sceneProvide },
   });
   return wrapper;
 }
