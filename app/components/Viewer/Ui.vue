@@ -5,13 +5,13 @@ import {
 } from "@ogw_front/composables/use_overlapping_picker";
 import { disposeBasemapDetailStore, useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
 import BasemapAttribution from "@ogw_front/components/BasemapAttribution.vue";
-import CrsOverlays from "@ogw_front/components/Viewer/CrsOverlays.vue";
 import OverlappingObjectsPicker from "@ogw_front/components/Viewer/OverlappingObjectsPicker.vue";
 import ToolActiveChip from "@ogw_front/components/Viewer/ToolActiveChip.vue";
 import type { TreeMenuPayload } from "@ogw_front/utils/treeview";
 import ViewerContextMenu from "@ogw_front/components/Viewer/ContextMenu/ContextMenu.vue";
 import ViewerObjectTreeLayout from "@ogw_front/components/Viewer/ObjectTree/Layout.vue";
 import { getCurrentInstance } from "vue";
+import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMenuStore } from "@ogw_front/stores/menu";
 import { useSceneId } from "@ogw_front/composables/scene_id";
@@ -30,6 +30,7 @@ const emit = defineEmits<{
 }>();
 
 const menuStore = useMenuStore();
+const crsStore = useCrsStore();
 const viewerStore = useViewerStore();
 const sceneId = useSceneId();
 const hybridViewerStore = useHybridViewerStore(sceneId);
@@ -119,8 +120,6 @@ defineExpose({ get_viewer_id });
     :container-height="containerHeight"
   />
 
-  <CrsOverlays />
-
   <BasemapAttribution />
 
   <OverlappingObjectsPicker
@@ -133,7 +132,7 @@ defineExpose({ get_viewer_id });
 
   <v-fade-transition group>
     <ToolActiveChip
-      v-if="viewerStore.picking_mode"
+      v-if="viewerStore.picking_mode && crsStore.crsAlignSceneId === sceneId"
       key="picking"
       data-testid="pickingActiveChip"
       label="Picking active — click in the viewer"

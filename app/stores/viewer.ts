@@ -47,6 +47,8 @@ export const useViewerStore = defineStore(
     const client = ref<RpcClient>({} as RpcClient);
     const config = ref<unknown>(undefined);
     const picking_mode = ref(false);
+    // The scene the point was picked in
+    const picked_scene_id = ref<SceneId | undefined>(undefined);
     const picked_point = ref<PickedPoint>({
       x: undefined,
       y: undefined,
@@ -74,6 +76,10 @@ export const useViewerStore = defineStore(
     function set_view_size(sceneId: SceneId, width: number, height: number): void {
       view_sizes.value[sceneId] = { width, height };
     }
+    // A closed scene keeps no size
+    function forget_view_size(sceneId: SceneId): void {
+      Reflect.deleteProperty(view_sizes.value, sceneId);
+    }
     // 0×0 while the view of the scene is not sized yet
     function view_size_of(sceneId: SceneId): ViewSize {
       return view_sizes.value[sceneId] ?? { width: 0, height: 0 };
@@ -99,6 +105,7 @@ export const useViewerStore = defineStore(
     }
     async function set_picked_point(sceneId: SceneId, x: number, y: number): Promise<void> {
       const [world_x, world_y, world_z] = await pick_world_position(sceneId, x, y);
+      picked_scene_id.value = sceneId;
       picked_point.value = { x: world_x, y: world_y, z: world_z };
     }
     async function ws_connect(): Promise<void> {
@@ -151,9 +158,11 @@ export const useViewerStore = defineStore(
       config,
       picking_mode,
       picked_point,
+      picked_scene_id,
       view_sizes,
       set_view_size,
       view_size_of,
+      forget_view_size,
       request_counter,
       status,
       protocol,

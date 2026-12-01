@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { MAX_SCENES, type SceneMode } from "@ogw_internal/stores/scenes/types";
 import { computed, ref } from "vue";
+import CrsOverlays from "@ogw_front/components/Viewer/CrsOverlays.vue";
 import SceneAddMenu from "@ogw_front/components/Scene/SceneAddMenu.vue";
 import SceneView from "@ogw_front/components/Scene/SceneView.vue";
 import { useScenesStore } from "@ogw_front/stores/scenes";
@@ -102,6 +103,8 @@ async function addScene(mode: SceneMode): Promise<void> {
         @pointerdown.prevent="startResize('row', $event)"
       />
     </div>
+    <!-- The CRS tools are global: one of each, the alignment follows the scene it was opened from -->
+    <CrsOverlays />
     <div class="scenes-actions d-flex flex-column align-center">
       <SceneAddMenu :disabled="isFull" @select="addScene" />
     </div>

@@ -8,6 +8,7 @@ import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useLiveDataItem } from "@ogw_front/composables/live_data_item";
 import { useMenuStore } from "@ogw_front/stores/menu";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 interface Props {
   show: boolean;
@@ -131,6 +132,7 @@ function formatId(id: string | undefined): string {
 const formattedId = computed<string>(() => formatId(metaData.data_id));
 
 const crsStore = useCrsStore();
+const sceneId = useSceneId();
 // A model component shares the model CRS: the CRS row is only shown for a data
 const isData = computed<boolean>(
   () => metaData.data_id !== undefined && metaData.modelId === undefined,
@@ -196,7 +198,7 @@ const liveCrs = computed(() => liveItem.value?.crs ?? metaData.crs);
               density="compact"
               size="x-small"
               class="ml-1"
-              @click.stop="crsStore.requestCrsEdit(metaData.data_id)"
+              @click.stop="crsStore.requestCrsEdit(metaData.data_id, sceneId)"
             />
           </v-col>
 

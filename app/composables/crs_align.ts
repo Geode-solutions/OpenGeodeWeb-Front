@@ -2,7 +2,6 @@ import type { ComputedRef, Ref } from "vue";
 import { onKeyStroke, watchDebounced } from "@vueuse/core";
 import type { CrsPoint } from "@ogw_front/composables/crs";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
-import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -117,7 +116,8 @@ function followViewer(sceneId: SceneId, state: AlignState, reset: () => void): v
   watch(
     () => viewerStore.picked_point,
     (picked) => {
-      if (state.pickingActive.value) {
+      // Only a pick made in the scene the alignment belongs to fills its points
+      if (state.pickingActive.value && viewerStore.picked_scene_id === sceneId) {
         placePickedPoint(state, picked);
       }
     },
@@ -155,8 +155,7 @@ function followViewer(sceneId: SceneId, state: AlignState, reset: () => void): v
 }
 
 // Source points are picked on the data (only x and y are used) or typed, target points are typed
-function useCrsAlign(): UseCrsAlignReturn {
-  const sceneId = useSceneId();
+function useCrsAlign(sceneId: SceneId): UseCrsAlignReturn {
   const viewerStore = useViewerStore();
   const state: AlignState = {
     sourcePoints: ref<EditablePoint[]>(emptyPoints()),

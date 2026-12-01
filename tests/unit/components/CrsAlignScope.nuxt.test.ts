@@ -103,8 +103,11 @@ describe("crs align tool scope", () => {
 
   // Data in the same CRS are usually the whole project: a re-align moves this data only by default
   test("re-aligning a georeferenced data defaults to this data only", async () => {
-    useCrsStore().openCrsAlign({ ...item, crs: LAMBERT });
-    const wrapper = mount(CrsAlign, { global: { provide: sceneProvide, plugins: [vuetify] } });
+    useCrsStore().openCrsAlign({ ...item, crs: LAMBERT }, "scene_1");
+    const wrapper = mount(CrsAlign, {
+      props: { sceneId: "scene_1" },
+      global: { provide: sceneProvide, plugins: [vuetify] },
+    });
     await flushPromises();
     expect(wrapper.find('[data-testid="crsAlignScope-one"] input').element).toHaveProperty(
       "checked",

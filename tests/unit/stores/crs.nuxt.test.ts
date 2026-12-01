@@ -86,7 +86,7 @@ describe("crs store", () => {
   test("opens and closes the alignment of a data", () => {
     const crsStore = useCrsStore();
     const item = mockAs<DataItem>({ data_id: "data-1", created_at: "1" });
-    crsStore.openCrsAlign(item);
+    crsStore.openCrsAlign(item, "scene_1");
     expect(crsStore.showCrsAlign).toBe(true);
     expect(crsStore.crsAlignItem?.data_id).toBe(item.data_id);
     crsStore.closeCrsAlign();

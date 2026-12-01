@@ -77,11 +77,14 @@ describe("crs align tool", () => {
     vi.spyOn(useViewerStore(), "request").mockResolvedValue(undefined);
     alignCrs.mockReset().mockResolvedValue(undefined);
     followProject.mockReset().mockResolvedValue(undefined);
-    useCrsStore().openCrsAlign(item);
+    useCrsStore().openCrsAlign(item, "scene_1");
   });
 
   test("asks for three pairs", () => {
-    const wrapper = mount(CrsAlign, { global: { provide: sceneProvide, plugins: [vuetify] } });
+    const wrapper = mount(CrsAlign, {
+      props: { sceneId: "scene_1" },
+      global: { provide: sceneProvide, plugins: [vuetify] },
+    });
     expect(wrapper.findAll('[data-testid^="crsAlignSource-"]')).toHaveLength(3);
     expect(wrapper.findAll('[data-testid^="crsAlignTarget-"]')).toHaveLength(3);
     wrapper.unmount();
@@ -89,7 +92,10 @@ describe("crs align tool", () => {
 
   test("applies an affine alignment once every point and the crs are set", async () => {
     const success = vi.spyOn(useFeedbackStore(), "add_success");
-    const wrapper = mount(CrsAlign, { global: { provide: sceneProvide, plugins: [vuetify] } });
+    const wrapper = mount(CrsAlign, {
+      props: { sceneId: "scene_1" },
+      global: { provide: sceneProvide, plugins: [vuetify] },
+    });
     const apply = wrapper.find('[data-testid="crsAlignApplyButton"]');
     expect(apply.attributes("disabled")).toBeDefined();
 
@@ -114,9 +120,12 @@ describe("crs align tool", () => {
   });
 
   test("opening for another item resets points", async () => {
-    const wrapper = mount(CrsAlign, { global: { provide: sceneProvide, plugins: [vuetify] } });
+    const wrapper = mount(CrsAlign, {
+      props: { sceneId: "scene_1" },
+      global: { provide: sceneProvide, plugins: [vuetify] },
+    });
     await fill(wrapper, "crsAlignSource-0", { x: 1, y: 2 });
-    useCrsStore().openCrsAlign({ ...item, data_id: "item-2" });
+    useCrsStore().openCrsAlign({ ...item, data_id: "item-2" }, "scene_1");
     await flushPromises();
 
     const inputs = wrapper.find('[data-testid="crsAlignSource-0"]').findAll("input");
@@ -125,7 +134,10 @@ describe("crs align tool", () => {
   });
 
   test("closes when its data is deleted", async () => {
-    const wrapper = mount(CrsAlign, { global: { provide: sceneProvide, plugins: [vuetify] } });
+    const wrapper = mount(CrsAlign, {
+      props: { sceneId: "scene_1" },
+      global: { provide: sceneProvide, plugins: [vuetify] },
+    });
     await flushPromises();
     expect(useCrsStore().showCrsAlign).toBe(true);
 
