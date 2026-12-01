@@ -179,6 +179,7 @@ describe("treeview store per scene", () => {
 
   test("opened views are kept per scene", () => {
     useTreeviewStore("scene_1").displayAdditionalTree("a", "corbi", "BRep");
+
     expect(useTreeviewStore("scene_1").opened_views.map((view) => view.id)).toContain("a");
     expect(useTreeviewStore("scene_2").opened_views.map((view) => view.id)).not.toContain("a");
   });
@@ -189,10 +190,12 @@ describe("treeview store per scene", () => {
     await vi.waitFor(async () => {
       const row1 = await treeviewConfigDb().get("scene_1");
       const row2 = await treeviewConfigDb().get("scene_2");
+
       expect(row1?.opened_views.map((view) => view.id)).toContain("a");
       expect(row2?.panelWidth).toBe(WIDER_PANEL);
     });
     const row2 = await treeviewConfigDb().get("scene_2");
+
     expect(row2?.opened_views.map((view) => view.id)).not.toContain("a");
   });
 });

@@ -74,6 +74,7 @@ describe("legacy data id", () => {
       });
 
       const style = await database.data_style?.get(["scene_1", DATA_ID]);
+
       expect(style).toStrictEqual({
         scene_id: "scene_1",
         data_id: DATA_ID,

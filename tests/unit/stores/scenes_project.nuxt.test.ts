@@ -79,6 +79,7 @@ describe("scenes of a project", () => {
     });
 
     const restored = useScenesStore();
+
     expect(restored.scenes.map((scene) => scene.id)).toStrictEqual(["scene_1", "scene_2"]);
     expect(restored.links).toStrictEqual(links);
     expect(restored.contents).toStrictEqual({ scene_1: [DATA_ID], scene_2: [DATA_ID] });
@@ -99,6 +100,7 @@ describe("scenes of a project", () => {
     });
 
     const scenesStore = useScenesStore();
+
     expect(scenesStore.scenes.map((scene) => scene.id)).toStrictEqual(["scene_1"]);
     expect(scenesStore.contents).toStrictEqual({ scene_1: [DATA_ID] });
     expect(fakeSceneStore("dataStyle", "scene_1").importStores).toHaveBeenCalledWith(DATA_STYLE);

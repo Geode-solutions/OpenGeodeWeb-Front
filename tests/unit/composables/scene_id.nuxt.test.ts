@@ -25,6 +25,7 @@ describe("scene id injection", () => {
       },
     });
     mount(Parent);
+
     expect(read).toBe("scene_2");
   });
 });

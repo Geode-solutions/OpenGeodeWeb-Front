@@ -59,7 +59,7 @@ function createHybridViewerScene(sceneId: SceneId): HybridViewerScene {
     removeItem,
     setVisibility,
     setZScaling,
-    setBackgroundColor: async (color) => {
+    setBackgroundColor: async (color): Promise<void> => {
       await setBackgroundColor(sceneId, color);
     },
     clear,

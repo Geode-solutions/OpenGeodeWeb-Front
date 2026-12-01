@@ -25,7 +25,9 @@ describe("scenes store import state", () => {
     expect(scenesStore.pendingImports.map((pending) => pending.title)).toStrictEqual([
       "corbi.og_brep",
     ]);
+
     resolve("done");
+
     await expect(importing).resolves.toBe("done");
     expect(scenesStore.pendingImports).toStrictEqual([]);
   });
@@ -50,6 +52,7 @@ describe("scenes store import state", () => {
     scenesStore.clear();
 
     expect(scenesStore.pendingImports).toStrictEqual([]);
+
     resolve("done");
     await importing;
   });

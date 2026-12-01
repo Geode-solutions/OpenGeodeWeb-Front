@@ -46,6 +46,7 @@ describe("hybrid viewer filters", () => {
     await useHybridViewerFilters("scene_1").setShrink([DATA_ID], SHRINK_FACTOR);
 
     const { viewer } = viewer_schemas.opengeodeweb_viewer;
+
     expect(sentTo(request, viewer.shrink)).toStrictEqual(["scene_1"]);
     expect(sentTo(request, viewer.render)).toStrictEqual(["scene_1", "scene_2"]);
   });
@@ -74,6 +75,7 @@ describe("hybrid viewer filters", () => {
     await useHybridViewerFilters("scene_1").setExplode([DATA_ID], 1);
 
     const { viewer } = viewer_schemas.opengeodeweb_viewer;
+
     expect(sentTo(request, viewer.explode)).toStrictEqual(["scene_1"]);
     expect(renderer.resetCameraClippingRange).toHaveBeenCalledWith();
     expect(sentTo(request, viewer.render)).toContain("scene_2");

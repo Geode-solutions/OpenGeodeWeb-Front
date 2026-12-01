@@ -79,6 +79,7 @@ describe("data style store by scene", () => {
     await useDataStyleStore("scene_2").clear();
 
     const kept = await storedRows("scene_1", meshId);
+
     expect(kept.every((row) => row !== undefined)).toBe(true);
     await expect(storedRows("scene_2", meshId)).resolves.toStrictEqual([
       undefined,

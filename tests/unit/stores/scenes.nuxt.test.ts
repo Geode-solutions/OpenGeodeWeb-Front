@@ -108,6 +108,7 @@ describe("scenes store", () => {
     await scenesStore.createScene("empty");
     await scenesStore.createScene("empty");
     await scenesStore.createScene("empty");
+
     expect(scenesStore.scenes).toHaveLength(MAX_SCENES);
 
     await expect(scenesStore.createScene("empty")).rejects.toThrow("at most");

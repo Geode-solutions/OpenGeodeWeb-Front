@@ -16,6 +16,7 @@ describe("scene scope", () => {
 
   test("runInSceneScope returns one instance per scene", () => {
     const first = runInSceneScope("scene_1", "slice", createInstance);
+
     expect(runInSceneScope("scene_1", "slice", createInstance)).toBe(first);
     expect(runInSceneScope("scene_2", "slice", createInstance)).not.toBe(first);
   });
@@ -28,9 +29,12 @@ describe("scene scope", () => {
       return {};
     });
     disposeSceneScope("scene_1");
+
     expect(runInSceneScope("scene_1", "slice", createInstance)).not.toBe(first);
+
     source.value += 1;
     await nextTick();
+
     expect(spy).not.toHaveBeenCalled();
   });
 });
