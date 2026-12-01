@@ -49,6 +49,14 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
+  // Only the visibility changes: the screenshot shows the default edges style
+  test("all components edges default style from object tree", async ({ window }) => {
+    await closeAllMenus(window);
+    await openDataContextMenu(window, brepGeodeObjectType, defaultDataName);
+    await setModelComponentsEdgesVisibility(window, "modelEdgesComponentsOptions", true);
+    await moveMouseOutOfTheWay(window);
+  });
+
   test("all components edges from object tree", async ({ window }) => {
     await closeAllMenus(window);
     await openDataContextMenu(window, brepGeodeObjectType, defaultDataName);
