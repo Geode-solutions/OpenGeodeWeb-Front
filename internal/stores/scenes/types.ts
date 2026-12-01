@@ -1,7 +1,7 @@
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 
 type SceneId = string;
-type SceneMode = "empty" | "duplicate" | "duplicate_linked";
+type SceneMode = "duplicate" | "duplicate_linked";
 type LinkChannel = "camera" | "content";
 
 interface SceneRecord {

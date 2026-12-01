@@ -57,23 +57,7 @@ describe("scenes store", () => {
     setupActivePinia();
     fakeStores.clear();
     request = mockViewer();
-    await useScenesStore().createScene("empty");
-  });
-
-  test("createScene empty has no content", async () => {
-    const scenesStore = useScenesStore();
-    mockData();
-    await scenesStore.addData("scene_1", DATA_ID);
-
-    const sceneId = await scenesStore.createScene("empty");
-
-    expect(sceneId).toBe("scene_2");
-    expect(scenesStore.contents.scene_2).toStrictEqual([]);
-    expect(scenesStore.scenes.map((scene) => scene.view_id)).toStrictEqual([
-      "view_scene_1",
-      "view_scene_2",
-    ]);
-    expect(scenesStore.links).toStrictEqual([]);
+    await useScenesStore().resetScenes();
   });
 
   test("createScene duplicate copies content without link", async () => {
@@ -105,13 +89,13 @@ describe("scenes store", () => {
 
   test("createScene refuses beyond MAX_SCENES", async () => {
     const scenesStore = useScenesStore();
-    await scenesStore.createScene("empty");
-    await scenesStore.createScene("empty");
-    await scenesStore.createScene("empty");
+    await scenesStore.createScene("duplicate", "scene_1");
+    await scenesStore.createScene("duplicate", "scene_1");
+    await scenesStore.createScene("duplicate", "scene_1");
 
     expect(scenesStore.scenes).toHaveLength(MAX_SCENES);
 
-    await expect(scenesStore.createScene("empty")).rejects.toThrow("at most");
+    await expect(scenesStore.createScene("duplicate", "scene_1")).rejects.toThrow("at most");
     expect(scenesStore.scenes).toHaveLength(MAX_SCENES);
   });
 
@@ -152,7 +136,7 @@ describe("scenes store", () => {
 
   test("closeScene deletes the rows of the scene only", async () => {
     const scenesStore = useScenesStore();
-    await scenesStore.createScene("empty");
+    await scenesStore.createScene("duplicate", "scene_1");
     await treeviewConfigDb().put({ ...TREEVIEW_CONFIG, scene_id: "scene_1" });
     await treeviewConfigDb().put({ ...TREEVIEW_CONFIG, scene_id: "scene_2" });
 
@@ -176,16 +160,10 @@ describe("scenes store", () => {
     expect(deleteItem).not.toHaveBeenCalled();
   });
 
-  test("createScene refuses a duplicate without source", async () => {
-    const scenesStore = useScenesStore();
-
-    await expect(scenesStore.createScene("duplicate")).rejects.toThrow("source scene");
-    expect(scenesStore.scenes).toHaveLength(1);
-  });
-
   test("unknown scene ids are rejected", async () => {
     const scenesStore = useScenesStore();
-    await scenesStore.createScene("empty");
+    await scenesStore.createScene("duplicate", "scene_1");
+    fakeStores.clear();
 
     await expect(scenesStore.createScene("duplicate", "scene_9")).rejects.toThrow("Unknown scene");
     await expect(scenesStore.closeScene("scene_9")).rejects.toThrow("Unknown scene");
@@ -195,10 +173,10 @@ describe("scenes store", () => {
 
   test("a new scene takes the lowest free name", async () => {
     const scenesStore = useScenesStore();
-    await scenesStore.createScene("empty");
+    await scenesStore.createScene("duplicate", "scene_1");
     await scenesStore.closeScene("scene_2");
 
-    const sceneId = await scenesStore.createScene("empty");
+    const sceneId = await scenesStore.createScene("duplicate", "scene_1");
 
     expect(sceneId).toBe("scene_3");
     expect(scenesStore.scenes.map((scene) => scene.name)).toStrictEqual(["Scene 1", "Scene 2"]);

@@ -12,7 +12,6 @@ const emit = defineEmits<{
 }>();
 
 const items: { mode: SceneMode; title: string }[] = [
-  { mode: "empty", title: "Empty" },
   { mode: "duplicate", title: "Duplicate" },
   { mode: "duplicate_linked", title: "Duplicate and link" },
 ];

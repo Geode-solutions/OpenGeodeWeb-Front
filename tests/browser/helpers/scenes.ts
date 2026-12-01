@@ -6,7 +6,7 @@ import { commitPointerPosition } from "./camera_interaction";
 import { moveMouseOutOfTheWay } from "./app_interaction";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
-type SceneCreationMode = "empty" | "duplicate" | "duplicate_linked";
+type SceneCreationMode = "duplicate" | "duplicate_linked";
 
 const ROTATE_DRAG_STEPS = 20;
 

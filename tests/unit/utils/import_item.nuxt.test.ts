@@ -51,7 +51,7 @@ describe("import item", () => {
     const request = mockViewer();
     mockData();
     const scenesStore = useScenesStore();
-    await scenesStore.createScene("empty");
+    await scenesStore.resetScenes();
     await scenesStore.createScene("duplicate", "scene_1");
 
     await importItem({ ...DATA_ITEM }, "scene_2");

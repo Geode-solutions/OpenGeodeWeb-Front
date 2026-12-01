@@ -61,7 +61,7 @@ describe("scenes of a project", () => {
     mockViewer();
     mockData();
     const scenesStore = useScenesStore();
-    await scenesStore.createScene("empty");
+    await scenesStore.resetScenes();
     await scenesStore.addData("scene_1", DATA_ID);
     await scenesStore.createScene("duplicate_linked", "scene_1");
     const exported = scenesStore.exportStores();

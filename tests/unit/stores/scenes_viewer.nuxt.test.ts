@@ -75,7 +75,7 @@ describe("scenes in the viewer", () => {
     const request = mockViewer();
     setSceneColors({ background: BRAND_BACKGROUND });
 
-    await useScenesStore().createScene("empty");
+    await useScenesStore().resetScenes();
 
     expect(sentTo(request, viewer.set_background_color)).toStrictEqual(["scene_1"]);
   });
@@ -84,7 +84,7 @@ describe("scenes in the viewer", () => {
     const viewerScenes = new Set<string>();
     mockLastingViewer(viewerScenes);
     await useScenesStore().resetScenes();
-    await useScenesStore().createScene("empty");
+    await useScenesStore().createScene("duplicate", "scene_1");
 
     // The page reloads: a new front connects to the same viewer
     setupActivePinia();

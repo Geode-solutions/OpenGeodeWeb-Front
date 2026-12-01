@@ -85,16 +85,10 @@ export const useScenesStore = defineStore("scenes", () => {
     return sceneId;
   }
 
-  // A duplicated scene shows the data of its source scene, given by the caller
-  async function createScene(mode: SceneMode, sourceId?: SceneId): Promise<SceneId> {
+  // A new scene duplicates a source scene, given by the caller: it shows the same data
+  async function createScene(mode: SceneMode, sourceId: SceneId): Promise<SceneId> {
     if (scenes.value.length >= MAX_SCENES) {
       throw new Error(`A project shows at most ${MAX_SCENES} scenes`);
-    }
-    if (mode === "empty") {
-      return newScene();
-    }
-    if (sourceId === undefined) {
-      throw new Error("A duplicated scene needs its source scene");
     }
     assertScene(scenes.value, sourceId);
     const sceneId = await newScene();
@@ -184,7 +178,7 @@ export const useScenesStore = defineStore("scenes", () => {
     await useViewerStore().request({ schema: viewerSchemas.reset_scenes, params: {} });
     await disposeEverySceneStores(scenes.value);
     clear();
-    return createScene("empty");
+    return newScene();
   }
 
   return {

@@ -32,8 +32,8 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await expect(getSceneViews(window)).toHaveCount(1);
   });
 
-  test("an empty scene shows only its background", async ({ window }) => {
-    await addScene(window, "empty");
+  test("a duplicated scene shows the same data", async ({ window }) => {
+    await addScene(window, "duplicate");
     await expect(getSceneViews(window)).toHaveCount(2);
   });
 

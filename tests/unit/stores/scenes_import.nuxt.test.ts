@@ -13,7 +13,7 @@ describe("scenes store import state", () => {
   beforeEach(async () => {
     setupActivePinia();
     mockViewer();
-    await useScenesStore().createScene("empty");
+    await useScenesStore().resetScenes();
   });
 
   test("whilePendingImport lists the file until its conversion is done", async () => {
