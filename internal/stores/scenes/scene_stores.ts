@@ -53,20 +53,6 @@ async function addToSceneStores(sceneId: SceneId, dataId: DataId): Promise<void>
   }
 }
 
-async function removeFromSceneStores(sceneId: SceneId, dataId: DataId): Promise<void> {
-  const treeviewStore = useTreeviewStore(sceneId);
-  treeviewStore.removeItem(dataId);
-  treeviewStore.closeView(dataId);
-  useHybridViewerStore(sceneId).removeItem(dataId);
-  if (!useDataStore().isRegistered(dataId)) {
-    return;
-  }
-  await useViewerStore().request({
-    schema: viewerSchemas.remove_from_scene,
-    params: { scene_id: sceneId, id: dataId },
-  });
-}
-
 async function deleteFromProject(dataId: DataId): Promise<void> {
   const dataStore = useDataStore();
   await dataStore.deregisterObject(dataId);
@@ -146,5 +132,4 @@ export {
   disposeEverySceneStores,
   disposeSceneStores,
   duplicateSceneStores,
-  removeFromSceneStores,
 };

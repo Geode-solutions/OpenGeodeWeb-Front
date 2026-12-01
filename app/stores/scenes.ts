@@ -20,7 +20,6 @@ import {
   disposeEverySceneStores,
   disposeSceneStores,
   duplicateSceneStores,
-  removeFromSceneStores,
 } from "@ogw_internal/stores/scenes/scene_stores";
 import { joinLink, leaveLinks, linkedScenes } from "@ogw_internal/stores/scenes/links";
 import { openViewerScene } from "@ogw_internal/stores/scenes/viewer_scene";
@@ -37,7 +36,7 @@ function assertScene(scenes: readonly SceneRecord[], sceneId: SceneId): void {
   }
 }
 
-// The only place that knows the content links: data are added to and removed from scenes here
+// The only place that knows the content links: data are added to scenes here
 export const useScenesStore = defineStore("scenes", () => {
   const scenes = ref<SceneRecord[]>([]);
   const contents = ref<Record<SceneId, DataId[]>>({});
@@ -47,15 +46,15 @@ export const useScenesStore = defineStore("scenes", () => {
   const counter = ref(0);
   const importState = useImportState(scenes);
 
-  // A scene and the scenes linked to it on content, keeping those where the data is shown or not
-  function contentTargets(sceneId: SceneId, dataId: DataId, shown: boolean): SceneId[] {
+  // A scene and the scenes linked to it on content, keeping those where the data is not shown yet
+  function contentTargets(sceneId: SceneId, dataId: DataId): SceneId[] {
     return [sceneId, ...linkedScenes(links.value, sceneId, "content")].filter(
-      (targetId) => (contents.value[targetId] ?? []).includes(dataId) === shown,
+      (targetId) => !(contents.value[targetId] ?? []).includes(dataId),
     );
   }
 
   async function addData(sceneId: SceneId, dataId: DataId): Promise<void> {
-    const targets = contentTargets(sceneId, dataId, false);
+    const targets = contentTargets(sceneId, dataId);
     for (const targetId of targets) {
       contents.value[targetId] = [...(contents.value[targetId] ?? []), dataId];
     }
@@ -64,23 +63,6 @@ export const useScenesStore = defineStore("scenes", () => {
         await addToSceneStores(targetId, dataId);
       }),
     );
-  }
-
-  async function removeData(sceneId: SceneId, dataId: DataId): Promise<void> {
-    const targets = contentTargets(sceneId, dataId, true);
-    // A data the scene does not show is neither removed nor deleted
-    if (targets.length === 0) {
-      return;
-    }
-    for (const targetId of targets) {
-      contents.value[targetId] = (contents.value[targetId] ?? []).filter((id) => id !== dataId);
-    }
-    await Promise.all(
-      targets.map(async (targetId) => {
-        await removeFromSceneStores(targetId, dataId);
-      }),
-    );
-    await deleteHiddenFromProject(contents.value, [dataId]);
   }
 
   async function newScene(): Promise<SceneId> {
@@ -202,7 +184,6 @@ export const useScenesStore = defineStore("scenes", () => {
     createScene,
     closeScene,
     addData,
-    removeData,
     unlink,
     propagateCamera,
     setLastUsed,

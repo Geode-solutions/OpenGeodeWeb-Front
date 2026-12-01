@@ -130,48 +130,6 @@ describe("scenes store", () => {
     expect(sentTo(request, viewer.add_to_scene)).toStrictEqual(["scene_1", "scene_2"]);
   });
 
-  test("removeData keeps data shown elsewhere", async () => {
-    const scenesStore = useScenesStore();
-    const { deleteItem } = mockData();
-    await scenesStore.addData("scene_1", DATA_ID);
-    await scenesStore.createScene("duplicate", "scene_1");
-
-    await scenesStore.removeData("scene_1", DATA_ID);
-
-    expect(scenesStore.contents).toStrictEqual({
-      scene_1: [],
-      scene_2: [DATA_ID],
-    });
-    expect(sentTo(request, viewer.remove_from_scene)).toStrictEqual(["scene_1"]);
-    expect(deleteItem).not.toHaveBeenCalled();
-
-    await scenesStore.removeData("scene_2", DATA_ID);
-
-    expect(deleteItem).toHaveBeenCalledWith(DATA_ID);
-  });
-
-  test("removeData ignores data the scene does not show", async () => {
-    const scenesStore = useScenesStore();
-    const { deleteItem } = mockData();
-
-    await scenesStore.removeData("scene_1", DATA_ID);
-
-    expect(scenesStore.contents).toStrictEqual({ scene_1: [] });
-    expect(deleteItem).not.toHaveBeenCalled();
-  });
-
-  test("removeData deletes data when last", async () => {
-    const scenesStore = useScenesStore();
-    const { deleteItem } = mockData();
-    await scenesStore.addData("scene_1", DATA_ID);
-    await scenesStore.createScene("duplicate_linked", "scene_1");
-
-    await scenesStore.removeData("scene_2", DATA_ID);
-
-    expect(scenesStore.contents).toStrictEqual({ scene_1: [], scene_2: [] });
-    expect(deleteItem).toHaveBeenCalledWith(DATA_ID);
-  });
-
   test("closeScene keeps the remaining link", async () => {
     const scenesStore = useScenesStore();
     await scenesStore.createScene("duplicate_linked", "scene_1");
