@@ -92,7 +92,13 @@ describe("model lines", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_lines_schemas.color;
-      const params = { scene_id: "scene_1", id, block_ids: lines_viewer_ids, color, color_mode: "constant" };
+      const params = {
+        scene_id: "scene_1",
+        id,
+        block_ids: lines_viewer_ids,
+        color,
+        color_mode: "constant",
+      };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },

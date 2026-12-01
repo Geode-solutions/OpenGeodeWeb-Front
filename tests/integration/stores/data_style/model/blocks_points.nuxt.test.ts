@@ -110,7 +110,10 @@ describe("model blocks points", () => {
       await sleep(SLEEP_MS);
 
       expect(spy).toHaveBeenCalledWith(
-        { schema: model_blocks_points_schemas.color, params: { scene_id: "scene_1", id, block_ids, color } },
+        {
+          schema: model_blocks_points_schemas.color,
+          params: { scene_id: "scene_1", id, block_ids, color },
+        },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
           response_function: expect.any(Function),

@@ -38,7 +38,12 @@ describe("scene style", () => {
     expect(spy).toHaveBeenCalledWith(
       {
         schema: viewer_viewer_schemas.set_text_style,
-        params: { scene_id: "scene_1", color: { red: RED, green: 0, blue: 0 }, font_family: "arial", opacity: 1 },
+        params: {
+          scene_id: "scene_1",
+          color: { red: RED, green: 0, blue: 0 },
+          font_family: "arial",
+          opacity: 1,
+        },
       },
       {
         // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
@@ -61,7 +66,12 @@ describe("scene style", () => {
     expect(spy).toHaveBeenLastCalledWith(
       {
         schema: viewer_viewer_schemas.set_text_style,
-        params: { scene_id: "scene_1", color: { red: 0, green: 0, blue: BLUE }, font_family: "courier", opacity: HALF },
+        params: {
+          scene_id: "scene_1",
+          color: { red: 0, green: 0, blue: BLUE },
+          font_family: "courier",
+          opacity: HALF,
+        },
       },
       {
         // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
@@ -78,7 +88,10 @@ describe("scene style", () => {
     await dataStyleStore.setSceneOrientationWidget("compass");
 
     expect(spy).toHaveBeenCalledWith(
-      { schema: viewer_viewer_schemas.set_orientation_widget, params: { scene_id: "scene_1", marker: "compass" } },
+      {
+        schema: viewer_viewer_schemas.set_orientation_widget,
+        params: { scene_id: "scene_1", marker: "compass" },
+      },
       {
         // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
         response_function: expect.any(Function),

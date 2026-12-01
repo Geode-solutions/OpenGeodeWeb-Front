@@ -86,7 +86,10 @@ describe("model edges", () => {
       await sleep(SLEEP_MS);
 
       expect(spy).toHaveBeenCalledWith(
-        { schema: model_edges_schemas.width, params: { scene_id: "scene_1", id, width: MODEL_EDGES_WIDTH } },
+        {
+          schema: model_edges_schemas.width,
+          params: { scene_id: "scene_1", id, width: MODEL_EDGES_WIDTH },
+        },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
           response_function: expect.any(Function),
