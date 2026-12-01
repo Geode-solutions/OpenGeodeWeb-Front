@@ -30,7 +30,6 @@ const { containerWidth, containerHeight, openTreeMenu, openViewerMenu } = useVie
           <template #ui>
             <ViewerUI
               ref="viewerUI"
-              class="viewer-ui-layer"
               :display-menu="display_menu"
               :container-width="containerWidth"
               :container-height="containerHeight"
@@ -51,9 +50,5 @@ const { containerWidth, containerHeight, openTreeMenu, openViewerMenu } = useVie
   height: 100vh;
   max-height: 100vh;
   overflow: hidden;
-}
-:deep(.viewer-ui-layer),
-:deep(.viewer-ui-layer .v-navigation-drawer) {
-  z-index: 5 !important;
 }
 </style>
