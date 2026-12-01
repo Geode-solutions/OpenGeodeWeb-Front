@@ -45,7 +45,7 @@ describe("mesh polygons", () => {
 
       await result;
       const schema = mesh_polygons_schemas.visibility;
-      const params = { id, visibility };
+      const params = { scene_id: "scene_1", id, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -71,7 +71,7 @@ describe("mesh polygons", () => {
 
       await result;
       const schema = mesh_polygons_schemas.color;
-      const params = { id, color };
+      const params = { scene_id: "scene_1", id, color };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -96,7 +96,7 @@ describe("mesh polygons", () => {
 
       await result;
       const schema = mesh_polygons_schemas.opacity;
-      const params = { id, opacity: HALF_OPACITY };
+      const params = { scene_id: "scene_1", id, opacity: HALF_OPACITY };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -131,6 +131,7 @@ describe("mesh polygons", () => {
       const schema = mesh_polygons_schemas.attribute.vertex.attribute;
       const points = getRGBPointsFromPreset(vertex_attribute.colorMap);
       const params = {
+        scene_id: "scene_1",
         id,
         name: vertex_attribute.name,
         item: vertex_attribute.item,
@@ -199,6 +200,7 @@ describe("mesh polygons", () => {
       };
       await dataStyleStore.setMeshPointsVertexAttribute(id, vertex_attribute);
       const params = {
+        scene_id: "scene_1",
         id,
         name: vertex_attribute.name,
         item: vertex_attribute.item,

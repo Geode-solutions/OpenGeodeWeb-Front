@@ -44,7 +44,7 @@ describe("mesh points", () => {
 
       await result;
       const schema = mesh_points_schemas.visibility;
-      const params = { id, visibility };
+      const params = { scene_id: "scene_1", id, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -70,7 +70,7 @@ describe("mesh points", () => {
 
       await result;
       const schema = mesh_points_schemas.color;
-      const params = { id, color };
+      const params = { scene_id: "scene_1", id, color };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -127,7 +127,7 @@ describe("mesh points", () => {
 
       await result;
       const schema = mesh_points_schemas.size;
-      const params = { id, size };
+      const params = { scene_id: "scene_1", id, size };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -158,6 +158,7 @@ describe("mesh points", () => {
       const schema = mesh_points_schemas.attribute.vertex.attribute;
       const points = getRGBPointsFromPreset(vertex_attribute.colorMap);
       const params = {
+        scene_id: "scene_1",
         id,
         name: vertex_attribute.name,
         item: vertex_attribute.item,

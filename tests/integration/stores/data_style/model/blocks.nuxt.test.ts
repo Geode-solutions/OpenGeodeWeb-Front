@@ -57,7 +57,7 @@ describe("model blocks", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_blocks_schemas.visibility;
-      const params = { id, block_ids: block_viewer_ids, visibility };
+      const params = { scene_id: "scene_1", id, block_ids: block_viewer_ids, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -87,7 +87,7 @@ describe("model blocks", () => {
       await dataStyleStore.setModelBlocksColor(id, block_ids, color);
       await sleep(SLEEP_MS);
       const schema = model_blocks_schemas.color;
-      const params = { id, block_ids: block_viewer_ids, color, color_mode: "constant" };
+      const params = { scene_id: "scene_1", id, block_ids: block_viewer_ids, color, color_mode: "constant" };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },

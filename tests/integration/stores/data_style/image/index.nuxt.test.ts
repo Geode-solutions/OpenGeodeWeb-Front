@@ -46,7 +46,7 @@ describe("image", () => {
       await dataStyleStore.setVisibility(id, visibility);
 
       expect(spy).toHaveBeenCalledWith(
-        { schema: image_schemas.visibility, params: { id, visibility } },
+        { schema: image_schemas.visibility, params: { scene_id: "scene_1", id, visibility } },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
           response_function: expect.any(Function),
@@ -65,7 +65,7 @@ describe("image", () => {
       await dataStyleStore.setImageOpacity(id, OPACITY);
 
       expect(spy).toHaveBeenCalledWith(
-        { schema: image_schemas.opacity, params: { id, opacity: OPACITY } },
+        { schema: image_schemas.opacity, params: { scene_id: "scene_1", id, opacity: OPACITY } },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
           response_function: expect.any(Function),

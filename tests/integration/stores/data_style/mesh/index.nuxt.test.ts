@@ -38,7 +38,7 @@ describe("mesh", () => {
 
       await result;
       const schema = mesh_schemas.visibility;
-      const params = { id, visibility };
+      const params = { scene_id: "scene_1", id, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },

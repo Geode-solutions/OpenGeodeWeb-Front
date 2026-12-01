@@ -51,6 +51,7 @@ describe("mesh polygons", () => {
       const schema = mesh_polygons_schemas.attribute.polygon.attribute;
       const points = getRGBPointsFromPreset(polygon_attribute.colorMap);
       const params = {
+        scene_id: "scene_1",
         id,
         name: polygon_attribute.name,
         item: polygon_attribute.item,
@@ -141,7 +142,7 @@ describe("mesh polygons", () => {
       const spy = vi.spyOn(viewerStore, "request");
       await dataStyleStore.setMeshPolygonsActiveColoring(id, "vertex");
       const schema = mesh_polygons_schemas.opacity;
-      const params = { id, opacity: dataStyleStore.meshPolygonsOpacity(id) };
+      const params = { scene_id: "scene_1", id, opacity: dataStyleStore.meshPolygonsOpacity(id) };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },

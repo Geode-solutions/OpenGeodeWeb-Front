@@ -48,6 +48,7 @@ describe("mesh edges", () => {
         const schema = mesh_edges_schemas.attribute.edge.attribute;
         const points = getRGBPointsFromPreset(edge_attribute.colorMap);
         const params = {
+          scene_id: "scene_1",
           id,
           name: edge_attribute.name,
           item: edge_attribute.item,

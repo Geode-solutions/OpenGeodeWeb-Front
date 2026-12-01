@@ -50,7 +50,7 @@ describe("model", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_schemas.visibility;
-      const params = { id, visibility };
+      const params = { scene_id: "scene_1", id, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },

@@ -48,7 +48,7 @@ describe("model points", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_points_schemas.visibility;
-      const params = { id, visibility };
+      const params = { scene_id: "scene_1", id, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -76,7 +76,7 @@ describe("model points", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_points_schemas.size;
-      const params = { id, size };
+      const params = { scene_id: "scene_1", id, size };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },

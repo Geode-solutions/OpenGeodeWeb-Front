@@ -45,7 +45,7 @@ describe("model corners", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_corners_schemas.visibility;
-      const params = { id, block_ids: corner_viewer_ids, visibility };
+      const params = { scene_id: "scene_1", id, block_ids: corner_viewer_ids, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -80,7 +80,7 @@ describe("model corners", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_corners_schemas.color;
-      const params = { id, block_ids: corner_viewer_ids, color, color_mode: "constant" };
+      const params = { scene_id: "scene_1", id, block_ids: corner_viewer_ids, color, color_mode: "constant" };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },

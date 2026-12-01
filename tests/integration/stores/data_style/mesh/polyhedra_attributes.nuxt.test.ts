@@ -47,6 +47,7 @@ describe("mesh polyhedra", () => {
       const schema = mesh_polyhedra_schemas.attribute.vertex.attribute;
       const points = getRGBPointsFromPreset(vertex_attribute.colorMap);
       const params = {
+        scene_id: "scene_1",
         id,
         name: vertex_attribute.name,
         item: vertex_attribute.item,
@@ -118,6 +119,7 @@ describe("mesh polyhedra", () => {
       const schema = mesh_polyhedra_schemas.attribute.polyhedron.attribute;
       const points = getRGBPointsFromPreset(polyhedron_attribute.colorMap);
       const params = {
+        scene_id: "scene_1",
         id,
         name: polyhedron_attribute.name,
         item: polyhedron_attribute.item,

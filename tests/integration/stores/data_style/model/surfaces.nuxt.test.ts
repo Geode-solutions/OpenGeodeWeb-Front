@@ -71,7 +71,7 @@ describe("model surfaces", () => {
         await result;
         await sleep(SLEEP_MS);
         const schema = model_surfaces_schemas.visibility;
-        const params = { id, block_ids: surface_viewer_ids, visibility };
+        const params = { scene_id: "scene_1", id, block_ids: surface_viewer_ids, visibility };
 
         expect(spy).toHaveBeenCalledWith(
           { schema, params },
@@ -110,7 +110,7 @@ describe("model surfaces", () => {
         await result;
         await sleep(SLEEP_MS);
         const schema = model_surfaces_schemas.color;
-        const params = { id, block_ids: surface_viewer_ids, color, color_mode: "constant" };
+        const params = { scene_id: "scene_1", id, block_ids: surface_viewer_ids, color, color_mode: "constant" };
 
         expect(spy).toHaveBeenCalledWith(
           { schema, params },
@@ -177,6 +177,7 @@ describe("model surfaces", () => {
         const schema = model_surfaces_schemas.attribute.vertex.attribute;
         const points = getRGBPointsFromPreset(vertex_attribute.colorMap);
         const params = {
+          scene_id: "scene_1",
           id,
           block_ids: surface_viewer_ids,
           name: vertex_attribute.name,
@@ -408,6 +409,7 @@ describe("model surfaces", () => {
         const schema = model_surfaces_schemas.attribute.polygon.attribute;
         const points = getRGBPointsFromPreset(polygon_attribute.colorMap);
         const params = {
+          scene_id: "scene_1",
           id,
           block_ids: surface_viewer_ids,
           name: polygon_attribute.name,

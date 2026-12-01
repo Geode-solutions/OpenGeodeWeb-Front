@@ -58,7 +58,7 @@ describe("mesh cells", () => {
 
       await result;
       const schema = mesh_cells_schemas.visibility;
-      const params = { id, visibility };
+      const params = { scene_id: "scene_1", id, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -84,7 +84,7 @@ describe("mesh cells", () => {
 
       await result;
       const schema = mesh_cells_schemas.color;
-      const params = { id, color };
+      const params = { scene_id: "scene_1", id, color };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -270,6 +270,7 @@ describe("mesh cells", () => {
       const schema = mesh_cells_schemas.attribute.cell.attribute;
       const points = getRGBPointsFromPreset(cell_attribute.colorMap);
       const params = {
+        scene_id: "scene_1",
         id,
         name: cell_attribute.name,
         item: cell_attribute.item,
@@ -402,6 +403,7 @@ describe("mesh cells", () => {
       };
       await dataStyleStore.setMeshPointsVertexAttribute(id, vertex_attribute);
       const params = {
+        scene_id: "scene_1",
         id,
         name: vertex_attribute.name,
         item: vertex_attribute.item,

@@ -43,7 +43,7 @@ describe("mesh polyhedra", () => {
 
       await result;
       const schema = mesh_polyhedra_schemas.visibility;
-      const params = { id, visibility };
+      const params = { scene_id: "scene_1", id, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -67,7 +67,7 @@ describe("mesh polyhedra", () => {
 
       await result;
       const schema = mesh_polyhedra_schemas.color;
-      const params = { id, color };
+      const params = { scene_id: "scene_1", id, color };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -154,6 +154,7 @@ describe("mesh polyhedra", () => {
       };
       await dataStyleStore.setMeshPointsVertexAttribute(id, vertex_attribute);
       const params = {
+        scene_id: "scene_1",
         id,
         name: vertex_attribute.name,
         item: vertex_attribute.item,

@@ -48,6 +48,7 @@ describe("model time series", () => {
       SURFACES_TIME_STEP,
     );
     const params = {
+      scene_id: "scene_1",
       id,
       block_ids: surface_viewer_ids,
       name: `${temperature.name}@${SURFACES_TIME_STEP}`,

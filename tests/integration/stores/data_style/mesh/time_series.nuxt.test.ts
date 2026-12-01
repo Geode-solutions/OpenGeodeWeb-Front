@@ -40,6 +40,7 @@ describe("mesh polygons vertex time series", () => {
     await dataStyleStore.setMeshPolygonsVertexAttribute(id, vertex_attribute);
     await dataStyleStore.setMeshPolygonsVertexAttributeTimeStep(id, LAST_TIME_STEP);
     const params = {
+      scene_id: "scene_1",
       id,
       name: `${vertex_attribute.name}@${LAST_TIME_STEP}`,
       item: vertex_attribute.item,
@@ -71,6 +72,7 @@ describe("mesh polygons vertex time series", () => {
     const spy = vi.spyOn(viewerStore, "request");
     await dataStyleStore.applyMeshPolygonsStyle(id);
     const params = {
+      scene_id: "scene_1",
       id,
       name: `${vertex_attribute.name}@1`,
       item: vertex_attribute.item,
@@ -92,6 +94,7 @@ describe("mesh polygons vertex time series", () => {
     await dataStyleStore.setMeshPolygonsVertexAttributeTimeStep(id, LAST_TIME_STEP);
     const pointsSchema = viewer_schemas.opengeodeweb_viewer.mesh.points.attribute.vertex.attribute;
     const params = {
+      scene_id: "scene_1",
       id,
       name: `${vertex_attribute.name}@${LAST_TIME_STEP}`,
       item: vertex_attribute.item,
@@ -114,6 +117,7 @@ describe("mesh polygons vertex time series", () => {
       name: "points",
     });
     const params = {
+      scene_id: "scene_1",
       id,
       name: "points",
       item: vertex_attribute.item,
