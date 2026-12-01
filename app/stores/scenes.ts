@@ -22,10 +22,14 @@ import {
   disposeSceneStores,
   duplicateSceneStores,
 } from "@ogw_internal/stores/scenes/scene_stores";
+import {
+  followersToSync,
+  propagateToLinkedScenes,
+  syncFollowers,
+} from "@ogw_internal/stores/scenes/camera_link";
 import { joinLink, leaveLinks, linkedScenes } from "@ogw_internal/stores/scenes/links";
 import { forgetOrientationMarker } from "@ogw_front/composables/orientation_overlay";
 import { openViewerScene } from "@ogw_internal/stores/scenes/viewer_scene";
-import { propagateToLinkedScenes } from "@ogw_internal/stores/scenes/camera_link";
 import { useImportState } from "@ogw_internal/stores/scenes/import_state";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -111,6 +115,7 @@ export const useScenesStore = defineStore("scenes", () => {
     if (scenes.value.length <= 1) {
       throw new Error("The last scene cannot be closed");
     }
+    const followers = followersToSync(sceneId, linkedScenes(links.value, sceneId, "camera"));
     await disposeSceneStores(sceneId);
     await useViewerStore().request({
       schema: viewerSchemas.delete_scene,
@@ -119,6 +124,7 @@ export const useScenesStore = defineStore("scenes", () => {
     useViewerStore().forget_view_size(sceneId);
     forgetOrientationMarker(sceneId);
     links.value = leaveLinks(links.value, sceneId);
+    await syncFollowers(followers);
     const closedContent = contents.value[sceneId] ?? [];
     scenes.value = scenes.value.filter((scene) => scene.id !== sceneId);
     Reflect.deleteProperty(contents.value, sceneId);

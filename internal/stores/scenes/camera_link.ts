@@ -35,4 +35,25 @@ async function propagateToLinkedScenes(
   );
 }
 
-export { propagateToLinkedScenes };
+// A scene closed during a move leaves the scenes that followed it live with their local camera only: their viewer
+// Cameras take it, which brings their viewer images back
+function followersToSync(sceneId: SceneId, linkedSceneIds: readonly SceneId[]): SceneId[] {
+  if (!useHybridViewerStore(sceneId).is_moving) {
+    return [];
+  }
+  return [...linkedSceneIds];
+}
+
+async function syncFollowers(followerIds: readonly SceneId[]): Promise<void> {
+  await Promise.all(
+    followerIds.map(async (followerId) => {
+      try {
+        await useHybridViewerStore(followerId).syncRemoteCameraAsync();
+      } catch (error) {
+        reportError(`camera sync of scene ${followerId}`, error);
+      }
+    }),
+  );
+}
+
+export { followersToSync, propagateToLinkedScenes, syncFollowers };
