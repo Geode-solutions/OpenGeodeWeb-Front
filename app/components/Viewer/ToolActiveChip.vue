@@ -4,9 +4,9 @@ import type { CssColor, IconName, Label } from "@ogw_front/types/ui";
 interface Props {
   label: Label;
   color: CssColor;
-  icon: IconName;
+  icon?: IconName;
 }
-const { label, color, icon } = defineProps<Props>();
+const { label, color, icon = "" } = defineProps<Props>();
 
 interface Emits {
   close: [];
