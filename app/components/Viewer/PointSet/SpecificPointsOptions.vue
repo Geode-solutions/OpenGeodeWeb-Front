@@ -5,7 +5,9 @@ import {
   applyRangesPerData,
   useBatchStyle,
 } from "@ogw_front/composables/batch_style";
+import type { AttributeColorMap } from "@ogw_front/types/attribute";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { MenuItemIndex } from "@ogw_front/types/ui";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import PointSetPoints from "@ogw_front/assets/viewer_svgs/point_set_points.svg";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
@@ -23,9 +25,8 @@ const { applyBatchStyle } = useBatchStyle();
 
 interface Props {
   dataId: DataId;
-  index: number;
+  index: MenuItemIndex;
 }
-
 const { dataId, index } = defineProps<Props>();
 
 const visibility = computed({
@@ -132,7 +133,7 @@ const vertex_attribute_range = computed({
     hybridViewerStore.remoteRender();
   },
 });
-const vertex_attribute_color_map = computed({
+const vertex_attribute_color_map = computed<AttributeColorMap | undefined, AttributeColorMap>({
   get: () => dataStyleStore.meshPointsVertexAttributeColorMap(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>

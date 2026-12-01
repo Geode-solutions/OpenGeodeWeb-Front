@@ -7,7 +7,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 import type { SceneId, SceneRecord } from "./types";
 import type { DataItem } from "@ogw_internal/database/tables/data";
 import { disposeSceneScope } from "./scene_scope";
-import { treeviewConfigDb } from "@ogw_internal/database/database";
+import { treeviewConfigDb } from "@ogw_internal/database/accessors";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";

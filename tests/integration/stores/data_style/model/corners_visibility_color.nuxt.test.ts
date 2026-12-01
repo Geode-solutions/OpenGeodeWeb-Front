@@ -39,11 +39,14 @@ describe("model corners", () => {
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       const result = dataStyleStore.setModelCornersVisibility(id, corner_ids, visibility);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       await sleep(SLEEP_MS);
       const schema = model_corners_schemas.visibility;
       const params = { id, block_ids: corner_viewer_ids, visibility };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -51,9 +54,11 @@ describe("model corners", () => {
           response_function: expect.any(Function),
         },
       );
+
       for (const corner_id of corner_ids) {
         expect(dataStyleStore.modelCornerVisibility(id, corner_id)).toBe(visibility);
       }
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });
@@ -69,11 +74,14 @@ describe("model corners", () => {
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       const result = dataStyleStore.setModelCornersColor(id, corner_ids, color);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       await sleep(SLEEP_MS);
       const schema = model_corners_schemas.color;
       const params = { id, block_ids: corner_viewer_ids, color, color_mode: "constant" };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -81,9 +89,11 @@ describe("model corners", () => {
           response_function: expect.any(Function),
         },
       );
+
       for (const corner_id of corner_ids) {
         expect(dataStyleStore.modelCornerColor(id, corner_id)).toStrictEqual(color);
       }
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });

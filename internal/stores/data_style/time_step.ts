@@ -1,6 +1,8 @@
+import type { AttributeTimeStep, TimeStepKey } from "@ogw_front/types/attribute";
 import type { AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
-import type { AttributeTimeStep } from "@ogw_front/types/attribute";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { ModelComponentId } from "@ogw_front/types/identifiers";
+import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { attributeArrayName } from "@ogw_front/utils/attributes";
 import { useDataStyleState } from "./state";
@@ -8,33 +10,37 @@ import { useDataStyleState } from "./state";
 interface UseAttributeTimeStepStyleReturn {
   attributeTimeStep: (
     dataId: DataId,
-    key: string,
+    key: TimeStepKey,
     name: AttributeName | undefined,
   ) => AttributeTimeStep | undefined;
   setAttributeTimeStep: (
     dataId: DataId,
-    key: string,
+    key: TimeStepKey,
     name: AttributeName,
     timeStep: AttributeTimeStep,
   ) => Promise<unknown>;
-  seriesArrayName: (dataId: DataId, key: string, name: AttributeName) => string;
+  seriesArrayName: (dataId: DataId, key: TimeStepKey, name: AttributeName) => AttributeName;
 }
 
 // Re-render the other components showing the same series, one request per group.
 // Identical config means same name, item, range, colormap and no data color.
 // The group key is undefined for a component not showing the series.
 async function reapplySameSeries(
-  allIds: string[],
-  targetIds: string[],
-  groupKey: (componentId: string) => string | undefined,
-  apply: (componentIds: string[]) => Promise<unknown>,
+  allIds: ModelComponentId[],
+  targetIds: ModelComponentId[],
+  groupKey: (componentId: ModelComponentId) => string | undefined,
+  apply: (componentIds: NonEmptyArray<ModelComponentId>) => Promise<unknown>,
 ): Promise<void> {
-  const groups: Record<string, string[]> = {};
+  const groups: Record<string, NonEmptyArray<ModelComponentId>> = {};
   for (const componentId of allIds) {
     const key = groupKey(componentId);
     if (key !== undefined && !targetIds.includes(componentId)) {
-      groups[key] ??= [];
-      groups[key].push(componentId);
+      const group = groups[key];
+      if (group === undefined) {
+        groups[key] = [componentId];
+      } else {
+        group.push(componentId);
+      }
     }
   }
   await Promise.all(
@@ -51,7 +57,7 @@ function useAttributeTimeStepStyle(sceneId: SceneId): UseAttributeTimeStepStyleR
 
   function attributeTimeStep(
     dataId: DataId,
-    key: string,
+    key: TimeStepKey,
     name: AttributeName | undefined,
   ): AttributeTimeStep | undefined {
     if (name === undefined) {
@@ -62,7 +68,7 @@ function useAttributeTimeStepStyle(sceneId: SceneId): UseAttributeTimeStepStyleR
 
   async function setAttributeTimeStep(
     dataId: DataId,
-    key: string,
+    key: TimeStepKey,
     name: AttributeName,
     timeStep: AttributeTimeStep,
   ): Promise<unknown> {
@@ -73,7 +79,7 @@ function useAttributeTimeStepStyle(sceneId: SceneId): UseAttributeTimeStepStyleR
   }
 
   // VTK array name of the series at its current time step
-  function seriesArrayName(dataId: DataId, key: string, name: AttributeName): string {
+  function seriesArrayName(dataId: DataId, key: TimeStepKey, name: AttributeName): AttributeName {
     return attributeArrayName(name, attributeTimeStep(dataId, key, name));
   }
 

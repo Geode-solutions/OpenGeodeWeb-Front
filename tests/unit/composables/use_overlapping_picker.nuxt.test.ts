@@ -66,7 +66,9 @@ describe("overlapping picker", () => {
     const result = await runInScene(() => useOverlappingPicker()).get_viewer_id(PICK);
 
     expect(result).toStrictEqual({ id: undefined, viewer_id: undefined });
+
     const ids = request.mock.calls.flatMap(([sent]) => sent.params.ids);
+
     expect(ids.toSorted()).toStrictEqual([meshId, modelId].toSorted());
   });
 });

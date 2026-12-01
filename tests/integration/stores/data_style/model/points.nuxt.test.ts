@@ -42,11 +42,14 @@ describe("model points", () => {
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       const result = dataStyleStore.setModelPointsVisibility(id, visibility);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       await sleep(SLEEP_MS);
       const schema = model_points_schemas.visibility;
       const params = { id, visibility };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -67,11 +70,14 @@ describe("model points", () => {
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       const result = dataStyleStore.setModelPointsSize(id, size);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       await sleep(SLEEP_MS);
       const schema = model_points_schemas.size;
       const params = { id, size };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -83,13 +89,17 @@ describe("model points", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });
+
   describe("points style", () => {
     test("points apply style", async () => {
       const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyModelPointsStyle(id);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });

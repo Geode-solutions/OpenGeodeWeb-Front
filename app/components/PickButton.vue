@@ -1,7 +1,13 @@
 <script setup lang="ts">
-defineProps<{ active?: boolean }>();
+interface Props {
+  active: boolean;
+}
+defineProps<Props>();
 
-const emit = defineEmits<{ click: [] }>();
+interface Emits {
+  click: [];
+}
+const emit = defineEmits<Emits>();
 </script>
 
 <template>

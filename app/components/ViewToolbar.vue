@@ -29,7 +29,7 @@ const {
   showThresholdFilter,
   showRuler,
 } = tools;
-const zScale = ref<number>(hybridViewerStore.zScale);
+const zScale = ref(hybridViewerStore.zScale);
 const openSubMenus = ref<Record<string, boolean>>({});
 const camera_options = useViewToolbarOptions(tools);
 
@@ -47,10 +47,8 @@ async function handleZScalingClose(): Promise<void> {
 
 onKeyStroke("Escape", () => {
   const openMenuKeys = Object.keys(openSubMenus.value).filter((key) => openSubMenus.value[key]);
-  if (openMenuKeys.length > 0) {
-    for (const key of openMenuKeys) {
-      openSubMenus.value[key] = false;
-    }
+  for (const key of openMenuKeys) {
+    openSubMenus.value[key] = false;
   }
 });
 </script>

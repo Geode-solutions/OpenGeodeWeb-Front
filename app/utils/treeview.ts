@@ -1,14 +1,30 @@
-import type { GeodeObjectTyped, ModelIdentified } from "@ogw_front/types/identifiers";
+import type { CssColor, IconName, Label, Title } from "@ogw_front/types/ui";
+import type {
+  GeodeObjectTyped,
+  ModelComponentId,
+  ModelId,
+  ModelIdentified,
+  TreeNodeId,
+  TreeViewId,
+} from "@ogw_front/types/identifiers";
 import type { TreeGroup, TreeNode } from "@ogw_front/types/tree";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import type { ModelComponentType } from "@ogw_front/types/model";
 import { geodeObjectImage } from "@ogw_front/assets/geode_objects";
 import { isBasemapId } from "@ogw_front/utils/basemap_tree";
+
+// What a new selection adds to the previous one and removes from it
+interface SelectionChanges<Item> {
+  added: Item[];
+  removed: Item[];
+}
 
 function compareSelections<Item>(
   current: readonly Item[],
   previous: readonly Item[],
-): { added: Item[]; removed: Item[] } {
+): SelectionChanges<Item> {
   const added = current.filter((item) => !previous.includes(item));
   const removed = previous.filter((item) => !current.includes(item));
   return { added, removed };
@@ -16,29 +32,29 @@ function compareSelections<Item>(
 
 interface DataMenuPayload {
   event: MouseEvent;
-  itemId: string;
+  itemId: DataId;
   context_type?: undefined;
 }
 
 interface GeodeObjectTypeMenuPayload {
   event: MouseEvent;
-  itemId: string;
+  itemId: TreeNodeId;
   context_type: "geode_object_type";
-  targetIds: string[];
+  targetIds: DataId[];
 }
 
 interface ModelComponentMenuPayload extends ModelIdentified {
   event: MouseEvent;
-  itemId: string;
+  itemId: TreeNodeId;
   context_type: "model_component" | "model_component_type";
-  modelComponentType?: string;
-  targetComponentIds?: string[];
+  modelComponentType?: ModelComponentType;
+  targetComponentIds?: ModelComponentId[];
 }
 
 // The basemap category and its maps: not project data
 interface BasemapMenuPayload {
   event: MouseEvent;
-  itemId: string;
+  itemId: TreeNodeId;
   context_type: "basemap";
 }
 
@@ -61,29 +77,29 @@ const MODEL_TREE_COLORS = [
 ] as const;
 
 // The first color no opened tree uses, cycling once they are all taken
-function nextModelTreeColor(usedColors: readonly (string | undefined)[]): string {
+function nextModelTreeColor(usedColors: readonly (CssColor | undefined)[]): CssColor {
   const free = MODEL_TREE_COLORS.find((color) => !usedColors.includes(color));
   return free ?? MODEL_TREE_COLORS[usedColors.length % MODEL_TREE_COLORS.length] ?? "";
 }
 
 // The physical properties tree of a model, next to its model tree
-function physicalPropertiesViewId(modelId: string): string {
+function physicalPropertiesViewId(modelId: ModelId): TreeViewId {
   return `${modelId}:physical_properties`;
 }
 
 // The header and the activity bar button of a model tree: the model with its type icon, or its
 // Physical properties with the flask
 interface ViewHeader {
-  title: string;
+  title: Title;
   // Named in the tooltips of the activity bar button
-  label: string;
-  icon: string | undefined;
-  fontIcon: string | undefined;
+  label: Label;
+  icon: IconName | undefined;
+  fontIcon: IconName | undefined;
 }
 
 function viewHeader(view: {
   readonly type: string;
-  readonly title: string;
+  readonly title: Title;
   readonly geode_object_type?: GeodeObjectType;
 }): ViewHeader {
   if (view.type === "physical_properties") {
@@ -94,7 +110,7 @@ function viewHeader(view: {
       fontIcon: "ph-flask",
     };
   }
-  let icon: string | undefined = undefined;
+  let icon: IconName | undefined = undefined;
   if (view.geode_object_type !== undefined) {
     icon = geodeObjectImage(view.geode_object_type);
   }
@@ -102,7 +118,7 @@ function viewHeader(view: {
 }
 
 // The model a tree shows: a model tree has the id of its model, a physical properties tree names it
-function viewModelId(view: { readonly id: string; readonly model_id?: string }): string {
+function viewModelId(view: { readonly id: TreeViewId; readonly model_id?: ModelId }): ModelId {
   return view.model_id ?? view.id;
 }
 
@@ -134,7 +150,7 @@ function withPendingImports<Child extends TreeNode, Pending extends TreeNode & G
 // Always show their toggle, except the group of horizon stacks, which open their own modal
 function isObjectTreeRowViewable(
   row: DisplayItem,
-  isDataViewable: (dataId: string) => boolean,
+  isDataViewable: (dataId: DataId) => boolean,
 ): boolean {
   const { id, title } = row.raw;
   if (typeof id !== "string" || isBasemapId(id)) {

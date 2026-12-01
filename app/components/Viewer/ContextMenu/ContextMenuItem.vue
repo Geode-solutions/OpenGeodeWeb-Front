@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { IconName, ImageSource, MenuItemIndex, Pixels, Tooltip } from "@ogw_front/types/ui";
 import {
   type MenuSide,
   OPPOSITE_SIDE,
@@ -22,13 +23,12 @@ const theme = useTheme();
 const primaryColor = computed(() => theme.current.value.colors.primary);
 
 interface Props {
-  index: number;
-  tooltip: string;
+  index: MenuItemIndex;
+  tooltip: Tooltip;
   // An image, or an icon name of the app icon set (ph-...)
-  btnImage?: string;
-  btnIcon?: string;
+  btnImage?: ImageSource;
+  btnIcon?: IconName;
 }
-
 const { index, tooltip, btnImage = "", btnIcon = "" } = defineProps<Props>();
 
 const itemCount = injectMenuItemCount();
@@ -102,7 +102,7 @@ const is_active = computed<boolean>(() => menuStore.active_item_index === index)
 const optionsRef = ref<HTMLElement | undefined>(undefined);
 const { height: optionsHeight } = useElementSize(optionsRef);
 
-const maxCardHeight = computed<number>(() =>
+const maxCardHeight = computed<Pixels>(() =>
   Math.min(CARD_HEIGHT, menuStore.containerHeight - OFFSET),
 );
 

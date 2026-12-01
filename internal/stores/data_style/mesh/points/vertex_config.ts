@@ -10,6 +10,7 @@ import type {
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -18,23 +19,26 @@ import { useMeshPointsCommonStyle } from "./common";
 interface UseMeshPointsVertexAttributeConfigReturn {
   meshPointsVertexAttribute: (meshId: MeshId) => AttributeState;
   meshPointsVertexAttributeName: (meshId: MeshId) => AttributeName | undefined;
-  meshPointsVertexAttributeLastItem: (meshId: MeshId, name: AttributeName | undefined) => number;
+  meshPointsVertexAttributeLastItem: (
+    meshId: MeshId,
+    name: AttributeName | undefined,
+  ) => AttributeItem;
   meshPointsVertexAttributeItem: (meshId: MeshId) => AttributeItem;
   meshPointsVertexAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
   ) => AttributeStoredConfig;
 }
 
 interface UseMeshPointsVertexAttributeConfigWriterReturn {
-  mutateMeshPointsVertexStyle: (meshId: MeshId, values: Record<string, unknown>) => Promise<string>;
+  mutateMeshPointsVertexStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
   setMeshPointsVertexAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
     config: Partial<AttributeStoredConfig>,
-  ) => Promise<string>;
+  ) => Promise<MeshId>;
 }
 
 function useMeshPointsVertexAttributeConfig(
@@ -48,11 +52,11 @@ function useMeshPointsVertexAttributeConfig(
   function meshPointsVertexAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
   ): AttributeStoredConfig {
     const { storedConfigs } = meshPointsVertexAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
-    const itemConfig = item === undefined ? undefined : nameConfig?.[item];
+    const itemConfig = nameConfig?.[item];
     if (itemConfig !== undefined) {
       return itemConfig;
     }
@@ -64,7 +68,7 @@ function useMeshPointsVertexAttributeConfig(
   function meshPointsVertexAttributeLastItem(
     meshId: MeshId,
     name: AttributeName | undefined,
-  ): number {
+  ): AttributeItem {
     const { storedConfigs } = meshPointsVertexAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
     if (nameConfig !== undefined) {
@@ -128,10 +132,7 @@ function useMeshPointsVertexAttributeConfigWriter(
   sceneId: SceneId,
 ): UseMeshPointsVertexAttributeConfigWriterReturn {
   const meshPointsCommonStyle = useMeshPointsCommonStyle(sceneId);
-  async function mutateMeshPointsVertexStyle(
-    meshId: MeshId,
-    values: Record<string, unknown>,
-  ): Promise<string> {
+  async function mutateMeshPointsVertexStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await meshPointsCommonStyle.mutateMeshPointsStyle(meshId, {
       coloring: {
         vertex: values,
@@ -142,9 +143,9 @@ function useMeshPointsVertexAttributeConfigWriter(
   async function setMeshPointsVertexAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
     config: Partial<AttributeStoredConfig>,
-  ): Promise<string> {
+  ): Promise<MeshId> {
     const result = await mutateMeshPointsVertexStyle(meshId, {
       storedConfigs: {
         [name ?? ""]: {

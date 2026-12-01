@@ -785,6 +785,7 @@ function expect(subject: unknown): unknown {
   // oxlint-disable-next-line vitest/valid-expect
   return vitestExpect(subject);
 }
+
 expect.poll = vitestExpect.poll;
 
 export { Locator, Page, expect };

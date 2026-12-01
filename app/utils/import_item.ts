@@ -36,7 +36,7 @@ async function addModelDetails(item: NewDataItem): Promise<unknown> {
 // The model components their style needs
 // NewDataItem has mutable array fields (mesh_components, collection_components), so it can't
 // Satisfy prefer-readonly-parameter-types deeply; left unfixed (same pattern as app/plugins/auto_store_register.ts).
-async function importDataItem(item: NewDataItem, sceneIds: readonly SceneId[]): Promise<string> {
+async function importDataItem(item: NewDataItem, sceneIds: readonly SceneId[]): Promise<DataId> {
   const dataStore = useDataStore();
   const scenesStore = useScenesStore();
   if (item.nb_vertices === 0) {
@@ -65,7 +65,7 @@ async function importDataItem(item: NewDataItem, sceneIds: readonly SceneId[]): 
 async function importItemToScenes(
   imported: LegacyDataId<NewDataItem> | NewDataItem,
   sceneIds: readonly SceneId[],
-): Promise<string> {
+): Promise<DataId> {
   const dataId = await importDataItem(fromLegacyDataId(imported), sceneIds);
   return dataId;
 }
@@ -74,7 +74,7 @@ async function importItemToScenes(
 async function importItem(
   imported: LegacyDataId<NewDataItem> | NewDataItem,
   sceneId: SceneId,
-): Promise<string> {
+): Promise<DataId> {
   const dataId = await importItemToScenes(imported, [sceneId]);
   return dataId;
 }
@@ -92,14 +92,14 @@ function scenesShowing(
 async function importWorkflowFromSnapshot(
   items: readonly (LegacyDataId<NewDataItem> | NewDataItem)[],
   contents: Readonly<Record<SceneId, readonly DataId[]>>,
-): Promise<string[]> {
+): Promise<DataId[]> {
   consola.debug("[importWorkflowFromSnapshot] start", { count: items?.length });
   const chunk_size = 5;
   const chunks: (LegacyDataId<NewDataItem> | NewDataItem)[][] = [];
   for (let i = 0; i < items.length; i += chunk_size) {
     chunks.push(items.slice(i, i + chunk_size));
   }
-  const ids: string[] = [];
+  const ids: DataId[] = [];
   async function processChunk(chunkIndex: number): Promise<void> {
     if (chunkIndex >= chunks.length) {
       return;

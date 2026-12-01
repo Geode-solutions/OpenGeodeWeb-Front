@@ -40,6 +40,7 @@ async function mountOpenedPanel(setFactor: SetFactor): Promise<VueWrapper> {
       label: "Explode Factor",
       testIdPrefix: "explode",
       setFactor,
+      escapeFunction: vi.fn<() => void>(),
       factorRange: {
         min: 0,
         max: 2,
@@ -65,6 +66,7 @@ describe("factor filter panel", () => {
       const setFactor = mockSetFactor();
       await mountOpenedPanel(setFactor);
       await settle();
+
       expect(setFactor.mock.calls).toStrictEqual([[[DATA_ID], DEFAULT_VALUE]]);
     },
     TIMEOUT,
@@ -79,6 +81,7 @@ describe("factor filter panel", () => {
       setFactor.mockClear();
       await wrapper.find('[data-testid="removeExplodeButton"]').trigger("click");
       await settle();
+
       expect(setFactor.mock.calls).toStrictEqual([[[DATA_ID], NEUTRAL_VALUE]]);
     },
     TIMEOUT,
@@ -95,6 +98,7 @@ describe("factor filter panel", () => {
       setFactor.mockClear();
       await wrapper.find('[data-testid="resetExplodeButton"]').trigger("click");
       await settle();
+
       expect(setFactor.mock.calls).toStrictEqual([[[DATA_ID], DEFAULT_VALUE]]);
     },
     TIMEOUT,

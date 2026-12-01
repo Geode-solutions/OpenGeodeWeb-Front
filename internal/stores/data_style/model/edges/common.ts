@@ -5,11 +5,11 @@ import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 
 export function useModelEdgesCommonStyle(sceneId: SceneId): {
   modelEdgesStyle: (modelId: ModelId) => StyleValues;
-  mutateModelEdgesStyle: (modelId: ModelId, values: StyleValues) => Promise<string>;
+  mutateModelEdgesStyle: (modelId: ModelId, values: StyleValues) => Promise<ModelId>;
 } {
   const dataStyleState = useDataStyleState(sceneId);
 
-  async function mutateModelEdgesStyle(modelId: ModelId, values: StyleValues): Promise<string> {
+  async function mutateModelEdgesStyle(modelId: ModelId, values: StyleValues): Promise<ModelId> {
     const result = await dataStyleState.mutateStyle(modelId, {
       edges: values,
     });

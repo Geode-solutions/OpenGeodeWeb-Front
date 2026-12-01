@@ -57,6 +57,7 @@ describe("useDataStore - physical properties", () => {
   test("stores the physical properties of a model read from the back", async () => {
     const dataStore = useDataStore();
     await dataStore.addPhysicalProperties(MODEL_ID);
+
     await expect(dataStore.getPhysicalProperties(MODEL_ID)).resolves.toStrictEqual([
       { ...POROSITY_PROPERTY, data_id: MODEL_ID },
     ]);
@@ -66,6 +67,7 @@ describe("useDataStore - physical properties", () => {
   test("a failed back request stores nothing and shows no error", async () => {
     const dataStore = useDataStore();
     await dataStore.addPhysicalProperties(FAILING_MODEL_ID);
+
     await expect(dataStore.getPhysicalProperties(FAILING_MODEL_ID)).resolves.toStrictEqual([]);
     expect(lastRequest.callbacks).toStrictEqual({ skip_feedback_error: true });
   });
@@ -75,6 +77,7 @@ describe("useDataStore - physical properties", () => {
     await dataStore.addPhysicalProperties(MODEL_ID);
     await dataStore.addPhysicalProperties(OTHER_MODEL_ID);
     await dataStore.deleteItem(MODEL_ID);
+
     await expect(dataStore.getPhysicalProperties(MODEL_ID)).resolves.toStrictEqual([]);
     await expect(dataStore.getPhysicalProperties(OTHER_MODEL_ID)).resolves.toHaveLength(1);
   });
@@ -83,6 +86,7 @@ describe("useDataStore - physical properties", () => {
     const dataStore = useDataStore();
     await dataStore.addPhysicalProperties(MODEL_ID);
     await dataStore.clear();
+
     await expect(dataStore.getPhysicalProperties(MODEL_ID)).resolves.toStrictEqual([]);
   });
 });

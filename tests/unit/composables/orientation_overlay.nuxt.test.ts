@@ -21,6 +21,7 @@ describe("orientation marker sent to the viewer", () => {
 
   test("is the scene style choice without the overlay", () => {
     setOrientationOverlay(false);
+
     expect(viewerOrientationMarker("compass")).toBe("compass");
     expect(hideViewerMarkerRequest("scene_1")).toBeUndefined();
   });
@@ -31,8 +32,11 @@ describe("orientation marker sent to the viewer", () => {
     });
     setOrientationOverlay(false);
     await hideViewerMarker("scene_1", request);
+
     expect(request).not.toHaveBeenCalled();
+
     setOrientationOverlay(true);
+
     // An older viewer rejecting the "none" marker does not fail the reset
     await expect(hideViewerMarker("scene_1", request)).resolves.toBeUndefined();
     expect(request).toHaveBeenCalledWith({
@@ -53,10 +57,13 @@ describe("orientation marker sent to the viewer", () => {
       return "image";
     }
     setOrientationOverlay(false);
+
     await expect(withViewerMarker("scene_1", "compass", request, capture)).resolves.toBe("image");
     expect(calls).toStrictEqual(["capture"]);
+
     calls.length = 0;
     setOrientationOverlay(true);
+
     await expect(withViewerMarker("scene_1", "compass", request, capture)).resolves.toBe("image");
     expect(calls).toStrictEqual(["compass", "capture", "none"]);
   });
@@ -68,6 +75,7 @@ describe("orientation marker sent to the viewer", () => {
       await Promise.resolve();
     });
     setOrientationOverlay(true);
+
     await expect(
       withViewerMarker("scene_1", "axes", request, async () => {
         await Promise.reject(new Error("capture failed"));

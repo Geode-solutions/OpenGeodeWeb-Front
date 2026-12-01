@@ -78,8 +78,10 @@ describe("import progress in the object tree", () => {
         loading: true,
       }),
     ]);
+
     resolve({ data: [SURFACE] });
     await importing;
+
     expect(useScenesStore().pendingImports).toStrictEqual([]);
   });
 

@@ -1,6 +1,7 @@
-import type { ModelId, ModelIdentified } from "@ogw_front/types/identifiers";
+import type { ModelId, ModelIdentified, TreeNodeId } from "@ogw_front/types/identifiers";
 import { MESH_COMPONENT_TYPES } from "@ogw_front/utils/default_styles";
 import type { ModelComponentRecord } from "@ogw_internal/stores/data/model/mesh_components";
+import type { ModelComponentType } from "@ogw_front/types/model";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
 import { modelComponentsOf } from "@ogw_internal/database/queries";
@@ -11,8 +12,8 @@ type DataStyleState = ReturnType<typeof useDataStyleState>;
 
 function groupComponentsByType(
   components: readonly ModelComponentRecord[],
-): Record<string, ModelComponentRecord[]> {
-  const componentsByType: Record<string, ModelComponentRecord[]> = Object.fromEntries(
+): Record<ModelComponentType, ModelComponentRecord[]> {
+  const componentsByType: Record<ModelComponentType, ModelComponentRecord[]> = Object.fromEntries(
     MESH_COMPONENT_TYPES.map((componentType) => [componentType, []]),
   );
   for (const component of components) {
@@ -30,10 +31,10 @@ interface TypeSelectionContext extends Readonly<ModelIdentified> {
 }
 
 function computeTypeSelection(
-  componentType: string,
+  componentType: ModelComponentType,
   typeComponents: readonly ModelComponentRecord[],
   context: TypeSelectionContext,
-): string[] {
+): TreeNodeId[] {
   const { modelId, groupStyles, dataStyleState } = context;
   const typeKey = `${componentType.toLowerCase()}s`;
   const typeStyleKey = `${modelId}_${componentType}`;
@@ -49,7 +50,7 @@ function computeTypeSelection(
     (groupTypeStyle?.visibility as boolean | undefined) ??
     true;
 
-  const selection: string[] = [];
+  const selection: TreeNodeId[] = [];
   let allVisible = true;
   for (const component of typeComponents) {
     const styleKey = `${modelId}_${component.geode_id}`;
@@ -72,12 +73,12 @@ function buildSelection(
   modelId: ModelId,
   components: readonly ModelComponentRecord[],
   dataStyleState: DataStyleState,
-): string[] {
+): TreeNodeId[] {
   const componentsByType = groupComponentsByType(components);
   const groupStyles = dataStyleState.getStyle(modelId);
   const context: TypeSelectionContext = { modelId, groupStyles, dataStyleState };
 
-  const selection: string[] = [];
+  const selection: TreeNodeId[] = [];
   for (const componentType of MESH_COMPONENT_TYPES) {
     const typeComponents = componentsByType[componentType] ?? [];
     if (typeComponents.length === 0) {
@@ -88,25 +89,13 @@ function buildSelection(
   return selection;
 }
 
-function useModelSelection(
-  sceneId: SceneId,
-  modelId: ModelId | undefined,
-  dataStyleState: DataStyleState,
-): ComputedRef<string[]> {
-  if (modelId === undefined || modelId === "") {
-    return computed<string[]>(() => []);
-  }
+const componentsCache = new Map<ModelId, Ref<ModelComponentRecord[]>>();
 
-  // Each scene caches the selections of its own styles
-  const selectionCache = runInSceneScope(
-    sceneId,
-    "modelSelection",
-    () => new Map<string, ComputedRef<string[]>>(),
-  );
-  const cacheKey = modelId;
-  const cachedSelection = selectionCache.get(cacheKey);
-  if (cachedSelection !== undefined) {
-    return cachedSelection;
+// The mesh components of a model, loaded once from the database and shared by its computeds
+function useModelComponentRecords(modelId: ModelId): Ref<ModelComponentRecord[]> {
+  const cachedComponents = componentsCache.get(modelId);
+  if (cachedComponents !== undefined) {
+    return cachedComponents;
   }
 
   const allComponents = ref<ModelComponentRecord[]>([]);
@@ -119,6 +108,33 @@ function useModelSelection(
     }
   })();
 
+  componentsCache.set(modelId, allComponents);
+  return allComponents;
+}
+
+function useModelSelection(
+  sceneId: SceneId,
+  modelId: ModelId | undefined,
+  dataStyleState: DataStyleState,
+): ComputedRef<TreeNodeId[]> {
+  if (modelId === undefined || modelId === "") {
+    return computed<TreeNodeId[]>(() => []);
+  }
+
+  // Each scene caches the selections of its own styles
+  const selectionCache = runInSceneScope(
+    sceneId,
+    "modelSelection",
+    () => new Map<ModelId, ComputedRef<TreeNodeId[]>>(),
+  );
+  const cacheKey = modelId;
+  const cachedSelection = selectionCache.get(cacheKey);
+  if (cachedSelection !== undefined) {
+    return cachedSelection;
+  }
+
+  const allComponents = useModelComponentRecords(modelId);
+
   const computedSelection = computed(() => {
     if (allComponents.value.length === 0) {
       return [];
@@ -130,4 +146,29 @@ function useModelSelection(
   return computedSelection;
 }
 
-export { buildSelection, useModelSelection };
+const componentTypesCache = new Map<ModelId, ComputedRef<ModelComponentType[]>>();
+
+// The mesh component types the model has at least one component of
+function useModelComponentTypes(modelId: ModelId | undefined): ComputedRef<ModelComponentType[]> {
+  if (modelId === undefined || modelId === "") {
+    return computed<ModelComponentType[]>(() => []);
+  }
+
+  const cachedTypes = componentTypesCache.get(modelId);
+  if (cachedTypes !== undefined) {
+    return cachedTypes;
+  }
+
+  const allComponents = useModelComponentRecords(modelId);
+  const computedTypes = computed(() => {
+    const componentsByType = groupComponentsByType(allComponents.value);
+    return MESH_COMPONENT_TYPES.filter(
+      (componentType) => (componentsByType[componentType] ?? []).length > 0,
+    );
+  });
+
+  componentTypesCache.set(modelId, computedTypes);
+  return computedTypes;
+}
+
+export { buildSelection, useModelComponentTypes, useModelSelection };

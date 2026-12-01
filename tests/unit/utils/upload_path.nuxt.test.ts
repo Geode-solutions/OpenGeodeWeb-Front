@@ -9,6 +9,7 @@ describe("upload path", () => {
     const file = Object.assign(new File(["vtu"], "rank_0.vtu"), {
       relativePath: "vtkOutput/000000/rank_0.vtu",
     });
+
     expect(uploadPath(file)).toBe("vtkOutput/000000/rank_0.vtu");
   });
 
@@ -34,6 +35,7 @@ describe("upload path", () => {
         "exports/outputs/vtkOutput/000000/block/rank_0.vtu",
         "exports/outputs/vtkOutput/000000.vtm",
       ];
+
       expect(matchExpectedFiles(selected, expected)).toStrictEqual({
         status: "matched",
         indices: [3, 2, 1],
@@ -42,6 +44,7 @@ describe("upload path", () => {
 
     test("finds the files in a folder inside the referenced tree", () => {
       const selected = ["vtkOutput/000000.vtm", "vtkOutput/000000/block/rank_0.vtu"];
+
       expect(matchExpectedFiles(selected, expected)).toStrictEqual({
         status: "matched",
         indices: [0, 1, undefined],
@@ -50,6 +53,7 @@ describe("upload path", () => {
 
     test("finds the files in a different layout", () => {
       const selected = ["run/000001/rank_0.vtu", "run/steps/000000.vtm", "run/000000/rank_0.vtu"];
+
       expect(matchExpectedFiles(selected, expected)).toStrictEqual({
         status: "matched",
         indices: [1, 2, 0],
@@ -58,6 +62,7 @@ describe("upload path", () => {
 
     test("reports several equally matching files", () => {
       const selected = ["run1/vtkOutput/000000.vtm", "run2/vtkOutput/000000.vtm"];
+
       expect(matchExpectedFiles(selected, expected)).toStrictEqual({
         status: "ambiguous",
         path: "outputs/vtkOutput/000000.vtm",

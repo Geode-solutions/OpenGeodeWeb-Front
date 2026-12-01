@@ -1,8 +1,11 @@
+import type { AttributeColorMap, ColoringType } from "@ogw_front/types/attribute";
 import type {
   ComponentType,
   ElementType,
 } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import type { ModelId } from "@ogw_front/types/identifiers";
+import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
+import { type NonEmptyArray, isNonEmpty } from "@ogw_front/utils/arrays";
+import type { AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
 import type { PhysicalPropertyNode } from "@ogw_front/utils/physical_properties_tree";
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
@@ -10,18 +13,26 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useSceneId } from "@ogw_front/composables/scene_id";
 
 // The colormap the attribute selector starts with
-const DEFAULT_COLOR_MAP = "batlow";
+const DEFAULT_COLOR_MAP: AttributeColorMap = "batlow";
 // The coloring a component goes back to when the property coloring is removed
-const CONSTANT_COLORING = "constant";
+const CONSTANT_COLORING: ColoringType = "constant";
 
 type DataStyleStore = ReturnType<typeof useDataStyleStore>;
 
 // The style store methods coloring the components of one type by an attribute of one element
 interface ColoringMethods {
-  setAttribute: (modelId: ModelId, ids: string[], input: ValidAttributeInput) => Promise<unknown>;
-  setActiveColoring: (modelId: ModelId, ids: string[], activeColoring: string) => Promise<unknown>;
-  activeColoring: (modelId: ModelId, id: string) => unknown;
-  attributeName: (modelId: ModelId, id: string) => string | undefined;
+  setAttribute: (
+    modelId: ModelId,
+    ids: NonEmptyArray<ModelComponentId>,
+    input: ValidAttributeInput,
+  ) => Promise<unknown>;
+  setActiveColoring: (
+    modelId: ModelId,
+    ids: NonEmptyArray<ModelComponentId>,
+    activeColoring: ColoringType,
+  ) => Promise<unknown>;
+  activeColoring: (modelId: ModelId, id: ModelComponentId) => unknown;
+  attributeName: (modelId: ModelId, id: ModelComponentId) => AttributeName | undefined;
 }
 
 // The same methods as the coloring options, for each element a component type has: a pair the
@@ -115,10 +126,10 @@ export function usePhysicalPropertyColoring(modelId: ModelId): {
 
   async function toggleColoring(node: PhysicalPropertyNode): Promise<void> {
     const methods = nodeMethods(node);
-    if (methods === undefined) {
+    const componentIds = node.children.map((component) => component.id);
+    if (methods === undefined || !isNonEmpty(componentIds)) {
       return;
     }
-    const componentIds = node.children.map((component) => component.id);
     if (isColoredBy(node)) {
       await methods.setActiveColoring(modelId, componentIds, CONSTANT_COLORING);
     } else if (node.coloring !== undefined) {

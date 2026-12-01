@@ -14,7 +14,7 @@ import {
 } from "@ogw_tests/unit/stores/scenes_helpers";
 import { MAX_SCENES } from "@ogw_internal/stores/scenes/types";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { treeviewConfigDb } from "@ogw_internal/database/database";
+import { treeviewConfigDb } from "@ogw_internal/database/accessors";
 import { useScenesStore } from "@ogw_front/stores/scenes";
 
 vi.setConfig({ testTimeout: 10_000 });

@@ -36,7 +36,9 @@ describe("object tree layout resize", () => {
     moveMouse(BELOW_THRESHOLD_X);
     document.dispatchEvent(new MouseEvent("mouseup"));
     const collapsed = treeviewStore.opened_views.map((view) => view.collapsed === true);
+
     expect(collapsed).toStrictEqual([false, false, true]);
+
     wrapper.unmount();
   });
 });

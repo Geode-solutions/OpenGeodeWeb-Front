@@ -10,6 +10,7 @@ import type {
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -18,23 +19,26 @@ import { useMeshCellsCommonStyle } from "./common";
 interface UseMeshCellsVertexAttributeConfigReturn {
   meshCellsVertexAttribute: (meshId: MeshId) => AttributeState;
   meshCellsVertexAttributeName: (meshId: MeshId) => AttributeName | undefined;
-  meshCellsVertexAttributeLastItem: (meshId: MeshId, name: AttributeName | undefined) => number;
+  meshCellsVertexAttributeLastItem: (
+    meshId: MeshId,
+    name: AttributeName | undefined,
+  ) => AttributeItem;
   meshCellsVertexAttributeItem: (meshId: MeshId) => AttributeItem;
   meshCellsVertexAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
   ) => AttributeStoredConfig;
 }
 
 interface UseMeshCellsVertexAttributeConfigWriterReturn {
-  mutateMeshCellsVertexStyle: (meshId: MeshId, values: Record<string, unknown>) => Promise<string>;
+  mutateMeshCellsVertexStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
   setMeshCellsVertexAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
     config: Partial<AttributeStoredConfig>,
-  ) => Promise<string>;
+  ) => Promise<MeshId>;
 }
 
 function useMeshCellsVertexAttributeConfig(
@@ -48,11 +52,11 @@ function useMeshCellsVertexAttributeConfig(
   function meshCellsVertexAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
   ): AttributeStoredConfig {
     const { storedConfigs } = meshCellsVertexAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
-    const itemConfig = item === undefined ? undefined : nameConfig?.[item];
+    const itemConfig = nameConfig?.[item];
     if (itemConfig !== undefined) {
       return itemConfig;
     }
@@ -64,7 +68,7 @@ function useMeshCellsVertexAttributeConfig(
   function meshCellsVertexAttributeLastItem(
     meshId: MeshId,
     name: AttributeName | undefined,
-  ): number {
+  ): AttributeItem {
     const { storedConfigs } = meshCellsVertexAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
     if (nameConfig !== undefined) {
@@ -128,10 +132,7 @@ function useMeshCellsVertexAttributeConfigWriter(
   sceneId: SceneId,
 ): UseMeshCellsVertexAttributeConfigWriterReturn {
   const meshCellsCommonStyle = useMeshCellsCommonStyle(sceneId);
-  async function mutateMeshCellsVertexStyle(
-    meshId: MeshId,
-    values: Record<string, unknown>,
-  ): Promise<string> {
+  async function mutateMeshCellsVertexStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await meshCellsCommonStyle.mutateMeshCellsStyle(meshId, {
       coloring: {
         vertex: values,
@@ -142,9 +143,9 @@ function useMeshCellsVertexAttributeConfigWriter(
   async function setMeshCellsVertexAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
     config: Partial<AttributeStoredConfig>,
-  ): Promise<string> {
+  ): Promise<MeshId> {
     const result = await mutateMeshCellsVertexStyle(meshId, {
       storedConfigs: {
         [name ?? ""]: {

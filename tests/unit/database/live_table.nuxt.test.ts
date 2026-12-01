@@ -2,13 +2,14 @@ import { Database, database, getTable } from "@ogw_internal/database/database.js
 import { describe, expect, test, vi } from "vitest";
 import type { Dexie } from "dexie";
 
+// The treeview config rows are keyed by scene
 interface ConfigRecord {
-  id: string;
+  scene_id: string;
   value: number;
 }
 
-const ROW: ConfigRecord = { id: "main", value: 1 };
-const UPDATED_ROW: ConfigRecord = { id: "main", value: 2 };
+const ROW: ConfigRecord = { scene_id: "main", value: 1 };
+const UPDATED_ROW: ConfigRecord = { scene_id: "main", value: 2 };
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -20,6 +21,7 @@ describe("tables taken before tables are added", () => {
     await Database.addTables({ live_table_test: "id" });
 
     await fromGetTable.put(ROW);
+
     await expect(fromGetTable.get("main")).resolves.toStrictEqual(ROW);
     await expect(fromProxy?.get("main")).resolves.toStrictEqual(ROW);
     await expect(getTable<ConfigRecord>("live_table_test").count()).resolves.toBe(0);

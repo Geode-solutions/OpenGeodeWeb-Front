@@ -4,17 +4,19 @@ import viewer_schemas, {
   type PickedFieldType,
   type ViewerHighlightResponse,
 } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+import type { Coordinate } from "@ogw_front/types/geometry";
+import type { DataName } from "@ogw_front/types/data";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
-import { dataDb } from "@ogw_internal/database/database.js";
+import { dataDb } from "@ogw_internal/database/accessors.js";
 import { modelComponent } from "@ogw_internal/database/queries.js";
 import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
 import { useHybridViewerCore } from "./core";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
-async function lookupModelName(modelId: ModelId): Promise<string | undefined> {
+async function lookupModelName(modelId: ModelId): Promise<DataName | undefined> {
   const modelRecord = await dataDb().get(modelId);
   return modelRecord?.name;
 }
@@ -105,7 +107,7 @@ function createHybridViewerHighlight(sceneId: SceneId): HybridViewerHighlight {
 
   async function handleHoverResponse(
     response: ViewerHighlightResponse,
-    relativeMousePosition: { x: number; y: number },
+    relativeMousePosition: { x: Coordinate; y: Coordinate },
   ): Promise<void> {
     if (
       !is_hover_highlight.value ||

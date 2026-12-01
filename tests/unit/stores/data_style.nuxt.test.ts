@@ -8,7 +8,7 @@ import {
   componentTypeDataStyleDb,
   dataStyleDb,
   sceneStyleDb,
-} from "@ogw_internal/database/database";
+} from "@ogw_internal/database/accessors";
 import { mockViewer, sentRequests } from "@ogw_tests/unit/stores/image_style_helpers";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { setupActivePinia } from "@ogw_tests/utils";

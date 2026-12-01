@@ -1,34 +1,44 @@
 import type {
+  AttributeItem,
+  AttributeName,
+  AttributeRangeMaximum,
+  AttributeRangeMinimum,
+  ViewerId,
+} from "@geode/opengeodeweb-viewer/schema_types";
+import type {
   ComponentType,
   ElementType,
   PhysicalProperty,
   PhysicalPropertyComponent,
 } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import type { Count, SearchQuery, SortType, Title } from "@ogw_front/types/ui";
+import type { ModelComponentId, TreeNodeId } from "@ogw_front/types/identifiers";
+import type { PhysicalValue, ValidAttributeRange } from "@ogw_front/types/attribute";
 import type { FormattedComponent } from "@ogw_internal/stores/data/model/mesh_components";
 
 interface PhysicalPropertyLeaf extends FormattedComponent {
   // Value of the property on the component, already formatted for the tree
-  readonly physical_value: string;
+  readonly physical_value: PhysicalValue;
 }
 
 // What the model is colored with: an attribute item and its range on every component carrying it
 interface PhysicalPropertyColoring {
-  readonly item: number;
-  readonly minimum: number;
-  readonly maximum: number;
+  readonly item: AttributeItem;
+  readonly minimum: AttributeRangeMinimum;
+  readonly maximum: AttributeRangeMaximum;
 }
 
 interface PhysicalPropertyNode {
-  readonly id: string;
-  readonly title: string;
-  readonly physical_property: string;
-  readonly attribute_name: string;
+  readonly id: TreeNodeId;
+  readonly title: Title;
+  readonly physical_property: PhysicalProperty["name"];
+  readonly attribute_name: AttributeName;
   readonly element_type: ElementType;
   readonly component_type: ComponentType;
   // Undefined when no component has a value
   readonly coloring: PhysicalPropertyColoring | undefined;
   // Of all the components carrying the property, for the hover and the focus of its row
-  readonly viewer_ids: number[];
+  readonly viewer_ids: ViewerId[];
   readonly children: PhysicalPropertyLeaf[];
 }
 
@@ -40,12 +50,12 @@ const LARGE_VALUE = 1e4;
 // An item without value, e.g. a free axis of a boundary displacement
 const NO_VALUE = "–";
 
-function physicalPropertyId(name: string): string {
+function physicalPropertyId(name: PhysicalProperty["name"]): TreeNodeId {
   return `${PHYSICAL_PROPERTY_ID_PREFIX}${name}`;
 }
 
 // "boundary_pressure" -> "Boundary pressure"
-function physicalPropertyTitle(name: string): string {
+function physicalPropertyTitle(name: PhysicalProperty["name"]): Title {
   const words = name.replaceAll("_", " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
@@ -62,9 +72,9 @@ function formatNumber(value: number): string {
 }
 
 function formatItem(
-  minimum: number | null | undefined,
-  maximum: number | null | undefined,
-): string {
+  minimum: AttributeRangeMinimum | null | undefined,
+  maximum: AttributeRangeMaximum | null | undefined,
+): PhysicalValue {
   if (minimum === null || minimum === undefined || maximum === null || maximum === undefined) {
     return NO_VALUE;
   }
@@ -75,7 +85,7 @@ function formatItem(
 }
 
 // The value of a uniform property, its range otherwise; vectors are written (x, y, z)
-function formatPhysicalPropertyValue(component: PhysicalPropertyComponent): string {
+function formatPhysicalPropertyValue(component: PhysicalPropertyComponent): PhysicalValue {
   const items = component.min_values.map((minimum, index) =>
     formatItem(minimum, component.max_values[index]),
   );
@@ -87,8 +97,8 @@ function formatPhysicalPropertyValue(component: PhysicalPropertyComponent): stri
 
 function itemRange(
   components: readonly PhysicalPropertyComponent[],
-  item: number,
-): [number, number] | undefined {
+  item: AttributeItem,
+): ValidAttributeRange | undefined {
   const minima = components.flatMap((component) => component.min_values[item] ?? []);
   const maxima = components.flatMap((component) => component.max_values[item] ?? []);
   if (minima.length === 0 || maxima.length === 0) {
@@ -111,13 +121,13 @@ function physicalPropertyColoring(
   return undefined;
 }
 
-function physicalPropertyNodeTitle(name: string, nbComponents: number): string {
+function physicalPropertyNodeTitle(name: PhysicalProperty["name"], nbComponents: Count): Title {
   return `${physicalPropertyTitle(name)} (${nbComponents})`;
 }
 
 function physicalPropertyNode(
   physicalProperty: PhysicalProperty,
-  componentsById: ReadonlyMap<string, FormattedComponent>,
+  componentsById: ReadonlyMap<ModelComponentId, FormattedComponent>,
 ): PhysicalPropertyNode {
   // A component unknown to the tree (not imported as a mesh component) cannot be shown
   const children = physicalProperty.components.flatMap((component) => {
@@ -146,7 +156,7 @@ function physicalPropertyNode(
 // The components of a property by name, or by id as the other trees sort them
 function sortPhysicalPropertyLeaves(
   leaves: readonly PhysicalPropertyLeaf[],
-  sortType: string,
+  sortType: SortType,
 ): PhysicalPropertyLeaf[] {
   function key(leaf: PhysicalPropertyLeaf): string {
     return sortType === "id" ? leaf.geode_id : leaf.title;
@@ -169,14 +179,14 @@ function physicalPropertyNodes(
     .toSorted((nodeA, nodeB) => nodeA.title.localeCompare(nodeB.title));
 }
 
-function matchesPhysicalProperty(node: PhysicalPropertyNode, query: string): boolean {
+function matchesPhysicalProperty(node: PhysicalPropertyNode, query: SearchQuery): boolean {
   return (
     node.physical_property.toLowerCase().includes(query) ||
     physicalPropertyTitle(node.physical_property).toLowerCase().includes(query)
   );
 }
 
-function matchesComponent(component: PhysicalPropertyLeaf, query: string): boolean {
+function matchesComponent(component: PhysicalPropertyLeaf, query: SearchQuery): boolean {
   return (
     component.title.toLowerCase().includes(query) || component.id.toLowerCase().includes(query)
   );
@@ -187,7 +197,7 @@ function matchesComponent(component: PhysicalPropertyLeaf, query: string): boole
 // Property title. The tree then shows the matching rows only. The query is lower case
 function searchPhysicalProperties(
   nodes: readonly PhysicalPropertyNode[],
-  query: string,
+  query: SearchQuery,
 ): PhysicalPropertyNode[] {
   return nodes.flatMap((node) => {
     if (matchesPhysicalProperty(node, query)) {

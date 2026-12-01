@@ -1,15 +1,15 @@
 <script setup lang="ts">
-interface Props {
-  modelValue?: string;
-  label?: string;
-}
+import type { Label, SearchQuery } from "@ogw_front/types/ui";
 
+interface Props {
+  modelValue?: SearchQuery;
+  label?: Label;
+}
 const { modelValue = "", label = "" } = defineProps<Props>();
 
 interface Emits {
-  "update:modelValue": [value: string];
+  "update:modelValue": [value: SearchQuery];
 }
-
 const emit = defineEmits<Emits>();
 </script>
 

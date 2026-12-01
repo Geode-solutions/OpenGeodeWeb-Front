@@ -4,11 +4,15 @@ import {
   cameraOrientations,
   isNorth,
 } from "@ogw_front/utils/camera_orientations";
+import {
+  type CameraOrientationKey,
+  applyCameraOptions,
+} from "@ogw_internal/stores/hybrid_viewer/camera_helpers";
+import type { CssColor, Pixels } from "@ogw_front/types/ui";
 import { BRAND_ORANGE } from "@ogw_front/utils/brand_colors";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
 import CameraOrientationDial from "@ogw_front/components/CameraOrientationDial.vue";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
-import { applyCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera";
 import { orientationCubeStyle } from "@ogw_front/utils/orientation_cube_style";
 import { useChromeTheme } from "@ogw_front/composables/chrome_theme";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
@@ -21,21 +25,15 @@ import { newInstance as vtkGenericRenderWindow } from "@kitware/vtk.js/Rendering
 const DEFAULT_PANEL_WIDTH = 260;
 
 interface Props {
-  panel?: boolean;
-  width?: number;
+  panel: boolean;
+  width?: Pixels;
   escapeFunction?: () => void;
 }
-
-const {
-  panel = false,
-  width = DEFAULT_PANEL_WIDTH,
-  escapeFunction = undefined,
-} = defineProps<Props>();
+const { panel, width = DEFAULT_PANEL_WIDTH, escapeFunction = undefined } = defineProps<Props>();
 
 interface Emits {
-  select: [value: string];
+  select: [value: CameraOrientationKey];
 }
-
 const emit = defineEmits<Emits>();
 
 const show = defineModel<boolean>("show", { default: false });
@@ -69,7 +67,7 @@ let isInteracting = false;
 function faceStyle(
   orientation: CameraOrientation,
   hovered: boolean,
-): { faceColor: string; fontColor: string } {
+): { faceColor: CssColor; fontColor: CssColor } {
   const style = cubeStyle.value;
   if (hovered) {
     return { faceColor: style.hoveredFaceColor, fontColor: style.hoveredFontColor };
@@ -90,7 +88,7 @@ function labelFaces(): void {
   }
 }
 
-function edgeStyle(): { edgeColor: string } {
+function edgeStyle(): { edgeColor: CssColor } {
   return { edgeColor: cubeStyle.value.edgeColor };
 }
 

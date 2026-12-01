@@ -85,15 +85,19 @@ describe("useCrsAlign composable", () => {
 
     useViewerStore().picked_point = { x: 1, y: 2, z: 3 };
     await flushPromises();
+
     expect(result.toSourceCrsPoints()[0]).toStrictEqual({ x: 1, y: 2, picked: true });
 
     result.editSourcePoint(0, "x", "5");
+
     expect(result.toSourceCrsPoints()[0]).toStrictEqual({ x: 5, y: 2, picked: false });
   });
 
   test("needs the 3 pairs", () => {
     const { result } = mountTool(() => useCrsAlign("scene_1"));
+
     expect(result.sourcePoints.value).toHaveLength(3);
+
     result.sourcePoints.value = [
       { x: 0, y: 0 },
       { x: 10, y: 0 },
@@ -101,8 +105,11 @@ describe("useCrsAlign composable", () => {
     ];
     result.targetPoints.value[0] = { x: 1000, y: 2000 };
     result.targetPoints.value[1] = { x: 1000, y: 2020 };
+
     expect(result.isComplete.value).toBe(false);
+
     result.targetPoints.value[2] = { x: 980, y: 2000 };
+
     expect(result.isComplete.value).toBe(true);
     expect(result.toSourceCrsPoints()).toHaveLength(3);
     expect(result.toTargetCrsPoints()).toStrictEqual([
@@ -138,6 +145,7 @@ describe("useCrsAlign composable", () => {
       { x: 1000, y: 2020 },
       { x: 980, y: 2000 },
     ];
+
     expect(result.isComplete.value).toBe(false);
   });
 
@@ -152,6 +160,7 @@ describe("useCrsAlign composable", () => {
     }
     result.editSourcePoint(0, "y", "4");
     await vi.runAllTimersAsync();
+
     expect(request).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         params: { scene_id: "scene_1", points: [{ x: 123, y: 4, z: 0 }], style: "points" },

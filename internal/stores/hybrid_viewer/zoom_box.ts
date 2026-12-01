@@ -1,6 +1,7 @@
 import type { CameraOptions, Vector3 } from "./vtk_types";
 import { applyCameraOptions, centerCameraOnPosition, useHybridViewerCamera } from "./camera";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
+import type { Pixels } from "@ogw_front/types/ui";
 import type { Position } from "@vueuse/core";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { getCameraOptions } from "./camera_animation";
@@ -14,8 +15,8 @@ interface ZoomBox {
 }
 
 interface Viewport {
-  width: number;
-  height: number;
+  width: Pixels;
+  height: Pixels;
 }
 
 function viewportShapedBox(start: Position, end: Position, { width, height }: Viewport): ZoomBox {

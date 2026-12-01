@@ -8,10 +8,9 @@ const MIN_EXPLODE_VALUE = 0;
 const MAX_EXPLODE_VALUE = 1;
 
 interface Props {
-  escapeFunction?: () => void;
+  escapeFunction: () => void;
 }
-
-const { escapeFunction = undefined } = defineProps<Props>();
+const { escapeFunction } = defineProps<Props>();
 
 const show = defineModel<boolean>("show", { default: false });
 const sceneId = useSceneId();

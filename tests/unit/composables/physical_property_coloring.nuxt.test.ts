@@ -56,6 +56,7 @@ describe("physical property coloring", () => {
 
   test("colors the components carrying the property by its attribute", async () => {
     const { isColoredBy, toggleColoring } = runInScene(() => usePhysicalPropertyColoring(MODEL_ID));
+
     expect(isColoredBy(POROSITY_NODE)).toBe(false);
 
     await toggleColoring(POROSITY_NODE);
@@ -75,6 +76,7 @@ describe("physical property coloring", () => {
     style.activeColoring = "polyhedron";
     style.attributeName = "porosity_attribute";
     const { isColoredBy, toggleColoring } = runInScene(() => usePhysicalPropertyColoring(MODEL_ID));
+
     expect(isColoredBy(POROSITY_NODE)).toBe(true);
 
     await toggleColoring(POROSITY_NODE);
@@ -87,6 +89,7 @@ describe("physical property coloring", () => {
     style.activeColoring = "polyhedron";
     style.attributeName = "other";
     const { isColoredBy } = runInScene(() => usePhysicalPropertyColoring(MODEL_ID));
+
     expect(isColoredBy(POROSITY_NODE)).toBe(false);
   });
 });

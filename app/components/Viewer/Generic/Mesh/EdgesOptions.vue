@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { EdgeWidth, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
-import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { ImageSource, MenuItemIndex, Tooltip } from "@ogw_front/types/ui";
+import type { ColoringCapabilities } from "@ogw_front/types/props/viewer/options";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import ViewerGenericMeshEdgesColoring from "@ogw_front/components/Viewer/Generic/Mesh/EdgesColoring.vue";
@@ -16,26 +17,14 @@ const dataStyleStore = useDataStyleStore(sceneId);
 const hybridViewerStore = useHybridViewerStore(sceneId);
 const { applyBatchStyle } = useBatchStyle();
 
-interface CapabilityConfig {
-  available?: boolean;
-  hasColorMap?: boolean;
-}
-
 interface Props {
-  dataId: DataId;
-  index: number;
-  btnImage: string;
-  tooltip?: string;
-  capabilities?: Record<string, CapabilityConfig>;
+  dataId: MeshId;
+  index: MenuItemIndex;
+  btnImage: ImageSource;
+  tooltip?: Tooltip;
+  capabilities: ColoringCapabilities;
 }
-
-const {
-  dataId,
-  index,
-  btnImage,
-  tooltip = "Edges options",
-  capabilities = {},
-} = defineProps<Props>();
+const { dataId, index, btnImage, tooltip = "Edges options", capabilities } = defineProps<Props>();
 
 const visibility = computed<Visibility>({
   get: () => dataStyleStore.meshEdgesVisibility(dataId),

@@ -53,11 +53,14 @@ describe("model edges", () => {
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       const result = dataStyleStore.setModelEdgesVisibility(id, visibility);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       await sleep(SLEEP_MS);
       const schema = model_edges_schemas.visibility;
       const params = { id, visibility };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -69,6 +72,7 @@ describe("model edges", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });
+
   describe("edges width", () => {
     test("model edges width overrides components", async () => {
       const dataStyleStore = useDataStyleStore("scene_1");
@@ -80,6 +84,7 @@ describe("model edges", () => {
       spy.mockClear();
       await dataStyleStore.setModelEdgesWidth(id, MODEL_EDGES_WIDTH);
       await sleep(SLEEP_MS);
+
       expect(spy).toHaveBeenCalledWith(
         { schema: model_edges_schemas.width, params: { id, width: MODEL_EDGES_WIDTH } },
         {
@@ -91,13 +96,17 @@ describe("model edges", () => {
       expect(dataStyleStore.modelSurfaceEdgesWidth(id, surface_id)).toBe(MODEL_EDGES_WIDTH);
     });
   });
+
   describe("edges style", () => {
     test("edges apply style", async () => {
       const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyModelEdgesStyle(id);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });

@@ -20,6 +20,7 @@ describe("resolve allowed objects per file", () => {
         { allowed_objects: { BRep: { is_loadable: LOADABLE } }, objects_to_load: ["BRep"] },
       ],
     );
+
     expect(resolved.map((file) => file.selectedGeodeObjects)).toStrictEqual([
       ["TetrahedralSolid3D"],
       ["BRep"],
@@ -39,6 +40,7 @@ describe("resolve allowed objects per file", () => {
         },
       ],
     );
+
     expect(resolved?.selectedGeodeObjects).toStrictEqual([
       "TriangulatedSurface3D",
       "TetrahedralSolid3D",
@@ -59,6 +61,7 @@ describe("resolve allowed objects per file", () => {
         },
       ],
     );
+
     expect(resolved?.selectedGeodeObjects).toStrictEqual([]);
     expect(resolved?.candidates.at(-1)).toBe("PolygonalSurface3D");
   });
@@ -73,6 +76,7 @@ describe("resolve allowed objects per file", () => {
         },
       ],
     );
+
     expect(resolved?.candidates).toStrictEqual([]);
     expect(resolved?.selectedGeodeObjects).toStrictEqual([]);
   });
@@ -82,6 +86,7 @@ describe("resolve allowed objects per file", () => {
       ["file.toto"],
       [{ allowed_objects: {}, objects_to_load: [] }],
     );
+
     expect(resolved?.candidates).toStrictEqual([]);
   });
 });

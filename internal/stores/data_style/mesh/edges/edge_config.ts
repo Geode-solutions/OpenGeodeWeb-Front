@@ -10,6 +10,7 @@ import type {
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -18,23 +19,26 @@ import { useMeshEdgesCommonStyle } from "./common";
 interface UseMeshEdgesEdgeAttributeConfigReturn {
   meshEdgesEdgeAttribute: (meshId: MeshId) => AttributeState;
   meshEdgesEdgeAttributeName: (meshId: MeshId) => AttributeName | undefined;
-  meshEdgesEdgeAttributeLastItem: (meshId: MeshId, name: AttributeName | undefined) => number;
+  meshEdgesEdgeAttributeLastItem: (
+    meshId: MeshId,
+    name: AttributeName | undefined,
+  ) => AttributeItem;
   meshEdgesEdgeAttributeItem: (meshId: MeshId) => AttributeItem;
   meshEdgesEdgeAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
   ) => AttributeStoredConfig;
 }
 
 interface UseMeshEdgesEdgeAttributeConfigWriterReturn {
-  mutateMeshEdgesEdgeStyle: (meshId: MeshId, values: Record<string, unknown>) => Promise<string>;
+  mutateMeshEdgesEdgeStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
   setMeshEdgesEdgeAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
     config: Partial<AttributeStoredConfig>,
-  ) => Promise<string>;
+  ) => Promise<MeshId>;
 }
 
 function useMeshEdgesEdgeAttributeConfig(sceneId: SceneId): UseMeshEdgesEdgeAttributeConfigReturn {
@@ -46,11 +50,11 @@ function useMeshEdgesEdgeAttributeConfig(sceneId: SceneId): UseMeshEdgesEdgeAttr
   function meshEdgesEdgeAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
   ): AttributeStoredConfig {
     const { storedConfigs } = meshEdgesEdgeAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
-    const itemConfig = item === undefined ? undefined : nameConfig?.[item];
+    const itemConfig = nameConfig?.[item];
     if (itemConfig !== undefined) {
       return itemConfig;
     }
@@ -59,7 +63,10 @@ function useMeshEdgesEdgeAttributeConfig(sceneId: SceneId): UseMeshEdgesEdgeAttr
   function meshEdgesEdgeAttributeName(meshId: MeshId): AttributeName | undefined {
     return meshEdgesEdgeAttribute(meshId).name;
   }
-  function meshEdgesEdgeAttributeLastItem(meshId: MeshId, name: AttributeName | undefined): number {
+  function meshEdgesEdgeAttributeLastItem(
+    meshId: MeshId,
+    name: AttributeName | undefined,
+  ): AttributeItem {
     const { storedConfigs } = meshEdgesEdgeAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
     if (nameConfig !== undefined) {
@@ -123,10 +130,7 @@ function useMeshEdgesEdgeAttributeConfigWriter(
   sceneId: SceneId,
 ): UseMeshEdgesEdgeAttributeConfigWriterReturn {
   const meshEdgesCommonStyle = useMeshEdgesCommonStyle(sceneId);
-  async function mutateMeshEdgesEdgeStyle(
-    meshId: MeshId,
-    values: Record<string, unknown>,
-  ): Promise<string> {
+  async function mutateMeshEdgesEdgeStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await meshEdgesCommonStyle.mutateMeshEdgesStyle(meshId, {
       coloring: {
         edge: values,
@@ -137,9 +141,9 @@ function useMeshEdgesEdgeAttributeConfigWriter(
   async function setMeshEdgesEdgeAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
     config: Partial<AttributeStoredConfig>,
-  ): Promise<string> {
+  ): Promise<MeshId> {
     const result = await mutateMeshEdgesEdgeStyle(meshId, {
       storedConfigs: {
         [name ?? ""]: {

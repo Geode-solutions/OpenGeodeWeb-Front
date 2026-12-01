@@ -116,6 +116,7 @@ describe("basemap store", () => {
   test("setMaps builds the basemap from the data bounds and the project crs", async () => {
     const store = setup();
     await store.setMaps(["satellite"]);
+
     expect(backRequest).toHaveBeenCalledWith(
       expect.objectContaining({
         params: {
@@ -145,6 +146,7 @@ describe("basemap store", () => {
   test("the first build drapes the georeferenced data and renders", async () => {
     const store = setup();
     await store.setMaps(["satellite"]);
+
     expect(viewerRequest).toHaveBeenCalledWith(
       expect.objectContaining({ params: { id: "basemap-1", data_ids: ["a", "c"] } }),
     );
@@ -163,23 +165,29 @@ describe("basemap store", () => {
       bounds: { x_min: 0, y_min: -10, x_max: 30, y_max: 20 },
       z: 5,
     });
+
     expect(backRequest).toHaveBeenCalledWith(expect.objectContaining({ params }));
   });
 
   test("rebuilds when georeferenced data moves without a crs change", async () => {
     const store = setup();
     await store.setMaps(["satellite"]);
+
     expect(backRequest).toHaveBeenCalledTimes(ONCE);
+
     // A re-align keeps the CRS but rebuilds the local actor at the new place
     Object.assign(useHybridViewerStore("scene_1").hybridDb, {
       [FIRST_DATA]: fakeActor([100, 110, 100, 120, -5, 5]),
     });
     await nextTick();
     await vi.advanceTimersByTimeAsync(REBUILD_DELAY);
+
     expect(backRequest).toHaveBeenCalledTimes(TWICE);
+
     const params: unknown = expect.objectContaining({
       bounds: { x_min: 5, y_min: -10, x_max: 110, y_max: 120 },
     });
+
     expect(backRequest).toHaveBeenLastCalledWith(expect.objectContaining({ params }));
   });
 
@@ -190,10 +198,13 @@ describe("basemap store", () => {
     const hiddenLayers: unknown = expect.objectContaining({
       layers: [{ map: "satellite", visible: false, opacity: 1, crop: false }],
     });
+
     expect(viewerRequest).toHaveBeenLastCalledWith(
       expect.objectContaining({ params: hiddenLayers }),
     );
+
     await store.setMaps(["satellite"]);
+
     expect(backRequest).toHaveBeenCalledTimes(ONCE);
     expect(deleteRequest).not.toHaveBeenCalled();
   });
@@ -205,6 +216,7 @@ describe("basemap store", () => {
     setDataItems(georeferenced().slice(0, 1));
     await nextTick();
     await vi.advanceTimersByTimeAsync(REBUILD_DELAY);
+
     expect(deleteRequest).toHaveBeenCalledWith(
       expect.objectContaining({ params: { id: "basemap-1" } }),
     );
@@ -219,6 +231,7 @@ describe("basemap store", () => {
     await store.setMaps(["plan"]);
     slow.resolve(buildResponse("basemap-1"));
     await first;
+
     expect(store.basemapId).toBe("basemap-2");
     expect(registerObject).not.toHaveBeenCalledWith("basemap-1", "basemap");
     // Never registered in the viewer: only its back data is deleted
@@ -246,6 +259,7 @@ describe("basemap store", () => {
     await vi.advanceTimersByTimeAsync(0);
     slowApply.resolve({});
     await Promise.all([first, second]);
+
     expect(store.basemapId).toBe("basemap-2");
     expect(store.layersParams()).toStrictEqual([
       { map: "satellite", visible: true, opacity: 1, crop: false },
@@ -255,7 +269,9 @@ describe("basemap store", () => {
   test("rebuilds once, 500 ms after the data changed", async () => {
     const store = setup();
     await store.setMaps(["satellite"]);
+
     expect(backRequest).toHaveBeenCalledTimes(ONCE);
+
     setDataItems([
       ...georeferenced(),
       mockAs<DataItem>({ data_id: "d", created_at: "4", crs: LAMBERT }),
@@ -268,18 +284,24 @@ describe("basemap store", () => {
     ]);
     await nextTick();
     await vi.advanceTimersByTimeAsync(REBUILD_DELAY);
+
     expect(backRequest).toHaveBeenCalledTimes(TWICE);
+
     await vi.advanceTimersByTimeAsync(REBUILD_DELAY);
+
     expect(backRequest).toHaveBeenCalledTimes(TWICE);
   });
 
   test("removes the basemap when no data is georeferenced anymore", async () => {
     const store = setup();
     await store.setMaps(["satellite"]);
+
     expect(store.available).toBe(true);
+
     setDataItems([{ data_id: "a", created_at: "1" }]);
     await nextTick();
     await vi.advanceTimersByTimeAsync(REBUILD_DELAY);
+
     // The viewer lets the mesh go before the back deletes its files
     expect(deregisterObject).toHaveBeenCalledBefore(deleteRequest);
     expect(store.basemapId).toBeUndefined();
@@ -292,6 +314,7 @@ describe("basemap store", () => {
     await store.setMaps(["satellite"]);
     await store.importStores({ maps: ["routes"], opacities: OPAQUE });
     const params: unknown = expect.objectContaining({ maps: ["routes"] });
+
     expect(backRequest).toHaveBeenLastCalledWith(expect.objectContaining({ params }));
   });
 
@@ -306,6 +329,7 @@ describe("basemap store", () => {
     await store.setMaps([]);
     apply.resolve({});
     await building;
+
     expect(deregisterObject).toHaveBeenCalledWith("basemap-1");
     expect(deleteRequest).toHaveBeenCalledWith(
       expect.objectContaining({ params: { id: "basemap-1" } }),
@@ -321,10 +345,13 @@ describe("basemap store", () => {
       Reflect.deleteProperty(hybridDb, key);
     }
     await store.importStores({ maps: ["satellite"] });
+
     expect(backRequest).not.toHaveBeenCalled();
+
     Object.assign(hybridDb, { [FIRST_DATA]: fakeActor(BOX_A) });
     await nextTick();
     await vi.advanceTimersByTimeAsync(REBUILD_DELAY);
+
     expect(backRequest).toHaveBeenCalledTimes(ONCE);
     expect(store.basemapId).toBe("basemap-1");
   });
@@ -333,6 +360,7 @@ describe("basemap store", () => {
     const store = setup();
     viewerRequest.mockRejectedValueOnce(new Error("apply failed"));
     await store.setMaps(["satellite"]);
+
     expect(deregisterObject).toHaveBeenCalledWith("basemap-1");
     expect(deleteRequest).toHaveBeenCalledWith(
       expect.objectContaining({ params: { id: "basemap-1" } }),
@@ -345,10 +373,13 @@ describe("basemap store", () => {
     const store = setup();
     backRequest.mockRejectedValueOnce(new Error("Basemap unavailable: no API key"));
     await store.setMaps(["satellite"]);
+
     expect(store.maps).toStrictEqual([]);
+
     setDataItems(georeferenced().slice(0, 1));
     await nextTick();
     await vi.advanceTimersByTimeAsync(REBUILD_DELAY);
+
     expect(backRequest).toHaveBeenCalledTimes(ONCE);
   });
 
@@ -357,6 +388,7 @@ describe("basemap store", () => {
     await store.setMaps(["satellite"]);
     deregisterObject.mockClear();
     store.reset();
+
     expect(store.basemapId).toBeUndefined();
     expect(store.attribution).toBeUndefined();
     expect(deregisterObject).not.toHaveBeenCalled();
@@ -371,6 +403,7 @@ describe("basemap store", () => {
     store.reset();
     slow.resolve(buildResponse("basemap-1"));
     await building;
+
     expect(registerObject).not.toHaveBeenCalled();
     // The previous project's back was already cleared
     expect(deleteRequest).not.toHaveBeenCalled();
@@ -381,16 +414,21 @@ describe("basemap store", () => {
     const store = setup();
     await store.setMaps(["routes", "satellite"]);
     const params: unknown = expect.objectContaining({ maps: ["satellite", "routes"] });
+
     expect(backRequest).toHaveBeenLastCalledWith(expect.objectContaining({ params }));
+
     const apply: unknown = expect.objectContaining({
       id: "basemap-1",
       maps: buildResponse("basemap-1").maps,
       layers: [{ map: "satellite", visible: true, opacity: 1, crop: false }],
     });
+
     expect(viewerRequest).toHaveBeenCalledWith(expect.objectContaining({ params: apply }));
+
     // The states go with the basemap: no second composition
     const layersRoute = viewer_schemas.opengeodeweb_viewer.mesh.basemap_layers.$id;
     const calls = viewerRequest.mock.calls.map(([request]) => mockAs<Request>(request).schema.$id);
+
     expect(calls).not.toContain(layersRoute);
   });
 
@@ -405,10 +443,13 @@ describe("basemap store", () => {
     backRequest.mockClear();
     viewerRequest.mockClear();
     await store.setMaps(["satellite"]);
+
     expect(backRequest).not.toHaveBeenCalled();
+
     const layers: unknown = expect.arrayContaining([
       { map: "routes", visible: false, opacity: 1, crop: false },
     ]);
+
     expect(viewerRequest).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ params: { id: "basemap-1", layers } }),
     );
@@ -418,6 +459,7 @@ describe("basemap store", () => {
     const store = setup();
     await store.setMaps(["satellite"]);
     await store.setMaps(["satellite", "plan"]);
+
     expect(backRequest).toHaveBeenCalledTimes(TWICE);
   });
 
@@ -427,6 +469,7 @@ describe("basemap store", () => {
     viewerRequest.mockClear();
     await store.setOpacity("satellite", 0.5);
     await store.setCrop(true, ["satellite"]);
+
     expect(backRequest).toHaveBeenCalledTimes(ONCE);
     expect(viewerRequest).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -451,6 +494,7 @@ describe("basemap store", () => {
     await store.setOpacity("satellite", 0.3);
     apply.resolve({});
     await building;
+
     expect(viewerRequest).toHaveBeenLastCalledWith(
       expect.objectContaining({
         schema: viewer_schemas.opengeodeweb_viewer.mesh.basemap_layers,
@@ -473,6 +517,7 @@ describe("basemap store", () => {
     const third = store.setOpacity("satellite", 0.6);
     running.resolve({});
     await Promise.all([first, second, third]);
+
     expect(viewerRequest).toHaveBeenCalledTimes(TWICE);
     expect(viewerRequest).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -487,24 +532,30 @@ describe("basemap store", () => {
   test("exports and imports the maps, opacities and crop", async () => {
     const store = setup();
     await store.setCrop(true, ["routes"]);
+
     expect(store.exportStores()).toStrictEqual({
       maps: ["satellite"],
       opacities: OPAQUE,
       crop: { ...UNCROPPED, routes: true },
     });
+
     await store.importStores({ maps: ["plan", "routes"], crop: { plan: true } });
+
     expect(store.maps).toStrictEqual(["plan", "routes"]);
     expect(store.crop).toStrictEqual({ ...UNCROPPED, plan: true });
   });
 
   test("shows satellite on its own once georeferenced data arrives", async () => {
     const store = setup();
+
     expect(store.maps).toStrictEqual(["satellite"]);
+
     // No setStyle call: a data change is enough to build the default map
     setDataItems(georeferenced().slice(0, 1));
     await nextTick();
     await vi.advanceTimersByTimeAsync(REBUILD_DELAY);
     const satelliteParams: unknown = expect.objectContaining({ maps: ["satellite"] });
+
     expect(backRequest).toHaveBeenCalledWith(expect.objectContaining({ params: satelliteParams }));
   });
 
@@ -514,6 +565,7 @@ describe("basemap store", () => {
     await nextTick();
     await vi.advanceTimersByTimeAsync(REBUILD_DELAY);
     await store.importStores({ maps: ["satellite"] });
+
     expect(backRequest).not.toHaveBeenCalled();
     expect(store.available).toBe(false);
   });
@@ -531,6 +583,7 @@ describe("basemap store", () => {
       bounds: { x_min: 0, x_max: 10, y_min: 0, y_max: 20 },
       z: 5,
     });
+
     expect(backRequest).toHaveBeenLastCalledWith(expect.objectContaining({ params: boxAParams }));
   });
 });

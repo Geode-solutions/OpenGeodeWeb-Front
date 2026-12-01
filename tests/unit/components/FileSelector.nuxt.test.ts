@@ -37,7 +37,13 @@ describe("file selector", () => {
       global: {
         plugins: [vuetify, pinia],
       },
-      props: { multiple: false, autoUpload: false },
+      props: {
+        multiple: false,
+        files: [],
+        autoUpload: false,
+        showOverlay: true,
+        timeSeries: false,
+      },
     });
 
     const file_uploader = wrapper.findComponent(FileUploader);
@@ -60,6 +66,7 @@ describe("file selector", () => {
     await v_btn.trigger("click");
     await flushPromises();
     await flushPromises();
+
     expect(wrapper.emitted()).toHaveProperty("update_values");
     expect(wrapper.emitted<unknown[]>().update_values).toHaveLength(EXPECTED_LENGTH);
     expect(wrapper.emitted<unknown[]>().update_values?.[FIRST_INDEX]?.[FIRST_INDEX]).toStrictEqual({
@@ -92,10 +99,13 @@ describe("file selector", () => {
           multiple: false,
           files,
           autoUpload: true,
+          showOverlay: true,
+          timeSeries: false,
         },
       });
 
       await flushPromises();
+
       expect(wrapper.vm.files).toStrictEqual(files);
       expect(wrapper.emitted()).toHaveProperty("update_values");
       expect(wrapper.emitted<unknown[]>().update_values).toHaveLength(EXPECTED_LENGTH);
@@ -116,14 +126,19 @@ describe("file selector", () => {
           multiple: false,
           files,
           autoUpload: false,
+          showOverlay: true,
+          timeSeries: false,
         },
       });
 
       await flushPromises();
 
       const file_uploader = wrapper.findComponent(FileUploader);
+
       expect(wrapper.vm.files).toStrictEqual(files);
+
       const upload_files = vi.spyOn(file_uploader.vm, "upload_files");
+
       expect(upload_files).not.toHaveBeenCalled();
     });
   });

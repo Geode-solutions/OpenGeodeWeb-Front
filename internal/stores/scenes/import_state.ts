@@ -2,8 +2,9 @@
 import { type Ref, ref } from "vue";
 
 // Local imports
+import type { GeodeObjectTyped, TreeNodeId } from "@ogw_front/types/identifiers";
+import type { FileName } from "@ogw_front/types/files";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-import type { GeodeObjectTyped } from "@ogw_front/types/identifiers";
 import type { SceneRecord } from "./types";
 import type { TreeNode } from "@ogw_front/types/tree";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
@@ -18,7 +19,7 @@ interface ImportState {
   pendingImports: Ref<PendingImport[]>;
   whilePendingImport: <Result>(
     geodeObjectType: GeodeObjectType,
-    filename: string,
+    filename: FileName,
     conversion: Promise<Result>,
   ) => Promise<Result>;
 }
@@ -29,7 +30,7 @@ function useImportState(scenes: Ref<readonly SceneRecord[]>): ImportState {
   const pendingImports = ref<PendingImport[]>([]);
   let lastPendingImport = 0;
 
-  function removePendingImport(id: string): void {
+  function removePendingImport(id: TreeNodeId): void {
     pendingImports.value = pendingImports.value.filter((pending) => pending.id !== id);
     // Its type group shown or hidden as a whole may have selected it
     for (const scene of scenes.value) {
@@ -45,7 +46,7 @@ function useImportState(scenes: Ref<readonly SceneRecord[]>): ImportState {
   // The file is listed in the tree, by its name, until its conversion is done
   async function whilePendingImport<Result>(
     geodeObjectType: GeodeObjectType,
-    filename: string,
+    filename: FileName,
     conversion: Promise<Result>,
   ): Promise<Result> {
     lastPendingImport += 1;

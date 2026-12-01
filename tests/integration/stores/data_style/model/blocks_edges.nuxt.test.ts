@@ -6,6 +6,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import { Status } from "@ogw_front/utils/status";
+import { assertNonEmpty } from "@ogw_tests/utils";
 import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -62,6 +63,7 @@ describe("model blocks edges", () => {
       await dataStyleStore.setModelBlocksEdgesVisibility(id, block_geode_ids, true);
       await dataStyleStore.setModelBlocksEdgesWidth(id, block_geode_ids, EDGES_WIDTH);
       await sleep(SLEEP_MS);
+
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_blocks_edges_schemas.visibility,
@@ -82,10 +84,12 @@ describe("model blocks edges", () => {
           response_function: expect.any(Function),
         },
       );
+
       for (const block_geode_id of block_geode_ids) {
         expect(dataStyleStore.modelBlockEdgesVisibility(id, block_geode_id)).toBe(true);
         expect(dataStyleStore.modelBlockEdgesWidth(id, block_geode_id)).toBe(EDGES_WIDTH);
       }
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     },
     TEST_TIMEOUT_MS,
@@ -104,6 +108,7 @@ describe("model blocks edges", () => {
       spy.mockClear();
       await dataStyleStore.setModelBlocksEdgesColor(id, [block_geode_id], color);
       await sleep(SLEEP_MS);
+
       expect(spy).toHaveBeenCalledWith(
         { schema: model_blocks_edges_schemas.color, params: { id, block_ids, color } },
         {
@@ -123,21 +128,17 @@ describe("model blocks edges", () => {
       const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
-      const block_geode_ids = await dataStore.getBlocksGeodeIds(id);
-      const block_ids = await dataStore.getMeshComponentsViewerIds(id, block_geode_ids);
+      const blockGeodeIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
+      const block_ids = await dataStore.getMeshComponentsViewerIds(id, blockGeodeIds);
       const name = "points";
       const colorMap = "batlow";
-      await dataStyleStore.setModelBlocksEdgesVertexAttributeName(id, block_geode_ids, name);
-      await dataStyleStore.setModelBlocksEdgesVertexAttributeColorMap(
-        id,
-        block_geode_ids,
-        colorMap,
-      );
+      await dataStyleStore.setModelBlocksEdgesVertexAttributeName(id, blockGeodeIds, name);
+      await dataStyleStore.setModelBlocksEdgesVertexAttributeColorMap(id, blockGeodeIds, colorMap);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       await dataStyleStore.setModelBlocksEdgesVertexAttributeRange(
         id,
-        block_geode_ids,
+        blockGeodeIds,
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       );
@@ -152,6 +153,7 @@ describe("model blocks edges", () => {
         maximum: MAXIMUM_RANGE,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith(
         { schema: model_blocks_edges_schemas.attribute.vertex.attribute, params },
         {
@@ -159,7 +161,9 @@ describe("model blocks edges", () => {
           response_function: expect.any(Function),
         },
       );
-      const block_geode_id = firstElement(block_geode_ids);
+
+      const block_geode_id = firstElement(blockGeodeIds);
+
       expect(dataStyleStore.modelBlockEdgesActiveColoring(id, block_geode_id)).toBe("vertex");
       expect(dataStyleStore.modelBlockEdgesVertexAttributeName(id, block_geode_id)).toBe(name);
     },

@@ -154,7 +154,7 @@ function useMeshEdgesEdgeAttributeStyle(sceneId: SceneId): UseMeshEdgesEdgeAttri
   }
   async function setMeshEdgesEdgeAttributeColorMap(
     meshId: MeshId,
-    colorMap: AttributeColorMap | undefined,
+    colorMap: AttributeColorMap,
   ): Promise<unknown> {
     const name = meshEdgesEdgeAttributeName(meshId);
     const item = meshEdgesEdgeAttributeItem(meshId);

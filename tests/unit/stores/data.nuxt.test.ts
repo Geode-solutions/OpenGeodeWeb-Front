@@ -34,6 +34,7 @@ describe("useDataStore - collections", () => {
       geode_object_type: "BRep",
     });
     const stored = await dataStore.item(dataId);
+
     expect(stored.geode_id).toBe(geodeId);
   });
 
@@ -50,6 +51,7 @@ describe("useDataStore - collections", () => {
       crs,
     });
     const stored = await dataStore.item(dataId);
+
     expect(stored.crs).toStrictEqual(crs);
   });
 
@@ -87,6 +89,7 @@ describe("useDataStore - collections", () => {
     await dataStore.addComponentRelations(otherModel);
 
     const relations = await dataStore.getComponentRelations(modelId, "surface");
+
     expect(relations.boundaries.map((boundary) => boundary.id).toSorted()).toStrictEqual([
       "line1",
       "line2",
@@ -103,6 +106,7 @@ describe("useDataStore - collections", () => {
     ]);
 
     const faultRelations = await dataStore.getComponentRelations(modelId, "fault");
+
     expect(faultRelations).toStrictEqual({ boundaries: [], internals: [] });
   });
 
@@ -139,6 +143,7 @@ describe("useDataStore - collections", () => {
       modelId,
       await dataStore.getAllMeshComponents(modelId),
     );
+
     // The collection link of the fault is not a boundary nor an internal relation
     expect(Object.keys(relations).toSorted()).toStrictEqual(["line1", "surface"]);
     expect(relations.surface?.boundaries.map((boundary) => boundary.id).toSorted()).toStrictEqual([

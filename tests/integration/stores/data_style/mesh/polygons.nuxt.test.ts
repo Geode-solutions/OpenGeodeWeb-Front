@@ -40,10 +40,13 @@ describe("mesh polygons", () => {
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
       const result = dataStyleStore.setMeshPolygonsVisibility(id, visibility);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       const schema = mesh_polygons_schemas.visibility;
       const params = { id, visibility };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -63,10 +66,13 @@ describe("mesh polygons", () => {
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
       const result = dataStyleStore.setMeshPolygonsColor(id, color);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       const schema = mesh_polygons_schemas.color;
       const params = { id, color };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -85,10 +91,13 @@ describe("mesh polygons", () => {
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const result = dataStyleStore.setMeshPolygonsOpacity(id, HALF_OPACITY);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       const schema = mesh_polygons_schemas.opacity;
       const params = { id, opacity: HALF_OPACITY };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -115,7 +124,9 @@ describe("mesh polygons", () => {
         colorMap: "batlow",
       };
       const result = dataStyleStore.setMeshPolygonsVertexAttribute(id, vertex_attribute);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       const schema = mesh_polygons_schemas.attribute.vertex.attribute;
       const points = getRGBPointsFromPreset(vertex_attribute.colorMap);
@@ -128,6 +139,7 @@ describe("mesh polygons", () => {
         maximum: vertex_attribute.maximum,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith({ schema, params });
       expect(dataStyleStore.meshPolygonsVertexAttributeName(id)).toBe(vertex_attribute.name);
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -138,6 +150,7 @@ describe("mesh polygons", () => {
       const vertex_attribute = { name: "points", item: 2 };
       await dataStyleStore.setMeshPolygonsVertexAttributeName(id, vertex_attribute.name);
       await dataStyleStore.setMeshPolygonsVertexAttributeItem(id, vertex_attribute.item);
+
       expect(dataStyleStore.meshPolygonsVertexAttributeName(id)).toBe(vertex_attribute.name);
       expect(dataStyleStore.meshPolygonsVertexAttributeItem(id)).toBe(vertex_attribute.item);
     });
@@ -146,6 +159,7 @@ describe("mesh polygons", () => {
       const dataStyleStore = useDataStyleStore("scene_1");
       await dataStyleStore.setMeshPolygonsVertexAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshPolygonsVertexAttributeColorMap(id, "budaS");
+
       expect(dataStyleStore.meshPolygonsVertexAttributeRange(id)).toStrictEqual(range);
       expect(dataStyleStore.meshPolygonsVertexAttributeColorMap(id)).toBe("budaS");
     });
@@ -154,6 +168,7 @@ describe("mesh polygons", () => {
       const dataStyleStore = useDataStyleStore("scene_1");
       await dataStyleStore.setMeshPolygonsVertexAttributeName(id, "polygon_arround_vertex");
       await dataStyleStore.setMeshPolygonsVertexAttributeItem(id, 0);
+
       expect(dataStyleStore.meshPolygonsVertexAttributeName(id)).toBe("polygon_arround_vertex");
       expect(dataStyleStore.meshPolygonsVertexAttributeItem(id)).toBe(0);
     });
@@ -162,6 +177,7 @@ describe("mesh polygons", () => {
       const dataStyleStore = useDataStyleStore("scene_1");
       const vertex_attribute = { name: "points", item: 2 };
       await dataStyleStore.setMeshPolygonsVertexAttributeName(id, vertex_attribute.name);
+
       expect(dataStyleStore.meshPolygonsVertexAttributeName(id)).toBe(vertex_attribute.name);
       expect(dataStyleStore.meshPolygonsVertexAttributeItem(id)).toBe(vertex_attribute.item);
       expect(dataStyleStore.meshPolygonsVertexAttributeRange(id)).toStrictEqual(range);
@@ -191,6 +207,7 @@ describe("mesh polygons", () => {
         maximum: vertex_attribute.maximum,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith({
         schema: mesh_points_schemas.attribute.vertex.attribute,
         params,

@@ -5,29 +5,32 @@ import {
 } from "@ogw_front/composables/use_overlapping_picker";
 import { disposeBasemapDetailStore, useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
 import BasemapAttribution from "@ogw_front/components/BasemapAttribution.vue";
+import type { Coordinate } from "@ogw_front/types/geometry";
 import OverlappingObjectsPicker from "@ogw_front/components/Viewer/OverlappingObjectsPicker.vue";
+import type { Pixels } from "@ogw_front/types/ui";
 import ToolActiveChip from "@ogw_front/components/Viewer/ToolActiveChip.vue";
 import type { TreeMenuPayload } from "@ogw_front/utils/treeview";
 import ViewerContextMenu from "@ogw_front/components/Viewer/ContextMenu/ContextMenu.vue";
 import ViewerObjectTreeLayout from "@ogw_front/components/Viewer/ObjectTree/Layout.vue";
-import { getCurrentInstance } from "vue";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMenuStore } from "@ogw_front/stores/menu";
 import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
-interface Props {
+// Props of the interface laid over the viewer
+interface ViewerUiProps {
   displayMenu: boolean;
-  containerWidth: number;
-  containerHeight: number;
+  containerWidth: Pixels;
+  containerHeight: Pixels;
 }
+const { displayMenu, containerWidth, containerHeight } = defineProps<ViewerUiProps>();
 
-const { displayMenu, containerWidth, containerHeight } = defineProps<Props>();
-
-const emit = defineEmits<{
+// Events of the interface laid over the viewer
+interface ViewerUiEmits {
   "show-menu": [payload: TreeMenuPayload];
-}>();
+}
+const emit = defineEmits<ViewerUiEmits>();
 
 const menuStore = useMenuStore();
 const crsStore = useCrsStore();
@@ -82,7 +85,7 @@ const {
   get_viewer_id: trigger_picker,
 } = useOverlappingPicker();
 
-function get_viewer_id(x: number, y: number): Promise<ViewerIdResult> {
+function get_viewer_id(x: Coordinate, y: Coordinate): Promise<ViewerIdResult> {
   const instance = getCurrentInstance();
   const containerRect = instance?.proxy?.$el
     ?.closest?.('[data-testid="hybridViewer"]')

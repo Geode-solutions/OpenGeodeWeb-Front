@@ -38,23 +38,29 @@ describe("orientation overlay", () => {
   test("renders nothing when the app keeps the VTK marker", async () => {
     setOrientationOverlay(false);
     const wrapper = await mountOrientationOverlay();
+
     expect(countElements(wrapper, OVERLAY)).toBe(0);
   });
 
   test("renders the axes globe, whose labels align the camera", async () => {
     setOrientationOverlay(true);
     const wrapper = await mountOrientationOverlay();
+
     expect(countElements(wrapper, OVERLAY)).toBe(1);
     expect(countElements(wrapper, AXES)).toBe(1);
     expect(countElements(wrapper, COMPASS)).toBe(0);
+
     const hybridViewerStore = useHybridViewerStore("scene_1");
     hybridViewerStore.setCameraOrientation = mockAs<typeof hybridViewerStore.setCameraOrientation>(
       vi.fn(),
     );
     // The globe itself is not a target: only the axis labels move the camera
     await wrapper.get('[data-testid="orientationGlobe-body"]').trigger("click");
+
     expect(hybridViewerStore.setCameraOrientation).not.toHaveBeenCalled();
+
     await wrapper.get('[data-testid="orientationGlobe-xplus"]').trigger("click");
+
     expect(hybridViewerStore.setCameraOrientation).toHaveBeenCalledWith("xplus");
   });
 
@@ -66,14 +72,17 @@ describe("orientation overlay", () => {
     });
     await setOrientationMarkerVisibility("scene_1", false, request);
     await wrapper.vm.$nextTick();
+
     expect(request).toHaveBeenCalledWith({
       schema: viewer_schemas.opengeodeweb_viewer.viewer.axes,
       params: { scene_id: "scene_1", visibility: false },
     });
     expect(countElements(wrapper, OVERLAY)).toBe(0);
+
     // A viewer reset shows its marker again
     resetOrientationMarkerVisibility("scene_1");
     await wrapper.vm.$nextTick();
+
     expect(countElements(wrapper, OVERLAY)).toBe(1);
   });
 
@@ -87,6 +96,7 @@ describe("orientation overlay", () => {
     };
     await wrapper.vm.$nextTick();
     const globeStyle = wrapper.get(AXES).attributes("style");
+
     expect(globeStyle).toContain("--globe-ink: 255, 255, 255");
     // A light ink gets the dark strata, so the globe stays readable on a dark background
     expect(globeStyle).toContain("--globe-strata: #1F2E33");
@@ -100,13 +110,18 @@ describe("orientation overlay", () => {
       orientation_widget: "compass",
     };
     await wrapper.vm.$nextTick();
+
     expect(countElements(wrapper, AXES)).toBe(0);
+
     const setCameraMock = vi.fn<(options: CameraOptions) => void>();
     const hybridViewerStore = useHybridViewerStore("scene_1");
     hybridViewerStore.setCamera = setCameraMock;
+
     expect(countElements(wrapper, COMPASS)).toBe(1);
+
     await wrapper.get(COMPASS).trigger("click");
     const target = setCameraMock.mock.calls[0]?.[0];
+
     expect(target?.position[0]).toBeCloseTo(0);
     expect(target?.position[1]).toBeCloseTo(-CAMERA_DISTANCE);
     expect(target?.position[2]).toBeCloseTo(CAMERA_HEIGHT);
@@ -125,6 +140,7 @@ describe("orientation overlay", () => {
     // Looking south, the camera stands north of the scene
     await wrapper.get('[data-testid="orientationCompass-S"]').trigger("click");
     const target = setCameraMock.mock.calls[0]?.[0];
+
     expect(target?.position[0]).toBeCloseTo(0);
     expect(target?.position[1]).toBeCloseTo(CAMERA_DISTANCE);
     expect(target?.position[2]).toBeCloseTo(CAMERA_HEIGHT);
@@ -142,6 +158,7 @@ describe("orientation overlay", () => {
     useHybridViewerStore("scene_1").setCamera = setCameraMock;
     // The camera looks east
     await wrapper.get('[data-testid="orientationCompass-E"]').trigger("click");
+
     expect(setCameraMock).not.toHaveBeenCalled();
   });
 });
@@ -154,11 +171,13 @@ describe("orientation marker sent to the viewer", () => {
   test("is none with the overlay, the scene style keeping the choice", async () => {
     setupActivePinia();
     setOrientationOverlay(true);
+
     expect(viewerOrientationMarker("compass")).toBe("none");
     expect(hideViewerMarkerRequest("scene_1")).toStrictEqual({
       schema: set_orientation_widget,
       params: { scene_id: "scene_1", marker: "none" },
     });
+
     const viewerStore = useViewerStore();
     viewerStore.request = mockAs<typeof viewerStore.request>(
       vi.fn(async (_args: unknown, callbacks: { response_function?: () => Promise<void> }) => {
@@ -167,6 +186,7 @@ describe("orientation marker sent to the viewer", () => {
     );
     const dataStyleStore = useDataStyleStore("scene_1");
     await dataStyleStore.setSceneOrientationWidget("compass");
+
     expect(viewerStore.request).toHaveBeenCalledWith(
       { schema: set_orientation_widget, params: { scene_id: "scene_1", marker: "none" } },
       // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design
@@ -185,6 +205,7 @@ describe("orientation marker sent to the viewer", () => {
       }),
     );
     const dataStyleStore = useDataStyleStore("scene_1");
+
     // A project restore with an older viewer does not fail on the marker
     await expect(dataStyleStore.setSceneOrientationWidget("compass")).resolves.toBeUndefined();
     expect(dataStyleStore.sceneStyle.orientation_widget).toBe("compass");

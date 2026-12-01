@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import type { CssColor, Title } from "@ogw_front/types/ui";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import type { ModelId } from "@ogw_front/types/identifiers";
 import { physicalPropertiesViewId } from "@ogw_front/utils/treeview";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useSceneId } from "@ogw_front/composables/scene_id";
@@ -7,9 +9,8 @@ import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 interface Props {
   // The row of the model in the objects tree
-  model: { id: string; title?: string; geode_object_type?: GeodeObjectType };
+  model: { id: ModelId; title?: Title; geode_object_type?: GeodeObjectType };
 }
-
 const { model } = defineProps<Props>();
 const modelId = model.id;
 
@@ -21,7 +22,7 @@ const physicalProperties = dataStore.refPhysicalProperties(modelId);
 // Shown only for a model carrying physical properties
 const hasPhysicalProperties = computed<boolean>(() => (physicalProperties.value?.length ?? 0) > 0);
 // The color of its opened tree, the one of the model
-const treeColor = computed<string | undefined>(() =>
+const treeColor = computed<CssColor | undefined>(() =>
   treeviewStore.viewColor(physicalPropertiesViewId(modelId)),
 );
 </script>

@@ -48,6 +48,7 @@ describe("mesh polygons vertex time series", () => {
       maximum: vertex_attribute.maximum,
       no_data_color: DEFAULT_NO_DATA_COLOR,
     };
+
     expect(spy).toHaveBeenCalledWith({ schema, params });
     expect(dataStyleStore.meshPolygonsVertexAttributeTimeStep(id)).toBe(LAST_TIME_STEP);
   });
@@ -56,6 +57,7 @@ describe("mesh polygons vertex time series", () => {
     const dataStyleStore = useDataStyleStore("scene_1");
     await dataStyleStore.setMeshPolygonsVertexAttributeRange(id, MINIMUM_RANGE, MAXIMUM_RANGE);
     await dataStyleStore.setMeshPolygonsVertexAttributeTimeStep(id, 1);
+
     expect(dataStyleStore.meshPolygonsVertexAttributeRange(id)).toStrictEqual([
       MINIMUM_RANGE,
       MAXIMUM_RANGE,
@@ -77,6 +79,7 @@ describe("mesh polygons vertex time series", () => {
       maximum: MAXIMUM_RANGE,
       no_data_color: DEFAULT_NO_DATA_COLOR,
     };
+
     expect(spy).toHaveBeenCalledWith({ schema, params });
   });
 
@@ -97,6 +100,7 @@ describe("mesh polygons vertex time series", () => {
       maximum: vertex_attribute.maximum,
       no_data_color: DEFAULT_NO_DATA_COLOR,
     };
+
     expect(spy).toHaveBeenCalledWith({ schema: pointsSchema, params });
     expect(dataStyleStore.meshPointsVertexAttributeTimeStep(id)).toBe(LAST_TIME_STEP);
   });
@@ -118,6 +122,7 @@ describe("mesh polygons vertex time series", () => {
       maximum: vertex_attribute.maximum,
       no_data_color: DEFAULT_NO_DATA_COLOR,
     };
+
     expect(spy).toHaveBeenCalledWith({ schema, params });
     expect(dataStyleStore.meshPolygonsVertexAttributeTimeStep(id)).toBeUndefined();
   });

@@ -45,6 +45,7 @@ function registerAppHooks(): void {
     return;
   }
   appHooksRegistered = true;
+
   beforeAll(startViewerApp, START_TIMEOUT);
 
   afterAll(stopViewerApp);
@@ -74,6 +75,7 @@ function test(title: string, body: (fixtures: Fixtures) => Promise<void>): void 
       await body({ window, screenshotMask });
       // Never capture while the microservices are still busy
       await waitForActionSettled(window);
+
       await expect
         .element(vitestPage.getByTestId(APP_TEST_ID))
         .toMatchScreenshot(screenshotName(title), {
@@ -92,7 +94,9 @@ function test(title: string, body: (fixtures: Fixtures) => Promise<void>): void 
 
 // Playwright options with no equivalent: the tests of a file already run in order, in their own page
 test.use = (_options: Record<string, unknown>): void => undefined;
+
 test.describe = { configure: (_options: Record<string, unknown>): void => undefined };
+
 // The timeout is applied when the test is declared, see above
 test.slow = (): void => undefined;
 

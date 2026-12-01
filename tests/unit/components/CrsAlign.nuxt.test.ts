@@ -85,8 +85,10 @@ describe("crs align tool", () => {
       props: { sceneId: "scene_1" },
       global: { provide: sceneProvide, plugins: [vuetify] },
     });
+
     expect(wrapper.findAll('[data-testid^="crsAlignSource-"]')).toHaveLength(3);
     expect(wrapper.findAll('[data-testid^="crsAlignTarget-"]')).toHaveLength(3);
+
     wrapper.unmount();
   });
 
@@ -97,6 +99,7 @@ describe("crs align tool", () => {
       global: { provide: sceneProvide, plugins: [vuetify] },
     });
     const apply = wrapper.find('[data-testid="crsAlignApplyButton"]');
+
     expect(apply.attributes("disabled")).toBeDefined();
 
     await fillPoints(wrapper);
@@ -107,6 +110,7 @@ describe("crs align tool", () => {
 
     // Typed source points are original coordinates, not picked on the displayed data
     const typedSource = SOURCE.map(({ x, y }) => ({ x, y, picked: false }));
+
     expect(alignCrs).toHaveBeenCalledWith(item, LAMBERT, {
       sourcePoints: typedSource,
       targetPoints: TARGET,
@@ -116,6 +120,7 @@ describe("crs align tool", () => {
     // Offered again as a recent CRS in the next CRS selectors
     expect(useCrsShortlist().recent.value).toStrictEqual([LAMBERT]);
     expect(useCrsStore().showCrsAlign).toBe(false);
+
     wrapper.unmount();
   });
 
@@ -129,7 +134,9 @@ describe("crs align tool", () => {
     await flushPromises();
 
     const inputs = wrapper.find('[data-testid="crsAlignSource-0"]').findAll("input");
+
     expect(inputs.map((input) => input.element.value)).toStrictEqual(["", ""]);
+
     wrapper.unmount();
   });
 
@@ -139,12 +146,14 @@ describe("crs align tool", () => {
       global: { provide: sceneProvide, plugins: [vuetify] },
     });
     await flushPromises();
+
     expect(useCrsStore().showCrsAlign).toBe(true);
 
     storedItem.value = undefined;
     await flushPromises();
 
     expect(useCrsStore().showCrsAlign).toBe(false);
+
     wrapper.unmount();
   });
 });

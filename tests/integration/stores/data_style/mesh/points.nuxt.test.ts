@@ -39,10 +39,13 @@ describe("mesh points", () => {
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
       const result = dataStyleStore.setMeshPointsVisibility(id, visibility);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       const schema = mesh_points_schemas.visibility;
       const params = { id, visibility };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -62,10 +65,13 @@ describe("mesh points", () => {
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
       const result = dataStyleStore.setMeshPointsColor(id, color);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       const schema = mesh_points_schemas.color;
       const params = { id, color };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -84,8 +90,11 @@ describe("mesh points", () => {
       const viewerStore = useViewerStore();
       const coloringName = "constant";
       const result = dataStyleStore.setMeshPointsActiveColoring(id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshPointsActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -96,8 +105,11 @@ describe("mesh points", () => {
       await dataStyleStore.setMeshPointsVertexAttributeName(id, default_vertex_attribute.name);
       const coloringName = "vertex";
       const result = dataStyleStore.setMeshPointsActiveColoring(id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshPointsActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -110,10 +122,13 @@ describe("mesh points", () => {
       const size = 20;
       const spy = vi.spyOn(viewerStore, "request");
       const result = dataStyleStore.setMeshPointsSize(id, size);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       const schema = mesh_points_schemas.size;
       const params = { id, size };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -151,6 +166,7 @@ describe("mesh points", () => {
         maximum: vertex_attribute.maximum,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith({ schema, params });
       expect(dataStyleStore.meshPointsVertexAttributeName(id)).toBe(vertex_attribute.name);
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -161,6 +177,7 @@ describe("mesh points", () => {
       const vertex_attribute = { name: "points", item: 2 };
       await dataStyleStore.setMeshPointsVertexAttributeName(id, vertex_attribute.name);
       await dataStyleStore.setMeshPointsVertexAttributeItem(id, vertex_attribute.item);
+
       expect(dataStyleStore.meshPointsVertexAttributeName(id)).toBe(vertex_attribute.name);
       expect(dataStyleStore.meshPointsVertexAttributeItem(id)).toBe(vertex_attribute.item);
     });
@@ -169,6 +186,7 @@ describe("mesh points", () => {
       const dataStyleStore = useDataStyleStore("scene_1");
       await dataStyleStore.setMeshPointsVertexAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshPointsVertexAttributeColorMap(id, "budaS");
+
       expect(dataStyleStore.meshPointsVertexAttributeRange(id)).toStrictEqual(range);
       expect(dataStyleStore.meshPointsVertexAttributeColorMap(id)).toBe("budaS");
     });
@@ -177,6 +195,7 @@ describe("mesh points", () => {
       const dataStyleStore = useDataStyleStore("scene_1");
       await dataStyleStore.setMeshPointsVertexAttributeName(id, "unique_vertices");
       await dataStyleStore.setMeshPointsVertexAttributeItem(id, 0);
+
       expect(dataStyleStore.meshPointsVertexAttributeName(id)).toBe("unique_vertices");
       expect(dataStyleStore.meshPointsVertexAttributeItem(id)).toBe(0);
     });
@@ -185,6 +204,7 @@ describe("mesh points", () => {
       const dataStyleStore = useDataStyleStore("scene_1");
       const vertex_attribute = { name: "points", item: 2 };
       await dataStyleStore.setMeshPointsVertexAttributeName(id, vertex_attribute.name);
+
       expect(dataStyleStore.meshPointsVertexAttributeName(id)).toBe(vertex_attribute.name);
       expect(dataStyleStore.meshPointsVertexAttributeItem(id)).toBe(vertex_attribute.item);
       expect(dataStyleStore.meshPointsVertexAttributeRange(id)).toStrictEqual(range);
@@ -196,8 +216,11 @@ describe("mesh points", () => {
     const dataStyleStore = useDataStyleStore("scene_1");
     const viewerStore = useViewerStore();
     const result = dataStyleStore.applyMeshPointsStyle(id);
+
     expect(result).toBeInstanceOf(Promise);
+
     await result;
+
     expect(viewerStore.status).toBe(Status.CONNECTED);
   });
 });

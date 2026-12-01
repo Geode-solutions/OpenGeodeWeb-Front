@@ -58,6 +58,7 @@ describe("model header hover", () => {
     onModelHeaderEnter("a");
     await vi.advanceTimersByTimeAsync(HOVER_DELAY);
     await flushPromises();
+
     expect(lastVisibility()).toBe(true);
 
     treeviewStore.closeView("a");
@@ -65,6 +66,7 @@ describe("model header hover", () => {
 
     expect(treeviewStore.hoveredModelId).toBeUndefined();
     expect(lastVisibility()).toBe(false);
+
     scope.stop();
   });
 
@@ -81,6 +83,7 @@ describe("model header hover", () => {
     await flushPromises();
 
     expect(request).not.toHaveBeenCalled();
+
     scope.stop();
   });
 
@@ -92,12 +95,14 @@ describe("model header hover", () => {
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     onHoverEnter("a", [2], "model", true);
     await flushPromises();
+
     expect(lastVisibility()).toBe(true);
 
     treeviewStore.closeView("a");
     await flushPromises();
 
     expect(lastVisibility()).toBe(false);
+
     rowsTree.stop();
     scope.stop();
   });
@@ -117,6 +122,7 @@ describe("model header hover", () => {
 
     expect(lastVisibility()).toBe(true);
     expect(treeviewStore.hoveredModelId).toBe("a");
+
     scope.stop();
   });
 
@@ -125,6 +131,7 @@ describe("model header hover", () => {
     const { onHoverEnter } = scope.result;
     onHoverEnter("a", [2], "model", true);
     await flushPromises();
+
     expect(lastVisibility()).toBe(true);
 
     scope.stop();

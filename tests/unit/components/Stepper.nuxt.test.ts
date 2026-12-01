@@ -36,6 +36,7 @@ describe("stepper", () => {
       },
       props: { stepperTree: stepper_tree },
     });
+
     expect(wrapper.exists()).toBe(true);
   });
 });

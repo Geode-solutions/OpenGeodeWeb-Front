@@ -3,13 +3,10 @@
 import { type Mock, describe, expect, test, vi } from "vitest";
 
 // Local imports
-import {
-  applyTimeSeriesWorkflow,
-  importFile,
-  importWorkflow,
-  reloadObject,
-} from "@ogw_front/utils/import_workflow";
+import { importFile, importWorkflow } from "@ogw_front/utils/import_workflow";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
+import { applyTimeSeriesWorkflow } from "@ogw_front/utils/time_series_workflow";
+import { reloadObject } from "@ogw_front/utils/reload_object";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";

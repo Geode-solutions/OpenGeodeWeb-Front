@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ColormapQuickPicker from "@ogw_front/components/Viewer/Options/ColormapQuickPicker.vue";
 import HybridViewerTooltip from "@ogw_front/components/HybridViewerTooltip.vue";
+import type { Milliseconds } from "@ogw_front/types/time";
 import OrientationOverlay from "@ogw_front/components/Viewer/OrientationOverlay.vue";
 import ViewToolbar from "@ogw_front/components/ViewToolbar.vue";
 import ZoomBoxOverlay from "@ogw_front/components/ZoomBoxOverlay.vue";
@@ -17,7 +18,6 @@ const DEFAULT_ELEMENT_HEIGHT = 100;
 interface Emits {
   click: [event: PointerEvent];
 }
-
 const emit = defineEmits<Emits>();
 
 const container = useTemplateRef("viewer");
@@ -32,7 +32,7 @@ const { width: windowWidth, height: windowHeight } = useWindowSize();
 
 // The first change is applied at once, as a panel that shrinks because a scene was added must not keep the
 // Render of its old size while waiting: the changes that follow (a separator dragged) are applied at the end
-function leadingDebounce(func: () => void, wait: number): () => void {
+function leadingDebounce(func: () => void, wait: Milliseconds): () => void {
   let timeout: ReturnType<typeof setTimeout> | undefined = undefined;
   let pending = false;
   function release(): void {

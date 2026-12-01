@@ -16,7 +16,6 @@ interface Props {
   sceneId: SceneId;
   viewId?: string;
 }
-
 const { sceneId, viewId = "-1" } = defineProps<Props>();
 
 const viewerStore = useViewerStore();

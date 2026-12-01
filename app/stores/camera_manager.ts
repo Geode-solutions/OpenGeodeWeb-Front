@@ -1,8 +1,9 @@
 // Local imports
+import type { CameraPositionId, CameraPositionName } from "@ogw_internal/database/types";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
 import type { CameraPositionRecord } from "@ogw_internal/database/tables/camera_positions";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
-import { cameraPositionsDb } from "@ogw_internal/database/database.js";
+import { cameraPositionsDb } from "@ogw_internal/database/accessors.js";
 import { liveObservable } from "@ogw_front/utils/live_observable";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useObservable } from "@vueuse/rxjs";
@@ -21,12 +22,17 @@ export const useCameraManagerStore = defineStore("cameraManager", () => {
     );
   }
 
-  async function getCameraPosition(id: number): Promise<CameraPositionRecord | undefined> {
+  async function getCameraPosition(
+    id: CameraPositionId,
+  ): Promise<CameraPositionRecord | undefined> {
     const position = await cameraPositionsTable.get(id);
     return position;
   }
 
-  async function saveCameraPosition(name: string, camera_options: CameraOptions): Promise<void> {
+  async function saveCameraPosition(
+    name: CameraPositionName,
+    camera_options: CameraOptions,
+  ): Promise<void> {
     await cameraPositionsTable.put({
       name,
       camera_options,
@@ -34,18 +40,21 @@ export const useCameraManagerStore = defineStore("cameraManager", () => {
   }
 
   // The position applies to the given scene, and to the scenes linked to its camera
-  async function restoreCameraPosition(sceneId: SceneId, id: number): Promise<void> {
+  async function restoreCameraPosition(sceneId: SceneId, id: CameraPositionId): Promise<void> {
     const position = await cameraPositionsTable.get(id);
     if (position) {
       await useHybridViewerStore(sceneId).setCameraOptions(position.camera_options);
     }
   }
 
-  async function deleteCameraPosition(id: number): Promise<void> {
+  async function deleteCameraPosition(id: CameraPositionId): Promise<void> {
     await cameraPositionsTable.delete(id);
   }
 
-  async function renameCameraPosition(id: number, newName: string): Promise<void> {
+  async function renameCameraPosition(
+    id: CameraPositionId,
+    newName: CameraPositionName,
+  ): Promise<void> {
     await cameraPositionsTable.update(id, { name: newName });
   }
 

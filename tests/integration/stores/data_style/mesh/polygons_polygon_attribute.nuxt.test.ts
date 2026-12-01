@@ -44,7 +44,9 @@ describe("mesh polygons", () => {
         colorMap: "batlow",
       };
       const result = dataStyleStore.setMeshPolygonsPolygonAttribute(id, polygon_attribute);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
       const schema = mesh_polygons_schemas.attribute.polygon.attribute;
       const points = getRGBPointsFromPreset(polygon_attribute.colorMap);
@@ -57,6 +59,7 @@ describe("mesh polygons", () => {
         maximum: polygon_attribute.maximum,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith({ schema, params });
       expect(dataStyleStore.meshPolygonsPolygonAttributeName(id)).toBe(polygon_attribute.name);
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -67,6 +70,7 @@ describe("mesh polygons", () => {
       const polygon_attribute = { name: "test_attribute", item: 2 };
       await dataStyleStore.setMeshPolygonsPolygonAttributeName(id, polygon_attribute.name);
       await dataStyleStore.setMeshPolygonsPolygonAttributeItem(id, polygon_attribute.item);
+
       expect(dataStyleStore.meshPolygonsPolygonAttributeName(id)).toBe(polygon_attribute.name);
       expect(dataStyleStore.meshPolygonsPolygonAttributeItem(id)).toBe(polygon_attribute.item);
     });
@@ -75,6 +79,7 @@ describe("mesh polygons", () => {
       const dataStyleStore = useDataStyleStore("scene_1");
       await dataStyleStore.setMeshPolygonsPolygonAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshPolygonsPolygonAttributeColorMap(id, "budaS");
+
       expect(dataStyleStore.meshPolygonsPolygonAttributeRange(id)).toStrictEqual(range);
       expect(dataStyleStore.meshPolygonsPolygonAttributeColorMap(id)).toBe("budaS");
     });
@@ -83,6 +88,7 @@ describe("mesh polygons", () => {
       const dataStyleStore = useDataStyleStore("scene_1");
       await dataStyleStore.setMeshPolygonsPolygonAttributeName(id, "dummy_attribute");
       await dataStyleStore.setMeshPolygonsPolygonAttributeItem(id, 0);
+
       expect(dataStyleStore.meshPolygonsPolygonAttributeName(id)).toBe("dummy_attribute");
       expect(dataStyleStore.meshPolygonsPolygonAttributeItem(id)).toBe(0);
     });
@@ -91,6 +97,7 @@ describe("mesh polygons", () => {
       const dataStyleStore = useDataStyleStore("scene_1");
       const polygon_attribute = { name: "test_attribute", item: 2 };
       await dataStyleStore.setMeshPolygonsPolygonAttributeName(id, polygon_attribute.name);
+
       expect(dataStyleStore.meshPolygonsPolygonAttributeName(id)).toBe(polygon_attribute.name);
       expect(dataStyleStore.meshPolygonsPolygonAttributeItem(id)).toBe(polygon_attribute.item);
       expect(dataStyleStore.meshPolygonsPolygonAttributeRange(id)).toStrictEqual(range);
@@ -104,8 +111,11 @@ describe("mesh polygons", () => {
       const viewerStore = useViewerStore();
       const coloringName = "constant";
       const result = dataStyleStore.setMeshPolygonsActiveColoring(id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshPolygonsActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -116,8 +126,11 @@ describe("mesh polygons", () => {
       await dataStyleStore.setMeshPolygonsVertexAttributeName(id, default_vertex_attribute.name);
       const coloringName = "vertex";
       const result = dataStyleStore.setMeshPolygonsActiveColoring(id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshPolygonsActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -129,6 +142,7 @@ describe("mesh polygons", () => {
       await dataStyleStore.setMeshPolygonsActiveColoring(id, "vertex");
       const schema = mesh_polygons_schemas.opacity;
       const params = { id, opacity: dataStyleStore.meshPolygonsOpacity(id) };
+
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
         {
@@ -145,8 +159,11 @@ describe("mesh polygons", () => {
       await dataStyleStore.setMeshPolygonsPolygonAttributeName(id, default_polygon_attribute.name);
       const coloringName = "polygon";
       const result = dataStyleStore.setMeshPolygonsActiveColoring(id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(dataStyleStore.meshPolygonsActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
@@ -157,8 +174,11 @@ describe("mesh polygons", () => {
       const spy = vi.spyOn(viewerStore, "request");
       const coloringName = "textures";
       const result = dataStyleStore.setMeshPolygonsActiveColoring(id, coloringName);
+
       expect(result).toBeInstanceOf(Promise);
+
       await result;
+
       expect(spy).not.toHaveBeenCalledWith(
         // oxlint-disable-next-line no-unsafe-assignment -- expect.objectContaining is untyped by design, this is a vitest matcher.
         expect.objectContaining({ schema: viewer_schemas.opengeodeweb_viewer.mesh.apply_textures }),
@@ -174,8 +194,11 @@ describe("mesh polygons", () => {
     const dataStyleStore = useDataStyleStore("scene_1");
     const viewerStore = useViewerStore();
     const result = dataStyleStore.applyMeshPolygonsStyle(id);
+
     expect(result).toBeInstanceOf(Promise);
+
     await result;
+
     expect(viewerStore.status).toBe(Status.CONNECTED);
   });
 });

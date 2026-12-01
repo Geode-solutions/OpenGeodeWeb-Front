@@ -34,6 +34,7 @@ describe("scene style", () => {
     const color = { red: RED, green: 0, blue: 0, alpha: 1 };
     const spy = vi.spyOn(viewerStore, "request");
     await dataStyleStore.setSceneTextColor(color);
+
     expect(spy).toHaveBeenCalledWith(
       {
         schema: viewer_viewer_schemas.set_text_style,
@@ -56,6 +57,7 @@ describe("scene style", () => {
       dataStyleStore.setSceneTextColor(color),
       dataStyleStore.setSceneFontFamily("courier"),
     ]);
+
     expect(spy).toHaveBeenLastCalledWith(
       {
         schema: viewer_viewer_schemas.set_text_style,
@@ -74,6 +76,7 @@ describe("scene style", () => {
     const viewerStore = useViewerStore();
     const spy = vi.spyOn(viewerStore, "request");
     await dataStyleStore.setSceneOrientationWidget("compass");
+
     expect(spy).toHaveBeenCalledWith(
       { schema: viewer_viewer_schemas.set_orientation_widget, params: { marker: "compass" } },
       {
@@ -93,8 +96,11 @@ describe("scene style", () => {
       typeof dataStyleStore.exportStores
     >;
     await dataStyleStore.importStores({ ...snapshot, sceneStyle: undefined });
+
     expect(dataStyleStore.sceneStyle).toStrictEqual(getDefaultSceneStyle());
+
     await dataStyleStore.importStores(snapshot);
+
     expect(dataStyleStore.sceneStyle.text.font_family).toBe("times");
   });
 });

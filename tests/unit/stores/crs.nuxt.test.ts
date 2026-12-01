@@ -74,12 +74,17 @@ describe("crs store", () => {
 
   test("forwards an edit request until it is cleared", () => {
     const crsStore = useCrsStore();
+
     expect(crsStore.crsEditEnabled).toBe(false);
+
     crsStore.enableCrsEdit();
     crsStore.requestCrsEdit("data-1");
+
     expect(crsStore.crsEditEnabled).toBe(true);
     expect(crsStore.crsEditRequest).toBe("data-1");
+
     crsStore.clearCrsEditRequest();
+
     expect(crsStore.crsEditRequest).toBeUndefined();
   });
 
@@ -87,9 +92,12 @@ describe("crs store", () => {
     const crsStore = useCrsStore();
     const item = mockAs<DataItem>({ data_id: "data-1", created_at: "1" });
     crsStore.openCrsAlign(item, "scene_1");
+
     expect(crsStore.showCrsAlign).toBe(true);
     expect(crsStore.crsAlignItem?.data_id).toBe(item.data_id);
+
     crsStore.closeCrsAlign();
+
     expect(crsStore.showCrsAlign).toBe(false);
     expect(crsStore.crsAlignItem).toBeUndefined();
   });
@@ -112,7 +120,9 @@ describe("project crs", () => {
     const crsStore = useCrsStore();
     setDataItems([{ data_id: "a", created_at: "1", crs: LAMBERT }]);
     await nextTick();
+
     expect(crsStore.projectCrs).toStrictEqual(LAMBERT);
+
     // One data converted alone: mixed, the project keeps its crs
     setDataItems([
       { data_id: "a", created_at: "1", crs: UTM },
@@ -120,13 +130,16 @@ describe("project crs", () => {
       { data_id: "local", created_at: "3" },
     ]);
     await nextTick();
+
     expect(crsStore.projectCrs).toStrictEqual(LAMBERT);
+
     setDataItems([
       { data_id: "a", created_at: "1", crs: UTM },
       { data_id: "b", created_at: "2", crs: UTM },
       { data_id: "local", created_at: "3" },
     ]);
     await nextTick();
+
     expect(crsStore.projectCrs).toStrictEqual(UTM);
   });
 
@@ -140,6 +153,7 @@ describe("project crs", () => {
     const crsStore = useCrsStore();
     crsStore.importStores({ projectCrs: UTM });
     await nextTick();
+
     expect(crsStore.projectCrs).toStrictEqual(UTM);
   });
 
@@ -152,6 +166,7 @@ describe("project crs", () => {
       ]),
     );
     const crsStore = useCrsStore();
+
     // Data without CRS too: they could not follow the project
     expect([...crsStore.mismatchedCrs.entries()]).toStrictEqual([
       ["b", UTM],
@@ -163,10 +178,15 @@ describe("project crs", () => {
     mockItems(mockAs<DataItem[]>([{ data_id: "a", created_at: "1", crs: LAMBERT }]));
     const crsStore = useCrsStore();
     crsStore.setProjectCrs(UTM);
+
     expect(crsStore.exportStores()).toStrictEqual({ projectCrs: UTM });
+
     crsStore.reset();
+
     expect(crsStore.projectCrs).toBeUndefined();
+
     crsStore.importStores({ projectCrs: UTM });
+
     expect(crsStore.projectCrs).toStrictEqual(UTM);
   });
 
@@ -180,6 +200,7 @@ describe("project crs", () => {
     const crsStore = useCrsStore();
     crsStore.reset();
     crsStore.importStores(undefined);
+
     expect(crsStore.projectCrs).toStrictEqual(LAMBERT);
   });
 
@@ -187,8 +208,11 @@ describe("project crs", () => {
     mockItems([]);
     const crsStore = useCrsStore();
     crsStore.requestProjectCrsEdit();
+
     expect(crsStore.projectCrsEditRequest).toBe(true);
+
     crsStore.clearProjectCrsEditRequest();
+
     expect(crsStore.projectCrsEditRequest).toBe(false);
   });
 });

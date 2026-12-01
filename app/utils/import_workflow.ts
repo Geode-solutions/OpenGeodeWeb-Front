@@ -3,30 +3,29 @@ import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schem
 import { consola } from "consola";
 
 // Local imports
+import type { FileName, FileToImport } from "@ogw_front/types/files";
 import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
 import { type SceneId, useScenesStore } from "@ogw_front/stores/scenes";
-import { reloadObject, scenesShowing } from "@ogw_front/utils/reload_object";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-import type { GeodeObjectTyped } from "@ogw_front/types/identifiers";
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import { importItem } from "@ogw_front/utils/import_item";
+import { scenesShowing } from "@ogw_front/utils/reload_object";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useProjectCrs } from "@ogw_front/composables/project_crs";
 
-interface FileToImport extends Readonly<GeodeObjectTyped> {
-  readonly filename: string;
-}
+// A chunk of the files imported together, by its index
+type ChunkIndex = number;
 
 // A single file can hold several objects: every one of them is imported, ids are returned in the response order
 async function importFile(
-  filename: string,
+  filename: FileName,
   geode_object_type: GeodeObjectType,
   sceneId: SceneId,
-): Promise<string[]> {
+): Promise<DataId[]> {
   const backStore = useBackStore();
   const schema = back_schemas.opengeodeweb_back.save_viewable_file;
   const params = { geode_object_type, filename };
@@ -51,7 +50,7 @@ function isSceneEmpty(sceneId: SceneId): boolean {
   return Object.keys(useHybridViewerStore(sceneId).hybridDb).length === 0;
 }
 
-async function importFiles(files: readonly FileToImport[], sceneId: SceneId): Promise<string[]> {
+async function importFiles(files: readonly FileToImport[], sceneId: SceneId): Promise<DataId[]> {
   // Files are imported concurrently and the viewer only frames the first actor to arrive, so the camera is reset once everything is loaded
   // Scenes linked on content get the data too: the emptiness is taken for every scene before the import
   const emptyScenes = new Set(
@@ -65,9 +64,9 @@ async function importFiles(files: readonly FileToImport[], sceneId: SceneId): Pr
     chunks.push(files.slice(i, i + chunk_size));
   }
 
-  const results: string[] = [];
+  const results: DataId[] = [];
   const errors: unknown[] = [];
-  async function processChunk(chunkIndex: number): Promise<void> {
+  async function processChunk(chunkIndex: ChunkIndex): Promise<void> {
     if (chunkIndex >= chunks.length) {
       return;
     }
@@ -105,7 +104,7 @@ async function importFiles(files: readonly FileToImport[], sceneId: SceneId): Pr
 }
 
 // A harmonization failure is only logged: the import outcome does not depend on it
-async function harmonize(ids: string[], projectCrs: CRS | undefined): Promise<void> {
+async function harmonize(ids: DataId[], projectCrs: CRS | undefined): Promise<void> {
   try {
     await useProjectCrs().harmonizeImportedCrs(ids, projectCrs);
   } catch (error) {
@@ -115,7 +114,7 @@ async function harmonize(ids: string[], projectCrs: CRS | undefined): Promise<vo
 
 // When a file fails, the workflow throws without returning the imported ids: they are found by difference.
 // The project CRS is read before the import, as the project follows the data as they land.
-async function importWorkflow(files: readonly FileToImport[], sceneId: SceneId): Promise<string[]> {
+async function importWorkflow(files: readonly FileToImport[], sceneId: SceneId): Promise<DataId[]> {
   const { projectCrs } = useCrsStore();
   const existingItems = await useDataStore().allItems();
   const existingIds = new Set(existingItems.map((item) => item.data_id));
@@ -130,17 +129,5 @@ async function importWorkflow(files: readonly FileToImport[], sceneId: SceneId):
   }
 }
 
-// The time series only adds attributes to the model, so the viewer object is reloaded.
-async function applyTimeSeriesWorkflow(filename: string, dataId: DataId): Promise<string> {
-  const backStore = useBackStore();
-  await backStore.request({
-    schema: back_schemas.opengeodeweb_back.apply_time_series,
-    params: { id: dataId, filename },
-  });
-  await reloadObject(dataId);
-  return dataId;
-}
-
-export { importFile, importWorkflow, applyTimeSeriesWorkflow };
+export { importFile, importWorkflow };
 export { importItem, importWorkflowFromSnapshot } from "@ogw_front/utils/import_item";
-export { reloadObject } from "@ogw_front/utils/reload_object";

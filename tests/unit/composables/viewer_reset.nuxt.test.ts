@@ -30,6 +30,7 @@ describe("after a viewer reset", () => {
   test("leaves the viewer as is for an app without scene colors nor overlay", async () => {
     const { request } = recordRequests();
     await afterViewerReset(request, "scene_1");
+
     expect(request).not.toHaveBeenCalled();
   });
 
@@ -38,6 +39,7 @@ describe("after a viewer reset", () => {
     setOrientationOverlay(true);
     const { request, schemas } = recordRequests();
     await afterViewerReset(request, "scene_1");
+
     expect(schemas).toStrictEqual([set_background_color, set_text_style, set_orientation_widget]);
     expect(request).toHaveBeenCalledWith({
       schema: set_background_color,
@@ -61,6 +63,7 @@ describe("after a viewer reset", () => {
       .fn<(args: { schema: unknown }) => Promise<unknown>>()
       .mockRejectedValueOnce(new Error("timeout"))
       .mockResolvedValue({});
+
     await expect(
       afterViewerReset(mockAs<ViewerRequest>(request), "scene_1"),
     ).resolves.toBeUndefined();
@@ -73,8 +76,11 @@ describe("after a viewer reset", () => {
   test("shows the orientation marker again", async () => {
     const { request } = recordRequests();
     await setOrientationMarkerVisibility("scene_1", false, request);
+
     expect(useOrientationMarkerVisible("scene_1").value).toBe(false);
+
     await afterViewerReset(request, "scene_1");
+
     expect(useOrientationMarkerVisible("scene_1").value).toBe(true);
   });
 });

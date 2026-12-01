@@ -26,12 +26,17 @@ describe("info card crs", () => {
       global: { provide: sceneProvide, plugins: [vuetify, pinia] },
       props: { show: true, metaData: { data_id: "data-1", name: "cube", crs: LAMBERT } },
     });
+
     // The card is narrow: the code alone, the full name is in the tooltip
     expect(wrapper.get('[data-testid="infoCrsValue"]').text()).toBe("EPSG:2154");
+
     const editButton = wrapper.get('[data-testid="infoEditCrsBtn"]');
+
     // A real button: reachable with the keyboard
     expect(editButton.element.tagName).toBe("BUTTON");
+
     await editButton.trigger("click");
+
     expect(crsStore.crsEditRequest).toBe("data-1");
   });
 
@@ -40,6 +45,7 @@ describe("info card crs", () => {
       global: { provide: sceneProvide, plugins: [vuetify, pinia] },
       props: { show: true, metaData: { data_id: "data-2", name: "cube" } },
     });
+
     expect(wrapper.get('[data-testid="infoCrsValue"]').text()).toBe("None");
     expect(wrapper.find('[data-testid="infoEditCrsBtn"]').exists()).toBe(false);
   });
@@ -49,6 +55,7 @@ describe("info card crs", () => {
       global: { provide: sceneProvide, plugins: [vuetify, pinia] },
       props: { show: true, metaData: { modelId: "model-1", name: "Block" } },
     });
+
     expect(wrapper.find('[data-testid="infoCrsValue"]').exists()).toBe(false);
   });
 
@@ -61,6 +68,7 @@ describe("info card crs", () => {
       global: { provide: sceneProvide, plugins: [vuetify, pinia] },
       props: { show: true, metaData: { data_id: "data-3", name: "cube", crs: LAMBERT } },
     });
+
     expect(wrapper.get('[data-testid="infoCrsValue"]').text()).toBe("EPSG:32631");
   });
 });

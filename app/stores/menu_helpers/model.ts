@@ -1,11 +1,11 @@
-import type { MenuItems } from "./types.js";
+import type { MenuItems, MenusByObjectType, ModelComponentMenuType } from "./types.js";
 import ModelEdgesOptions from "@ogw_front/components/Viewer/Generic/Model/EdgesOptions.vue";
 import ModelPointsOptions from "@ogw_front/components/Viewer/Generic/Model/PointsOptions.vue";
 import ModelStyleOptions from "@ogw_front/components/Viewer/Generic/Model/ModelStyleOptions.vue";
 
 const Model_menu = [ModelEdgesOptions, ModelPointsOptions, ModelStyleOptions];
 
-const modelMenus: Record<string, MenuItems> = {
+const modelMenus: MenusByObjectType = {
   BRep: Model_menu,
   CrossSection: Model_menu,
   ImplicitCrossSection: Model_menu,
@@ -14,12 +14,19 @@ const modelMenus: Record<string, MenuItems> = {
   StructuralModel: Model_menu,
 };
 
-const modelComponentTypeMenus: Record<string, MenuItems> = {
-  type: Model_menu,
+// A component or component type menu only offers what its mesh type has.
+// Lines are edges themselves, corners are points themselves
+const modelComponentTypeMenus: Record<ModelComponentMenuType, MenuItems> = {
+  Corner: [ModelStyleOptions],
+  Line: [ModelPointsOptions, ModelStyleOptions],
+  Surface: Model_menu,
+  Block: Model_menu,
 };
 
-const modelComponentMenus: Record<string, MenuItems> = {
-  component: Model_menu,
-};
+const modelComponentMenus: Record<ModelComponentMenuType, MenuItems> = modelComponentTypeMenus;
 
-export { modelComponentMenus, modelComponentTypeMenus, modelMenus };
+function isModelComponentMenuType(type: string | undefined): type is ModelComponentMenuType {
+  return type !== undefined && Object.hasOwn(modelComponentTypeMenus, type);
+}
+
+export { isModelComponentMenuType, modelComponentMenus, modelComponentTypeMenus, modelMenus };

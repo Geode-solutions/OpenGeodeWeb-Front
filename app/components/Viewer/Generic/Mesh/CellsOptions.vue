@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { ImageSource, MenuItemIndex, Tooltip } from "@ogw_front/types/ui";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import ViewerGenericMeshCellsColoring from "@ogw_front/components/Viewer/Generic/Mesh/CellsColoring.vue";
@@ -16,13 +16,12 @@ const hybridViewerStore = useHybridViewerStore(sceneId);
 const { applyBatchStyle } = useBatchStyle();
 
 interface Props {
-  dataId: DataId;
-  index: number;
-  btnImage: string;
-  tooltip?: string;
+  dataId: MeshId;
+  index: MenuItemIndex;
+  btnImage: ImageSource;
+  tooltip: Tooltip;
 }
-
-const { dataId, index, btnImage, tooltip = "Cells options" } = defineProps<Props>();
+const { dataId, index, btnImage, tooltip } = defineProps<Props>();
 
 const visibility = computed<Visibility>({
   get: () => dataStyleStore.meshCellsVisibility(dataId),

@@ -6,6 +6,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import { Status } from "@ogw_front/utils/status";
+import { assertNonEmpty } from "@ogw_tests/utils";
 import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -62,6 +63,7 @@ describe("model lines points", () => {
       await dataStyleStore.setModelLinesPointsVisibility(id, line_ids, true);
       await dataStyleStore.setModelLinesPointsSize(id, line_ids, POINTS_SIZE);
       await sleep(SLEEP_MS);
+
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_lines_points_schemas.visibility,
@@ -82,10 +84,12 @@ describe("model lines points", () => {
           response_function: expect.any(Function),
         },
       );
+
       for (const line_id of line_ids) {
         expect(dataStyleStore.modelLinePointsVisibility(id, line_id)).toBe(true);
         expect(dataStyleStore.modelLinePointsSize(id, line_id)).toBe(POINTS_SIZE);
       }
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     },
     TEST_TIMEOUT_MS,
@@ -104,6 +108,7 @@ describe("model lines points", () => {
       spy.mockClear();
       await dataStyleStore.setModelLinesPointsColor(id, [line_id], color);
       await sleep(SLEEP_MS);
+
       expect(spy).toHaveBeenCalledWith(
         { schema: model_lines_points_schemas.color, params: { id, block_ids, color } },
         {
@@ -123,17 +128,17 @@ describe("model lines points", () => {
       const dataStyleStore = useDataStyleStore("scene_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
-      const line_ids = await dataStore.getLinesGeodeIds(id);
-      const block_ids = await dataStore.getMeshComponentsViewerIds(id, line_ids);
+      const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
+      const block_ids = await dataStore.getMeshComponentsViewerIds(id, lineIds);
       const name = "points";
       const colorMap = "batlow";
-      await dataStyleStore.setModelLinesPointsVertexAttributeName(id, line_ids, name);
-      await dataStyleStore.setModelLinesPointsVertexAttributeColorMap(id, line_ids, colorMap);
+      await dataStyleStore.setModelLinesPointsVertexAttributeName(id, lineIds, name);
+      await dataStyleStore.setModelLinesPointsVertexAttributeColorMap(id, lineIds, colorMap);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       await dataStyleStore.setModelLinesPointsVertexAttributeRange(
         id,
-        line_ids,
+        lineIds,
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       );
@@ -148,6 +153,7 @@ describe("model lines points", () => {
         maximum: MAXIMUM_RANGE,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith(
         { schema: model_lines_points_schemas.attribute.vertex.attribute, params },
         {
@@ -155,7 +161,9 @@ describe("model lines points", () => {
           response_function: expect.any(Function),
         },
       );
-      const line_id = firstElement(line_ids);
+
+      const line_id = firstElement(lineIds);
+
       expect(dataStyleStore.modelLinePointsActiveColoring(id, line_id)).toBe("vertex");
       expect(dataStyleStore.modelLinePointsVertexAttributeName(id, line_id)).toBe(name);
     },

@@ -64,7 +64,7 @@ describe("thresholdFilter time steps", () => {
   test("applies the threshold again on the new array when the stored step changes", async () => {
     const wrapper = await mountSuspended(ThresholdFilter, {
       global: { provide: sceneProvide, plugins: [vuetify] },
-      props: { show: true },
+      props: { show: true, escapeFunction: vi.fn<() => void>() },
     });
     // oxlint-disable-next-line no-unsafe-type-assertion -- script setup refs are not typed on vm
     const state = wrapper.vm as unknown as Record<string, unknown>;
@@ -76,6 +76,7 @@ describe("thresholdFilter time steps", () => {
     await flushPromises();
     cardState.attributeName = "temp";
     await settle();
+
     expect(setThreshold).toHaveBeenLastCalledWith(
       ["id"],
       [expect.objectContaining({ name: "temp@0" })],
@@ -93,7 +94,7 @@ describe("thresholdFilter time steps", () => {
   test("restores the card state when the panel is reopened", async () => {
     const wrapper = await mountSuspended(ThresholdFilter, {
       global: { provide: sceneProvide, plugins: [vuetify] },
-      props: { show: true },
+      props: { show: true, escapeFunction: vi.fn<() => void>() },
     });
     // oxlint-disable-next-line no-unsafe-type-assertion -- script setup refs are not typed on vm
     const state = wrapper.vm as unknown as Record<string, unknown>;
@@ -115,6 +116,7 @@ describe("thresholdFilter time steps", () => {
       string,
       unknown
     >;
+
     expect(restoredState.selectedSourceIndex).toBe(0);
     expect(restoredState.attributeName).toBe("temp");
   });

@@ -45,6 +45,7 @@ describe("model attribute style", () => {
     await flushPromises();
 
     expect(currentColormap.value).toBe("batlow");
+
     await applyGlobalColormap("viridis");
 
     expect(setColorMap).toHaveBeenCalledWith(MODEL_ID, [BLOCK_GEODE_ID], "viridis");

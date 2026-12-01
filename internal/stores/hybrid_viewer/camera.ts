@@ -1,9 +1,17 @@
-import { EASE_EXPONENT, applyCameraOptions, getImageStyle, toBounds } from "./camera_helpers";
+import {
+  type CameraOrientationKey,
+  EASE_EXPONENT,
+  applyCameraOptions,
+  getImageStyle,
+  toBounds,
+} from "./camera_helpers";
 import { animateCamera, computeAnimationDuration, getCameraOptions } from "./camera_animation";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
+import type { BlockIds } from "@geode/opengeodeweb-viewer/schema_types";
 import type { CameraOptions } from "./vtk_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ZScale } from "@ogw_front/types/geometry";
 import { animateCameraOrientation } from "./camera_orientation";
 import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
 import { reportError } from "@ogw_internal/utils/error_feedback";
@@ -119,7 +127,7 @@ function createHybridViewerCamera(sceneId: SceneId): HybridViewerCamera {
     syncRemoteCamera();
   }
 
-  async function focusCameraOnObject(dataId: DataId, block_ids: number[] = []): Promise<void> {
+  async function focusCameraOnObject(dataId: DataId, block_ids: BlockIds = []): Promise<void> {
     const { genericRenderWindow } = useHybridViewerCore(sceneId);
     const { hybridDb } = useHybridViewerScene(sceneId);
     if (!hybridDb[dataId]) {
@@ -147,7 +155,7 @@ function createHybridViewerCamera(sceneId: SceneId): HybridViewerCamera {
     setCamera(targetOptions);
   }
 
-  function setCameraOrientation(orientation: string): void {
+  function setCameraOrientation(orientation: CameraOrientationKey): void {
     animateCameraOrientation(sceneId, orientation, syncRemoteCamera);
   }
 
@@ -169,7 +177,7 @@ function useHybridViewerCamera(sceneId: SceneId): HybridViewerCamera {
 }
 
 interface CameraSnapshot {
-  zScale?: number;
+  zScale?: ZScale;
   camera_options?: CameraOptions;
 }
 

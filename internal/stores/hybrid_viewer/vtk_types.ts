@@ -1,5 +1,10 @@
-import type { ModelIdentified } from "@ogw_front/types/identifiers";
+import type { ModelComponentId, ModelIdentified } from "@ogw_front/types/identifiers";
+import type { ModelComponentName, ModelComponentType } from "@ogw_front/types/model";
+import type { AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { DataName } from "@ogw_front/types/data";
 import type { Vector3 } from "@kitware/vtk.js/types";
+import type { ZScale } from "@ogw_front/types/geometry";
 import type vtkActor from "@kitware/vtk.js/Rendering/Core/Actor";
 import type vtkPolyData from "@kitware/vtk.js/Common/DataModel/PolyData";
 
@@ -13,6 +18,12 @@ interface CameraOptions {
   distance: number;
 }
 
+// What a project saves of the viewer: the z scale and the camera
+interface HybridViewerSnapshot {
+  zScale: ZScale;
+  camera_options: CameraOptions | Record<string, unknown>;
+}
+
 interface HybridDbEntry {
   actor: vtkActor;
   polydata: vtkPolyData;
@@ -21,21 +32,21 @@ interface HybridDbEntry {
   compactPoints: Float64Array;
 }
 
-type HybridDb = Record<string, HybridDbEntry>;
+type HybridDb = Record<DataId, HybridDbEntry>;
 
 interface HoverComponentInfo {
-  name: string;
-  id: string;
-  type: string;
+  name: ModelComponentName;
+  id: ModelComponentId;
+  type: ModelComponentType;
 }
 
 interface HoverData extends ModelIdentified {
-  modelName: string | undefined;
-  blockName: string | undefined;
+  modelName: DataName | undefined;
+  blockName: ModelComponentName | undefined;
   pickedId: unknown;
   fieldType: unknown;
   component: HoverComponentInfo | undefined;
-  attributes: Record<string, unknown>;
+  attributes: Record<AttributeName, unknown>;
 }
 
 // The image stream object returned by vtk.js's ImageStream.createViewStream(); vtk.js's own vtkViewStream type declares `onImageReady` with a zero-arg callback, which doesn't match how it's actually invoked at runtime (with the decoded image), so this describes the shape as it's actually used here.
@@ -59,5 +70,6 @@ export type {
   HybridDb,
   HoverComponentInfo,
   HoverData,
+  HybridViewerSnapshot,
   ViewStreamLike,
 };

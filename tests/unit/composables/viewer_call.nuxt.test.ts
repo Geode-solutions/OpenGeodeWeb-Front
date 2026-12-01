@@ -63,6 +63,7 @@ describe("viewer_call()", () => {
       throw error;
     });
     let response_errors = 0;
+
     await expect(
       viewer_call(
         viewer,
@@ -90,6 +91,7 @@ describe("viewer_call()", () => {
     const viewer = fakeViewer(async () => {
       await sleep(NEVER_MS);
     });
+
     await expect(viewer_call(viewer, { schema, timeout: SHORT_TIMEOUT_MS })).rejects.toThrow(
       "Timed out",
     );
@@ -109,6 +111,7 @@ describe("viewer_call()", () => {
       return {};
     });
     await viewer_call(viewer, { schema, params: {} });
+
     expect(runningDuringCall).toBe(1);
     expect(activityStore.entries).toHaveLength(1);
     expect(activityStore.entries[FIRST_INDEX]).toMatchObject({
@@ -125,6 +128,7 @@ describe("viewer_call()", () => {
     const viewer = fakeViewer(async () => {
       await sleep(NEVER_MS);
     });
+
     await expect(viewer_call(viewer, { schema, timeout: SHORT_TIMEOUT_MS })).rejects.toThrow(
       "Timed out",
     );

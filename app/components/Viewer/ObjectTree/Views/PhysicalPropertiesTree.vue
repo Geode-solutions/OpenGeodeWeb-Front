@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import type { ModelId, TreeNodeId, TreeViewId } from "@ogw_front/types/identifiers";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import ObjectTreeControls from "@ogw_front/components/Viewer/ObjectTree/Base/Controls.vue";
 import ObjectTreeItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
 import PhysicalPropertyActions from "@ogw_front/components/Viewer/ObjectTree/Base/PhysicalPropertyActions.vue";
+import type { PhysicalPropertyRow } from "@ogw_front/types/props/viewer/object_tree";
+import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -14,24 +17,11 @@ import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 interface Props {
   // The model whose physical properties are listed
-  modelId: string;
+  modelId: ModelId;
   // This tree among the opened views
-  viewId: string;
+  viewId: TreeViewId;
 }
-
 const { modelId, viewId } = defineProps<Props>();
-
-// A property, or a component carrying it with its value
-interface PhysicalPropertyRow {
-  raw?: PhysicalPropertyRow;
-  id: string;
-  title?: string;
-  children?: PhysicalPropertyRow[];
-  viewer_id?: number;
-  // Of all the components carrying a property
-  viewer_ids?: number[];
-  physical_value?: string;
-}
 
 const sceneId = useSceneId();
 const treeviewStore = useTreeviewStore(sceneId);
@@ -50,7 +40,7 @@ const {
 } = useModelPhysicalProperties(modelId);
 
 const currentView = computed(() => treeviewStore.opened_views.find((view) => view.id === viewId));
-const opened = computed<string[]>({
+const opened = computed<TreeNodeId[]>({
   get: () => currentView.value?.opened ?? [],
   set: (val) => treeviewStore.setOpened(viewId, val),
 });
@@ -64,13 +54,13 @@ function actualRow(item: PhysicalPropertyRow): PhysicalPropertyRow {
 }
 
 // The viewer ids of a component, or of all the components carrying a property
-function viewerIds(item: PhysicalPropertyRow): number[] {
+function viewerIds(item: PhysicalPropertyRow): ViewerId[] {
   const row = actualRow(item);
   if (row.viewer_ids) {
     return row.viewer_ids;
   }
   if (Number.isInteger(row.viewer_id)) {
-    return [row.viewer_id as number];
+    return [row.viewer_id as ViewerId];
   }
   return [];
 }
@@ -115,7 +105,7 @@ function expandAll(): void {
       :is-row-viewable="() => dataStore.isViewable(modelId)"
       :scroll-top="currentView?.scrollTop || 0"
       class="transparent-treeview virtual-tree-height"
-      @update:selected="(val) => updateVisibility(val as string[])"
+      @update:selected="(val) => updateVisibility(val as TreeNodeId[])"
       @update:scroll-top="treeviewStore.setScrollTop(viewId, $event)"
       @hover:enter="
         ({ item, immediate }) =>

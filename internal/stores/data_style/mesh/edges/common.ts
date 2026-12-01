@@ -6,12 +6,12 @@ import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 export function useMeshEdgesCommonStyle(sceneId: SceneId): {
   meshEdgesStyle: (meshId: MeshId) => StyleValues;
   meshEdgesColoring: (meshId: MeshId) => StyleValues;
-  mutateMeshEdgesStyle: (meshId: MeshId, values: StyleValues) => Promise<string>;
-  mutateMeshEdgesColoring: (meshId: MeshId, values: StyleValues) => Promise<string>;
+  mutateMeshEdgesStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  mutateMeshEdgesColoring: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
 } {
   const dataStyleState = useDataStyleState(sceneId);
 
-  async function mutateMeshEdgesStyle(meshId: MeshId, values: StyleValues): Promise<string> {
+  async function mutateMeshEdgesStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await dataStyleState.mutateStyle(meshId, {
       edges: values,
     });
@@ -27,7 +27,7 @@ export function useMeshEdgesCommonStyle(sceneId: SceneId): {
     return meshEdgesStyle(meshId).coloring as StyleValues;
   }
 
-  async function mutateMeshEdgesColoring(meshId: MeshId, values: StyleValues): Promise<string> {
+  async function mutateMeshEdgesColoring(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await mutateMeshEdgesStyle(meshId, {
       coloring: values,
     });

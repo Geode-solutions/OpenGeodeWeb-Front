@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { ImageSource, MenuItemIndex, Tooltip } from "@ogw_front/types/ui";
+import type { ColoringCapabilities } from "@ogw_front/types/props/viewer/options";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import ViewerGenericMeshPolygonsColoring from "@ogw_front/components/Viewer/Generic/Mesh/PolygonsColoring.vue";
@@ -10,24 +11,18 @@ import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useSceneId } from "@ogw_front/composables/scene_id";
 
-interface CapabilityConfig {
-  available?: boolean;
-  hasColorMap?: boolean;
-}
-
 const sceneId = useSceneId();
 const dataStyleStore = useDataStyleStore(sceneId);
 const hybridViewerStore = useHybridViewerStore(sceneId);
 const { applyBatchStyle } = useBatchStyle();
 
 interface Props {
-  dataId: DataId;
-  index: number;
-  btnImage: string;
-  tooltip?: string;
-  capabilities?: Record<string, CapabilityConfig>;
+  dataId: MeshId;
+  index: MenuItemIndex;
+  btnImage: ImageSource;
+  tooltip?: Tooltip;
+  capabilities?: ColoringCapabilities;
 }
-
 const {
   dataId,
   index,

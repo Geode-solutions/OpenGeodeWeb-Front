@@ -61,20 +61,25 @@ describe("crs dialog host", () => {
     });
     const crsStore = useCrsStore();
     const wrapper = mount(CrsDialogHost, { global: { plugins: [vuetify] } });
+
     expect(crsStore.crsEditEnabled).toBe(true);
 
     crsStore.requestCrsEdit("item-1");
     await flushPromises();
     const dialog = wrapper.get('[data-testid="crsDialogStub"]');
+
     expect(dialog.attributes("data-show")).toBe("true");
     expect(dialog.attributes("data-item")).toBe("item-1");
 
     await wrapper.get('[data-testid="closeStub"]').trigger("click");
+
     expect(crsStore.crsEditRequest).toBeUndefined();
 
     crsStore.requestCrsEdit("item-1");
     await flushPromises();
+
     expect(wrapper.get('[data-testid="crsDialogStub"]').attributes("data-show")).toBe("true");
+
     wrapper.unmount();
   });
 
@@ -94,8 +99,10 @@ describe("crs dialog host", () => {
     await flushPromises();
 
     const dialog = wrapper.get('[data-testid="crsDialogStub"]');
+
     expect(dialog.attributes("data-show")).toBe("true");
     expect(dialog.attributes("data-item")).toBe("item-1");
+
     wrapper.unmount();
   });
 
@@ -110,6 +117,7 @@ describe("crs dialog host", () => {
     expect(wrapper.get('[data-testid="crsDialogStub"]').attributes("data-show")).toBe("false");
     // Cleared, so a later request for the same id is not ignored
     expect(crsStore.crsEditRequest).toBeUndefined();
+
     wrapper.unmount();
   });
 
@@ -119,12 +127,15 @@ describe("crs dialog host", () => {
 
     crsStore.requestProjectCrsEdit();
     await flushPromises();
+
     expect(wrapper.get('[data-testid="projectCrsDialogStub"]').attributes("data-show")).toBe(
       "true",
     );
 
     await wrapper.get('[data-testid="closeProjectStub"]').trigger("click");
+
     expect(crsStore.projectCrsEditRequest).toBe(false);
+
     wrapper.unmount();
   });
 });

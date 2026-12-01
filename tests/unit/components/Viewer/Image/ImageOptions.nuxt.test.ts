@@ -45,12 +45,14 @@ async function mountOptions(visibility: boolean): Promise<VueWrapper> {
 describe("image options", () => {
   test("shows the visibility and the opacity of the image", async () => {
     const wrapper = await mountOptions(true);
+
     expect(wrapper.getComponent({ name: "VSwitch" }).props("modelValue")).toBe(true);
     expect(wrapper.getComponent({ name: "VSlider" }).props("modelValue")).toBe(OPACITY);
   });
 
   test("hides the opacity of a hidden image", async () => {
     const wrapper = await mountOptions(false);
+
     expect(wrapper.findComponent({ name: "VSlider" }).exists()).toBe(false);
   });
 
@@ -58,6 +60,7 @@ describe("image options", () => {
     const wrapper = await mountOptions(true);
     await wrapper.getComponent({ name: "VSwitch" }).setValue(false);
     await flushPromises();
+
     expect(useDataStyleStore("scene_1").setImageVisibility).toHaveBeenCalledWith(IMAGE_ID, false);
     expect(useHybridViewerStore("scene_1").remoteRender).toHaveBeenCalledWith();
   });
@@ -66,6 +69,7 @@ describe("image options", () => {
     const wrapper = await mountOptions(true);
     await wrapper.getComponent({ name: "VSlider" }).setValue(NEW_OPACITY);
     await flushPromises();
+
     expect(useDataStyleStore("scene_1").setImageOpacity).toHaveBeenCalledWith(
       IMAGE_ID,
       NEW_OPACITY,

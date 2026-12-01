@@ -345,6 +345,7 @@ describe("projectManager composable (compact)", () => {
       // oxlint-disable-next-line no-unsafe-assignment -- expect.any(FormData) is untyped by design, this is a vitest matcher not a real body.
       params: expect.any(FormData),
     });
+
     verifyViewerCalls();
     verifyStoreImports();
     verifyBasemap();
@@ -369,7 +370,9 @@ describe("projectManager composable (compact)", () => {
     await importProject(file);
 
     expect(crsStoreMock.importStores).toHaveBeenCalledWith(snapshotMock.crs);
+
     const dataOrder = Math.min(...dataStoreMock.importStores.mock.invocationCallOrder);
+
     expect(Math.min(...crsStoreMock.reset.mock.invocationCallOrder)).toBeLessThan(dataOrder);
     // Once every data item is added: partial data would make the project crs follow them
     expect(Math.min(...crsStoreMock.importStores.mock.invocationCallOrder)).toBeGreaterThan(

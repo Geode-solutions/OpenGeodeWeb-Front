@@ -52,6 +52,7 @@ describe("backend lifecycle", () => {
           return data;
         });
       });
+
       afterEach(() => {
         setCloudUrlParam();
       });
@@ -68,6 +69,7 @@ describe("backend lifecycle", () => {
       test("without cloud_url nor auth token getter rejects", async () => {
         setupConfig();
         setCloudUrlParam();
+
         await expect(startCloud()).rejects.toThrow("requires an authenticated user");
 
         expect(mockedFetch).not.toHaveBeenCalledWith("cloud_api/cloud/run", expect.anything());
@@ -94,6 +96,7 @@ describe("backend lifecycle", () => {
 
         mockedFetch.mockClear();
         await startCloud(TOKEN);
+
         expect(mockedFetch).toHaveBeenCalledWith("cloud_api/cloud/run", expect.anything());
         expect(mockedFetch).not.toHaveBeenCalledWith("opengeodeweb_back/ping", expect.anything());
         expect(useInfraStore().domain_name).toBe("test.com");

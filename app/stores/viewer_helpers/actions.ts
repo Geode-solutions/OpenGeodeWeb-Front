@@ -1,3 +1,5 @@
+import type { Coordinate } from "@ogw_front/types/geometry";
+import type { LaunchArgs } from "@ogw_front/stores/infra";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { Vector3 } from "@kitware/vtk.js/types";
 import type { ViewerRequest } from "./request.js";
@@ -10,8 +12,8 @@ import { useFeedbackStore } from "@ogw_front/stores/feedback";
 async function pickWorldPosition(
   request: ViewerRequest,
   sceneId: SceneId,
-  x: number,
-  y: number,
+  x: Coordinate,
+  y: Coordinate,
 ): Promise<Vector3> {
   const schema = opengeodeweb_viewer_schemas.opengeodeweb_viewer.viewer.get_point_position;
   const {
@@ -26,7 +28,7 @@ async function pickWorldPosition(
 }
 
 async function launchViewerMicroservice(
-  args: Readonly<{ projectFolderPath: string }>,
+  args: Readonly<LaunchArgs>,
   onPort: (port: string) => void,
 ): Promise<unknown> {
   const appStore = useAppStore();

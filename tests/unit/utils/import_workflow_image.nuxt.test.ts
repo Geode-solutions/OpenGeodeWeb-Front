@@ -64,6 +64,7 @@ describe("import file of a raster image", () => {
     );
 
     const schemas = sentRequests(request).map(({ schema }) => schema);
+
     expect(registerObject).toHaveBeenCalledWith(imageId, "image");
     expect(schemas).toContain(image_schemas.visibility);
     expect(schemas).toContain(image_schemas.opacity);

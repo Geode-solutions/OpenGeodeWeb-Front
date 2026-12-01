@@ -26,8 +26,11 @@ describe("trackRequest()", () => {
   test("the entry runs until the request settles", async () => {
     const activityStore = useActivityStore();
     const followRequest = trackRequest(request);
+
     expect(activityStore.running).toHaveLength(1);
+
     await followRequest(Promise.resolve({}));
+
     expect(activityStore.running).toHaveLength(0);
     expect(activityStore.entries[FIRST_INDEX]?.status).toBe("success");
   });
@@ -36,6 +39,7 @@ describe("trackRequest()", () => {
     const activityStore = useActivityStore();
     const followRequest = trackRequest(request);
     const failure = Promise.reject(new Error("Boom"));
+
     await expect(followRequest(failure)).rejects.toThrow("Boom");
     expect(activityStore.entries[FIRST_INDEX]).toMatchObject({ status: "error", error: "Boom" });
   });
@@ -49,6 +53,7 @@ describe("trackRequest()", () => {
         _data: { name: "Internal Server Error", description: "Cannot load BRep from file" },
       },
     });
+
     await expect(followRequest(Promise.reject(fetchError))).rejects.toBe(fetchError);
     expect(activityStore.entries[FIRST_INDEX]?.error).toBe(
       "Internal Server Error: Cannot load BRep from file",
@@ -58,8 +63,11 @@ describe("trackRequest()", () => {
   test("a background request is not logged when it succeeds", async () => {
     const activityStore = useActivityStore();
     const followPing = trackRequest(background);
+
     expect(activityStore.running).toHaveLength(0);
+
     await followPing(Promise.resolve({}));
+
     expect(activityStore.entries).toHaveLength(0);
   });
 
@@ -67,6 +75,7 @@ describe("trackRequest()", () => {
     const activityStore = useActivityStore();
     const followPing = trackRequest(background);
     const failure = Promise.reject(new Error("Down"));
+
     await expect(followPing(failure)).rejects.toThrow("Down");
     expect(activityStore.entries).toHaveLength(1);
     expect(activityStore.entries[FIRST_INDEX]).toMatchObject({ status: "error", error: "Down" });
@@ -76,6 +85,7 @@ describe("trackRequest()", () => {
     const activityStore = useActivityStore();
     const followRequest = trackRequest({ ...request, route: "extension_back/ping" });
     await followRequest(Promise.resolve({}));
+
     expect(activityStore.entries).toHaveLength(1);
   });
 });
@@ -93,6 +103,7 @@ describe("microservice requests in the activity panel", () => {
     const backStore = useBackStore();
     const activityStore = useActivityStore();
     await backStore.request({ schema, params: {} });
+
     expect(activityStore.entries[FIRST_INDEX]).toMatchObject({
       source: "back",
       kind: "http",
@@ -112,6 +123,7 @@ describe("microservice requests in the activity panel", () => {
     });
     const backStore = useBackStore();
     const activityStore = useActivityStore();
+
     await expect(backStore.request({ schema, params: {} })).rejects.toThrow(String(STATUS_500));
     expect(activityStore.entries[FIRST_INDEX]).toMatchObject({
       status: "error",
@@ -127,6 +139,7 @@ describe("microservice requests in the activity panel", () => {
     const backStore = useBackStore();
     const activityStore = useActivityStore();
     await backStore.ping();
+
     expect(activityStore.entries).toHaveLength(0);
   });
 
@@ -136,6 +149,7 @@ describe("microservice requests in the activity panel", () => {
     const backStore = useBackStore();
     const activityStore = useActivityStore();
     await backStore.upload(new File(["content"], "model.og_brep"));
+
     expect(activityStore.entries[FIRST_INDEX]).toMatchObject({
       kind: "upload",
       route: schema.$id,

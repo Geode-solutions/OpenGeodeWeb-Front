@@ -10,6 +10,7 @@ import type {
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -18,26 +19,26 @@ import { useMeshPolygonsCommonStyle } from "./common";
 interface UseMeshPolygonsPolygonAttributeConfigReturn {
   meshPolygonsPolygonAttribute: (meshId: MeshId) => AttributeState;
   meshPolygonsPolygonAttributeName: (meshId: MeshId) => AttributeName | undefined;
-  meshPolygonsPolygonAttributeLastItem: (meshId: MeshId, name: AttributeName | undefined) => number;
+  meshPolygonsPolygonAttributeLastItem: (
+    meshId: MeshId,
+    name: AttributeName | undefined,
+  ) => AttributeItem;
   meshPolygonsPolygonAttributeItem: (meshId: MeshId) => AttributeItem;
   meshPolygonsPolygonAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
   ) => AttributeStoredConfig;
 }
 
 interface UseMeshPolygonsPolygonAttributeConfigWriterReturn {
-  mutateMeshPolygonsPolygonStyle: (
-    meshId: MeshId,
-    values: Record<string, unknown>,
-  ) => Promise<string>;
+  mutateMeshPolygonsPolygonStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
   setMeshPolygonsPolygonAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
     config: Partial<AttributeStoredConfig>,
-  ) => Promise<string>;
+  ) => Promise<MeshId>;
 }
 
 function useMeshPolygonsPolygonAttributeConfig(
@@ -51,11 +52,11 @@ function useMeshPolygonsPolygonAttributeConfig(
   function meshPolygonsPolygonAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
   ): AttributeStoredConfig {
     const { storedConfigs } = meshPolygonsPolygonAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
-    const itemConfig = item === undefined ? undefined : nameConfig?.[item];
+    const itemConfig = nameConfig?.[item];
     if (itemConfig !== undefined) {
       return itemConfig;
     }
@@ -67,7 +68,7 @@ function useMeshPolygonsPolygonAttributeConfig(
   function meshPolygonsPolygonAttributeLastItem(
     meshId: MeshId,
     name: AttributeName | undefined,
-  ): number {
+  ): AttributeItem {
     const { storedConfigs } = meshPolygonsPolygonAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
     if (nameConfig !== undefined) {
@@ -133,17 +134,17 @@ function useMeshPolygonsPolygonAttributeConfigWriter(
   const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle(sceneId);
   async function mutateMeshPolygonsPolygonStyle(
     meshId: MeshId,
-    values: Record<string, unknown>,
-  ): Promise<string> {
+    values: StyleValues,
+  ): Promise<MeshId> {
     const result = await meshPolygonsCommonStyle.mutateMeshPolygonsPolygonStyle(meshId, values);
     return result;
   }
   async function setMeshPolygonsPolygonAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
-    item: AttributeItem | undefined,
+    item: AttributeItem,
     config: Partial<AttributeStoredConfig>,
-  ): Promise<string> {
+  ): Promise<MeshId> {
     const result = await mutateMeshPolygonsPolygonStyle(meshId, {
       storedConfigs: {
         [name ?? ""]: {

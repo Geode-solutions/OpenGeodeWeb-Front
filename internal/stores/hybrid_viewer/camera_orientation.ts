@@ -1,6 +1,7 @@
 import {
   ALIGNMENT_THRESHOLD,
   BUMP_MULTIPLIER,
+  type CameraOrientationKey,
   EASE_EXPONENT,
   ORIENTATIONS,
   applyCameraOptions,
@@ -18,7 +19,7 @@ import { dot } from "@kitware/vtk.js/Common/Core/Math";
 
 function animateCameraOrientation(
   sceneId: SceneId,
-  orientation: string,
+  orientation: CameraOrientationKey,
   syncRemoteCamera: () => void,
 ): void {
   const config = ORIENTATIONS[orientation.toLowerCase()];

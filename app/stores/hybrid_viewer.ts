@@ -27,7 +27,7 @@ import {
   useHybridViewerZoomBox,
 } from "@ogw_internal/stores/hybrid_viewer/zoom_box";
 import { copiedCamera, restoreScene, shownScene } from "@ogw_internal/stores/hybrid_viewer/restore";
-import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
+import type { HybridViewerSnapshot } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { getCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera_animation";
 import { useHybridViewerBrightness } from "@ogw_internal/stores/hybrid_viewer/brightness";
@@ -39,10 +39,7 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 
 interface HybridViewerStoreActions {
   initHybridViewer: () => Promise<void>;
-  exportStores: () => {
-    zScale: number;
-    camera_options: CameraOptions | Record<string, unknown>;
-  };
+  exportStores: () => HybridViewerSnapshot;
   importStores: (snapshot: CameraSnapshot | undefined) => Promise<void>;
 }
 
@@ -144,10 +141,7 @@ function setupHybridViewerStore(sceneId: SceneId): HybridViewerStoreSetup {
     status.value = Status.CREATED;
   }
 
-  function exportStores(): {
-    zScale: number;
-    camera_options: CameraOptions | Record<string, unknown>;
-  } {
+  function exportStores(): HybridViewerSnapshot {
     const renderer = genericRenderWindow.value?.getRenderer();
     const camera = renderer?.getActiveCamera();
     return {

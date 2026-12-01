@@ -42,6 +42,7 @@ describe("data style store with images", () => {
     await dataStyleStore.applyDefaultStyle(imageId);
 
     const schemas = sentRequests(request).map(({ schema }) => schema);
+
     expect(schemas).toHaveLength(2);
     expect(schemas).toContain(image_schemas.visibility);
     expect(schemas).toContain(image_schemas.opacity);

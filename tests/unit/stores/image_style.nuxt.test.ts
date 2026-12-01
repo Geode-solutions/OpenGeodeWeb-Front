@@ -108,6 +108,7 @@ describe("image style", () => {
     await useImageStyle("scene_1").applyImageStyle(imageId);
 
     const sent = sentRequests(request);
+
     expect(sent).toHaveLength(2);
     expect(sent).toContainEqual({
       schema: image_schemas.visibility,
