@@ -39,15 +39,18 @@ async function otherScenesShowing(sceneId: SceneId, ids: readonly DataId[]): Pro
   );
 }
 
-// A filter changes the data, which the viewer renders in the calling scene only: the other scenes showing it are
-// Rendered here
-async function renderOtherScenesShowing(sceneId: SceneId, ids: readonly DataId[]): Promise<void> {
-  const showing = await otherScenesShowing(sceneId, ids);
+async function renderScenes(sceneIds: readonly SceneId[]): Promise<void> {
   await Promise.all(
-    showing.map(async (otherId) => {
+    sceneIds.map(async (otherId) => {
       await useHybridViewerCore(otherId).remoteRender();
     }),
   );
+}
+
+// A filter changes the data, which the viewer renders in the calling scene only: the other scenes showing it are
+// Rendered here
+async function renderOtherScenesShowing(sceneId: SceneId, ids: readonly DataId[]): Promise<void> {
+  await renderScenes(await otherScenesShowing(sceneId, ids));
 }
 
 async function requestAndRender<Schema extends JsonRpcSchema>(
@@ -132,14 +135,16 @@ function useHybridViewerFilters(sceneId: SceneId): {
       params: { scene_id: sceneId, ids, explode_factor },
     });
     // The explosion moves the shared data: the simplified view of every scene showing it follows
-    const sceneIds = [sceneId, ...(await otherScenesShowing(sceneId, ids))];
+    const others = await otherScenesShowing(sceneId, ids);
+    // A scene whose viewer is not created yet has no simplified view to move
+    const followers = others.filter((id) => useHybridViewerCore(id).genericRenderWindow.value);
     await Promise.all(
-      sceneIds.map(async (id) => {
+      [sceneId, ...followers].map(async (id) => {
         explodeLightViewables(id, exploded_bounds);
         await useHybridViewerCamera(id).syncRemoteCameraAsync();
       }),
     );
-    await renderOtherScenesShowing(sceneId, ids);
+    await renderScenes(others);
   }
 
   async function setSlice(

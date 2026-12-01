@@ -1,28 +1,38 @@
 // Third party imports
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { DATA_ID, mockViewer, sentTo } from "@ogw_tests/unit/stores/scenes_helpers";
+import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { disposeSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
-import { setupActivePinia } from "@ogw_tests/utils";
+import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerFilters } from "@ogw_internal/stores/hybrid_viewer/filters";
 import { useScenesStore } from "@ogw_front/stores/scenes";
+import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
 const SCENES = ["scene_1", "scene_2", "scene_3"];
 const SHRINK_FACTOR = 0.5;
 
+// A project import creates empty scenes: their data are added afterwards.
+// Scene 1 and scene 2 show the data, scene 3 does not
+async function showScenes(): Promise<ReturnType<typeof mockViewer>> {
+  const request = mockViewer();
+  const scenesStore = useScenesStore();
+  await scenesStore.importStores({
+    scenes: SCENES.map((id) => ({ id, name: id, view_id: `view_${id}` })),
+    contents: {},
+    links: [],
+    lastUsedSceneId: "scene_1",
+    counter: SCENES.length,
+  });
+  scenesStore.contents = { scene_1: [DATA_ID], scene_2: [DATA_ID], scene_3: [] };
+  return request;
+}
+
 describe("hybrid viewer filters", () => {
   beforeEach(() => {
     setupActivePinia();
-    // Scene 1 and scene 2 show the data, scene 3 does not
-    useScenesStore().importStores({
-      scenes: SCENES.map((id) => ({ id, name: id, view_id: `view_${id}` })),
-      contents: { scene_1: [DATA_ID], scene_2: [DATA_ID], scene_3: [] },
-      links: [],
-      lastUsedSceneId: "scene_1",
-      counter: SCENES.length,
-    });
   });
 
   afterEach(() => {
@@ -32,12 +42,40 @@ describe("hybrid viewer filters", () => {
   });
 
   test("renders every scene showing the filtered data", async () => {
-    const request = mockViewer();
-
+    const request = await showScenes();
     await useHybridViewerFilters("scene_1").setShrink([DATA_ID], SHRINK_FACTOR);
 
     const { viewer } = viewer_schemas.opengeodeweb_viewer;
     expect(sentTo(request, viewer.shrink)).toStrictEqual(["scene_1"]);
     expect(sentTo(request, viewer.render)).toStrictEqual(["scene_1", "scene_2"]);
+  });
+
+  test("explodes the scenes whose viewer is created and skips the others", async () => {
+    const request = await showScenes();
+    const camera = vtkCamera();
+    const bounds = [0, 1, 0, 1, 0, 1];
+    const renderer = {
+      getActiveCamera: (): typeof camera => camera,
+      computeVisiblePropBounds: (): number[] => bounds,
+      resetCameraClippingRange: vi.fn<() => void>(),
+    };
+    // Scene 1 has its viewer, scene 2 shows the data without one yet
+    const holder = useHybridViewerCore("scene_1").genericRenderWindow;
+    holder.value = mockAs<typeof holder.value>({
+      getRenderer: (): typeof renderer => renderer,
+      getRenderWindow: (): { render: () => void } => ({ render: vi.fn<() => void>() }),
+      delete: vi.fn<() => void>(),
+    });
+    request.mockImplementation(async (sent) => {
+      await Promise.resolve();
+      return { view_id: "view", exploded_bounds: [], scene_id: sent.params.scene_id };
+    });
+
+    await useHybridViewerFilters("scene_1").setExplode([DATA_ID], 1);
+
+    const { viewer } = viewer_schemas.opengeodeweb_viewer;
+    expect(sentTo(request, viewer.explode)).toStrictEqual(["scene_1"]);
+    expect(renderer.resetCameraClippingRange).toHaveBeenCalledWith();
+    expect(sentTo(request, viewer.render)).toContain("scene_2");
   });
 });
