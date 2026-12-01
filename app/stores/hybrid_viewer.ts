@@ -29,7 +29,7 @@ import {
 import { copiedCamera, restoreScene, shownScene } from "@ogw_internal/stores/hybrid_viewer/restore";
 import type { HybridViewerSnapshot } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
-import { getCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera_animation";
+import { trackLocalCamera } from "@ogw_internal/stores/hybrid_viewer/camera_follow";
 import { useHybridViewerBrightness } from "@ogw_internal/stores/hybrid_viewer/brightness";
 import { useHybridViewerFilters } from "@ogw_internal/stores/hybrid_viewer/filters";
 import { useHybridViewerRuler } from "@ogw_internal/stores/hybrid_viewer/ruler";
@@ -133,20 +133,16 @@ function setupHybridViewerStore(sceneId: SceneId): HybridViewerStoreSetup {
     });
     const renderer = genericRenderWindow.value.getRenderer();
     const camera = renderer.getActiveCamera();
-    Object.assign(cameraStore.camera_options, getCameraOptions(camera));
-    camera.onModified(() => {
-      Object.assign(cameraStore.camera_options, getCameraOptions(camera));
-    });
+    trackLocalCamera(sceneId, camera);
     await restoreScene(sceneId, content, camera_copy);
     status.value = Status.CREATED;
   }
 
+  // The camera options follow the local camera, see trackLocalCamera
   function exportStores(): HybridViewerSnapshot {
-    const renderer = genericRenderWindow.value?.getRenderer();
-    const camera = renderer?.getActiveCamera();
     return {
       zScale: sceneStore.zScale.value,
-      camera_options: (camera && getCameraOptions(camera)) ?? cameraStore.camera_options,
+      camera_options: cameraStore.camera_options,
     };
   }
 
