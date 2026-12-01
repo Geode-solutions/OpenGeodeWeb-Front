@@ -1,5 +1,6 @@
 import { releaseHoverHighlight, useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useDataStore } from "@ogw_front/stores/data";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 import { viewModelId } from "@ogw_front/utils/treeview";
 
@@ -8,7 +9,8 @@ export function useModelHeaderHover(): {
   onModelHeaderEnter: (modelId: string) => void;
   onModelHeaderLeave: (modelId: string) => void;
 } {
-  const treeviewStore = useTreeviewStore();
+  const sceneId = useSceneId();
+  const treeviewStore = useTreeviewStore(sceneId);
   const dataStore = useDataStore();
   const { onHoverEnter, onHoverLeave } = useHoverhighlight();
 

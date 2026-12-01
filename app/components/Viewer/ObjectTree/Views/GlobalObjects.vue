@@ -25,13 +25,17 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useTreeFilter } from "@ogw_front/composables/tree_filter";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
-const treeviewStore = useTreeviewStore();
+const sceneId = useSceneId();
+const treeviewStore = useTreeviewStore(sceneId);
+const scenesStore = useScenesStore();
 const dataStore = useDataStore();
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const dataStyleStore = useDataStyleStore(sceneId);
+const hybridViewerStore = useHybridViewerStore(sceneId);
 const basemapStore = useBasemapStore();
 const { onHoverEnter, onHoverLeave } = useHoverhighlight();
 
@@ -64,7 +68,7 @@ const {
   toggleSort,
   customFilter,
   applySearchFilter,
-} = useTreeFilter(() => withPendingImports(treeviewStore.items, treeviewStore.pendingImports), {
+} = useTreeFilter(() => withPendingImports(treeviewStore.items, scenesStore.pendingImports), {
   recursiveSort: true,
 });
 

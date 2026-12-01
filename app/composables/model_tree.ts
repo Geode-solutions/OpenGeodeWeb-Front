@@ -13,6 +13,7 @@ import { compareSelections } from "@ogw_front/utils/treeview";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 type ModelTreeCategory = FormattedComponentGroup | CollectionComponentGroup;
 type ModelTreeCache = Record<string, (FormattedComponent | CollectionComponent)[]>;
@@ -50,8 +51,9 @@ function useModelVisibility(modelId: ModelId): {
   selection: typeof selection;
   updateVisibility: typeof updateVisibility;
 } {
-  const dataStyleStore = useDataStyleStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const sceneId = useSceneId();
+  const dataStyleStore = useDataStyleStore(sceneId);
+  const hybridViewerStore = useHybridViewerStore(sceneId);
   const selection = dataStyleStore.visibleMeshComponents(modelId);
 
   async function updateVisibility(current: readonly string[]): Promise<void> {

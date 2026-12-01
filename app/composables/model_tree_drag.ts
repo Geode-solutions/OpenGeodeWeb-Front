@@ -1,3 +1,4 @@
+import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 // A drop target has to accept the drag over it
@@ -15,7 +16,8 @@ export function useModelTreeDrag(): {
   onDrop: (targetId: string) => void;
   dropSide: (targetId: string) => string | undefined;
 } {
-  const treeviewStore = useTreeviewStore();
+  const sceneId = useSceneId();
+  const treeviewStore = useTreeviewStore(sceneId);
   const draggedId = ref<string | undefined>(undefined);
   // Model button hovered while dragging another one: the line shows where the dragged one lands
   const dropTargetId = ref<string | undefined>(undefined);

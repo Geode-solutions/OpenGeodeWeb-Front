@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
-import { setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { sceneProvide, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
 import GlobalObjects from "@ogw_front/components/Viewer/ObjectTree/Views/GlobalObjects.vue";
 import ModelTree from "@ogw_front/components/Viewer/ObjectTree/Views/ModelTree.vue";
@@ -46,7 +46,7 @@ describe("object tree hover highlight", () => {
 
   test.each(cases)("$name forwards the immediate flag", async ({ component, props, item }) => {
     const wrapper = await mountSuspended(component, {
-      global: { plugins: [vuetify, pinia], stubs: { CommonTreeView: true } },
+      global: { provide: sceneProvide, plugins: [vuetify, pinia], stubs: { CommonTreeView: true } },
       props,
     });
     const tree = wrapper.findComponent(CommonTreeView);
@@ -78,7 +78,11 @@ describe("global objects hover of an image", () => {
     "a %s is not highlighted",
     async (geode_object_type) => {
       const wrapper = await mountSuspended(GlobalObjects, {
-        global: { plugins: [vuetify, pinia], stubs: { CommonTreeView: true } },
+        global: {
+          provide: sceneProvide,
+          plugins: [vuetify, pinia],
+          stubs: { CommonTreeView: true },
+        },
       });
       const tree = wrapper.findComponent(CommonTreeView);
       const item = { raw: { id: "image", viewer_object_type: "image", geode_object_type } };

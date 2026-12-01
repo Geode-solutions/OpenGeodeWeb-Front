@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import { effectScope } from "vue";
 import { flushPromises } from "@vue/test-utils";
+import { runInScene } from "@ogw_tests/utils";
 
 // Local imports
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
@@ -26,7 +27,7 @@ vi.mock(import("@ogw_front/stores/data") as Promise<unknown>, () => ({
 // Runs a composable in its own scope, as a component would: stop() unmounts it
 function mount<Result>(setup: () => Result): { result: Result; stop: () => void } {
   const scope = effectScope();
-  const result = scope.run(setup);
+  const result = runInScene(() => scope.run(setup));
   if (result === undefined) {
     throw new Error("setup returned nothing");
   }
@@ -50,7 +51,7 @@ describe("model header hover", () => {
   });
 
   test("a view closed while its header is hovered is released", async () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     const scope = mount(() => useModelHeaderHover());
     const { onModelHeaderEnter } = scope.result;
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
@@ -68,7 +69,7 @@ describe("model header hover", () => {
   });
 
   test("a view closed before the highlight delay never highlights", async () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     const scope = mount(() => useModelHeaderHover());
     const { onModelHeaderEnter } = scope.result;
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
@@ -84,7 +85,7 @@ describe("model header hover", () => {
   });
 
   test("a highlight started from the rows of a closed view is released", async () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     const scope = mount(() => useModelHeaderHover());
     const rowsTree = mount(() => useHoverhighlight());
     const { onHoverEnter } = rowsTree.result;
@@ -102,7 +103,7 @@ describe("model header hover", () => {
   });
 
   test("closing another view leaves a hovered one highlighted", async () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("scene_1");
     const scope = mount(() => useModelHeaderHover());
     const { onModelHeaderEnter } = scope.result;
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");

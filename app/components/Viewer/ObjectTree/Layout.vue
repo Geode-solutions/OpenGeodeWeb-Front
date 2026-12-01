@@ -7,6 +7,8 @@ import ViewerObjectTreeBox from "@ogw_front/components/Viewer/ObjectTree/Box.vue
 import { useAdaptiveStyles } from "@ogw_front/composables/use_adaptive_styles";
 import { useModelHeaderHover } from "@ogw_front/composables/model_header_hover";
 import { useModelTreeDrag } from "@ogw_front/composables/model_tree_drag";
+import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 const WIDTH_MIN = 100;
@@ -26,7 +28,9 @@ interface Props {
 
 const { containerWidth } = defineProps<Props>();
 
-const treeviewStore = useTreeviewStore();
+const sceneId = useSceneId();
+const treeviewStore = useTreeviewStore(sceneId);
+const scenesStore = useScenesStore();
 const { onModelHeaderEnter, onModelHeaderLeave } = useModelHeaderHover();
 const { draggedId, dropTargetId, onDragStart, onDragOver, onDragEnd, onDrop, dropSide } =
   useModelTreeDrag();
@@ -215,7 +219,7 @@ function onVerticalResizeStart(event: MouseEvent, index: number): void {
 
 <template>
   <div
-    v-if="treeviewStore.items.length > 0 || treeviewStore.pendingImports.length > 0"
+    v-if="treeviewStore.items.length > 0 || scenesStore.pendingImports.length > 0"
     class="treeview-layout d-flex"
     @contextmenu.prevent
     @mousedown.stop

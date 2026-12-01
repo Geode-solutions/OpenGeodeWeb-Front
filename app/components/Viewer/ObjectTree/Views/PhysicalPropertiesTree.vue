@@ -9,6 +9,7 @@ import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelPhysicalProperties } from "@ogw_front/composables/model_physical_properties";
 import { useModelVisibility } from "@ogw_front/composables/model_tree";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 interface Props {
@@ -32,9 +33,10 @@ interface PhysicalPropertyRow {
   physical_value?: string;
 }
 
-const treeviewStore = useTreeviewStore();
+const sceneId = useSceneId();
+const treeviewStore = useTreeviewStore(sceneId);
 const dataStore = useDataStore();
-const hybridViewerStore = useHybridViewerStore();
+const hybridViewerStore = useHybridViewerStore(sceneId);
 const { onHoverEnter, onHoverLeave } = useHoverhighlight();
 const { selection: visibleComponents, updateVisibility } = useModelVisibility(modelId);
 const {
