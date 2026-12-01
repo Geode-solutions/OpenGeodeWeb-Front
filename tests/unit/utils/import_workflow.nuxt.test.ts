@@ -12,6 +12,7 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useScenesStore } from "@ogw_front/stores/scenes";
+import { useViewerStore } from "@ogw_front/stores/viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -61,6 +62,8 @@ function setup(): {
       calls.push("register");
     }),
   );
+  const viewerStore = useViewerStore();
+  viewerStore.request = mockAs<typeof viewerStore.request>(vi.fn(() => calls.push("add_to_scene")));
   dataStyleStore.applyDefaultStyle =
     mockAs<typeof dataStyleStore.applyDefaultStyle>(applyDefaultStyle);
   dataStyleStore.addDataStyle = mockAs<typeof dataStyleStore.addDataStyle>(addDataStyle);
@@ -82,7 +85,7 @@ describe("apply time series workflow", () => {
       expect.objectContaining({ params: { id: "brep_id", filename: "time_series.pvd" } }),
     );
     // The geometry is unchanged: the local actor (and the camera) are kept
-    expect(calls).toStrictEqual(["deregister", "register", "style"]);
+    expect(calls).toStrictEqual(["deregister", "register", "add_to_scene", "style"]);
     expect(applyDefaultStyle).toHaveBeenCalledWith("brep_id");
     expect(remoteRender).toHaveBeenCalledWith();
   });
@@ -105,7 +108,7 @@ describe("reload object", () => {
     await reloadObject("brep_id");
 
     expect(request).not.toHaveBeenCalled();
-    expect(calls).toStrictEqual(["deregister", "register", "style"]);
+    expect(calls).toStrictEqual(["deregister", "register", "add_to_scene", "style"]);
     expect(applyDefaultStyle).toHaveBeenCalledWith("brep_id");
     expect(remoteRender).toHaveBeenCalledWith();
   });
@@ -115,7 +118,7 @@ describe("reload object", () => {
 
     await reloadObject("brep_id", { rebuildActor: true });
 
-    expect(calls).toStrictEqual(["deregister", "register", "hybrid", "style"]);
+    expect(calls).toStrictEqual(["deregister", "register", "add_to_scene", "hybrid", "style"]);
   });
 });
 

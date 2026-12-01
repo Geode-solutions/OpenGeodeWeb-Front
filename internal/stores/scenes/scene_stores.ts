@@ -17,15 +17,20 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 
 const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
 
+// The viewer renders a registered data in the scene
+async function addToViewerScene(sceneId: SceneId, dataId: DataId): Promise<void> {
+  await useViewerStore().request({
+    schema: viewerSchemas.add_to_scene,
+    params: { scene_id: sceneId, id: dataId },
+  });
+}
+
 // Only the data the viewer holds a pipeline for is shown in the scene
 async function showInViewer(sceneId: SceneId, dataId: DataId): Promise<void> {
   if (!useDataStore().isRegistered(dataId)) {
     return;
   }
-  await useViewerStore().request({
-    schema: viewerSchemas.add_to_scene,
-    params: { scene_id: sceneId, id: dataId },
-  });
+  await addToViewerScene(sceneId, dataId);
   await useHybridViewerStore(sceneId).addItem(dataId);
 }
 
@@ -128,6 +133,7 @@ async function disposeEverySceneStores(scenes: readonly SceneRecord[]): Promise<
 
 export {
   addToSceneStores,
+  addToViewerScene,
   deleteHiddenFromProject,
   disposeEverySceneStores,
   disposeSceneStores,
