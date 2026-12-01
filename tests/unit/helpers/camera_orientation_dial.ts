@@ -3,7 +3,7 @@ import type { VueWrapper } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
-import { setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { sceneProvide, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CameraOrientationDial from "@ogw_front/components/CameraOrientationDial.vue";
 import { cameraOrientations } from "@ogw_front/utils/camera_orientations";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -33,14 +33,14 @@ function dialOffset(wrapper: VueWrapper, vtkKey: string): DialOffset {
 // The compass dial with a camera looking east from the west of the scene, a bit above it
 async function mountCompassDial(): Promise<VueWrapper> {
   const pinia = setupActivePinia();
-  Object.assign(useHybridViewerStore().camera_options, {
+  Object.assign(useHybridViewerStore("scene_1").camera_options, {
     position: [-CAMERA_DISTANCE, 0, CAMERA_HEIGHT],
     focal_point: [0, 0, 0],
     view_up: [0, 0, 1],
   });
   const wrapper = await mountSuspended(CameraOrientationDial, {
     props: { orientations: cameraOrientations("compass") },
-    global: { plugins: [vuetify, pinia] },
+    global: { provide: sceneProvide, plugins: [vuetify, pinia] },
   });
   return wrapper;
 }

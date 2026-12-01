@@ -3,6 +3,7 @@ import {
   type ViewerIdResult,
   useOverlappingPicker,
 } from "@ogw_front/composables/use_overlapping_picker";
+import { disposeBasemapDetailStore, useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
 import BasemapAttribution from "@ogw_front/components/BasemapAttribution.vue";
 import CrsOverlays from "@ogw_front/components/Viewer/CrsOverlays.vue";
 import OverlappingObjectsPicker from "@ogw_front/components/Viewer/OverlappingObjectsPicker.vue";
@@ -11,9 +12,9 @@ import type { TreeMenuPayload } from "@ogw_front/utils/treeview";
 import ViewerContextMenu from "@ogw_front/components/Viewer/ContextMenu/ContextMenu.vue";
 import ViewerObjectTreeLayout from "@ogw_front/components/Viewer/ObjectTree/Layout.vue";
 import { getCurrentInstance } from "vue";
-import { useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMenuStore } from "@ogw_front/stores/menu";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 interface Props {
@@ -30,9 +31,13 @@ const emit = defineEmits<{
 
 const menuStore = useMenuStore();
 const viewerStore = useViewerStore();
-const hybridViewerStore = useHybridViewerStore();
+const sceneId = useSceneId();
+const hybridViewerStore = useHybridViewerStore(sceneId);
 // The sharper map of the visible area follows the camera of this viewer
-useBasemapDetailStore();
+useBasemapDetailStore(sceneId);
+onBeforeUnmount(() => {
+  disposeBasemapDetailStore(sceneId);
+});
 
 const hoverHighlightLabel = computed(
   () =>
@@ -81,7 +86,9 @@ function get_viewer_id(x: number, y: number): Promise<ViewerIdResult> {
   const containerRect = instance?.proxy?.$el
     ?.closest?.('[data-testid="hybridViewer"]')
     ?.getBoundingClientRect() ||
-    document.querySelector('[data-testid="hybridViewer"]')?.getBoundingClientRect() || {
+    document
+      .querySelector(`[data-scene-id="${sceneId}"] [data-testid="hybridViewer"]`)
+      ?.getBoundingClientRect() || {
       left: 0,
       top: 0,
     };
@@ -104,7 +111,7 @@ defineExpose({ get_viewer_id });
     @show-menu="(args) => emit('show-menu', args)"
   />
   <ViewerContextMenu
-    v-if="displayMenu"
+    v-if="displayMenu && menuStore.current_scene_id === sceneId"
     :id="menuStore.current_id ?? ''"
     :x="menuStore.menuX"
     :y="menuStore.menuY"

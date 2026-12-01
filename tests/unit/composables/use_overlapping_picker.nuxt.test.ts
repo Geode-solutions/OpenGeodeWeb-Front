@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { mockAs, setupActivePinia } from "@ogw_tests/utils";
+import { mockAs, runInScene, setupActivePinia } from "@ogw_tests/utils";
 import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useOverlappingPicker } from "@ogw_front/composables/use_overlapping_picker";
@@ -51,7 +51,7 @@ describe("overlapping picker", () => {
         is_viewable: true,
       },
     ]);
-    const dataStyleState = useDataStyleState();
+    const dataStyleState = useDataStyleState("scene_1");
     await Promise.all(
       [meshId, modelId, image2dId, image3dId].map(async (id) => {
         await dataStyleState.mutateStyle(id, { visibility: true });
@@ -63,7 +63,7 @@ describe("overlapping picker", () => {
       .mockResolvedValue({ array_ids: [], viewer_id: 0 });
     viewerStore.request = mockAs<typeof viewerStore.request>(request);
 
-    const result = await useOverlappingPicker().get_viewer_id(PICK);
+    const result = await runInScene(() => useOverlappingPicker()).get_viewer_id(PICK);
 
     expect(result).toStrictEqual({ id: undefined, viewer_id: undefined });
     const ids = request.mock.calls.flatMap(([sent]) => sent.params.ids);

@@ -5,7 +5,7 @@ import { ref } from "vue";
 
 // Local imports
 import { applyPoints, item, mountWithWells } from "@ogw_tests/unit/helpers/crs_align";
-import { setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { sceneProvide, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CrsAlign from "@ogw_front/components/CrsAlign.vue";
 import type CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import type GlassCard from "@ogw_front/components/GlassCard.vue";
@@ -104,7 +104,7 @@ describe("crs align tool scope", () => {
   // Data in the same CRS are usually the whole project: a re-align moves this data only by default
   test("re-aligning a georeferenced data defaults to this data only", async () => {
     useCrsStore().openCrsAlign({ ...item, crs: LAMBERT });
-    const wrapper = mount(CrsAlign, { global: { plugins: [vuetify] } });
+    const wrapper = mount(CrsAlign, { global: { provide: sceneProvide, plugins: [vuetify] } });
     await flushPromises();
     expect(wrapper.find('[data-testid="crsAlignScope-one"] input').element).toHaveProperty(
       "checked",

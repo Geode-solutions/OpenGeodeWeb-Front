@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { SCENE_ID_KEY } from "@ogw_front/composables/scene_id";
 import { createApp } from "vue";
 import { flushPromises } from "@vue/test-utils";
 import { setupActivePinia } from "@ogw_tests/utils";
@@ -21,6 +22,7 @@ function mountTool<Result>(composable: () => Result): { result: Result } {
       return () => undefined;
     },
   });
+  app.provide(SCENE_ID_KEY, "scene_1");
   app.mount(document.createElement("div"));
   unmounts.push(() => {
     app.unmount();
@@ -133,7 +135,9 @@ describe("useCrsAlign composable", () => {
     result.editSourcePoint(0, "y", "4");
     await vi.runAllTimersAsync();
     expect(request).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ params: { points: [{ x: 123, y: 4, z: 0 }], style: "points" } }),
+      expect.objectContaining({
+        params: { scene_id: "scene_1", points: [{ x: 123, y: 4, z: 0 }], style: "points" },
+      }),
     );
   });
 

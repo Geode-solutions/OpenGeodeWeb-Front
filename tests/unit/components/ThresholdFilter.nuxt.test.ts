@@ -4,10 +4,10 @@ import { flushPromises } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
+import { sceneProvide, vuetify } from "@ogw_tests/utils";
 import type { ThresholdAttribute } from "@ogw_internal/stores/hybrid_viewer/filters";
 import ThresholdCard from "@ogw_front/components/ThresholdCard.vue";
 import ThresholdFilter from "@ogw_front/components/ThresholdFilter.vue";
-import { vuetify } from "@ogw_tests/utils";
 
 const DEBOUNCE_WAIT = 200;
 const LAST_STEP = 2;
@@ -43,7 +43,7 @@ vi.mock(import("@ogw_front/stores/data_style") as Promise<unknown>, () => ({
 }));
 vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, async () => {
   const { useHybridViewerFilters } = await import("@ogw_internal/stores/hybrid_viewer/filters");
-  const filters = useHybridViewerFilters();
+  const filters = useHybridViewerFilters("scene_1");
   return {
     useHybridViewerStore: (): typeof filters => ({
       ...filters,
@@ -63,7 +63,7 @@ async function settle(): Promise<void> {
 describe("thresholdFilter time steps", () => {
   test("applies the threshold again on the new array when the stored step changes", async () => {
     const wrapper = await mountSuspended(ThresholdFilter, {
-      global: { plugins: [vuetify] },
+      global: { provide: sceneProvide, plugins: [vuetify] },
       props: { show: true },
     });
     // oxlint-disable-next-line no-unsafe-type-assertion -- script setup refs are not typed on vm
@@ -92,7 +92,7 @@ describe("thresholdFilter time steps", () => {
 
   test("restores the card state when the panel is reopened", async () => {
     const wrapper = await mountSuspended(ThresholdFilter, {
-      global: { plugins: [vuetify] },
+      global: { provide: sceneProvide, plugins: [vuetify] },
       props: { show: true },
     });
     // oxlint-disable-next-line no-unsafe-type-assertion -- script setup refs are not typed on vm

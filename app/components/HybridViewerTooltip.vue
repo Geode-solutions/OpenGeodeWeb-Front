@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 const TOOLTIP_SCREEN_MARGIN = 10;
 
@@ -11,7 +12,8 @@ interface Props {
 
 const { containerWidth, containerHeight } = defineProps<Props>();
 
-const hybridViewerStore = useHybridViewerStore();
+const sceneId = useSceneId();
+const hybridViewerStore = useHybridViewerStore(sceneId);
 
 const tooltipRef = useTemplateRef("tooltip");
 const { width: tooltipWidth, height: tooltipHeight } = useElementSize(tooltipRef);

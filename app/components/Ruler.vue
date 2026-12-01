@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 interface Props {
   escapeFunction?: () => void;
@@ -9,7 +10,8 @@ interface Props {
 const { escapeFunction = undefined } = defineProps<Props>();
 
 const show = defineModel<boolean>("show", { default: false });
-const hybridViewerStore = useHybridViewerStore();
+const sceneId = useSceneId();
+const hybridViewerStore = useHybridViewerStore(sceneId);
 
 const localPoint1 = ref<number[]>([0, 0, 0]);
 const localPoint2 = ref<number[]>([0, 0, 0]);

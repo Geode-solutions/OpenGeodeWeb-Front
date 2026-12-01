@@ -14,6 +14,7 @@ import {
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ValidAttributeRange } from "@ogw_front/types/attribute";
 import { useDataStore } from "@ogw_front/stores/data";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 type RangesPerData = ReadonlyMap<string, ValidAttributeRange>;
@@ -64,7 +65,8 @@ async function applyActionOn(
 }
 
 function useBatchStyle(): { applyBatchStyle: typeof applyBatchStyle } {
-  const treeviewStore = useTreeviewStore();
+  const sceneId = useSceneId();
+  const treeviewStore = useTreeviewStore(sceneId);
   const dataStore = useDataStore();
   const group = injectBatchGroup();
 

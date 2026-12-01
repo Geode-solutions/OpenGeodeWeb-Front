@@ -3,6 +3,7 @@ import ToolPanel from "@ogw_front/components/ToolPanel.vue";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDebounceFn } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 const DEBOUNCE_DELAY = 100;
 
@@ -38,7 +39,8 @@ const capitalizedPrefix = computed<string>(
 );
 const show = defineModel<boolean>("show", { default: false });
 const dataStore = useDataStore();
-const hybridViewerStore = useHybridViewerStore();
+const sceneId = useSceneId();
+const hybridViewerStore = useHybridViewerStore(sceneId);
 const targetAllVisible = ref<boolean>(true);
 const selectedDatasetIds = ref<string[]>([]);
 const factor = ref<number>(factorRange.defaultValue);

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 const cameraManagerStore = useCameraManagerStore();
-const hybridViewerStore = useHybridViewerStore();
+const sceneId = useSceneId();
+const hybridViewerStore = useHybridViewerStore(sceneId);
 
 const savedPositions = cameraManagerStore.refAllCameraPositions();
 
@@ -16,7 +18,7 @@ async function restorePosition(positionId: number): void {
     if (hybridViewerStore.genericRenderWindow) {
       hybridViewerStore.setCamera(position.camera_options);
     } else {
-      await cameraManagerStore.restoreCameraPosition(positionId);
+      await cameraManagerStore.restoreCameraPosition(sceneId, positionId);
     }
   }
 }

@@ -7,8 +7,8 @@ import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
+import { sceneProvide, vuetify } from "@ogw_tests/utils";
 import FactorFilterPanel from "@ogw_front/components/FactorFilterPanel.vue";
-import { vuetify } from "@ogw_tests/utils";
 
 const DATA_ID = "12345678901234567890123456789012";
 const DEFAULT_VALUE = 0.5;
@@ -33,7 +33,7 @@ function mockSetFactor(): Mock<SetFactor> {
 
 async function mountOpenedPanel(setFactor: SetFactor): Promise<VueWrapper> {
   const wrapper = await mountSuspended(FactorFilterPanel, {
-    global: { plugins: [vuetify] },
+    global: { provide: sceneProvide, plugins: [vuetify] },
     props: {
       show: false,
       title: "Exploded View",

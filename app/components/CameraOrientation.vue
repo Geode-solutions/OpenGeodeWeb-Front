@@ -13,6 +13,7 @@ import { orientationCubeStyle } from "@ogw_front/utils/orientation_cube_style";
 import { useChromeTheme } from "@ogw_front/composables/chrome_theme";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useTheme } from "vuetify";
 import { newInstance as vtkAnnotatedCubeActor } from "@kitware/vtk.js/Rendering/Core/AnnotatedCubeActor";
 import { newInstance as vtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
@@ -40,7 +41,8 @@ const emit = defineEmits<Emits>();
 const show = defineModel<boolean>("show", { default: false });
 
 // With the compass marker, the orientations read north, east, south, west, up and down
-const dataStyleStore = useDataStyleStore();
+const sceneId = useSceneId();
+const dataStyleStore = useDataStyleStore(sceneId);
 const isCompass = computed(() => dataStyleStore.sceneStyle.orientation_widget === "compass");
 const orientations = computed(() =>
   cameraOrientations(dataStyleStore.sceneStyle.orientation_widget),
@@ -57,7 +59,7 @@ const cubeStyle = computed(() => {
 });
 
 const hoveredFace = ref<string | undefined>(undefined);
-const hybridViewerStore = useHybridViewerStore();
+const hybridViewerStore = useHybridViewerStore(sceneId);
 const cubeContainer = useTemplateRef("cubeContainer");
 
 let genericRenderWindow: unknown = undefined;

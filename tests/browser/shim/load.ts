@@ -3,6 +3,7 @@
 
 // Local imports
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import { INITIAL_SCENE_ID } from "@ogw_internal/stores/scenes/types";
 import type { Page } from "@playwright/test";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { importWorkflow } from "@ogw_front/utils/import_workflow";
@@ -38,7 +39,7 @@ async function loadTestDatas(
       geode_object_type: await geodeObjectType(filename),
     })),
   );
-  await importWorkflow(files);
+  await importWorkflow(files, INITIAL_SCENE_ID);
   await waitForActionSettled(window, loadTimeout);
 }
 

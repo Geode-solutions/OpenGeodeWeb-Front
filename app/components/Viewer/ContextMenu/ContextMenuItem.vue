@@ -8,6 +8,7 @@ import {
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import { useAdaptiveStyles } from "@ogw_front/composables/use_adaptive_styles";
 import { useMenuStore } from "@ogw_front/stores/menu";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useTheme } from "vuetify";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
@@ -55,7 +56,8 @@ const TREEVIEW_MARGIN_LEFT = 10;
 const TREEVIEW_MARGIN_RIGHT = 20;
 const TREEVIEW_ICON_WIDTH = 48;
 
-const treeviewStore = useTreeviewStore();
+const sceneId = useSceneId();
+const treeviewStore = useTreeviewStore(sceneId);
 const isOverTreeview = computed<boolean>(() => {
   const hasAdditional = treeviewStore.opened_views.some((view) => view.id !== "main");
   const hasMain = treeviewStore.opened_views.some((view) => view.id === "main");
@@ -71,7 +73,7 @@ const isOverTreeview = computed<boolean>(() => {
 });
 
 const isOverToolbar = computed<boolean>(() => {
-  const toolbarEl = document.querySelector(".view-toolbar");
+  const toolbarEl = document.querySelector(`[data-scene-id="${sceneId}"] .view-toolbar`);
   if (!toolbarEl) {
     return false;
   }

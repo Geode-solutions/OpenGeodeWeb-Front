@@ -5,9 +5,11 @@ import {
   panelOptions,
   rulerOption,
 } from "@ogw_front/composables/view_toolbar_tool_options";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { ViewToolbarTools } from "@ogw_front/composables/view_toolbar_tools";
 import schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 type HybridViewerStore = ReturnType<typeof useHybridViewerStore>;
@@ -78,6 +80,7 @@ function hoverHighlightOption(
 }
 
 function gridScaleOption(
+  sceneId: SceneId,
   hybridViewerStore: HybridViewerStore,
   viewerStore: ReturnType<typeof useViewerStore>,
   gridScale: Ref<boolean>,
@@ -89,7 +92,7 @@ function gridScaleOption(
     color: gridScale.value ? "primary" : undefined,
     action: (): void => {
       const schema = schemas.opengeodeweb_viewer.viewer.grid_scale;
-      const params = { visibility: !gridScale.value };
+      const params = { scene_id: sceneId, visibility: !gridScale.value };
       void viewerStore.request(
         {
           schema,
@@ -108,7 +111,8 @@ function gridScaleOption(
 
 // The buttons of the view toolbar
 function useViewToolbarOptions(tools: ViewToolbarTools): ComputedRef<CameraOptionAction[]> {
-  const hybridViewerStore = useHybridViewerStore();
+  const sceneId = useSceneId();
+  const hybridViewerStore = useHybridViewerStore(sceneId);
   const viewerStore = useViewerStore();
   const gridScale = ref<boolean>(false);
 
@@ -116,7 +120,7 @@ function useViewToolbarOptions(tools: ViewToolbarTools): ComputedRef<CameraOptio
     ...pickingOptions(hybridViewerStore, tools),
     hoverHighlightOption(hybridViewerStore, tools),
     ...panelOptions(tools),
-    gridScaleOption(hybridViewerStore, viewerStore, gridScale),
+    gridScaleOption(sceneId, hybridViewerStore, viewerStore, gridScale),
     ...controlOptions(tools),
     ...filterOptions(tools),
     rulerOption(tools),

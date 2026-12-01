@@ -10,6 +10,7 @@ import { computeMenuPosition } from "@ogw_front/composables/overlapping_picker_m
 import { isImage } from "@ogw_front/utils/viewer_object_type";
 import { ref } from "vue";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -53,7 +54,8 @@ interface UseOverlappingPickerReturn {
 
 export function useOverlappingPicker(): UseOverlappingPickerReturn {
   const dataStore = useDataStore();
-  const dataStyleStore = useDataStyleStore();
+  const sceneId = useSceneId();
+  const dataStyleStore = useDataStyleStore(sceneId);
   const viewerStore = useViewerStore();
 
   const displayIntermediate = ref(false);
@@ -138,7 +140,7 @@ export function useOverlappingPicker(): UseOverlappingPickerReturn {
     const schema = viewer_schemas.opengeodeweb_viewer.viewer.picked_ids;
     const { array_ids, viewer_id } = await viewerStore.request({
       schema,
-      params: { x: params.x, y: params.y, ids },
+      params: { scene_id: sceneId, x: params.x, y: params.y, ids },
     });
 
     if (array_ids.length === 0) {

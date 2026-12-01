@@ -4,6 +4,7 @@ import type {
 } from "@geode/opengeodeweb-microservice/data_types";
 import { type MenuItems, menusData } from "./menu_helpers/menus_data.js";
 import type { DataIdentified } from "@ogw_front/types/identifiers";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 
 // What the menus of an entry are chosen by: its viewer_object_type and geode_object_type, or keys when it is not a data
 type MenuViewerObjectType =
@@ -22,6 +23,7 @@ interface MenuMetaData extends Partial<DataIdentified> {
 }
 
 interface OpenMenuOptions {
+  readonly scene_id: SceneId;
   readonly id: string;
   readonly x: number | undefined;
   readonly y: number | undefined;
@@ -35,9 +37,24 @@ interface OpenMenuOptions {
 const MENU_RADIUS = 80;
 // Same gap between neighbour items as a 4-item object menu (3 items, no center button)
 const SCENE_MENU_RADIUS = 65;
+// A menu does not follow the user to another page
+function closeOnNavigation(isOpen: () => boolean, closeMenu: () => void): void {
+  const router = useRouter();
+  watch(
+    () => router.currentRoute.value.path,
+    () => {
+      if (isOpen()) {
+        closeMenu();
+      }
+    },
+  );
+}
+
 export const useMenuStore = defineStore("menu", () => {
   const menus = shallowRef(menusData);
   const display_menu = ref(false);
+  // The scene the menu is open for: only its own viewer UI shows it
+  const current_scene_id = ref<SceneId | undefined>(undefined);
   const current_id = ref<string | undefined>(undefined);
   const menuX = ref(0);
   const menuY = ref(0);
@@ -67,6 +84,7 @@ export const useMenuStore = defineStore("menu", () => {
 
   function closeMenu(): void {
     active_item_index.value = undefined;
+    current_scene_id.value = undefined;
     current_id.value = undefined;
     current_meta_data.value = {};
     menuX.value = 0;
@@ -75,7 +93,7 @@ export const useMenuStore = defineStore("menu", () => {
   }
 
   function openMenu(options: OpenMenuOptions): void {
-    const { id, x, y, width, height, top, left, meta_data } = options;
+    const { scene_id, id, x, y, width, height, top, left, meta_data } = options;
     closeMenu();
 
     if (meta_data) {
@@ -85,6 +103,7 @@ export const useMenuStore = defineStore("menu", () => {
       }
     }
 
+    current_scene_id.value = scene_id;
     current_id.value = id;
     current_meta_data.value = meta_data ?? {};
 
@@ -114,18 +133,11 @@ export const useMenuStore = defineStore("menu", () => {
     }
   }
 
-  const router = useRouter();
-  watch(
-    () => router.currentRoute.value.path,
-    () => {
-      if (display_menu.value || active_item_index.value !== null) {
-        closeMenu();
-      }
-    },
-  );
+  closeOnNavigation(() => display_menu.value || active_item_index.value !== null, closeMenu);
 
   return {
     display_menu,
+    current_scene_id,
     current_id,
     current_meta_data,
     menuX,

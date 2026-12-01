@@ -1,6 +1,7 @@
 // Third party imports
 import { type Mock, beforeEach, describe, expect, test, vi } from "vitest";
 import { computed, createApp } from "vue";
+import { SCENE_ID_KEY } from "@ogw_front/composables/scene_id";
 
 // Local imports
 import {
@@ -21,6 +22,7 @@ type StyleAction = (id: string) => Promise<unknown>;
 
 function batchStyleIn(targetIds: string[]): ReturnType<typeof useBatchStyle> {
   const app = createApp({});
+  app.provide(SCENE_ID_KEY, "scene_1");
   app.provide(
     BATCH_GROUP_KEY,
     computed(() => targetIds),

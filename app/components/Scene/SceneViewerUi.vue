@@ -1,0 +1,55 @@
+<script setup lang="ts">
+import { onMounted, shallowRef, useTemplateRef } from "vue";
+import ViewerUI from "@ogw_front/components/Viewer/Ui.vue";
+import { useEventListener } from "@vueuse/core";
+import { useMenuStore } from "@ogw_front/stores/menu";
+import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerContextMenu } from "@ogw_front/composables/viewer_context_menu";
+
+// The viewer UI of a scene, with its circular menu: the right click on the scene opens it for this scene only
+const sceneId = useSceneId();
+const menuStore = useMenuStore();
+const { display_menu } = storeToRefs(menuStore);
+const anchor = useTemplateRef<HTMLElement>("anchor");
+const viewerUI = useTemplateRef("viewerUI");
+const sceneElement = shallowRef<HTMLElement | undefined>();
+
+const { containerWidth, containerHeight, openTreeMenu, openViewerMenu } = useViewerContextMenu(
+  sceneElement,
+  viewerUI,
+  sceneId,
+);
+
+onMounted(() => {
+  sceneElement.value = anchor.value?.closest<HTMLElement>("[data-scene-id]") ?? undefined;
+});
+
+useEventListener(sceneElement, "contextmenu", async (event: MouseEvent) => {
+  event.preventDefault();
+  await openViewerMenu(event);
+});
+</script>
+
+<template>
+  <div ref="anchor" class="scene-viewer-ui">
+    <ViewerUI
+      ref="viewerUI"
+      class="viewer-ui-layer"
+      :display-menu="display_menu"
+      :container-width="containerWidth"
+      :container-height="containerHeight"
+      @show-menu="openTreeMenu"
+    />
+  </div>
+</template>
+
+<style scoped>
+/* The wrapper takes no space: the overlays keep their place in the viewer */
+.scene-viewer-ui {
+  display: contents;
+}
+:deep(.viewer-ui-layer),
+:deep(.viewer-ui-layer .v-navigation-drawer) {
+  z-index: 5 !important;
+}
+</style>

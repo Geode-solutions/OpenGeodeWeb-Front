@@ -1,9 +1,9 @@
 import { type VueWrapper, flushPromises, mount } from "@vue/test-utils";
+import { sceneProvide, vuetify } from "@ogw_tests/utils";
 import CrsAlign from "@ogw_front/components/CrsAlign.vue";
 import type { DataItem } from "@ogw_front/stores/data";
 import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
 import { useCrsStore } from "@ogw_front/stores/crs";
-import { vuetify } from "@ogw_tests/utils";
 
 const SOURCE = [
   { x: 0, y: 0 },
@@ -47,7 +47,10 @@ function mountWithWells(lambert: DataItem["crs"]): {
   const georeferenced: DataItem = { ...stored, data_id: "item-3", name: "Map", crs: lambert };
   setDataItems([stored, wells, georeferenced]);
   useCrsStore().openCrsAlign(item);
-  return { wrapper: mount(CrsAlign, { global: { plugins: [vuetify] } }), wells };
+  return {
+    wrapper: mount(CrsAlign, { global: { provide: sceneProvide, plugins: [vuetify] } }),
+    wells,
+  };
 }
 
 async function fillPoints(wrapper: VueWrapper): Promise<void> {

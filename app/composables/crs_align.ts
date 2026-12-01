@@ -1,6 +1,8 @@
 import type { ComputedRef, Ref } from "vue";
 import { onKeyStroke, watchDebounced } from "@vueuse/core";
 import type { CrsPoint } from "@ogw_front/composables/crs";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -76,7 +78,7 @@ function targetCrsPoints({ targetPoints }: AlignState): CrsPoint[] {
   return targetPoints.value.map((point) => ({ x: toNumber(point.x), y: toNumber(point.y) }));
 }
 
-async function preview({ sourcePoints, pickedZ }: AlignState): Promise<void> {
+async function preview(sceneId: SceneId, { sourcePoints, pickedZ }: AlignState): Promise<void> {
   const points = sourcePoints.value
     .map((point, index) => ({
       x: toNumber(point.x),
@@ -86,7 +88,10 @@ async function preview({ sourcePoints, pickedZ }: AlignState): Promise<void> {
     }))
     .filter(({ filled }) => filled)
     .map(({ x, y, z }) => ({ x, y, z }));
-  await useViewerStore().request({ schema: preview_schema, params: { points, style: "points" } });
+  await useViewerStore().request({
+    schema: preview_schema,
+    params: { scene_id: sceneId, points, style: "points" },
+  });
 }
 
 // A point picked on the data fills the first empty source point
@@ -107,7 +112,7 @@ function placePickedPoint(
 }
 
 // Picking, preview and Escape follow the viewer while the alignment is mounted
-function followViewer(state: AlignState, reset: () => void): void {
+function followViewer(sceneId: SceneId, state: AlignState, reset: () => void): void {
   const viewerStore = useViewerStore();
   watch(
     () => viewerStore.picked_point,
@@ -121,7 +126,7 @@ function followViewer(state: AlignState, reset: () => void): void {
   watchDebounced(
     state.sourcePoints,
     async () => {
-      await preview(state);
+      await preview(sceneId, state);
     },
     {
       deep: true,
@@ -142,12 +147,16 @@ function followViewer(state: AlignState, reset: () => void): void {
   });
   onUnmounted(async () => {
     reset();
-    await viewerStore.request({ schema: preview_schema, params: { points: [], style: "points" } });
+    await viewerStore.request({
+      schema: preview_schema,
+      params: { scene_id: sceneId, points: [], style: "points" },
+    });
   });
 }
 
 // Source points are picked on the data (only x and y are used) or typed, target points are typed
 function useCrsAlign(): UseCrsAlignReturn {
+  const sceneId = useSceneId();
   const viewerStore = useViewerStore();
   const state: AlignState = {
     sourcePoints: ref<EditablePoint[]>(emptyPoints()),
@@ -188,7 +197,7 @@ function useCrsAlign(): UseCrsAlignReturn {
     state.pickedSources.value = notPicked();
   }
 
-  followViewer(state, reset);
+  followViewer(sceneId, state, reset);
 
   return {
     sourcePoints: state.sourcePoints,

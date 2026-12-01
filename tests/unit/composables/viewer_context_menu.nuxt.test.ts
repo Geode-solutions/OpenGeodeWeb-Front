@@ -26,7 +26,7 @@ describe("viewer context menu", () => {
       .fn<() => Promise<{ id: undefined; viewer_id: undefined }>>()
       .mockResolvedValue({ id: undefined, viewer_id: undefined });
     const viewerUI = shallowRef({ get_viewer_id });
-    const { openViewerMenu } = useViewerContextMenu(container, viewerUI);
+    const { openViewerMenu } = useViewerContextMenu(container, viewerUI, "scene_1");
 
     await openViewerMenu(new MouseEvent("contextmenu", { clientX: CLICK_X, clientY: CLICK_Y }));
 
@@ -47,7 +47,7 @@ describe("viewer context menu", () => {
       .fn<() => Promise<{ id: undefined; viewer_id: undefined; dismissed: boolean }>>()
       .mockResolvedValue({ id: undefined, viewer_id: undefined, dismissed: true });
     const viewerUI = shallowRef({ get_viewer_id });
-    const { openViewerMenu } = useViewerContextMenu(container, viewerUI);
+    const { openViewerMenu } = useViewerContextMenu(container, viewerUI, "scene_1");
 
     await openViewerMenu(new MouseEvent("contextmenu", { clientX: CLICK_X, clientY: CLICK_Y }));
 
@@ -61,6 +61,7 @@ describe("viewer context menu", () => {
       shallowRef<HTMLElement>(document.createElement("div")),
       // oxlint-disable-next-line unicorn/no-null -- a template ref, null until the viewer is mounted
       shallowRef<null>(null),
+      "scene_1",
     );
     const event = new MouseEvent("contextmenu");
 

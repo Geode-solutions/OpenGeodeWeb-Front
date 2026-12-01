@@ -72,7 +72,7 @@ async function setupIntegrationTests(
   const viewerStore = useViewerStore();
   const { projectFolderPath } = await runMicroservices();
   await viewerStore.ws_connect();
-  const [id] = await importFile(file_name, geode_object);
+  const [id] = await importFile(file_name, geode_object, "scene_1");
   if (id === undefined) {
     throw new Error(`No object imported from ${file_name}`);
   }

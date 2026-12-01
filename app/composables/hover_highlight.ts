@@ -4,6 +4,7 @@ import type { ParamsOf } from "@ogw_shared/utils/types";
 import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
 import { consola } from "consola";
 import { useDataStore } from "@ogw_front/stores/data";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import vtk_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -30,6 +31,7 @@ function useHoverhighlight(): {
   onHoverEnter: typeof onHoverEnter;
   onHoverLeave: typeof onHoverLeave;
 } {
+  const sceneId = useSceneId();
   const viewerStore = useViewerStore();
   const dataStore = useDataStore();
   let timer: ReturnType<typeof setTimeout> | undefined = undefined;
@@ -77,6 +79,7 @@ function useHoverhighlight(): {
 
       highlighted = { dataId, type };
       const params = {
+        scene_id: sceneId,
         id: dataId,
         visibility: true,
         ...(type === "model" && { block_ids }),
@@ -140,6 +143,7 @@ function useHoverhighlight(): {
       const { type } = highlighted;
       const schema = vtk_schemas.opengeodeweb_viewer[type].highlight;
       const params = {
+        scene_id: sceneId,
         id: dataId,
         visibility: false,
         ...(type === "model" && { block_ids: [] }),

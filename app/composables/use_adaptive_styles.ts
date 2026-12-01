@@ -2,6 +2,7 @@ import type { BrightnessRange } from "@ogw_internal/stores/hybrid_viewer/brightn
 import type { MaybeComputedElementRef } from "@vueuse/core";
 import { consola } from "consola";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useTheme } from "vuetify";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
@@ -108,8 +109,8 @@ function useAdaptiveStyles(
   adaptiveStyles: ComputedRef<GlassStyles>;
   brightness: Ref<BrightnessRange>;
 } {
-  const hybridViewerStore = useHybridViewerStore();
-  const treeviewStore = useTreeviewStore();
+  const hybridViewerStore = useHybridViewerStore(useSceneId());
+  const treeviewStore = useTreeviewStore(useSceneId());
 
   const targetAsRefLike = isRefLike(target) ? target : undefined;
   const isCoordinates =

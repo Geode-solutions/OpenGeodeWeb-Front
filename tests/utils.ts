@@ -2,15 +2,27 @@
 import * as components from "vuetify/components";
 import * as directives from "vuetify/directives";
 import type { HTTPMethod } from "h3";
+import { createApp } from "vue";
 import { createTestingPinia } from "@pinia/testing";
 import { createVuetify } from "vuetify";
 import { setActivePinia } from "pinia";
 import { vi } from "vitest";
 
 // Local imports
+import { SCENE_ID_KEY } from "@ogw_front/composables/scene_id";
 import { phosphorIconOptions } from "@ogw_front/utils/phosphor_icons";
 
 const vuetify = createVuetify({ components, directives, icons: phosphorIconOptions() });
+
+// What a SceneView provides to its children: the components mounted alone take it from here
+const sceneProvide = { [SCENE_ID_KEY]: "scene_1" };
+
+// Runs a composable the way a component under a SceneView would
+function runInScene<Result>(composable: () => Result): Result {
+  const app = createApp({});
+  app.provide(SCENE_ID_KEY, "scene_1");
+  return app.runWithContext(composable);
+}
 
 function setupActivePinia(): ReturnType<typeof createTestingPinia> {
   const pinia = createTestingPinia({
@@ -63,4 +75,4 @@ function mockAs<TTarget>(mock: unknown): TTarget {
   return mock as TTarget;
 }
 
-export { setupActivePinia, vuetify, toHTTPMethod, assertDefined, mockAs };
+export { runInScene, sceneProvide, setupActivePinia, vuetify, toHTTPMethod, assertDefined, mockAs };

@@ -12,6 +12,7 @@ import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types
 import { toCameraPose } from "@ogw_front/utils/orientation_gizmo";
 import { useCompassDial } from "@ogw_front/composables/compass_dial";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 // Compass in the app theme: the dial turns with the camera heading (north = world +Y) and flattens
 // With its elevation; the letters stay upright. A click on a letter turns the camera towards that
@@ -39,7 +40,8 @@ const LETTERS = [
 const NORTH_NEEDLE = `M0 ${-NEEDLE_LENGTH} L${NEEDLE_HALF_WIDTH} 0 L${-NEEDLE_HALF_WIDTH} 0 Z`;
 const SOUTH_NEEDLE = `M0 ${NEEDLE_LENGTH} L${NEEDLE_HALF_WIDTH} 0 L${-NEEDLE_HALF_WIDTH} 0 Z`;
 
-const hybridViewerStore = useHybridViewerStore();
+const sceneId = useSceneId();
+const hybridViewerStore = useHybridViewerStore(sceneId);
 const { basis, heading, tilt } = useCompassDial();
 
 const dialTransform = computed(() => `scale(1 ${tilt.value}) rotate(${-heading.value})`);

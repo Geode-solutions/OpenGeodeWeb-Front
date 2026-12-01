@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useElementSize, useWindowSize } from "@vueuse/core";
 
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { Status } from "@ogw_front/utils/status";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useMenuStore } from "@ogw_front/stores/menu";
@@ -12,10 +13,11 @@ import ViewToolbar from "@ogw_front/components/ViewToolbar.vue";
 import { newInstance as vtkRemoteView } from "@kitware/vtk.js/Rendering/Misc/RemoteView";
 
 interface Props {
+  sceneId: SceneId;
   viewId?: string;
 }
 
-const { viewId = "-1" } = defineProps<Props>();
+const { sceneId, viewId = "-1" } = defineProps<Props>();
 
 const viewerStore = useViewerStore();
 const menuStore = useMenuStore();
@@ -25,12 +27,12 @@ const { width, height } = useElementSize(viewer);
 
 const { width: windowWidth, height: windowHeight } = useWindowSize();
 
-const { pickColormap, quickColormap } = useQuickColormap();
+const { pickColormap, quickColormap } = useQuickColormap(sceneId);
 
 async function get_x_y(event: PointerEvent): Promise<void> {
   const { offsetX, offsetY, clientX, clientY } = event;
   if (viewerStore.picking_mode === true) {
-    viewerStore.set_picked_point(offsetX, offsetY);
+    viewerStore.set_picked_point(sceneId, offsetX, offsetY);
   } else {
     await pickColormap(offsetX, offsetY, clientX, clientY);
   }
@@ -65,7 +67,7 @@ watch(
 );
 
 watch([width, height], ([new_width, new_height]) => {
-  viewerStore.set_view_size(Math.round(new_width), Math.round(new_height));
+  viewerStore.set_view_size(sceneId, Math.round(new_width), Math.round(new_height));
   resize();
 });
 

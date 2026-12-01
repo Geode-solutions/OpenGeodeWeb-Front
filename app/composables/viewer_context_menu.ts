@@ -2,6 +2,7 @@ import { type MenuMetaData, useMenuStore } from "@ogw_front/stores/menu";
 import type { Ref, ShallowRef } from "vue";
 import { BASEMAP_GROUP_ID } from "@ogw_front/utils/basemap_tree";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { TreeMenuPayload } from "@ogw_front/utils/treeview";
 import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ViewerIdResult } from "@ogw_front/composables/use_overlapping_picker";
@@ -87,8 +88,9 @@ async function viewerMenuTarget(
 }
 
 export function useViewerContextMenu(
-  container: Readonly<ShallowRef<HTMLElement | null>>,
+  container: Readonly<Ref<HTMLElement | null | undefined>>,
   viewerUI: Readonly<ShallowRef<ViewerUIExposed | null>>,
+  sceneId: SceneId,
 ): {
   containerWidth: Ref<number>;
   containerHeight: Ref<number>;
@@ -102,6 +104,7 @@ export function useViewerContextMenu(
   function openMenuAt(event: MouseEvent, element: HTMLElement, target: MenuTarget): void {
     const rect = element.getBoundingClientRect();
     menuStore.openMenu({
+      scene_id: sceneId,
       id: target.id,
       x: event.clientX - rect.left,
       y: event.clientY - rect.top,

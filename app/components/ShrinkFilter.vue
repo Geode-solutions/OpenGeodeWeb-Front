@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import FactorFilterPanel from "@ogw_front/components/FactorFilterPanel.vue";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneId } from "@ogw_front/composables/scene_id";
 
 const DEFAULT_SHRINK_VALUE = 0.8;
 const MIN_SHRINK_VALUE = 0;
@@ -14,7 +15,8 @@ interface Props {
 const { escapeFunction = undefined } = defineProps<Props>();
 
 const show = defineModel<boolean>("show", { default: false });
-const hybridViewerStore = useHybridViewerStore();
+const sceneId = useSceneId();
+const hybridViewerStore = useHybridViewerStore(sceneId);
 
 function formatShrinkFactor(value: number): string {
   return `${(value * PERCENT).toFixed(0)}% (${value.toFixed(2)})`;

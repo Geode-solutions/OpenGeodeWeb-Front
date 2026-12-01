@@ -6,7 +6,7 @@ import { ref } from "vue";
 // Local imports
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { SOURCE, TARGET, fill, fillPoints, item } from "@ogw_tests/unit/helpers/crs_align";
-import { setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { sceneProvide, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CrsAlign from "@ogw_front/components/CrsAlign.vue";
 import type CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import type GlassCard from "@ogw_front/components/GlassCard.vue";
@@ -81,7 +81,7 @@ describe("crs align tool", () => {
   });
 
   test("asks for three pairs", () => {
-    const wrapper = mount(CrsAlign, { global: { plugins: [vuetify] } });
+    const wrapper = mount(CrsAlign, { global: { provide: sceneProvide, plugins: [vuetify] } });
     expect(wrapper.findAll('[data-testid^="crsAlignSource-"]')).toHaveLength(3);
     expect(wrapper.findAll('[data-testid^="crsAlignTarget-"]')).toHaveLength(3);
     wrapper.unmount();
@@ -89,7 +89,7 @@ describe("crs align tool", () => {
 
   test("applies an affine alignment once every point and the crs are set", async () => {
     const success = vi.spyOn(useFeedbackStore(), "add_success");
-    const wrapper = mount(CrsAlign, { global: { plugins: [vuetify] } });
+    const wrapper = mount(CrsAlign, { global: { provide: sceneProvide, plugins: [vuetify] } });
     const apply = wrapper.find('[data-testid="crsAlignApplyButton"]');
     expect(apply.attributes("disabled")).toBeDefined();
 
@@ -114,7 +114,7 @@ describe("crs align tool", () => {
   });
 
   test("opening for another item resets points", async () => {
-    const wrapper = mount(CrsAlign, { global: { plugins: [vuetify] } });
+    const wrapper = mount(CrsAlign, { global: { provide: sceneProvide, plugins: [vuetify] } });
     await fill(wrapper, "crsAlignSource-0", { x: 1, y: 2 });
     useCrsStore().openCrsAlign({ ...item, data_id: "item-2" });
     await flushPromises();
@@ -125,7 +125,7 @@ describe("crs align tool", () => {
   });
 
   test("closes when its data is deleted", async () => {
-    const wrapper = mount(CrsAlign, { global: { plugins: [vuetify] } });
+    const wrapper = mount(CrsAlign, { global: { provide: sceneProvide, plugins: [vuetify] } });
     await flushPromises();
     expect(useCrsStore().showCrsAlign).toBe(true);
 
