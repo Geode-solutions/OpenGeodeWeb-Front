@@ -67,6 +67,12 @@ function createdViewer(sceneId: string): ReturnType<typeof vtkCamera> {
     resetCameraClippingRange: vi.fn<() => void>(),
   };
   const renderWindow = {
+    setContainer: vi.fn<() => void>(),
+    getContainer: (): undefined => undefined,
+    getApiSpecificRenderWindow: (): unknown => ({
+      setUseBackgroundImage: vi.fn<() => void>(),
+      getReferenceByName: (): undefined => undefined,
+    }),
     getRenderer: (): typeof renderer => renderer,
     getRenderWindow: (): { render: () => void } => ({ render: vi.fn<() => void>() }),
     delete: vi.fn<() => void>(),
@@ -113,6 +119,27 @@ describe("camera link", () => {
       "scene_1",
       "scene_2",
     ]);
+    expect(linkedCamera.getPosition()).toStrictEqual(LINKED_POSITION);
+  });
+
+  test("a camera dragged by hand turns the linked scenes", async () => {
+    const request = mockViewer();
+    const sourceCamera = createdViewer("scene_1");
+    const linkedCamera = createdViewer("scene_2");
+    const container = document.createElement("div");
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    useHybridViewerStore("scene_1").setContainer({ value: { $el: container } } as never);
+    sourceCamera.setPosition(...LINKED_POSITION);
+
+    container.dispatchEvent(new MouseEvent("mousedown", { button: 0 }));
+    container.dispatchEvent(new MouseEvent("mousemove"));
+    globalThis.dispatchEvent(new MouseEvent("mouseup", { button: 0 }));
+    await vi.waitFor(() => {
+      expect(
+        sentTo(request, viewer_schemas.opengeodeweb_viewer.viewer.update_camera),
+      ).toStrictEqual(["scene_1", "scene_2"]);
+    });
+
     expect(linkedCamera.getPosition()).toStrictEqual(LINKED_POSITION);
   });
 
