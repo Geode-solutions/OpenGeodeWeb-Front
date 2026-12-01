@@ -37,6 +37,16 @@ function assertScene(scenes: readonly SceneRecord[], sceneId: SceneId): void {
   }
 }
 
+// A new scene takes the lowest number no open scene shows: its name, unlike its id, is reused
+function freeSceneName(openScenes: readonly SceneRecord[]): string {
+  const names = new Set(openScenes.map((scene) => scene.name));
+  let number = 1;
+  while (names.has(`Scene ${number}`)) {
+    number += 1;
+  }
+  return `Scene ${number}`;
+}
+
 // The only place that knows the content links: data are added to scenes here
 export const useScenesStore = defineStore("scenes", () => {
   const scenes = ref<SceneRecord[]>([]);
@@ -70,7 +80,7 @@ export const useScenesStore = defineStore("scenes", () => {
     counter.value += 1;
     const sceneId = `scene_${counter.value}`;
     const view_id = await openViewerScene(sceneId);
-    scenes.value.push({ id: sceneId, name: `Scene ${counter.value}`, view_id });
+    scenes.value.push({ id: sceneId, name: freeSceneName(scenes.value), view_id });
     contents.value[sceneId] = [];
     return sceneId;
   }

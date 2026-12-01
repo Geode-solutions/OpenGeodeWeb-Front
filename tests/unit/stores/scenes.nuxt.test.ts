@@ -193,6 +193,17 @@ describe("scenes store", () => {
     expect(fakeStores.size).toBe(0);
   });
 
+  test("a new scene takes the lowest free name", async () => {
+    const scenesStore = useScenesStore();
+    await scenesStore.createScene("empty");
+    await scenesStore.closeScene("scene_2");
+
+    const sceneId = await scenesStore.createScene("empty");
+
+    expect(sceneId).toBe("scene_3");
+    expect(scenesStore.scenes.map((scene) => scene.name)).toStrictEqual(["Scene 1", "Scene 2"]);
+  });
+
   test("closeScene refuses the last scene", async () => {
     const scenesStore = useScenesStore();
 
