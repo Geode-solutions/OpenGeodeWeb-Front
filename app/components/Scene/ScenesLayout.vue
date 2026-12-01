@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MAX_SCENES, type SceneId, type SceneMode } from "@ogw_internal/stores/scenes/types";
+import { MAX_SCENES, type SceneMode } from "@ogw_internal/stores/scenes/types";
 import { computed, ref } from "vue";
 import SceneAddMenu from "@ogw_front/components/Scene/SceneAddMenu.vue";
 import SceneView from "@ogw_front/components/Scene/SceneView.vue";
@@ -10,10 +10,6 @@ const HALF = 0.5;
 const SEPARATOR_SIZE = 6;
 const TWO_COLUMNS_FROM = 2;
 const TWO_ROWS_FROM = 3;
-
-defineSlots<{
-  ui(props: { sceneId: SceneId }): unknown;
-}>();
 
 const scenesStore = useScenesStore();
 const grid = useTemplateRef<HTMLElement>("grid");

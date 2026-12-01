@@ -1,9 +1,8 @@
 <script setup lang="ts">
+import { type SceneId, useScenesStore } from "@ogw_front/stores/scenes";
 import HybridRenderingView from "@ogw_front/components/HybridRenderingView.vue";
 import SceneTitleBar from "@ogw_front/components/Scene/SceneTitleBar.vue";
-import type { SceneId } from "@ogw_front/stores/scenes";
 import { provideSceneId } from "@ogw_front/composables/scene_id";
-import { useScenesStore } from "@ogw_front/stores/scenes";
 
 interface Props {
   sceneId: SceneId;
