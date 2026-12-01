@@ -111,7 +111,7 @@ describe("project import", () => {
           },
         ],
       },
-      treeview: {
+      "treeview-scene_1": {
         items: [{ title: "PointSet2D", children: [] }],
         selection: [],
         components_selection: [],
@@ -121,11 +121,11 @@ describe("project import", () => {
         isTreeCollection: false,
         selectedTree: undefined,
       },
-      dataStyle: {
+      "dataStyle-scene_1": {
         styles: { abc123: { some: "style" } },
         componentStyles: {},
       },
-      hybridViewer: { zScale: Z_SCALE },
+      "hybridViewer-scene_1": { zScale: Z_SCALE },
     };
 
     await stores.app.importStores(snapshot);

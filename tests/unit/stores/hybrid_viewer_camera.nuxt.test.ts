@@ -77,9 +77,11 @@ function createdViewer(sceneId: string): ReturnType<typeof vtkCamera> {
 }
 
 // Scene 1 and scene 2 are linked, scene 3 is not
-function linkScenes(): void {
+async function linkScenes(): Promise<void> {
   const scenes = ["scene_1", "scene_2", "scene_3"];
-  useScenesStore().importStores({
+  // The project import opens its scenes in the viewer
+  mockViewer();
+  await useScenesStore().importStores({
     scenes: scenes.map((id) => ({ id, name: id, view_id: `view_${id}` })),
     contents: Object.fromEntries(scenes.map((id) => [id, []])),
     links: [{ id: "link_scene_2", sceneIds: ["scene_1", "scene_2"], channels: ["camera"] }],
@@ -89,9 +91,9 @@ function linkScenes(): void {
 }
 
 describe("camera link", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     setupActivePinia();
-    linkScenes();
+    await linkScenes();
   });
 
   afterEach(() => {
