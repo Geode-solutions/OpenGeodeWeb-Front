@@ -5,8 +5,8 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
 import ScenesLayout from "@ogw_front/components/Scene/ScenesLayout.vue";
-import { vuetify } from "@ogw_tests/utils";
 import { useScenesStore } from "@ogw_front/stores/scenes";
+import { vuetify } from "@ogw_tests/utils";
 
 const SCENE_VIEW = '[data-testid="sceneView"]';
 const CLOSE_BUTTON = '[data-testid="sceneClose"]';
@@ -18,9 +18,9 @@ describe("scenes layout", () => {
       { id: "scene_1", name: "Scene 1", view_id: "1" },
       { id: "scene_2", name: "Scene 2", view_id: "2" },
     ];
-    vi.spyOn(scenesStore, "closeScene").mockImplementation((sceneId) => {
+    vi.spyOn(scenesStore, "closeScene").mockImplementation(async (sceneId) => {
       scenesStore.scenes = scenesStore.scenes.filter((scene) => scene.id !== sceneId);
-      return Promise.resolve();
+      await Promise.resolve();
     });
   });
 
@@ -31,7 +31,7 @@ describe("scenes layout", () => {
     expect(wrapper.findAll(SCENE_VIEW)).toHaveLength(2);
     expect(wrapper.findAll(CLOSE_BUTTON)).toHaveLength(2);
 
-    await wrapper.find(CLOSE_BUTTON).trigger("click");
+    await wrapper.get(CLOSE_BUTTON).trigger("click");
     await flushPromises();
     expect(wrapper.findAll(SCENE_VIEW)).toHaveLength(1);
     expect(wrapper.findAll(CLOSE_BUTTON)).toHaveLength(0);
