@@ -25,7 +25,9 @@ interface UseModelBlocksPolyhedronAttributeReturn {
 }
 
 // The coloring of the blocks by an attribute of their polyhedrons
-function useModelBlocksPolyhedronAttribute(sceneId: SceneId): UseModelBlocksPolyhedronAttributeReturn {
+function useModelBlocksPolyhedronAttribute(
+  sceneId: SceneId,
+): UseModelBlocksPolyhedronAttributeReturn {
   const dataStore = useDataStore();
   const modelBlocksCommonStyle = useModelBlocksCommonStyle(sceneId);
   const attribute = useComponentAttribute({

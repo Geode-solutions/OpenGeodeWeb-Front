@@ -25,7 +25,9 @@ interface UseModelSurfacesPolygonAttributeReturn {
 }
 
 // The coloring of the surfaces by an attribute of their polygons
-function useModelSurfacesPolygonAttribute(sceneId: SceneId): UseModelSurfacesPolygonAttributeReturn {
+function useModelSurfacesPolygonAttribute(
+  sceneId: SceneId,
+): UseModelSurfacesPolygonAttributeReturn {
   const dataStore = useDataStore();
   const modelSurfacesCommonStyle = useModelSurfacesCommonStyle(sceneId);
   const attribute = useComponentAttribute({
