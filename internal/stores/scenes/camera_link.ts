@@ -1,6 +1,7 @@
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import type { SceneId } from "./types";
 import { isCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera";
+import { reportError } from "@ogw_internal/utils/error_feedback";
 import { toRaw } from "vue";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
@@ -18,12 +19,17 @@ async function propagateToLinkedScenes(
   }
   await Promise.all(
     linkedSceneIds.map(async (targetId) => {
-      const target = useHybridViewerStore(targetId);
-      if (target.zScale !== source.zScale) {
-        await target.setZScaling(source.zScale, false);
-      }
-      if (options) {
-        await target.setCameraOptions(options, false);
+      try {
+        const target = useHybridViewerStore(targetId);
+        if (target.zScale !== source.zScale) {
+          await target.setZScaling(source.zScale, false);
+        }
+        if (options) {
+          await target.setCameraOptions(options, false);
+        }
+      } catch (error) {
+        // One failing target must not hide the error nor stop the others
+        reportError(`camera link from scene ${sourceId} to scene ${targetId}`, error);
       }
     }),
   );

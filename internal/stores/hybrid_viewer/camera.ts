@@ -6,6 +6,7 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { animateCameraOrientation } from "./camera_orientation";
 import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
+import { reportError } from "@ogw_internal/utils/error_feedback";
 import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -65,8 +66,14 @@ function createHybridViewerCamera(sceneId: SceneId): HybridViewerCamera {
   }
 
   function syncRemoteCamera(): void {
-    // oxlint-disable-next-line promise/prefer-await-to-then -- fire-and-forget inside a sync caller; see codebase convention in global_attribute_style.ts.
-    syncRemoteCameraAsync().catch(() => undefined);
+    // Fire-and-forget inside a sync caller: a failure is reported to the user, never ignored
+    void (async (): Promise<void> => {
+      try {
+        await syncRemoteCameraAsync();
+      } catch (error) {
+        reportError(`camera sync of scene ${sceneId}`, error);
+      }
+    })();
   }
 
   function setCamera(targetCameraOptions: CameraOptions): void {

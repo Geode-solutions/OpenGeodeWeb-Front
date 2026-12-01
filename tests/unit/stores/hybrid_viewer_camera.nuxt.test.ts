@@ -9,6 +9,7 @@ import { mockViewer, sentTo } from "@ogw_tests/unit/stores/scenes_helpers";
 import { centerCameraOnPosition } from "@ogw_internal/stores/hybrid_viewer/camera";
 import { disposeSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
 import { setupActivePinia } from "@ogw_tests/utils";
+import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useScenesStore } from "@ogw_front/stores/scenes";
@@ -141,6 +142,25 @@ describe("camera link", () => {
     });
 
     expect(linkedCamera.getPosition()).toStrictEqual(LINKED_POSITION);
+  });
+
+  test("a failing linked scene is reported, not ignored", async () => {
+    mockViewer();
+    createdViewer("scene_1");
+    const addError = vi.spyOn(useFeedbackStore(), "add_error");
+    vi.spyOn(useHybridViewerStore("scene_2"), "setCameraOptions").mockRejectedValue(
+      new Error("target failed"),
+    );
+    Object.assign(useHybridViewerStore("scene_1").camera_options, CAMERA_OPTIONS);
+
+    await useScenesStore().propagateCamera("scene_1");
+
+    expect(addError).toHaveBeenCalledWith(
+      expect.any(Number),
+      "camera link from scene scene_1 to scene scene_2",
+      expect.any(String),
+      expect.stringContaining("target failed"),
+    );
   });
 
   test("propagateCamera ignores unlinked scenes", async () => {
