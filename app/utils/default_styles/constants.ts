@@ -20,8 +20,9 @@ const POINTS_DEFAULT_VISIBILITY = true;
 const POINTS_DEFAULT_SIZE = 10;
 const POINTS_DEFAULT_COLOR: ColorRGBA = { red: 20, green: 20, blue: 20, alpha: 1 };
 const EDGES_DEFAULT_VISIBILITY = true;
-const EDGES_DEFAULT_WIDTH = 2;
-const EDGES_DEFAULT_COLOR: ColorRGBA = { red: 20, green: 20, blue: 20, alpha: 1 };
+const EDGES_DEFAULT_WIDTH = 1;
+// Thin translucent wireframe: shows the mesh without hiding the colors under it
+const EDGES_DEFAULT_COLOR: ColorRGBA = { red: 20, green: 20, blue: 20, alpha: 0.25 };
 // Edges are the geometry of a curve, not a wireframe drawn over it: they keep a bold opaque stroke
 const CURVE_EDGES_DEFAULT_WIDTH = 2;
 const CURVE_EDGES_DEFAULT_COLOR: ColorRGBA = { red: 20, green: 20, blue: 20, alpha: 1 };
