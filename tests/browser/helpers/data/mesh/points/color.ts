@@ -9,6 +9,7 @@ import {
   setFeatureOpacity,
   setFeaturePasteColorInput,
 } from "#browser_helpers/data/helpers/color";
+import { pickScreenColor } from "#browser_helpers/data/helpers/screen_color";
 
 async function setMeshPointsOpacity(window: Page, percent: number): Promise<void> {
   await setFeatureOpacity(window, meshViewerObjectType, pointsFeatureName, percent);
@@ -37,6 +38,10 @@ async function pasteMeshPointsColorInput(
   await setFeaturePasteColorInput(window, meshViewerObjectType, pointsFeatureName, container);
 }
 
+async function pickMeshPointsScreenColor(window: Page, sRGBHex: string): Promise<void> {
+  await pickScreenColor(window, `${meshViewerObjectType}${pointsFeatureName}Menu`, sRGBHex);
+}
+
 async function setMeshPointsColoringStyle(window: Page, style: string): Promise<void> {
   await setFeatureColoringStyle(window, meshViewerObjectType, pointsFeatureName, style);
 }
@@ -44,6 +49,7 @@ async function setMeshPointsColoringStyle(window: Page, style: string): Promise<
 export {
   copyMeshPointsColor,
   pasteMeshPointsColorInput,
+  pickMeshPointsScreenColor,
   setMeshPointsColor,
   setMeshPointsColorInput,
   setMeshPointsColorWithSlider,
