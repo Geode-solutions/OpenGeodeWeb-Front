@@ -44,6 +44,7 @@ provideSceneId(sceneId);
 }
 .scene-body {
   position: relative;
+  container: scene-body / inline-size;
   flex: 1 1 0;
   min-height: 0;
 }

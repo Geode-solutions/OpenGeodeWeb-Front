@@ -78,12 +78,21 @@ async function addScene(mode: SceneMode): Promise<void> {
 </template>
 
 <style scoped>
-/* Next to the view toolbar, clear of the tree view on the left */
+/* At the top center of the scene; a narrow scene moves it next to the view toolbar,
+   clear of the tree view on the left */
 .scene-overlay {
   position: absolute;
   top: 22px;
-  right: 68px;
+  left: 50%;
   z-index: 5;
+  transform: translateX(-50%);
+}
+@container scene-body (max-width: 900px) {
+  .scene-overlay {
+    right: 68px;
+    left: auto;
+    transform: none;
+  }
 }
 .scene-overlay-name {
   opacity: 0.8;
