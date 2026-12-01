@@ -22,6 +22,7 @@ import {
   duplicateSceneStores,
 } from "@ogw_internal/stores/scenes/scene_stores";
 import { joinLink, leaveLinks, linkedScenes } from "@ogw_internal/stores/scenes/links";
+import { forgetOrientationMarker } from "@ogw_front/composables/orientation_overlay";
 import { openViewerScene } from "@ogw_internal/stores/scenes/viewer_scene";
 import { propagateToLinkedScenes } from "@ogw_internal/stores/scenes/camera_link";
 import { useImportState } from "@ogw_internal/stores/scenes/import_state";
@@ -106,6 +107,8 @@ export const useScenesStore = defineStore("scenes", () => {
       schema: viewerSchemas.delete_scene,
       params: { scene_id: sceneId },
     });
+    useViewerStore().forget_view_size(sceneId);
+    forgetOrientationMarker(sceneId);
     links.value = leaveLinks(links.value, sceneId);
     const closedContent = contents.value[sceneId] ?? [];
     scenes.value = scenes.value.filter((scene) => scene.id !== sceneId);

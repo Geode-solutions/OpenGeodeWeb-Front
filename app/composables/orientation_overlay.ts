@@ -77,6 +77,11 @@ function useOrientationMarkerVisible(sceneId: SceneId): Readonly<Ref<boolean>> {
   return computed(() => orientationMarkersHidden.value[sceneId] !== true);
 }
 
+// A closed scene keeps no state
+function forgetOrientationMarker(sceneId: SceneId): void {
+  Reflect.deleteProperty(orientationMarkersHidden.value, sceneId);
+}
+
 // The viewer keeps the visibility for its own marker (scene screenshots), the overlay follows it
 async function setOrientationMarkerVisibility(
   sceneId: SceneId,
@@ -124,6 +129,7 @@ async function withViewerMarker<Result>(
 
 export {
   NO_VIEWER_MARKER,
+  forgetOrientationMarker,
   hideViewerMarker,
   hideViewerMarkerRequest,
   isOrientationOverlayEnabled,

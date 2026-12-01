@@ -101,6 +101,18 @@ function useGlassStyles(
   });
 }
 
+// The stores of the scene this component is shown in
+function useSceneStores(): {
+  hybridViewerStore: ReturnType<typeof useHybridViewerStore>;
+  treeviewStore: ReturnType<typeof useTreeviewStore>;
+} {
+  const sceneId = useSceneId();
+  return {
+    hybridViewerStore: useHybridViewerStore(sceneId),
+    treeviewStore: useTreeviewStore(sceneId),
+  };
+}
+
 // oxlint-disable max-lines-per-function
 function useAdaptiveStyles(
   target: AdaptiveStylesTarget,
@@ -109,8 +121,7 @@ function useAdaptiveStyles(
   adaptiveStyles: ComputedRef<GlassStyles>;
   brightness: Ref<BrightnessRange>;
 } {
-  const hybridViewerStore = useHybridViewerStore(useSceneId());
-  const treeviewStore = useTreeviewStore(useSceneId());
+  const { hybridViewerStore, treeviewStore } = useSceneStores();
 
   const targetAsRefLike = isRefLike(target) ? target : undefined;
   const isCoordinates =
