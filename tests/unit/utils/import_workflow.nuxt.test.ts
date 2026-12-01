@@ -22,7 +22,7 @@ vi.setConfig({ testTimeout: 10_000 });
 function showScene(): void {
   useScenesStore().$patch((state) => {
     state.scenes = [{ id: "scene_1", name: "Scene 1", view_id: "view_scene_1" }];
-    state.contents = { scene_1: [] };
+    state.contents = { scene_1: ["brep_id"] };
   });
 }
 

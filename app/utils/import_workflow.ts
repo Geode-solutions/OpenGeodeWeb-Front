@@ -5,13 +5,13 @@ import { consola } from "consola";
 // Local imports
 import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
 import { type SceneId, useScenesStore } from "@ogw_front/stores/scenes";
+import { reloadObject, scenesShowing } from "@ogw_front/utils/reload_object";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { GeodeObjectTyped } from "@ogw_front/types/identifiers";
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import { importItem } from "@ogw_front/utils/import_item";
-import { reloadObject } from "@ogw_front/utils/reload_object";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -49,13 +49,6 @@ async function importFile(
 
 function isSceneEmpty(sceneId: SceneId): boolean {
   return Object.keys(useHybridViewerStore(sceneId).hybridDb).length === 0;
-}
-
-// The scenes that show at least one of the data, whether imported there or through a content link
-function scenesShowing(dataIds: readonly string[]): SceneId[] {
-  return Object.entries(useScenesStore().contents)
-    .filter(([, content]) => content.some((id) => dataIds.includes(id)))
-    .map(([id]) => id);
 }
 
 async function importFiles(files: readonly FileToImport[], sceneId: SceneId): Promise<string[]> {
