@@ -39,7 +39,8 @@ async function resizeView(sceneId: SceneId, width: number, height: number): Prom
   await nextTick();
   openGLRenderWindow.setSize(width, height);
   if (viewStream.value) {
-    viewStream.value.setSize(width, height);
+    // The server render window is resized before the scene is rendered again
+    await viewStream.value.setSize(width, height);
   }
   // Size of the server render window, used as the default screenshot size
   viewerStore.set_view_size(sceneId, Math.round(width), Math.round(height));

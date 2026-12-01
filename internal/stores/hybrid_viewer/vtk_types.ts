@@ -40,7 +40,7 @@ interface HoverData extends ModelIdentified {
 
 // The image stream object returned by vtk.js's ImageStream.createViewStream(); vtk.js's own vtkViewStream type declares `onImageReady` with a zero-arg callback, which doesn't match how it's actually invoked at runtime (with the decoded image), so this describes the shape as it's actually used here.
 interface ViewStreamLike {
-  setSize: (width: number, height: number) => void;
+  setSize: (width: number, height: number) => unknown;
   onImageReady: (callback: (event: { image: unknown }) => void) => void;
   // Stops observing the view's images
   delete: () => void;
