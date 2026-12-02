@@ -1,13 +1,19 @@
 <script setup lang="ts">
+import type { Count, Pixels } from "@ogw_front/types/ui";
+import { type TreeMenuPayload, viewHeader, viewModelId } from "@ogw_front/utils/treeview";
+import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import GlobalObjects from "@ogw_front/components/Viewer/ObjectTree/Views/GlobalObjects.vue";
+import type { ModelId } from "@ogw_front/types/identifiers";
 import ModelTree from "@ogw_front/components/Viewer/ObjectTree/Views/ModelTree.vue";
-import type { TreeMenuPayload } from "@ogw_front/utils/treeview";
+import PhysicalPropertiesTree from "@ogw_front/components/Viewer/ObjectTree/Views/PhysicalPropertiesTree.vue";
+import type { TreeViewIndex } from "@ogw_front/types/tree";
 import ViewerObjectTreeBox from "@ogw_front/components/Viewer/ObjectTree/Box.vue";
-import { geodeObjectImage } from "@ogw_front/assets/geode_objects";
 import { useAdaptiveStyles } from "@ogw_front/composables/use_adaptive_styles";
 import { useModelHeaderHover } from "@ogw_front/composables/model_header_hover";
 import { useModelTreeDrag } from "@ogw_front/composables/model_tree_drag";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+
+// The props of the layout of the objects tree and of the model trees
 
 const WIDTH_MIN = 100;
 const HEIGHT_MIN = 150;
@@ -20,11 +26,10 @@ const AUTO_CLOSE_THRESHOLD = 80;
 // Apps can align the panels on their own shape system (fallbacks: the former look)
 const PANEL_RADIUS = "var(--ogw-viewer-panel-radius, 16px)";
 
-interface Props {
-  containerWidth: number;
+interface ObjectTreeLayoutProps {
+  containerWidth: Pixels;
 }
-
-const { containerWidth } = defineProps<Props>();
+const { containerWidth } = defineProps<ObjectTreeLayoutProps>();
 
 const treeviewStore = useTreeviewStore();
 const { onModelHeaderEnter, onModelHeaderLeave } = useModelHeaderHover();
@@ -34,13 +39,12 @@ const { draggedId, dropTargetId, onDragStart, onDragOver, onDragEnd, onDrop, dro
 interface Emits {
   "show-menu": [payload: TreeMenuPayload];
 }
-
 const emit = defineEmits<Emits>();
 
 const activityBar = useTemplateRef("activity-bar");
 const { adaptiveStyles: activityBarAdaptiveStyles } = useAdaptiveStyles(activityBar);
 
-const maxWidth = computed<number>(() => containerWidth * MAX_PANEL_WIDTH_RATIO);
+const maxWidth = computed<Pixels>(() => containerWidth * MAX_PANEL_WIDTH_RATIO);
 
 const mainView = computed(() => treeviewStore.opened_views.find((view) => view.id === "main"));
 const additionalViews = computed(() =>
@@ -61,7 +65,7 @@ const totalWidth = computed<string>(() => {
   return `${firstColWidth + secondColWidth + gap}px`;
 });
 
-const rowHeights = computed<number[]>({
+const rowHeights = computed<Pixels[]>({
   get: () => treeviewStore.rowHeights,
   set: (val) => treeviewStore.setRowHeights(val),
 });
@@ -76,7 +80,7 @@ watch(
   { immediate: true },
 );
 
-watch([maxWidth, (): number => shownViews.value.length], ([newMax]): void => {
+watch([maxWidth, (): Count => shownViews.value.length], ([newMax]): void => {
   const hasAdditional = shownViews.value.length > 0;
   const gap = hasAdditional ? GAP_WIDTH : 0;
   const total =
@@ -98,7 +102,7 @@ watch([maxWidth, (): number => shownViews.value.length], ([newMax]): void => {
   }
 });
 
-function modelGeodeId(modelId: string): string | undefined {
+function modelGeodeId(modelId: ModelId): GeodeId | undefined {
   for (const group of treeviewStore.items) {
     const child = group.children.find((item) => item.id === modelId);
     if (child) {
@@ -171,7 +175,7 @@ function onAdditionalResizeStart(event: MouseEvent): void {
   document.addEventListener("mouseup", stopResize, { signal: listeners.signal });
 }
 
-function onVerticalResizeStart(event: MouseEvent, index: number): void {
+function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
   const startY = event.clientY;
   const startHeight1 = rowHeights.value[index] ?? 0;
   const startHeight2 = rowHeights.value[index + 1] ?? 0;
@@ -266,14 +270,17 @@ function onVerticalResizeStart(event: MouseEvent, index: number): void {
             icon
             variant="text"
             density="comfortable"
-            v-tooltip="view.collapsed === true ? `Show ${view.title}` : `Collapse ${view.title}`"
+            v-tooltip="`${view.collapsed === true ? 'Show' : 'Collapse'} ${viewHeader(view).label}`"
             @click="treeviewStore.toggleCollapsed(view.id)"
-            @mouseenter="onModelHeaderEnter(view.id)"
-            @mouseleave="onModelHeaderLeave(view.id)"
+            @mouseenter="onModelHeaderEnter(viewModelId(view))"
+            @mouseleave="onModelHeaderLeave(viewModelId(view))"
           >
+            <v-icon v-if="viewHeader(view).fontIcon" size="22">
+              {{ viewHeader(view).fontIcon }}
+            </v-icon>
             <v-img
-              v-if="view.geode_object_type"
-              :src="geodeObjectImage(view.geode_object_type)"
+              v-else-if="viewHeader(view).icon"
+              :src="viewHeader(view).icon"
               width="22"
               height="22"
               class="model-tree-toggle-icon"
@@ -330,23 +337,27 @@ function onVerticalResizeStart(event: MouseEvent, index: number): void {
             @drop="onDrop(view.id)"
           >
             <ViewerObjectTreeBox
-              :title="view.title"
-              :icon="view.geode_object_type ? geodeObjectImage(view.geode_object_type) : undefined"
+              :title="viewHeader(view).title"
+              :icon="viewHeader(view).icon"
+              :font-icon="viewHeader(view).fontIcon"
               :scroll-top="view.scrollTop"
               closable
               :border-radius="`0 ${index === 0 ? PANEL_RADIUS : '0'} ${index === shownViews.length - 1 ? PANEL_RADIUS : '0'} 0`"
               :border-left="false"
               :accent="
                 view.color
-                  ? { color: view.color, highlighted: treeviewStore.hoveredModelId === view.id }
+                  ? {
+                      color: view.color,
+                      highlighted: treeviewStore.hoveredModelId === viewModelId(view),
+                    }
                   : undefined
               "
               @close="treeviewStore.closeView(view.id)"
               @dragstart="onDragStart(view.id)"
               @dragend="onDragEnd"
               @update:scroll-top="treeviewStore.setScrollTop(view.id, $event)"
-              @header-enter="onModelHeaderEnter(view.id)"
-              @header-leave="onModelHeaderLeave(view.id)"
+              @header-enter="onModelHeaderEnter(viewModelId(view))"
+              @header-leave="onModelHeaderLeave(viewModelId(view))"
             >
               <template #tooltip>
                 <div data-testid="modelTreeTooltip" class="d-flex flex-column ga-1 text-caption">
@@ -354,12 +365,19 @@ function onVerticalResizeStart(event: MouseEvent, index: number): void {
                   <span v-if="view.geode_object_type">
                     <strong class="mr-1">Type:</strong>{{ view.geode_object_type }}
                   </span>
-                  <span v-if="modelGeodeId(view.id)">
-                    <strong class="mr-1">ID:</strong>{{ modelGeodeId(view.id) }}
+                  <span v-if="modelGeodeId(viewModelId(view))">
+                    <strong class="mr-1">ID:</strong>{{ modelGeodeId(viewModelId(view)) }}
                   </span>
                 </div>
               </template>
+              <PhysicalPropertiesTree
+                v-if="view.type === 'physical_properties'"
+                data-testid="physicalPropertiesObjectTree"
+                :model-id="viewModelId(view)"
+                :view-id="view.id"
+              />
               <ModelTree
+                v-else
                 data-testid="modelComponentsObjectTree"
                 :id="view.id"
                 @show-menu="emit('show-menu', $event)"

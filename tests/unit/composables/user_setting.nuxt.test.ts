@@ -54,6 +54,7 @@ describe("user setting", () => {
 
     setting.value = [...setting.value, LAMBERT];
     await nextTick();
+
     expect(localStorage.getItem("ogw-testList")).toBe(JSON.stringify([LAMBERT]));
   });
 
@@ -62,19 +63,24 @@ describe("user setting", () => {
 
     setting.value = "2024";
     await nextTick();
+
     expect(localStorage.getItem("ogw-testText")).toBe(JSON.stringify("2024"));
     expect(useUserSetting(textSetting).value).toBe("2024");
   });
 
   test("reads a string stored raw by a previous version", () => {
     localStorage.setItem("test-theme", "dark");
+
     expect(useUserSetting(themeSetting).value).toBe("dark");
   });
 
   test("falls back on an invalid stored value", () => {
     localStorage.setItem("ogw-testList", "{not json");
+
     expect(useUserSetting(listSetting).value).toStrictEqual([]);
+
     localStorage.setItem("ogw-testList", '[{"code":1}]');
+
     expect(useUserSetting(listSetting).value).toStrictEqual([]);
   });
 
@@ -84,12 +90,14 @@ describe("user setting", () => {
 
     first.value = [LAMBERT];
     await nextTick();
+
     expect(second.value).toStrictEqual([LAMBERT]);
   });
 
   test("accepts the same definition twice", () => {
     const options = { key: "dup", schema: z.array(z.string()), fallback: [] };
     defineUserSetting(options);
+
     expect(() => defineUserSetting({ ...options, schema: z.array(z.string()) })).not.toThrow();
   });
 
@@ -99,6 +107,7 @@ describe("user setting", () => {
       schema: z.array(z.string()),
       fallback: [],
     });
+
     expect(() =>
       defineUserSetting({
         key: "taken",
@@ -131,8 +140,10 @@ describe("user setting on desktop", () => {
     const setting = useUserSetting(listSetting);
 
     expect(setting.value).toStrictEqual([LAMBERT]);
+
     setting.value = [...setting.value, UTM];
     await nextTick();
+
     expect(writeSettings).toHaveBeenCalledWith({ testList: [LAMBERT, UTM] });
     expect(localStorage.getItem("ogw-testList")).toBeNull();
   });
@@ -148,16 +159,19 @@ describe("user setting on desktop", () => {
 
     setting.value = reactive([LAMBERT, UTM]);
     await nextTick();
+
     expect(sent).toStrictEqual([{ testList: [LAMBERT, UTM] }]);
   });
 
   test("shares one value between callers", () => {
     mockDesktop({});
+
     expect(useUserSetting(listSetting)).toBe(useUserSetting(listSetting));
   });
 
   test("falls back on an invalid desktop value", () => {
     mockDesktop({ testTheme: "solarized" });
+
     expect(useUserSetting(themeSetting).value).toBe("light");
   });
 });

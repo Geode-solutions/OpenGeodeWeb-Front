@@ -1,7 +1,9 @@
+import type { ColorMode, CssColor } from "@ogw_front/types/ui";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 
 const RGB_MAX = 255;
 const PERCENT_MAX = 100;
+const HEX_RADIX = 16;
 
 function parseComponent(val: string, max = RGB_MAX): number {
   if (val.endsWith("%")) {
@@ -24,7 +26,7 @@ function parseAlpha(alphaText: string | undefined): number {
   return Math.min(1, Math.max(0, roundedAlpha));
 }
 
-function parseColorString(colorText: string): ColorRGBA | undefined {
+function parseColorString(colorText: CssColor): ColorRGBA | undefined {
   if (colorText === "") {
     return undefined;
   }
@@ -47,7 +49,22 @@ function parseColorString(colorText: string): ColorRGBA | undefined {
   return { red, green, blue, alpha };
 }
 
-function formatColorString(color: ColorRGBA, mode: string): string {
+// A "#rrggbb" color, as the browser eye dropper gives it, to opaque 0-255 channels
+function parseHexColor(hex: CssColor): ColorRGBA | undefined {
+  const match = /^#(?<red>[\da-f]{2})(?<green>[\da-f]{2})(?<blue>[\da-f]{2})$/iu.exec(hex.trim());
+  if (!match?.groups) {
+    return undefined;
+  }
+  const { red = "", green = "", blue = "" } = match.groups;
+  return {
+    red: Number.parseInt(red, HEX_RADIX),
+    green: Number.parseInt(green, HEX_RADIX),
+    blue: Number.parseInt(blue, HEX_RADIX),
+    alpha: 1,
+  };
+}
+
+function formatColorString(color: ColorRGBA, mode: ColorMode): CssColor {
   const { red, green, blue, alpha } = color;
   const roundRed = Math.round(red);
   const roundGreen = Math.round(green);
@@ -57,4 +74,4 @@ function formatColorString(color: ColorRGBA, mode: string): string {
     : `rgba(${roundRed}, ${roundGreen}, ${roundBlue}, ${alpha})`;
 }
 
-export { parseColorString, formatColorString };
+export { parseColorString, parseHexColor, formatColorString };

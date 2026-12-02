@@ -79,10 +79,12 @@ describe("crs align tool scope", () => {
     const utm = { authority: "EPSG", code: "32631", name: "WGS 84 / UTM zone 31N" };
     const { wrapper, wells } = mountWithWells(LAMBERT);
     useCrsStore().setProjectCrs(utm);
+
     expect(wrapper.find('[data-testid="crsAlignScope-all"] input').element).toHaveProperty(
       "checked",
       true,
     );
+
     await applyPoints(wrapper);
 
     expect(alignCrs).toHaveBeenCalledWith(
@@ -98,6 +100,7 @@ describe("crs align tool scope", () => {
       utm,
     );
     expect(success).toHaveBeenCalledWith("Data georeferenced (2 items)");
+
     wrapper.unmount();
   });
 
@@ -106,10 +109,12 @@ describe("crs align tool scope", () => {
     useCrsStore().openCrsAlign({ ...item, crs: LAMBERT });
     const wrapper = mount(CrsAlign, { global: { plugins: [vuetify] } });
     await flushPromises();
+
     expect(wrapper.find('[data-testid="crsAlignScope-one"] input').element).toHaveProperty(
       "checked",
       true,
     );
+
     wrapper.unmount();
   });
 
@@ -128,6 +133,7 @@ describe("crs align tool scope", () => {
       // The map is the only georeferenced data: the project is in its crs
       LAMBERT,
     );
+
     wrapper.unmount();
   });
 });

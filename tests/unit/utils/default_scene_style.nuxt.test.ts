@@ -24,6 +24,7 @@ describe("default scene style", () => {
 
   test("uses the OpenGeodeWeb colors when the app sets none", () => {
     const style = getDefaultSceneStyle();
+
     expect(style.background_color).toStrictEqual(SCENE_DEFAULT_BACKGROUND_COLOR);
     expect(style.text.color).toStrictEqual(SCENE_DEFAULT_TEXT_COLOR);
   });
@@ -31,6 +32,7 @@ describe("default scene style", () => {
   test("uses the app scene colors", () => {
     setSceneColors({ background: BRAND_BACKGROUND, text: BRAND_TEXT });
     const style = getDefaultSceneStyle();
+
     expect(style.background_color).toStrictEqual(BRAND_BACKGROUND);
     expect(style.text.color).toStrictEqual(BRAND_TEXT);
   });
@@ -38,12 +40,15 @@ describe("default scene style", () => {
   test("copies the colors, so a style change does not alter the defaults", () => {
     setSceneColors({ background: BRAND_BACKGROUND });
     getDefaultSceneStyle().background_color.red = 0;
+
     expect(getDefaultSceneStyle().background_color).toStrictEqual(BRAND_BACKGROUND);
   });
 
   test("gives the brightness of the app background until a viewer image is sampled", () => {
     expect(defaultBackgroundBrightness()).toBeCloseTo(OGW_BACKGROUND_BRIGHTNESS);
+
     setSceneColors({ background: BRAND_BACKGROUND });
+
     expect(defaultBackgroundBrightness()).toBeCloseTo(BRAND_BACKGROUND_BRIGHTNESS);
   });
 });

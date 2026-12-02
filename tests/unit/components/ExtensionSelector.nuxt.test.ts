@@ -52,12 +52,15 @@ describe("extension selector", () => {
       global: {
         plugins: [vuetify, pinia],
       },
-      props: { geode_object_type: "BRep", filenames: ["test.toto"] },
+      props: { geodeObjectType: "BRep", filenames: ["test.toto"] },
     });
     await nextTick();
+
     expect(wrapper.exists()).toBe(true);
+
     const v_card = wrapper.findAllComponents(components.VCard);
     await v_card[SECOND_INDEX]?.trigger("click");
+
     expect(wrapper.emitted()).toHaveProperty("update_values");
     expect(wrapper.emitted<unknown[]>().update_values).toHaveLength(EXPECTED_LENGTH);
     expect(wrapper.emitted<unknown[]>().update_values?.[FIRST_INDEX]?.[FIRST_INDEX]).toStrictEqual({

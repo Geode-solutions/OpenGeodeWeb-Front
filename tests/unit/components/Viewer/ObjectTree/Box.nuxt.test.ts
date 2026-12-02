@@ -18,14 +18,18 @@ async function mountBox(props: Record<string, unknown>): Promise<VueWrapper> {
 describe("model tree box", () => {
   test("shows its color stripe, highlighted on demand", async () => {
     const wrapper = await mountBox({ accent: { color: "#E53935", highlighted: false } });
+
     expect(wrapper.find('[data-testid="treeBoxAccent"]').exists()).toBe(true);
     expect(wrapper.classes()).not.toContain("is-highlighted");
+
     await wrapper.setProps({ accent: { color: "#E53935", highlighted: true } });
+
     expect(wrapper.classes()).toContain("is-highlighted");
   });
 
   test("has no stripe without an accent", async () => {
     const wrapper = await mountBox({});
+
     expect(wrapper.find('[data-testid="treeBoxAccent"]').exists()).toBe(false);
     expect(wrapper.classes()).not.toContain("is-highlighted");
   });
@@ -35,6 +39,7 @@ describe("model tree box", () => {
     const header = wrapper.get(".tree-box-header");
     await header.trigger("mouseenter");
     await header.trigger("mouseleave");
+
     expect(wrapper.emitted("header-enter")).toHaveLength(1);
     expect(wrapper.emitted("header-leave")).toHaveLength(1);
   });

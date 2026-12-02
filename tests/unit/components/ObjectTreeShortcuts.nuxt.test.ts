@@ -5,6 +5,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 // Local imports
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
+import { alwaysViewable } from "@ogw_tests/unit/helpers/object_tree";
 
 const items = [
   {
@@ -57,9 +58,18 @@ describe("object tree keyboard shortcuts", () => {
   test.each(cases)("$name", async ({ props, event, expected }) => {
     const wrapper = await mountSuspended(CommonTreeView, {
       global: { plugins: [vuetify, pinia] },
-      props: { items, ...props },
+      props: {
+        items,
+        selected: [],
+        active: [],
+        scrollTop: 0,
+        options: {},
+        isRowViewable: alwaysViewable,
+        ...props,
+      },
     });
     await wrapper.find(".common-tree-view-wrapper").trigger("keydown", event);
+
     expect(wrapper.emitted("update:active")?.at(-1)).toStrictEqual(expected);
   });
 });

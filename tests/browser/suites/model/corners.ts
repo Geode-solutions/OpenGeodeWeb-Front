@@ -1,6 +1,7 @@
 // Node imports
 
 // Third party imports
+import { expect } from "@playwright/test";
 
 // Local imports
 import {
@@ -75,6 +76,9 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   test("corners vertex attribute all corners", async ({ window }) => {
     await expandMeshComponentType(window, "Corners");
     await openModelComponentContextMenu(window, "00000000-", 0);
+    // Corners are points themselves: only the style options
+    await expect(window.getByTestId("modelEdgesMenu")).toHaveCount(0);
+    await expect(window.getByTestId("modelPointsMenu")).toHaveCount(0);
     await setModelPointsVertexAttribute(window, vertexAttributeName, { item: 0, colorMap: "vikO" });
     await moveMouseOutOfTheWay(window);
   });

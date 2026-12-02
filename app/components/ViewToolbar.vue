@@ -8,6 +8,7 @@ import Ruler from "@ogw_front/components/Ruler.vue";
 import Screenshot from "@ogw_front/components/Screenshot.vue";
 import ShrinkFilter from "@ogw_front/components/ShrinkFilter.vue";
 import ThresholdFilter from "@ogw_front/components/ThresholdFilter.vue";
+import type { ZScale } from "@ogw_front/types/geometry";
 import ZScaling from "@ogw_front/components/ZScaling.vue";
 import { onKeyStroke } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -27,7 +28,7 @@ const {
   showThresholdFilter,
   showRuler,
 } = tools;
-const zScale = ref<number>(hybridViewerStore.zScale);
+const zScale = ref<ZScale>(hybridViewerStore.zScale);
 const openSubMenus = ref<Record<string, boolean>>({});
 const camera_options = useViewToolbarOptions(tools);
 
@@ -45,17 +46,15 @@ async function handleZScalingClose(): Promise<void> {
 
 onKeyStroke("Escape", () => {
   const openMenuKeys = Object.keys(openSubMenus.value).filter((key) => openSubMenus.value[key]);
-  if (openMenuKeys.length > 0) {
-    for (const key of openMenuKeys) {
-      openSubMenus.value[key] = false;
-    }
+  for (const key of openMenuKeys) {
+    openSubMenus.value[key] = false;
   }
 });
 </script>
 
 <template>
   <v-container :class="[$style.floatToolbar, 'pa-0', 'view-toolbar']" width="auto">
-    <v-row v-for="camera_option in camera_options" :key="camera_option.testId" dense>
+    <v-row v-for="camera_option in camera_options" :key="camera_option.testId" density="compact">
       <v-col>
         <v-menu
           v-if="camera_option.menu && !camera_option.action"
@@ -75,7 +74,7 @@ onKeyStroke("Escape", () => {
             />
           </template>
           <v-card class="pa-1 mr-2" elevation="4" rounded="pill">
-            <v-row dense>
+            <v-row density="compact">
               <v-col v-for="item in camera_option.menu" :key="item.title">
                 <ActionButton
                   :data-testid="item.testId"

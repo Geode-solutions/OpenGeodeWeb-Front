@@ -19,6 +19,7 @@ describe("toErrorFeedback()", () => {
       statusText: "BAD REQUEST",
       _data: { code: BAD_REQUEST, name: "Bad Request", description },
     };
+
     expect(toErrorFeedback(response)).toStrictEqual({
       code: BAD_REQUEST,
       name: "Bad Request",
@@ -44,6 +45,7 @@ describe("toErrorFeedback()", () => {
         trace: "Traceback (most recent call last): ...",
       },
     };
+
     expect(toErrorFeedback(error)).toStrictEqual({
       code: WSLINK_EXCEPTION,
       name: "ValueError",
@@ -53,6 +55,7 @@ describe("toErrorFeedback()", () => {
 
   test("wslink error without exception", () => {
     const error = { code: WSLINK_EXCEPTION, message: "Unregistered method called" };
+
     expect(toErrorFeedback(error)).toStrictEqual({
       code: WSLINK_EXCEPTION,
       name: "Error",
@@ -85,6 +88,7 @@ describe("reportError()", () => {
   test("adds one error feedback", () => {
     const feedbackStore = useFeedbackStore();
     reportError("/test", { status: BAD_REQUEST, _data: { name: "Bad Request", description } });
+
     expect(feedbackStore.feedbacks).toHaveLength(1);
     expect(feedbackStore.feedbacks[0]).toMatchObject({
       type: "error",

@@ -100,6 +100,7 @@ describe("upload_file", () => {
         response_value = response.test;
       },
     });
+
     expect(feedbackStore.feedbacks).toHaveLength(ZERO);
     expect(response_value).toBe("ok");
   });
@@ -173,6 +174,7 @@ describe("upload_file", () => {
       },
     });
     const file = new File(["fake_file"], "fake_file.txt");
+
     await expect(backStore.upload(file)).rejects.toThrow(String(BAD_REQUEST));
     expect(feedbackStore.feedbacks).toHaveLength(ONE);
     expect(feedbackStore.feedbacks[ZERO]).toMatchObject({

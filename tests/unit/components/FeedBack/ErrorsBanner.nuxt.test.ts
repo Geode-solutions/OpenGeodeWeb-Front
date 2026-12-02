@@ -21,10 +21,13 @@ describe("feedback error banner", () => {
     const reload_spy = vi.spyOn(wrapper.vm, "reload");
     const feedbackStore = useFeedbackStore();
     feedbackStore.set_server_error(true);
+
     expect(feedbackStore.server_error).toBe(true);
+
     await wrapper.vm.$nextTick();
     const v_btn = wrapper.findAll(".v-btn");
     await v_btn[0]?.trigger("click");
+
     expect(reload_spy).toHaveBeenCalledTimes(CALLED_TIMES);
   });
 
@@ -37,6 +40,7 @@ describe("feedback error banner", () => {
     const feedbackStore = useFeedbackStore();
     const v_btn = wrapper.findAll(".v-btn");
     await v_btn[1]?.trigger("click");
+
     expect(feedbackStore.server_error).toBe(false);
   });
 });

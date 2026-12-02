@@ -56,8 +56,10 @@ describe("feedback snackers", () => {
     const wrapper = mountSnackers(pinia);
 
     expect(feedbackStore.feedbacks).toHaveLength(1);
+
     const v_btn = wrapper.findComponent(components.VBtn);
     await v_btn.trigger("click");
+
     expect(feedbackStore.feedbacks).toHaveLength(0);
   });
 

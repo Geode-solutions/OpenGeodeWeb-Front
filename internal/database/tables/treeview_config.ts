@@ -1,25 +1,36 @@
-import type { GeodeObjectTyped } from "@ogw_front/types/identifiers";
+import type { CssColor, Pixels, Title } from "@ogw_front/types/ui";
+import type {
+  GeodeObjectTyped,
+  ModelId,
+  TreeNodeId,
+  TreeViewId,
+} from "@ogw_front/types/identifiers";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { TableDefinition } from "./table_definition";
+import type { TreeviewConfigId } from "@ogw_internal/database/types";
 
 interface OpenedView extends Partial<GeodeObjectTyped> {
-  type: "object" | "component";
-  id: string;
-  title: string;
-  scrollTop: number;
-  opened: string[];
+  // The objects tree, the model tree (mesh components) of a model, or its physical properties
+  type: "object" | "component" | "physical_properties";
+  id: TreeViewId;
+  // The model of a physical properties tree: a model tree has the id of its model
+  model_id?: ModelId;
+  title: Title;
+  scrollTop: Pixels;
+  opened: TreeNodeId[];
   // Ties a model tree to its row in the objects tree
-  color?: string;
+  color?: CssColor;
   // A model tree reduced to its button in the activity bar: still open, with its state kept
   collapsed?: boolean;
 }
 
 interface TreeviewConfigRecord {
-  id: string;
+  id: TreeviewConfigId;
   opened_views: OpenedView[];
-  panelWidth: number;
-  additionalPanelWidth: number;
-  selectionIds: string[];
-  rowHeights: number[];
+  panelWidth: Pixels;
+  additionalPanelWidth: Pixels;
+  selectionIds: DataId[];
+  rowHeights: Pixels[];
 }
 
 const treeviewConfigTable: TableDefinition = {

@@ -28,6 +28,7 @@ describe("validate schema", () => {
     () => {
       const params = {};
       const { valid, error } = validateSchema(schema, params);
+
       expect(valid).toBe(false);
       expect(error).toBe("data must have required property 'var_1'");
     },
@@ -39,6 +40,7 @@ describe("validate schema", () => {
     () => {
       const params = { var_1: "test", var_2: VAL_5 };
       const { valid, error } = validateSchema(schema, params);
+
       expect(valid).toBe(true);
       expect(error).toBe("No errors");
     },
@@ -51,6 +53,7 @@ describe("validate schema", () => {
       const params = new FormData();
       params.append("file", new Blob(["content"]), "project.vease");
       const { valid, error } = validateSchema(schema, params);
+
       expect(valid).toBe(true);
       expect(error).toBe("No errors");
     },
@@ -70,6 +73,7 @@ describe("validate schema", () => {
       };
       const params = { var_1: "test", var_2: VAL_5 };
       const { valid, error } = validateSchema(schema_with_response, params);
+
       expect(valid).toBe(true);
       expect(error).toBe("No errors");
     },

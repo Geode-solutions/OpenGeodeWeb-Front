@@ -24,9 +24,12 @@ describe("model tree drag", () => {
     const drag = useModelTreeDrag();
     drag.onDragStart("b");
     drag.dropTargetId.value = "a";
+
     expect(drag.dropSide("a")).toBe("drop-before");
     expect(drag.dropSide("c")).toBeUndefined();
+
     drag.dropTargetId.value = "c";
+
     expect(drag.dropSide("c")).toBe("drop-after");
   });
 
@@ -35,6 +38,7 @@ describe("model tree drag", () => {
     const drag = useModelTreeDrag();
     drag.onDragStart("c");
     drag.onDrop("a");
+
     expect(treeviewStore.opened_views.map((view) => view.id)).toStrictEqual([
       "main",
       "c",
@@ -50,6 +54,7 @@ describe("model tree drag", () => {
     drag.onDragStart("a");
     drag.dropTargetId.value = "b";
     drag.onDragEnd();
+
     expect(drag.draggedId.value).toBeUndefined();
     expect(drag.dropSide("b")).toBeUndefined();
   });

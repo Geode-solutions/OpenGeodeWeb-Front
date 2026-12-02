@@ -46,6 +46,7 @@ describe("object selector", () => {
     });
     const emitted = wrapper.emitted<unknown[]>();
     wrapper.unmount();
+
     // Resolved without the user: no card to choose from
     expect(emitted).toHaveProperty("update_values");
     expect(emitted.update_values).toHaveLength(EXPECTED_LENGTH);
@@ -75,12 +76,15 @@ describe("object selector", () => {
     });
     const v_card = wrapper.findComponent(components.VCard);
     const v_img = v_card.findComponent(components.VImg);
+
     expect(v_img.vm.src).toContain(`${geode_object_1}.svg`);
+
     await flushPromises();
     await v_card.trigger("click");
     await flushPromises();
     const emitted = wrapper.emitted<unknown[]>();
     wrapper.unmount();
+
     expect(v_img.vm.src).toContain(`${geode_object_1}.svg`);
     expect(emitted).toHaveProperty("update_values");
     expect(emitted.update_values).toHaveLength(EXPECTED_LENGTH);
@@ -107,10 +111,13 @@ describe("object selector", () => {
       props: { filenames: ["mesh.vtu"] },
     });
     await flushPromises();
+
     expect(wrapper.findComponent(components.VCard).exists()).toBe(false);
     expect(wrapper.find('[data-testid="perFileObjectSelector"]').exists()).toBe(false);
+
     const emitted = wrapper.emitted<unknown[]>();
     wrapper.unmount();
+
     expect(emitted.update_values).toHaveLength(EXPECTED_LENGTH);
     expect(emitted.update_values?.[FIRST_INDEX]?.[FIRST_INDEX]).toStrictEqual({
       geode_object_types: { "mesh.vtu": ["TriangulatedSurface3D", "TetrahedralSolid3D"] },
@@ -136,12 +143,17 @@ describe("object selector", () => {
       props: { filenames: ["mesh.vtu"] },
     });
     await flushPromises();
+
     expect(wrapper.emitted().update_values).toBeUndefined();
+
     const v_cards = wrapper.findAllComponents(components.VCard);
+
     expect(v_cards).toHaveLength(Object.keys(response.allowed_objects).length);
+
     await v_cards[SECOND_INDEX]?.trigger("click");
     const emitted = wrapper.emitted<unknown[]>();
     wrapper.unmount();
+
     expect(emitted.update_values).toHaveLength(EXPECTED_LENGTH);
     expect(emitted.update_values?.[FIRST_INDEX]?.[FIRST_INDEX]).toStrictEqual({
       geode_object_types: { "mesh.vtu": ["TetrahedralSolid3D"] },

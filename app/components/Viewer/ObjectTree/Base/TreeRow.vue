@@ -5,6 +5,7 @@ import type {
   SelectionConfig,
   TreeItem,
 } from "@ogw_front/composables/virtual_tree";
+import type { Count } from "@ogw_front/types/ui";
 
 interface Props {
   item: DisplayItem;
@@ -15,7 +16,6 @@ interface Props {
   // Given by the view: it knows which data a row stands for
   isRowViewable: (item: DisplayItem) => boolean;
 }
-
 const { item, itemProps, selection, isSelected, getIndeterminate, isRowViewable } =
   defineProps<Props>();
 
@@ -25,7 +25,6 @@ interface Emits {
   "hover-eye-enter": [item: unknown];
   "hover-eye-leave": [item: unknown];
 }
-
 const emit = defineEmits<Emits>();
 
 const INDENT_STEP = 10;
@@ -42,7 +41,7 @@ function isLoading(child: unknown): boolean {
     typeof child === "object" && child !== null && "loading" in child && child.loading === true
   );
 }
-const loadingChildren = computed<number>(() =>
+const loadingChildren = computed<Count>(() =>
   Array.isArray(item.raw.children)
     ? item.raw.children.filter((child) => isLoading(child)).length
     : 0,

@@ -43,6 +43,7 @@ describe("oldest crs", () => {
       { id: "utm", created_at: "3", crs: UTM },
       { id: "lambert", created_at: "2", crs: LAMBERT },
     ]);
+
     expect(oldestCrs(items)).toStrictEqual(LAMBERT);
     expect(oldestCrs([])).toBeUndefined();
   });

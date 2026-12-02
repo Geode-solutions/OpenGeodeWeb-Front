@@ -1,6 +1,7 @@
 // Node imports
 
 // Third party imports
+import { expect } from "@playwright/test";
 
 // Local imports
 import { defaultDataName, pointSetGeodeObjectType } from "#browser_helpers/constants";
@@ -10,6 +11,7 @@ import {
 } from "#browser_helpers/object_trees/main_object_tree";
 import {
   openMeshPointsMenu,
+  pickMeshPointsScreenColor,
   setMeshPointsColor,
   setMeshPointsNoDataColor,
   setMeshPointsOpacity,
@@ -28,6 +30,7 @@ const vertexAttributeName2 = "test_vertex2";
 const colorMapName = "vikO";
 const pointsOpacity = 50;
 const pointsSize = 15;
+const screenPixelColor = "#e8590c";
 
 // Shared with the apps built on this layer: each one runs it with its own test fixture and data loader
 function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
@@ -84,6 +87,11 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("points color", async ({ window }) => {
     await setMeshPointsColor(window);
+  });
+
+  test("points color from the screen", async ({ window }) => {
+    await pickMeshPointsScreenColor(window, screenPixelColor);
+    await expect(window.getByTestId("colorInput")).toHaveValue("232, 89, 12, 1");
   });
 
   test("points opacity", async ({ window }) => {

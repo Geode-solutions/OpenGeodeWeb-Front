@@ -31,6 +31,7 @@ describe("viewer context menu", () => {
     await openViewerMenu(new MouseEvent("contextmenu", { clientX: CLICK_X, clientY: CLICK_Y }));
 
     const menuStore = useMenuStore();
+
     expect(menuStore.display_menu).toBe(true);
     expect(menuStore.current_id).toBe("scene");
     expect(menuStore.current_meta_data).toStrictEqual({

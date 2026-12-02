@@ -15,6 +15,7 @@ describe("basemap attribution", () => {
     async () => {
       useBasemapStore().attribution = "© Test tiles";
       const wrapper = await mountSuspended(BasemapAttribution);
+
       expect(wrapper.html()).toContain(ATTRIBUTION);
       expect(wrapper.text()).toBe("© Test tiles");
     },
@@ -26,6 +27,7 @@ describe("basemap attribution", () => {
     async () => {
       useBasemapStore().attribution = undefined;
       const wrapper = await mountSuspended(BasemapAttribution);
+
       expect(wrapper.html()).not.toContain(ATTRIBUTION);
     },
     TIMEOUT,

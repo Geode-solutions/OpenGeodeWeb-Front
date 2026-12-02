@@ -57,6 +57,7 @@ describe("file uploader", () => {
       await v_btn.trigger("click");
       await flushPromises();
       await flushPromises();
+
       expect(
         wrapper.emitted<unknown[]>().files_uploaded?.[FIRST_INDEX]?.[FIRST_INDEX],
       ).toStrictEqual(files);
@@ -70,6 +71,7 @@ describe("file uploader", () => {
         props: { multiple: false, accept: "*.txt", files, autoUpload: true },
       });
       await flushPromises();
+
       expect(
         wrapper.emitted<unknown[]>().files_uploaded?.[FIRST_INDEX]?.[FIRST_INDEX],
       ).toStrictEqual(files);
@@ -84,6 +86,7 @@ describe("file uploader", () => {
         props: { multiple: false, accept: "*.csv", files: csv_files, autoUpload: true },
       });
       await flushPromises();
+
       expect(wrapper.emitted().files_uploaded).toBeUndefined();
       expect(wrapper.findComponent(CsvPreviewer).exists()).toBe(true);
     });

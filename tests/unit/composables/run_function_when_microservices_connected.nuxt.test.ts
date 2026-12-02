@@ -41,6 +41,7 @@ describe("when_microservices_connected_run_function", () => {
     });
     backStore.$patch({ status: Status.NOT_CONNECTED });
     viewerStore.$patch({ status: Status.NOT_CONNECTED });
+
     expect(spy).not.toHaveBeenCalled();
   });
 
@@ -52,6 +53,7 @@ describe("when_microservices_connected_run_function", () => {
     backStore.$patch({ status: Status.CONNECTED });
     viewerStore.$patch({ status: Status.CONNECTED });
     await flushPromises();
+
     expect(spy).toHaveBeenCalledWith();
   });
 });

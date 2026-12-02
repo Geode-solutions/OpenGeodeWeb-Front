@@ -49,6 +49,7 @@ describe("backStore.request()", () => {
         additionalProperties: false,
       };
       const params = { test: "hello" };
+
       await expect(useBackStore().request({ schema: invalid_schema, params })).rejects.toThrow(
         "data/test must be number",
       );
@@ -81,6 +82,7 @@ describe("backStore.request()", () => {
         handler: () => ({ result: "success" }),
       });
       await useBackStore().request({ schema, params }, callbacks);
+
       expect(errorCalled).toBe(false);
     },
     TIMEOUT,
@@ -100,6 +102,7 @@ describe("backStore.request()", () => {
           return { code: BAD_REQUEST, name: "Bad Request", description };
         },
       });
+
       await expect(backStore.request({ schema, params })).rejects.toThrow(String(BAD_REQUEST));
       expect(feedbackStore.feedbacks).toHaveLength(1);
       expect(feedbackStore.feedbacks[FIRST_INDEX]).toMatchObject({

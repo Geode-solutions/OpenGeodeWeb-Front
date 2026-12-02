@@ -20,6 +20,7 @@ const TOP_VIEW = {
 describe("visible map area", () => {
   test("a top view sees a rectangle around the focal point", () => {
     const visibleArea = visibleMapArea(TOP_VIEW, 2, 0, BASE);
+
     expect(visibleArea?.y_min).toBeCloseTo(-100);
     expect(visibleArea?.y_max).toBeCloseTo(100);
     expect(visibleArea?.x_min).toBeCloseTo(-200);
@@ -32,6 +33,7 @@ describe("visible map area", () => {
       position: [0, -100, 5] as [number, number, number],
       view_up: [0, 0, 1] as [number, number, number],
     };
+
     expect(visibleMapArea(grazing, 1, 0, BASE)).toStrictEqual({
       // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Number) is untyped by design, this is a vitest matcher.
       x_min: expect.any(Number),
@@ -49,6 +51,7 @@ describe("visible map area", () => {
       position: [5000, 5000, 100] as [number, number, number],
       focal_point: [5000, 5000, 0] as [number, number, number],
     };
+
     expect(visibleMapArea(away, 1, 0, BASE)).toBeUndefined();
   });
 
@@ -63,6 +66,7 @@ describe("visible map area", () => {
     // 1024 m over 4 tiles: 1 m per pixel
     const detail = { bounds: { x_min: 0, y_min: 0, x_max: 1024, y_max: 1024 }, columns: 4 };
     const inside = { x_min: 100, y_min: 100, x_max: 900, y_max: 900 };
+
     expect(stillSharp(detail, inside, 1)).toBe(true);
     // Zoomed in or out past one step
     expect(stillSharp(detail, inside, 0.5)).toBe(false);

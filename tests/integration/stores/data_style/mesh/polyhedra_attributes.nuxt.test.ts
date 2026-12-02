@@ -55,6 +55,7 @@ describe("mesh polyhedra", () => {
         maximum: vertex_attribute.maximum,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith({ schema, params });
       expect(dataStyleStore.meshPolyhedraVertexAttributeName(id)).toBe(vertex_attribute.name);
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -65,6 +66,7 @@ describe("mesh polyhedra", () => {
       const vertex_attribute = { name: "points", item: 2 };
       await dataStyleStore.setMeshPolyhedraVertexAttributeName(id, vertex_attribute.name);
       await dataStyleStore.setMeshPolyhedraVertexAttributeItem(id, vertex_attribute.item);
+
       expect(dataStyleStore.meshPolyhedraVertexAttributeName(id)).toBe(vertex_attribute.name);
       expect(dataStyleStore.meshPolyhedraVertexAttributeItem(id)).toBe(vertex_attribute.item);
     });
@@ -73,6 +75,7 @@ describe("mesh polyhedra", () => {
       const dataStyleStore = useDataStyleStore();
       await dataStyleStore.setMeshPolyhedraVertexAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshPolyhedraVertexAttributeColorMap(id, "budaS");
+
       expect(dataStyleStore.meshPolyhedraVertexAttributeRange(id)).toStrictEqual(range);
       expect(dataStyleStore.meshPolyhedraVertexAttributeColorMap(id)).toBe("budaS");
     });
@@ -81,6 +84,7 @@ describe("mesh polyhedra", () => {
       const dataStyleStore = useDataStyleStore();
       await dataStyleStore.setMeshPolyhedraVertexAttributeName(id, "polyhedra_around_vertex");
       await dataStyleStore.setMeshPolyhedraVertexAttributeItem(id, 0);
+
       expect(dataStyleStore.meshPolyhedraVertexAttributeName(id)).toBe("polyhedra_around_vertex");
       expect(dataStyleStore.meshPolyhedraVertexAttributeItem(id)).toBe(0);
     });
@@ -89,6 +93,7 @@ describe("mesh polyhedra", () => {
       const dataStyleStore = useDataStyleStore();
       const vertex_attribute = { name: "points", item: 2 };
       await dataStyleStore.setMeshPolyhedraVertexAttributeName(id, vertex_attribute.name);
+
       expect(dataStyleStore.meshPolyhedraVertexAttributeName(id)).toBe(vertex_attribute.name);
       expect(dataStyleStore.meshPolyhedraVertexAttributeItem(id)).toBe(vertex_attribute.item);
       expect(dataStyleStore.meshPolyhedraVertexAttributeRange(id)).toStrictEqual(range);
@@ -121,6 +126,7 @@ describe("mesh polyhedra", () => {
         maximum: polyhedron_attribute.maximum,
         no_data_color: DEFAULT_NO_DATA_COLOR,
       };
+
       expect(spy).toHaveBeenCalledWith({ schema, params });
       expect(dataStyleStore.meshPolyhedraPolyhedronAttributeName(id)).toBe(
         polyhedron_attribute.name,
@@ -133,6 +139,7 @@ describe("mesh polyhedra", () => {
       const polyhedron_attribute = { name: "tetrahedron_vertices", item: 2 };
       await dataStyleStore.setMeshPolyhedraPolyhedronAttributeName(id, polyhedron_attribute.name);
       await dataStyleStore.setMeshPolyhedraPolyhedronAttributeItem(id, polyhedron_attribute.item);
+
       expect(dataStyleStore.meshPolyhedraPolyhedronAttributeName(id)).toBe(
         polyhedron_attribute.name,
       );
@@ -145,6 +152,7 @@ describe("mesh polyhedra", () => {
       const dataStyleStore = useDataStyleStore();
       await dataStyleStore.setMeshPolyhedraPolyhedronAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshPolyhedraPolyhedronAttributeColorMap(id, "budaS");
+
       expect(dataStyleStore.meshPolyhedraPolyhedronAttributeRange(id)).toStrictEqual(range);
       expect(dataStyleStore.meshPolyhedraPolyhedronAttributeColorMap(id)).toBe("budaS");
     });
@@ -153,6 +161,7 @@ describe("mesh polyhedra", () => {
       const dataStyleStore = useDataStyleStore();
       await dataStyleStore.setMeshPolyhedraPolyhedronAttributeName(id, "tetrahedron_adjacents");
       await dataStyleStore.setMeshPolyhedraPolyhedronAttributeItem(id, 0);
+
       expect(dataStyleStore.meshPolyhedraPolyhedronAttributeName(id)).toBe("tetrahedron_adjacents");
       expect(dataStyleStore.meshPolyhedraPolyhedronAttributeItem(id)).toBe(0);
     });
@@ -161,6 +170,7 @@ describe("mesh polyhedra", () => {
       const dataStyleStore = useDataStyleStore();
       const polyhedron_attribute = { name: "tetrahedron_vertices", item: 2 };
       await dataStyleStore.setMeshPolyhedraPolyhedronAttributeName(id, polyhedron_attribute.name);
+
       expect(dataStyleStore.meshPolyhedraPolyhedronAttributeName(id)).toBe(
         polyhedron_attribute.name,
       );

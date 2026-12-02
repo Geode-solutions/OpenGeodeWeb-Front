@@ -86,6 +86,7 @@ describe("backend lifecycle", () => {
       });
 
       await createBackend("token");
+
       expect(infraStore.status).toBe(Status.CREATED);
       expect(infraStore.domain_name).toBe(url);
 

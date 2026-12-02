@@ -54,6 +54,7 @@ describe("component relations", () => {
     await vi.waitFor(() => {
       expect(wrapper.find('[data-testid="relations-boundaries"]').exists()).toBe(true);
     });
+
     expect(wrapper.get('[data-testid="relations-boundaries"]').text()).toBe("4 Lines");
     expect(wrapper.get('[data-testid="relations-internals"]').text()).toBe("1 Line");
   });
@@ -69,6 +70,7 @@ describe("component relations", () => {
       expect(getComponentRelations).toHaveResolved();
     });
     await flushPromises();
+
     expect(wrapper.find('[data-testid="relations-boundaries"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="relations-internals"]').exists()).toBe(false);
   });

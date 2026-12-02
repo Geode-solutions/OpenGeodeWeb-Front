@@ -32,17 +32,20 @@ describe("viewer Store", () => {
         async () => {
           const viewerStore = useViewerStore();
           await viewerStore.ws_connect();
+
           expect(viewerStore.status).toBe(Status.CONNECTED);
         },
         CONNECT_TIMEOUT,
       );
     });
+
     describe("connect", () => {
       test(
         "connect",
         async () => {
           const viewerStore = useViewerStore();
           await viewerStore.connect();
+
           expect(viewerStore.status).toBe(Status.CONNECTED);
         },
         CONNECT_TIMEOUT,
@@ -56,6 +59,7 @@ describe("viewer Store", () => {
           const schema = opengeodeweb_viewer_schemas.opengeodeweb_viewer.viewer.render;
           const viewerStore = useViewerStore();
           const timeout = 1;
+
           await expect(viewerStore.request({ schema, timeout })).rejects.toThrow(
             `${schema.$id}: Timed out after ${timeout}ms`,
           );

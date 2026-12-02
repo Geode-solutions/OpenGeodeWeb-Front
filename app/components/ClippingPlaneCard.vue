@@ -1,19 +1,21 @@
 <script setup lang="ts">
+import type {
+  ClippingPlaneGeometry,
+  ClippingPlaneIndex,
+} from "@ogw_front/composables/clipping_planes_widget_entries";
 import { getPlaneCssColor } from "@ogw_front/utils/clipping_planes";
 import { pasteCoordinates } from "@ogw_front/utils/coordinates";
 
 interface Props {
-  plane: { origin?: number[]; normal: number[]; opacity: number };
-  index: number;
+  plane: ClippingPlaneGeometry;
+  index: ClippingPlaneIndex;
 }
-
 const { plane, index } = defineProps<Props>();
 
 interface Emits {
   remove: [];
   flipNormal: [];
 }
-
 const emit = defineEmits<Emits>();
 </script>
 
@@ -69,7 +71,7 @@ const emit = defineEmits<Emits>();
     <v-row no-gutters class="mb-1">
       <v-col class="text-caption text-medium-emphasis">Origin [X, Y, Z]</v-col>
     </v-row>
-    <v-row v-if="plane.origin" dense class="mb-2">
+    <v-row v-if="plane.origin" density="compact" class="mb-2">
       <v-col v-for="axis in 3" :key="'orig-' + axis" cols="4">
         <v-text-field
           v-model.number="plane.origin[axis - 1]"
@@ -84,7 +86,7 @@ const emit = defineEmits<Emits>();
         />
       </v-col>
     </v-row>
-    <v-row v-else dense class="mb-2">
+    <v-row v-else density="compact" class="mb-2">
       <v-col v-for="axis in 3" :key="'orig-placeholder-' + axis" cols="4">
         <v-text-field
           placeholder="—"
@@ -113,7 +115,7 @@ const emit = defineEmits<Emits>();
         </v-btn>
       </v-col>
     </v-row>
-    <v-row dense>
+    <v-row density="compact">
       <v-col v-for="axis in 3" :key="'norm-' + axis" cols="4">
         <v-text-field
           v-model.number="plane.normal[axis - 1]"
