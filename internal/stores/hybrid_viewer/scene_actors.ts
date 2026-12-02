@@ -23,7 +23,7 @@ function createHybridPart(binaryLightViewable: LightViewable): HybridPart {
   reader.parseAsArrayBuffer(base64ToArrayBuffer(binaryLightViewable));
   // oxlint-disable-next-line no-unsafe-type-assertion -- vtk.js's algorithm interface types getOutputData as `any`; this reader always produces polydata.
   const polydata = reader.getOutputData(0) as unknown as vtkPolyData;
-  return { polydata, componentVisible: true };
+  return { polydata, componentVisible: true, color: ACTOR_COLOR };
 }
 
 function createHybridEntry(

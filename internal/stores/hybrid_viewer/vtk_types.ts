@@ -19,10 +19,14 @@ interface CameraOptions {
   distance: number;
 }
 
-// The geometry of a whole mesh, or of one mesh component of a model, as loaded
+// A color with 0-1 channels
+type Rgb = readonly [number, number, number];
+
+// The geometry of a whole mesh, or of one mesh component of a model, as loaded, and its color
 interface HybridPart {
   polydata: vtkPolyData;
   componentVisible: boolean;
+  color: Rgb;
 }
 
 // The data id (DataId) for a mesh part, the component id (ModelComponentId) for a model one
@@ -33,8 +37,10 @@ type PartId = string;
 interface HybridDbEntry {
   actor: vtkActor;
   mapper: vtkMapper;
-  // The merged visible parts the actor draws
+  // The merged visible parts the actor draws, one color per cell
   polydata: vtkPolyData;
+  // The cell id ranges [start, end) of each visible part in polydata
+  cellRanges: Record<PartId, [number, number][]>;
   parts: Record<PartId, HybridPart>;
   modelVisible: boolean;
   // The bounds of the exploded data in the viewer, undefined while compact
@@ -77,6 +83,7 @@ export type {
   HybridDb,
   HybridPart,
   PartId,
+  Rgb,
   HoverComponentInfo,
   HoverData,
   ViewStreamLike,

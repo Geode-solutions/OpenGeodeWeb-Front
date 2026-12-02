@@ -1,8 +1,10 @@
-import type { HybridDbEntry, HybridPart, PartId } from "./vtk_types";
+import { CHANNELS, buildCellColors, fillRanges } from "./cell_colors";
+import type { HybridDbEntry, HybridPart, PartId, Rgb } from "./vtk_types";
 import type { Bounds } from "@kitware/vtk.js/types";
 import { explodeAlongZ } from "./explode";
 import { mergePolydata } from "./merge";
 import { newInstance as newActor } from "@kitware/vtk.js/Rendering/Core/Actor";
+import { newInstance as newDataArray } from "@kitware/vtk.js/Common/Core/DataArray";
 import { newInstance as newMapper } from "@kitware/vtk.js/Rendering/Core/Mapper";
 
 const Z_MIN_BOUND = 4;
@@ -77,11 +79,19 @@ function applyEntryVisibility(entry: HybridDbEntry): void {
 // The actor draws the visible parts merged, stretched along z while the data is exploded.
 // The compact z range is the one of all the parts, so hiding one does not move the others.
 function refreshEntryGeometry(entry: HybridDbEntry): void {
-  const merged = mergePolydata(visibleParts(entry).map((part) => part.polydata));
+  const visibleEntries = Object.entries(entry.parts).filter(([, part]) => part.componentVisible);
+  const merged = mergePolydata(visibleEntries.map(([, part]) => part.polydata));
   if (entry.explodedBounds) {
     const points = merged.getPoints().getData();
     explodeAlongZ(points, points, entry.explodedBounds, compactZRange(entry));
   }
+  const { colors, ranges } = buildCellColors(visibleEntries.map(([, part]) => part));
+  merged
+    .getCellData()
+    .setScalars(newDataArray({ name: "colors", numberOfComponents: CHANNELS, values: colors }));
+  entry.cellRanges = Object.fromEntries(
+    visibleEntries.map(([partId], index) => [partId, ranges[index] ?? []]),
+  );
   entry.polydata = merged;
   entry.mapper.setInputData(merged);
   applyEntryVisibility(entry);
@@ -89,12 +99,16 @@ function refreshEntryGeometry(entry: HybridDbEntry): void {
 
 function newHybridEntry(parts: Record<PartId, HybridPart>, modelVisible: boolean): HybridDbEntry {
   const mapper = newMapper();
+  // Each part is drawn in its own color, carried by the cells
+  mapper.setScalarModeToUseCellData();
+  mapper.setColorModeToDirectScalars();
   const actor = newActor();
   actor.setMapper(mapper);
   const entry: HybridDbEntry = {
     actor,
     mapper,
     polydata: mergePolydata([]),
+    cellRanges: {},
     parts,
     modelVisible,
     explodedBounds: undefined,
@@ -123,6 +137,19 @@ function setPartsComponentVisibility(
   refreshEntryGeometry(entry);
 }
 
+// The parts take color at once, without merging the geometry again; ids without a part are ignored
+function setPartsColor(entry: HybridDbEntry, partIds: Iterable<PartId>, color: Rgb): void {
+  const scalars = entry.polydata.getCellData().getScalars();
+  for (const partId of partIds) {
+    const part = entry.parts[partId];
+    if (part) {
+      part.color = color;
+      fillRanges(scalars.getData(), entry.cellRanges[partId] ?? [], color);
+    }
+  }
+  scalars.modified();
+}
+
 // Undefined bounds make the entry compact again
 function setEntryExplodedBounds(
   entry: HybridDbEntry,
@@ -139,5 +166,6 @@ export {
   newHybridEntry,
   setEntryExplodedBounds,
   setEntryModelVisibility,
+  setPartsColor,
   setPartsComponentVisibility,
 };

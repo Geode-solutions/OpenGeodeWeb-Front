@@ -63,4 +63,4 @@ function mergePolydata(sources: readonly vtkPolyData[]): vtkPolyData {
   return merged;
 }
 
-export { mergePolydata };
+export { CELL_KINDS, mergePolydata };
