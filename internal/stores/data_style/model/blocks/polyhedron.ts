@@ -2,7 +2,7 @@ import {
   type ComponentAttribute,
   useComponentAttribute,
 } from "@ogw_internal/stores/data_style/model/component_attribute";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelBlocksCommonStyle } from "./common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";

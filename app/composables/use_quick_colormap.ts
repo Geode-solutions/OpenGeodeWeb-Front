@@ -1,7 +1,7 @@
 import type { BlockIds } from "@geode/opengeodeweb-viewer/schema_types";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";

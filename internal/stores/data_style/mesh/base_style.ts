@@ -1,6 +1,6 @@
 import type { ColorRGBA, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 

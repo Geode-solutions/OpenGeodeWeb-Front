@@ -5,7 +5,7 @@ import { mount } from "@vue/test-utils";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-describe("scene id injection", () => {
+describe("viewer id injection", () => {
   test("useViewerId throws outside a SceneView", () => {
     expect(() => useViewerId()).toThrow("useViewerId called outside a SceneView");
   });

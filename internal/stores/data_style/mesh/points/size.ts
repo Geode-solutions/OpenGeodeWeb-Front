@@ -1,7 +1,7 @@
 // Local imports
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { PointSize } from "@geode/opengeodeweb-viewer/schema_types";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useMeshPointsCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 // Third party imports

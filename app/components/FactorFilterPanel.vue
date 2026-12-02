@@ -3,11 +3,11 @@ import type { DisplayText, FilterFactor, Label, TestId, Title } from "@ogw_front
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DatasetOption } from "@ogw_front/types/props/components_tools";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
-import { sceneItems } from "@ogw_front/composables/scene_items";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDebounceFn } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerId } from "@ogw_front/composables/viewer_id";
+import { viewerItems } from "@ogw_front/composables/viewer_items";
 
 // The bounds, default and neutral values of a factor
 interface FactorRange {
@@ -49,7 +49,7 @@ const targetAllVisible = ref<boolean>(true);
 const selectedDatasetIds = ref<DataId[]>([]);
 const factor = ref<FilterFactor>(factorRange.defaultValue);
 
-const allItems = computed(() => sceneItems(viewerId, dataStore.registeredItems));
+const allItems = computed(() => viewerItems(viewerId, dataStore.registeredItems));
 const availableDatasets = computed<DatasetOption[]>(() =>
   allItems.value.map((item) => ({
     title: item.name || item.data_id,

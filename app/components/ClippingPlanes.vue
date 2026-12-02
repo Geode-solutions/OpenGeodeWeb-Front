@@ -14,13 +14,13 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DatasetOption } from "@ogw_front/types/props/components_tools";
 import SliceCard from "@ogw_front/components/SliceCard.vue";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
-import { sceneItems } from "@ogw_front/composables/scene_items";
 import { useClippingPlanesWidget } from "@ogw_front/composables/clipping_planes_widget";
 import { useClippingSlices } from "@ogw_front/composables/clipping_slices";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDebounceFn } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerId } from "@ogw_front/composables/viewer_id";
+import { viewerItems } from "@ogw_front/composables/viewer_items";
 
 interface Props {
   escapeFunction: () => void;
@@ -40,7 +40,7 @@ function createPlane(origin: ClippingPlane["origin"], normal: number[]): Clippin
   return { id: newItemId(), origin, normal, opacity: DEFAULT_PLANE_OPACITY };
 }
 const planes = ref<ClippingPlane[]>([createPlane(undefined, [1, 0, 0])]);
-const allItems = computed(() => sceneItems(viewerId, useDataStore().registeredItems));
+const allItems = computed(() => viewerItems(viewerId, useDataStore().registeredItems));
 const allIds = computed<DataId[]>(() => allItems.value.map((item) => item.data_id));
 const targetIds = computed<DataId[]>(() =>
   targetAllVisible.value ? allIds.value : selectedDatasetIds.value,

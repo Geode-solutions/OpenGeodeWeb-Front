@@ -24,7 +24,7 @@ import {
   viewModelId,
 } from "@ogw_front/utils/treeview";
 import type { DataName } from "@ogw_front/types/data";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
 
 // Not auto-fixable (eslint's sort-imports core rule has no autofixer) and this file's import order doesn't match its syntax-kind-then-alphabetical requirement - left as-is rather than manually reordered across the codebase for a purely cosmetic rule.
@@ -544,10 +544,10 @@ function setupTreeviewStore(viewerId: ViewerId): TreeviewStoreSetup {
 
 type TreeviewStoreDefinition = ReturnType<typeof defineStore<string, TreeviewStoreSetup>>;
 
-// A scene keeps the store definition it was given first
+// A viewer keeps the store definition it was given first
 const treeviewStoreDefinitions = new Map<ViewerId, TreeviewStoreDefinition>();
 
-// Each scene has its own tree view: its items, opened views and selection
+// Each viewer has its own tree view: its items, opened views and selection
 function useTreeviewStore(viewerId: ViewerId): ReturnType<TreeviewStoreDefinition> {
   let definition = treeviewStoreDefinitions.get(viewerId);
   if (!definition) {

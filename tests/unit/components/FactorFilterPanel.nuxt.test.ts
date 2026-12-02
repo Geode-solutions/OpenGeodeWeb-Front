@@ -7,7 +7,7 @@ import { sceneProvide, vuetify } from "@ogw_tests/utils";
 import FactorFilterPanel from "@ogw_front/components/FactorFilterPanel.vue";
 import { VSelect } from "vuetify/components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
-import { useScenesStore } from "@ogw_front/stores/scenes";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 // Node imports
 import { setTimeout as wait } from "node:timers/promises";
 
@@ -67,7 +67,7 @@ async function settle(): Promise<void> {
 describe("factor filter panel", () => {
   beforeEach(() => {
     // The panel is in viewer_1, which does not show the other data
-    useScenesStore().contents = { viewer_1: [DATA_ID], viewer_2: [OTHER_SCENE_DATA_ID] };
+    useViewersStore().contents = { viewer_1: [DATA_ID], viewer_2: [OTHER_SCENE_DATA_ID] };
   });
 
   test(
@@ -115,7 +115,7 @@ describe("factor filter panel", () => {
   );
 
   test(
-    "does not send a selected data that left the scene",
+    "does not send a selected data that left the viewer",
     async () => {
       const setFactor = mockSetFactor();
       const wrapper = await mountOpenedPanel(setFactor);
@@ -124,7 +124,7 @@ describe("factor filter panel", () => {
       await wrapper.findComponent(VSelect).setValue([DATA_ID]);
       await settle();
       setFactor.mockClear();
-      useScenesStore().contents = { viewer_1: [OTHER_SCENE_DATA_ID] };
+      useViewersStore().contents = { viewer_1: [OTHER_SCENE_DATA_ID] };
       await settle();
 
       expect(setFactor.mock.calls.flatMap(([ids]) => ids)).not.toContain(DATA_ID);

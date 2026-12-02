@@ -10,11 +10,11 @@ import type { DatasetOption } from "@ogw_front/types/props/components_tools";
 import ThresholdCard from "@ogw_front/components/ThresholdCard.vue";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
 import { fetchSources } from "@ogw_front/utils/threshold_sources";
-import { sceneItems } from "@ogw_front/composables/scene_items";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDebounceFn } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerId } from "@ogw_front/composables/viewer_id";
+import { viewerItems } from "@ogw_front/composables/viewer_items";
 
 const DEBOUNCE_DELAY = 100;
 
@@ -38,7 +38,7 @@ const thresholds = computed<Threshold[]>(() => {
 const cards = useTemplateRef("cards");
 
 const availableDatasets = computed<DatasetOption[]>(() =>
-  sceneItems(viewerId, dataStore.items).map((item) => ({
+  viewerItems(viewerId, dataStore.items).map((item) => ({
     title: item.name || item.data_id,
     value: item.data_id,
   })),

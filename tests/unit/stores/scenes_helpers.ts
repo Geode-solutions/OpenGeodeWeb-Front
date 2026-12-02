@@ -6,7 +6,7 @@ import { mockAs } from "@ogw_tests/utils";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
-// The stores of each scene are faked: only what the scenes store calls on them
+// The stores of each viewer are faked: only what the viewers store calls on them
 const fakeStores = new Map<string, Record<string, unknown>>();
 
 function resolves(): () => Promise<void> {

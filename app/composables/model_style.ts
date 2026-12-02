@@ -2,7 +2,7 @@ import type { ColorRGBA, Visibility } from "@geode/opengeodeweb-viewer/schema_ty
 import type { MaybeRefOrGetter, WritableComputedRef } from "vue";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { ColoringType } from "@ogw_front/types/attribute";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBatchStyleModel } from "@ogw_front/composables/batch_style_model";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 

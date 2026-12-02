@@ -19,13 +19,13 @@ vi.setConfig({ testTimeout: 10_000 });
 const points_schemas = viewer_schemas.opengeodeweb_viewer.mesh.points;
 const RED = { red: 255, green: 0, blue: 0, alpha: 1 };
 
-// The style rows a scene holds for a data
+// The style rows a viewer holds for a data
 async function storedStyle(viewerId: string, dataId: string): Promise<unknown> {
   const style = await dataStyleDb().get([viewerId, dataId]);
   return style;
 }
 
-// One row in each of the 4 style tables for the scene
+// One row in each of the 4 style tables for the viewer
 async function seedStyles(viewerId: string, dataId: string): Promise<void> {
   await dataStyleDb().put({ viewer_id: viewerId, data_id: dataId });
   await componentDataStyleDb().put({ viewer_id: viewerId, id_model: dataId, id_component: "c" });
@@ -43,7 +43,7 @@ async function storedRows(viewerId: string, dataId: string): Promise<unknown[]> 
   return rows;
 }
 
-describe("data style store by scene", () => {
+describe("data style store by viewer", () => {
   // Styles persist in the database between tests: each test styles its own mesh
   let meshId = "";
 
@@ -52,7 +52,7 @@ describe("data style store by scene", () => {
     meshId = crypto.randomUUID();
   });
 
-  test("styles are isolated per scene", async () => {
+  test("styles are isolated per viewer", async () => {
     const request = mockViewer();
     const scene1 = useDataStyleStore("viewer_1");
     const scene2 = useDataStyleStore("viewer_2");
@@ -72,7 +72,7 @@ describe("data style store by scene", () => {
     ]);
   });
 
-  test("clear deletes the styles of its scene only", async () => {
+  test("clear deletes the styles of its viewer only", async () => {
     await seedStyles("viewer_1", meshId);
     await seedStyles("viewer_2", meshId);
 
@@ -103,7 +103,7 @@ describe("data style store by scene", () => {
     await copy.importStores(exported);
     await copy.setMeshPointsColor(meshId, RED);
 
-    // The snapshot is not tied to the scene it comes from
+    // The snapshot is not tied to the viewer it comes from
     expect(exported.styles[meshId]).not.toHaveProperty("viewer_id");
     expect(source.meshPointsColor(meshId)).toStrictEqual(sourceColor);
     await expect(storedStyle("viewer_1", meshId)).resolves.toMatchObject({

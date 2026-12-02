@@ -172,19 +172,19 @@ describe("treeview store model tree link", () => {
   });
 });
 
-describe("treeview store per scene", () => {
+describe("treeview store per viewer", () => {
   beforeEach(() => {
     setupActivePinia();
   });
 
-  test("opened views are kept per scene", () => {
+  test("opened views are kept per viewer", () => {
     useTreeviewStore("viewer_1").displayAdditionalTree("a", "corbi", "BRep");
 
     expect(useTreeviewStore("viewer_1").opened_views.map((view) => view.id)).toContain("a");
     expect(useTreeviewStore("viewer_2").opened_views.map((view) => view.id)).not.toContain("a");
   });
 
-  test("each scene saves its own config row", async () => {
+  test("each viewer saves its own config row", async () => {
     useTreeviewStore("viewer_1").displayAdditionalTree("a", "corbi", "BRep");
     useTreeviewStore("viewer_2").setPanelWidth(WIDER_PANEL);
     await vi.waitFor(async () => {

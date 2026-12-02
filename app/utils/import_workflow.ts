@@ -1,7 +1,7 @@
 // Local imports
 import type { FileName, FileToImport } from "@ogw_front/types/files";
 import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
-import { type ViewerId, useScenesStore } from "@ogw_front/stores/scenes";
+import { type ViewerId, useViewersStore } from "@ogw_front/stores/viewers";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
@@ -10,11 +10,11 @@ import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { consola } from "consola";
 import { importItem } from "@ogw_front/utils/import_item";
-import { scenesShowing } from "@ogw_front/utils/reload_object";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useProjectCrs } from "@ogw_front/composables/project_crs";
+import { viewersShowing } from "@ogw_front/utils/reload_object";
 
 // A chunk of the files imported together, by its index
 type ChunkIndex = number;
@@ -29,7 +29,7 @@ async function importFile(
   const schema = back_schemas.opengeodeweb_back.save_viewable_file;
   const params = { geode_object_type, filename };
   // The conversion can be long: the file shows in the tree meanwhile, then is replaced by its objects
-  const response = await useScenesStore().whilePendingImport(
+  const response = await useViewersStore().whilePendingImport(
     geode_object_type,
     filename,
     backStore.request({ schema, params }),
@@ -45,17 +45,17 @@ async function importFile(
   return dataIds;
 }
 
-function isSceneEmpty(viewerId: ViewerId): boolean {
+function isViewerEmpty(viewerId: ViewerId): boolean {
   return Object.keys(useHybridViewerStore(viewerId).hybridDb).length === 0;
 }
 
 async function importFiles(files: readonly FileToImport[], viewerId: ViewerId): Promise<DataId[]> {
   // Files are imported concurrently and the viewer only frames the first actor to arrive, so the camera is reset once everything is loaded
-  // Scenes linked on content get the data too: the emptiness is taken for every scene before the import
-  const emptyScenes = new Set(
-    useScenesStore()
-      .scenes.map((scene) => scene.id)
-      .filter((id) => isSceneEmpty(id)),
+  // Viewers linked on content get the data too: the emptiness is taken for every viewer before the import
+  const emptyViewers = new Set(
+    useViewersStore()
+      .viewers.map((viewer) => viewer.id)
+      .filter((id) => isViewerEmpty(id)),
   );
   const chunk_size = 5;
   const chunks: FileToImport[][] = [];
@@ -88,9 +88,9 @@ async function importFiles(files: readonly FileToImport[], viewerId: ViewerId): 
   }
   await processChunk(0);
   await Promise.all(
-    [...new Set([viewerId, ...scenesShowing(results)])].map(async (id) => {
+    [...new Set([viewerId, ...viewersShowing(results)])].map(async (id) => {
       const hybridViewerStore = useHybridViewerStore(id);
-      if (emptyScenes.has(id) && !isSceneEmpty(id)) {
+      if (emptyViewers.has(id) && !isViewerEmpty(id)) {
         hybridViewerStore.resetCamera();
       }
       await hybridViewerStore.remoteRender();

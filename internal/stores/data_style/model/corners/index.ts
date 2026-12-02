@@ -2,7 +2,7 @@ import type { CornerId, ModelId } from "@ogw_front/types/identifiers";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelCornersColor } from "./color";

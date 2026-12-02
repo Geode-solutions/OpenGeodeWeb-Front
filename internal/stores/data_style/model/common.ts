@@ -11,7 +11,7 @@ import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { ParamsOf } from "@ogw_shared/utils/types.js";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import type viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";

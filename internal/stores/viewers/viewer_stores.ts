@@ -3,7 +3,7 @@ import type { ViewerId, ViewerRecord } from "./types";
 // Third party imports
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_internal/database/tables/data";
-import { disposeSceneScope } from "./scene_scope";
+import { disposeViewerScope } from "./viewer_scope";
 import { toRaw } from "vue";
 import { treeviewConfigDb } from "@ogw_internal/database/accessors";
 import { useAppStore } from "@ogw_front/stores/app";
@@ -16,24 +16,24 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
 
-// The viewer renders a registered data in the scene
-async function addToViewerScene(viewerId: ViewerId, dataId: DataId): Promise<void> {
+// The viewer renders a registered data in the viewer
+async function addToViewer(viewerId: ViewerId, dataId: DataId): Promise<void> {
   await useViewerStore().request({
     schema: viewerSchemas.add_to_viewer,
     params: { viewer_id: viewerId, id: dataId },
   });
 }
 
-// Only the data the viewer holds a pipeline for is shown in the scene
+// Only the data the viewer holds a pipeline for is shown in the viewer
 async function showInViewer(viewerId: ViewerId, dataId: DataId): Promise<void> {
   if (!useDataStore().isRegistered(dataId)) {
     return;
   }
-  await addToViewerScene(viewerId, dataId);
+  await addToViewer(viewerId, dataId);
   await useHybridViewerStore(viewerId).addItem(dataId);
 }
 
-// Lists the data in the scene tree, loading until the scene shows it
+// Lists the data in the viewer tree, loading until the viewer shows it
 async function showItem(viewerId: ViewerId, item: DataItem): Promise<void> {
   const treeviewStore = useTreeviewStore(viewerId);
   treeviewStore.addItem(
@@ -46,8 +46,8 @@ async function showItem(viewerId: ViewerId, item: DataItem): Promise<void> {
   await treeviewStore.untilLoaded(item.data_id, showInViewer(viewerId, item.data_id));
 }
 
-// A data added to a scene gets the default style of that scene
-async function addToSceneStores(viewerId: ViewerId, dataId: DataId): Promise<void> {
+// A data added to a viewer gets the default style of that viewer
+async function addToViewerStores(viewerId: ViewerId, dataId: DataId): Promise<void> {
   const item = await useDataStore().item(dataId);
   const dataStyleStore = useDataStyleStore(viewerId);
   await dataStyleStore.addDataStyle(dataId, item.geode_object_type);
@@ -63,7 +63,7 @@ async function deleteFromProject(dataId: DataId): Promise<void> {
   await dataStore.deleteItem(dataId);
 }
 
-// A data stays in the project while a scene shows it
+// A data stays in the project while a viewer shows it
 async function deleteHiddenFromProject(
   contents: Readonly<Record<ViewerId, readonly DataId[]>>,
   dataIds: readonly DataId[],
@@ -78,8 +78,8 @@ async function deleteHiddenFromProject(
   );
 }
 
-// Copies what the source scene shows, its styles and its tree
-async function duplicateSceneStores(
+// Copies what the source viewer shows, its styles and its tree
+async function duplicateViewerStores(
   sourceId: ViewerId,
   viewerId: ViewerId,
   content: readonly DataId[],
@@ -100,17 +100,17 @@ async function duplicateSceneStores(
   treeviewStore.finalizeImportSelection();
 }
 
-// Applied by the hybrid viewer of the scene when it is created: copied before the scene is shown, as its viewer
+// Applied by the hybrid viewer of the viewer when it is created: copied before the viewer is shown, as its viewer
 // Reads them as soon as it mounts
-function copySceneView(sourceId: ViewerId, viewerId: ViewerId): void {
+function copyViewerView(sourceId: ViewerId, viewerId: ViewerId): void {
   const hybridViewerStore = useHybridViewerStore(viewerId);
   const { zScale, camera_options } = useHybridViewerStore(sourceId).exportStores();
   hybridViewerStore.zScale = zScale;
   Object.assign(hybridViewerStore.camera_options, structuredClone(toRaw(camera_options)));
 }
 
-// The stores of a closed scene are no longer saved in projects, nor its rows in the database
-async function disposeSceneStores(viewerId: ViewerId): Promise<void> {
+// The stores of a closed viewer are no longer saved in projects, nor its rows in the database
+async function disposeViewerStores(viewerId: ViewerId): Promise<void> {
   await useDataStyleStore(viewerId).clear();
   await treeviewConfigDb().delete(viewerId);
   const appStore = useAppStore();
@@ -122,23 +122,23 @@ async function disposeSceneStores(viewerId: ViewerId): Promise<void> {
     store.$dispose();
     appStore.unregisterStore(store.$id);
   }
-  disposeSceneScope(viewerId);
+  disposeViewerScope(viewerId);
 }
 
-async function disposeEverySceneStores(scenes: readonly ViewerRecord[]): Promise<void> {
+async function disposeEveryViewerStores(viewers: readonly ViewerRecord[]): Promise<void> {
   await Promise.all(
-    scenes.map(async (scene) => {
-      await disposeSceneStores(scene.id);
+    viewers.map(async (viewer) => {
+      await disposeViewerStores(viewer.id);
     }),
   );
 }
 
 export {
-  addToSceneStores,
-  addToViewerScene,
-  copySceneView,
+  addToViewerStores,
+  addToViewer,
+  copyViewerView,
   deleteHiddenFromProject,
-  disposeEverySceneStores,
-  disposeSceneStores,
-  duplicateSceneStores,
+  disposeEveryViewerStores,
+  disposeViewerStores,
+  duplicateViewerStores,
 };

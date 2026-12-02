@@ -2,8 +2,8 @@ import { releaseViewerDatabase } from "@ogw_front/composables/project_manager_he
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // Empties the viewer and every store, ready to receive an imported project: viewer_1 alone is left, empty.
 async function resetProject(): Promise<void> {
@@ -15,7 +15,7 @@ async function resetProject(): Promise<void> {
   await viewerStore.ws_connect();
 
   await releaseViewerDatabase(viewerStore.client);
-  await useScenesStore().resetScenes();
+  await useViewersStore().resetViewers();
 
   await dataStore.clear();
   crsStore.reset();

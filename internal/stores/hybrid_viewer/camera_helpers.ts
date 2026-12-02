@@ -1,5 +1,5 @@
 import type { CameraOptions, Vector3, vtkCamera, vtkOpenGLRenderWindow } from "./vtk_types";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { dot } from "@kitware/vtk.js/Common/Core/Math";
 import { useHybridViewerCore } from "./core";
 

@@ -1,6 +1,6 @@
 import type { ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { ComputedRef } from "vue";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useModelBlocksStyle } from "./blocks";

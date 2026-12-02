@@ -1,5 +1,5 @@
 import { type InjectionKey, inject, provide } from "vue";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 const VIEWER_ID_KEY: InjectionKey<ViewerId> = Symbol("viewer_id");
 

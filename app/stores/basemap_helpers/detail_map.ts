@@ -2,7 +2,7 @@ import type { BasemapId } from "@ogw_front/types/identifiers";
 import type { MapGrid } from "@ogw_front/utils/visible_map_area";
 import type { MapStyle } from "@ogw_front/utils/basemap_tree";
 import type { Ref } from "vue";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useBasemapViewer } from "./viewer.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";

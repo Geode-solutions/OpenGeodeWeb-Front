@@ -6,7 +6,7 @@ import {
   hideViewerMarker,
   resetOrientationMarkerVisibility,
 } from "@ogw_front/composables/orientation_overlay";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { ViewerRequest } from "@ogw_front/stores/viewer_helpers/request";
 // Third party imports
 import { consola } from "consola";
@@ -41,8 +41,8 @@ async function applyAppSceneColors(request: ViewerRequest, viewerId: ViewerId): 
   }
 }
 
-// To call on each new or reset viewer scene, which draws the viewer's own colors and marker. Neither step fails
-// The scene: the viewer stays usable with its own colors, and the marker is hidden either way
+// To call on each new or reset viewer viewer, which draws the viewer's own colors and marker. Neither step fails
+// The viewer: the viewer stays usable with its own colors, and the marker is hidden either way
 async function afterViewerReset(request: ViewerRequest, viewerId: ViewerId): Promise<void> {
   resetOrientationMarkerVisibility(viewerId);
   try {

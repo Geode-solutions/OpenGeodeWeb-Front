@@ -1,6 +1,6 @@
 import type { ComputedRef, Ref } from "vue";
 import type { SceneOrientationWidget } from "@ogw_internal/stores/data_style/types";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -36,7 +36,7 @@ interface HideViewerMarkerRequest {
   params: { viewer_id: ViewerId; marker: typeof NO_VIEWER_MARKER };
 }
 
-// Request hiding the VTK marker of a scene, undefined when the app keeps it
+// Request hiding the VTK marker of a viewer, undefined when the app keeps it
 function hideViewerMarkerRequest(viewerId: ViewerId): HideViewerMarkerRequest | undefined {
   if (!isOrientationOverlayEnabled()) {
     return undefined;
@@ -70,14 +70,14 @@ interface AxesVisibilityRequest {
   params: { viewer_id: ViewerId; visibility: boolean };
 }
 
-// Whether the orientation marker of each scene shows. A viewer reset shows it again
+// Whether the orientation marker of each viewer shows. A viewer reset shows it again
 const orientationMarkersHidden = ref<Record<ViewerId, boolean>>({});
 
 function useOrientationMarkerVisible(viewerId: ViewerId): Readonly<Ref<boolean>> {
   return computed(() => orientationMarkersHidden.value[viewerId] !== true);
 }
 
-// A closed scene keeps no state
+// A closed viewer keeps no state
 function forgetOrientationMarker(viewerId: ViewerId): void {
   Reflect.deleteProperty(orientationMarkersHidden.value, viewerId);
 }

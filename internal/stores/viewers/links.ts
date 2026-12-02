@@ -1,7 +1,7 @@
 import type { LinkChannel, ViewerId, ViewerLink } from "./types";
 
-// The other scenes linked to a scene on a channel
-function linkedScenes(
+// The other viewers linked to a viewer on a channel
+function linkedViewers(
   links: readonly ViewerLink[],
   viewerId: ViewerId,
   channel: LinkChannel,
@@ -18,7 +18,7 @@ function linkedScenes(
   return [...linked];
 }
 
-// A scene linked to an already linked scene joins its group: links are never duplicated
+// A viewer linked to an already linked viewer joins its group: links are never duplicated
 function joinLink(
   links: readonly ViewerLink[],
   sourceId: ViewerId,
@@ -27,7 +27,7 @@ function joinLink(
 ): ViewerLink[] {
   const group = links.find((link) => link.viewerIds.includes(sourceId));
   if (!group) {
-    // A new scene id is never reused, so neither is the id of its link
+    // A new viewer id is never reused, so neither is the id of its link
     return [
       ...links,
       {
@@ -45,7 +45,7 @@ function joinLink(
   });
 }
 
-// A group left with a single scene links nothing anymore
+// A group left with a single viewer links nothing anymore
 function leaveLinks(links: readonly ViewerLink[], viewerId: ViewerId): ViewerLink[] {
   return links
     .map((link) => ({
@@ -55,4 +55,4 @@ function leaveLinks(links: readonly ViewerLink[], viewerId: ViewerId): ViewerLin
     .filter((link) => link.viewerIds.length > 1);
 }
 
-export { joinLink, leaveLinks, linkedScenes };
+export { joinLink, leaveLinks, linkedViewers };

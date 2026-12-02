@@ -3,7 +3,7 @@ import { type Mock, afterEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
 import { Status } from "@ogw_front/utils/status";
-import { disposeSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
+import { disposeViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { mockAs } from "@ogw_tests/utils";
 import { mockViewer } from "@ogw_tests/unit/stores/scenes_helpers";
 import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
@@ -18,7 +18,7 @@ const ROUNDED_HEIGHT = 601;
 
 type SetSize = (width: number, height: number) => void;
 
-// A created scene viewer, with the view stream of its own view
+// A created viewer viewer, with the view stream of its own view
 function createdViewer(viewerId: string): Mock<SetSize> {
   const core = useHybridViewerCore(viewerId);
   core.status.value = Status.CREATED;
@@ -47,8 +47,8 @@ function createdViewer(viewerId: string): Mock<SetSize> {
 
 describe("hybrid viewer resize", () => {
   afterEach(() => {
-    disposeSceneScope("viewer_1");
-    disposeSceneScope("viewer_2");
+    disposeViewerScope("viewer_1");
+    disposeViewerScope("viewer_2");
   });
 
   test("stores the rounded view size used as the default screenshot size", async () => {
@@ -86,7 +86,7 @@ describe("hybrid viewer resize", () => {
 });
 
 describe("hybrid viewer close", () => {
-  test("a closed scene releases its view", () => {
+  test("a closed viewer releases its view", () => {
     const releaseView = vi.fn<() => void>();
     useHybridViewerCore("viewer_1").viewStream.value = {
       setSize: vi.fn<SetSize>(),
@@ -94,12 +94,12 @@ describe("hybrid viewer close", () => {
       delete: releaseView,
     };
 
-    disposeSceneScope("viewer_1");
+    disposeViewerScope("viewer_1");
 
     expect(releaseView).toHaveBeenCalledExactlyOnceWith();
   });
 
-  test("a closed scene stops its interactor before releasing its render window", () => {
+  test("a closed viewer stops its interactor before releasing its render window", () => {
     const interactor = { disable: vi.fn<() => void>(), delete: vi.fn<() => void>() };
     const releaseWindow = vi.fn<() => void>();
     const holder = useHybridViewerCore("viewer_1").genericRenderWindow;
@@ -108,7 +108,7 @@ describe("hybrid viewer close", () => {
       delete: releaseWindow,
     });
 
-    disposeSceneScope("viewer_1");
+    disposeViewerScope("viewer_1");
 
     // A move animated after the close must not render the deleted window, nor its timers find it
     expect(interactor.disable).toHaveBeenCalledExactlyOnceWith();

@@ -14,7 +14,7 @@ import {
   getCameraOptions,
 } from "./camera_animation";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { dot } from "@kitware/vtk.js/Common/Core/Math";
 
 function animateCameraOrientation(

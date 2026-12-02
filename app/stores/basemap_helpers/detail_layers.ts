@@ -2,7 +2,7 @@ import { coalesced, ignoreError, useBasemapViewer } from "./viewer.js";
 import type { BasemapBuildResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { DetailMap } from "./detail_map.js";
 import type { SentLayers } from "./layers.js";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { sortedMaps } from "@ogw_front/utils/basemap_tree";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useDataStore } from "@ogw_front/stores/data";

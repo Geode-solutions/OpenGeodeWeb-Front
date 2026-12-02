@@ -2,7 +2,7 @@ import {
   type ModelComponentEdgesStyle,
   useModelComponentEdgesStyle,
 } from "@ogw_internal/stores/data_style/model/edges/component";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 interface UseModelSurfacesEdgesStyleReturn {
   modelSurfaceEdgesVisibility: ModelComponentEdgesStyle["visibility"];

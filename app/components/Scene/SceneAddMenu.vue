@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ViewerMode } from "@ogw_internal/stores/scenes/types";
+import type { ViewerMode } from "@ogw_internal/stores/viewers/types";
 
 interface Props {
   disabled: boolean;

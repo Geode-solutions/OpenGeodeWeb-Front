@@ -14,7 +14,7 @@ import type { BasemapGrid } from "./builds.js";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { MapStyle } from "@ogw_front/utils/basemap_tree";
 import type { Pixels } from "@ogw_front/types/ui";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";

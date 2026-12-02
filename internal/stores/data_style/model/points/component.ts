@@ -9,7 +9,7 @@ import {
 } from "@ogw_front/utils/default_styles/constants";
 import type { ElementStyle } from "@ogw_internal/stores/data_style/model/element_style/types";
 import type { ModelId } from "@ogw_front/types/identifiers";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Points of corners are the corners themselves, so only these components get their own points style

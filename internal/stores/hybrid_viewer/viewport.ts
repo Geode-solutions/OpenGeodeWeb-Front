@@ -2,7 +2,7 @@ import { centerCameraOnPosition, useHybridViewerCamera } from "./camera";
 import type { Pixels } from "@ogw_front/types/ui";
 import { Status } from "@ogw_front/utils/status";
 import type { ViewStreamLike } from "./vtk_types";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { WHEEL_TIME_OUT_MS } from "./constants";
 import { useHybridViewerCore } from "./core";
 import { useHybridViewerHighlight } from "./highlight";
@@ -16,7 +16,7 @@ interface HybridViewerViewport {
   viewStream: Ref<ViewStreamLike | undefined>;
 }
 
-// Resizes the scene's own view only: its local canvas, its view stream and its remote render
+// Resizes the viewer's own view only: its local canvas, its view stream and its remote render
 async function resizeView(viewerId: ViewerId, width: Pixels, height: Pixels): Promise<void> {
   const { genericRenderWindow, remoteRender, status, viewStream } = useHybridViewerCore(viewerId);
   const viewerStore = useViewerStore();
@@ -40,7 +40,7 @@ async function resizeView(viewerId: ViewerId, width: Pixels, height: Pixels): Pr
   await nextTick();
   openGLRenderWindow.setSize(width, height);
   if (viewStream.value) {
-    // The server render window is resized before the scene is rendered again
+    // The server render window is resized before the viewer is rendered again
     await viewStream.value.setSize(width, height);
   }
   // Size of the server render window, used as the default screenshot size

@@ -5,26 +5,26 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import ScenesLayout from "@ogw_front/components/Scene/ScenesLayout.vue";
 import { flushPromises } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
-import { useScenesStore } from "@ogw_front/stores/scenes";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 import { vuetify } from "@ogw_tests/utils";
 
 const SCENE_VIEW = '[data-testid="sceneView"]';
 const CLOSE_BUTTON = '[data-testid="sceneClose"]';
 
-describe("scenes layout", () => {
+describe("viewers layout", () => {
   beforeEach(() => {
-    const scenesStore = useScenesStore();
-    scenesStore.scenes = [
-      { id: "viewer_1", name: "Scene 1", view_id: "1" },
-      { id: "viewer_2", name: "Scene 2", view_id: "2" },
+    const viewersStore = useViewersStore();
+    viewersStore.viewers = [
+      { id: "viewer_1", name: "Viewer 1", view_id: "1" },
+      { id: "viewer_2", name: "Viewer 2", view_id: "2" },
     ];
-    vi.spyOn(scenesStore, "closeScene").mockImplementation(async (viewerId) => {
-      scenesStore.scenes = scenesStore.scenes.filter((scene) => scene.id !== viewerId);
+    vi.spyOn(viewersStore, "closeViewer").mockImplementation(async (viewerId) => {
+      viewersStore.viewers = viewersStore.viewers.filter((viewer) => viewer.id !== viewerId);
       await Promise.resolve();
     });
   });
 
-  test("renders one SceneView per scene and hides close on the last", async () => {
+  test("renders one SceneView per viewer and hides close on the last", async () => {
     const wrapper = await mountSuspended(ScenesLayout, {
       global: { plugins: [vuetify], stubs: { HybridRenderingView: true } },
     });

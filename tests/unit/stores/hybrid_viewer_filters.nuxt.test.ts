@@ -3,29 +3,29 @@ import { DATA_ID, mockViewer, sentTo } from "@ogw_tests/unit/stores/scenes_helpe
 // Third party imports
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
-import { disposeSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
+import { disposeViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerFilters } from "@ogw_internal/stores/hybrid_viewer/filters";
-import { useScenesStore } from "@ogw_front/stores/scenes";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
 const SCENES = ["viewer_1", "viewer_2", "viewer_3"];
 const SHRINK_FACTOR = 0.5;
 
-// A project import creates empty scenes: their data are added afterwards.
-// Scene 1 and scene 2 show the data, scene 3 does not
+// A project import creates empty viewers: their data are added afterwards.
+// Viewer 1 and viewer 2 show the data, viewer 3 does not
 async function showScenes(): Promise<ReturnType<typeof mockViewer>> {
   const request = mockViewer();
-  const scenesStore = useScenesStore();
-  await scenesStore.importStores({
-    scenes: SCENES.map((id) => ({ id, name: id, view_id: `view_${id}` })),
+  const viewersStore = useViewersStore();
+  await viewersStore.importStores({
+    viewers: SCENES.map((id) => ({ id, name: id, view_id: `view_${id}` })),
     contents: {},
     links: [],
     lastUsedViewerId: "viewer_1",
     counter: SCENES.length,
   });
-  scenesStore.contents = { viewer_1: [DATA_ID], viewer_2: [DATA_ID], viewer_3: [] };
+  viewersStore.contents = { viewer_1: [DATA_ID], viewer_2: [DATA_ID], viewer_3: [] };
   return request;
 }
 
@@ -36,11 +36,11 @@ describe("hybrid viewer filters", () => {
 
   afterEach(() => {
     for (const viewerId of SCENES) {
-      disposeSceneScope(viewerId);
+      disposeViewerScope(viewerId);
     }
   });
 
-  test("renders its own scene only when it filters a data", async () => {
+  test("renders its own viewer only when it filters a data", async () => {
     const request = await showScenes();
     await useHybridViewerFilters("viewer_1").setShrink([DATA_ID], SHRINK_FACTOR);
 
@@ -50,7 +50,7 @@ describe("hybrid viewer filters", () => {
     expect(sentTo(request, viewer.render)).toStrictEqual(["viewer_1"]);
   });
 
-  test("explodes the light viewables of its own scene only", async () => {
+  test("explodes the light viewables of its own viewer only", async () => {
     const request = await showScenes();
     const camera = vtkCamera();
     const bounds = [0, 1, 0, 1, 0, 1];

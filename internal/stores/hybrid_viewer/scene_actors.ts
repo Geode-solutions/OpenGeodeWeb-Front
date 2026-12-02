@@ -3,7 +3,7 @@ import { requireRenderWindow, useHybridViewerCore } from "./core";
 import { ACTOR_COLOR } from "./constants";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { LightViewable } from "@ogw_front/types/data";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { base64ToArrayBuffer } from "./base64";

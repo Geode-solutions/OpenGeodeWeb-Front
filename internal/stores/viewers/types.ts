@@ -17,7 +17,7 @@ interface ViewerLink {
 }
 
 interface ViewersSnapshot {
-  scenes: ViewerRecord[];
+  viewers: ViewerRecord[];
   contents: Record<ViewerId, DataId[]>;
   links: ViewerLink[];
   lastUsedViewerId: ViewerId;

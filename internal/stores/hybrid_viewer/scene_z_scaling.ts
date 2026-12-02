@@ -5,9 +5,9 @@ import type {
   vtkCamera,
 } from "./vtk_types";
 import type { Ratio, ZScale } from "@ogw_front/types/geometry";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getCameraOptions } from "./camera_animation";
-import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
+import { loadViewersStore } from "@ogw_internal/stores/viewers/load_store";
 import { useHybridViewerCore } from "./core";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -22,7 +22,7 @@ function followZScaling(camera: vtkCamera, ratio: Ratio): void {
 }
 
 // Stretches the local actors along z, the camera following the point it looks at
-function stretchLocalScene(
+function stretchLocalViewer(
   renderWindow: VtkGenericRenderWindow,
   z_scale: ZScale,
   ratio: Ratio,
@@ -41,7 +41,7 @@ function stretchLocalScene(
 }
 
 // Stretches the local actors, then the viewer ones, keeping the camera on the point it looks at.
-// The linked scenes follow, and do not propagate back.
+// The linked viewers follow, and do not propagate back.
 async function applyZScaling(
   viewerId: ViewerId,
   z_scale: ZScale,
@@ -49,10 +49,10 @@ async function applyZScaling(
   propagate: boolean,
 ): Promise<void> {
   const { genericRenderWindow, remoteRender } = useHybridViewerCore(viewerId);
-  // A scene not shown yet keeps its z-scaling: its actors take it when they are added
+  // A viewer not shown yet keeps its z-scaling: its actors take it when they are added
   let camera_options: CameraOptions | undefined = undefined;
   if (genericRenderWindow.value) {
-    camera_options = stretchLocalScene(genericRenderWindow.value, z_scale, ratio);
+    camera_options = stretchLocalViewer(genericRenderWindow.value, z_scale, ratio);
   }
   const viewerStore = useViewerStore();
   await viewerStore.request({
@@ -73,8 +73,8 @@ async function applyZScaling(
   }
   await remoteRender();
   if (propagate) {
-    const scenesStore = await loadScenesStore();
-    await scenesStore.propagateCamera(viewerId);
+    const viewersStore = await loadViewersStore();
+    await viewersStore.propagateCamera(viewerId);
   }
 }
 

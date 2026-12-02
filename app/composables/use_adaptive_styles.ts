@@ -102,8 +102,8 @@ function useGlassStyles(
   });
 }
 
-// The stores of the scene this component is shown in
-function useSceneStores(): {
+// The stores of the viewer this component is shown in
+function useViewerStores(): {
   hybridViewerStore: ReturnType<typeof useHybridViewerStore>;
   treeviewStore: ReturnType<typeof useTreeviewStore>;
 } {
@@ -122,7 +122,7 @@ function useAdaptiveStyles(
   adaptiveStyles: ComputedRef<GlassStyles>;
   brightness: Ref<BrightnessRange>;
 } {
-  const { hybridViewerStore, treeviewStore } = useSceneStores();
+  const { hybridViewerStore, treeviewStore } = useViewerStores();
 
   const targetAsRefLike = isRefLike(target) ? target : undefined;
   const isCoordinates =

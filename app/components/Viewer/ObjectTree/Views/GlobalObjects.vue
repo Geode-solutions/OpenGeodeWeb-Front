@@ -32,10 +32,10 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useTreeFilter } from "@ogw_front/composables/tree_filter";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 import { useViewerId } from "@ogw_front/composables/viewer_id";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // A row of the objects tree: a data, a group of data by type or a basemap
 
@@ -49,7 +49,7 @@ interface GlobalObjectsTreeItem extends Partial<GeodeObjectTyped>, Partial<Viewe
 
 const viewerId = useViewerId();
 const treeviewStore = useTreeviewStore(viewerId);
-const scenesStore = useScenesStore();
+const viewersStore = useViewersStore();
 const dataStore = useDataStore();
 const dataStyleStore = useDataStyleStore(viewerId);
 const hybridViewerStore = useHybridViewerStore(viewerId);
@@ -76,7 +76,7 @@ const {
   toggleSort,
   customFilter,
   applySearchFilter,
-} = useTreeFilter(() => withPendingImports(treeviewStore.items, scenesStore.pendingImports), {
+} = useTreeFilter(() => withPendingImports(treeviewStore.items, viewersStore.pendingImports), {
   recursiveSort: true,
 });
 

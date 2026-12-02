@@ -65,7 +65,7 @@ describe("useCrsAlign composable", () => {
     expect(result.sourcePoints.value[1]).toStrictEqual({ x: "", y: "" });
   });
 
-  test("a point picked in another scene does not fill the points", async () => {
+  test("a point picked in another viewer does not fill the points", async () => {
     const { result } = mountTool(() => useCrsAlign("viewer_1"));
     const viewerStore = useViewerStore();
     result.togglePickMode();

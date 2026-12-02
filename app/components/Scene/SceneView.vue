@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type ViewerId, useScenesStore } from "@ogw_front/stores/scenes";
+import { type ViewerId, useViewersStore } from "@ogw_front/stores/viewers";
 import HybridRenderingView from "@ogw_front/components/HybridRenderingView.vue";
 import SceneOverlay from "@ogw_front/components/Scene/SceneOverlay.vue";
 import { provideViewerId } from "@ogw_front/composables/viewer_id";
@@ -10,7 +10,7 @@ interface Props {
 
 const { viewerId } = defineProps<Props>();
 
-const scenesStore = useScenesStore();
+const viewersStore = useViewersStore();
 provideViewerId(viewerId);
 </script>
 
@@ -19,7 +19,7 @@ provideViewerId(viewerId);
     class="scene-view d-flex flex-column"
     :data-viewer-id="viewerId"
     data-testid="sceneView"
-    @pointerdown.capture="scenesStore.setLastUsed(viewerId)"
+    @pointerdown.capture="viewersStore.setLastUsed(viewerId)"
   >
     <div class="scene-body">
       <HybridRenderingView>

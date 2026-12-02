@@ -4,7 +4,7 @@ import {
   applyModelBlocksPolyhedronColoring,
   applyModelBlocksVertexColoring,
 } from "./apply_coloring";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelBlocksColor } from "./color";
 import { useModelBlocksCommonStyle } from "./common";

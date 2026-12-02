@@ -6,7 +6,7 @@ import {
   rulerOption,
 } from "@ogw_front/composables/view_toolbar_tool_options";
 import type { ViewToolbarTools } from "@ogw_front/composables/view_toolbar_tools";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerId } from "@ogw_front/composables/viewer_id";

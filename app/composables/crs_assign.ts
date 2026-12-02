@@ -4,9 +4,9 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataIdentified } from "@ogw_front/types/identifiers";
 import type { Description } from "@ogw_front/types/ui";
 import { formatCrsCode } from "@ogw_front/utils/crs";
-import { scenesShowing } from "@ogw_front/utils/reload_object";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { viewersShowing } from "@ogw_front/utils/reload_object";
 
 interface AssignedEntry extends DataIdentified {
   name: CrsItem["name"];
@@ -81,8 +81,8 @@ function useOpenCrsAlignment(): (target: Pick<CrsItem, "data_id">) => Promise<vo
   return async (target) => {
     // The panel needs the whole data: a linked data is only known by its CRS fields
     const full = await dataStore.item(target.data_id);
-    // The scene that asked for the CRS edit, else the first one showing the data
-    const viewerId = crsStore.crsEditViewerId ?? scenesShowing([target.data_id])[0];
+    // The viewer that asked for the CRS edit, else the first one showing the data
+    const viewerId = crsStore.crsEditViewerId ?? viewersShowing([target.data_id])[0];
     if (viewerId !== undefined) {
       crsStore.openCrsAlign(full, viewerId);
     }

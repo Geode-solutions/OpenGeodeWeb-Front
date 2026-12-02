@@ -55,7 +55,7 @@ describe("viewer store", () => {
           width: VIEW_WIDTH,
           height: VIEW_HEIGHT,
         });
-        // The size of a scene does not give the size of another one
+        // The size of a viewer does not give the size of another one
         expect(viewerStore.view_size_of("viewer_2")).toStrictEqual({ width: 0, height: 0 });
       },
       TIMEOUT,

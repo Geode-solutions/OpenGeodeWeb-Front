@@ -2,7 +2,7 @@ import type { ComputedRef, Ref } from "vue";
 import { onKeyStroke, watchDebounced } from "@vueuse/core";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { CrsPoint } from "@ogw_front/composables/crs";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -130,7 +130,7 @@ function followViewer(viewerId: ViewerId, state: AlignState, reset: () => void):
   watch(
     () => viewerStore.picked_point,
     (picked) => {
-      // Only a pick made in the scene the alignment belongs to fills its points
+      // Only a pick made in the viewer the alignment belongs to fills its points
       if (state.pickingActive.value && viewerStore.picked_viewer_id === viewerId) {
         placePickedPoint(state, picked);
       }

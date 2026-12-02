@@ -3,7 +3,7 @@ import viewer_schemas, {
   type ViewerSetBackgroundColorParams,
 } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { RGB_MAX } from "./constants";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { vtkGenericRenderWindow as VtkGenericRenderWindow } from "./vtk_types";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -15,7 +15,7 @@ function localBackgroundColor(): [number, number, number] {
   return [red / RGB_MAX, green / RGB_MAX, blue / RGB_MAX];
 }
 
-// The render window drawing the scene locally while its camera moves
+// The render window drawing the viewer locally while its camera moves
 function createLocalRenderWindow(): VtkGenericRenderWindow {
   return vtkGenericRenderWindow({
     background: localBackgroundColor(),

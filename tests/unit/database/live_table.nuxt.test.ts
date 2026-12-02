@@ -2,7 +2,7 @@ import { Database, database, getTable } from "@ogw_internal/database/database.js
 import { describe, expect, test, vi } from "vitest";
 import type { Dexie } from "dexie";
 
-// The treeview config rows are keyed by scene
+// The treeview config rows are keyed by viewer
 interface ConfigRecord {
   viewer_id: string;
   value: number;

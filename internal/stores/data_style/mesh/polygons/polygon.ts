@@ -17,7 +17,7 @@ import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { UseMeshPolygonsPolygonAttributeStyleReturn } from "./polygon_attribute";
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 // Third party imports
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";

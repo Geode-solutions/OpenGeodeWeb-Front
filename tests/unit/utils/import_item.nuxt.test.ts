@@ -11,7 +11,7 @@ import {
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { importItem } from "@ogw_front/utils/import_item";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useScenesStore } from "@ogw_front/stores/scenes";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -46,16 +46,16 @@ describe("import item", () => {
     fakeStores.clear();
   });
 
-  test("importItem adds the data to the given scene only", async () => {
+  test("importItem adds the data to the given viewer only", async () => {
     const request = mockViewer();
     mockData();
-    const scenesStore = useScenesStore();
-    await scenesStore.resetScenes();
-    await scenesStore.createScene("duplicate", "viewer_1");
+    const viewersStore = useViewersStore();
+    await viewersStore.resetViewers();
+    await viewersStore.createViewer("duplicate", "viewer_1");
 
     await importItem({ ...DATA_ITEM }, "viewer_2");
 
-    expect(scenesStore.contents).toStrictEqual({ viewer_1: [], viewer_2: [DATA_ID] });
+    expect(viewersStore.contents).toStrictEqual({ viewer_1: [], viewer_2: [DATA_ID] });
     expect(sentTo(request, viewer.add_to_viewer)).toStrictEqual(["viewer_2"]);
   });
 });

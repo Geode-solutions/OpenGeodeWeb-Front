@@ -8,8 +8,8 @@ import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -92,9 +92,9 @@ describe("basemap store", () => {
     setDataItems(georeferenced());
     dataStore.registerObject = mockAs<typeof dataStore.registerObject>(registerObject);
     dataStore.deregisterObject = mockAs<typeof dataStore.deregisterObject>(deregisterObject);
-    // Scene 1 is shown, without asking the viewer
-    useScenesStore().$patch({
-      scenes: [{ id: "viewer_1", name: "Scene 1", view_id: "view_viewer_1" }],
+    // Viewer 1 is shown, without asking the viewer
+    useViewersStore().$patch({
+      viewers: [{ id: "viewer_1", name: "Viewer 1", view_id: "view_viewer_1" }],
     });
     const hybridViewerStore = useHybridViewerStore("viewer_1");
     hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(remoteRender);

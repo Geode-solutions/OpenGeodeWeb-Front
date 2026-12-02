@@ -5,7 +5,7 @@ import ColormapQuickPicker from "@ogw_front/components/Viewer/Options/ColormapQu
 import { Status } from "@ogw_front/utils/status";
 import ViewToolbar from "@ogw_front/components/ViewToolbar.vue";
 
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useMenuStore } from "@ogw_front/stores/menu";
 import { useQuickColormap } from "@ogw_front/composables/use_quick_colormap";

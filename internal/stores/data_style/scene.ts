@@ -5,7 +5,7 @@ import {
 } from "@ogw_front/composables/orientation_overlay";
 import type { SceneFontFamily, SceneOrientationWidget, SceneStyle } from "./types";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { sceneStyleDb } from "@ogw_internal/database/accessors";

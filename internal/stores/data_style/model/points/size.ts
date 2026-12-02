@@ -5,7 +5,7 @@ import {
 } from "@ogw_internal/stores/data_style/model/points/component";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { PointSize } from "@geode/opengeodeweb-viewer/schema_types";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useModelPointsCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 // Third party imports

@@ -6,25 +6,25 @@ import { useMenuStore } from "@ogw_front/stores/menu";
 import { useViewerContextMenu } from "@ogw_front/composables/viewer_context_menu";
 import { useViewerId } from "@ogw_front/composables/viewer_id";
 
-// The viewer UI of a scene, with its circular menu: the right click on the scene opens it for this scene only
+// The viewer UI of a viewer, with its circular menu: the right click on the viewer opens it for this viewer only
 const viewerId = useViewerId();
 const menuStore = useMenuStore();
 const { display_menu } = storeToRefs(menuStore);
 const anchor = useTemplateRef<HTMLElement>("anchor");
 const viewerUI = useTemplateRef("viewerUI");
-const sceneElement = shallowRef<HTMLElement | undefined>();
+const viewerElement = shallowRef<HTMLElement | undefined>();
 
 const { containerWidth, containerHeight, openTreeMenu, openViewerMenu } = useViewerContextMenu(
-  sceneElement,
+  viewerElement,
   viewerUI,
   viewerId,
 );
 
 onMounted(() => {
-  sceneElement.value = anchor.value?.closest<HTMLElement>("[data-viewer-id]") ?? undefined;
+  viewerElement.value = anchor.value?.closest<HTMLElement>("[data-viewer-id]") ?? undefined;
 });
 
-useEventListener(sceneElement, "contextmenu", async (event: MouseEvent) => {
+useEventListener(viewerElement, "contextmenu", async (event: MouseEvent) => {
   event.preventDefault();
   await openViewerMenu(event);
 });

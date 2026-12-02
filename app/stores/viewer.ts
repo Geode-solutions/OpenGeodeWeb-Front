@@ -23,10 +23,10 @@ import type { Pixels } from "@ogw_front/types/ui";
 import type { RpcClient } from "@ogw_shared/utils/call_raw.js";
 import { Status } from "@ogw_front/utils/status";
 import type { Vector3 } from "@kitware/vtk.js/types";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { connectImageStream } from "@kitware/vtk.js/Rendering/Misc/RemoteView";
 import { initWebSocketClient } from "@ogw_internal/utils/ws_client";
-import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
+import { loadViewersStore } from "@ogw_internal/stores/viewers/load_store";
 
 interface ViewSize {
   width: Pixels;
@@ -49,14 +49,14 @@ export const useViewerStore = defineStore(
     const client = ref<RpcClient>({} as RpcClient);
     const config = ref<unknown>(undefined);
     const picking_mode = ref(false);
-    // The scene the point was picked in
+    // The viewer the point was picked in
     const picked_viewer_id = ref<ViewerId | undefined>(undefined);
     const picked_point = ref<PickedPoint>({
       x: undefined,
       y: undefined,
       z: undefined,
     });
-    // Pixel size of the remote rendering view of each scene, as sent to the server by RemoteView.resize()
+    // Pixel size of the remote rendering view of each viewer, as sent to the server by RemoteView.resize()
     const view_sizes = ref<Record<ViewerId, ViewSize>>({});
     const { request_counter, is_busy, start_request, stop_request } = useRequestCounter();
     const status = ref(Status.NOT_CONNECTED);
@@ -78,11 +78,11 @@ export const useViewerStore = defineStore(
     function set_view_size(viewerId: ViewerId, width: Pixels, height: Pixels): void {
       view_sizes.value[viewerId] = { width, height };
     }
-    // A closed scene keeps no size
+    // A closed viewer keeps no size
     function forget_view_size(viewerId: ViewerId): void {
       Reflect.deleteProperty(view_sizes.value, viewerId);
     }
-    // 0×0 while the view of the scene is not sized yet
+    // 0×0 while the view of the viewer is not sized yet
     function view_size_of(viewerId: ViewerId): ViewSize {
       return view_sizes.value[viewerId] ?? { width: 0, height: 0 };
     }
@@ -138,9 +138,9 @@ export const useViewerStore = defineStore(
           connectImageStream(client.value.getConnection().getSession());
           // oxlint-disable-next-line no-unsafe-type-assertion -- endBusy is not part of the RpcClient type.
           (client.value as unknown as { endBusy: () => void }).endBusy();
-          // The project starts from viewer_1 alone, whatever scenes the viewer still holds
-          const scenesStore = await loadScenesStore();
-          await scenesStore.resetScenes();
+          // The project starts from viewer_1 alone, whatever viewers the viewer still holds
+          const viewersStore = await loadViewersStore();
+          await viewersStore.resetViewers();
           status.value = Status.CONNECTED;
         } catch (error) {
           status.value = Status.NOT_CONNECTED;

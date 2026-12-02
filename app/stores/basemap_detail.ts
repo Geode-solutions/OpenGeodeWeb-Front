@@ -1,5 +1,5 @@
 import type { Ref } from "vue";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useDetailLayers } from "./basemap_helpers/detail_layers.js";
 import { useDetailMap } from "./basemap_helpers/detail_map.js";
@@ -56,10 +56,10 @@ type BasemapDetailStoreDefinition = ReturnType<
   typeof defineStore<string, ReturnType<typeof setupBasemapDetailStore>>
 >;
 
-// A scene keeps the store definition it was given first
+// A viewer keeps the store definition it was given first
 const basemapDetailStoreDefinitions = new Map<ViewerId, BasemapDetailStoreDefinition>();
 
-// Each scene follows its own camera: the detail is built for what it shows
+// Each viewer follows its own camera: the detail is built for what it shows
 function useBasemapDetailStore(viewerId: ViewerId): ReturnType<BasemapDetailStoreDefinition> {
   let definition = basemapDetailStoreDefinitions.get(viewerId);
   if (!definition) {
@@ -69,7 +69,7 @@ function useBasemapDetailStore(viewerId: ViewerId): ReturnType<BasemapDetailStor
   return definition();
 }
 
-// The detail of a closed scene stops following its camera
+// The detail of a closed viewer stops following its camera
 function disposeBasemapDetailStore(viewerId: ViewerId): void {
   const definition = basemapDetailStoreDefinitions.get(viewerId);
   if (definition) {

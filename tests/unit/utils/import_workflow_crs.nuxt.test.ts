@@ -12,7 +12,7 @@ import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import type { useProjectCrs } from "@ogw_front/composables/project_crs";
-import { useScenesStore } from "@ogw_front/stores/scenes";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 interface ProjectCrsModule {
   useProjectCrs: typeof useProjectCrs;
@@ -20,10 +20,10 @@ interface ProjectCrsModule {
 
 vi.setConfig({ testTimeout: 10_000 });
 
-// Scene 1 is shown, without asking the viewer
+// Viewer 1 is shown, without asking the viewer
 function showScene(): void {
-  useScenesStore().$patch((state) => {
-    state.scenes = [{ id: "viewer_1", name: "Scene 1", view_id: "view_viewer_1" }];
+  useViewersStore().$patch((state) => {
+    state.viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_viewer_1" }];
     state.contents = { viewer_1: [] };
   });
 }

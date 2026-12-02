@@ -7,7 +7,7 @@ import type {
 } from "@ogw_front/types/identifiers";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { TableDefinition } from "./table_definition";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 interface OpenedView extends Partial<GeodeObjectTyped> {
   // The objects tree, the model tree (mesh components) of a model, or its physical properties

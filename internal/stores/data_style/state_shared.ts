@@ -15,11 +15,11 @@ import {
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { Observable as RxObservable } from "rxjs";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { liveQuery } from "dexie";
 import merge from "lodash/merge";
-import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
+import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { useObservable } from "@vueuse/rxjs";
 
 interface SharedState {
@@ -196,9 +196,9 @@ function createSharedState(viewerId: ViewerId): SharedState {
   };
 }
 
-// One state per scene: the same data can be styled differently in two scenes
+// One state per viewer: the same data can be styled differently in two viewers
 function getSharedState(viewerId: ViewerId): SharedState {
-  return runInSceneScope(viewerId, "dataStyleShared", () => createSharedState(viewerId));
+  return runInViewerScope(viewerId, "dataStyleShared", () => createSharedState(viewerId));
 }
 export { getSharedState };
 export type { SharedState };

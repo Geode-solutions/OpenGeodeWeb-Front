@@ -9,7 +9,7 @@ import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { Extent } from "./extent.js";
 import type { Ref } from "vue";
-import { renderEveryScene } from "@ogw_front/utils/render_every_scene";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
@@ -78,7 +78,7 @@ function useBasemapBuilds(
       return;
     }
     await discardMap(id, true);
-    await renderEveryScene();
+    await renderEveryViewer();
   }
 
   async function display(build: BasemapBuildNumber, extent: Extent, crs: CRS): Promise<void> {
@@ -129,7 +129,7 @@ function useBasemapBuilds(
       await applyLayers(response.id);
     }
     // Always render: the first build has no previous basemap whose removal would render
-    await renderEveryScene();
+    await renderEveryViewer();
   }
 
   async function rebuild(): Promise<void> {

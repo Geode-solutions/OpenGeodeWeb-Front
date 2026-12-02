@@ -103,7 +103,7 @@ const infraStoreMock = {
 const viewerStoreMock = {
   ws_connect: vi.fn().mockResolvedValue(undefined),
   base_url: vi.fn(() => ""),
-  // Each scene of the project is created again in the viewer
+  // Each viewer of the project is created again in the viewer
   request: vi.fn().mockResolvedValue({ view_id: "view" }),
 };
 const treeviewStoreMock = {

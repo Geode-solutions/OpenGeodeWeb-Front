@@ -5,7 +5,7 @@ import type { Pixels } from "@ogw_front/types/ui";
 import type { Ratio } from "@ogw_front/types/geometry";
 
 // Local imports
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -43,7 +43,7 @@ function ratioOf(view_size: Readonly<PixelSize>): Ratio {
   return isSized(view_size) ? view_size.width / view_size.height : 1;
 }
 
-// The default size is the one of the view of the scene captured
+// The default size is the one of the view of the viewer captured
 function useScreenshotSize(
   viewerId: ViewerId,
   include_ui: Readonly<Ref<boolean>>,

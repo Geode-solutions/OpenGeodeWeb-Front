@@ -14,7 +14,7 @@ import {
 } from "@ogw_internal/database/accessors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentType } from "@ogw_front/types/model";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import merge from "lodash/merge";
 
@@ -89,7 +89,7 @@ export function useDataStyleState(viewerId: ViewerId): DataStyleStateApi {
     return merge({ coloring: {} }, modelComponentTypeStyles.value[cacheKey]);
   }
 
-  // Deletes the styles of this scene only: the other scenes keep theirs
+  // Deletes the styles of this viewer only: the other viewers keep theirs
   async function clear(): Promise<void> {
     await Promise.all([
       dataStyleTable.where("viewer_id").equals(viewerId).delete(),

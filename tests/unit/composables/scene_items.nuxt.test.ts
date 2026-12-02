@@ -1,27 +1,27 @@
 // Third party imports
 import { beforeEach, describe, expect, test } from "vitest";
+import { setupActivePinia } from "@ogw_tests/utils";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // Local imports
-import { sceneItems } from "@ogw_front/composables/scene_items";
-import { setupActivePinia } from "@ogw_tests/utils";
-import { useScenesStore } from "@ogw_front/stores/scenes";
+import { viewerItems } from "@ogw_front/composables/viewer_items";
 
 const TIMEOUT = 5000;
 const ITEMS = [{ data_id: "a" }, { data_id: "b" }, { data_id: "c" }];
 
-describe("scene items", () => {
+describe("viewer items", () => {
   beforeEach(() => {
     setupActivePinia();
   });
 
   test(
-    "keeps the items of its scene only",
+    "keeps the items of its viewer only",
     () => {
-      useScenesStore().contents = { viewer_1: ["a", "c"], viewer_2: ["b"] };
+      useViewersStore().contents = { viewer_1: ["a", "c"], viewer_2: ["b"] };
 
-      expect(sceneItems("viewer_1", ITEMS)).toStrictEqual([ITEMS[0], ITEMS[2]]);
-      expect(sceneItems("viewer_2", ITEMS)).toStrictEqual([ITEMS[1]]);
-      expect(sceneItems("viewer_3", ITEMS)).toStrictEqual([]);
+      expect(viewerItems("viewer_1", ITEMS)).toStrictEqual([ITEMS[0], ITEMS[2]]);
+      expect(viewerItems("viewer_2", ITEMS)).toStrictEqual([ITEMS[1]]);
+      expect(viewerItems("viewer_3", ITEMS)).toStrictEqual([]);
     },
     TIMEOUT,
   );

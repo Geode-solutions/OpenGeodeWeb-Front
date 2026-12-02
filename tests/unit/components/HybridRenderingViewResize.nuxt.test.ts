@@ -29,7 +29,7 @@ vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, () => ({
   }),
 }));
 
-// The panel of a scene is observed by its own ResizeObserver
+// The panel of a viewer is observed by its own ResizeObserver
 function fakeResizeObserver(onResize: ResizeObserverCallback): Record<string, unknown> {
   OBSERVERS.push({
     notify: (width, height): void => {
@@ -55,7 +55,7 @@ describe("hybrid rendering view resize", () => {
     vi.unstubAllGlobals();
   });
 
-  test("a scene resizes its remote view with its own panel when another scene is added", async () => {
+  test("a viewer resizes its remote view with its own panel when another viewer is added", async () => {
     await mountSuspended(HybridRenderingView, {
       global: {
         plugins: [vuetify],
@@ -73,7 +73,7 @@ describe("hybrid rendering view resize", () => {
     await vi.waitFor(() => {
       expect(OBSERVERS.length).toBeGreaterThan(0);
     });
-    // The panel is measured at the full width, then a second scene halves it
+    // The panel is measured at the full width, then a second viewer halves it
     for (const observer of OBSERVERS) {
       observer.notify(FULL_WIDTH, HEIGHT);
     }

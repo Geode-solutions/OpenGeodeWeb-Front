@@ -2,7 +2,7 @@
 import { computed, ref } from "vue";
 import CrsOverlays from "@ogw_front/components/Viewer/CrsOverlays.vue";
 import SceneView from "@ogw_front/components/Scene/SceneView.vue";
-import { useScenesStore } from "@ogw_front/stores/scenes";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 const MIN_FRACTION = 0.15;
 const HALF = 0.5;
@@ -10,14 +10,14 @@ const SEPARATOR_SIZE = 6;
 const TWO_COLUMNS_FROM = 2;
 const TWO_ROWS_FROM = 3;
 
-const scenesStore = useScenesStore();
+const viewersStore = useViewersStore();
 const grid = useTemplateRef<HTMLElement>("grid");
 const columnFraction = ref(HALF);
 const rowFraction = ref(HALF);
 
-const sceneCount = computed(() => scenesStore.scenes.length);
-const hasTwoColumns = computed(() => sceneCount.value >= TWO_COLUMNS_FROM);
-const hasTwoRows = computed(() => sceneCount.value >= TWO_ROWS_FROM);
+const viewerCount = computed(() => viewersStore.viewers.length);
+const hasTwoColumns = computed(() => viewerCount.value >= TWO_COLUMNS_FROM);
+const hasTwoRows = computed(() => viewerCount.value >= TWO_ROWS_FROM);
 
 const gridStyle = computed(() => ({
   gridTemplateColumns: hasTwoColumns.value
@@ -28,11 +28,11 @@ const gridStyle = computed(() => ({
     : "1fr",
 }));
 
-// The third scene takes the whole bottom row
+// The third viewer takes the whole bottom row
 function cellStyle(index: number): Record<string, string> {
   const column = index % TWO_COLUMNS_FROM;
   const row = Math.floor(index / TWO_COLUMNS_FROM);
-  const isAlone = index === sceneCount.value - 1 && column === 0 && row > 0;
+  const isAlone = index === viewerCount.value - 1 && column === 0 && row > 0;
   return {
     gridColumn: isAlone ? "1 / 4" : `${column * 2 + 1}`,
     gridRow: `${row * 2 + 1}`,
@@ -71,9 +71,9 @@ function startResize(axis: "column" | "row", event: PointerEvent): void {
   <div class="scenes-layout d-flex" data-testid="scenesLayout">
     <div ref="grid" class="scenes-grid" :style="gridStyle">
       <SceneView
-        v-for="(scene, index) in scenesStore.scenes"
-        :key="scene.id"
-        :viewer-id="scene.id"
+        v-for="(viewer, index) in viewersStore.viewers"
+        :key="viewer.id"
+        :viewer-id="viewer.id"
         :style="cellStyle(index)"
       >
         <template #ui="slotProps">
@@ -83,7 +83,7 @@ function startResize(axis: "column" | "row", event: PointerEvent): void {
       <div
         v-if="hasTwoColumns"
         class="scene-separator scene-separator-column"
-        :style="{ gridColumn: '2', gridRow: hasTwoRows && sceneCount === 3 ? '1' : '1 / -1' }"
+        :style="{ gridColumn: '2', gridRow: hasTwoRows && viewerCount === 3 ? '1' : '1 / -1' }"
         data-testid="sceneSeparatorColumn"
         @pointerdown.prevent="startResize('column', $event)"
       />
@@ -95,7 +95,7 @@ function startResize(axis: "column" | "row", event: PointerEvent): void {
         @pointerdown.prevent="startResize('row', $event)"
       />
     </div>
-    <!-- The CRS tools are global: one of each, the alignment follows the scene it was opened from -->
+    <!-- The CRS tools are global: one of each, the alignment follows the viewer it was opened from -->
     <CrsOverlays />
   </div>
 </template>

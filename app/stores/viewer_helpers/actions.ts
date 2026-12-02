@@ -1,7 +1,7 @@
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { LaunchArgs } from "@ogw_front/stores/infra";
 import type { Vector3 } from "@kitware/vtk.js/types";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { ViewerRequest } from "./request.js";
 import { consola } from "consola";
 import opengeodeweb_front_schemas from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";

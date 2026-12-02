@@ -5,7 +5,7 @@ import type { BasemapBuildResponse } from "@geode/opengeodeweb-back/opengeodeweb
 import type { BasemapGrid } from "./builds.js";
 import type { BasemapId } from "@ogw_front/types/identifiers";
 import type { DetailLayers } from "./detail_layers.js";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useBasemapViewer } from "./viewer.js";
 import { useDebounceFn } from "@vueuse/core";

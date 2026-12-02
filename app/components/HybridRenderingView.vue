@@ -30,7 +30,7 @@ const dataStore = useDataStore();
 const { width: elementWidth, height: elementHeight } = useElementSize(container);
 const { width: windowWidth, height: windowHeight } = useWindowSize();
 
-// The first change is applied at once, as a panel that shrinks because a scene was added must not keep the
+// The first change is applied at once, as a panel that shrinks because a viewer was added must not keep the
 // Render of its old size while waiting: the changes that follow (a separator dragged) are applied at the end
 function leadingDebounce(func: () => void, wait: Milliseconds): () => void {
   let timeout: ReturnType<typeof setTimeout> | undefined = undefined;
@@ -53,7 +53,7 @@ function leadingDebounce(func: () => void, wait: Milliseconds): () => void {
   };
 }
 
-// Reads the size when it is applied: the render window of this scene follows its own panel
+// Reads the size when it is applied: the render window of this viewer follows its own panel
 const debouncedResize = leadingDebounce(() => {
   void hybridViewerStore.resize(elementWidth.value, elementHeight.value);
 }, DEFAULT_ELEMENT_HEIGHT);

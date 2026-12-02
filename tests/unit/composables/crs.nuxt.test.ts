@@ -22,7 +22,7 @@ vi.mock(import("@ogw_front/utils/reload_object"), () => ({
     calls.push("reload");
     await Promise.resolve();
   }),
-  scenesShowing: vi.fn<() => string[]>().mockReturnValue(["viewer_1"]),
+  viewersShowing: vi.fn<() => string[]>().mockReturnValue(["viewer_1"]),
 }));
 
 describe("useCrs composable", () => {

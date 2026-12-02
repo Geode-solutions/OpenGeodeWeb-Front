@@ -3,7 +3,7 @@ import type { AttributeTimeStep } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 
 // Local imports
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useMeshBaseStyle } from "./base_style";
 import { useMeshCellsStyle } from "./cells";

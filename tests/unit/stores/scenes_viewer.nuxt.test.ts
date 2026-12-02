@@ -9,8 +9,8 @@ import {
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { setSceneColors } from "@ogw_front/utils/default_styles";
-import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -40,7 +40,7 @@ vi.mock(import("@ogw_front/stores/treeview") as Promise<unknown>, async () => {
 const { viewer } = viewer_schemas.opengeodeweb_viewer;
 const BRAND_BACKGROUND = { red: 160, green: 180, blue: 187, alpha: 1 };
 
-// A viewer that outlives the front: it keeps its scenes and refuses to create one twice
+// A viewer that outlives the front: it keeps its viewers and refuses to create one twice
 function mockLastingViewer(viewerScenes: Set<string>): void {
   const viewerStore = useViewerStore();
   viewerStore.request = mockAs<typeof viewerStore.request>(
@@ -51,7 +51,7 @@ function mockLastingViewer(viewerScenes: Set<string>): void {
         viewerScenes.clear();
       } else if (schema.$id === viewer.create_viewer.$id) {
         if (viewerScenes.has(viewerId)) {
-          throw new Error(`Scene ${viewerId} already exists`);
+          throw new Error(`Viewer ${viewerId} already exists`);
         }
         viewerScenes.add(viewerId);
       }
@@ -60,7 +60,7 @@ function mockLastingViewer(viewerScenes: Set<string>): void {
   );
 }
 
-describe("scenes in the viewer", () => {
+describe("viewers in the viewer", () => {
   beforeEach(() => {
     setupActivePinia();
     fakeStores.clear();
@@ -70,11 +70,11 @@ describe("scenes in the viewer", () => {
     setSceneColors({});
   });
 
-  test("a new scene gets the app colors", async () => {
+  test("a new viewer gets the app colors", async () => {
     const request = mockViewer();
     setSceneColors({ background: BRAND_BACKGROUND });
 
-    await useScenesStore().resetScenes();
+    await useViewersStore().resetViewers();
 
     expect(sentTo(request, viewer.set_background_color)).toStrictEqual(["viewer_1"]);
   });
@@ -82,15 +82,15 @@ describe("scenes in the viewer", () => {
   test("connecting twice to the same viewer ends with viewer_1 alone", async () => {
     const viewerScenes = new Set<string>();
     mockLastingViewer(viewerScenes);
-    await useScenesStore().resetScenes();
-    await useScenesStore().createScene("duplicate", "viewer_1");
+    await useViewersStore().resetViewers();
+    await useViewersStore().createViewer("duplicate", "viewer_1");
 
     // The page reloads: a new front connects to the same viewer
     setupActivePinia();
     mockLastingViewer(viewerScenes);
-    await useScenesStore().resetScenes();
+    await useViewersStore().resetViewers();
 
-    expect(useScenesStore().scenes.map((scene) => scene.id)).toStrictEqual(["viewer_1"]);
+    expect(useViewersStore().viewers.map((record) => record.id)).toStrictEqual(["viewer_1"]);
     expect([...viewerScenes]).toStrictEqual(["viewer_1"]);
   });
 });

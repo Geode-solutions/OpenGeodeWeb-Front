@@ -26,11 +26,15 @@ import {
   type HybridViewerZoomBox,
   useHybridViewerZoomBox,
 } from "@ogw_internal/stores/hybrid_viewer/zoom_box";
-import { copiedCamera, restoreScene, shownScene } from "@ogw_internal/stores/hybrid_viewer/restore";
+import {
+  copiedCamera,
+  restoreViewer,
+  shownViewer,
+} from "@ogw_internal/stores/hybrid_viewer/restore";
 import type { HybridViewerSnapshot } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 
 import { Status } from "@ogw_front/utils/status";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { trackLocalCamera } from "@ogw_internal/stores/hybrid_viewer/camera_follow";
 import { useHybridViewerBrightness } from "@ogw_internal/stores/hybrid_viewer/brightness";
 import { useHybridViewerFilters } from "@ogw_internal/stores/hybrid_viewer/filters";
@@ -93,7 +97,7 @@ function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
       return;
     }
     status.value = Status.CREATING;
-    // The local camera overwrites the camera options, which a duplicated scene holds before it is shown
+    // The local camera overwrites the camera options, which a duplicated viewer holds before it is shown
     const camera_copy = copiedCamera(viewerId);
     genericRenderWindow.value = createLocalRenderWindow();
     const webGLRenderWindow =
@@ -108,7 +112,7 @@ function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
       zIndex: 1,
     });
     await viewerStore.ws_connect();
-    const { view_id, content } = await shownScene(viewerId);
+    const { view_id, content } = await shownViewer(viewerId);
     // oxlint-disable-next-line no-unsafe-type-assertion -- trusted @kitware/vtk.js WebSocket client API boundary.
     const clientApi = viewerStore.client as unknown as {
       getImageStream: () => {
@@ -116,7 +120,7 @@ function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
       };
     };
     const imageStream = clientApi.getImageStream();
-    // All the views share one image topic: the view stream only takes the images of the scene's own view
+    // All the views share one image topic: the view stream only takes the images of the viewer's own view
     viewportStore.viewStream.value = imageStream.createViewStream(view_id);
     viewportStore.viewStream.value?.onImageReady((event: { image: unknown }) => {
       if (is_moving.value) {
@@ -134,7 +138,7 @@ function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
     const renderer = genericRenderWindow.value.getRenderer();
     const camera = renderer.getActiveCamera();
     trackLocalCamera(viewerId, camera);
-    await restoreScene(viewerId, content, camera_copy);
+    await restoreViewer(viewerId, content, camera_copy);
     status.value = Status.CREATED;
   }
 
@@ -172,10 +176,10 @@ function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
 
 type HybridViewerStoreDefinition = ReturnType<typeof defineStore<string, HybridViewerStoreSetup>>;
 
-// A scene keeps the store definition it was given first
+// A viewer keeps the store definition it was given first
 const hybridViewerStoreDefinitions = new Map<ViewerId, HybridViewerStoreDefinition>();
 
-// Each scene has its own viewer: its own render window, view and camera
+// Each viewer has its own viewer: its own render window, view and camera
 function useHybridViewerStore(viewerId: ViewerId): ReturnType<HybridViewerStoreDefinition> {
   let definition = hybridViewerStoreDefinitions.get(viewerId);
   if (!definition) {

@@ -92,5 +92,5 @@ export type {
   TreeViewId,
   ViewerObjectTyped,
 };
-// A scene is identified like the data it shows
-export type { ViewerId } from "@ogw_internal/stores/scenes/types";
+// A viewer is identified like the data it shows
+export type { ViewerId } from "@ogw_internal/stores/viewers/types";

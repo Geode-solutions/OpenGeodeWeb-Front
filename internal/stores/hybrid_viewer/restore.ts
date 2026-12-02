@@ -1,27 +1,27 @@
 import { isCameraOptions, useHybridViewerCamera } from "./camera";
 import type { CameraOptions } from "./vtk_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
-import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { loadViewersStore } from "@ogw_internal/stores/viewers/load_store";
 import { toRaw } from "vue";
 import { useHybridViewerScene } from "./scene";
 
-interface ShownScene {
+interface ShownViewer {
   view_id: string;
   content: DataId[];
 }
 
-// The view of the scene in the viewer, and the data the scene shows
-async function shownScene(viewerId: ViewerId): Promise<ShownScene> {
-  const scenesStore = await loadScenesStore();
-  const scene = scenesStore.scenes.find((record) => record.id === viewerId);
-  if (!scene) {
-    throw new Error(`Unknown scene: ${viewerId}`);
+// The view of the viewer in the viewer, and the data the viewer shows
+async function shownViewer(viewerId: ViewerId): Promise<ShownViewer> {
+  const viewersStore = await loadViewersStore();
+  const viewer = viewersStore.viewers.find((record) => record.id === viewerId);
+  if (!viewer) {
+    throw new Error(`Unknown viewer: ${viewerId}`);
   }
-  return { view_id: scene.view_id, content: scenesStore.contents[viewerId] ?? [] };
+  return { view_id: viewer.view_id, content: viewersStore.contents[viewerId] ?? [] };
 }
 
-// A duplicated scene holds the camera of its source scene before its viewer has a camera
+// A duplicated viewer holds the camera of its source viewer before its viewer has a camera
 function copiedCamera(viewerId: ViewerId): CameraOptions | undefined {
   const { camera_options } = useHybridViewerCamera(viewerId);
   if (!isCameraOptions(camera_options)) {
@@ -30,8 +30,8 @@ function copiedCamera(viewerId: ViewerId): CameraOptions | undefined {
   return structuredClone(toRaw(camera_options));
 }
 
-// A duplicated scene shows the content, the z-scaling and the camera copied from its source scene
-async function restoreScene(
+// A duplicated viewer shows the content, the z-scaling and the camera copied from its source viewer
+async function restoreViewer(
   viewerId: ViewerId,
   content: readonly DataId[],
   camera: CameraOptions | undefined,
@@ -50,4 +50,4 @@ async function restoreScene(
   }
 }
 
-export { copiedCamera, restoreScene, shownScene };
+export { copiedCamera, restoreViewer, shownViewer };

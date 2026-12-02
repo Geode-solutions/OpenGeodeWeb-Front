@@ -3,7 +3,7 @@
 
 // Local imports
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-import { INITIAL_VIEWER_ID } from "@ogw_internal/stores/scenes/types";
+import { INITIAL_VIEWER_ID } from "@ogw_internal/stores/viewers/types";
 import type { Page } from "@playwright/test";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { importWorkflow } from "@ogw_front/utils/import_workflow";

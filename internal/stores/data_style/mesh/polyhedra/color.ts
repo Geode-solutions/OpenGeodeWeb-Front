@@ -1,6 +1,6 @@
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 // Local imports
 import { useMeshPolyhedraCommonStyle } from "./common";

@@ -9,23 +9,23 @@ import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-// Scene 1 is shown, without asking the viewer
+// Viewer 1 is shown, without asking the viewer
 function showScene(): void {
-  useScenesStore().$patch((state) => {
-    state.scenes = [{ id: "viewer_1", name: "Scene 1", view_id: "view_viewer_1" }];
+  useViewersStore().$patch((state) => {
+    state.viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_viewer_1" }];
     state.contents = { viewer_1: [] };
   });
 }
 
 const SURFACE = { id: "surface", name: "surface", viewer_object_type: "mesh" };
 
-// The data are registered in the viewer, which shows them in the scene
+// The data are registered in the viewer, which shows them in the viewer
 function setup(): { request: Mock; addHybridItem: Mock } {
   showScene();
   const backStore = useBackStore();
@@ -71,7 +71,7 @@ describe("import progress in the object tree", () => {
 
     const importing = importFile("folder/surface.vtp", "PolygonalSurface3D", "viewer_1");
 
-    expect(useScenesStore().pendingImports).toStrictEqual([
+    expect(useViewersStore().pendingImports).toStrictEqual([
       expect.objectContaining({
         title: "surface.vtp",
         geode_object_type: "PolygonalSurface3D",
@@ -82,7 +82,7 @@ describe("import progress in the object tree", () => {
     resolve({ data: [SURFACE] });
     await importing;
 
-    expect(useScenesStore().pendingImports).toStrictEqual([]);
+    expect(useViewersStore().pendingImports).toStrictEqual([]);
   });
 
   test("the pending file leaves the tree when its conversion fails", async () => {
@@ -92,7 +92,7 @@ describe("import progress in the object tree", () => {
     await expect(importFile("broken.vtp", "PolygonalSurface3D", "viewer_1")).rejects.toThrow(
       "conversion failed",
     );
-    expect(useScenesStore().pendingImports).toStrictEqual([]);
+    expect(useViewersStore().pendingImports).toStrictEqual([]);
   });
 
   test("an object shows as loading until it is in the viewer", async () => {

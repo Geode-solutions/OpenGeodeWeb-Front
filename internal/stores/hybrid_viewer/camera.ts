@@ -10,12 +10,12 @@ import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { BlockIds } from "@geode/opengeodeweb-viewer/schema_types";
 import type { CameraOptions } from "./vtk_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { animateCameraOrientation } from "./camera_orientation";
-import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
+import { loadViewersStore } from "@ogw_internal/stores/viewers/load_store";
 import { reportError } from "@ogw_internal/utils/error_feedback";
-import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
+import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -33,7 +33,7 @@ interface HybridViewerCamera {
 
 const CAMERA_OPTION_KEYS = ["focal_point", "view_up", "position", "view_angle"];
 
-// The camera options of a scene are empty until its viewer has a camera
+// The camera options of a viewer are empty until its viewer has a camera
 function isCameraOptions(
   options: Record<string, unknown>,
 ): options is CameraOptions & Record<string, unknown> {
@@ -43,7 +43,7 @@ function isCameraOptions(
 function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
   const camera_options = reactive<Record<string, unknown>>({});
 
-  // Moves the local and the viewer cameras, then the cameras of the linked scenes, which do not propagate back
+  // Moves the local and the viewer cameras, then the cameras of the linked viewers, which do not propagate back
   async function setCameraOptions(options: CameraOptions, propagate = true): Promise<void> {
     const { genericRenderWindow, remoteRender } = useHybridViewerCore(viewerId);
     let sentOptions = options;
@@ -62,8 +62,8 @@ function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
     await remoteRender();
     Object.assign(camera_options, sentOptions);
     if (propagate) {
-      const scenesStore = await loadScenesStore();
-      await scenesStore.propagateCamera(viewerId);
+      const viewersStore = await loadViewersStore();
+      await viewersStore.propagateCamera(viewerId);
     }
   }
 
@@ -79,7 +79,7 @@ function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
       try {
         await syncRemoteCameraAsync();
       } catch (error) {
-        reportError(`camera sync of scene ${viewerId}`, error);
+        reportError(`camera sync of viewer ${viewerId}`, error);
       }
     })();
   }
@@ -171,9 +171,9 @@ function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
   };
 }
 
-// One instance per scene (runInSceneScope, rather than merged into the parent hybridViewer store) so sibling slices, e.g. viewport.ts and ruler.ts, can read camera_options/setCamera/syncRemoteCamera directly without importing the parent store and creating a cycle. A Pinia store would work too but its $id/$patch/... properties would leak into the composed store's spread and collapse its inferred type.
+// One instance per viewer (runInViewerScope, rather than merged into the parent hybridViewer store) so sibling slices, e.g. viewport.ts and ruler.ts, can read camera_options/setCamera/syncRemoteCamera directly without importing the parent store and creating a cycle. A Pinia store would work too but its $id/$patch/... properties would leak into the composed store's spread and collapse its inferred type.
 function useHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
-  return runInSceneScope(viewerId, "hybridViewerCamera", () => createHybridViewerCamera(viewerId));
+  return runInViewerScope(viewerId, "hybridViewerCamera", () => createHybridViewerCamera(viewerId));
 }
 
 interface CameraSnapshot {
@@ -181,7 +181,7 @@ interface CameraSnapshot {
   camera_options?: CameraOptions;
 }
 
-// Each scene restores its own z-scaling: the linked scenes have theirs in the snapshot
+// Each viewer restores its own z-scaling: the linked viewers have theirs in the snapshot
 async function applySnapshot(
   viewerId: ViewerId,
   snapshot: CameraSnapshot | undefined,

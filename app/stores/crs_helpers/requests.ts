@@ -1,7 +1,7 @@
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_front/stores/data";
 import type { Ref } from "vue";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 interface CrsRequests {
   crsEditEnabled: Ref<boolean>;
@@ -14,9 +14,9 @@ interface CrsRequests {
   clearProjectCrsEditRequest: () => void;
   showCrsAlign: Ref<boolean>;
   crsAlignItem: Ref<DataItem | undefined>;
-  // The scene the alignment was opened from: the only one whose picks and preview it follows
+  // The viewer the alignment was opened from: the only one whose picks and preview it follows
   crsAlignViewerId: Ref<ViewerId | undefined>;
-  // The scene the CRS edit was requested from, when a scene asked for it
+  // The viewer the CRS edit was requested from, when a viewer asked for it
   crsEditViewerId: Ref<ViewerId | undefined>;
   openCrsAlign: (item: DataItem, viewerId: ViewerId) => void;
   closeCrsAlign: () => void;

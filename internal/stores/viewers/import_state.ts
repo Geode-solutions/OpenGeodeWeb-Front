@@ -23,8 +23,8 @@ interface ImportState {
   ) => Promise<Result>;
 }
 
-// An import is not specific to a scene: it is listed in the tree of every scene, by the scenes store
-function useImportState(scenes: Ref<readonly ViewerRecord[]>): ImportState {
+// An import is not specific to a viewer: it is listed in the tree of every viewer, by the viewers store
+function useImportState(viewers: Ref<readonly ViewerRecord[]>): ImportState {
   const isImporting = ref(false);
   const pendingImports = ref<PendingImport[]>([]);
   let lastPendingImport = 0;
@@ -32,8 +32,8 @@ function useImportState(scenes: Ref<readonly ViewerRecord[]>): ImportState {
   function removePendingImport(id: TreeNodeId): void {
     pendingImports.value = pendingImports.value.filter((pending) => pending.id !== id);
     // Its type group shown or hidden as a whole may have selected it
-    for (const scene of scenes.value) {
-      const treeviewStore = useTreeviewStore(scene.id);
+    for (const viewer of viewers.value) {
+      const treeviewStore = useTreeviewStore(viewer.id);
       if (treeviewStore.selection.includes(id)) {
         treeviewStore.selection = treeviewStore.selection.filter(
           (selectionId) => selectionId !== id,

@@ -5,7 +5,7 @@ import type { Opacity } from "@geode/opengeodeweb-viewer/schema_types";
 import type { Ref } from "vue";
 import { coalesced } from "./viewer.js";
 import { everyMap } from "./extent.js";
-import { renderEveryScene } from "@ogw_front/utils/render_every_scene";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 
 interface BasemapSnapshot {
   maps?: MapStyle[];
@@ -33,7 +33,7 @@ function useBasemapSettings(
     const id = basemapId.value;
     if (id !== undefined) {
       await applyLayers(id);
-      await renderEveryScene();
+      await renderEveryViewer();
     }
   });
 

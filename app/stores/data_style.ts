@@ -38,8 +38,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-// The rows of a scene are saved without its id: the snapshot key names the scene, and an import writes them under
-// The importing scene
+// The rows of a viewer are saved without its id: the snapshot key names the viewer, and an import writes them under
+// The importing viewer
 function withoutViewerId<Row extends object>(row: Row): Row {
   const copy = { ...toRaw(row) };
   Reflect.deleteProperty(copy, "viewer_id");
@@ -139,7 +139,7 @@ function setupDataStyleStore(viewerId: ViewerId): DataStyleStoreSetup {
 
   // oxlint-disable-next-line prefer-readonly-parameter-types -- ObjectStyle (external type) has a mutable index signature and mutable nested StyleValues fields that can't be marked readonly from here.
   async function importStores(snapshot: DataStyleSnapshot): Promise<void> {
-    // The snapshot of another scene holds its reactive styles, which IndexedDB cannot clone
+    // The snapshot of another viewer holds its reactive styles, which IndexedDB cannot clone
     const stylesSnapshot = toRaw(snapshot.styles);
     const componentStylesSnapshot = toRaw(snapshot.componentStyles);
     const modelComponentTypeStylesSnapshot = toRaw(snapshot.modelComponentTypeStyles ?? {});
@@ -153,7 +153,7 @@ function setupDataStyleStore(viewerId: ViewerId): DataStyleStoreSetup {
           viewer_id: viewerId,
         }),
     );
-    // The rows are written under this scene, whichever scene the snapshot comes from
+    // The rows are written under this viewer, whichever viewer the snapshot comes from
     const componentStyles = Object.values(componentStylesSnapshot).map((style) =>
       structuredClone({ ...style, viewer_id: viewerId }),
     );
@@ -209,10 +209,10 @@ function setupDataStyleStore(viewerId: ViewerId): DataStyleStoreSetup {
 
 type DataStyleStoreDefinition = ReturnType<typeof defineStore<string, DataStyleStoreSetup>>;
 
-// A scene keeps the store definition it was given first
+// A viewer keeps the store definition it was given first
 const dataStyleStoreDefinitions = new Map<ViewerId, DataStyleStoreDefinition>();
 
-// Each scene has its own store: the same data can be styled differently in two scenes
+// Each viewer has its own store: the same data can be styled differently in two viewers
 function useDataStyleStore(viewerId: ViewerId): ReturnType<DataStyleStoreDefinition> {
   let definition = dataStyleStoreDefinitions.get(viewerId);
   if (!definition) {

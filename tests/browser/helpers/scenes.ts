@@ -10,7 +10,7 @@ type ViewerCreationMode = "duplicate" | "duplicate_linked";
 
 const ROTATE_DRAG_STEPS = 20;
 
-// The scenes in the order they are shown
+// The viewers in the order they are shown
 function getSceneViews(window: Page): Locator {
   return window.getByTestId("sceneView");
 }
@@ -19,7 +19,7 @@ function getSceneView(window: Page, index: number): Locator {
   return getSceneViews(window).nth(index);
 }
 
-// A press in a scene makes it the last used one, where the imports go
+// A press in a viewer makes it the last used one, where the imports go
 // The press is dispatched: a click would land on the viewer or one of its overlays
 async function focusScene(window: Page, index: number): Promise<void> {
   await getSceneView(window, index).evaluate((element) => {
@@ -27,15 +27,15 @@ async function focusScene(window: Page, index: number): Promise<void> {
   });
 }
 
-// The plus menu of a scene duplicates that scene
-async function addScene(window: Page, mode: ViewerCreationMode, index = 0): Promise<void> {
+// The plus menu of a viewer duplicates that viewer
+async function addViewer(window: Page, mode: ViewerCreationMode, index = 0): Promise<void> {
   await getSceneView(window, index).getByTestId("sceneAdd").click();
   await window.getByTestId(`sceneAdd_${mode}`).click();
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
 }
 
-async function closeScene(window: Page, index: number): Promise<void> {
+async function closeViewer(window: Page, index: number): Promise<void> {
   await getSceneView(window, index).getByTestId("sceneClose").click();
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
@@ -48,14 +48,14 @@ async function unlinkScene(window: Page, index: number): Promise<void> {
   await waitForActionSettled(window);
 }
 
-// Turns the camera of one scene by dragging in its own viewer
+// Turns the camera of one viewer by dragging in its own viewer
 // The drag starts between the tree view and the toolbar overlays, which cover part of the canvas
 async function rotateSceneCamera(window: Page, index: number, deltaX: number): Promise<void> {
   const sceneView = getSceneView(window, index);
   const canvas = sceneView.getByTestId("hybridViewer").locator("canvas");
   const box = await canvas.boundingBox();
   if (!box) {
-    throw new Error(`Could not get bounding box of the viewer of scene ${index}.`);
+    throw new Error(`Could not get bounding box of the viewer of viewer ${index}.`);
   }
   const treeViewBox = await sceneView.locator(".treeview-container").first().boundingBox();
   const toolbarBox = await sceneView.locator(".view-toolbar").first().boundingBox();
@@ -74,8 +74,8 @@ async function rotateSceneCamera(window: Page, index: number, deltaX: number): P
 }
 
 export {
-  addScene,
-  closeScene,
+  addViewer,
+  closeViewer,
   focusScene,
   getSceneView,
   getSceneViews,

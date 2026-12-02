@@ -11,15 +11,15 @@ import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-// Scene 1 is shown, without asking the viewer
+// Viewer 1 is shown, without asking the viewer
 function showScene(): void {
-  useScenesStore().$patch((state) => {
-    state.scenes = [{ id: "viewer_1", name: "Scene 1", view_id: "view_viewer_1" }];
+  useViewersStore().$patch((state) => {
+    state.viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_viewer_1" }];
     state.contents = { viewer_1: ["brep_id"] };
   });
 }
@@ -178,12 +178,12 @@ describe("import workflow", () => {
     expect(ids).toStrictEqual(["first_a", "first_b", "second"]);
   });
 
-  test("resets and renders every scene linked on content to the import scene", async () => {
+  test("resets and renders every viewer linked on content to the import viewer", async () => {
     setup().request.mockResolvedValueOnce({
       data: [{ id: "model.og_brep", name: "model", viewer_object_type: "mesh" }],
     });
-    useScenesStore().$patch((state) => {
-      state.scenes.push({ id: "viewer_2", name: "Scene 2", view_id: "view_viewer_2" });
+    useViewersStore().$patch((state) => {
+      state.viewers.push({ id: "viewer_2", name: "Viewer 2", view_id: "view_viewer_2" });
       state.contents.viewer_2 = [];
       state.links = [{ id: "link_1", viewerIds: ["viewer_1", "viewer_2"], channels: ["content"] }];
     });

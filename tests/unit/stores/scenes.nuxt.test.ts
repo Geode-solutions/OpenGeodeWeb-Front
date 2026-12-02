@@ -11,10 +11,10 @@ import {
 // Third party imports
 import { type Mock, beforeEach, describe, expect, test, vi } from "vitest";
 import { toRaw, watch } from "vue";
-import { MAX_VIEWERS } from "@ogw_internal/stores/scenes/types";
+import { MAX_VIEWERS } from "@ogw_internal/stores/viewers/types";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { treeviewConfigDb } from "@ogw_internal/database/accessors";
-import { useScenesStore } from "@ogw_front/stores/scenes";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -50,31 +50,31 @@ const TREEVIEW_CONFIG = {
   rowHeights: [],
 };
 
-describe("scenes store", () => {
+describe("viewers store", () => {
   let request: Mock<Request> = vi.fn<Request>();
 
   beforeEach(async () => {
     setupActivePinia();
     fakeStores.clear();
     request = mockViewer();
-    await useScenesStore().resetScenes();
+    await useViewersStore().resetViewers();
   });
 
-  test("createScene duplicate copies content without link", async () => {
-    const scenesStore = useScenesStore();
+  test("createViewer duplicate copies content without link", async () => {
+    const viewersStore = useViewersStore();
     mockData();
-    await scenesStore.addData("viewer_1", DATA_ID);
+    await viewersStore.addData("viewer_1", DATA_ID);
 
-    await scenesStore.createScene("duplicate", "viewer_1");
+    await viewersStore.createViewer("duplicate", "viewer_1");
 
-    expect(scenesStore.contents.viewer_2).toStrictEqual([DATA_ID]);
+    expect(viewersStore.contents.viewer_2).toStrictEqual([DATA_ID]);
     expect(sentTo(request, viewer.add_to_viewer)).toStrictEqual(["viewer_1", "viewer_2"]);
     expect(fakeSceneStore("dataStyle", "viewer_2").applyAllStylesFromState).toHaveBeenCalledWith();
-    expect(scenesStore.links).toStrictEqual([]);
+    expect(viewersStore.links).toStrictEqual([]);
   });
 
-  test("a duplicated scene holds the camera of its source before it is shown", async () => {
-    const scenesStore = useScenesStore();
+  test("a duplicated viewer holds the camera of its source before it is shown", async () => {
+    const viewersStore = useViewersStore();
     const camera_options = { position: [1, 2, 3] };
     fakeSceneStore("hybridViewer", "viewer_1").exportStores = (): object => ({
       zScale: 2,
@@ -82,7 +82,7 @@ describe("scenes store", () => {
     });
     let shownWith: unknown = undefined;
     watch(
-      () => scenesStore.scenes.length,
+      () => viewersStore.viewers.length,
       () => {
         shownWith = structuredClone(
           toRaw(fakeSceneStore("hybridViewer", "viewer_2").camera_options),
@@ -91,18 +91,18 @@ describe("scenes store", () => {
       { flush: "sync" },
     );
 
-    await scenesStore.createScene("duplicate", "viewer_1");
+    await viewersStore.createViewer("duplicate", "viewer_1");
 
     expect(shownWith).toStrictEqual(camera_options);
     expect(fakeSceneStore("hybridViewer", "viewer_2").zScale).toBe(2);
   });
 
-  test("createScene duplicate_linked links camera and content", async () => {
-    const scenesStore = useScenesStore();
+  test("createViewer duplicate_linked links camera and content", async () => {
+    const viewersStore = useViewersStore();
 
-    await scenesStore.createScene("duplicate_linked", "viewer_1");
+    await viewersStore.createViewer("duplicate_linked", "viewer_1");
 
-    expect(scenesStore.links).toStrictEqual([
+    expect(viewersStore.links).toStrictEqual([
       {
         id: "link_viewer_2",
         viewerIds: ["viewer_1", "viewer_2"],
@@ -111,27 +111,27 @@ describe("scenes store", () => {
     ]);
   });
 
-  test("createScene refuses beyond MAX_VIEWERS", async () => {
-    const scenesStore = useScenesStore();
-    await scenesStore.createScene("duplicate", "viewer_1");
-    await scenesStore.createScene("duplicate", "viewer_1");
-    await scenesStore.createScene("duplicate", "viewer_1");
+  test("createViewer refuses beyond MAX_VIEWERS", async () => {
+    const viewersStore = useViewersStore();
+    await viewersStore.createViewer("duplicate", "viewer_1");
+    await viewersStore.createViewer("duplicate", "viewer_1");
+    await viewersStore.createViewer("duplicate", "viewer_1");
 
-    expect(scenesStore.scenes).toHaveLength(MAX_VIEWERS);
+    expect(viewersStore.viewers).toHaveLength(MAX_VIEWERS);
 
-    await expect(scenesStore.createScene("duplicate", "viewer_1")).rejects.toThrow("at most");
-    expect(scenesStore.scenes).toHaveLength(MAX_VIEWERS);
+    await expect(viewersStore.createViewer("duplicate", "viewer_1")).rejects.toThrow("at most");
+    expect(viewersStore.viewers).toHaveLength(MAX_VIEWERS);
   });
 
   test("addData propagates only through content links", async () => {
-    const scenesStore = useScenesStore();
+    const viewersStore = useViewersStore();
     mockData();
-    await scenesStore.createScene("duplicate_linked", "viewer_1");
-    await scenesStore.createScene("duplicate", "viewer_1");
+    await viewersStore.createViewer("duplicate_linked", "viewer_1");
+    await viewersStore.createViewer("duplicate", "viewer_1");
 
-    await scenesStore.addData("viewer_1", DATA_ID);
+    await viewersStore.addData("viewer_1", DATA_ID);
 
-    expect(scenesStore.contents).toStrictEqual({
+    expect(viewersStore.contents).toStrictEqual({
       viewer_1: [DATA_ID],
       viewer_2: [DATA_ID],
       viewer_3: [],
@@ -139,15 +139,15 @@ describe("scenes store", () => {
     expect(sentTo(request, viewer.add_to_viewer)).toStrictEqual(["viewer_1", "viewer_2"]);
   });
 
-  test("closeScene keeps the remaining link", async () => {
-    const scenesStore = useScenesStore();
-    await scenesStore.createScene("duplicate_linked", "viewer_1");
-    await scenesStore.createScene("duplicate_linked", "viewer_2");
+  test("closeViewer keeps the remaining link", async () => {
+    const viewersStore = useViewersStore();
+    await viewersStore.createViewer("duplicate_linked", "viewer_1");
+    await viewersStore.createViewer("duplicate_linked", "viewer_2");
 
-    await scenesStore.closeScene("viewer_3");
+    await viewersStore.closeViewer("viewer_3");
 
-    expect(scenesStore.scenes.map((scene) => scene.id)).toStrictEqual(["viewer_1", "viewer_2"]);
-    expect(scenesStore.links).toStrictEqual([
+    expect(viewersStore.viewers.map((record) => record.id)).toStrictEqual(["viewer_1", "viewer_2"]);
+    expect(viewersStore.links).toStrictEqual([
       {
         id: "link_viewer_2",
         viewerIds: ["viewer_1", "viewer_2"],
@@ -158,58 +158,63 @@ describe("scenes store", () => {
     expect(fakeSceneStore("treeview", "viewer_3").$dispose).toHaveBeenCalledWith();
   });
 
-  test("closeScene deletes the rows of the scene only", async () => {
-    const scenesStore = useScenesStore();
-    await scenesStore.createScene("duplicate", "viewer_1");
+  test("closeViewer deletes the rows of the viewer only", async () => {
+    const viewersStore = useViewersStore();
+    await viewersStore.createViewer("duplicate", "viewer_1");
     await treeviewConfigDb().put({ ...TREEVIEW_CONFIG, viewer_id: "viewer_1" });
     await treeviewConfigDb().put({ ...TREEVIEW_CONFIG, viewer_id: "viewer_2" });
 
-    await scenesStore.closeScene("viewer_2");
+    await viewersStore.closeViewer("viewer_2");
 
     expect(fakeSceneStore("dataStyle", "viewer_2").clear).toHaveBeenCalledWith();
     await expect(treeviewConfigDb().get("viewer_2")).resolves.toBeUndefined();
     await expect(treeviewConfigDb().get("viewer_1")).resolves.toBeDefined();
   });
 
-  test("closeScene drops a link of one", async () => {
-    const scenesStore = useScenesStore();
+  test("closeViewer drops a link of one", async () => {
+    const viewersStore = useViewersStore();
     const { deleteItem } = mockData();
-    await scenesStore.addData("viewer_1", DATA_ID);
-    await scenesStore.createScene("duplicate_linked", "viewer_1");
+    await viewersStore.addData("viewer_1", DATA_ID);
+    await viewersStore.createViewer("duplicate_linked", "viewer_1");
 
-    await scenesStore.closeScene("viewer_2");
+    await viewersStore.closeViewer("viewer_2");
 
-    expect(scenesStore.links).toStrictEqual([]);
-    expect(scenesStore.contents).toStrictEqual({ viewer_1: [DATA_ID] });
+    expect(viewersStore.links).toStrictEqual([]);
+    expect(viewersStore.contents).toStrictEqual({ viewer_1: [DATA_ID] });
     expect(deleteItem).not.toHaveBeenCalled();
   });
 
-  test("unknown scene ids are rejected", async () => {
-    const scenesStore = useScenesStore();
-    await scenesStore.createScene("duplicate", "viewer_1");
+  test("unknown viewer ids are rejected", async () => {
+    const viewersStore = useViewersStore();
+    await viewersStore.createViewer("duplicate", "viewer_1");
     fakeStores.clear();
 
-    await expect(scenesStore.createScene("duplicate", "viewer_9")).rejects.toThrow("Unknown scene");
-    await expect(scenesStore.closeScene("viewer_9")).rejects.toThrow("Unknown scene");
-    expect(scenesStore.scenes).toHaveLength(2);
+    await expect(viewersStore.createViewer("duplicate", "viewer_9")).rejects.toThrow(
+      "Unknown viewer",
+    );
+    await expect(viewersStore.closeViewer("viewer_9")).rejects.toThrow("Unknown viewer");
+    expect(viewersStore.viewers).toHaveLength(2);
     expect(fakeStores.size).toBe(0);
   });
 
-  test("a new scene takes the lowest free name", async () => {
-    const scenesStore = useScenesStore();
-    await scenesStore.createScene("duplicate", "viewer_1");
-    await scenesStore.closeScene("viewer_2");
+  test("a new viewer takes the lowest free name", async () => {
+    const viewersStore = useViewersStore();
+    await viewersStore.createViewer("duplicate", "viewer_1");
+    await viewersStore.closeViewer("viewer_2");
 
-    const viewerId = await scenesStore.createScene("duplicate", "viewer_1");
+    const viewerId = await viewersStore.createViewer("duplicate", "viewer_1");
 
     expect(viewerId).toBe("viewer_3");
-    expect(scenesStore.scenes.map((scene) => scene.name)).toStrictEqual(["Scene 1", "Scene 2"]);
+    expect(viewersStore.viewers.map((record) => record.name)).toStrictEqual([
+      "Viewer 1",
+      "Viewer 2",
+    ]);
   });
 
-  test("closeScene refuses the last scene", async () => {
-    const scenesStore = useScenesStore();
+  test("closeViewer refuses the last viewer", async () => {
+    const viewersStore = useViewersStore();
 
-    await expect(scenesStore.closeScene("viewer_1")).rejects.toThrow("last scene");
-    expect(scenesStore.scenes).toHaveLength(1);
+    await expect(viewersStore.closeViewer("viewer_1")).rejects.toThrow("last viewer");
+    expect(viewersStore.viewers).toHaveLength(1);
   });
 });

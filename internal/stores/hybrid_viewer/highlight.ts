@@ -8,10 +8,10 @@ import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataName } from "@ogw_front/types/data";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { dataDb } from "@ogw_internal/database/accessors.js";
 import { modelComponent } from "@ogw_internal/database/queries.js";
-import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
+import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { useHybridViewerCore } from "./core";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -199,9 +199,9 @@ function createHybridViewerHighlight(viewerId: ViewerId): HybridViewerHighlight 
   };
 }
 
-// One instance per scene (runInSceneScope, rather than merged into the parent hybridViewer store) so sibling slices, e.g. ruler.ts and viewport.ts, can read hover state/clearHoverHighlight/hoverHighlight directly without importing the parent store and creating a cycle. A Pinia store would work too but its $id/$patch/... properties would leak into the composed store's spread and collapse its inferred type.
+// One instance per viewer (runInViewerScope, rather than merged into the parent hybridViewer store) so sibling slices, e.g. ruler.ts and viewport.ts, can read hover state/clearHoverHighlight/hoverHighlight directly without importing the parent store and creating a cycle. A Pinia store would work too but its $id/$patch/... properties would leak into the composed store's spread and collapse its inferred type.
 function useHybridViewerHighlight(viewerId: ViewerId): HybridViewerHighlight {
-  return runInSceneScope(viewerId, "hybridViewerHighlight", () =>
+  return runInViewerScope(viewerId, "hybridViewerHighlight", () =>
     createHybridViewerHighlight(viewerId),
   );
 }

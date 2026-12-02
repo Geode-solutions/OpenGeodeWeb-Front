@@ -4,12 +4,12 @@ import type { CameraOptions, Vector3 } from "@ogw_internal/stores/hybrid_viewer/
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { mockViewer, sentTo } from "@ogw_tests/unit/stores/scenes_helpers";
 import { centerCameraOnPosition } from "@ogw_internal/stores/hybrid_viewer/camera";
-import { disposeSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
+import { disposeViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useScenesStore } from "@ogw_front/stores/scenes";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
@@ -58,7 +58,7 @@ const CAMERA_OPTIONS: CameraOptions = {
   distance: INITIAL_CAMERA_Z,
 };
 
-// A scene viewer drawing with a real vtk.js camera
+// A viewer viewer drawing with a real vtk.js camera
 function createdViewer(viewerId: string): ReturnType<typeof vtkCamera> {
   const camera = vtkCamera();
   const renderer = {
@@ -86,17 +86,17 @@ function createdViewer(viewerId: string): ReturnType<typeof vtkCamera> {
   return camera;
 }
 
-// Scene 1 and scene 2 are linked, scene 3 is not
+// Viewer 1 and viewer 2 are linked, viewer 3 is not
 async function linkScenes(): Promise<void> {
-  const scenes = ["viewer_1", "viewer_2", "viewer_3"];
-  // The project import opens its scenes in the viewer
+  const viewers = ["viewer_1", "viewer_2", "viewer_3"];
+  // The project import opens its viewers in the viewer
   mockViewer();
-  await useScenesStore().importStores({
-    scenes: scenes.map((id) => ({ id, name: id, view_id: `view_${id}` })),
-    contents: Object.fromEntries(scenes.map((id) => [id, []])),
+  await useViewersStore().importStores({
+    viewers: viewers.map((id) => ({ id, name: id, view_id: `view_${id}` })),
+    contents: Object.fromEntries(viewers.map((id) => [id, []])),
     links: [{ id: "link_viewer_2", viewerIds: ["viewer_1", "viewer_2"], channels: ["camera"] }],
     lastUsedViewerId: "viewer_1",
-    counter: scenes.length,
+    counter: viewers.length,
   });
 }
 
@@ -108,7 +108,7 @@ describe("camera link", () => {
 
   afterEach(() => {
     for (const viewerId of ["viewer_1", "viewer_2", "viewer_3"]) {
-      disposeSceneScope(viewerId);
+      disposeViewerScope(viewerId);
     }
   });
 
@@ -126,7 +126,7 @@ describe("camera link", () => {
     expect(linkedCamera.getPosition()).toStrictEqual(LINKED_POSITION);
   });
 
-  test("a camera dragged by hand turns the linked scenes", async () => {
+  test("a camera dragged by hand turns the linked viewers", async () => {
     const request = mockViewer();
     const sourceCamera = createdViewer("viewer_1");
     const linkedCamera = createdViewer("viewer_2");
@@ -147,7 +147,7 @@ describe("camera link", () => {
     expect(linkedCamera.getPosition()).toStrictEqual(LINKED_POSITION);
   });
 
-  test("a failing linked scene is reported, not ignored", async () => {
+  test("a failing linked viewer is reported, not ignored", async () => {
     mockViewer();
     createdViewer("viewer_1");
     const addError = vi.spyOn(useFeedbackStore(), "add_error");
@@ -156,17 +156,17 @@ describe("camera link", () => {
     );
     Object.assign(useHybridViewerStore("viewer_1").camera_options, CAMERA_OPTIONS);
 
-    await useScenesStore().propagateCamera("viewer_1");
+    await useViewersStore().propagateCamera("viewer_1");
 
     expect(addError).toHaveBeenCalledWith(
       expect.any(Number),
-      "camera link from scene viewer_1 to scene viewer_2",
+      "camera link from viewer viewer_1 to viewer viewer_2",
       expect.any(String),
       expect.stringContaining("target failed"),
     );
   });
 
-  test("propagateCamera ignores unlinked scenes", async () => {
+  test("propagateCamera ignores unlinked viewers", async () => {
     const request = mockViewer();
     createdViewer("viewer_1");
     createdViewer("viewer_2");
@@ -180,7 +180,7 @@ describe("camera link", () => {
     expect(unlinkedCamera.getPosition()).toStrictEqual(LINKED_POSITION);
   });
 
-  test("propagateCamera keeps the z-scaling of a scene not shown yet", async () => {
+  test("propagateCamera keeps the z-scaling of a viewer not shown yet", async () => {
     const request = mockViewer();
     createdViewer("viewer_1");
     const source = useHybridViewerStore("viewer_1");

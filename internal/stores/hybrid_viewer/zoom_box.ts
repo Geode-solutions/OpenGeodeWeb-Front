@@ -3,9 +3,9 @@ import { applyCameraOptions, centerCameraOnPosition, useHybridViewerCamera } fro
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { Pixels } from "@ogw_front/types/ui";
 import type { Position } from "@vueuse/core";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getCameraOptions } from "./camera_animation";
-import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
+import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
@@ -76,7 +76,7 @@ function createHybridViewerZoomBox(viewerId: ViewerId): HybridViewerZoomBox {
 }
 
 function useHybridViewerZoomBox(viewerId: ViewerId): HybridViewerZoomBox {
-  return runInSceneScope(viewerId, "hybridViewerZoomBox", () =>
+  return runInViewerScope(viewerId, "hybridViewerZoomBox", () =>
     createHybridViewerZoomBox(viewerId),
   );
 }

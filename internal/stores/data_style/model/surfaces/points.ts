@@ -2,7 +2,7 @@ import {
   type ModelComponentPointsStyle,
   useModelComponentPointsStyle,
 } from "@ogw_internal/stores/data_style/model/points/component";
-import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 interface UseModelSurfacesPointsStyleReturn {
   modelSurfacePointsVisibility: ModelComponentPointsStyle["visibility"];
