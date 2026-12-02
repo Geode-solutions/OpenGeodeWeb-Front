@@ -22,6 +22,7 @@ function render(): void {
 function useSceneStyles(hybridDb: HybridDb): {
   setComponentsColor: (modelId: DataId, componentIds: readonly PartId[], color: ColorRGBA) => void;
   setMeshStyle: (meshId: DataId, style: MeshStyleChange) => void;
+  setPointSize: (dataId: DataId, size: number) => void;
 } {
   // The light view draws opaque models: the alpha is dropped
   function setComponentsColor(
@@ -62,7 +63,17 @@ function useSceneStyles(hybridDb: HybridDb): {
     render();
   }
 
-  return { setComponentsColor, setMeshStyle };
+  // A model's points size, which the viewer gives its corners
+  function setPointSize(dataId: DataId, size: number): void {
+    const entry = hybridDb[dataId];
+    if (!entry) {
+      return;
+    }
+    entry.actor.getProperty().setPointSize(size);
+    render();
+  }
+
+  return { setComponentsColor, setMeshStyle, setPointSize };
 }
 
 export { useSceneStyles };

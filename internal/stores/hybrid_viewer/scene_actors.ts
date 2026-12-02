@@ -1,6 +1,6 @@
 import { type EntrySources, cancelRefine, entrySourcesOf, refineSceneItem } from "./detail";
 import type { HybridDb, HybridDbEntry, HybridPart, PartId, Rgb, vtkRenderer } from "./vtk_types";
-import { applyMeshActorStyle, partColors } from "./entry_styles";
+import { applyMeshActorStyle, applyModelActorStyle, partColors } from "./entry_styles";
 import {
   newHybridEntry,
   setEntryExplodedBounds,
@@ -28,7 +28,6 @@ function createHybridPart(binaryLightViewable: LightViewable, color: Rgb): Hybri
 }
 
 // Styles are read here, once the geometry has loaded, so a change made during the load is drawn.
-// Model points and lines stay one pixel wide, as the viewer draws them.
 function createHybridEntry(
   dataId: DataId,
   sources: Readonly<EntrySources>,
@@ -42,7 +41,9 @@ function createHybridEntry(
   }
   // A rebuilt entry keeps the visibility of the data
   const entry = newHybridEntry(parts, previous?.modelVisible ?? true);
-  if (!sources.isModel) {
+  if (sources.isModel) {
+    applyModelActorStyle(entry, dataId);
+  } else {
     applyMeshActorStyle(entry, dataId);
   }
   entry.actor.setScale(1, 1, zScale);

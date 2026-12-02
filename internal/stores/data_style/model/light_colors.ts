@@ -1,6 +1,7 @@
 import {
   DEFAULT_MODEL_COMPONENT_TYPE_COLORS,
   MODEL_DEFAULT_COLOR,
+  POINTS_DEFAULT_SIZE,
   SURFACES_DEFAULT_COLOR,
 } from "@ogw_front/utils/default_styles/constants";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
@@ -55,4 +56,10 @@ function modelBoxLightColor(modelId: ModelId): Rgb {
   return rgbOf(constantOf(modelTypeStyle(modelId, "Surface")) ?? SURFACES_DEFAULT_COLOR);
 }
 
-export { componentLightColors, constantOf, modelBoxLightColor, rgbOf };
+// The viewer draws a model's corners with the model's points size
+function modelLightPointSize(modelId: ModelId): number {
+  const size = useDataStyleState().getStyle(modelId).points?.size;
+  return typeof size === "number" ? size : POINTS_DEFAULT_SIZE;
+}
+
+export { componentLightColors, constantOf, modelBoxLightColor, modelLightPointSize, rgbOf };

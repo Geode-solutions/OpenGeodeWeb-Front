@@ -1,9 +1,12 @@
 import { type EntrySources, entrySourcesOf } from "@ogw_internal/stores/hybrid_viewer/detail";
 import { LINE, MESH_ID, MODEL_ID, SURFACE } from "@ogw_tests/unit/helpers/hybrid_detail";
+import {
+  LINES_DEFAULT_COLOR,
+  POINTS_DEFAULT_SIZE,
+} from "@ogw_front/utils/default_styles/constants";
 import { RGB_MAX, drawnCellColors, requireEntry } from "@ogw_tests/unit/helpers/hybrid_parts";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { lightViewableAlongZ, useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
-import { LINES_DEFAULT_COLOR } from "@ogw_front/utils/default_styles/constants";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
@@ -23,6 +26,8 @@ const RED = { red: RGB_MAX, green: 0, blue: 0, alpha: 1 };
 const SEE_THROUGH_RED = { red: RGB_MAX, green: 0, blue: 0, alpha: HALF };
 
 const POINT_SIZE = 4;
+// Its own id: the styles cache empties only once the database is observed cleared
+const SIZED_MODEL = "sized-model";
 const LINE_WIDTH = 3;
 
 const meshSources: EntrySources = {
@@ -83,7 +88,7 @@ describe("hybrid scene styles", () => {
     ]);
   });
 
-  test("a model is drawn with points and lines one pixel wide", async () => {
+  test("a model's corners take its points size, its lines stay one pixel wide", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
     const scene = useHybridViewerScene();
 
@@ -91,7 +96,34 @@ describe("hybrid scene styles", () => {
 
     const property = requireEntry(scene.hybridDb[MODEL_ID]).actor.getProperty();
 
-    expect([property.getPointSize(), property.getLineWidth()]).toStrictEqual([1, 1]);
+    expect([property.getPointSize(), property.getLineWidth()]).toStrictEqual([
+      POINTS_DEFAULT_SIZE,
+      1,
+    ]);
+  });
+
+  test("a model's stored points size is drawn", async () => {
+    await useDataStyleState().mutateStyle(SIZED_MODEL, { points: { size: POINT_SIZE } });
+    vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
+    const scene = useHybridViewerScene();
+
+    await scene.addItem(SIZED_MODEL);
+
+    expect(requireEntry(scene.hybridDb[SIZED_MODEL]).actor.getProperty().getPointSize()).toBe(
+      POINT_SIZE,
+    );
+  });
+
+  test("a points size set in the viewer applies to the model actor", async () => {
+    vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
+    const scene = useHybridViewerScene();
+    await scene.addItem(MODEL_ID);
+
+    scene.setPointSize(MODEL_ID, POINT_SIZE);
+
+    expect(requireEntry(scene.hybridDb[MODEL_ID]).actor.getProperty().getPointSize()).toBe(
+      POINT_SIZE,
+    );
   });
 
   test("a mesh is drawn with the color and opacity of its main element", async () => {

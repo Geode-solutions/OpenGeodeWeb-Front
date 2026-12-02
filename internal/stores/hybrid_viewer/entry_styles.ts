@@ -2,6 +2,7 @@ import type { HybridDbEntry, PartId, Rgb } from "./vtk_types";
 import {
   componentLightColors,
   modelBoxLightColor,
+  modelLightPointSize,
 } from "@ogw_internal/stores/data_style/model/light_colors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { EntrySources } from "./detail";
@@ -36,4 +37,9 @@ function applyMeshActorStyle(entry: HybridDbEntry, meshId: DataId): void {
   }
 }
 
-export { applyMeshActorStyle, partColors };
+// A model actor draws its corners with the model's points size; its lines stay one pixel wide
+function applyModelActorStyle(entry: HybridDbEntry, modelId: DataId): void {
+  entry.actor.getProperty().setPointSize(modelLightPointSize(modelId));
+}
+
+export { applyMeshActorStyle, applyModelActorStyle, partColors };
