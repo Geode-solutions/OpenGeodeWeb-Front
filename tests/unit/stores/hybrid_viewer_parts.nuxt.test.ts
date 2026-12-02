@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { Resolve } from "@kitware/vtk.js/Rendering/Core/Mapper/CoincidentTopologyHelper";
 
 import {
   compactZRange,
@@ -186,5 +187,11 @@ describe("hybrid entry parts", () => {
     setEntryExplodedBounds(entry, undefined);
 
     expect(drawnHeights(entry)).toStrictEqual([0, LOW_TOP, HIGH_TOP]);
+  });
+
+  test("lines and points lying on surfaces are drawn in front of them", () => {
+    const entry = entryOf({ low: partAlongZ([0, LOW_TOP]) });
+
+    expect(entry.mapper.getResolveCoincidentTopology()).toBe(Resolve.PolygonOffset);
   });
 });

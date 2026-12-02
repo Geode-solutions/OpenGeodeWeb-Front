@@ -2,6 +2,7 @@ import { CHANNELS, buildCellColors, fillRanges } from "./cell_colors";
 import type { HybridDbEntry, HybridPart, PartId } from "./vtk_types";
 import type { Bounds } from "@kitware/vtk.js/types";
 import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
+import { Resolve } from "@kitware/vtk.js/Rendering/Core/Mapper/CoincidentTopologyHelper";
 import { explodeAlongZ } from "./explode";
 import { mergePolydata } from "./merge";
 import { newInstance as newActor } from "@kitware/vtk.js/Rendering/Core/Actor";
@@ -103,6 +104,9 @@ function newHybridEntry(parts: Record<PartId, HybridPart>, modelVisible: boolean
   // Each part is drawn in its own color, carried by the cells
   mapper.setScalarModeToUseCellData();
   mapper.setColorModeToDirectScalars();
+  // As the viewer does, corners and lines lying on surfaces are drawn in front of them instead of
+  // Fighting with them for depth (vtk.js leaves it off by default, VTK turns it on)
+  mapper.setResolveCoincidentTopology(Resolve.PolygonOffset);
   const actor = newActor();
   actor.setMapper(mapper);
   const entry: HybridDbEntry = {
