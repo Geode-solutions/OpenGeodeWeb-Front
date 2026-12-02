@@ -1,4 +1,4 @@
-import { MODEL_ID, SURFACE, model } from "@ogw_tests/unit/helpers/hybrid_detail";
+import { LINE, MODEL_ID, SURFACE, model } from "@ogw_tests/unit/helpers/hybrid_detail";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { RGB_MAX } from "@ogw_tests/unit/helpers/hybrid_parts";
 import { setupActivePinia } from "@ogw_tests/utils";
@@ -33,8 +33,8 @@ describe("model style changes reach the light view", () => {
   });
 
   test("a constant color of components recolors their light parts", async () => {
-    const setComponentsColor = vi
-      .spyOn(useHybridViewerStore(), "setComponentsColor")
+    const setComponentsColors = vi
+      .spyOn(useHybridViewerStore(), "setComponentsColors")
       .mockReturnValue();
     viewerResponse = { colors: [] };
 
@@ -45,24 +45,32 @@ describe("model style changes reach the light view", () => {
       viewer_schemas.opengeodeweb_viewer.model.surfaces.color,
     );
 
-    expect(setComponentsColor.mock.calls).toStrictEqual([[MODEL_ID, [SURFACE], RED]]);
+    expect(setComponentsColors.mock.calls).toStrictEqual([[MODEL_ID, { [SURFACE]: RED }]]);
   });
 
   test("random colors recolor each component with its own color", async () => {
-    const setComponentsColor = vi
-      .spyOn(useHybridViewerStore(), "setComponentsColor")
+    const setComponentsColors = vi
+      .spyOn(useHybridViewerStore(), "setComponentsColors")
       .mockReturnValue();
-    viewerResponse = { colors: [{ geode_id: SURFACE, color: GREEN }] };
+    viewerResponse = {
+      colors: [
+        { geode_id: SURFACE, color: GREEN },
+        { geode_id: LINE, color: RED },
+      ],
+    };
 
     await useModelCommonStyle().setModelTypeColor(
       MODEL_ID,
-      [SURFACE],
+      [SURFACE, LINE],
       undefined,
       viewer_schemas.opengeodeweb_viewer.model.surfaces.color,
       "random",
     );
 
-    expect(setComponentsColor.mock.calls).toStrictEqual([[MODEL_ID, [SURFACE], GREEN]]);
+    // One call for every component, so the light view renders once
+    expect(setComponentsColors.mock.calls).toStrictEqual([
+      [MODEL_ID, { [SURFACE]: GREEN, [LINE]: RED }],
+    ]);
   });
 
   test("a model points size resizes the model's light corners", async () => {

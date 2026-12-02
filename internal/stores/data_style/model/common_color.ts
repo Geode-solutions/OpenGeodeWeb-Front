@@ -57,7 +57,10 @@ function colorResponseFunction(
     const hybridViewerStore = useHybridViewerStore();
     if (activeColoring === "constant") {
       if (color) {
-        hybridViewerStore.setComponentsColor(modelId, componentIds, color);
+        hybridViewerStore.setComponentsColors(
+          modelId,
+          Object.fromEntries(componentIds.map((componentId) => [componentId, color])),
+        );
       }
       await mutations.mutateComponentStyles(modelId, componentIds, constantColoring(color));
       return;
@@ -65,13 +68,12 @@ function colorResponseFunction(
     if (colors.length === 0) {
       return;
     }
-    for (const componentColor of colors) {
-      hybridViewerStore.setComponentsColor(
-        modelId,
-        [componentColor.geode_id],
-        componentColor.color,
-      );
-    }
+    hybridViewerStore.setComponentsColors(
+      modelId,
+      Object.fromEntries(
+        colors.map((componentColor) => [componentColor.geode_id, componentColor.color]),
+      ),
+    );
     await mutations.bulkMutateComponentStylesPerComponent(
       modelId,
       colors.map((componentColor) => ({

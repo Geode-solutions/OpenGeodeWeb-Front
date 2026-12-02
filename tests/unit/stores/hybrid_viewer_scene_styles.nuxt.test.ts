@@ -146,7 +146,7 @@ describe("hybrid scene styles", () => {
     const scene = useHybridViewerScene();
     await scene.addItem(MODEL_ID);
 
-    scene.setComponentsColor(MODEL_ID, [LINE], RED);
+    scene.setComponentsColors(MODEL_ID, { [LINE]: RED });
 
     expect(drawnCellColors(requireEntry(scene.hybridDb[MODEL_ID]))[1]).toStrictEqual([
       RGB_MAX,
@@ -185,7 +185,7 @@ describe("hybrid scene styles", () => {
   test("styles of data out of the light view are ignored", () => {
     const scene = useHybridViewerScene();
 
-    scene.setComponentsColor(MODEL_ID, [LINE], RED);
+    scene.setComponentsColors(MODEL_ID, { [LINE]: RED });
     scene.setMeshStyle(MESH_ID, { opacity: HALF });
 
     expect(scene.hybridDb).toStrictEqual({});

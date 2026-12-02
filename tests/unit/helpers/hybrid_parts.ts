@@ -30,6 +30,14 @@ function partWithCorner(color: Rgb): HybridPart {
   return { polydata, componentVisible: true, color };
 }
 
+// A part made of one triangle strip, or of one polygon, over the same four points
+function partWithFaces(kind: "Strips" | "Polys", color: Rgb): HybridPart {
+  const polydata = polydataAlongZ([0, 1, 2, 3]);
+  polydata.getLines().setData(new Uint32Array());
+  polydata[`get${kind}`]().setData(Uint32Array.from([4, 0, 1, 2, 3]));
+  return { polydata, componentVisible: true, color };
+}
+
 // The 0-255 color of each cell the entry's actor draws, in cell order
 function drawnCellColors(entry: HybridDbEntry): number[][] {
   const colors = [...(entry.polydata.getCellData().getScalars()?.getData() ?? [])];
@@ -64,6 +72,7 @@ export {
   entryOf,
   partAlongZ,
   partWithCorner,
+  partWithFaces,
   polydataAlongZ,
   requireEntry,
 };

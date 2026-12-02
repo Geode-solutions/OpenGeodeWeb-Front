@@ -20,21 +20,19 @@ function render(): void {
 
 // The styles the viewer applies follow in the light view; data out of it are ignored
 function useSceneStyles(hybridDb: HybridDb): {
-  setComponentsColor: (modelId: DataId, componentIds: readonly PartId[], color: ColorRGBA) => void;
+  setComponentsColors: (modelId: DataId, colors: Readonly<Record<PartId, ColorRGBA>>) => void;
   setMeshStyle: (meshId: DataId, style: MeshStyleChange) => void;
   setPointSize: (dataId: DataId, size: number) => void;
 } {
-  // The light view draws opaque models: the alpha is dropped
-  function setComponentsColor(
-    modelId: DataId,
-    componentIds: readonly PartId[],
-    color: ColorRGBA,
-  ): void {
+  // Every component recolored at once renders once; the light view draws opaque models: the alpha is dropped
+  function setComponentsColors(modelId: DataId, colors: Readonly<Record<PartId, ColorRGBA>>): void {
     const entry = hybridDb[modelId];
     if (!entry) {
       return;
     }
-    setPartsColor(entry, componentIds, rgbOf(color));
+    for (const [componentId, color] of Object.entries(colors)) {
+      setPartsColor(entry, [componentId], rgbOf(color));
+    }
     render();
   }
 
@@ -73,7 +71,7 @@ function useSceneStyles(hybridDb: HybridDb): {
     render();
   }
 
-  return { setComponentsColor, setMeshStyle, setPointSize };
+  return { setComponentsColors, setMeshStyle, setPointSize };
 }
 
 export { useSceneStyles };

@@ -6,6 +6,7 @@ import {
   entryOf,
   partAlongZ,
   partWithCorner,
+  partWithFaces,
 } from "@ogw_tests/unit/helpers/hybrid_parts";
 import {
   setPartsColor,
@@ -74,5 +75,14 @@ describe("hybrid entry colors", () => {
     setPartsColor(entry, ["block"], GREEN);
 
     expect(drawnCellColors(entry)).toStrictEqual([RED_CELL]);
+  });
+
+  test("colors follow the vtk.js cell order: polygons before strips", () => {
+    const entry = entryOf({
+      strip: partWithFaces("Strips", RED),
+      polygon: partWithFaces("Polys", BLUE),
+    });
+
+    expect(drawnCellColors(entry)).toStrictEqual([BLUE_CELL, RED_CELL]);
   });
 });

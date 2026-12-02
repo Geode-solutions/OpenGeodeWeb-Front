@@ -1,5 +1,4 @@
 import type { HybridPart, Rgb } from "./vtk_types";
-import { CELL_KINDS } from "./merge";
 
 const CHANNELS = 3;
 const RGB_MAX = 255;
@@ -9,11 +8,14 @@ type CellRange = [number, number];
 
 type WritableColors = Record<number, number>;
 
-// The merged polydata orders its cells by kind (verts, lines, strips, polys), each kind part by part
+// VTK numbers the cells of a polydata verts, lines, polys, then strips, each kind part by part
+// As the merge concatenates them
+const CELL_ID_ORDER = ["Verts", "Lines", "Polys", "Strips"] as const;
+
 function cellRanges(parts: readonly HybridPart[]): { ranges: CellRange[][]; cellCount: number } {
   const ranges: CellRange[][] = parts.map(() => []);
   let cellCount = 0;
-  for (const kind of CELL_KINDS) {
+  for (const kind of CELL_ID_ORDER) {
     for (const [index, part] of parts.entries()) {
       const count = part.polydata[`get${kind}`]().getNumberOfCells();
       if (count > 0) {
