@@ -16,33 +16,9 @@ import type { Bounds } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { SliceAxis } from "@ogw_front/utils/slice";
-import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
 import { useHybridViewerCamera } from "./camera";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
-
-// The other scenes showing at least one of the data
-async function otherScenesShowing(sceneId: SceneId, ids: readonly DataId[]): Promise<SceneId[]> {
-  const { contents } = await loadScenesStore();
-  return Object.keys(contents).filter(
-    (otherId) =>
-      otherId !== sceneId && ids.some((dataId) => (contents[otherId] ?? []).includes(dataId)),
-  );
-}
-
-async function renderScenes(sceneIds: readonly SceneId[]): Promise<void> {
-  await Promise.all(
-    sceneIds.map(async (otherId) => {
-      await useHybridViewerCore(otherId).remoteRender();
-    }),
-  );
-}
-
-// A filter changes the data, which the viewer renders in the calling scene only: the other scenes showing it are
-// Rendered here
-async function renderOtherScenesShowing(sceneId: SceneId, ids: readonly DataId[]): Promise<void> {
-  await renderScenes(await otherScenesShowing(sceneId, ids));
-}
 
 async function requestAndRender<Schema extends JsonRpcSchema>(
   sceneId: SceneId,
@@ -56,7 +32,6 @@ async function requestAndRender<Schema extends JsonRpcSchema>(
     params,
   });
   await remoteRender();
-  await renderOtherScenesShowing(sceneId, params.ids);
   return response;
 }
 
@@ -147,17 +122,8 @@ function useHybridViewerFilters(sceneId: SceneId): {
       schema: viewer_schemas.opengeodeweb_viewer.viewer.explode,
       params: { scene_id: sceneId, ids, explode_factor },
     });
-    // The explosion moves the shared data: the simplified view of every scene showing it follows
-    const others = await otherScenesShowing(sceneId, ids);
-    // A scene whose viewer is not created yet has no simplified view to move
-    const followers = others.filter((id) => useHybridViewerCore(id).genericRenderWindow.value);
-    await Promise.all(
-      [sceneId, ...followers].map(async (id) => {
-        explodeLightViewables(id, exploded_bounds);
-        await useHybridViewerCamera(id).syncRemoteCameraAsync();
-      }),
-    );
-    await renderScenes(others);
+    explodeLightViewables(sceneId, exploded_bounds);
+    await useHybridViewerCamera(sceneId).syncRemoteCameraAsync();
   }
 
   async function setSlice(

@@ -41,17 +41,17 @@ describe("hybrid viewer filters", () => {
     }
   });
 
-  test("renders every scene showing the filtered data", async () => {
+  test("renders its own scene only when it filters a data", async () => {
     const request = await showScenes();
     await useHybridViewerFilters("scene_1").setShrink([DATA_ID], SHRINK_FACTOR);
 
     const { viewer } = viewer_schemas.opengeodeweb_viewer;
 
     expect(sentTo(request, viewer.shrink)).toStrictEqual(["scene_1"]);
-    expect(sentTo(request, viewer.render)).toStrictEqual(["scene_1", "scene_2"]);
+    expect(sentTo(request, viewer.render)).toStrictEqual(["scene_1"]);
   });
 
-  test("explodes the scenes whose viewer is created and skips the others", async () => {
+  test("explodes the light viewables of its own scene only", async () => {
     const request = await showScenes();
     const camera = vtkCamera();
     const bounds = [0, 1, 0, 1, 0, 1];
@@ -60,8 +60,18 @@ describe("hybrid viewer filters", () => {
       computeVisiblePropBounds: (): number[] => bounds,
       resetCameraClippingRange: vi.fn<() => void>(),
     };
-    // Scene 1 has its viewer, scene 2 shows the data without one yet
     const holder = useHybridViewerCore("scene_1").genericRenderWindow;
+    const otherHolder = useHybridViewerCore("scene_2").genericRenderWindow;
+    const otherRenderer = { ...renderer, resetCameraClippingRange: vi.fn<() => void>() };
+    otherHolder.value = mockAs<typeof otherHolder.value>({
+      getRenderer: (): typeof otherRenderer => otherRenderer,
+      getRenderWindow: (): { render: () => void } => ({ render: vi.fn<() => void>() }),
+      getInteractor: (): { disable: () => void; delete: () => void } => ({
+        disable: vi.fn<() => void>(),
+        delete: vi.fn<() => void>(),
+      }),
+      delete: vi.fn<() => void>(),
+    });
     holder.value = mockAs<typeof holder.value>({
       getRenderer: (): typeof renderer => renderer,
       getRenderWindow: (): { render: () => void } => ({ render: vi.fn<() => void>() }),
@@ -82,6 +92,7 @@ describe("hybrid viewer filters", () => {
 
     expect(sentTo(request, viewer.explode)).toStrictEqual(["scene_1"]);
     expect(renderer.resetCameraClippingRange).toHaveBeenCalledWith();
-    expect(sentTo(request, viewer.render)).toContain("scene_2");
+    expect(otherRenderer.resetCameraClippingRange).not.toHaveBeenCalled();
+    expect(sentTo(request, viewer.render)).not.toContain("scene_2");
   });
 });
