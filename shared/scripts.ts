@@ -47,4 +47,12 @@ async function getIsAppReady(appBaseUrl: string): Promise<unknown> {
   return result;
 }
 
-export { getIsAppReady, setAppBaseUrl, setBackBaseUrl, setIsAppReady, setViewerBaseUrl };
+// The server exits before answering: the request fails even when the server stops
+async function killApp(appBaseUrl: string): Promise<unknown> {
+  consola.info("[API] killApp", appBaseUrl);
+  const schema = opengeodeweb_front_schemas.api.local.app.kill;
+  const result = await fetchSchema({ schema, baseURL: appBaseUrl });
+  return result;
+}
+
+export { getIsAppReady, killApp, setAppBaseUrl, setBackBaseUrl, setIsAppReady, setViewerBaseUrl };
