@@ -1,3 +1,4 @@
+import type { ColorRGB, ColorRGBA, PointSize } from "@geode/opengeodeweb-viewer/schema_types";
 import {
   DEFAULT_MODEL_COMPONENT_TYPE_COLORS,
   MODEL_DEFAULT_COLOR,
@@ -5,17 +6,13 @@ import {
   SURFACES_DEFAULT_COLOR,
 } from "@ogw_front/utils/default_styles/constants";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
-import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ModelComponentType } from "@ogw_front/types/model";
-import type { Rgb } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 
-const RGB_MAX = 255;
-
 // The light view draws opaque models: the alpha is dropped
-function rgbOf(color: ColorRGBA): Rgb {
-  return [color.red / RGB_MAX, color.green / RGB_MAX, color.blue / RGB_MAX];
+function rgbOf({ red, green, blue }: ColorRGBA): ColorRGB {
+  return { red, green, blue };
 }
 
 function constantOf(style: StyleValues | undefined): ColorRGBA | undefined {
@@ -36,9 +33,9 @@ function modelTypeStyle(modelId: ModelId, type: ModelComponentType): StyleValues
 function componentLightColors(
   modelId: ModelId,
   types: Readonly<Record<ModelComponentId, ModelComponentType>>,
-): Record<ModelComponentId, Rgb> {
+): Record<ModelComponentId, ColorRGB> {
   const dataStyleState = useDataStyleState();
-  const colors: Record<ModelComponentId, Rgb> = {};
+  const colors: Record<ModelComponentId, ColorRGB> = {};
   for (const [componentId, type] of Object.entries(types)) {
     const color =
       constantOf(dataStyleState.getComponentStyle(modelId, componentId)) ??
@@ -52,12 +49,12 @@ function componentLightColors(
 }
 
 // The bounding box shown before the detail stands for the model's surfaces
-function modelBoxLightColor(modelId: ModelId): Rgb {
+function modelBoxLightColor(modelId: ModelId): ColorRGB {
   return rgbOf(constantOf(modelTypeStyle(modelId, "Surface")) ?? SURFACES_DEFAULT_COLOR);
 }
 
 // The viewer draws a model's corners with the model's points size
-function modelLightPointSize(modelId: ModelId): number {
+function modelLightPointSize(modelId: ModelId): PointSize {
   const size = useDataStyleState().getStyle(modelId).points?.size;
   return typeof size === "number" ? size : POINTS_DEFAULT_SIZE;
 }

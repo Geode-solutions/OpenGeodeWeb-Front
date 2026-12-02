@@ -1,6 +1,7 @@
 import { CHANNELS, buildCellColors, fillRanges } from "./cell_colors";
-import type { HybridDbEntry, HybridPart, PartId, Rgb } from "./vtk_types";
+import type { HybridDbEntry, HybridPart, PartId } from "./vtk_types";
 import type { Bounds } from "@kitware/vtk.js/types";
+import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
 import { explodeAlongZ } from "./explode";
 import { mergePolydata } from "./merge";
 import { newInstance as newActor } from "@kitware/vtk.js/Rendering/Core/Actor";
@@ -138,7 +139,7 @@ function setPartsComponentVisibility(
 }
 
 // The parts take color at once, without merging the geometry again; ids without a part are ignored
-function setPartsColor(entry: HybridDbEntry, partIds: Iterable<PartId>, color: Rgb): void {
+function setPartsColor(entry: HybridDbEntry, partIds: Iterable<PartId>, color: ColorRGB): void {
   const scalars = entry.polydata.getCellData().getScalars();
   for (const partId of partIds) {
     const part = entry.parts[partId];

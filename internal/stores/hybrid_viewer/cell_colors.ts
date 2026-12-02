@@ -1,7 +1,7 @@
-import type { HybridPart, Rgb } from "./vtk_types";
+import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
+import type { HybridPart } from "./vtk_types";
 
 const CHANNELS = 3;
-const RGB_MAX = 255;
 
 // The cell ids [start, end) of one part in the merged polydata
 type CellRange = [number, number];
@@ -27,8 +27,8 @@ function cellRanges(parts: readonly HybridPart[]): { ranges: CellRange[][]; cell
   return { ranges, cellCount };
 }
 
-function fillRanges(colors: WritableColors, ranges: readonly CellRange[], color: Rgb): void {
-  const channels = color.map((value) => Math.round(value * RGB_MAX));
+function fillRanges(colors: WritableColors, ranges: readonly CellRange[], color: ColorRGB): void {
+  const channels = [color.red, color.green, color.blue];
   for (const [start, end] of ranges) {
     for (let cell = start; cell < end; cell += 1) {
       for (const [channel, value] of channels.entries()) {

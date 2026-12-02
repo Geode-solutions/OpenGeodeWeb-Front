@@ -1,10 +1,11 @@
-import type { HybridDbEntry, HybridPart, Rgb } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
+import type { HybridDbEntry, HybridPart } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
+import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
 import { newHybridEntry } from "@ogw_internal/stores/hybrid_viewer/parts";
 import { newInstance as vtkPolyData } from "@kitware/vtk.js/Common/DataModel/PolyData";
 
 const COORDINATES = 3;
 const Z_OFFSET = 2;
-const BLACK: Rgb = [0, 0, 0];
+const BLACK: ColorRGB = { red: 0, green: 0, blue: 0 };
 const RGB_MAX = 255;
 
 // A polydata whose points stand on the z axis at the given heights, joined by one line
@@ -18,20 +19,20 @@ function polydataAlongZ(heights: readonly number[]): ReturnType<typeof vtkPolyDa
 function partAlongZ(
   heights: readonly number[],
   componentVisible = true,
-  color: Rgb = BLACK,
+  color: ColorRGB = BLACK,
 ): HybridPart {
   return { polydata: polydataAlongZ(heights), componentVisible, color };
 }
 
 // A part with a corner (one vertex cell) at height 0, then a line from 0 to 1
-function partWithCorner(color: Rgb): HybridPart {
+function partWithCorner(color: ColorRGB): HybridPart {
   const polydata = polydataAlongZ([0, 1]);
   polydata.getVerts().setData(Uint32Array.from([1, 0]));
   return { polydata, componentVisible: true, color };
 }
 
 // A part made of one triangle strip, or of one polygon, over the same four points
-function partWithFaces(kind: "Strips" | "Polys", color: Rgb): HybridPart {
+function partWithFaces(kind: "Strips" | "Polys", color: ColorRGB): HybridPart {
   const polydata = polydataAlongZ([0, 1, 2, 3]);
   polydata.getLines().setData(new Uint32Array());
   polydata[`get${kind}`]().setData(Uint32Array.from([4, 0, 1, 2, 3]));

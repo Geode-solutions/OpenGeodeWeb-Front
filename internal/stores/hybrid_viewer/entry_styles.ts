@@ -1,9 +1,10 @@
-import type { HybridDbEntry, PartId, Rgb } from "./vtk_types";
+import type { HybridDbEntry, PartId } from "./vtk_types";
 import {
   componentLightColors,
   modelBoxLightColor,
   modelLightPointSize,
 } from "@ogw_internal/stores/data_style/model/light_colors";
+import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { EntrySources } from "./detail";
 import { meshLightStyle } from "@ogw_internal/stores/data_style/mesh/light_style";
@@ -13,7 +14,7 @@ import { meshLightStyle } from "@ogw_internal/stores/data_style/mesh/light_style
 function partColors(
   dataId: DataId,
   { lightViewables, isModel, types }: Readonly<EntrySources>,
-): Record<PartId, Rgb> {
+): Record<PartId, ColorRGB> {
   const partIds = Object.keys(lightViewables);
   if (!isModel) {
     const { color } = meshLightStyle(dataId);

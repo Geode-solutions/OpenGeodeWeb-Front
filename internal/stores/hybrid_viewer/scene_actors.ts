@@ -1,5 +1,6 @@
+import type { ColorRGB, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { type EntrySources, cancelRefine, entrySourcesOf, refineSceneItem } from "./detail";
-import type { HybridDb, HybridDbEntry, HybridPart, PartId, Rgb, vtkRenderer } from "./vtk_types";
+import type { HybridDb, HybridDbEntry, HybridPart, PartId, vtkRenderer } from "./vtk_types";
 import { applyMeshActorStyle, applyModelActorStyle, partColors } from "./entry_styles";
 import {
   newHybridEntry,
@@ -11,15 +12,14 @@ import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { LightViewable } from "@ogw_front/types/data";
 import type { Ref } from "vue";
-import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { base64ToArrayBuffer } from "./base64";
 import type vtkPolyData from "@kitware/vtk.js/Common/DataModel/PolyData";
 import { newInstance as vtkXMLPolyDataReader } from "@kitware/vtk.js/IO/XML/XMLPolyDataReader";
 
-const WHITE: Rgb = [1, 1, 1];
+const WHITE: ColorRGB = { red: 255, green: 255, blue: 255 };
 
-function createHybridPart(binaryLightViewable: LightViewable, color: Rgb): HybridPart {
+function createHybridPart(binaryLightViewable: LightViewable, color: ColorRGB): HybridPart {
   const reader = vtkXMLPolyDataReader();
   reader.parseAsArrayBuffer(base64ToArrayBuffer(binaryLightViewable));
   // oxlint-disable-next-line no-unsafe-type-assertion -- vtk.js's algorithm interface types getOutputData as `any`; this reader always produces polydata.

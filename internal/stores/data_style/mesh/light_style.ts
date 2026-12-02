@@ -1,6 +1,11 @@
+import type {
+  ColorRGB,
+  EdgeWidth,
+  Opacity,
+  PointSize,
+} from "@geode/opengeodeweb-viewer/schema_types";
 import { constantOf, rgbOf } from "@ogw_internal/stores/data_style/model/light_colors";
 import type { MeshId } from "@ogw_front/types/identifiers";
-import type { Rgb } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 
@@ -10,13 +15,13 @@ const MAIN_ELEMENTS = ["polyhedra", "polygons", "cells", "edges", "points"] as c
 type MeshMainElement = (typeof MAIN_ELEMENTS)[number];
 
 interface MeshLightStyle {
-  color: Rgb;
-  opacity: number;
-  pointSize: number | undefined;
-  lineWidth: number | undefined;
+  color: ColorRGB;
+  opacity: Opacity;
+  pointSize: PointSize | undefined;
+  lineWidth: EdgeWidth | undefined;
 }
 
-const WHITE: Rgb = [1, 1, 1];
+const WHITE: ColorRGB = { red: 255, green: 255, blue: 255 };
 
 function meshMainElement(meshId: MeshId): MeshMainElement | undefined {
   const style = useDataStyleState().getStyle(meshId);

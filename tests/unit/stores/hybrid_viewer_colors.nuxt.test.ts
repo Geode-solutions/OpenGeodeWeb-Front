@@ -21,9 +21,9 @@ const HIGH_TOP = 7;
 const RED_CELL = [RGB_MAX, 0, 0];
 const GREEN_CELL = [0, RGB_MAX, 0];
 const BLUE_CELL = [0, 0, RGB_MAX];
-const RED = [1, 0, 0] as const;
-const GREEN = [0, 1, 0] as const;
-const BLUE = [0, 0, 1] as const;
+const RED = { red: RGB_MAX, green: 0, blue: 0 };
+const GREEN = { red: 0, green: RGB_MAX, blue: 0 };
+const BLUE = { red: 0, green: 0, blue: RGB_MAX };
 
 describe("hybrid entry colors", () => {
   test("each part's cells are drawn in its color", () => {

@@ -1,10 +1,13 @@
+import {
+  type MeshMainElement,
+  meshMainElement,
+} from "@ogw_internal/stores/data_style/mesh/light_style";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { MeshStyleChange } from "@ogw_internal/stores/hybrid_viewer/scene_styles";
-import { meshMainElement } from "@ogw_internal/stores/data_style/mesh/light_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The element a mesh style setter styles; "mesh" for the mesh-wide color
-type MeshStyledElement = "mesh" | "polyhedra" | "polygons" | "cells" | "edges" | "points";
+type MeshStyledElement = "mesh" | MeshMainElement;
 
 // The viewer gives the mesh-wide, polyhedra, polygons and cells colors and opacities to the mesh's
 // Main actor; points and edges ones only when they are the mesh's main element (a point set, a curve)

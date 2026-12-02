@@ -27,7 +27,7 @@ const MESH_9 = "mesh-9";
 const HALF = 0.5;
 const POINT_SIZE = 4;
 const LINE_WIDTH = 3;
-const LINES_GREY = LINES_DEFAULT_COLOR.red / RGB_MAX;
+const LINES_GREY = LINES_DEFAULT_COLOR.red;
 const SEE_THROUGH_RED = { red: RGB_MAX, green: 0, blue: 0, alpha: HALF };
 const GREEN = { red: 0, green: RGB_MAX, blue: 0, alpha: 1 };
 const BLUE = { red: 0, green: 0, blue: RGB_MAX, alpha: 1 };
@@ -45,7 +45,7 @@ describe("light view styles", () => {
     });
 
     expect(componentLightColors(MODEL_1, { [SURFACE]: "Surface" })).toStrictEqual({
-      [SURFACE]: [1, 0, 0],
+      [SURFACE]: { red: RGB_MAX, green: 0, blue: 0 },
     });
   });
 
@@ -55,7 +55,7 @@ describe("light view styles", () => {
     });
 
     expect(componentLightColors(MODEL_2, { [SURFACE]: "Surface" })).toStrictEqual({
-      [SURFACE]: [0, 1, 0],
+      [SURFACE]: { red: 0, green: RGB_MAX, blue: 0 },
     });
   });
 
@@ -63,23 +63,27 @@ describe("light view styles", () => {
     await useDataStyleState().mutateStyle(MODEL_3, { surfaces: { coloring: { constant: BLUE } } });
 
     expect(componentLightColors(MODEL_3, { [SURFACE]: "Surface" })).toStrictEqual({
-      [SURFACE]: [0, 0, 1],
+      [SURFACE]: { red: 0, green: 0, blue: RGB_MAX },
     });
   });
 
   test("a component without any stored color takes its type's default", () => {
     expect(componentLightColors(MODEL_4, { [SURFACE]: "Surface", [LINE]: "Line" })).toStrictEqual({
-      [SURFACE]: [1, 1, 1],
-      [LINE]: [LINES_GREY, LINES_GREY, LINES_GREY],
+      [SURFACE]: { red: RGB_MAX, green: RGB_MAX, blue: RGB_MAX },
+      [LINE]: { red: LINES_GREY, green: LINES_GREY, blue: LINES_GREY },
     });
   });
 
   test("a model bounding box takes the model's surfaces color", async () => {
-    expect(modelBoxLightColor(MODEL_5)).toStrictEqual([1, 1, 1]);
+    expect(modelBoxLightColor(MODEL_5)).toStrictEqual({
+      red: RGB_MAX,
+      green: RGB_MAX,
+      blue: RGB_MAX,
+    });
 
     await useDataStyleState().mutateStyle(MODEL_5, { surfaces: { coloring: { constant: BLUE } } });
 
-    expect(modelBoxLightColor(MODEL_5)).toStrictEqual([0, 0, 1]);
+    expect(modelBoxLightColor(MODEL_5)).toStrictEqual({ red: 0, green: 0, blue: RGB_MAX });
   });
 
   test("the main element of a mesh is the first of polyhedra, polygons, cells, edges, points", async () => {
@@ -107,7 +111,7 @@ describe("light view styles", () => {
     });
 
     expect(meshLightStyle(MESH_8)).toStrictEqual({
-      color: [1, 0, 0],
+      color: { red: RGB_MAX, green: 0, blue: 0 },
       opacity: HALF,
       pointSize: POINT_SIZE,
       lineWidth: LINE_WIDTH,
@@ -116,7 +120,7 @@ describe("light view styles", () => {
 
   test("a mesh without stored style is opaque white", () => {
     expect(meshLightStyle(MESH_9)).toStrictEqual({
-      color: [1, 1, 1],
+      color: { red: RGB_MAX, green: RGB_MAX, blue: RGB_MAX },
       opacity: 1,
       pointSize: undefined,
       lineWidth: undefined,

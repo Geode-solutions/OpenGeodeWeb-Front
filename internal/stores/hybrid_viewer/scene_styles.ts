@@ -1,17 +1,17 @@
+import type { ColorRGBA, PointSize } from "@geode/opengeodeweb-viewer/schema_types";
 import type { HybridDb, PartId } from "./vtk_types";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
-import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { MeshLightStyle } from "@ogw_internal/stores/data_style/mesh/light_style";
 import { rgbOf } from "@ogw_internal/stores/data_style/model/light_colors";
 import { setPartsColor } from "./parts";
 
 // A style the viewer applied to a mesh: the colour's alpha is its opacity
-type MeshStyleChange = Readonly<{
-  color?: ColorRGBA;
-  opacity?: number;
-  pointSize?: number;
-  lineWidth?: number;
-}>;
+type MeshStyleChange = Readonly<
+  Partial<Omit<MeshLightStyle, "color">> & {
+    color?: ColorRGBA;
+  }
+>;
 
 function render(): void {
   const { genericRenderWindow } = useHybridViewerCore();
@@ -22,7 +22,7 @@ function render(): void {
 function useSceneStyles(hybridDb: HybridDb): {
   setComponentsColors: (modelId: DataId, colors: Readonly<Record<PartId, ColorRGBA>>) => void;
   setMeshStyle: (meshId: DataId, style: MeshStyleChange) => void;
-  setPointSize: (dataId: DataId, size: number) => void;
+  setPointSize: (dataId: DataId, size: PointSize) => void;
 } {
   // Every component recolored at once renders once; the light view draws opaque models: the alpha is dropped
   function setComponentsColors(modelId: DataId, colors: Readonly<Record<PartId, ColorRGBA>>): void {
@@ -62,7 +62,7 @@ function useSceneStyles(hybridDb: HybridDb): {
   }
 
   // A model's points size, which the viewer gives its corners
-  function setPointSize(dataId: DataId, size: number): void {
+  function setPointSize(dataId: DataId, size: PointSize): void {
     const entry = hybridDb[dataId];
     if (!entry) {
       return;
