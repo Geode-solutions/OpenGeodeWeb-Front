@@ -19,14 +19,6 @@ function getViewerView(window: Page, index: number): Locator {
   return getViewerViews(window).nth(index);
 }
 
-// A press in a viewer makes it the last used one, where the imports go
-// The press is dispatched: a click would land on the viewer or one of its overlays
-async function focusViewer(window: Page, index: number): Promise<void> {
-  await getViewerView(window, index).evaluate((element) => {
-    element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
-  });
-}
-
 // The plus menu of a viewer duplicates that viewer
 async function addViewer(window: Page, mode: ViewerCreationMode, index = 0): Promise<void> {
   await getViewerView(window, index).getByTestId("viewerAdd").click();
@@ -73,13 +65,5 @@ async function rotateViewerCamera(window: Page, index: number, deltaX: number): 
   await waitForActionSettled(window);
 }
 
-export {
-  addViewer,
-  closeViewer,
-  focusViewer,
-  getViewerView,
-  getViewerViews,
-  rotateViewerCamera,
-  unlinkViewer,
-};
+export { addViewer, closeViewer, getViewerView, getViewerViews, rotateViewerCamera, unlinkViewer };
 export type { ViewerCreationMode };

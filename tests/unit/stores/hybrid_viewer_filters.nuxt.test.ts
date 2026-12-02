@@ -22,7 +22,6 @@ async function showViewers(): Promise<ReturnType<typeof mockViewer>> {
     viewers: VIEWERS.map((id) => ({ id, name: id, view_id: `view_${id.replace("viewer_", "")}` })),
     contents: {},
     links: [],
-    lastUsedViewerId: "viewer_1",
     counter: VIEWERS.length,
   });
   viewersStore.contents = { viewer_1: [DATA_ID], viewer_2: [DATA_ID], viewer_3: [] };

@@ -18,7 +18,6 @@ interface ViewersSnapshot {
   viewers: ViewerRecord[];
   contents: Record<ViewerId, DataId[]>;
   links: ViewerLink[];
-  lastUsedViewerId: ViewerId;
   counter: number;
 }
 

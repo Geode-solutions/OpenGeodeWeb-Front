@@ -2,7 +2,6 @@
 import {
   addViewer,
   closeViewer,
-  focusViewer,
   getViewerViews,
   rotateViewerCamera,
   unlinkViewer,
@@ -42,7 +41,6 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("a viewer duplicated and linked shows the same data", async ({ window }) => {
-    await focusViewer(window, FIRST_VIEWER);
     await addViewer(window, "duplicate_linked");
     await expect(getViewerViews(window)).toHaveCount(2);
     await expect(window.getByTestId("viewerLink")).toHaveCount(2);

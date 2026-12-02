@@ -27,7 +27,6 @@ function withViewers(snapshot: ProjectSnapshot): ViewersProject {
       viewers: [{ id: INITIAL_VIEWER_ID, name: "Viewer 1", view_id: "" }],
       contents: { [INITIAL_VIEWER_ID]: dataIds },
       links: [],
-      lastUsedViewerId: INITIAL_VIEWER_ID,
       counter: 1,
     },
     [`treeview-${INITIAL_VIEWER_ID}`]: snapshot.treeview,

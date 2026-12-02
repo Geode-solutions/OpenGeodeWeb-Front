@@ -1,6 +1,5 @@
 // Local imports
 import {
-  INITIAL_VIEWER_ID,
   MAX_VIEWERS,
   type ViewerId,
   type ViewerLink,
@@ -55,7 +54,6 @@ export const useViewersStore = defineStore("viewers", () => {
   const viewers = ref<ViewerRecord[]>([]);
   const contents = ref<Record<ViewerId, DataId[]>>({});
   const links = ref<ViewerLink[]>([]);
-  const lastUsedViewerId = ref<ViewerId>(INITIAL_VIEWER_ID);
   // Viewer ids are never reused: viewer_<counter>
   const counter = ref(0);
   const importState = useImportState(viewers);
@@ -121,9 +119,6 @@ export const useViewersStore = defineStore("viewers", () => {
     await syncFollowers(followers);
     viewers.value = viewers.value.filter((viewer) => viewer.id !== viewerId);
     Reflect.deleteProperty(contents.value, viewerId);
-    if (lastUsedViewerId.value === viewerId) {
-      lastUsedViewerId.value = viewers.value[0]?.id ?? INITIAL_VIEWER_ID;
-    }
   }
 
   // The viewer keeps what it shows and diverges from its group
@@ -136,16 +131,11 @@ export const useViewersStore = defineStore("viewers", () => {
     await propagateToLinkedViewers(linkedViewers(links.value, viewerId), viewerId);
   }
 
-  function setLastUsed(viewerId: ViewerId): void {
-    lastUsedViewerId.value = viewerId;
-  }
-
   function exportStores(): ViewersSnapshot {
     return {
       viewers: viewers.value,
       contents: contents.value,
       links: links.value,
-      lastUsedViewerId: lastUsedViewerId.value,
       counter: counter.value,
     };
   }
@@ -154,7 +144,6 @@ export const useViewersStore = defineStore("viewers", () => {
     viewers.value = [];
     contents.value = {};
     links.value = [];
-    lastUsedViewerId.value = INITIAL_VIEWER_ID;
     counter.value = 0;
     importState.pendingImports.value = [];
   }
@@ -171,7 +160,6 @@ export const useViewersStore = defineStore("viewers", () => {
     );
     contents.value = Object.fromEntries(viewers.value.map((viewer) => [viewer.id, []]));
     links.value = structuredClone(toRaw(snapshot.links));
-    lastUsedViewerId.value = snapshot.lastUsedViewerId;
     counter.value = snapshot.counter;
   }
 
@@ -188,7 +176,6 @@ export const useViewersStore = defineStore("viewers", () => {
     viewers,
     contents,
     links,
-    lastUsedViewerId,
     counter,
     ...importState,
     createViewer,
@@ -196,7 +183,6 @@ export const useViewersStore = defineStore("viewers", () => {
     addData,
     unlink,
     propagateCamera,
-    setLastUsed,
     exportStores,
     importStores,
     resetViewers,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { type ViewerId, useViewersStore } from "@ogw_front/stores/viewers";
 import HybridRenderingView from "@ogw_front/components/HybridRenderingView.vue";
+import type { ViewerId } from "@ogw_front/stores/viewers";
 import ViewerOverlay from "@ogw_front/components/Viewers/ViewerOverlay.vue";
 import { provideViewerId } from "@ogw_front/composables/viewer_id";
 
@@ -10,17 +10,11 @@ interface Props {
 
 const { viewerId } = defineProps<Props>();
 
-const viewersStore = useViewersStore();
 provideViewerId(viewerId);
 </script>
 
 <template>
-  <div
-    class="viewer-view d-flex flex-column"
-    :data-viewer-id="viewerId"
-    data-testid="viewerView"
-    @pointerdown.capture="viewersStore.setLastUsed(viewerId)"
-  >
+  <div class="viewer-view d-flex flex-column" :data-viewer-id="viewerId" data-testid="viewerView">
     <div class="viewer-body">
       <HybridRenderingView>
         <template #ui>
