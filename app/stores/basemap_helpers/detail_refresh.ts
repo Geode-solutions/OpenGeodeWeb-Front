@@ -39,7 +39,7 @@ function useBuildDetail(viewerId: ViewerId, detail: DetailMap, layers: DetailLay
   ): Promise<void> {
     let sentLayers = "";
     try {
-      sentLayers = await basemapStore.applyBasemap(response, DETAIL_NAME, basemapId);
+      sentLayers = await basemapStore.applyBasemap(response, DETAIL_NAME, { basemapId, viewerId });
     } catch {
       // The request feedback already shows the error: the detail must not stay registered
       await discardMap(response.id, true);

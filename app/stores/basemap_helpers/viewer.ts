@@ -6,6 +6,7 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataName } from "@ogw_front/types/data";
 import type { MapStyle } from "@ogw_front/utils/basemap_tree";
 import type { Opacity } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -29,10 +30,16 @@ interface MapToShow {
   dataIds: DataId[];
 }
 
+// A detail sharpens the base map in the viewer whose camera asked for it
+interface DetailOf {
+  basemapId: BasemapId;
+  viewerId: ViewerId;
+}
+
 interface BasemapViewer {
   discardMap: (id: BasemapId, registered: boolean) => Promise<void>;
   sendLayers: (id: BasemapId, layers: Layer[]) => Promise<void>;
-  showMap: (map: Readonly<MapToShow>, detailOf?: BasemapId) => Promise<void>;
+  showMap: (map: Readonly<MapToShow>, detailOf?: DetailOf) => Promise<void>;
 }
 
 // The stores are taken once: a call still running after a project reset reaches its own stores
@@ -60,12 +67,19 @@ function useBasemapViewer(): BasemapViewer {
     });
   }
 
-  // Registers a built map, shows it with the layers and drapes the top surfaces of the data
+  // Registers a built map, shows it with the layers and drapes the top surfaces of the data.
+  // The viewer puts a base map in every viewer; a detail goes in its own viewer only
   async function showMap(
     { response, name, layers, dataIds }: Readonly<MapToShow>,
-    detailOf?: BasemapId,
+    detailOf?: DetailOf,
   ): Promise<void> {
     await dataStore.registerObject(response.id, name);
+    if (detailOf) {
+      await viewerStore.request({
+        schema: viewer_schemas.opengeodeweb_viewer.viewer.add_to_viewer,
+        params: { viewer_id: detailOf.viewerId, id: response.id },
+      });
+    }
     await viewerStore.request({
       schema: viewer_schemas.opengeodeweb_viewer.mesh.apply_basemap,
       params: {
@@ -74,7 +88,7 @@ function useBasemapViewer(): BasemapViewer {
         rows: response.rows,
         maps: response.maps,
         layers,
-        detail_of: detailOf,
+        detail_of: detailOf?.basemapId,
       },
     });
     await viewerStore.request({
@@ -114,5 +128,5 @@ function coalesced(run: () => Promise<void>): () => Promise<void> {
   };
 }
 
-export type { Layer };
+export type { DetailOf, Layer };
 export { coalesced, ignoreError, useBasemapViewer };

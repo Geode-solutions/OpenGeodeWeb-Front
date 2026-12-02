@@ -261,6 +261,10 @@ describe("basemap detail store", () => {
 
     expect(viewerRequest).toHaveBeenCalledWith(expect.objectContaining({ params: apply }));
     expect(detail.detailId).toBe("detail-1");
+    // The detail follows the camera of this viewer: it is shown there only
+    expect(viewerRequest).toHaveBeenCalledWith(
+      expect.objectContaining({ params: { viewer_id: "viewer_1", id: "detail-1" } }),
+    );
   });
 
   test("a small move within the sharp area rebuilds nothing", async () => {
