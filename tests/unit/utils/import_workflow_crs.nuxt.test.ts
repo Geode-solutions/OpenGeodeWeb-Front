@@ -110,10 +110,7 @@ describe("import workflow crs harmonization", () => {
     const crs = { authority: "EPSG", code: "2193", name: "NZGD2000" };
     useCrsStore().projectCrs = crs;
 
-    await importWorkflow(
-      [{ filename: "new.vtu", geode_object_type: "TetrahedralSolid3D" }],
-      "viewer_1",
-    );
+    await importWorkflow([{ filename: "new.vtu", geode_object_type: "TetrahedralSolid3D" }]);
 
     expect(harmonizeImportedCrs).toHaveBeenCalledExactlyOnceWith(["new"], crs);
   });
@@ -126,13 +123,10 @@ describe("import workflow crs harmonization", () => {
     stubData([], ["ok"]);
 
     await expect(
-      importWorkflow(
-        [
-          { filename: "ok.vtu", geode_object_type: "TetrahedralSolid3D" },
-          { filename: "broken.vtu", geode_object_type: "TetrahedralSolid3D" },
-        ],
-        "viewer_1",
-      ),
+      importWorkflow([
+        { filename: "ok.vtu", geode_object_type: "TetrahedralSolid3D" },
+        { filename: "broken.vtu", geode_object_type: "TetrahedralSolid3D" },
+      ]),
     ).rejects.toThrow("1 file(s) could not be imported");
 
     expect(harmonizeImportedCrs).toHaveBeenCalledWith(["ok"], undefined);
@@ -148,10 +142,7 @@ describe("import workflow crs harmonization", () => {
     harmonizeImportedCrs.mockImplementation(actual.useProjectCrs().harmonizeImportedCrs);
     const addSnackbar = vi.spyOn(useFeedbackStore(), "add_warning");
 
-    await importWorkflow(
-      [{ filename: "new.vtu", geode_object_type: "TetrahedralSolid3D" }],
-      "viewer_1",
-    );
+    await importWorkflow([{ filename: "new.vtu", geode_object_type: "TetrahedralSolid3D" }]);
     await vi.waitFor(() => {
       expect(harmonizeImportedCrs).toHaveBeenCalledExactlyOnceWith(["new"], undefined);
     });

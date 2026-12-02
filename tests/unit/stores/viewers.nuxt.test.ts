@@ -63,7 +63,7 @@ describe("viewers store", () => {
   test("createViewer duplicate copies content without link", async () => {
     const viewersStore = useViewersStore();
     mockData();
-    await viewersStore.addData("viewer_1", DATA_ID);
+    await viewersStore.addData(DATA_ID);
 
     await viewersStore.createViewer("duplicate", "viewer_1");
 
@@ -123,20 +123,24 @@ describe("viewers store", () => {
     expect(viewersStore.viewers).toHaveLength(MAX_VIEWERS);
   });
 
-  test("addData propagates only through content links", async () => {
+  test("addData adds the data to every viewer, linked or not", async () => {
     const viewersStore = useViewersStore();
     mockData();
     await viewersStore.createViewer("duplicate_linked", "viewer_1");
     await viewersStore.createViewer("duplicate", "viewer_1");
 
-    await viewersStore.addData("viewer_1", DATA_ID);
+    await viewersStore.addData(DATA_ID);
 
     expect(viewersStore.contents).toStrictEqual({
       viewer_1: [DATA_ID],
       viewer_2: [DATA_ID],
-      viewer_3: [],
+      viewer_3: [DATA_ID],
     });
-    expect(sentTo(request, viewer.add_to_viewer)).toStrictEqual(["viewer_1", "viewer_2"]);
+    expect(sentTo(request, viewer.add_to_viewer)).toStrictEqual([
+      "viewer_1",
+      "viewer_2",
+      "viewer_3",
+    ]);
   });
 
   test("closeViewer keeps the remaining link", async () => {
@@ -174,7 +178,7 @@ describe("viewers store", () => {
   test("closeViewer drops a link of one", async () => {
     const viewersStore = useViewersStore();
     const { deleteItem } = mockData();
-    await viewersStore.addData("viewer_1", DATA_ID);
+    await viewersStore.addData(DATA_ID);
     await viewersStore.createViewer("duplicate_linked", "viewer_1");
 
     await viewersStore.closeViewer("viewer_2");

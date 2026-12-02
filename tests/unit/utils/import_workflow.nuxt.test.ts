@@ -137,13 +137,10 @@ describe("import workflow", () => {
     );
 
     await expect(
-      importWorkflow(
-        [
-          { filename: "broken.vtu", geode_object_type: "TetrahedralSolid3D" },
-          { filename: "model.og_brep", geode_object_type: "BRep" },
-        ],
-        "viewer_1",
-      ),
+      importWorkflow([
+        { filename: "broken.vtu", geode_object_type: "TetrahedralSolid3D" },
+        { filename: "model.og_brep", geode_object_type: "BRep" },
+      ]),
     ).rejects.toThrow("1 file(s) could not be imported");
     expect(dataStore.addItem).toHaveBeenCalledWith(
       expect.objectContaining({ data_id: "model.og_brep" }),
@@ -167,25 +164,22 @@ describe("import workflow", () => {
       vi.fn().mockResolvedValue(false),
     );
 
-    const ids = await importWorkflow(
-      [
-        { filename: "first.vtu", geode_object_type: "TetrahedralSolid3D" },
-        { filename: "second.vtu", geode_object_type: "TetrahedralSolid3D" },
-      ],
-      "viewer_1",
-    );
+    const ids = await importWorkflow([
+      { filename: "first.vtu", geode_object_type: "TetrahedralSolid3D" },
+      { filename: "second.vtu", geode_object_type: "TetrahedralSolid3D" },
+    ]);
 
     expect(ids).toStrictEqual(["first_a", "first_b", "second"]);
   });
 
-  test("resets and renders every viewer linked on content to the import viewer", async () => {
+  test("resets and renders every viewer", async () => {
     setup().request.mockResolvedValueOnce({
       data: [{ id: "model.og_brep", name: "model", viewer_object_type: "mesh" }],
     });
     useViewersStore().$patch((state) => {
       state.viewers.push({ id: "viewer_2", name: "Viewer 2", view_id: "view_2" });
       state.contents.viewer_2 = [];
-      state.links = [{ id: "link_1", viewerIds: ["viewer_1", "viewer_2"], channels: ["content"] }];
+      state.links = [{ id: "link_1", viewerIds: ["viewer_1", "viewer_2"], channels: ["camera"] }];
     });
     const viewers = ["viewer_1", "viewer_2"].map((id) => {
       const store = useHybridViewerStore(id);
@@ -201,7 +195,7 @@ describe("import workflow", () => {
       }),
     );
 
-    await importWorkflow([{ filename: "model.og_brep", geode_object_type: "BRep" }], "viewer_1");
+    await importWorkflow([{ filename: "model.og_brep", geode_object_type: "BRep" }]);
 
     for (const store of viewers) {
       expect(store.resetCamera).toHaveBeenCalledWith();
@@ -227,7 +221,7 @@ describe("import file", () => {
       vi.fn().mockResolvedValue(false),
     );
 
-    const ids = await importFile("several.vtp", "PolygonalSurface3D", "viewer_1");
+    const ids = await importFile("several.vtp", "PolygonalSurface3D");
 
     expect(ids).toStrictEqual(["surface", "curve"]);
     expect(dataStore.addItem).toHaveBeenCalledWith(expect.objectContaining({ data_id: "surface" }));

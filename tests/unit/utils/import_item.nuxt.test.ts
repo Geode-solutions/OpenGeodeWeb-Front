@@ -46,16 +46,16 @@ describe("import item", () => {
     fakeStores.clear();
   });
 
-  test("importItem adds the data to the given viewer only", async () => {
+  test("importItem adds the data to every viewer", async () => {
     const request = mockViewer();
     mockData();
     const viewersStore = useViewersStore();
     await viewersStore.resetViewers();
     await viewersStore.createViewer("duplicate", "viewer_1");
 
-    await importItem({ ...DATA_ITEM }, "viewer_2");
+    await importItem({ ...DATA_ITEM });
 
-    expect(viewersStore.contents).toStrictEqual({ viewer_1: [], viewer_2: [DATA_ID] });
-    expect(sentTo(request, viewer.add_to_viewer)).toStrictEqual(["viewer_2"]);
+    expect(viewersStore.contents).toStrictEqual({ viewer_1: [DATA_ID], viewer_2: [DATA_ID] });
+    expect(sentTo(request, viewer.add_to_viewer)).toStrictEqual(["viewer_1", "viewer_2"]);
   });
 });

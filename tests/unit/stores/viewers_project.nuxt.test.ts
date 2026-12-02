@@ -61,7 +61,7 @@ describe("viewers of a project", () => {
     mockData();
     const viewersStore = useViewersStore();
     await viewersStore.resetViewers();
-    await viewersStore.addData("viewer_1", DATA_ID);
+    await viewersStore.addData(DATA_ID);
     await viewersStore.createViewer("duplicate_linked", "viewer_1");
     const exported = viewersStore.exportStores();
     const { links } = exported;

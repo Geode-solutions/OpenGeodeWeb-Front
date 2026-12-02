@@ -66,7 +66,7 @@ async function restoreData(project: ViewersProject): Promise<void> {
       await useHybridViewerStore(viewerId).initHybridViewer();
     }),
   );
-  await importWorkflowFromSnapshot(project.data?.items ?? [], project.viewers.contents);
+  await importWorkflowFromSnapshot(project.data?.items ?? []);
 }
 
 async function restoreViewerView(project: ViewersProject, viewerId: string): Promise<void> {

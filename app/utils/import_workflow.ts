@@ -14,7 +14,6 @@ import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useProjectCrs } from "@ogw_front/composables/project_crs";
-import { viewersShowing } from "@ogw_front/utils/reload_object";
 
 // A chunk of the files imported together, by its index
 type ChunkIndex = number;
@@ -23,7 +22,6 @@ type ChunkIndex = number;
 async function importFile(
   filename: FileName,
   geode_object_type: GeodeObjectType,
-  viewerId: ViewerId,
 ): Promise<DataId[]> {
   const backStore = useBackStore();
   const schema = back_schemas.opengeodeweb_back.save_viewable_file;
@@ -38,7 +36,7 @@ async function importFile(
   const items = response.data as LegacyDataId<NewDataItem>[];
   const dataIds = await Promise.all(
     items.map(async (item) => {
-      const dataId = await importItem(item, viewerId);
+      const dataId = await importItem(item);
       return dataId;
     }),
   );
@@ -49,9 +47,9 @@ function isViewerEmpty(viewerId: ViewerId): boolean {
   return Object.keys(useHybridViewerStore(viewerId).hybridDb).length === 0;
 }
 
-async function importFiles(files: readonly FileToImport[], viewerId: ViewerId): Promise<DataId[]> {
+async function importFiles(files: readonly FileToImport[]): Promise<DataId[]> {
   // Files are imported concurrently and the viewer only frames the first actor to arrive, so the camera is reset once everything is loaded
-  // Viewers linked on content get the data too: the emptiness is taken for every viewer before the import
+  // Every viewer gets the data: the emptiness is taken for every viewer before the import
   const emptyViewers = new Set(
     useViewersStore()
       .viewers.map((viewer) => viewer.id)
@@ -73,7 +71,7 @@ async function importFiles(files: readonly FileToImport[], viewerId: ViewerId): 
     // A failing file does not prevent the other files from being imported
     const chunk_results = await Promise.allSettled(
       chunk.map(async ({ filename, geode_object_type }) => {
-        const dataIds = await importFile(filename, geode_object_type, viewerId);
+        const dataIds = await importFile(filename, geode_object_type);
         return dataIds;
       }),
     );
@@ -88,7 +86,7 @@ async function importFiles(files: readonly FileToImport[], viewerId: ViewerId): 
   }
   await processChunk(0);
   await Promise.all(
-    [...new Set([viewerId, ...viewersShowing(results)])].map(async (id) => {
+    useViewersStore().viewers.map(async ({ id }) => {
       const hybridViewerStore = useHybridViewerStore(id);
       if (emptyViewers.has(id) && !isViewerEmpty(id)) {
         hybridViewerStore.resetCamera();
@@ -113,15 +111,12 @@ async function harmonize(ids: DataId[], projectCrs: CRS | undefined): Promise<vo
 
 // When a file fails, the workflow throws without returning the imported ids: they are found by difference.
 // The project CRS is read before the import, as the project follows the data as they land.
-async function importWorkflow(
-  files: readonly FileToImport[],
-  viewerId: ViewerId,
-): Promise<DataId[]> {
+async function importWorkflow(files: readonly FileToImport[]): Promise<DataId[]> {
   const { projectCrs } = useCrsStore();
   const existingItems = await useDataStore().allItems();
   const existingIds = new Set(existingItems.map((item) => item.data_id));
   try {
-    const ids = await importFiles(files, viewerId);
+    const ids = await importFiles(files);
     return ids;
   } finally {
     const items = await useDataStore().allItems();

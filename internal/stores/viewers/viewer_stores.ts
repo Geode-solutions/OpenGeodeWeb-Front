@@ -57,27 +57,6 @@ async function addToViewerStores(viewerId: ViewerId, dataId: DataId): Promise<vo
   }
 }
 
-async function deleteFromProject(dataId: DataId): Promise<void> {
-  const dataStore = useDataStore();
-  await dataStore.deregisterObject(dataId);
-  await dataStore.deleteItem(dataId);
-}
-
-// A data stays in the project while a viewer shows it
-async function deleteHiddenFromProject(
-  contents: Readonly<Record<ViewerId, readonly DataId[]>>,
-  dataIds: readonly DataId[],
-): Promise<void> {
-  const shown = new Set(Object.values(contents).flat());
-  await Promise.all(
-    dataIds
-      .filter((dataId) => !shown.has(dataId))
-      .map(async (dataId) => {
-        await deleteFromProject(dataId);
-      }),
-  );
-}
-
 // Copies what the source viewer shows, its styles and its tree
 async function duplicateViewerStores(
   sourceId: ViewerId,
@@ -137,7 +116,6 @@ export {
   addToViewerStores,
   addToViewer,
   copyViewerView,
-  deleteHiddenFromProject,
   disposeEveryViewerStores,
   disposeViewerStores,
   duplicateViewerStores,

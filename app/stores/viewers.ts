@@ -11,7 +11,6 @@ import {
 import {
   addToViewerStores,
   copyViewerView,
-  deleteHiddenFromProject,
   disposeEveryViewerStores,
   disposeViewerStores,
   duplicateViewerStores,
@@ -51,7 +50,7 @@ function freeViewerName(openViewers: readonly ViewerRecord[]): string {
   return `Viewer ${number}`;
 }
 
-// The only place that knows the content links: data are added to viewers here
+// The only place that adds data to viewers: an imported data shows in every viewer
 export const useViewersStore = defineStore("viewers", () => {
   const viewers = ref<ViewerRecord[]>([]);
   const contents = ref<Record<ViewerId, DataId[]>>({});
@@ -61,15 +60,11 @@ export const useViewersStore = defineStore("viewers", () => {
   const counter = ref(0);
   const importState = useImportState(viewers);
 
-  // A viewer and the viewers linked to it on content, keeping those where the data is not shown yet
-  function contentTargets(viewerId: ViewerId, dataId: DataId): ViewerId[] {
-    return [viewerId, ...linkedViewers(links.value, viewerId, "content")].filter(
-      (targetId) => !(contents.value[targetId] ?? []).includes(dataId),
-    );
-  }
-
-  async function addData(viewerId: ViewerId, dataId: DataId): Promise<void> {
-    const targets = contentTargets(viewerId, dataId);
+  // The data is added to every viewer that does not show it yet
+  async function addData(dataId: DataId): Promise<void> {
+    const targets = viewers.value
+      .map((viewer) => viewer.id)
+      .filter((targetId) => !(contents.value[targetId] ?? []).includes(dataId));
     for (const targetId of targets) {
       contents.value[targetId] = [...(contents.value[targetId] ?? []), dataId];
     }
@@ -124,13 +119,11 @@ export const useViewersStore = defineStore("viewers", () => {
     forgetOrientationMarker(viewerId);
     links.value = leaveLinks(links.value, viewerId);
     await syncFollowers(followers);
-    const closedContent = contents.value[viewerId] ?? [];
     viewers.value = viewers.value.filter((viewer) => viewer.id !== viewerId);
     Reflect.deleteProperty(contents.value, viewerId);
     if (lastUsedViewerId.value === viewerId) {
       lastUsedViewerId.value = viewers.value[0]?.id ?? INITIAL_VIEWER_ID;
     }
-    await deleteHiddenFromProject(contents.value, closedContent);
   }
 
   // The viewer keeps what it shows and diverges from its group

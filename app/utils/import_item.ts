@@ -3,7 +3,6 @@ import { type LegacyDataId, fromLegacyDataId } from "@ogw_front/utils/legacy_dat
 import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
 // Third party imports
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
@@ -31,11 +30,11 @@ async function addModelDetails(item: NewDataItem): Promise<unknown> {
   return details;
 }
 
-// The data is stored and registered in the viewer once, whichever viewers show it: the viewers then add it, with
+// The data is stored and registered in the viewer once: every viewer then adds it, with
 // The model components their style needs
 // NewDataItem has mutable array fields (mesh_components, collection_components), so it can't
 // Satisfy prefer-readonly-parameter-types deeply; left unfixed (same pattern as app/plugins/auto_store_register.ts).
-async function importDataItem(item: NewDataItem, viewerIds: readonly ViewerId[]): Promise<DataId> {
+async function importDataItem(item: NewDataItem): Promise<DataId> {
   const dataStore = useDataStore();
   const viewersStore = useViewersStore();
   if (item.nb_vertices === 0) {
@@ -51,46 +50,21 @@ async function importDataItem(item: NewDataItem, viewerIds: readonly ViewerId[])
     addModelDetailsTask = addModelDetails(item);
   }
   await Promise.all([addDataTask, registerTask, addDataComponentsTask]);
-  await Promise.all([
-    addModelDetailsTask,
-    ...viewerIds.map(async (viewerId) => {
-      await viewersStore.addData(viewerId, item.data_id);
-    }),
-  ]);
+  await Promise.all([addModelDetailsTask, viewersStore.addData(item.data_id)]);
   return item.data_id;
 }
 
-// Every item comes through here: from the back-end, which still names its data id `id`, or from a project
-async function importItemToViewers(
-  imported: LegacyDataId<NewDataItem> | NewDataItem,
-  viewerIds: readonly ViewerId[],
-): Promise<DataId> {
-  const dataId = await importDataItem(fromLegacyDataId(imported), viewerIds);
+// Every item comes through here: from the back-end, which still names its data id `id`, or from a project.
+// An imported data is new: it shows in every viewer
+async function importItem(imported: LegacyDataId<NewDataItem> | NewDataItem): Promise<DataId> {
+  const dataId = await importDataItem(fromLegacyDataId(imported));
   return dataId;
 }
 
-// An imported data is new: it shows in the viewer, and in the viewers linked to it on content
-async function importItem(
-  imported: LegacyDataId<NewDataItem> | NewDataItem,
-  viewerId: ViewerId,
-): Promise<DataId> {
-  const dataId = await importItemToViewers(imported, [viewerId]);
-  return dataId;
-}
-
-// The viewers that show a data, from the contents of a project
-function viewersShowing(
-  contents: Readonly<Record<ViewerId, readonly DataId[]>>,
-  dataId: DataId,
-): ViewerId[] {
-  return Object.keys(contents).filter((viewerId) => (contents[viewerId] ?? []).includes(dataId));
-}
-
-// Each data is registered once, then added to the viewers that show it in the project
+// Each data is registered once, then added to every viewer of the project
 // NewDataItem has mutable array fields (mesh_components, collection_components), so a readonly array of it can't satisfy prefer-readonly-parameter-types deeply; left unfixed (same pattern as app/plugins/auto_store_register.ts).
 async function importWorkflowFromSnapshot(
   items: readonly (LegacyDataId<NewDataItem> | NewDataItem)[],
-  contents: Readonly<Record<ViewerId, readonly DataId[]>>,
 ): Promise<DataId[]> {
   consola.debug("[importWorkflowFromSnapshot] start", { count: items?.length });
   const chunk_size = 5;
@@ -106,8 +80,7 @@ async function importWorkflowFromSnapshot(
     const chunk = chunks[chunkIndex] ?? [];
     const chunk_ids = await Promise.all(
       chunk.map(async (item) => {
-        const { data_id } = fromLegacyDataId(item);
-        const dataId = await importItemToViewers(item, viewersShowing(contents, data_id));
+        const dataId = await importItem(item);
         return dataId;
       }),
     );
@@ -116,8 +89,8 @@ async function importWorkflowFromSnapshot(
   }
   await processChunk(0);
   await Promise.all(
-    Object.keys(contents).map(async (viewerId) => {
-      await useHybridViewerStore(viewerId).remoteRender();
+    useViewersStore().viewers.map(async ({ id }) => {
+      await useHybridViewerStore(id).remoteRender();
     }),
   );
   consola.debug("[importWorkflowFromSnapshot] done", {
