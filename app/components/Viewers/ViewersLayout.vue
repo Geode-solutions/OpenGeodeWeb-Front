@@ -6,7 +6,8 @@ import { useViewersStore } from "@ogw_front/stores/viewers";
 
 const MIN_FRACTION = 0.15;
 const HALF = 0.5;
-const SEPARATOR_SIZE = 6;
+// The app may widen the gap between the viewers, see --ogw-viewers-gap
+const SEPARATOR_SIZE = "var(--ogw-viewers-gap, 6px)";
 const TWO_COLUMNS_FROM = 2;
 const TWO_ROWS_FROM = 3;
 
@@ -21,10 +22,10 @@ const hasTwoRows = computed(() => viewerCount.value >= TWO_ROWS_FROM);
 
 const gridStyle = computed(() => ({
   gridTemplateColumns: hasTwoColumns.value
-    ? `${columnFraction.value}fr ${SEPARATOR_SIZE}px ${1 - columnFraction.value}fr`
+    ? `${columnFraction.value}fr ${SEPARATOR_SIZE} ${1 - columnFraction.value}fr`
     : "1fr",
   gridTemplateRows: hasTwoRows.value
-    ? `${rowFraction.value}fr ${SEPARATOR_SIZE}px ${1 - rowFraction.value}fr`
+    ? `${rowFraction.value}fr ${SEPARATOR_SIZE} ${1 - rowFraction.value}fr`
     : "1fr",
 }));
 
@@ -111,9 +112,10 @@ function startResize(axis: "column" | "row", event: PointerEvent): void {
   min-width: 0;
   min-height: 0;
 }
+/* The app may give the gap the color of its own background, so that each viewer floats on it */
 .viewer-separator {
   z-index: 10;
-  background: rgba(var(--v-border-color), var(--v-border-opacity));
+  background: var(--ogw-viewers-gap-color, rgba(var(--v-border-color), var(--v-border-opacity)));
 }
 .viewer-separator-column {
   cursor: col-resize;

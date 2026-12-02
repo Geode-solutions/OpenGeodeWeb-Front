@@ -33,11 +33,14 @@ provideViewerId(viewerId);
 </template>
 
 <style scoped>
+/* Rounded like the app's containers, see --ogw-viewer-radius: the remote image and the canvas are clipped */
 .viewer-view {
   position: relative;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  border: var(--ogw-viewer-border, none);
+  border-radius: var(--ogw-viewer-radius, 8px);
 }
 .viewer-view:hover :deep(.viewer-overlay-actions) {
   opacity: 1;
