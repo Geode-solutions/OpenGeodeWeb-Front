@@ -40,7 +40,7 @@ async function previewLinkedCameras(viewerId: ViewerId, options: CameraOptions):
   }
   try {
     const viewersStore = await loadViewersStore();
-    for (const targetId of linkedViewers(viewersStore.links, viewerId, "camera")) {
+    for (const targetId of linkedViewers(viewersStore.links, viewerId)) {
       followCamera(targetId, options);
     }
   } catch (error) {

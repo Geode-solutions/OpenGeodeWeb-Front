@@ -1,14 +1,10 @@
-import type { LinkChannel, ViewerId, ViewerLink } from "./types";
+import type { ViewerId, ViewerLink } from "./types";
 
-// The other viewers linked to a viewer on a channel
-function linkedViewers(
-  links: readonly ViewerLink[],
-  viewerId: ViewerId,
-  channel: LinkChannel,
-): ViewerId[] {
+// The other viewers linked to a viewer: a link shares the camera
+function linkedViewers(links: readonly ViewerLink[], viewerId: ViewerId): ViewerId[] {
   const linked = new Set<ViewerId>();
   for (const link of links) {
-    if (link.channels.includes(channel) && link.viewerIds.includes(viewerId)) {
+    if (link.viewerIds.includes(viewerId)) {
       for (const linkedId of link.viewerIds) {
         linked.add(linkedId);
       }
@@ -19,23 +15,11 @@ function linkedViewers(
 }
 
 // A viewer linked to an already linked viewer joins its group: links are never duplicated
-function joinLink(
-  links: readonly ViewerLink[],
-  sourceId: ViewerId,
-  newId: ViewerId,
-  channels: readonly LinkChannel[],
-): ViewerLink[] {
+function joinLink(links: readonly ViewerLink[], sourceId: ViewerId, newId: ViewerId): ViewerLink[] {
   const group = links.find((link) => link.viewerIds.includes(sourceId));
   if (!group) {
     // A new viewer id is never reused, so neither is the id of its link
-    return [
-      ...links,
-      {
-        id: `link_${newId.replace("viewer_", "")}`,
-        viewerIds: [sourceId, newId],
-        channels: [...channels],
-      },
-    ];
+    return [...links, { id: `link_${newId.replace("viewer_", "")}`, viewerIds: [sourceId, newId] }];
   }
   return links.map((link) => {
     if (link !== group) {

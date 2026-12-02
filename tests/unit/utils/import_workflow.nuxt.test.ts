@@ -179,7 +179,6 @@ describe("import workflow", () => {
     useViewersStore().$patch((state) => {
       state.viewers.push({ id: "viewer_2", name: "Viewer 2", view_id: "view_2" });
       state.contents.viewer_2 = [];
-      state.links = [{ id: "link_1", viewerIds: ["viewer_1", "viewer_2"], channels: ["camera"] }];
     });
     const viewers = ["viewer_1", "viewer_2"].map((id) => {
       const store = useHybridViewerStore(id);

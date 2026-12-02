@@ -97,7 +97,7 @@ describe("viewers store", () => {
     expect(fakeViewerStore("hybridViewer", "viewer_2").zScale).toBe(2);
   });
 
-  test("createViewer duplicate_linked links camera and content", async () => {
+  test("createViewer duplicate_linked links the camera", async () => {
     const viewersStore = useViewersStore();
 
     await viewersStore.createViewer("duplicate_linked", "viewer_1");
@@ -106,7 +106,6 @@ describe("viewers store", () => {
       {
         id: "link_2",
         viewerIds: ["viewer_1", "viewer_2"],
-        channels: ["camera", "content"],
       },
     ]);
   });
@@ -155,7 +154,6 @@ describe("viewers store", () => {
       {
         id: "link_2",
         viewerIds: ["viewer_1", "viewer_2"],
-        channels: ["camera", "content"],
       },
     ]);
     expect(sentTo(request, viewer.delete_viewer)).toStrictEqual(["viewer_3"]);

@@ -7,7 +7,7 @@ import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
-// The viewers that show at least one of the data, whether imported there or through a content link
+// The viewers that show at least one of the data
 function viewersShowing(dataIds: readonly DataId[]): ViewerId[] {
   return Object.entries(useViewersStore().contents)
     .filter(([, content]) => content.some((id) => dataIds.includes(id)))

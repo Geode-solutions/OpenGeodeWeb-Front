@@ -99,7 +99,7 @@ export const useViewersStore = defineStore("viewers", () => {
     contents.value[viewerId] = content;
     await duplicateViewerStores(sourceId, viewerId, content);
     if (mode === "duplicate_linked") {
-      links.value = joinLink(links.value, sourceId, viewerId, ["camera", "content"]);
+      links.value = joinLink(links.value, sourceId, viewerId);
     }
     return viewerId;
   }
@@ -109,7 +109,7 @@ export const useViewersStore = defineStore("viewers", () => {
     if (viewers.value.length <= 1) {
       throw new Error("The last viewer cannot be closed");
     }
-    const followers = followersToSync(viewerId, linkedViewers(links.value, viewerId, "camera"));
+    const followers = followersToSync(viewerId, linkedViewers(links.value, viewerId));
     await disposeViewerStores(viewerId);
     await useViewerStore().request({
       schema: viewerSchemas.delete_viewer,
@@ -133,7 +133,7 @@ export const useViewersStore = defineStore("viewers", () => {
 
   // The viewers linked on camera take the z-scaling and the camera of the viewer, without propagating them back
   async function propagateCamera(viewerId: ViewerId): Promise<void> {
-    await propagateToLinkedViewers(linkedViewers(links.value, viewerId, "camera"), viewerId);
+    await propagateToLinkedViewers(linkedViewers(links.value, viewerId), viewerId);
   }
 
   function setLastUsed(viewerId: ViewerId): void {

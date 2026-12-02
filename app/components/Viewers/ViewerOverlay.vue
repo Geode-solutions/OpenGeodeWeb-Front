@@ -15,7 +15,7 @@ const hasOtherViewers = computed(() => viewersStore.viewers.length > 1);
 const isFull = computed(() => viewersStore.viewers.length >= MAX_VIEWERS);
 // The other viewers of the group this viewer is linked to
 const linkedNames = computed(() =>
-  linkedViewers(viewersStore.links, viewerId, "camera").map(
+  linkedViewers(viewersStore.links, viewerId).map(
     (linkedId) => viewersStore.viewers.find((record) => record.id === linkedId)?.name ?? linkedId,
   ),
 );
@@ -41,7 +41,7 @@ async function addViewer(mode: ViewerMode): Promise<void> {
         <template #activator="{ props: tooltipProps }">
           <v-icon v-bind="tooltipProps" end icon="ph-link" size="small" data-testid="viewerLink" />
         </template>
-        {{ linkedNames.join(", ") }} · camera + content
+        {{ linkedNames.join(", ") }} · camera
       </v-tooltip>
     </v-chip>
     <!-- The actions show when the pointer is over the viewer, see ViewerView -->
