@@ -3,8 +3,11 @@ import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
+import {
+  DEFAULT_NO_DATA_COLOR,
+  EDGES_DEFAULT_COLOR,
+} from "@ogw_front/utils/default_styles/constants";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
-import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import { Status } from "@ogw_front/utils/status";
 import { assertNonEmpty } from "@ogw_tests/utils";
 import { cleanupBackend } from "@ogw_server/utils/cleanup";
@@ -49,6 +52,34 @@ describe("model surfaces edges", () => {
   afterAll(async () => {
     await cleanupBackend(projectFolderPath);
   });
+
+  test(
+    "default edges color sent to the viewer without styling the surfaces",
+    async () => {
+      const dataStyleStore = useDataStyleStore();
+      const viewerStore = useViewerStore();
+      const dataStore = useDataStore();
+      const surface_ids = await dataStore.getSurfacesGeodeIds(id);
+      const block_ids = await dataStore.getMeshComponentsViewerIds(id, surface_ids);
+      const spy = vi.spyOn(viewerStore, "request");
+      spy.mockClear();
+      await dataStyleStore.applyDefaultStyle(id);
+
+      expect(spy).toHaveBeenCalledWith({
+        schema: model_surfaces_edges_schemas.color,
+        params: { id, block_ids, color: EDGES_DEFAULT_COLOR },
+      });
+
+      for (const surface_id of surface_ids) {
+        expect(dataStyleStore.modelSurfaceEdgesColor(id, surface_id)).toStrictEqual(
+          EDGES_DEFAULT_COLOR,
+        );
+      }
+
+      expect(viewerStore.status).toBe(Status.CONNECTED);
+    },
+    TEST_TIMEOUT_MS,
+  );
 
   test(
     "surfaces edges visibility and width",
