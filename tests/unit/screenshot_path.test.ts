@@ -20,16 +20,19 @@ function suiteTestInfo(file: string): Parameters<typeof screenshotPath>[0] {
 describe("screenshot path of a test", () => {
   test("built suite file", () => {
     const testInfo = suiteTestInfo("/ws/front/.build/tests/browser/suites/mesh/points.js");
+
     expect(screenshotPath(testInfo)).toStrictEqual(EXPECTED);
   });
 
   test("suite source file", () => {
     const testInfo = suiteTestInfo("/ws/front/tests/browser/suites/mesh/points.ts");
+
     expect(screenshotPath(testInfo)).toStrictEqual(EXPECTED);
   });
 
   test("suite source file with Windows separators", () => {
     const testInfo = suiteTestInfo(String.raw`C:\ws\front\tests\browser\suites\mesh\points.ts`);
+
     expect(screenshotPath(testInfo)).toStrictEqual(EXPECTED);
   });
 });
