@@ -43,8 +43,9 @@ function createHybridViewerCore(viewerId: ViewerId): HybridViewerCore {
     if (renderWindow) {
       const interactor = renderWindow.getInteractor();
       interactor.disable();
-      interactor.delete();
+      // The render window unbinds the interactor from its container: the interactor goes after it
       renderWindow.delete();
+      interactor.delete();
     }
   });
 

@@ -114,6 +114,8 @@ describe("hybrid viewer close", () => {
     expect(interactor.disable).toHaveBeenCalledExactlyOnceWith();
     expect(interactor.delete).toHaveBeenCalledExactlyOnceWith();
     expect(releaseWindow).toHaveBeenCalledExactlyOnceWith();
+    // The render window still unbinds the interactor from its container when it is released
+    expect(releaseWindow).toHaveBeenCalledBefore(interactor.delete);
     expect(holder.value).toBeUndefined();
   });
 });
