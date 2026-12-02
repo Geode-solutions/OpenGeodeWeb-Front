@@ -8,6 +8,7 @@ import {
   IMPLICIT_COLORMAP,
   defaultAttributeColorMap,
   getPresetByName,
+  isImplicitModelType,
 } from "@ogw_front/utils/colormap";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 
@@ -47,5 +48,13 @@ describe("default attribute colormap", () => {
     expect(defaultAttributeColorMap(geodeObjectType, IMPLICIT_ATTRIBUTE_NAME)).toBe(
       DEFAULT_COLORMAP,
     );
+  });
+
+  test("identifies implicit model types only", () => {
+    expect(isImplicitModelType("ImplicitStructuralModel")).toBe(true);
+    expect(isImplicitModelType("ImplicitCrossSection")).toBe(true);
+    expect(isImplicitModelType("StructuralModel")).toBe(false);
+    expect(isImplicitModelType("CrossSection")).toBe(false);
+    expect(isImplicitModelType(undefined)).toBe(false);
   });
 });
