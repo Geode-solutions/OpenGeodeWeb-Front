@@ -7,8 +7,6 @@ import type {
 import type { FilterFactor, Index } from "@ogw_front/types/ui";
 import type { JsonRpcSchema, ParamsOf, ResponseOf } from "@ogw_shared/utils/types.js";
 import type { SliceLayer, SliceMaxLayers } from "@ogw_front/composables/clipping_slices";
-import { compactZRange, entryParts } from "./parts";
-import { explodeAlongZ, followCenter } from "./explode";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import viewer_schemas, {
   type ViewerClippingPlanesParams,
@@ -16,6 +14,8 @@ import viewer_schemas, {
 import type { Bounds } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { SliceAxis } from "@ogw_front/utils/slice";
+import { followCenter } from "./explode";
+import { setEntryExplodedBounds } from "./parts";
 import { useHybridViewerCamera } from "./camera";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -58,13 +58,7 @@ function explodeLightViewables(explodedBounds: { id: DataId; bounds: Bounds }[])
   for (const { id, bounds } of explodedBounds) {
     const entry = hybridDb[id];
     if (entry) {
-      const compactRange = compactZRange(entry);
-      for (const part of entryParts(entry)) {
-        const points = part.polydata.getPoints();
-        explodeAlongZ(part.compactPoints, points.getData(), bounds, compactRange);
-        points.modified();
-        part.polydata.modified();
-      }
+      setEntryExplodedBounds(entry, bounds);
     }
   }
   const camera = renderer.getActiveCamera();

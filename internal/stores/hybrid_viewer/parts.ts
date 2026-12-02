@@ -1,19 +1,23 @@
-import type { HybridDbEntry, HybridPart, PartId, vtkActor } from "./vtk_types";
+import type { HybridDbEntry, HybridPart, PartId } from "./vtk_types";
 import type { Bounds } from "@kitware/vtk.js/types";
+import { explodeAlongZ } from "./explode";
+import { mergePolydata } from "./merge";
+import { newInstance as newActor } from "@kitware/vtk.js/Rendering/Core/Actor";
+import { newInstance as newMapper } from "@kitware/vtk.js/Rendering/Core/Mapper";
 
-const COORDINATES = 3;
-const Z_OFFSET = 2;
+const Z_MIN_BOUND = 4;
+const Z_MAX_BOUND = 5;
 
 function entryParts(entry: HybridDbEntry): HybridPart[] {
   return Object.values(entry.parts);
 }
 
-function entryActors(entry: HybridDbEntry): vtkActor[] {
-  return entryParts(entry).map((part) => part.actor);
+function visibleParts(entry: HybridDbEntry): HybridPart[] {
+  return entryParts(entry).filter((part) => part.componentVisible);
 }
 
-// Hidden parts count: the bounds are the geometry ones, like a hidden actor's
-function entryBounds(entry: HybridDbEntry): Bounds {
+// The compact bounds of every part, hidden ones included
+function partsBounds(entry: HybridDbEntry): Bounds {
   let bounds: Bounds = [Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity];
   for (const part of entryParts(entry)) {
     const partBounds = part.polydata.getBounds();
@@ -30,21 +34,62 @@ function entryBounds(entry: HybridDbEntry): Bounds {
 }
 
 function compactZRange(entry: HybridDbEntry): [number, number] {
-  let zMin = Infinity;
-  let zMax = -Infinity;
-  for (const { compactPoints } of entryParts(entry)) {
-    for (let index = Z_OFFSET; index < compactPoints.length; index += COORDINATES) {
-      zMin = Math.min(zMin, compactPoints[index] ?? zMin);
-      zMax = Math.max(zMax, compactPoints[index] ?? zMax);
-    }
-  }
-  return [zMin, zMax];
+  const bounds = partsBounds(entry);
+  return [bounds[Z_MIN_BOUND], bounds[Z_MAX_BOUND]];
 }
 
-function applyPartVisibility(entry: HybridDbEntry): void {
-  for (const part of entryParts(entry)) {
-    part.actor.setVisibility(entry.modelVisible && part.componentVisible);
+// Hidden parts count, like a hidden actor's geometry; an exploded entry spans its exploded z
+function entryBounds(entry: HybridDbEntry): Bounds {
+  const bounds = partsBounds(entry);
+  if (!entry.explodedBounds) {
+    return bounds;
   }
+  return [
+    bounds[0],
+    bounds[1],
+    bounds[2],
+    bounds[3],
+    entry.explodedBounds[Z_MIN_BOUND] ?? bounds[Z_MIN_BOUND],
+    entry.explodedBounds[Z_MAX_BOUND] ?? bounds[Z_MAX_BOUND],
+  ];
+}
+
+function applyEntryVisibility(entry: HybridDbEntry): void {
+  entry.actor.setVisibility(entry.modelVisible && visibleParts(entry).length > 0);
+}
+
+// The actor draws the visible parts merged, stretched along z while the data is exploded.
+// The compact z range is the one of all the parts, so hiding one does not move the others.
+function refreshEntryGeometry(entry: HybridDbEntry): void {
+  const merged = mergePolydata(visibleParts(entry).map((part) => part.polydata));
+  if (entry.explodedBounds) {
+    const points = merged.getPoints().getData();
+    explodeAlongZ(points, points, entry.explodedBounds, compactZRange(entry));
+  }
+  entry.polydata = merged;
+  entry.mapper.setInputData(merged);
+  applyEntryVisibility(entry);
+}
+
+function newHybridEntry(parts: Record<PartId, HybridPart>, modelVisible: boolean): HybridDbEntry {
+  const mapper = newMapper();
+  const actor = newActor();
+  actor.setMapper(mapper);
+  const entry: HybridDbEntry = {
+    actor,
+    mapper,
+    polydata: mergePolydata([]),
+    parts,
+    modelVisible,
+    explodedBounds: undefined,
+  };
+  refreshEntryGeometry(entry);
+  return entry;
+}
+
+function setEntryModelVisibility(entry: HybridDbEntry, visibility: boolean): void {
+  entry.modelVisible = visibility;
+  applyEntryVisibility(entry);
 }
 
 // Ids without a part (blocks, collections) are ignored
@@ -59,14 +104,23 @@ function setPartsComponentVisibility(
       part.componentVisible = visibility;
     }
   }
-  applyPartVisibility(entry);
+  refreshEntryGeometry(entry);
+}
+
+// Undefined bounds make the entry compact again
+function setEntryExplodedBounds(
+  entry: HybridDbEntry,
+  explodedBounds: Readonly<HybridDbEntry["explodedBounds"]>,
+): void {
+  entry.explodedBounds = explodedBounds && [...explodedBounds];
+  refreshEntryGeometry(entry);
 }
 
 export {
-  applyPartVisibility,
   compactZRange,
-  entryActors,
   entryBounds,
-  entryParts,
+  newHybridEntry,
+  setEntryExplodedBounds,
+  setEntryModelVisibility,
   setPartsComponentVisibility,
 };

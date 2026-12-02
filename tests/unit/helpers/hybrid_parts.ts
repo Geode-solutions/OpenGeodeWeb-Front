@@ -1,22 +1,31 @@
 import type { HybridDbEntry, HybridPart } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
-import { newInstance as vtkActor } from "@kitware/vtk.js/Rendering/Core/Actor";
-import { newInstance as vtkMapper } from "@kitware/vtk.js/Rendering/Core/Mapper";
+import { newHybridEntry } from "@ogw_internal/stores/hybrid_viewer/parts";
 import { newInstance as vtkPolyData } from "@kitware/vtk.js/Common/DataModel/PolyData";
 
-// A part whose points stand on the z axis, at the given heights
-function partAlongZ(heights: readonly number[], componentVisible = true): HybridPart {
-  const coordinates = Float64Array.from(heights.flatMap((height) => [0, 0, height]));
+const COORDINATES = 3;
+const Z_OFFSET = 2;
+
+// A polydata whose points stand on the z axis at the given heights, joined by one line
+function polydataAlongZ(heights: readonly number[]): ReturnType<typeof vtkPolyData> {
   const polydata = vtkPolyData();
-  polydata.getPoints().setData(Float64Array.from(coordinates), 3);
-  const mapper = vtkMapper();
-  mapper.setInputData(polydata);
-  const actor = vtkActor();
-  actor.setMapper(mapper);
-  return { actor, polydata, mapper, compactPoints: coordinates, componentVisible };
+  polydata.getPoints().setData(Float64Array.from(heights.flatMap((height) => [0, 0, height])), 3);
+  polydata.getLines().setData(Uint32Array.from([heights.length, ...heights.keys()]));
+  return polydata;
+}
+
+function partAlongZ(heights: readonly number[], componentVisible = true): HybridPart {
+  return { polydata: polydataAlongZ(heights), componentVisible };
 }
 
 function entryOf(parts: Record<string, HybridPart>, modelVisible = true): HybridDbEntry {
-  return { parts, modelVisible };
+  return newHybridEntry(parts, modelVisible);
 }
 
-export { entryOf, partAlongZ };
+// The heights of the points the entry's actor draws
+function drawnHeights(entry: HybridDbEntry): number[] {
+  return [...entry.polydata.getPoints().getData()].filter(
+    (_coordinate, index) => index % COORDINATES === Z_OFFSET,
+  );
+}
+
+export { drawnHeights, entryOf, partAlongZ, polydataAlongZ };

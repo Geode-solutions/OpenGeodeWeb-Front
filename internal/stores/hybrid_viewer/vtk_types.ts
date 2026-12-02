@@ -1,10 +1,12 @@
 import type { ModelComponentId, ModelIdentified } from "@ogw_front/types/identifiers";
 import type { ModelComponentName, ModelComponentType } from "@ogw_front/types/model";
 import type { AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
+import type { Bounds } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataName } from "@ogw_front/types/data";
 import type { Vector3 } from "@kitware/vtk.js/types";
 import type vtkActor from "@kitware/vtk.js/Rendering/Core/Actor";
+import type vtkMapper from "@kitware/vtk.js/Rendering/Core/Mapper";
 import type vtkPolyData from "@kitware/vtk.js/Common/DataModel/PolyData";
 
 // The camera state as exchanged with the viewer microservice (snake_case field names, plain arrays) - distinct from vtk.js's own vtkCamera object.
@@ -17,23 +19,26 @@ interface CameraOptions {
   distance: number;
 }
 
-// One actor of the light view: a whole mesh, or one mesh component of a model
+// The geometry of a whole mesh, or of one mesh component of a model, as loaded
 interface HybridPart {
-  actor: vtkActor;
   polydata: vtkPolyData;
-  mapper: unknown;
-  // The light viewable points as loaded, before the polydata is stretched over the exploded data
-  compactPoints: Float64Array;
   componentVisible: boolean;
 }
 
 // The data id (DataId) for a mesh part, the component id (ModelComponentId) for a model one
 type PartId = string;
 
-// A part is shown when both its data and its component are visible
+// One actor per data, drawing its visible parts merged in one polydata: one draw call per data.
+// The actor is shown when the data is visible and at least one of its parts is.
 interface HybridDbEntry {
+  actor: vtkActor;
+  mapper: vtkMapper;
+  // The merged visible parts the actor draws
+  polydata: vtkPolyData;
   parts: Record<PartId, HybridPart>;
   modelVisible: boolean;
+  // The bounds of the exploded data in the viewer, undefined while compact
+  explodedBounds: Bounds | undefined;
 }
 
 type HybridDb = Record<DataId, HybridDbEntry>;
