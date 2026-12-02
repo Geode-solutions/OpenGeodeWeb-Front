@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { ModelId, TreeNodeId, TreeViewId } from "@ogw_front/types/identifiers";
+import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import ObjectTreeControls from "@ogw_front/components/Viewer/ObjectTree/Base/Controls.vue";
 import ObjectTreeItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
 import PhysicalPropertyActions from "@ogw_front/components/Viewer/ObjectTree/Base/PhysicalPropertyActions.vue";
 import type { PhysicalPropertyRow } from "@ogw_front/types/props/viewer/object_tree";
-import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -54,13 +54,13 @@ function actualRow(item: PhysicalPropertyRow): PhysicalPropertyRow {
 }
 
 // The viewer ids of a component, or of all the components carrying a property
-function viewerIds(item: PhysicalPropertyRow): ViewerId[] {
+function blockIds(item: PhysicalPropertyRow): BlockId[] {
   const row = actualRow(item);
-  if (row.viewer_ids) {
-    return row.viewer_ids;
+  if (row.block_ids) {
+    return row.block_ids;
   }
-  if (Number.isInteger(row.viewer_id)) {
-    return [row.viewer_id as ViewerId];
+  if (Number.isInteger(row.block_id)) {
+    return [row.block_id as BlockId];
   }
   return [];
 }
@@ -72,7 +72,7 @@ function handleHoverEnter({
   item: PhysicalPropertyRow;
   immediate?: boolean;
 }): void {
-  const ids = viewerIds(item);
+  const ids = blockIds(item);
   if (ids.length > 0) {
     onHoverEnter(modelId, () => ids, "model", immediate);
   }
@@ -130,7 +130,7 @@ function expandAll(): void {
           :node="nodesById.get(actualRow(item as unknown as PhysicalPropertyRow).id)"
         />
         <v-btn
-          v-if="viewerIds(item as unknown as PhysicalPropertyRow).length > 0"
+          v-if="blockIds(item as unknown as PhysicalPropertyRow).length > 0"
           icon="ph-target"
           size="medium"
           variant="text"
@@ -138,7 +138,7 @@ function expandAll(): void {
           @click.stop="
             hybridViewerStore.focusCameraOnObject(
               modelId,
-              viewerIds(item as unknown as PhysicalPropertyRow),
+              blockIds(item as unknown as PhysicalPropertyRow),
             )
           "
         />

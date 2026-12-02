@@ -39,7 +39,7 @@ describe("model time series", () => {
     const viewerStore = useViewerStore();
     const dataStore = useDataStore();
     const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
-    const surface_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, surfaceIds);
+    const surface_block_ids = await dataStore.getMeshComponentsBlockIds(id, surfaceIds);
     const spy = vi.spyOn(viewerStore, "request");
     await dataStyleStore.setModelSurfacesPolygonAttribute(id, surfaceIds, temperature);
     await dataStyleStore.setModelSurfacesPolygonAttributeTimeStep(
@@ -50,7 +50,7 @@ describe("model time series", () => {
     const params = {
       scene_id: "scene_1",
       id,
-      block_ids: surface_viewer_ids,
+      block_ids: surface_block_ids,
       name: `${temperature.name}@${SURFACES_TIME_STEP}`,
       item: temperature.item,
       points,

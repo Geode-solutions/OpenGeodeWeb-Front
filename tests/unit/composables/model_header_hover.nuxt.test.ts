@@ -20,7 +20,7 @@ vi.mock(import("@ogw_front/stores/viewer") as Promise<unknown>, () => ({
 vi.mock(import("@ogw_front/stores/data") as Promise<unknown>, () => ({
   useDataStore: (): Record<string, unknown> => ({
     isViewable: vi.fn<() => boolean>().mockReturnValue(true),
-    getAllModelComponentsViewerIds: vi.fn<() => Promise<number[]>>().mockResolvedValue([2, 3]),
+    getAllModelComponentsBlockIds: vi.fn<() => Promise<number[]>>().mockResolvedValue([2, 3]),
   }),
 }));
 

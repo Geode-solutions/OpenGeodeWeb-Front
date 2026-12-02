@@ -75,7 +75,7 @@ describe("model corners", () => {
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
-      const corner_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, cornerIds);
+      const corner_block_ids = await dataStore.getMeshComponentsBlockIds(id, cornerIds);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       await dataStyleStore.setModelCornersVertexAttributeName(id, cornerIds, "points");
@@ -93,7 +93,7 @@ describe("model corners", () => {
       expect(lastCall[0].params).toStrictEqual(
         expect.objectContaining({
           id,
-          block_ids: corner_viewer_ids,
+          block_ids: corner_block_ids,
           name: "points",
           item: 0,
           minimum: MINIMUM_RANGE,

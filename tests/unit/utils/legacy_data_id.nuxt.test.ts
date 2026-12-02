@@ -40,7 +40,7 @@ describe("legacy data id", () => {
             id: DATA_ID,
             geode_id: GEODE_ID,
             type: "Surface",
-            viewer_id: 1,
+            block_id: 1,
             name: "surface",
             is_active: true,
           },

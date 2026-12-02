@@ -22,10 +22,10 @@ describe("viewer context menu", () => {
 
   test("opens the scene menu when nothing is picked", async () => {
     const container = shallowRef(document.createElement("div"));
-    const get_viewer_id = vi
-      .fn<() => Promise<{ id: undefined; viewer_id: undefined }>>()
-      .mockResolvedValue({ id: undefined, viewer_id: undefined });
-    const viewerUI = shallowRef({ get_viewer_id });
+    const get_block_id = vi
+      .fn<() => Promise<{ id: undefined; block_id: undefined }>>()
+      .mockResolvedValue({ id: undefined, block_id: undefined });
+    const viewerUI = shallowRef({ get_block_id });
     const { openViewerMenu } = useViewerContextMenu(container, viewerUI, "scene_1");
 
     await openViewerMenu(new MouseEvent("contextmenu", { clientX: CLICK_X, clientY: CLICK_Y }));
@@ -44,10 +44,10 @@ describe("viewer context menu", () => {
 
   test("keeps the scene menu closed when the overlapping picker is dismissed", async () => {
     const container = shallowRef(document.createElement("div"));
-    const get_viewer_id = vi
-      .fn<() => Promise<{ id: undefined; viewer_id: undefined; dismissed: boolean }>>()
-      .mockResolvedValue({ id: undefined, viewer_id: undefined, dismissed: true });
-    const viewerUI = shallowRef({ get_viewer_id });
+    const get_block_id = vi
+      .fn<() => Promise<{ id: undefined; block_id: undefined; dismissed: boolean }>>()
+      .mockResolvedValue({ id: undefined, block_id: undefined, dismissed: true });
+    const viewerUI = shallowRef({ get_block_id });
     const { openViewerMenu } = useViewerContextMenu(container, viewerUI, "scene_1");
 
     await openViewerMenu(new MouseEvent("contextmenu", { clientX: CLICK_X, clientY: CLICK_Y }));

@@ -3,7 +3,7 @@ import type {
   AttributeName,
   AttributeRangeMaximum,
   AttributeRangeMinimum,
-  ViewerId,
+  BlockId,
 } from "@geode/opengeodeweb-viewer/schema_types";
 import type {
   ComponentType,
@@ -38,7 +38,7 @@ interface PhysicalPropertyNode {
   // Undefined when no component has a value
   readonly coloring: PhysicalPropertyColoring | undefined;
   // Of all the components carrying the property, for the hover and the focus of its row
-  readonly viewer_ids: ViewerId[];
+  readonly block_ids: BlockId[];
   readonly children: PhysicalPropertyLeaf[];
 }
 
@@ -148,7 +148,7 @@ function physicalPropertyNode(
     element_type: physicalProperty.element_type,
     component_type: physicalProperty.component_type,
     coloring: physicalPropertyColoring(physicalProperty),
-    viewer_ids: children.map((child) => child.viewer_id),
+    block_ids: children.map((child) => child.block_id),
     children,
   };
 }

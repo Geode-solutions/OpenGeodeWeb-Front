@@ -20,8 +20,8 @@ export function useModelHeaderHover(): {
     onHoverEnter(
       modelId,
       async () => {
-        const viewerIds = await dataStore.getAllModelComponentsViewerIds(modelId);
-        return viewerIds;
+        const blockIds = await dataStore.getAllModelComponentsBlockIds(modelId);
+        return blockIds;
       },
       "model",
     );

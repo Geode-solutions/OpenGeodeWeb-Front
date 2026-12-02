@@ -46,7 +46,7 @@ describe("model lines", () => {
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const line_ids = await dataStore.getLinesGeodeIds(id);
-      const lines_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, line_ids);
+      const lines_block_ids = await dataStore.getMeshComponentsBlockIds(id, line_ids);
       const visibility = false;
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
@@ -57,7 +57,7 @@ describe("model lines", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_lines_schemas.visibility;
-      const params = { scene_id: "scene_1", id, block_ids: lines_viewer_ids, visibility };
+      const params = { scene_id: "scene_1", id, block_ids: lines_block_ids, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -81,7 +81,7 @@ describe("model lines", () => {
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const line_ids = await dataStore.getLinesGeodeIds(id);
-      const lines_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, line_ids);
+      const lines_block_ids = await dataStore.getMeshComponentsBlockIds(id, line_ids);
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
@@ -95,7 +95,7 @@ describe("model lines", () => {
       const params = {
         scene_id: "scene_1",
         id,
-        block_ids: lines_viewer_ids,
+        block_ids: lines_block_ids,
         color,
         color_mode: "constant",
       };
@@ -146,7 +146,7 @@ describe("model lines", () => {
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
-      const lines_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, lineIds);
+      const lines_block_ids = await dataStore.getMeshComponentsBlockIds(id, lineIds);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       await dataStyleStore.setModelLinesVertexAttributeName(id, lineIds, "points");
@@ -164,7 +164,7 @@ describe("model lines", () => {
       expect(lastCall[0].params).toStrictEqual(
         expect.objectContaining({
           id,
-          block_ids: lines_viewer_ids,
+          block_ids: lines_block_ids,
           name: "points",
           item: 0,
           minimum: MINIMUM_RANGE,
@@ -267,7 +267,7 @@ describe("model lines", () => {
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
-      const lines_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, lineIds);
+      const lines_block_ids = await dataStore.getMeshComponentsBlockIds(id, lineIds);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       await dataStyleStore.setModelLinesEdgeAttributeName(id, lineIds, "test_attribute");
@@ -285,7 +285,7 @@ describe("model lines", () => {
       expect(lastCall[0].params).toStrictEqual(
         expect.objectContaining({
           id,
-          block_ids: lines_viewer_ids,
+          block_ids: lines_block_ids,
           name: "test_attribute",
           item: 0,
           minimum: MINIMUM_RANGE,

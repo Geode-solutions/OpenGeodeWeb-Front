@@ -18,7 +18,7 @@ const POROSITY = 0.05;
 const BOUNDARY_PRESSURE = 2e7;
 
 function formattedComponent(id: string, title: string, category: string): FormattedComponent {
-  return { id, geode_id: id, title, category, viewer_id: 0, is_active: true };
+  return { id, geode_id: id, title, category, block_id: 0, is_active: true };
 }
 
 function physicalProperty(

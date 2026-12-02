@@ -60,12 +60,12 @@ describe("overlapping picker", () => {
     const viewerStore = useViewerStore();
     const request = vi
       .fn<(request: { params: { ids: string[] } }) => Promise<unknown>>()
-      .mockResolvedValue({ array_ids: [], viewer_id: 0 });
+      .mockResolvedValue({ array_ids: [], block_id: 0 });
     viewerStore.request = mockAs<typeof viewerStore.request>(request);
 
-    const result = await runInScene(() => useOverlappingPicker()).get_viewer_id(PICK);
+    const result = await runInScene(() => useOverlappingPicker()).get_block_id(PICK);
 
-    expect(result).toStrictEqual({ id: undefined, viewer_id: undefined });
+    expect(result).toStrictEqual({ id: undefined, block_id: undefined });
 
     const ids = request.mock.calls.flatMap(([sent]) => sent.params.ids);
 

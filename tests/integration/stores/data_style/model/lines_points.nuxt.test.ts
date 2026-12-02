@@ -57,7 +57,7 @@ describe("model lines points", () => {
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const line_ids = await dataStore.getLinesGeodeIds(id);
-      const block_ids = await dataStore.getMeshComponentsViewerIds(id, line_ids);
+      const block_ids = await dataStore.getMeshComponentsBlockIds(id, line_ids);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       await dataStyleStore.setModelLinesPointsVisibility(id, line_ids, true);
@@ -102,7 +102,7 @@ describe("model lines points", () => {
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const line_id = firstElement(await dataStore.getLinesGeodeIds(id));
-      const block_ids = await dataStore.getMeshComponentsViewerIds(id, [line_id]);
+      const block_ids = await dataStore.getMeshComponentsBlockIds(id, [line_id]);
       const color = { red: 255, green: 0, blue: 0, alpha: 0.5 };
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
@@ -132,7 +132,7 @@ describe("model lines points", () => {
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
-      const block_ids = await dataStore.getMeshComponentsViewerIds(id, lineIds);
+      const block_ids = await dataStore.getMeshComponentsBlockIds(id, lineIds);
       const name = "points";
       const colorMap = "batlow";
       await dataStyleStore.setModelLinesPointsVertexAttributeName(id, lineIds, name);

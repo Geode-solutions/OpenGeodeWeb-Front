@@ -199,7 +199,7 @@ function handleHoverEnter({
     actualItem.id,
     async () => {
       if (itemIsModel) {
-        return await dataStore.getAllModelComponentsViewerIds(actualItem.id);
+        return await dataStore.getAllModelComponentsBlockIds(actualItem.id);
       }
       return [];
     },

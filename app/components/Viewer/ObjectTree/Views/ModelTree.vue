@@ -2,9 +2,9 @@
 import type { ModelComponentId, ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { ModelTreeItem, TreeRowHoverPayload } from "@ogw_front/types/props/viewer/object_tree";
 import {
+  extractBlockIds,
   extractComponentIds,
-  extractViewerIds,
-  getLeafViewerIds,
+  getLeafBlockIds,
   modelTreeItems,
 } from "@ogw_front/utils/model_tree_items";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
@@ -124,8 +124,8 @@ function handleHoverEnter({ item, immediate = false }: TreeRowHoverPayload<Model
     return;
   }
 
-  const viewerIdsToHover = extractViewerIds(actualItem);
-  onHoverEnter(id, () => viewerIdsToHover, "model", immediate);
+  const blockIdsToHover = extractBlockIds(actualItem);
+  onHoverEnter(id, () => blockIdsToHover, "model", immediate);
 }
 
 function handleHoverLeave(): void {
@@ -198,7 +198,7 @@ function expandAll(): void {
 
       <template #append="{ item }">
         <v-btn
-          v-if="getLeafViewerIds(item as unknown as ModelTreeItem).length > 0"
+          v-if="getLeafBlockIds(item as unknown as ModelTreeItem).length > 0"
           icon="ph-target"
           size="medium"
           variant="text"
@@ -206,7 +206,7 @@ function expandAll(): void {
           @click.stop="
             hybridViewerStore.focusCameraOnObject(
               id,
-              getLeafViewerIds(item as unknown as ModelTreeItem),
+              getLeafBlockIds(item as unknown as ModelTreeItem),
             )
           "
         />

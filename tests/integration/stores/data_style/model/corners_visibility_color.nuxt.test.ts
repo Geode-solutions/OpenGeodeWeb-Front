@@ -34,7 +34,7 @@ describe("model corners", () => {
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const corner_ids = await dataStore.getCornersGeodeIds(id);
-      const corner_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, corner_ids);
+      const corner_block_ids = await dataStore.getMeshComponentsBlockIds(id, corner_ids);
       const visibility = false;
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
@@ -45,7 +45,7 @@ describe("model corners", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_corners_schemas.visibility;
-      const params = { scene_id: "scene_1", id, block_ids: corner_viewer_ids, visibility };
+      const params = { scene_id: "scene_1", id, block_ids: corner_block_ids, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -69,7 +69,7 @@ describe("model corners", () => {
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const corner_ids = await dataStore.getCornersGeodeIds(id);
-      const corner_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, corner_ids);
+      const corner_block_ids = await dataStore.getMeshComponentsBlockIds(id, corner_ids);
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
@@ -83,7 +83,7 @@ describe("model corners", () => {
       const params = {
         scene_id: "scene_1",
         id,
-        block_ids: corner_viewer_ids,
+        block_ids: corner_block_ids,
         color,
         color_mode: "constant",
       };

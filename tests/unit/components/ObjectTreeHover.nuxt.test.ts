@@ -10,7 +10,7 @@ import ModelTree from "@ogw_front/components/Viewer/ObjectTree/Views/ModelTree.v
 
 const MODEL_ID = "model";
 const MESH_ID = "mesh";
-const BLOCK_VIEWER_ID = 3;
+const COMPONENT_BLOCK_ID = 3;
 
 const onHoverEnter =
   vi.fn<(id: string, provider: unknown, type: string, immediate: boolean) => void>();
@@ -34,7 +34,7 @@ vi.mock(import("@ogw_front/composables/model_tree") as Promise<unknown>, () => (
 }));
 
 const meshItem = { raw: { id: MESH_ID, viewer_object_type: "mesh" } };
-const blockItem = { raw: { id: "block", category: "Block", viewer_id: BLOCK_VIEWER_ID } };
+const blockItem = { raw: { id: "block", category: "Block", block_id: COMPONENT_BLOCK_ID } };
 
 const cases = [
   { name: "global objects", component: GlobalObjects, props: {}, item: meshItem },

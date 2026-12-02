@@ -57,7 +57,7 @@ describe("model blocks points", () => {
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const block_geode_ids = await dataStore.getBlocksGeodeIds(id);
-      const block_ids = await dataStore.getMeshComponentsViewerIds(id, block_geode_ids);
+      const block_ids = await dataStore.getMeshComponentsBlockIds(id, block_geode_ids);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       await dataStyleStore.setModelBlocksPointsVisibility(id, block_geode_ids, true);
@@ -102,7 +102,7 @@ describe("model blocks points", () => {
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const block_geode_id = firstElement(await dataStore.getBlocksGeodeIds(id));
-      const block_ids = await dataStore.getMeshComponentsViewerIds(id, [block_geode_id]);
+      const block_ids = await dataStore.getMeshComponentsBlockIds(id, [block_geode_id]);
       const color = { red: 255, green: 0, blue: 0, alpha: 0.5 };
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
@@ -132,7 +132,7 @@ describe("model blocks points", () => {
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const blockGeodeIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
-      const block_ids = await dataStore.getMeshComponentsViewerIds(id, blockGeodeIds);
+      const block_ids = await dataStore.getMeshComponentsBlockIds(id, blockGeodeIds);
       const name = "points";
       const colorMap = "batlow";
       await dataStyleStore.setModelBlocksPointsVertexAttributeName(id, blockGeodeIds, name);

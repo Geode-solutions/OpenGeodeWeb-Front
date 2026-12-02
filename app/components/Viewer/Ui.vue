@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  type ViewerIdResult,
+  type BlockIdResult,
   useOverlappingPicker,
 } from "@ogw_front/composables/use_overlapping_picker";
 import { disposeBasemapDetailStore, useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
@@ -82,10 +82,10 @@ const {
   getIntermediateMenuStyle,
   selectIntermediateItem,
   handleIntermediateMenuUpdate,
-  get_viewer_id: trigger_picker,
+  get_block_id: trigger_picker,
 } = useOverlappingPicker();
 
-function get_viewer_id(x: Coordinate, y: Coordinate): Promise<ViewerIdResult> {
+function get_block_id(x: Coordinate, y: Coordinate): Promise<BlockIdResult> {
   const instance = getCurrentInstance();
   const containerRect = instance?.proxy?.$el
     ?.closest?.('[data-testid="hybridViewer"]')
@@ -106,7 +106,7 @@ function get_viewer_id(x: Coordinate, y: Coordinate): Promise<ViewerIdResult> {
   });
 }
 
-defineExpose({ get_viewer_id });
+defineExpose({ get_block_id });
 </script>
 
 <template>

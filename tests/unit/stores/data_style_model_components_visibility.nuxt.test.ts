@@ -30,7 +30,7 @@ async function addModel(modelId: string, componentTypes: string[]): Promise<void
       geode_id: `${type}_${index}`,
       name: `${type} ${index}`,
       type,
-      viewer_id: index + 1,
+      block_id: index + 1,
       is_active: true,
     })),
     collection_components: [],

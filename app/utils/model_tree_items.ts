@@ -1,10 +1,10 @@
 import { type FilterableItem, sortAndFormatItems } from "@ogw_front/composables/tree_filter";
 import type { ModelTreeCache, useModelTree } from "@ogw_front/composables/model_tree";
 import type { SearchQuery, SortType } from "@ogw_front/types/ui";
+import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { ModelTreeItem } from "@ogw_front/types/props/viewer/object_tree";
-import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
 
 type WithRelations = ReturnType<typeof useModelTree>["withRelations"];
 
@@ -86,18 +86,18 @@ function extractComponentIds(node: ModelTreeItem): ModelComponentId[] {
   return [node.id];
 }
 
-function extractViewerIds(node: ModelTreeItem): ViewerId[] {
+function extractBlockIds(node: ModelTreeItem): BlockId[] {
   if (node.children) {
-    return node.children.flatMap((child) => extractViewerIds(child));
+    return node.children.flatMap((child) => extractBlockIds(child));
   }
-  if (node.viewer_id !== undefined && Number.isInteger(node.viewer_id)) {
-    return [node.viewer_id];
+  if (node.block_id !== undefined && Number.isInteger(node.block_id)) {
+    return [node.block_id];
   }
   return [];
 }
 
-function getLeafViewerIds(item: ModelTreeItem): ViewerId[] {
-  return extractViewerIds(item.raw ?? item);
+function getLeafBlockIds(item: ModelTreeItem): BlockId[] {
+  return extractBlockIds(item.raw ?? item);
 }
 
-export { extractComponentIds, extractViewerIds, getLeafViewerIds, modelTreeItems };
+export { extractComponentIds, extractBlockIds, getLeafBlockIds, modelTreeItems };

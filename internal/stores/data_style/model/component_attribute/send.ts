@@ -25,7 +25,7 @@ export function useComponentAttributeSend(
       { name, item },
       { minimum, maximum, colorMap, no_data_color },
     );
-    const block_ids = await dataStore.getMeshComponentsViewerIds(modelId, componentIds);
+    const block_ids = await dataStore.getMeshComponentsBlockIds(modelId, componentIds);
     const result = await viewerStore.request({
       schema,
       params: {

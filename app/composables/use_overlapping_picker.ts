@@ -4,10 +4,10 @@ import type {
   GeodeObjectType,
   ViewerObjectType,
 } from "@geode/opengeodeweb-microservice/data_types";
+import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataIdentified } from "@ogw_front/types/identifiers";
-import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
 import { computeMenuPosition } from "@ogw_front/composables/overlapping_picker_menu";
 import { isImage } from "@ogw_front/utils/viewer_object_type";
 import { ref } from "vue";
@@ -18,19 +18,19 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 interface PickedItem {
   id: DataId;
-  viewer_id: ViewerId | undefined;
+  block_id: BlockId | undefined;
 }
 
 interface ProposedItem extends DataIdentified {
-  viewer_id: ViewerId | undefined;
+  block_id: BlockId | undefined;
   name: DataItem["name"];
   viewer_object_type: ViewerObjectType | undefined;
   geode_object_type: GeodeObjectType | undefined;
 }
 
-interface ViewerIdResult {
+interface BlockIdResult {
   id: DataId | undefined;
-  viewer_id: ViewerId | undefined;
+  block_id: BlockId | undefined;
   // True when objects were under the cursor but the user closed the picker without choosing
   dismissed?: boolean;
 }
@@ -42,7 +42,7 @@ interface IntermediateMenuStyle {
   top: string;
 }
 
-interface GetViewerIdParams {
+interface GetBlockIdParams {
   x: Coordinate;
   y: Coordinate;
   containerWidth: Pixels;
@@ -58,7 +58,7 @@ interface UseOverlappingPickerReturn {
   getIntermediateMenuStyle: () => IntermediateMenuStyle;
   selectIntermediateItem: (item: ProposedItem | undefined) => void;
   handleIntermediateMenuUpdate: (val: boolean) => void;
-  get_viewer_id: (params: GetViewerIdParams) => Promise<ViewerIdResult>;
+  get_block_id: (params: GetBlockIdParams) => Promise<BlockIdResult>;
 }
 
 export function useOverlappingPicker(): UseOverlappingPickerReturn {
@@ -80,7 +80,7 @@ export function useOverlappingPicker(): UseOverlappingPickerReturn {
           const item = await dataStore.item(pick.id);
           return {
             data_id: pick.id,
-            viewer_id: pick.viewer_id,
+            block_id: pick.block_id,
             name: item.name || "Unnamed Object",
             viewer_object_type: item.viewer_object_type,
             geode_object_type: item.geode_object_type,
@@ -88,7 +88,7 @@ export function useOverlappingPicker(): UseOverlappingPickerReturn {
         } catch {
           return {
             data_id: pick.id,
-            viewer_id: pick.viewer_id,
+            block_id: pick.block_id,
             name: "Unnamed Object",
             viewer_object_type: undefined,
             geode_object_type: undefined,
@@ -134,7 +134,7 @@ export function useOverlappingPicker(): UseOverlappingPickerReturn {
   }
 
   function showIntermediateMenu(
-    { x, y, containerWidth, containerHeight, containerRect }: GetViewerIdParams,
+    { x, y, containerWidth, containerHeight, containerRect }: GetBlockIdParams,
     itemCount: Count,
   ): void {
     const position = computeMenuPosition({ x, y, containerWidth, containerHeight, itemCount });
@@ -143,23 +143,23 @@ export function useOverlappingPicker(): UseOverlappingPickerReturn {
     displayIntermediate.value = true;
   }
 
-  async function get_viewer_id(params: GetViewerIdParams): Promise<ViewerIdResult> {
+  async function get_block_id(params: GetBlockIdParams): Promise<BlockIdResult> {
     const ids = getViewableIds();
 
     const schema = viewer_schemas.opengeodeweb_viewer.viewer.picked_ids;
-    const { array_ids, viewer_id } = await viewerStore.request({
+    const { array_ids, block_id } = await viewerStore.request({
       schema,
       params: { scene_id: sceneId, x: params.x, y: params.y, ids },
     });
 
     if (array_ids.length === 0) {
-      return { id: undefined, viewer_id: undefined };
+      return { id: undefined, block_id: undefined };
     }
 
-    const pickedList: PickedItem[] = array_ids.map((pickId) => ({ id: pickId, viewer_id }));
+    const pickedList: PickedItem[] = array_ids.map((pickId) => ({ id: pickId, block_id }));
 
     if (pickedList.length <= 1) {
-      return { id: pickedList[0]?.id, viewer_id: pickedList[0]?.viewer_id };
+      return { id: pickedList[0]?.id, block_id: pickedList[0]?.block_id };
     }
 
     const proposedItems = await fetchProposedItems(pickedList);
@@ -167,13 +167,13 @@ export function useOverlappingPicker(): UseOverlappingPickerReturn {
     showIntermediateMenu(params, proposedItems.length);
 
     /* eslint-disable-next-line promise/avoid-new */
-    return new Promise<ViewerIdResult>((resolve) => {
+    return new Promise<BlockIdResult>((resolve) => {
       resolveIntermediate = (chosenResult: ProposedItem | undefined): void => {
         displayIntermediate.value = false;
         if (chosenResult) {
-          resolve({ id: chosenResult.data_id, viewer_id: chosenResult.viewer_id });
+          resolve({ id: chosenResult.data_id, block_id: chosenResult.block_id });
         } else {
-          resolve({ id: undefined, viewer_id: undefined, dismissed: true });
+          resolve({ id: undefined, block_id: undefined, dismissed: true });
         }
       };
     });
@@ -187,8 +187,8 @@ export function useOverlappingPicker(): UseOverlappingPickerReturn {
     getIntermediateMenuStyle,
     selectIntermediateItem,
     handleIntermediateMenuUpdate,
-    get_viewer_id,
+    get_block_id,
   };
 }
 
-export type { IntermediateMenuStyle, ProposedItem, ViewerIdResult };
+export type { IntermediateMenuStyle, ProposedItem, BlockIdResult };

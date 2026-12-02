@@ -86,8 +86,8 @@ export function useModelCommonStyle(sceneId: SceneId): UseModelCommonStyleReturn
       return undefined;
     }
 
-    const viewer_ids = await dataStore.getMeshComponentsViewerIds(modelId, componentIds);
-    if (!viewer_ids?.length) {
+    const block_ids = await dataStore.getMeshComponentsBlockIds(modelId, componentIds);
+    if (!block_ids?.length) {
       return undefined;
     }
 
@@ -104,7 +104,7 @@ export function useModelCommonStyle(sceneId: SceneId): UseModelCommonStyleReturn
     const params = {
       scene_id: sceneId,
       id: modelId,
-      block_ids: viewer_ids,
+      block_ids,
       color_mode: activeColoring,
       collection_id: collectionId,
       ...(activeColoring === "constant" && { color }),
@@ -153,11 +153,11 @@ export function useModelCommonStyle(sceneId: SceneId): UseModelCommonStyleReturn
       return undefined;
     }
 
-    const viewer_ids = await dataStore.getMeshComponentsViewerIds(modelId, componentIds);
-    if (!viewer_ids?.length) {
+    const block_ids = await dataStore.getMeshComponentsBlockIds(modelId, componentIds);
+    if (!block_ids?.length) {
       return undefined;
     }
-    const params = { scene_id: sceneId, id: modelId, block_ids: viewer_ids, visibility };
+    const params = { scene_id: sceneId, id: modelId, block_ids, visibility };
     const result = await viewerStore.request(
       { schema, params },
       {

@@ -20,7 +20,7 @@ const POROSITY = 0.05;
 const BOUNDARY_PRESSURE = 2e7;
 
 function formattedComponent(id: string, title: string, category: string): FormattedComponent {
-  return { id, geode_id: id, title, category, viewer_id: 0, is_active: true };
+  return { id, geode_id: id, title, category, block_id: 0, is_active: true };
 }
 
 const BLOCK = formattedComponent(BLOCK_ID, "h2_1", "Block");
@@ -110,7 +110,7 @@ describe("physical properties tree", () => {
         element_type: "polygon",
         component_type: "Surface",
         coloring: { item: 0, minimum: BOUNDARY_PRESSURE, maximum: BOUNDARY_PRESSURE },
-        viewer_ids: [SURFACE.viewer_id, SECOND_SURFACE.viewer_id],
+        block_ids: [SURFACE.block_id, SECOND_SURFACE.block_id],
         children: [
           { ...SURFACE, physical_value: "2e7" },
           { ...SECOND_SURFACE, physical_value: "2e7" },
@@ -124,7 +124,7 @@ describe("physical properties tree", () => {
         element_type: "polyhedron",
         component_type: "Block",
         coloring: { item: 0, minimum: POROSITY, maximum: POROSITY },
-        viewer_ids: [BLOCK.viewer_id],
+        block_ids: [BLOCK.block_id],
         children: [{ ...BLOCK, physical_value: "0.05" }],
       },
     ]);

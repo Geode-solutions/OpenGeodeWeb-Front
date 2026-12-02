@@ -15,7 +15,7 @@ export function useElementStyleRequest(
     if (componentIds.length === 0) {
       return undefined;
     }
-    const block_ids = await dataStore.getMeshComponentsViewerIds(modelId, componentIds);
+    const block_ids = await dataStore.getMeshComponentsBlockIds(modelId, componentIds);
     if (!block_ids?.length) {
       return undefined;
     }
