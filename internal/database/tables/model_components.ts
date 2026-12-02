@@ -4,6 +4,7 @@ import type {
   ModelComponentType,
   ModelComponentViewerId,
 } from "@ogw_front/types/model";
+import type { LightViewable } from "@ogw_front/types/data";
 import type { TableDefinition } from "./table_definition";
 
 interface ModelComponentRecord extends DataIdentified, GeodeIdentified {
@@ -11,6 +12,8 @@ interface ModelComponentRecord extends DataIdentified, GeodeIdentified {
   viewer_id: ModelComponentViewerId;
   name: ModelComponentName;
   is_active: boolean;
+  // The simplified light viewable of a mesh component, once the back computed it
+  binary_light_viewable?: LightViewable;
 }
 
 const modelComponentsTable: TableDefinition = {

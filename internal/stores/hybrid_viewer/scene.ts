@@ -4,6 +4,7 @@ import {
   removeSceneActor,
   setSceneActorVisibility,
 } from "./scene_actors";
+import { cancelRefine, refineSceneItem } from "./detail";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { HybridDb } from "./vtk_types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
@@ -18,6 +19,14 @@ const useHybridViewerScene = createSharedComposable(() => {
 
   async function addItem(dataId: DataId): Promise<void> {
     await addSceneActor(hybridDb, dataId, zScale.value);
+  }
+
+  // The bounding box shown first is replaced by the simplified light viewable once computed
+  async function refineItem(dataId: DataId): Promise<void> {
+    await refineSceneItem(dataId, {
+      isInScene: (id) => hybridDb[id] !== undefined,
+      rebuild: addItem,
+    });
   }
 
   function removeItem(dataId: DataId): void {
@@ -42,6 +51,8 @@ const useHybridViewerScene = createSharedComposable(() => {
     hybridDb,
     zScale,
     addItem,
+    refineItem,
+    cancelRefine,
     removeItem,
     setVisibility,
     setZScaling,

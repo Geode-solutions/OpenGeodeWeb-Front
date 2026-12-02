@@ -1,0 +1,53 @@
+import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
+import type { LightViewable } from "@ogw_front/types/data";
+import type { ModelComponentRecord } from "@ogw_internal/database/tables/model_components";
+import { modelComponentsDb } from "@ogw_internal/database/accessors.js";
+
+interface ComponentLightViewable {
+  geode_id: ModelComponentId;
+  binary_light_viewable: LightViewable;
+}
+
+const modelComponentsTable = modelComponentsDb();
+
+async function getComponentLightViewables(
+  modelId: ModelId,
+): Promise<Record<ModelComponentId, LightViewable>> {
+  const components: ModelComponentRecord[] = await modelComponentsTable
+    .where("data_id")
+    .equals(modelId)
+    .toArray();
+  const lightViewables: Record<ModelComponentId, LightViewable> = {};
+  for (const { geode_id: geodeId, binary_light_viewable: lightViewable } of components) {
+    if (lightViewable !== undefined) {
+      lightViewables[geodeId] = lightViewable;
+    }
+  }
+  return lightViewables;
+}
+
+async function setComponentLightViewables(
+  modelId: ModelId,
+  lightViewables: readonly Readonly<ComponentLightViewable>[],
+): Promise<void> {
+  await Promise.all(
+    lightViewables.map(async ({ geode_id: geodeId, binary_light_viewable: lightViewable }) => {
+      await modelComponentsTable
+        .where("[data_id+geode_id]")
+        .equals([modelId, geodeId])
+        .modify({ binary_light_viewable: lightViewable });
+    }),
+  );
+}
+
+async function clearComponentLightViewables(modelId: ModelId): Promise<void> {
+  await modelComponentsTable
+    .where("data_id")
+    .equals(modelId)
+    .modify((component: ModelComponentRecord) => {
+      Reflect.deleteProperty(component, "binary_light_viewable");
+    });
+}
+
+export { clearComponentLightViewables, getComponentLightViewables, setComponentLightViewables };
+export type { ComponentLightViewable };

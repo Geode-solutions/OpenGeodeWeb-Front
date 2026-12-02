@@ -1,4 +1,4 @@
-import type { HybridDb, HybridDbEntry, HybridPart } from "./vtk_types";
+import type { HybridDb, HybridDbEntry, HybridPart, PartId } from "./vtk_types";
 import { applyPartVisibility, entryActors } from "./parts";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import { ACTOR_COLOR } from "./constants";
@@ -7,20 +7,21 @@ import type { LightViewable } from "@ogw_front/types/data";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { base64ToArrayBuffer } from "./base64";
+import { lightViewablesOf } from "./detail";
 import { useDataStore } from "@ogw_front/stores/data";
 import { newInstance as vtkActor } from "@kitware/vtk.js/Rendering/Core/Actor";
 import { newInstance as vtkMapper } from "@kitware/vtk.js/Rendering/Core/Mapper";
 import type vtkPolyData from "@kitware/vtk.js/Common/DataModel/PolyData";
 import { newInstance as vtkXMLPolyDataReader } from "@kitware/vtk.js/IO/XML/XMLPolyDataReader";
 
-async function fetchBinaryLightViewable(dataId: DataId): Promise<LightViewable | undefined> {
-  const dataStore = useDataStore();
-  const isViewable = await dataStore.fetchIsViewable(dataId);
+// One light viewable per part: the stored detail of each model component, else the item's own
+async function fetchLightViewables(dataId: DataId): Promise<Record<PartId, LightViewable>> {
+  const isViewable = await useDataStore().fetchIsViewable(dataId);
   if (!isViewable) {
-    return undefined;
+    return {};
   }
-  const value = await dataStore.item(dataId);
-  return value.binary_light_viewable;
+  const lightViewables = await lightViewablesOf(dataId);
+  return lightViewables;
 }
 
 function createHybridPart(binaryLightViewable: LightViewable, zScale: ZScale): HybridPart {
@@ -39,23 +40,33 @@ function createHybridPart(binaryLightViewable: LightViewable, zScale: ZScale): H
   return { actor, polydata, mapper, compactPoints, componentVisible: true };
 }
 
+function createHybridEntry(
+  lightViewables: Readonly<Record<PartId, LightViewable>>,
+  zScale: ZScale,
+  previous: HybridDbEntry | undefined,
+): HybridDbEntry {
+  const parts: Record<PartId, HybridPart> = {};
+  for (const [partId, lightViewable] of Object.entries(lightViewables)) {
+    parts[partId] = createHybridPart(lightViewable, zScale);
+  }
+  // A rebuilt entry keeps the visibility of the data
+  const entry: HybridDbEntry = { parts, modelVisible: previous?.modelVisible ?? true };
+  applyPartVisibility(entry);
+  return entry;
+}
+
 // The scene z-scaling also applies to actors added after it was set
 async function addSceneActor(hybridDb: HybridDb, dataId: DataId, zScale: ZScale): Promise<void> {
   const { genericRenderWindow } = useHybridViewerCore();
   if (!genericRenderWindow.value) {
     return;
   }
-  const binaryLightViewable = await fetchBinaryLightViewable(dataId);
-  if (binaryLightViewable === undefined) {
+  const lightViewables = await fetchLightViewables(dataId);
+  if (Object.keys(lightViewables).length === 0) {
     return;
   }
   const previous = hybridDb[dataId];
-  const entry: HybridDbEntry = {
-    parts: { [dataId]: createHybridPart(binaryLightViewable, zScale) },
-    // A rebuilt entry keeps the visibility of the data
-    modelVisible: previous?.modelVisible ?? true,
-  };
-  applyPartVisibility(entry);
+  const entry = createHybridEntry(lightViewables, zScale, previous);
   const renderer = genericRenderWindow.value.getRenderer();
   // Replacing an actor keeps the camera where the user left it
   const isFirst = !previous && renderer.getActors().length === 0;
