@@ -69,11 +69,13 @@ describe("model surfaces edges", () => {
         schema: model_surfaces_edges_schemas.color,
         params: { id, block_ids, color: EDGES_DEFAULT_COLOR },
       });
+
       for (const surface_id of surface_ids) {
         expect(dataStyleStore.modelSurfaceEdgesColor(id, surface_id)).toStrictEqual(
           EDGES_DEFAULT_COLOR,
         );
       }
+
       expect(viewerStore.status).toBe(Status.CONNECTED);
     },
     TEST_TIMEOUT_MS,
