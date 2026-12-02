@@ -18,9 +18,9 @@ async function getComponentLightViewables(
     .equals(modelId)
     .toArray();
   const lightViewables: Record<ModelComponentId, LightViewable> = {};
-  for (const { geode_id: geodeId, binary_light_viewable: lightViewable } of components) {
-    if (lightViewable !== undefined) {
-      lightViewables[geodeId] = lightViewable;
+  for (const { geode_id: geodeId, binary_light_viewable: binaryLightViewable } of components) {
+    if (binaryLightViewable !== undefined) {
+      lightViewables[geodeId] = binaryLightViewable;
     }
   }
   return lightViewables;
@@ -31,12 +31,14 @@ async function setComponentLightViewables(
   lightViewables: readonly Readonly<ComponentLightViewable>[],
 ): Promise<void> {
   await Promise.all(
-    lightViewables.map(async ({ geode_id: geodeId, binary_light_viewable: lightViewable }) => {
-      await modelComponentsTable
-        .where("[data_id+geode_id]")
-        .equals([modelId, geodeId])
-        .modify({ binary_light_viewable: lightViewable });
-    }),
+    lightViewables.map(
+      async ({ geode_id: geodeId, binary_light_viewable: binaryLightViewable }) => {
+        await modelComponentsTable
+          .where("[data_id+geode_id]")
+          .equals([modelId, geodeId])
+          .modify({ binary_light_viewable: binaryLightViewable });
+      },
+    ),
   );
 }
 

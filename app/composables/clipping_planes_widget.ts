@@ -19,7 +19,7 @@ import type { Coordinates } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataIdentified } from "@ogw_front/types/identifiers";
 import type { vtkGenericRenderWindow as GenericRenderWindowInstance } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
-import { entryBounds } from "@ogw_internal/stores/hybrid_viewer/parts";
+import { entrySceneBounds } from "@ogw_internal/stores/hybrid_viewer/parts";
 import type { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import type { vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 import { newInstance as vtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
@@ -64,7 +64,7 @@ function useClippingPlanesWidget({
         allItems.value,
         selectedDatasetIds.value,
         hybridViewerStore.hybridDb,
-      ).map((entry) => entryBounds(entry)),
+      ).map((entry) => entrySceneBounds(entry)),
     );
   }
   function getSceneCenter(): Readonly<Coordinates> {

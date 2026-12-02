@@ -62,9 +62,9 @@ function colorResponseFunction(
     }
     await mutations.bulkMutateComponentStylesPerComponent(
       modelId,
-      colors.map(({ geode_id: geodeId, color: colorValue }) => ({
-        id_component: geodeId,
-        values: constantColoring(colorValue),
+      colors.map((componentColor) => ({
+        id_component: componentColor.geode_id,
+        values: constantColoring(componentColor.color),
       })),
     );
   };

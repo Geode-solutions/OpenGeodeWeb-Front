@@ -109,4 +109,19 @@ describe("detailed light viewables", () => {
     expect(untouched.binary_light_viewable).toBe("box");
     expect(rebuild).not.toHaveBeenCalled();
   });
+
+  test("an answer cancelled while it is stored does not rebuild", async () => {
+    vi.spyOn(useBackStore(), "request").mockResolvedValue({ binary_light_viewable: "detail" });
+    const dataStore = useDataStore();
+    const updateItem = dataStore.updateItem.bind(dataStore);
+    vi.spyOn(dataStore, "updateItem").mockImplementation(async (...args) => {
+      cancelRefine(MESH_ID);
+      await updateItem(...args);
+    });
+    const rebuild = vi.fn<(dataId: string) => Promise<void>>().mockResolvedValue();
+
+    await refineSceneItem(MESH_ID, { isInScene: () => true, rebuild });
+
+    expect(rebuild).not.toHaveBeenCalled();
+  });
 });

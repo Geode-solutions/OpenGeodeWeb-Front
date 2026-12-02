@@ -69,11 +69,14 @@ async function refineSceneItem(
   { isInScene, rebuild }: RefineOptions,
 ): Promise<void> {
   const token = nextToken(dataId);
+  function isCurrent(): boolean {
+    return requestTokens.get(dataId) === token && isInScene(dataId);
+  }
   const response = await useBackStore().request({
     schema: back_schemas.opengeodeweb_back.light_viewable,
     params: { id: dataId },
   });
-  if (requestTokens.get(dataId) !== token || !isInScene(dataId)) {
+  if (!isCurrent()) {
     return;
   }
   if (response.mesh_components) {
@@ -82,6 +85,10 @@ async function refineSceneItem(
     await useDataStore().updateItem(dataId, {
       binary_light_viewable: response.binary_light_viewable,
     });
+  }
+  // Cancelled while stored, e.g. a CRS change started: its bounding box stays
+  if (!isCurrent()) {
+    return;
   }
   await rebuild(dataId);
 }

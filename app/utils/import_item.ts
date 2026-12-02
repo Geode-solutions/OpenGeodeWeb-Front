@@ -98,7 +98,9 @@ async function importDataItem(item: NewDataItem): Promise<DataId> {
     applyStyleTask,
   ]);
   // The detail is stored on the component rows: they must exist first
-  void refineWhenShown(item, Promise.all([addViewerTask, addDataComponentsTask]));
+  // A failed detail leaves the bounding box shown; the back store reports the error
+  // oxlint-disable-next-line promise/prefer-await-to-then -- fire-and-forget: the import does not wait for the detail.
+  refineWhenShown(item, Promise.all([addViewerTask, addDataComponentsTask])).catch(() => undefined);
   return item.data_id;
 }
 // Every item comes through here: from the back-end, which still names its data id `id`, or from a project

@@ -54,6 +54,22 @@ function entryBounds(entry: HybridDbEntry): Bounds {
   ];
 }
 
+// The bounds as drawn in the scene: the entry's ones, stretched by the z-scaling of its actor
+function entrySceneBounds(entry: HybridDbEntry): Bounds {
+  const bounds = entryBounds(entry);
+  const zScale = entry.actor.getScale()[2] ?? 1;
+  const zFirst = bounds[Z_MIN_BOUND] * zScale;
+  const zSecond = bounds[Z_MAX_BOUND] * zScale;
+  return [
+    bounds[0],
+    bounds[1],
+    bounds[2],
+    bounds[3],
+    Math.min(zFirst, zSecond),
+    Math.max(zFirst, zSecond),
+  ];
+}
+
 function applyEntryVisibility(entry: HybridDbEntry): void {
   entry.actor.setVisibility(entry.modelVisible && visibleParts(entry).length > 0);
 }
@@ -119,6 +135,7 @@ function setEntryExplodedBounds(
 export {
   compactZRange,
   entryBounds,
+  entrySceneBounds,
   newHybridEntry,
   setEntryExplodedBounds,
   setEntryModelVisibility,

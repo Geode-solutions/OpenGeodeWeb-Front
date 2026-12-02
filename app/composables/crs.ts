@@ -81,7 +81,9 @@ async function refresh(
   if (focus) {
     await hybridViewerStore.focusCameraOnObject(item.data_id);
   }
-  void hybridViewerStore.refineItem(item.data_id);
+  // A failed detail leaves the bounding box shown; the back store reports the error
+  // oxlint-disable-next-line promise/prefer-await-to-then -- fire-and-forget: the CRS change does not wait for the detail.
+  hybridViewerStore.refineItem(item.data_id).catch(() => undefined);
 }
 
 // Each reload rebuilds an actor: one after another, then the camera moves once on the item

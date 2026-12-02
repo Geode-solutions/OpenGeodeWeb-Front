@@ -21,11 +21,19 @@ function entryOf(parts: Record<string, HybridPart>, modelVisible = true): Hybrid
   return newHybridEntry(parts, modelVisible);
 }
 
-// The heights of the points the entry's actor draws
-function drawnHeights(entry: HybridDbEntry): number[] {
-  return [...entry.polydata.getPoints().getData()].filter(
+// The heights of the points the entry's actor draws, none without an entry
+function drawnHeights(entry: HybridDbEntry | undefined): number[] {
+  return [...(entry?.polydata.getPoints().getData() ?? [])].filter(
     (_coordinate, index) => index % COORDINATES === Z_OFFSET,
   );
 }
 
-export { drawnHeights, entryOf, partAlongZ, polydataAlongZ };
+// The entry of a data expected in the scene
+function requireEntry(entry: HybridDbEntry | undefined): HybridDbEntry {
+  if (!entry) {
+    throw new Error("The data has no entry in the scene");
+  }
+  return entry;
+}
+
+export { drawnHeights, requireEntry, entryOf, partAlongZ, polydataAlongZ };

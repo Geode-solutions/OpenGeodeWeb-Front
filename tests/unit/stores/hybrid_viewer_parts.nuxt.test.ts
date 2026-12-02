@@ -3,6 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import {
   compactZRange,
   entryBounds,
+  entrySceneBounds,
   setEntryExplodedBounds,
   setEntryModelVisibility,
   setPartsComponentVisibility,
@@ -23,6 +24,7 @@ const HIGH_TOP = 7;
 const EXPLODED_TOP = 14;
 const Z_MIN = 4;
 const Z_MAX = 5;
+const Z_SCALE = 3;
 
 describe("merged polydata", () => {
   test("points follow each other and cells point to their own points", () => {
@@ -82,6 +84,27 @@ describe("hybrid entry parts", () => {
     const bounds = entryBounds(entry);
 
     expect([bounds[Z_MIN], bounds[Z_MAX]]).toStrictEqual([0, HIGH_TOP]);
+  });
+
+  test("scene bounds follow the z-scaling of the actor, hidden parts included", () => {
+    const entry = entryOf({
+      low: partAlongZ([0, LOW_TOP]),
+      high: partAlongZ([HIGH_BOTTOM, HIGH_TOP], false),
+    });
+    entry.actor.setScale(1, 1, Z_SCALE);
+
+    const bounds = entrySceneBounds(entry);
+
+    expect([bounds[Z_MIN], bounds[Z_MAX]]).toStrictEqual([0, HIGH_TOP * Z_SCALE]);
+  });
+
+  test("scene bounds of a data flipped along z stay ordered", () => {
+    const entry = entryOf({ low: partAlongZ([LOW_TOP, HIGH_TOP]) });
+    entry.actor.setScale(1, 1, -Z_SCALE);
+
+    const bounds = entrySceneBounds(entry);
+
+    expect([bounds[Z_MIN], bounds[Z_MAX]]).toStrictEqual([-HIGH_TOP * Z_SCALE, -LOW_TOP * Z_SCALE]);
   });
 
   test("compact z range spans all the parts", () => {
