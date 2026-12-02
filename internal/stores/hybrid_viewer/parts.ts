@@ -1,4 +1,4 @@
-import type { HybridDbEntry, HybridPart, vtkActor } from "./vtk_types";
+import type { HybridDbEntry, HybridPart, PartId, vtkActor } from "./vtk_types";
 import type { Bounds } from "@kitware/vtk.js/types";
 
 const COORDINATES = 3;
@@ -47,4 +47,26 @@ function applyPartVisibility(entry: HybridDbEntry): void {
   }
 }
 
-export { applyPartVisibility, compactZRange, entryActors, entryBounds, entryParts };
+// Ids without a part (blocks, collections) are ignored
+function setPartsComponentVisibility(
+  entry: HybridDbEntry,
+  componentIds: Iterable<PartId>,
+  visibility: boolean,
+): void {
+  for (const componentId of componentIds) {
+    const part = entry.parts[componentId];
+    if (part) {
+      part.componentVisible = visibility;
+    }
+  }
+  applyPartVisibility(entry);
+}
+
+export {
+  applyPartVisibility,
+  compactZRange,
+  entryActors,
+  entryBounds,
+  entryParts,
+  setPartsComponentVisibility,
+};

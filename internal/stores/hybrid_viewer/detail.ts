@@ -6,6 +6,7 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { LightViewable } from "@ogw_front/types/data";
 import type { PartId } from "./vtk_types";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { hiddenComponentIds } from "@ogw_internal/stores/data_style/model/hidden_components";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
 
@@ -43,6 +44,25 @@ async function lightViewablesOf(dataId: DataId): Promise<Record<PartId, LightVie
   return { [dataId]: item.binary_light_viewable };
 }
 
+interface EntrySources {
+  lightViewables: Record<PartId, LightViewable>;
+  hidden: Set<PartId>;
+}
+
+// One light viewable per part (the stored detail of each model component, else the item's own),
+// And the components already hidden by their style
+async function entrySourcesOf(dataId: DataId): Promise<EntrySources> {
+  const isViewable = await useDataStore().fetchIsViewable(dataId);
+  if (!isViewable) {
+    return { lightViewables: {}, hidden: new Set() };
+  }
+  const [lightViewables, hidden] = await Promise.all([
+    lightViewablesOf(dataId),
+    hiddenComponentIds(dataId),
+  ]);
+  return { lightViewables, hidden };
+}
+
 // Asks the back for the simplified light viewable, stores it and rebuilds the scene actor
 async function refineSceneItem(
   dataId: DataId,
@@ -66,4 +86,5 @@ async function refineSceneItem(
   await rebuild(dataId);
 }
 
-export { cancelRefine, lightViewablesOf, refineSceneItem };
+export { cancelRefine, entrySourcesOf, lightViewablesOf, refineSceneItem };
+export type { EntrySources };

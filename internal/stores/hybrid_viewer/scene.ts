@@ -1,12 +1,13 @@
+import type { HybridDb, PartId } from "./vtk_types";
 import {
   addSceneActor,
   clearSceneActors,
   removeSceneActor,
   setSceneActorVisibility,
+  setSceneComponentsVisibility,
 } from "./scene_actors";
 import { cancelRefine, refineSceneItem } from "./detail";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { HybridDb } from "./vtk_types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { applyZScaling } from "./scene_z_scaling";
@@ -37,6 +38,14 @@ const useHybridViewerScene = createSharedComposable(() => {
     setSceneActorVisibility(hybridDb, dataId, visibility);
   }
 
+  function setComponentsVisibility(
+    modelId: DataId,
+    componentIds: readonly PartId[],
+    visibility: Visibility,
+  ): void {
+    setSceneComponentsVisibility(hybridDb, modelId, componentIds, visibility);
+  }
+
   async function setZScaling(z_scale: ZScale): Promise<void> {
     const ratio = z_scale / zScale.value;
     zScale.value = z_scale;
@@ -55,6 +64,7 @@ const useHybridViewerScene = createSharedComposable(() => {
     cancelRefine,
     removeItem,
     setVisibility,
+    setComponentsVisibility,
     setZScaling,
     setBackgroundColor,
     clear,
