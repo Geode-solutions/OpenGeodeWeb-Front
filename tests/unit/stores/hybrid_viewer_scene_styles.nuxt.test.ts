@@ -22,6 +22,16 @@ const LINES_GREY = LINES_DEFAULT_COLOR.red;
 const RED = { red: RGB_MAX, green: 0, blue: 0, alpha: 1 };
 const SEE_THROUGH_RED = { red: RGB_MAX, green: 0, blue: 0, alpha: HALF };
 
+const POINT_SIZE = 4;
+const LINE_WIDTH = 3;
+
+const meshSources: EntrySources = {
+  lightViewables: { [MESH_ID]: lightViewableAlongZ([0, 1]) },
+  hidden: new Set(),
+  isModel: false,
+  types: {},
+};
+
 const modelSources: EntrySources = {
   lightViewables: { [SURFACE]: lightViewableAlongZ([0, 1]), [LINE]: lightViewableAlongZ([2, 3]) },
   hidden: new Set(),
@@ -88,12 +98,7 @@ describe("hybrid scene styles", () => {
     await useDataStyleState().mutateStyle(MESH_ID, {
       polygons: { coloring: { constant: SEE_THROUGH_RED } },
     });
-    vi.mocked(entrySourcesOf).mockResolvedValue({
-      lightViewables: { [MESH_ID]: lightViewableAlongZ([0, 1]) },
-      hidden: new Set(),
-      isModel: false,
-      types: {},
-    });
+    vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
     const scene = useHybridViewerScene();
 
     await scene.addItem(MESH_ID);
@@ -102,5 +107,55 @@ describe("hybrid scene styles", () => {
 
     expect(drawnCellColors(entry)).toStrictEqual([[RGB_MAX, 0, 0]]);
     expect(entry.actor.getProperty().getOpacity()).toBe(HALF);
+  });
+
+  test("components recolored in the viewer are recolored in the light view", async () => {
+    vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
+    const scene = useHybridViewerScene();
+    await scene.addItem(MODEL_ID);
+
+    scene.setComponentsColor(MODEL_ID, [LINE], RED);
+
+    expect(drawnCellColors(requireEntry(scene.hybridDb[MODEL_ID]))[1]).toStrictEqual([
+      RGB_MAX,
+      0,
+      0,
+    ]);
+  });
+
+  test("a mesh takes the color, opacity, point size and line width set in the viewer", async () => {
+    vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
+    const scene = useHybridViewerScene();
+    await scene.addItem(MESH_ID);
+
+    scene.setMeshStyle(MESH_ID, { color: SEE_THROUGH_RED });
+    scene.setMeshStyle(MESH_ID, { pointSize: POINT_SIZE, lineWidth: LINE_WIDTH });
+
+    const entry = requireEntry(scene.hybridDb[MESH_ID]);
+    const property = entry.actor.getProperty();
+
+    expect(drawnCellColors(entry)).toStrictEqual([[RGB_MAX, 0, 0]]);
+    expect([property.getOpacity(), property.getPointSize(), property.getLineWidth()]).toStrictEqual(
+      [HALF, POINT_SIZE, LINE_WIDTH],
+    );
+  });
+
+  test("an opacity set in the viewer applies to the mesh actor", async () => {
+    vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
+    const scene = useHybridViewerScene();
+    await scene.addItem(MESH_ID);
+
+    scene.setMeshStyle(MESH_ID, { opacity: HALF });
+
+    expect(requireEntry(scene.hybridDb[MESH_ID]).actor.getProperty().getOpacity()).toBe(HALF);
+  });
+
+  test("styles of data out of the light view are ignored", () => {
+    const scene = useHybridViewerScene();
+
+    scene.setComponentsColor(MODEL_ID, [LINE], RED);
+    scene.setMeshStyle(MESH_ID, { opacity: HALF });
+
+    expect(scene.hybridDb).toStrictEqual({});
   });
 });

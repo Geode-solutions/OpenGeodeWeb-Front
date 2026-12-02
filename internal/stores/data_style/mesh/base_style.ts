@@ -7,6 +7,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
+import { showMeshColorChange } from "@ogw_internal/stores/data_style/mesh/light_view";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 
 // Local constants
@@ -63,6 +64,7 @@ export function useMeshBaseStyle(): MeshBaseStyle {
       },
       {
         response_function: async () => {
+          showMeshColorChange(meshId, "mesh", { color });
           const mutatedId = await dataStyleState.mutateStyle(meshId, { color });
           return mutatedId;
         },

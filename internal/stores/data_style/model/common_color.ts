@@ -10,6 +10,7 @@ import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ResponseOf } from "@ogw_shared/utils/types.js";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
 import { useDataStore } from "@ogw_front/stores/data";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 function isModelColorMode(value: ColoringType): value is ModelColorMode {
@@ -47,18 +48,29 @@ function constantColoring(color: ColorRGBA | undefined): StyleValues {
   return { coloring: { constant: color } };
 }
 
-// Stores the colors the viewer applied: the constant one, or one per component otherwise
+// Stores the colors the viewer applied, the constant one or one per component otherwise, and shows them in the light view
 function colorResponseFunction(
   mutations: Readonly<ColorMutations>,
   { modelId, componentIds, color, activeColoring }: Readonly<ColorRequest>,
 ): (response: ResponseOf<ModelColorSchema>) => Promise<void> {
   return async ({ colors }) => {
+    const hybridViewerStore = useHybridViewerStore();
     if (activeColoring === "constant") {
+      if (color) {
+        hybridViewerStore.setComponentsColor(modelId, componentIds, color);
+      }
       await mutations.mutateComponentStyles(modelId, componentIds, constantColoring(color));
       return;
     }
     if (colors.length === 0) {
       return;
+    }
+    for (const componentColor of colors) {
+      hybridViewerStore.setComponentsColor(
+        modelId,
+        [componentColor.geode_id],
+        componentColor.color,
+      );
     }
     await mutations.bulkMutateComponentStylesPerComponent(
       modelId,
