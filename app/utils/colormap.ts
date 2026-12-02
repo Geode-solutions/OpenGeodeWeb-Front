@@ -1,9 +1,32 @@
 // oxlint-disable unicorn/prefer-export-from
+import type { AttributeColorMap } from "@ogw_front/types/attribute";
+import type { AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
+import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { Pixels } from "@ogw_front/types/ui";
 import colormaps from "@ogw_front/assets/colormaps.json";
-
-import type { AttributeColorMap } from "@ogw_front/types/attribute";
 import { newInstance as vtkColorTransferFunction } from "@kitware/vtk.js/Rendering/Core/ColorTransferFunction";
+
+const DEFAULT_COLORMAP: AttributeColorMap = "batlow";
+const IMPLICIT_COLORMAP: AttributeColorMap = "implicit";
+const IMPLICIT_ATTRIBUTE_NAME: AttributeName = "geode_implicit_attribute";
+const IMPLICIT_MODEL_TYPES: ReadonlySet<GeodeObjectType> = new Set([
+  "ImplicitStructuralModel",
+  "ImplicitCrossSection",
+]);
+
+function defaultAttributeColorMap(
+  geodeObjectType: GeodeObjectType | undefined,
+  attributeName: AttributeName | undefined,
+): AttributeColorMap {
+  if (
+    geodeObjectType !== undefined &&
+    IMPLICIT_MODEL_TYPES.has(geodeObjectType) &&
+    attributeName === IMPLICIT_ATTRIBUTE_NAME
+  ) {
+    return IMPLICIT_COLORMAP;
+  }
+  return DEFAULT_COLORMAP;
+}
 
 interface ColormapPreset {
   readonly Name: AttributeColorMap;
@@ -104,6 +127,15 @@ function drawCanvasForPreset(
   ctx.putImageData(imageData, 0, 0);
 }
 
-export { drawCanvasForPreset, getRGBPointsFromPreset, getPresetByName, getPresetsWithCurrentAtTop };
+export {
+  DEFAULT_COLORMAP,
+  IMPLICIT_ATTRIBUTE_NAME,
+  IMPLICIT_COLORMAP,
+  defaultAttributeColorMap,
+  drawCanvasForPreset,
+  getPresetByName,
+  getPresetsWithCurrentAtTop,
+  getRGBPointsFromPreset,
+};
 
 export { default as colormaps } from "@ogw_front/assets/colormaps.json";
