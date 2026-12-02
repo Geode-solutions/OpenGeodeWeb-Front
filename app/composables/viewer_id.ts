@@ -10,7 +10,7 @@ function provideViewerId(viewerId: ViewerId): void {
 function useViewerId(): ViewerId {
   const viewerId = inject(VIEWER_ID_KEY, undefined);
   if (viewerId === undefined) {
-    throw new Error("useViewerId called outside a SceneView");
+    throw new Error("useViewerId called outside a ViewerView");
   }
   return viewerId;
 }

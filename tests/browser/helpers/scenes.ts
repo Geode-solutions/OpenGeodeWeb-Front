@@ -12,7 +12,7 @@ const ROTATE_DRAG_STEPS = 20;
 
 // The viewers in the order they are shown
 function getSceneViews(window: Page): Locator {
-  return window.getByTestId("sceneView");
+  return window.getByTestId("viewerView");
 }
 
 function getSceneView(window: Page, index: number): Locator {
@@ -29,21 +29,21 @@ async function focusScene(window: Page, index: number): Promise<void> {
 
 // The plus menu of a viewer duplicates that viewer
 async function addViewer(window: Page, mode: ViewerCreationMode, index = 0): Promise<void> {
-  await getSceneView(window, index).getByTestId("sceneAdd").click();
-  await window.getByTestId(`sceneAdd_${mode}`).click();
+  await getSceneView(window, index).getByTestId("viewerAdd").click();
+  await window.getByTestId(`viewerAdd_${mode}`).click();
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
 }
 
 async function closeViewer(window: Page, index: number): Promise<void> {
-  await getSceneView(window, index).getByTestId("sceneClose").click();
+  await getSceneView(window, index).getByTestId("viewerClose").click();
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
 }
 
 async function unlinkScene(window: Page, index: number): Promise<void> {
-  await getSceneView(window, index).getByTestId("sceneMenu").click();
-  await window.getByTestId("sceneUnlink").click();
+  await getSceneView(window, index).getByTestId("viewerMenu").click();
+  await window.getByTestId("viewerUnlink").click();
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
 }
@@ -51,14 +51,14 @@ async function unlinkScene(window: Page, index: number): Promise<void> {
 // Turns the camera of one viewer by dragging in its own viewer
 // The drag starts between the tree view and the toolbar overlays, which cover part of the canvas
 async function rotateSceneCamera(window: Page, index: number, deltaX: number): Promise<void> {
-  const sceneView = getSceneView(window, index);
-  const canvas = sceneView.getByTestId("hybridViewer").locator("canvas");
+  const viewerView = getSceneView(window, index);
+  const canvas = viewerView.getByTestId("hybridViewer").locator("canvas");
   const box = await canvas.boundingBox();
   if (!box) {
     throw new Error(`Could not get bounding box of the viewer of viewer ${index}.`);
   }
-  const treeViewBox = await sceneView.locator(".treeview-container").first().boundingBox();
-  const toolbarBox = await sceneView.locator(".view-toolbar").first().boundingBox();
+  const treeViewBox = await viewerView.locator(".treeview-container").first().boundingBox();
+  const toolbarBox = await viewerView.locator(".view-toolbar").first().boundingBox();
   const freeLeft = treeViewBox ? treeViewBox.x + treeViewBox.width : box.x;
   const freeRight = toolbarBox ? toolbarBox.x : box.x + box.width;
   const startX = (freeLeft + freeRight) / 2;

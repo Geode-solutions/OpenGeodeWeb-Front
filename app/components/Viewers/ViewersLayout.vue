@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import CrsOverlays from "@ogw_front/components/Viewer/CrsOverlays.vue";
-import SceneView from "@ogw_front/components/Scene/SceneView.vue";
+import ViewerView from "@ogw_front/components/Viewers/ViewerView.vue";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 const MIN_FRACTION = 0.15;
@@ -68,9 +68,9 @@ function startResize(axis: "column" | "row", event: PointerEvent): void {
 </script>
 
 <template>
-  <div class="scenes-layout d-flex" data-testid="scenesLayout">
-    <div ref="grid" class="scenes-grid" :style="gridStyle">
-      <SceneView
+  <div class="viewers-layout d-flex" data-testid="viewersLayout">
+    <div ref="grid" class="viewers-grid" :style="gridStyle">
+      <ViewerView
         v-for="(viewer, index) in viewersStore.viewers"
         :key="viewer.id"
         :viewer-id="viewer.id"
@@ -79,19 +79,19 @@ function startResize(axis: "column" | "row", event: PointerEvent): void {
         <template #ui="slotProps">
           <slot name="ui" v-bind="slotProps"></slot>
         </template>
-      </SceneView>
+      </ViewerView>
       <div
         v-if="hasTwoColumns"
-        class="scene-separator scene-separator-column"
+        class="viewer-separator viewer-separator-column"
         :style="{ gridColumn: '2', gridRow: hasTwoRows && viewerCount === 3 ? '1' : '1 / -1' }"
-        data-testid="sceneSeparatorColumn"
+        data-testid="viewerSeparatorColumn"
         @pointerdown.prevent="startResize('column', $event)"
       />
       <div
         v-if="hasTwoRows"
-        class="scene-separator scene-separator-row"
+        class="viewer-separator viewer-separator-row"
         :style="{ gridColumn: '1 / -1', gridRow: '2' }"
-        data-testid="sceneSeparatorRow"
+        data-testid="viewerSeparatorRow"
         @pointerdown.prevent="startResize('row', $event)"
       />
     </div>
@@ -101,24 +101,24 @@ function startResize(axis: "column" | "row", event: PointerEvent): void {
 </template>
 
 <style scoped>
-.scenes-layout {
+.viewers-layout {
   width: 100%;
   height: 100%;
 }
-.scenes-grid {
+.viewers-grid {
   display: grid;
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;
 }
-.scene-separator {
+.viewer-separator {
   z-index: 10;
   background: rgba(var(--v-border-color), var(--v-border-opacity));
 }
-.scene-separator-column {
+.viewer-separator-column {
   cursor: col-resize;
 }
-.scene-separator-row {
+.viewer-separator-row {
   cursor: row-resize;
 }
 </style>

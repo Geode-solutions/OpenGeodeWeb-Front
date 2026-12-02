@@ -15,10 +15,10 @@ import { vi } from "vitest";
 
 const vuetify = createVuetify({ components, directives, icons: phosphorIconOptions() });
 
-// What a SceneView provides to its children: the components mounted alone take it from here
+// What a ViewerView provides to its children: the components mounted alone take it from here
 const sceneProvide = { [VIEWER_ID_KEY]: "viewer_1" };
 
-// Runs a composable the way a component under a SceneView would
+// Runs a composable the way a component under a ViewerView would
 function runInScene<Result>(composable: () => Result): Result {
   const app = createApp({});
   app.provide(VIEWER_ID_KEY, "viewer_1");

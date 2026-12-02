@@ -6,7 +6,7 @@ import { useMenuStore } from "@ogw_front/stores/menu";
 import { useViewerContextMenu } from "@ogw_front/composables/viewer_context_menu";
 import { useViewerId } from "@ogw_front/composables/viewer_id";
 
-// The viewer UI of a viewer, with its circular menu: the right click on the viewer opens it for this viewer only
+// The UI of a viewer, with its circular menu: the right click on it opens the menu for this viewer only
 const viewerId = useViewerId();
 const menuStore = useMenuStore();
 const { display_menu } = storeToRefs(menuStore);
@@ -31,7 +31,7 @@ useEventListener(viewerElement, "contextmenu", async (event: MouseEvent) => {
 </script>
 
 <template>
-  <div ref="anchor" class="scene-viewer-ui">
+  <div ref="anchor" class="viewer-host-ui">
     <ViewerUI
       ref="viewerUI"
       class="viewer-ui-layer"
@@ -45,7 +45,7 @@ useEventListener(viewerElement, "contextmenu", async (event: MouseEvent) => {
 
 <style scoped>
 /* The wrapper takes no space: the overlays keep their place in the viewer */
-.scene-viewer-ui {
+.viewer-host-ui {
   display: contents;
 }
 :deep(.viewer-ui-layer),

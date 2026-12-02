@@ -26,7 +26,7 @@ const items: { mode: ViewerMode; title: string }[] = [
         size="x-small"
         variant="text"
         :disabled="disabled"
-        data-testid="sceneAdd"
+        data-testid="viewerAdd"
       />
     </template>
     <v-list density="compact">
@@ -34,7 +34,7 @@ const items: { mode: ViewerMode; title: string }[] = [
         v-for="item in items"
         :key="item.mode"
         :title="item.title"
-        :data-testid="`sceneAdd_${item.mode}`"
+        :data-testid="`viewerAdd_${item.mode}`"
         @click="emit('select', item.mode)"
       />
     </v-list>

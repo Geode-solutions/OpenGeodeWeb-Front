@@ -45,7 +45,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await focusScene(window, FIRST_SCENE);
     await addViewer(window, "duplicate_linked");
     await expect(getSceneViews(window)).toHaveCount(2);
-    await expect(window.getByTestId("sceneLink")).toHaveCount(2);
+    await expect(window.getByTestId("viewerLink")).toHaveCount(2);
   });
 
   test("turning a viewer turns the viewers linked to it", async ({ window }) => {
@@ -54,7 +54,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("an unlinked viewer keeps its view", async ({ window }) => {
     await unlinkScene(window, SECOND_SCENE);
-    await expect(window.getByTestId("sceneLink")).toHaveCount(0);
+    await expect(window.getByTestId("viewerLink")).toHaveCount(0);
     await rotateSceneCamera(window, FIRST_SCENE, -ROTATION_PIXELS);
     await moveMouseOutOfTheWay(window);
   });

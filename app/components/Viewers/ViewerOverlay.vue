@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { MAX_VIEWERS, type ViewerMode } from "@ogw_internal/stores/viewers/types";
-import SceneAddMenu from "@ogw_front/components/Scene/SceneAddMenu.vue";
+import ViewerAddMenu from "@ogw_front/components/Viewers/ViewerAddMenu.vue";
 import { computed } from "vue";
 import { linkedViewers } from "@ogw_internal/stores/viewers/links";
 import { useViewerId } from "@ogw_front/composables/viewer_id";
@@ -28,25 +28,25 @@ async function addViewer(mode: ViewerMode): Promise<void> {
 </script>
 
 <template>
-  <div class="scene-overlay d-flex align-center" data-testid="sceneOverlay">
+  <div class="viewer-overlay d-flex align-center" data-testid="viewerOverlay">
     <v-chip
       v-if="hasOtherViewers"
-      class="scene-overlay-name"
+      class="viewer-overlay-name"
       size="small"
       variant="elevated"
-      data-testid="sceneName"
+      data-testid="viewerName"
     >
       {{ viewer?.name }}
       <v-tooltip v-if="isLinked" location="bottom">
         <template #activator="{ props: tooltipProps }">
-          <v-icon v-bind="tooltipProps" end icon="ph-link" size="small" data-testid="sceneLink" />
+          <v-icon v-bind="tooltipProps" end icon="ph-link" size="small" data-testid="viewerLink" />
         </template>
         {{ linkedNames.join(", ") }} · camera + content
       </v-tooltip>
     </v-chip>
-    <!-- The actions show when the pointer is over the viewer, see SceneView -->
-    <div class="scene-overlay-actions d-flex align-center ml-1 rounded-pill">
-      <SceneAddMenu :disabled="isFull" @select="addViewer" />
+    <!-- The actions show when the pointer is over the viewer, see ViewerView -->
+    <div class="viewer-overlay-actions d-flex align-center ml-1 rounded-pill">
+      <ViewerAddMenu :disabled="isFull" @select="addViewer" />
       <v-menu v-if="isLinked">
         <template #activator="{ props: menuProps }">
           <v-btn
@@ -54,13 +54,13 @@ async function addViewer(mode: ViewerMode): Promise<void> {
             icon="ph-dots-three-vertical"
             size="x-small"
             variant="text"
-            data-testid="sceneMenu"
+            data-testid="viewerMenu"
           />
         </template>
         <v-list density="compact">
           <v-list-item
             title="Unlink"
-            data-testid="sceneUnlink"
+            data-testid="viewerUnlink"
             @click="viewersStore.unlink(viewerId)"
           />
         </v-list>
@@ -70,7 +70,7 @@ async function addViewer(mode: ViewerMode): Promise<void> {
         icon="ph-x"
         size="x-small"
         variant="text"
-        data-testid="sceneClose"
+        data-testid="viewerClose"
         @click="viewersStore.closeViewer(viewerId)"
       />
     </div>
@@ -79,21 +79,21 @@ async function addViewer(mode: ViewerMode): Promise<void> {
 
 <style scoped>
 /* Next to the view toolbar, clear of the tree view on the left */
-.scene-overlay {
+.viewer-overlay {
   position: absolute;
   top: 22px;
   right: 68px;
   z-index: 5;
 }
-.scene-overlay-name {
+.viewer-overlay-name {
   opacity: 0.8;
 }
-.scene-overlay-actions {
+.viewer-overlay-actions {
   background: rgb(var(--v-theme-surface));
   opacity: 0;
   transition: opacity 0.15s;
 }
-.scene-overlay:has(:focus-visible) .scene-overlay-actions {
+.viewer-overlay:has(:focus-visible) .viewer-overlay-actions {
   opacity: 1;
 }
 </style>

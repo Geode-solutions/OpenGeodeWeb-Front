@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import FeedBackSnackers from "@ogw_front/components/FeedBack/Snackers.vue";
 import MicroservicesBusyIndicator from "@ogw_front/components/MicroservicesBusyIndicator.vue";
-import SceneViewerUi from "@ogw_front/components/Scene/SceneViewerUi.vue";
-import ScenesLayout from "@ogw_front/components/Scene/ScenesLayout.vue";
+import ViewerHostUi from "@ogw_front/components/Viewers/ViewerHostUi.vue";
+import ViewersLayout from "@ogw_front/components/Viewers/ViewersLayout.vue";
 </script>
 
 <template>
   <v-app data-testid="ogwApp">
     <v-main>
-      <ScenesLayout>
+      <ViewersLayout>
         <template #ui>
-          <SceneViewerUi />
+          <ViewerHostUi />
         </template>
-      </ScenesLayout>
+      </ViewersLayout>
     </v-main>
     <MicroservicesBusyIndicator />
     <FeedBackSnackers />

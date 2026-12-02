@@ -2,14 +2,14 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
-import ScenesLayout from "@ogw_front/components/Scene/ScenesLayout.vue";
+import ViewersLayout from "@ogw_front/components/Viewers/ViewersLayout.vue";
 import { flushPromises } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 import { vuetify } from "@ogw_tests/utils";
 
-const SCENE_VIEW = '[data-testid="sceneView"]';
-const CLOSE_BUTTON = '[data-testid="sceneClose"]';
+const SCENE_VIEW = '[data-testid="viewerView"]';
+const CLOSE_BUTTON = '[data-testid="viewerClose"]';
 
 describe("viewers layout", () => {
   beforeEach(() => {
@@ -24,8 +24,8 @@ describe("viewers layout", () => {
     });
   });
 
-  test("renders one SceneView per viewer and hides close on the last", async () => {
-    const wrapper = await mountSuspended(ScenesLayout, {
+  test("renders one ViewerView per viewer and hides close on the last", async () => {
+    const wrapper = await mountSuspended(ViewersLayout, {
       global: { plugins: [vuetify], stubs: { HybridRenderingView: true } },
     });
 
