@@ -44,7 +44,7 @@ async function previewLinkedCameras(viewerId: ViewerId, options: CameraOptions):
       followCamera(targetId, options);
     }
   } catch (error) {
-    reportError(`camera preview from viewer ${viewerId}`, error);
+    reportError(`camera preview from ${viewerId}`, error);
   }
 }
 

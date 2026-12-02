@@ -31,7 +31,7 @@ function joinLink(
     return [
       ...links,
       {
-        id: `link_${newId}`,
+        id: `link_${newId.replace("viewer_", "")}`,
         viewerIds: [sourceId, newId],
         channels: [...channels],
       },

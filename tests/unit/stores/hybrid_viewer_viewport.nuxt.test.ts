@@ -18,7 +18,7 @@ const ROUNDED_HEIGHT = 601;
 
 type SetSize = (width: number, height: number) => void;
 
-// A created viewer viewer, with the view stream of its own view
+// A created viewer, with the view stream of its own view
 function createdViewer(viewerId: string): Mock<SetSize> {
   const core = useHybridViewerCore(viewerId);
   core.status.value = Status.CREATED;

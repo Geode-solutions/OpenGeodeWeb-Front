@@ -41,7 +41,7 @@ function createHybridViewerScene(viewerId: ViewerId): HybridViewerScene {
     setSceneActorVisibility(viewerId, hybridDb, dataId, visibility);
   }
 
-  // Stretches the local and the viewer viewers, then the linked viewers, which do not propagate back
+  // Stretches the local and the viewer scenes, then the linked viewers, which do not propagate back
   async function setZScaling(z_scale: ZScale, propagate = true): Promise<void> {
     const ratio = z_scale / zScale.value;
     zScale.value = z_scale;

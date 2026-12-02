@@ -10,7 +10,7 @@ import { useViewersStore } from "@ogw_front/stores/viewers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
-const SCENES = ["viewer_1", "viewer_2", "viewer_3"];
+const VIEWERS = ["viewer_1", "viewer_2", "viewer_3"];
 const SHRINK_FACTOR = 0.5;
 
 // A project import creates empty viewers: their data are added afterwards.
@@ -19,11 +19,11 @@ async function showViewers(): Promise<ReturnType<typeof mockViewer>> {
   const request = mockViewer();
   const viewersStore = useViewersStore();
   await viewersStore.importStores({
-    viewers: SCENES.map((id) => ({ id, name: id, view_id: `view_${id}` })),
+    viewers: VIEWERS.map((id) => ({ id, name: id, view_id: `view_${id.replace("viewer_", "")}` })),
     contents: {},
     links: [],
     lastUsedViewerId: "viewer_1",
-    counter: SCENES.length,
+    counter: VIEWERS.length,
   });
   viewersStore.contents = { viewer_1: [DATA_ID], viewer_2: [DATA_ID], viewer_3: [] };
   return request;
@@ -35,7 +35,7 @@ describe("hybrid viewer filters", () => {
   });
 
   afterEach(() => {
-    for (const viewerId of SCENES) {
+    for (const viewerId of VIEWERS) {
       disposeViewerScope(viewerId);
     }
   });

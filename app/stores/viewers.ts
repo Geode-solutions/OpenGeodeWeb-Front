@@ -166,7 +166,7 @@ export const useViewersStore = defineStore("viewers", () => {
     importState.pendingImports.value = [];
   }
 
-  // The viewer viewers of a project are created again, empty: its data are added to them by addData
+  // The viewers of a project are created again, empty: its data are added to them by addData
   async function importStores(snapshot: ViewersSnapshot): Promise<void> {
     await disposeEveryViewerStores(viewers.value);
     clear();

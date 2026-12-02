@@ -23,7 +23,7 @@ vi.setConfig({ testTimeout: 10_000 });
 // Viewer 1 is shown, without asking the viewer
 function showViewer(): void {
   useViewersStore().$patch((state) => {
-    state.viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_viewer_1" }];
+    state.viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }];
     state.contents = { viewer_1: [] };
   });
 }

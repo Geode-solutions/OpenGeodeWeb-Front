@@ -104,7 +104,7 @@ describe("viewers store", () => {
 
     expect(viewersStore.links).toStrictEqual([
       {
-        id: "link_viewer_2",
+        id: "link_2",
         viewerIds: ["viewer_1", "viewer_2"],
         channels: ["camera", "content"],
       },
@@ -149,7 +149,7 @@ describe("viewers store", () => {
     expect(viewersStore.viewers.map((record) => record.id)).toStrictEqual(["viewer_1", "viewer_2"]);
     expect(viewersStore.links).toStrictEqual([
       {
-        id: "link_viewer_2",
+        id: "link_2",
         viewerIds: ["viewer_1", "viewer_2"],
         channels: ["camera", "content"],
       },

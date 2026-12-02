@@ -94,7 +94,7 @@ describe("basemap store", () => {
     dataStore.deregisterObject = mockAs<typeof dataStore.deregisterObject>(deregisterObject);
     // Viewer 1 is shown, without asking the viewer
     useViewersStore().$patch({
-      viewers: [{ id: "viewer_1", name: "Viewer 1", view_id: "view_viewer_1" }],
+      viewers: [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }],
     });
     const hybridViewerStore = useHybridViewerStore("viewer_1");
     hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(remoteRender);

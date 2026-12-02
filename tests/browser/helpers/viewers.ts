@@ -55,7 +55,7 @@ async function rotateViewerCamera(window: Page, index: number, deltaX: number): 
   const canvas = viewerView.getByTestId("hybridViewer").locator("canvas");
   const box = await canvas.boundingBox();
   if (!box) {
-    throw new Error(`Could not get bounding box of the viewer of viewer ${index}.`);
+    throw new Error(`Could not get bounding box of the view of viewer ${index}.`);
   }
   const treeViewBox = await viewerView.locator(".treeview-container").first().boundingBox();
   const toolbarBox = await viewerView.locator(".view-toolbar").first().boundingBox();

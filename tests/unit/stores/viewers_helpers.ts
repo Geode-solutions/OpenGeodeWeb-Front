@@ -60,7 +60,7 @@ function mockViewer(): Mock<Request> {
   const viewerStore = useViewerStore();
   const request = vi.fn<Request>(async (sent) => {
     await Promise.resolve();
-    return { view_id: `view_${String(sent.params.viewer_id)}` };
+    return { view_id: `view_${String(sent.params.viewer_id).replace("viewer_", "")}` };
   });
   viewerStore.request = mockAs<typeof viewerStore.request>(request);
   return request;

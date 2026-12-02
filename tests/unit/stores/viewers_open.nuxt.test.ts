@@ -55,7 +55,7 @@ function mockLastingViewer(createdViewers: Set<string>): void {
         }
         createdViewers.add(viewerId);
       }
-      return { view_id: `view_${viewerId}` };
+      return { view_id: `view_${viewerId.replace("viewer_", "")}` };
     }),
   );
 }

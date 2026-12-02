@@ -29,7 +29,7 @@ async function propagateToLinkedViewers(
         }
       } catch (error) {
         // One failing target must not hide the error nor stop the others
-        reportError(`camera link from viewer ${sourceId} to viewer ${targetId}`, error);
+        reportError(`camera link from ${sourceId} to ${targetId}`, error);
       }
     }),
   );
@@ -50,7 +50,7 @@ async function syncFollowers(followerIds: readonly ViewerId[]): Promise<void> {
       try {
         await useHybridViewerStore(followerId).syncRemoteCameraAsync();
       } catch (error) {
-        reportError(`camera sync of viewer ${followerId}`, error);
+        reportError(`camera sync of ${followerId}`, error);
       }
     }),
   );

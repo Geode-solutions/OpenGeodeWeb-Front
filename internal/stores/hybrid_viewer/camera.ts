@@ -79,7 +79,7 @@ function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
       try {
         await syncRemoteCameraAsync();
       } catch (error) {
-        reportError(`camera sync of viewer ${viewerId}`, error);
+        reportError(`camera sync of ${viewerId}`, error);
       }
     })();
   }

@@ -58,7 +58,7 @@ const CAMERA_OPTIONS: CameraOptions = {
   distance: INITIAL_CAMERA_Z,
 };
 
-// A viewer viewer drawing with a real vtk.js camera
+// A viewer drawing with a real vtk.js camera
 function createdViewer(viewerId: string): ReturnType<typeof vtkCamera> {
   const camera = vtkCamera();
   const renderer = {
@@ -92,9 +92,9 @@ async function linkViewers(): Promise<void> {
   // The project import opens its viewers in the viewer
   mockViewer();
   await useViewersStore().importStores({
-    viewers: viewers.map((id) => ({ id, name: id, view_id: `view_${id}` })),
+    viewers: viewers.map((id) => ({ id, name: id, view_id: `view_${id.replace("viewer_", "")}` })),
     contents: Object.fromEntries(viewers.map((id) => [id, []])),
-    links: [{ id: "link_viewer_2", viewerIds: ["viewer_1", "viewer_2"], channels: ["camera"] }],
+    links: [{ id: "link_2", viewerIds: ["viewer_1", "viewer_2"], channels: ["camera"] }],
     lastUsedViewerId: "viewer_1",
     counter: viewers.length,
   });
@@ -160,7 +160,7 @@ describe("camera link", () => {
 
     expect(addError).toHaveBeenCalledWith(
       expect.any(Number),
-      "camera link from viewer viewer_1 to viewer viewer_2",
+      "camera link from viewer_1 to viewer_2",
       expect.any(String),
       expect.stringContaining("target failed"),
     );
