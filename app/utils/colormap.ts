@@ -14,15 +14,15 @@ const IMPLICIT_MODEL_TYPES: ReadonlySet<GeodeObjectType> = new Set([
   "ImplicitCrossSection",
 ]);
 
+function isImplicitModelType(geodeObjectType: GeodeObjectType | undefined): boolean {
+  return geodeObjectType !== undefined && IMPLICIT_MODEL_TYPES.has(geodeObjectType);
+}
+
 function defaultAttributeColorMap(
   geodeObjectType: GeodeObjectType | undefined,
   attributeName: AttributeName | undefined,
 ): AttributeColorMap {
-  if (
-    geodeObjectType !== undefined &&
-    IMPLICIT_MODEL_TYPES.has(geodeObjectType) &&
-    attributeName === IMPLICIT_ATTRIBUTE_NAME
-  ) {
+  if (isImplicitModelType(geodeObjectType) && attributeName === IMPLICIT_ATTRIBUTE_NAME) {
     return IMPLICIT_COLORMAP;
   }
   return DEFAULT_COLORMAP;
@@ -136,6 +136,7 @@ export {
   getPresetByName,
   getPresetsWithCurrentAtTop,
   getRGBPointsFromPreset,
+  isImplicitModelType,
 };
 
 export { default as colormaps } from "@ogw_front/assets/colormaps.json";
