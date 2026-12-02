@@ -2,15 +2,17 @@
 import { setTimeout as wait } from "node:timers/promises";
 
 // Third party imports
-import { type Mock, describe, expect, test, vi } from "vitest";
+import { type Mock, beforeEach, describe, expect, test, vi } from "vitest";
 import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
 import { sceneProvide, vuetify } from "@ogw_tests/utils";
 import FactorFilterPanel from "@ogw_front/components/FactorFilterPanel.vue";
+import { useScenesStore } from "@ogw_front/stores/scenes";
 
 const DATA_ID = "12345678901234567890123456789012";
+const OTHER_SCENE_DATA_ID = "99999999999999999999999999999999";
 const DEFAULT_VALUE = 0.5;
 const NEUTRAL_VALUE = 0;
 const DEBOUNCE_WAIT = 300;
@@ -20,7 +22,10 @@ type SetFactor = (ids: string[], factor: number) => Promise<void>;
 
 vi.mock(import("@ogw_front/stores/data") as Promise<unknown>, () => ({
   useDataStore: (): { registeredItems: { data_id: string; name: string }[] } => ({
-    registeredItems: [{ data_id: DATA_ID, name: "model" }],
+    registeredItems: [
+      { data_id: DATA_ID, name: "model" },
+      { data_id: OTHER_SCENE_DATA_ID, name: "other" },
+    ],
   }),
 }));
 vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, () => ({
@@ -60,6 +65,11 @@ async function settle(): Promise<void> {
 }
 
 describe("factor filter panel", () => {
+  beforeEach(() => {
+    // The panel is in scene_1, which does not show the other data
+    useScenesStore().contents = { scene_1: [DATA_ID], scene_2: [OTHER_SCENE_DATA_ID] };
+  });
+
   test(
     "applies the default factor once when opened",
     async () => {

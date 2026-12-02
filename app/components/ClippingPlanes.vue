@@ -14,6 +14,7 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DatasetOption } from "@ogw_front/types/props/components_tools";
 import SliceCard from "@ogw_front/components/SliceCard.vue";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
+import { sceneItems } from "@ogw_front/composables/scene_items";
 import { useClippingPlanesWidget } from "@ogw_front/composables/clipping_planes_widget";
 import { useClippingSlices } from "@ogw_front/composables/clipping_slices";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -25,10 +26,9 @@ interface Props {
   escapeFunction: () => void;
 }
 const { escapeFunction } = defineProps<Props>();
-
 const show = defineModel<boolean>("show", { default: false });
-const dataStore = useDataStore();
-const hybridViewerStore = useHybridViewerStore(useSceneId());
+const sceneId = useSceneId();
+const hybridViewerStore = useHybridViewerStore(sceneId);
 const targetAllVisible = ref<boolean>(true);
 const selectedDatasetIds = ref<DataId[]>([]);
 let lastItemId = 0;
@@ -40,13 +40,11 @@ function createPlane(origin: ClippingPlane["origin"], normal: number[]): Clippin
   return { id: newItemId(), origin, normal, opacity: DEFAULT_PLANE_OPACITY };
 }
 const planes = ref<ClippingPlane[]>([createPlane(undefined, [1, 0, 0])]);
-const allItems = computed(() => dataStore.registeredItems);
-const targetIds = computed<DataId[]>(() => {
-  if (targetAllVisible.value) {
-    return allItems.value.map((item) => item.data_id);
-  }
-  return selectedDatasetIds.value;
-});
+const allItems = computed(() => sceneItems(sceneId, useDataStore().registeredItems));
+const allIds = computed<DataId[]>(() => allItems.value.map((item) => item.data_id));
+const targetIds = computed<DataId[]>(() =>
+  targetAllVisible.value ? allIds.value : selectedDatasetIds.value,
+);
 const availableDatasets = computed<DatasetOption[]>(() =>
   allItems.value.map((item) => ({ title: item.name || item.data_id, value: item.data_id })),
 );
@@ -72,8 +70,7 @@ const {
 });
 
 function getUntargetedIds(): DataId[] {
-  const ids = allItems.value.map((item) => item.data_id);
-  return ids.filter((dataId) => !targetIds.value.includes(dataId));
+  return allIds.value.filter((dataId) => !targetIds.value.includes(dataId));
 }
 
 const {
@@ -146,9 +143,8 @@ async function resetClippingPlanes(): Promise<void> {
 }
 
 async function removeClippingPlanes(): Promise<void> {
-  const allIds = allItems.value.map((item) => item.data_id);
-  await hybridViewerStore.setClippingPlanes(allIds, []);
-  await removeSlices(allIds);
+  await hybridViewerStore.setClippingPlanes(allIds.value, []);
+  await removeSlices(allIds.value);
 }
 
 watch(widgetContainer, (container) => {
