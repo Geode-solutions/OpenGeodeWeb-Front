@@ -3,7 +3,7 @@ import viewer_schemas, {
   type ViewerSetBackgroundColorParams,
 } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { RGB_MAX } from "./constants";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import type { vtkGenericRenderWindow as VtkGenericRenderWindow } from "./vtk_types";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -24,10 +24,10 @@ function createLocalRenderWindow(): VtkGenericRenderWindow {
 }
 
 async function setBackgroundColor(
-  sceneId: SceneId,
+  viewerId: ViewerId,
   color: ViewerSetBackgroundColorParams["color"],
 ): Promise<void> {
-  const { genericRenderWindow, remoteRender } = useHybridViewerCore(sceneId);
+  const { genericRenderWindow, remoteRender } = useHybridViewerCore(viewerId);
   const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
   renderer.setBackground([color.red / RGB_MAX, color.green / RGB_MAX, color.blue / RGB_MAX]);
   const renderWindow = requireRenderWindow(genericRenderWindow).getRenderWindow();
@@ -35,7 +35,7 @@ async function setBackgroundColor(
   const viewerStore = useViewerStore();
   const schema = viewer_schemas.opengeodeweb_viewer.viewer.set_background_color;
   const params = {
-    scene_id: sceneId,
+    viewer_id: viewerId,
     color,
   };
   await viewerStore.request({

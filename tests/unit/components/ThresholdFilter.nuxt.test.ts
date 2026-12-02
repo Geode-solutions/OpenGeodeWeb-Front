@@ -1,13 +1,13 @@
 // Third party imports
 import { describe, expect, test, vi } from "vitest";
-import { flushPromises } from "@vue/test-utils";
-import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
 import { sceneProvide, vuetify } from "@ogw_tests/utils";
 import type { ThresholdAttribute } from "@ogw_internal/stores/hybrid_viewer/filters";
 import ThresholdCard from "@ogw_front/components/ThresholdCard.vue";
 import ThresholdFilter from "@ogw_front/components/ThresholdFilter.vue";
+import { flushPromises } from "@vue/test-utils";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 const DEBOUNCE_WAIT = 200;
 const LAST_STEP = 2;
@@ -43,7 +43,7 @@ vi.mock(import("@ogw_front/stores/data_style") as Promise<unknown>, () => ({
 }));
 vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, async () => {
   const { useHybridViewerFilters } = await import("@ogw_internal/stores/hybrid_viewer/filters");
-  const filters = useHybridViewerFilters("scene_1");
+  const filters = useHybridViewerFilters("viewer_1");
   return {
     useHybridViewerStore: (): typeof filters => ({
       ...filters,

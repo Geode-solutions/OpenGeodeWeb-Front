@@ -16,11 +16,11 @@ import ViewerOptionsSizeSlider from "@ogw_front/components/Viewer/Options/Slider
 import ViewerOptionsVisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
-const sceneId = useSceneId();
-const dataStyleStore = useDataStyleStore(sceneId);
-const hybridViewerStore = useHybridViewerStore(sceneId);
+const viewerId = useViewerId();
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
 const { applyBatchStyle } = useBatchStyle();
 
 interface Props {

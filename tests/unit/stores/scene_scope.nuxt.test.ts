@@ -10,27 +10,27 @@ function createInstance(): object {
 
 describe("scene scope", () => {
   afterEach(() => {
-    disposeSceneScope("scene_1");
-    disposeSceneScope("scene_2");
+    disposeSceneScope("viewer_1");
+    disposeSceneScope("viewer_2");
   });
 
   test("runInSceneScope returns one instance per scene", () => {
-    const first = runInSceneScope("scene_1", "slice", createInstance);
+    const first = runInSceneScope("viewer_1", "slice", createInstance);
 
-    expect(runInSceneScope("scene_1", "slice", createInstance)).toBe(first);
-    expect(runInSceneScope("scene_2", "slice", createInstance)).not.toBe(first);
+    expect(runInSceneScope("viewer_1", "slice", createInstance)).toBe(first);
+    expect(runInSceneScope("viewer_2", "slice", createInstance)).not.toBe(first);
   });
 
   test("disposeSceneScope recreates the instance", async () => {
     const source = ref(0);
     const spy = vi.fn<() => void>();
-    const first = runInSceneScope("scene_1", "slice", () => {
+    const first = runInSceneScope("viewer_1", "slice", () => {
       watch(source, spy);
       return {};
     });
-    disposeSceneScope("scene_1");
+    disposeSceneScope("viewer_1");
 
-    expect(runInSceneScope("scene_1", "slice", createInstance)).not.toBe(first);
+    expect(runInSceneScope("viewer_1", "slice", createInstance)).not.toBe(first);
 
     source.value += 1;
     await nextTick();

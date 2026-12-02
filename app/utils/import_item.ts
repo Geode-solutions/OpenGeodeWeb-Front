@@ -1,11 +1,10 @@
-// Third party imports
-import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import { consola } from "consola";
-
 // Local imports
 import { type LegacyDataId, fromLegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+// Third party imports
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import { consola } from "consola";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -36,7 +35,7 @@ async function addModelDetails(item: NewDataItem): Promise<unknown> {
 // The model components their style needs
 // NewDataItem has mutable array fields (mesh_components, collection_components), so it can't
 // Satisfy prefer-readonly-parameter-types deeply; left unfixed (same pattern as app/plugins/auto_store_register.ts).
-async function importDataItem(item: NewDataItem, sceneIds: readonly SceneId[]): Promise<DataId> {
+async function importDataItem(item: NewDataItem, viewerIds: readonly ViewerId[]): Promise<DataId> {
   const dataStore = useDataStore();
   const scenesStore = useScenesStore();
   if (item.nb_vertices === 0) {
@@ -54,8 +53,8 @@ async function importDataItem(item: NewDataItem, sceneIds: readonly SceneId[]): 
   await Promise.all([addDataTask, registerTask, addDataComponentsTask]);
   await Promise.all([
     addModelDetailsTask,
-    ...sceneIds.map(async (sceneId) => {
-      await scenesStore.addData(sceneId, item.data_id);
+    ...viewerIds.map(async (viewerId) => {
+      await scenesStore.addData(viewerId, item.data_id);
     }),
   ]);
   return item.data_id;
@@ -64,34 +63,34 @@ async function importDataItem(item: NewDataItem, sceneIds: readonly SceneId[]): 
 // Every item comes through here: from the back-end, which still names its data id `id`, or from a project
 async function importItemToScenes(
   imported: LegacyDataId<NewDataItem> | NewDataItem,
-  sceneIds: readonly SceneId[],
+  viewerIds: readonly ViewerId[],
 ): Promise<DataId> {
-  const dataId = await importDataItem(fromLegacyDataId(imported), sceneIds);
+  const dataId = await importDataItem(fromLegacyDataId(imported), viewerIds);
   return dataId;
 }
 
 // An imported data is new: it shows in the scene, and in the scenes linked to it on content
 async function importItem(
   imported: LegacyDataId<NewDataItem> | NewDataItem,
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): Promise<DataId> {
-  const dataId = await importItemToScenes(imported, [sceneId]);
+  const dataId = await importItemToScenes(imported, [viewerId]);
   return dataId;
 }
 
 // The scenes that show a data, from the contents of a project
 function scenesShowing(
-  contents: Readonly<Record<SceneId, readonly DataId[]>>,
+  contents: Readonly<Record<ViewerId, readonly DataId[]>>,
   dataId: DataId,
-): SceneId[] {
-  return Object.keys(contents).filter((sceneId) => (contents[sceneId] ?? []).includes(dataId));
+): ViewerId[] {
+  return Object.keys(contents).filter((viewerId) => (contents[viewerId] ?? []).includes(dataId));
 }
 
 // Each data is registered once, then added to the scenes that show it in the project
 // NewDataItem has mutable array fields (mesh_components, collection_components), so a readonly array of it can't satisfy prefer-readonly-parameter-types deeply; left unfixed (same pattern as app/plugins/auto_store_register.ts).
 async function importWorkflowFromSnapshot(
   items: readonly (LegacyDataId<NewDataItem> | NewDataItem)[],
-  contents: Readonly<Record<SceneId, readonly DataId[]>>,
+  contents: Readonly<Record<ViewerId, readonly DataId[]>>,
 ): Promise<DataId[]> {
   consola.debug("[importWorkflowFromSnapshot] start", { count: items?.length });
   const chunk_size = 5;
@@ -117,8 +116,8 @@ async function importWorkflowFromSnapshot(
   }
   await processChunk(0);
   await Promise.all(
-    Object.keys(contents).map(async (sceneId) => {
-      await useHybridViewerStore(sceneId).remoteRender();
+    Object.keys(contents).map(async (viewerId) => {
+      await useHybridViewerStore(viewerId).remoteRender();
     }),
   );
   consola.debug("[importWorkflowFromSnapshot] done", {

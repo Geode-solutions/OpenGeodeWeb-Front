@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import type { ModelId, SurfaceId } from "@ogw_front/types/identifiers";
-import type { CollectionComponent } from "@ogw_internal/stores/data/model/collections";
-import type { TabName } from "@ogw_front/types/ui";
 // oxlint-disable eslint/max-lines
 import type {
   AttributeColorMap,
@@ -15,13 +12,16 @@ import type {
   ColorRGBA,
   Visibility,
 } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ModelId, SurfaceId } from "@ogw_front/types/identifiers";
 import { type NonEmptyArray, isNonEmpty } from "@ogw_front/utils/arrays";
+import type { CollectionComponent } from "@ogw_internal/stores/data/model/collections";
+import type { TabName } from "@ogw_front/types/ui";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
   modelId: ModelId;
@@ -32,9 +32,9 @@ interface Props {
 }
 const { modelId, surfaceId, targetSurfaceIds, collections, activeTab } = defineProps<Props>();
 
-const sceneId = useSceneId();
-const dataStyleStore = useDataStyleStore(sceneId);
-const hybridViewerStore = useHybridViewerStore(sceneId);
+const viewerId = useViewerId();
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
 
 const referenceSurfaceId = computed<SurfaceId | undefined>(() =>
   collections ? targetSurfaceIds[0] : undefined,

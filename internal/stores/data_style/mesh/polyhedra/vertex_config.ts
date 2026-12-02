@@ -9,8 +9,8 @@ import type {
   AttributeStoredConfig,
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -42,9 +42,9 @@ interface UseMeshPolyhedraVertexAttributeConfigWriterReturn {
 }
 
 function useMeshPolyhedraVertexAttributeConfig(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshPolyhedraVertexAttributeConfigReturn {
-  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle(sceneId);
+  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle(viewerId);
   function meshPolyhedraVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshPolyhedraCommonStyle.meshPolyhedraColoring(meshId).vertex as AttributeState;
@@ -96,13 +96,13 @@ interface UseMeshPolyhedraVertexAttributeConfigValuesReturn {
 }
 
 function useMeshPolyhedraVertexAttributeConfigValues(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshPolyhedraVertexAttributeConfigValuesReturn {
   const {
     meshPolyhedraVertexAttributeName,
     meshPolyhedraVertexAttributeItem,
     meshPolyhedraVertexAttributeStoredConfig,
-  } = useMeshPolyhedraVertexAttributeConfig(sceneId);
+  } = useMeshPolyhedraVertexAttributeConfig(viewerId);
   function meshPolyhedraVertexAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshPolyhedraVertexAttributeName(meshId);
     const item = meshPolyhedraVertexAttributeItem(meshId);
@@ -129,9 +129,9 @@ function useMeshPolyhedraVertexAttributeConfigValues(
 }
 
 function useMeshPolyhedraVertexAttributeConfigWriter(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshPolyhedraVertexAttributeConfigWriterReturn {
-  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle(sceneId);
+  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle(viewerId);
   async function mutateMeshPolyhedraVertexStyle(
     meshId: MeshId,
     values: StyleValues,

@@ -4,8 +4,8 @@ import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_type
 import type { ModelId } from "@ogw_front/types/identifiers";
 import { physicalPropertiesViewId } from "@ogw_front/utils/treeview";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
   // The row of the model in the objects tree
@@ -15,8 +15,8 @@ const { model } = defineProps<Props>();
 const modelId = model.id;
 
 const dataStore = useDataStore();
-const sceneId = useSceneId();
-const treeviewStore = useTreeviewStore(sceneId);
+const viewerId = useViewerId();
+const treeviewStore = useTreeviewStore(viewerId);
 const physicalProperties = dataStore.refPhysicalProperties(modelId);
 
 // Shown only for a model carrying physical properties

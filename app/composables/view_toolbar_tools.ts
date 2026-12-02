@@ -1,6 +1,6 @@
 import type { PickedFieldType } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 interface ToolRefs {
@@ -54,8 +54,8 @@ function exclusiveTools(toolRefs: ToolRefs, pickingTools: Ref<boolean>[]): Ref<b
 
 // The toolbar tools are exclusive: opening one closes the others
 function useViewToolbarTools(): ViewToolbarTools {
-  const sceneId = useSceneId();
-  const hybridViewerStore = useHybridViewerStore(sceneId);
+  const viewerId = useViewerId();
+  const hybridViewerStore = useHybridViewerStore(viewerId);
   const viewerStore = useViewerStore();
   const { is_picking, is_zoom_box_active } = storeToRefs(hybridViewerStore);
   const { picking_mode } = storeToRefs(viewerStore);

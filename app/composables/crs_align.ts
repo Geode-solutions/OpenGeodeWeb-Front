@@ -2,7 +2,7 @@ import type { ComputedRef, Ref } from "vue";
 import { onKeyStroke, watchDebounced } from "@vueuse/core";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { CrsPoint } from "@ogw_front/composables/crs";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -91,7 +91,7 @@ function targetCrsPoints({ targetPoints }: AlignState): CrsPoint[] {
   return targetPoints.value.map((point) => ({ x: toNumber(point.x), y: toNumber(point.y) }));
 }
 
-async function preview(sceneId: SceneId, { sourcePoints, pickedZ }: AlignState): Promise<void> {
+async function preview(viewerId: ViewerId, { sourcePoints, pickedZ }: AlignState): Promise<void> {
   const points = sourcePoints.value
     .map((point, index) => ({
       x: toNumber(point.x),
@@ -103,7 +103,7 @@ async function preview(sceneId: SceneId, { sourcePoints, pickedZ }: AlignState):
     .map(({ x, y, z }) => ({ x, y, z }));
   await useViewerStore().request({
     schema: preview_schema,
-    params: { scene_id: sceneId, points, style: "points" },
+    params: { viewer_id: viewerId, points, style: "points" },
   });
 }
 
@@ -125,13 +125,13 @@ function placePickedPoint(
 }
 
 // Picking, preview and Escape follow the viewer while the alignment is mounted
-function followViewer(sceneId: SceneId, state: AlignState, reset: () => void): void {
+function followViewer(viewerId: ViewerId, state: AlignState, reset: () => void): void {
   const viewerStore = useViewerStore();
   watch(
     () => viewerStore.picked_point,
     (picked) => {
       // Only a pick made in the scene the alignment belongs to fills its points
-      if (state.pickingActive.value && viewerStore.picked_scene_id === sceneId) {
+      if (state.pickingActive.value && viewerStore.picked_viewer_id === viewerId) {
         placePickedPoint(state, picked);
       }
     },
@@ -140,7 +140,7 @@ function followViewer(sceneId: SceneId, state: AlignState, reset: () => void): v
   watchDebounced(
     state.sourcePoints,
     async () => {
-      await preview(sceneId, state);
+      await preview(viewerId, state);
     },
     {
       deep: true,
@@ -163,13 +163,13 @@ function followViewer(sceneId: SceneId, state: AlignState, reset: () => void): v
     reset();
     await viewerStore.request({
       schema: preview_schema,
-      params: { scene_id: sceneId, points: [], style: "points" },
+      params: { viewer_id: viewerId, points: [], style: "points" },
     });
   });
 }
 
 // Source points are picked on the data (only x and y are used) or typed, target points are typed
-function useCrsAlign(sceneId: SceneId): UseCrsAlignReturn {
+function useCrsAlign(viewerId: ViewerId): UseCrsAlignReturn {
   const viewerStore = useViewerStore();
   const state: AlignState = {
     sourcePoints: ref<EditablePoint[]>(emptyPoints()),
@@ -210,7 +210,7 @@ function useCrsAlign(sceneId: SceneId): UseCrsAlignReturn {
     state.pickedSources.value = notPicked();
   }
 
-  followViewer(sceneId, state, reset);
+  followViewer(viewerId, state, reset);
 
   return {
     sourcePoints: state.sourcePoints,

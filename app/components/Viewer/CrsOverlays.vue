@@ -24,6 +24,6 @@ const crsStore = useCrsStore();
     data-testid="crsAlignPanel"
     :escape-function="crsStore.closeCrsAlign"
   >
-    <CrsAlign v-if="crsStore.crsAlignSceneId" :scene-id="crsStore.crsAlignSceneId" />
+    <CrsAlign v-if="crsStore.crsAlignViewerId" :viewer-id="crsStore.crsAlignViewerId" />
   </ToolPanel>
 </template>

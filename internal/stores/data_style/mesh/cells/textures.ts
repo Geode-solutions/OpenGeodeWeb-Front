@@ -1,4 +1,3 @@
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Third party imports
 import viewer_schemas, {
   type MeshApplyTexturesParams,
@@ -6,13 +5,14 @@ import viewer_schemas, {
 
 // Local imports
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { useMeshCellsCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.apply_textures;
 
-export function useMeshCellsTexturesStyle(sceneId: SceneId): {
+export function useMeshCellsTexturesStyle(viewerId: ViewerId): {
   meshCellsTextures: (meshId: MeshId) => MeshApplyTexturesParams["textures"] | undefined;
   setMeshCellsTextures: (
     meshId: MeshId,
@@ -20,7 +20,7 @@ export function useMeshCellsTexturesStyle(sceneId: SceneId): {
   ) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshCellsCommonStyle = useMeshCellsCommonStyle(sceneId);
+  const meshCellsCommonStyle = useMeshCellsCommonStyle(viewerId);
 
   function meshCellsTextures(meshId: MeshId): MeshApplyTexturesParams["textures"] | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- textures shape is defined by the data style schema.
@@ -32,7 +32,7 @@ export function useMeshCellsTexturesStyle(sceneId: SceneId): {
     meshId: MeshId,
     textures: MeshApplyTexturesParams["textures"],
   ): Promise<unknown> {
-    const params = { scene_id: sceneId, id: meshId, textures };
+    const params = { viewer_id: viewerId, id: meshId, textures };
     const result = await viewerStore.request(
       {
         schema,

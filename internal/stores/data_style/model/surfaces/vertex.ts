@@ -2,7 +2,7 @@ import {
   type ComponentAttribute,
   useComponentAttribute,
 } from "@ogw_internal/stores/data_style/model/component_attribute";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelSurfacesCommonStyle } from "./common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -25,11 +25,13 @@ interface UseModelSurfacesVertexAttributeReturn {
 }
 
 // The coloring of the surfaces by an attribute of their vertexs
-function useModelSurfacesVertexAttribute(sceneId: SceneId): UseModelSurfacesVertexAttributeReturn {
+function useModelSurfacesVertexAttribute(
+  viewerId: ViewerId,
+): UseModelSurfacesVertexAttributeReturn {
   const dataStore = useDataStore();
-  const modelSurfacesCommonStyle = useModelSurfacesCommonStyle(sceneId);
+  const modelSurfacesCommonStyle = useModelSurfacesCommonStyle(viewerId);
   const attribute = useComponentAttribute({
-    sceneId,
+    viewerId,
     schema: viewer_schemas.opengeodeweb_viewer.model.surfaces.attribute.vertex.attribute,
     element: "vertex",
     coloring: modelSurfacesCommonStyle.modelSurfaceColoring,

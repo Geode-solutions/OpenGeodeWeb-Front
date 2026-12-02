@@ -2,7 +2,7 @@ import {
   type ModelComponentPointsStyle,
   useModelComponentPointsStyle,
 } from "@ogw_internal/stores/data_style/model/points/component";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 
 interface UseModelSurfacesPointsStyleReturn {
   modelSurfacePointsVisibility: ModelComponentPointsStyle["visibility"];
@@ -26,8 +26,8 @@ interface UseModelSurfacesPointsStyleReturn {
   applyModelSurfacesPointsStyle: ModelComponentPointsStyle["applyPointsStyle"];
 }
 
-export function useModelSurfacesPointsStyle(sceneId: SceneId): UseModelSurfacesPointsStyleReturn {
-  const points = useModelComponentPointsStyle(sceneId, "Surface");
+export function useModelSurfacesPointsStyle(viewerId: ViewerId): UseModelSurfacesPointsStyleReturn {
+  const points = useModelComponentPointsStyle(viewerId, "Surface");
   return {
     modelSurfacePointsVisibility: points.visibility,
     modelSurfacePointsSize: points.size,

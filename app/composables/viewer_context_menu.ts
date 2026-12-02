@@ -7,8 +7,8 @@ import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentMenuType } from "@ogw_front/stores/menu_helpers/types";
 import type { Pixels } from "@ogw_front/types/ui";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { TreeNodeId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { isModelComponentMenuType } from "@ogw_front/stores/menu_helpers/model";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -111,7 +111,7 @@ async function viewerMenuTarget(
 export function useViewerContextMenu(
   container: Readonly<Ref<HTMLElement | null | undefined>>,
   viewerUI: Readonly<ShallowRef<ViewerUIExposed | null>>,
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): {
   containerWidth: Ref<Pixels>;
   containerHeight: Ref<Pixels>;
@@ -125,7 +125,7 @@ export function useViewerContextMenu(
   function openMenuAt(event: MouseEvent, element: HTMLElement, target: MenuTarget): void {
     const rect = element.getBoundingClientRect();
     menuStore.openMenu({
-      scene_id: sceneId,
+      viewer_id: viewerId,
       id: target.id,
       x: event.clientX - rect.left,
       y: event.clientY - rect.top,

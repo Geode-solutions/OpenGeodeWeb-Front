@@ -1,7 +1,3 @@
-// Third party imports
-import { describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
-
 // Local imports
 import {
   IMAGE_TYPES,
@@ -9,20 +5,23 @@ import {
   mockViewer,
   sentRequests,
 } from "@ogw_tests/unit/stores/image_style_helpers";
+// Third party imports
+import { describe, expect, test, vi } from "vitest";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { importFile } from "@ogw_front/utils/import_workflow";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useScenesStore } from "@ogw_front/stores/scenes";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 vi.setConfig({ testTimeout: 10_000 });
 
 // Scene 1 is shown, without asking the viewer
 function showScene(): void {
   useScenesStore().$patch((state) => {
-    state.scenes = [{ id: "scene_1", name: "Scene 1", view_id: "view_scene_1" }];
-    state.contents = { scene_1: [] };
+    state.scenes = [{ id: "viewer_1", name: "Scene 1", view_id: "view_viewer_1" }];
+    state.contents = { viewer_1: [] };
   });
 }
 
@@ -53,15 +52,15 @@ describe("import file of a raster image", () => {
     dataStore.isRegistered = mockAs<typeof dataStore.isRegistered>(
       vi.fn<() => boolean>().mockReturnValue(true),
     );
-    const hybridViewerStore = useHybridViewerStore("scene_1");
+    const hybridViewerStore = useHybridViewerStore("viewer_1");
     const addItem = vi.fn<() => Promise<void>>().mockResolvedValue();
     hybridViewerStore.addItem = mockAs<typeof hybridViewerStore.addItem>(addItem);
     mockHybridVisibility();
     const request = mockViewer();
 
-    await expect(importFile("image.og_img2d", geode_object_type, "scene_1")).resolves.toStrictEqual(
-      [imageId],
-    );
+    await expect(
+      importFile("image.og_img2d", geode_object_type, "viewer_1"),
+    ).resolves.toStrictEqual([imageId]);
 
     const schemas = sentRequests(request).map(({ schema }) => schema);
 

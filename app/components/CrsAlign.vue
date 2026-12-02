@@ -3,7 +3,7 @@ import type { Count, Message } from "@ogw_front/types/ui";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import PickButton from "@ogw_front/components/PickButton.vue";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { useCrs } from "@ogw_front/composables/crs";
 import { useCrsAlign } from "@ogw_front/composables/crs_align";
 import { useCrsLinkCandidates } from "@ogw_front/composables/crs_link";
@@ -13,10 +13,10 @@ import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useLiveDataItem } from "@ogw_front/composables/live_data_item";
 
 interface Props {
-  sceneId: SceneId;
+  viewerId: ViewerId;
 }
 
-const { sceneId } = defineProps<Props>();
+const { viewerId } = defineProps<Props>();
 
 const feedbackStore = useFeedbackStore();
 const { alignCrs, followProject } = useCrs();
@@ -32,7 +32,7 @@ const {
   toSourceCrsPoints,
   toTargetCrsPoints,
   editSourcePoint,
-} = useCrsAlign(sceneId);
+} = useCrsAlign(viewerId);
 
 const targetCrs = ref<CRS | undefined>(undefined);
 const applying = ref(false);

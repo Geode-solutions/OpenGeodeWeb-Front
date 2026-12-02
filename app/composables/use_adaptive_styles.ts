@@ -3,9 +3,9 @@ import type { MaybeComputedElementRef } from "@vueuse/core";
 import type { Opacity } from "@geode/opengeodeweb-viewer/schema_types";
 import { consola } from "consola";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useTheme } from "vuetify";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 const LUMINANCE_THRESHOLD = 0.65;
 const ADAPTIVE_EXPONENT = 0.3;
@@ -107,10 +107,10 @@ function useSceneStores(): {
   hybridViewerStore: ReturnType<typeof useHybridViewerStore>;
   treeviewStore: ReturnType<typeof useTreeviewStore>;
 } {
-  const sceneId = useSceneId();
+  const viewerId = useViewerId();
   return {
-    hybridViewerStore: useHybridViewerStore(sceneId),
-    treeviewStore: useTreeviewStore(sceneId),
+    hybridViewerStore: useHybridViewerStore(viewerId),
+    treeviewStore: useTreeviewStore(viewerId),
   };
 }
 

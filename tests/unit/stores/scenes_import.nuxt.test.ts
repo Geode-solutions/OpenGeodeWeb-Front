@@ -36,12 +36,14 @@ describe("scenes store import state", () => {
     const scenesStore = useScenesStore();
     const { promise, resolve } = Promise.withResolvers<string>();
     const importing = scenesStore.whilePendingImport("BRep", "corbi.og_brep", promise);
-    useTreeviewStore("scene_1").selection = scenesStore.pendingImports.map((pending) => pending.id);
+    useTreeviewStore("viewer_1").selection = scenesStore.pendingImports.map(
+      (pending) => pending.id,
+    );
 
     resolve("done");
     await importing;
 
-    expect(useTreeviewStore("scene_1").selection).toStrictEqual([]);
+    expect(useTreeviewStore("viewer_1").selection).toStrictEqual([]);
   });
 
   test("clear forgets the pending imports", async () => {

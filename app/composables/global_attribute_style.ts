@@ -9,7 +9,7 @@ import {
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface MeshElement {
   // Element type of the store methods, e.g. "MeshPoints" for "setMeshPointsVertexAttributeRange"
@@ -35,8 +35,8 @@ function isColoring(value: unknown): value is { active?: ColoringType } {
 export function useGlobalAttributeStyle(
   dataIdRef: Ref<DataId | undefined>,
 ): AttributeColoringStyle {
-  const sceneId = useSceneId();
-  const dataStyleStore = useDataStyleStore(sceneId);
+  const viewerId = useViewerId();
+  const dataStyleStore = useDataStyleStore(viewerId);
 
   function meshColoring(
     dataId: DataId,

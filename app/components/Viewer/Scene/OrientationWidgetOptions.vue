@@ -4,16 +4,16 @@ import type { SceneOrientationWidget } from "@ogw_internal/stores/data_style/typ
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
   index: MenuItemIndex;
 }
 const { index } = defineProps<Props>();
 
-const sceneId = useSceneId();
-const dataStyleStore = useDataStyleStore(sceneId);
-const hybridViewerStore = useHybridViewerStore(sceneId);
+const viewerId = useViewerId();
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
 
 const orientationWidget = computed<SceneOrientationWidget>({
   get: () => dataStyleStore.sceneStyle.orientation_widget,

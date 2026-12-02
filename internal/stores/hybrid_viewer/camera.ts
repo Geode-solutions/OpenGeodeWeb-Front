@@ -10,7 +10,7 @@ import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { BlockIds } from "@geode/opengeodeweb-viewer/schema_types";
 import type { CameraOptions } from "./vtk_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { animateCameraOrientation } from "./camera_orientation";
 import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
@@ -40,12 +40,12 @@ function isCameraOptions(
   return CAMERA_OPTION_KEYS.every((key) => key in options);
 }
 
-function createHybridViewerCamera(sceneId: SceneId): HybridViewerCamera {
+function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
   const camera_options = reactive<Record<string, unknown>>({});
 
   // Moves the local and the viewer cameras, then the cameras of the linked scenes, which do not propagate back
   async function setCameraOptions(options: CameraOptions, propagate = true): Promise<void> {
-    const { genericRenderWindow, remoteRender } = useHybridViewerCore(sceneId);
+    const { genericRenderWindow, remoteRender } = useHybridViewerCore(viewerId);
     let sentOptions = options;
     if (genericRenderWindow.value) {
       const renderer = genericRenderWindow.value.getRenderer();
@@ -57,18 +57,18 @@ function createHybridViewerCamera(sceneId: SceneId): HybridViewerCamera {
     }
     await useViewerStore().request({
       schema: viewer_schemas.opengeodeweb_viewer.viewer.update_camera,
-      params: { scene_id: sceneId, camera_options: sentOptions },
+      params: { viewer_id: viewerId, camera_options: sentOptions },
     });
     await remoteRender();
     Object.assign(camera_options, sentOptions);
     if (propagate) {
       const scenesStore = await loadScenesStore();
-      await scenesStore.propagateCamera(sceneId);
+      await scenesStore.propagateCamera(viewerId);
     }
   }
 
   async function syncRemoteCameraAsync(): Promise<void> {
-    const { genericRenderWindow } = useHybridViewerCore(sceneId);
+    const { genericRenderWindow } = useHybridViewerCore(viewerId);
     const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
     await setCameraOptions(getCameraOptions(renderer.getActiveCamera()));
   }
@@ -79,14 +79,14 @@ function createHybridViewerCamera(sceneId: SceneId): HybridViewerCamera {
       try {
         await syncRemoteCameraAsync();
       } catch (error) {
-        reportError(`camera sync of scene ${sceneId}`, error);
+        reportError(`camera sync of scene ${viewerId}`, error);
       }
     })();
   }
 
   function setCamera(targetCameraOptions: CameraOptions): void {
-    const { genericRenderWindow, is_moving } = useHybridViewerCore(sceneId);
-    const imageStyle = getImageStyle(sceneId);
+    const { genericRenderWindow, is_moving } = useHybridViewerCore(viewerId);
+    const imageStyle = getImageStyle(viewerId);
     const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
     const camera = renderer.getActiveCamera();
     const startState = getCameraOptions(camera);
@@ -119,7 +119,7 @@ function createHybridViewerCamera(sceneId: SceneId): HybridViewerCamera {
   }
 
   function resetCamera(): void {
-    const { genericRenderWindow } = useHybridViewerCore(sceneId);
+    const { genericRenderWindow } = useHybridViewerCore(viewerId);
     const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
     renderer.resetCamera();
     const renderWindow = requireRenderWindow(genericRenderWindow).getRenderWindow();
@@ -128,8 +128,8 @@ function createHybridViewerCamera(sceneId: SceneId): HybridViewerCamera {
   }
 
   async function focusCameraOnObject(dataId: DataId, block_ids: BlockIds = []): Promise<void> {
-    const { genericRenderWindow } = useHybridViewerCore(sceneId);
-    const { hybridDb } = useHybridViewerScene(sceneId);
+    const { genericRenderWindow } = useHybridViewerCore(viewerId);
+    const { hybridDb } = useHybridViewerScene(viewerId);
     if (!hybridDb[dataId]) {
       return;
     }
@@ -156,7 +156,7 @@ function createHybridViewerCamera(sceneId: SceneId): HybridViewerCamera {
   }
 
   function setCameraOrientation(orientation: CameraOrientationKey): void {
-    animateCameraOrientation(sceneId, orientation, syncRemoteCamera);
+    animateCameraOrientation(viewerId, orientation, syncRemoteCamera);
   }
 
   return {
@@ -172,8 +172,8 @@ function createHybridViewerCamera(sceneId: SceneId): HybridViewerCamera {
 }
 
 // One instance per scene (runInSceneScope, rather than merged into the parent hybridViewer store) so sibling slices, e.g. viewport.ts and ruler.ts, can read camera_options/setCamera/syncRemoteCamera directly without importing the parent store and creating a cycle. A Pinia store would work too but its $id/$patch/... properties would leak into the composed store's spread and collapse its inferred type.
-function useHybridViewerCamera(sceneId: SceneId): HybridViewerCamera {
-  return runInSceneScope(sceneId, "hybridViewerCamera", () => createHybridViewerCamera(sceneId));
+function useHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
+  return runInSceneScope(viewerId, "hybridViewerCamera", () => createHybridViewerCamera(viewerId));
 }
 
 interface CameraSnapshot {
@@ -183,17 +183,17 @@ interface CameraSnapshot {
 
 // Each scene restores its own z-scaling: the linked scenes have theirs in the snapshot
 async function applySnapshot(
-  sceneId: SceneId,
+  viewerId: ViewerId,
   snapshot: CameraSnapshot | undefined,
 ): Promise<void> {
   if (!snapshot) {
     return;
   }
   if (typeof snapshot.zScale === "number") {
-    await useHybridViewerScene(sceneId).setZScaling(snapshot.zScale, false);
+    await useHybridViewerScene(viewerId).setZScaling(snapshot.zScale, false);
   }
   if (snapshot.camera_options) {
-    useHybridViewerCamera(sceneId).setCamera(snapshot.camera_options);
+    useHybridViewerCamera(viewerId).setCamera(snapshot.camera_options);
   }
 }
 export {

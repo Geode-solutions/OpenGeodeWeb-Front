@@ -54,4 +54,4 @@ export type {
   SceneStyle,
   StyleValues,
 };
-export type { SceneId } from "@ogw_front/types/identifiers";
+export type { ViewerId } from "@ogw_front/types/identifiers";

@@ -9,8 +9,8 @@ import type {
   AttributeStoredConfig,
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -41,8 +41,10 @@ interface UseMeshCellsCellAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useMeshCellsCellAttributeConfig(sceneId: SceneId): UseMeshCellsCellAttributeConfigReturn {
-  const meshCellsCommonStyle = useMeshCellsCommonStyle(sceneId);
+function useMeshCellsCellAttributeConfig(
+  viewerId: ViewerId,
+): UseMeshCellsCellAttributeConfigReturn {
+  const meshCellsCommonStyle = useMeshCellsCommonStyle(viewerId);
   function meshCellsCellAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.cell shape is defined by the data style schema.
     return meshCellsCommonStyle.meshCellsColoring(meshId).cell as AttributeState;
@@ -94,13 +96,13 @@ interface UseMeshCellsCellAttributeConfigValuesReturn {
 }
 
 function useMeshCellsCellAttributeConfigValues(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshCellsCellAttributeConfigValuesReturn {
   const {
     meshCellsCellAttributeName,
     meshCellsCellAttributeItem,
     meshCellsCellAttributeStoredConfig,
-  } = useMeshCellsCellAttributeConfig(sceneId);
+  } = useMeshCellsCellAttributeConfig(viewerId);
   function meshCellsCellAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshCellsCellAttributeName(meshId);
     const item = meshCellsCellAttributeItem(meshId);
@@ -127,9 +129,9 @@ function useMeshCellsCellAttributeConfigValues(
 }
 
 function useMeshCellsCellAttributeConfigWriter(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshCellsCellAttributeConfigWriterReturn {
-  const meshCellsCommonStyle = useMeshCellsCommonStyle(sceneId);
+  const meshCellsCommonStyle = useMeshCellsCommonStyle(viewerId);
   async function mutateMeshCellsCellStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await meshCellsCommonStyle.mutateMeshCellsStyle(meshId, {
       coloring: {

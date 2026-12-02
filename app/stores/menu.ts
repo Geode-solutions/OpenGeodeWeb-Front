@@ -3,7 +3,7 @@ import type { MenuItemIndex, Pixels } from "@ogw_front/types/ui";
 import type { MenuItems, MenuObjectType, MenuViewerObjectType } from "./menu_helpers/types.js";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { menusData } from "./menu_helpers/menus_data.js";
 
 interface MenuMetaData extends Partial<DataIdentified> {
@@ -14,7 +14,7 @@ interface MenuMetaData extends Partial<DataIdentified> {
 }
 
 interface OpenMenuOptions {
-  readonly scene_id: SceneId;
+  readonly viewer_id: ViewerId;
   readonly id: TreeNodeId;
   readonly x: Coordinate | undefined;
   readonly y: Coordinate | undefined;
@@ -45,7 +45,7 @@ export const useMenuStore = defineStore("menu", () => {
   const menus = shallowRef(menusData);
   const display_menu = ref(false);
   // The scene the menu is open for: only its own viewer UI shows it
-  const current_scene_id = ref<SceneId | undefined>(undefined);
+  const current_viewer_id = ref<ViewerId | undefined>(undefined);
   const current_id = ref<TreeNodeId | undefined>(undefined);
   const menuX = ref(0);
   const menuY = ref(0);
@@ -75,7 +75,7 @@ export const useMenuStore = defineStore("menu", () => {
 
   function closeMenu(): void {
     active_item_index.value = undefined;
-    current_scene_id.value = undefined;
+    current_viewer_id.value = undefined;
     current_id.value = undefined;
     current_meta_data.value = {};
     menuX.value = 0;
@@ -84,7 +84,7 @@ export const useMenuStore = defineStore("menu", () => {
   }
 
   function openMenu(options: OpenMenuOptions): void {
-    const { scene_id, id, x, y, width, height, top, left, meta_data } = options;
+    const { viewer_id, id, x, y, width, height, top, left, meta_data } = options;
     closeMenu();
 
     if (meta_data) {
@@ -94,7 +94,7 @@ export const useMenuStore = defineStore("menu", () => {
       }
     }
 
-    current_scene_id.value = scene_id;
+    current_viewer_id.value = viewer_id;
     current_id.value = id;
     current_meta_data.value = meta_data ?? {};
 
@@ -128,7 +128,7 @@ export const useMenuStore = defineStore("menu", () => {
 
   return {
     display_menu,
-    current_scene_id,
+    current_viewer_id,
     current_id,
     current_meta_data,
     menuX,

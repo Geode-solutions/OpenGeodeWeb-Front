@@ -7,7 +7,7 @@ import type {
 import type {
   ModelComponentStyleKey,
   ModelComponentTypeStyleKey,
-  SceneKeyed,
+  ViewerKeyed,
 } from "@ogw_internal/database/types";
 import {
   componentDataStyleDb,
@@ -15,7 +15,7 @@ import {
   writeTransaction,
 } from "@ogw_internal/database/accessors";
 import type { ModelComponentType } from "@ogw_front/types/model";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import merge from "lodash/merge";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 
@@ -52,8 +52,10 @@ interface UseModelComponentsPerComponentStyleMutationReturn {
   ) => Promise<void>;
 }
 
-function useModelComponentStyleMutations(sceneId: SceneId): UseModelComponentStyleMutationsReturn {
-  const dataStyleState = useDataStyleState(sceneId);
+function useModelComponentStyleMutations(
+  viewerId: ViewerId,
+): UseModelComponentStyleMutationsReturn {
+  const dataStyleState = useDataStyleState(viewerId);
   const componentDataStyleTable = componentDataStyleDb();
   const componentTypeDataStyleTable = componentTypeDataStyleDb();
 
@@ -63,9 +65,9 @@ function useModelComponentStyleMutations(sceneId: SceneId): UseModelComponentSty
     values: StyleValues,
   ): Promise<unknown> {
     dataStyleState.updateComponentStyleCache(modelId, componentId, values);
-    const key: ModelComponentStyleKey = [sceneId, modelId, componentId];
-    const entry: SceneKeyed<ModelComponentStyle> = (await componentDataStyleTable.get(key)) ?? {
-      scene_id: sceneId,
+    const key: ModelComponentStyleKey = [viewerId, modelId, componentId];
+    const entry: ViewerKeyed<ModelComponentStyle> = (await componentDataStyleTable.get(key)) ?? {
+      viewer_id: viewerId,
       id_model: modelId,
       id_component: componentId,
     };
@@ -80,11 +82,11 @@ function useModelComponentStyleMutations(sceneId: SceneId): UseModelComponentSty
   ): Promise<void> {
     dataStyleState.updateModelComponentTypeStyleCache(modelId, type, values);
     await writeTransaction([componentTypeDataStyleTable], async () => {
-      const key: ModelComponentTypeStyleKey = [sceneId, modelId, type];
-      const entry: SceneKeyed<ModelComponentTypeStyle> = (await componentTypeDataStyleTable.get(
+      const key: ModelComponentTypeStyleKey = [viewerId, modelId, type];
+      const entry: ViewerKeyed<ModelComponentTypeStyle> = (await componentTypeDataStyleTable.get(
         key,
       )) ?? {
-        scene_id: sceneId,
+        viewer_id: viewerId,
         id_model: modelId,
         type,
       };
@@ -99,8 +101,10 @@ function useModelComponentStyleMutations(sceneId: SceneId): UseModelComponentSty
   };
 }
 
-function useModelComponentsStyleMutation(sceneId: SceneId): UseModelComponentsStyleMutationReturn {
-  const dataStyleState = useDataStyleState(sceneId);
+function useModelComponentsStyleMutation(
+  viewerId: ViewerId,
+): UseModelComponentsStyleMutationReturn {
+  const dataStyleState = useDataStyleState(viewerId);
   const componentDataStyleTable = componentDataStyleDb();
 
   async function mutateComponentStyles(
@@ -111,14 +115,14 @@ function useModelComponentsStyleMutation(sceneId: SceneId): UseModelComponentsSt
     dataStyleState.bulkUpdateComponentStylesCache(modelId, componentIds, values);
     await writeTransaction([componentDataStyleTable], async () => {
       const keys: ModelComponentStyleKey[] = componentIds.map((componentId) => [
-        sceneId,
+        viewerId,
         modelId,
         componentId,
       ]);
       const existing = await componentDataStyleTable.bulkGet(keys);
       const updates = componentIds.map((componentId, index) => {
-        const style: SceneKeyed<ModelComponentStyle> = existing[index] ?? {
-          scene_id: sceneId,
+        const style: ViewerKeyed<ModelComponentStyle> = existing[index] ?? {
+          viewer_id: viewerId,
           id_model: modelId,
           id_component: componentId,
         };
@@ -136,9 +140,9 @@ function useModelComponentsStyleMutation(sceneId: SceneId): UseModelComponentsSt
 }
 
 function useModelComponentsPerComponentStyleMutation(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseModelComponentsPerComponentStyleMutationReturn {
-  const dataStyleState = useDataStyleState(sceneId);
+  const dataStyleState = useDataStyleState(viewerId);
   const componentDataStyleTable = componentDataStyleDb();
 
   async function bulkMutateComponentStylesPerComponent(
@@ -148,14 +152,14 @@ function useModelComponentsPerComponentStyleMutation(
     dataStyleState.bulkUpdateComponentStyleCache(modelId, componentUpdates);
     await writeTransaction([componentDataStyleTable], async () => {
       const keys: ModelComponentStyleKey[] = componentUpdates.map((update) => [
-        sceneId,
+        viewerId,
         modelId,
         update.id_component,
       ]);
       const existing = await componentDataStyleTable.bulkGet(keys);
       const updates = componentUpdates.map(({ id_component, values }, index) => {
-        const style: SceneKeyed<ModelComponentStyle> = existing[index] ?? {
-          scene_id: sceneId,
+        const style: ViewerKeyed<ModelComponentStyle> = existing[index] ?? {
+          viewer_id: viewerId,
           id_model: modelId,
           id_component,
         };

@@ -51,7 +51,7 @@ describe("overlapping picker", () => {
         is_viewable: true,
       },
     ]);
-    const dataStyleState = useDataStyleState("scene_1");
+    const dataStyleState = useDataStyleState("viewer_1");
     await Promise.all(
       [meshId, modelId, image2dId, image3dId].map(async (id) => {
         await dataStyleState.mutateStyle(id, { visibility: true });

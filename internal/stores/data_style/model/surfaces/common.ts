@@ -1,6 +1,6 @@
 import type { ModelId, SurfaceId } from "@ogw_front/types/identifiers";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import merge from "lodash/merge";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useModelCommonStyle } from "@ogw_internal/stores/data_style/model/common";
@@ -17,9 +17,9 @@ interface UseModelSurfacesCommonStyleReturn {
   mutateModelSurfacesTypeColoring: (modelId: ModelId, values: StyleValues) => Promise<void>;
 }
 
-export function useModelSurfacesCommonStyle(sceneId: SceneId): UseModelSurfacesCommonStyleReturn {
-  const dataStyleState = useDataStyleState(sceneId);
-  const modelCommonStyle = useModelCommonStyle(sceneId);
+export function useModelSurfacesCommonStyle(viewerId: ViewerId): UseModelSurfacesCommonStyleReturn {
+  const dataStyleState = useDataStyleState(viewerId);
+  const modelCommonStyle = useModelCommonStyle(viewerId);
 
   function modelSurfacesStyle(modelId: ModelId): StyleValues {
     return dataStyleState.getStyle(modelId).surfaces ?? {};

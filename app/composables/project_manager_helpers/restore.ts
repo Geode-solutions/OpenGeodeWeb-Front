@@ -1,4 +1,4 @@
-import { INITIAL_SCENE_ID, type ScenesSnapshot } from "@ogw_internal/stores/scenes/types";
+import { INITIAL_VIEWER_ID, type ViewersSnapshot } from "@ogw_internal/stores/scenes/types";
 import type { ProjectSnapshot } from "@ogw_front/composables/project_manager_helpers/types";
 import { fromLegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import { importProjectToViewer } from "@ogw_front/composables/project_manager_helpers/viewer_session";
@@ -13,9 +13,9 @@ import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
-type ScenesProject = ProjectSnapshot & { scenes: ScenesSnapshot };
+type ScenesProject = ProjectSnapshot & { scenes: ViewersSnapshot };
 
-// A project saved with a single scene opens as scene_1, showing all its data with the stores of that scene
+// A project saved with a single scene opens as viewer_1, showing all its data with the stores of that scene
 function withScenes(snapshot: ProjectSnapshot): ScenesProject {
   if (snapshot.scenes !== undefined) {
     return { ...snapshot, scenes: snapshot.scenes };
@@ -24,19 +24,19 @@ function withScenes(snapshot: ProjectSnapshot): ScenesProject {
   return {
     ...snapshot,
     scenes: {
-      scenes: [{ id: INITIAL_SCENE_ID, name: "Scene 1", view_id: "" }],
-      contents: { [INITIAL_SCENE_ID]: dataIds },
+      scenes: [{ id: INITIAL_VIEWER_ID, name: "Scene 1", view_id: "" }],
+      contents: { [INITIAL_VIEWER_ID]: dataIds },
       links: [],
-      lastUsedSceneId: INITIAL_SCENE_ID,
+      lastUsedViewerId: INITIAL_VIEWER_ID,
       counter: 1,
     },
-    [`treeview-${INITIAL_SCENE_ID}`]: snapshot.treeview,
-    [`hybridViewer-${INITIAL_SCENE_ID}`]: snapshot.hybridViewer,
-    [`dataStyle-${INITIAL_SCENE_ID}`]: snapshot.dataStyle,
+    [`treeview-${INITIAL_VIEWER_ID}`]: snapshot.treeview,
+    [`hybridViewer-${INITIAL_VIEWER_ID}`]: snapshot.hybridViewer,
+    [`dataStyle-${INITIAL_VIEWER_ID}`]: snapshot.dataStyle,
   };
 }
 
-function sceneIds(project: ScenesProject): string[] {
+function viewerIds(project: ScenesProject): string[] {
   return project.scenes.scenes.map((scene) => scene.id);
 }
 
@@ -55,24 +55,24 @@ function restoreCrs(snapshot: ProjectSnapshot): void {
 async function restoreData(project: ScenesProject): Promise<void> {
   const dataStore = useDataStore();
 
-  for (const sceneId of sceneIds(project)) {
-    useTreeviewStore(sceneId).importStores(project[`treeview-${sceneId}`]);
+  for (const viewerId of viewerIds(project)) {
+    useTreeviewStore(viewerId).importStores(project[`treeview-${viewerId}`]);
   }
   if (project.data !== undefined) {
     await dataStore.importStores(project.data);
   }
   await Promise.all(
-    sceneIds(project).map(async (sceneId) => {
-      await useHybridViewerStore(sceneId).initHybridViewer();
+    viewerIds(project).map(async (viewerId) => {
+      await useHybridViewerStore(viewerId).initHybridViewer();
     }),
   );
   await importWorkflowFromSnapshot(project.data?.items ?? [], project.scenes.contents);
 }
 
-async function restoreSceneView(project: ScenesProject, sceneId: string): Promise<void> {
-  const dataStyleStore = useDataStyleStore(sceneId);
-  await useHybridViewerStore(sceneId).importStores(project[`hybridViewer-${sceneId}`]);
-  const dataStyle = project[`dataStyle-${sceneId}`];
+async function restoreSceneView(project: ScenesProject, viewerId: string): Promise<void> {
+  const dataStyleStore = useDataStyleStore(viewerId);
+  await useHybridViewerStore(viewerId).importStores(project[`hybridViewer-${viewerId}`]);
+  const dataStyle = project[`dataStyle-${viewerId}`];
   if (dataStyle !== undefined) {
     await dataStyleStore.importStores(dataStyle);
   }
@@ -83,8 +83,8 @@ async function restoreViews(project: ScenesProject): Promise<void> {
   restoreCrs(project);
   await useBasemapStore().importStores(project.basemap);
   await Promise.all(
-    sceneIds(project).map(async (sceneId) => {
-      await restoreSceneView(project, sceneId);
+    viewerIds(project).map(async (viewerId) => {
+      await restoreSceneView(project, viewerId);
     }),
   );
 }
@@ -103,8 +103,8 @@ async function restoreProject(snapshot: ProjectSnapshot): Promise<void> {
   await restoreData(project);
   await restoreViews(project);
 
-  for (const sceneId of sceneIds(project)) {
-    useTreeviewStore(sceneId).finalizeImportSelection();
+  for (const viewerId of viewerIds(project)) {
+    useTreeviewStore(viewerId).finalizeImportSelection();
   }
   scenesStore.isImporting = false;
 }

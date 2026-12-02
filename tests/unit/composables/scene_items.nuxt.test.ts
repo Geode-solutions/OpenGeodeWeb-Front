@@ -17,11 +17,11 @@ describe("scene items", () => {
   test(
     "keeps the items of its scene only",
     () => {
-      useScenesStore().contents = { scene_1: ["a", "c"], scene_2: ["b"] };
+      useScenesStore().contents = { viewer_1: ["a", "c"], viewer_2: ["b"] };
 
-      expect(sceneItems("scene_1", ITEMS)).toStrictEqual([ITEMS[0], ITEMS[2]]);
-      expect(sceneItems("scene_2", ITEMS)).toStrictEqual([ITEMS[1]]);
-      expect(sceneItems("scene_3", ITEMS)).toStrictEqual([]);
+      expect(sceneItems("viewer_1", ITEMS)).toStrictEqual([ITEMS[0], ITEMS[2]]);
+      expect(sceneItems("viewer_2", ITEMS)).toStrictEqual([ITEMS[1]]);
+      expect(sceneItems("viewer_3", ITEMS)).toStrictEqual([]);
     },
     TIMEOUT,
   );

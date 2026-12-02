@@ -76,8 +76,8 @@ async function refresh(
   if (focus) {
     // The coordinates moved in every scene showing the item
     await Promise.all(
-      scenesShowing([item.data_id]).map(async (sceneId) => {
-        await useHybridViewerStore(sceneId).focusCameraOnObject(item.data_id);
+      scenesShowing([item.data_id]).map(async (viewerId) => {
+        await useHybridViewerStore(viewerId).focusCameraOnObject(item.data_id);
       }),
     );
   }

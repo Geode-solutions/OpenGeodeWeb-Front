@@ -2,7 +2,7 @@
 import type { CameraPositionId, CameraPositionName } from "@ogw_internal/database/types";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
 import type { CameraPositionRecord } from "@ogw_internal/database/tables/camera_positions";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { cameraPositionsDb } from "@ogw_internal/database/accessors.js";
 import { liveObservable } from "@ogw_front/utils/live_observable";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -40,10 +40,10 @@ export const useCameraManagerStore = defineStore("cameraManager", () => {
   }
 
   // The position applies to the given scene, and to the scenes linked to its camera
-  async function restoreCameraPosition(sceneId: SceneId, id: CameraPositionId): Promise<void> {
+  async function restoreCameraPosition(viewerId: ViewerId, id: CameraPositionId): Promise<void> {
     const position = await cameraPositionsTable.get(id);
     if (position) {
-      await useHybridViewerStore(sceneId).setCameraOptions(position.camera_options);
+      await useHybridViewerStore(viewerId).setCameraOptions(position.camera_options);
     }
   }
 

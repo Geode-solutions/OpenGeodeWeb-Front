@@ -1,7 +1,3 @@
-// Third party imports
-import { describe, expect, test, vi } from "vitest";
-import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
-
 // Local imports
 import type { CameraOptions, Vector3 } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import {
@@ -9,10 +5,13 @@ import {
   useHybridViewerZoomBox,
   viewportShapedBox,
 } from "@ogw_internal/stores/hybrid_viewer/zoom_box";
+// Third party imports
+import { describe, expect, test, vi } from "vitest";
 import { getCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera_animation";
 import { useHybridViewerCamera } from "@ogw_internal/stores/hybrid_viewer/camera";
 import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
 const DISTANCE = 100;
 const VIEW_ANGLE = 30;
@@ -82,12 +81,12 @@ describe("zoomToBox", () => {
         getActiveCamera: (): typeof camera => camera,
       }),
     };
-    const { genericRenderWindow } = useHybridViewerCore("scene_1");
+    const { genericRenderWindow } = useHybridViewerCore("viewer_1");
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     genericRenderWindow.value = renderWindow as never;
     const pick = vi.spyOn(useViewerStore(), "pick_world_position").mockResolvedValue(TARGET);
-    const setCamera = vi.spyOn(useHybridViewerCamera("scene_1"), "setCamera").mockReturnValue();
-    const zoomBox = useHybridViewerZoomBox("scene_1");
+    const setCamera = vi.spyOn(useHybridViewerCamera("viewer_1"), "setCamera").mockReturnValue();
+    const zoomBox = useHybridViewerZoomBox("viewer_1");
     zoomBox.is_zoom_box_active.value = true;
     const expected = computeZoomToBoxCamera(getCameraOptions(camera), HALF_BOX, VIEWPORT, TARGET);
 
@@ -95,7 +94,7 @@ describe("zoomToBox", () => {
 
     // Box center (150, 20) from the top-left corner is (150, 80) in VTK display coordinates.
     expect(pick).toHaveBeenCalledExactlyOnceWith(
-      "scene_1",
+      "viewer_1",
       HALF_BOX_CENTER_X,
       VIEWPORT.height - HALF_BOX_CENTER_Y,
     );

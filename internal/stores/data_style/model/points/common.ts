@@ -1,13 +1,13 @@
 import type { ModelId } from "@ogw_front/types/identifiers";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 
-export function useModelPointsCommonStyle(sceneId: SceneId): {
+export function useModelPointsCommonStyle(viewerId: ViewerId): {
   modelPointsStyle: (modelId: ModelId) => StyleValues;
   mutateModelPointsStyle: (modelId: ModelId, values: StyleValues) => Promise<unknown>;
 } {
-  const dataStyleState = useDataStyleState(sceneId);
+  const dataStyleState = useDataStyleState(viewerId);
 
   async function mutateModelPointsStyle(modelId: ModelId, values: StyleValues): Promise<unknown> {
     const result = await dataStyleState.mutateStyle(modelId, {

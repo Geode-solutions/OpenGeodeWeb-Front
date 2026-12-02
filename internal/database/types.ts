@@ -2,7 +2,7 @@ import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { PhysicalProperty } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 
 // A table of the database, by the store name Dexie knows it by
 type TableName = string;
@@ -23,22 +23,22 @@ type CameraPositionId = number;
 type CameraPositionName = string;
 
 // The record of the object tree configuration of a scene, keyed by the scene
-type TreeviewConfigId = SceneId;
+type TreeviewConfigId = ViewerId;
 
 // The style tables are keyed by scene: the same data can be styled differently in two scenes
-type SceneKeyed<Row> = Row & { scene_id: SceneId };
+type ViewerKeyed<Row> = Row & { viewer_id: ViewerId };
 
 // The key of a scene style row: its scene
-type SceneStyleKey = SceneId;
+type SceneStyleKey = ViewerId;
 
 // The key of a data style row: its scene and its data
-type DataStyleKey = [SceneId, DataId];
+type DataStyleKey = [ViewerId, DataId];
 
 // The key of a model component style row: its scene, its model and its component
-type ModelComponentStyleKey = [SceneId, ModelId, ModelComponentId];
+type ModelComponentStyleKey = [ViewerId, ModelId, ModelComponentId];
 
 // The key of a model component type style row: its scene, its model and its component type
-type ModelComponentTypeStyleKey = [SceneId, ModelId, ModelComponentType];
+type ModelComponentTypeStyleKey = [ViewerId, ModelId, ModelComponentType];
 
 // The key of a model physical property row: its model and the name of the property
 type ModelPhysicalPropertyKey = [ModelId, PhysicalProperty["name"]];
@@ -58,7 +58,7 @@ export type {
   ModelComponentStyleKey,
   ModelComponentTypeStyleKey,
   ModelPhysicalPropertyKey,
-  SceneKeyed,
+  ViewerKeyed,
   SceneStyleKey,
   SchemaDefinition,
   TableName,

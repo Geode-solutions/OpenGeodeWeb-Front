@@ -19,8 +19,8 @@ async function untilLoaded(_dataId: string, loading: Promise<void>): Promise<voi
   await loading;
 }
 
-function fakeSceneStore(storeId: string, sceneId: string): Record<string, unknown> {
-  const key = `${storeId}-${sceneId}`;
+function fakeSceneStore(storeId: string, viewerId: string): Record<string, unknown> {
+  const key = `${storeId}-${viewerId}`;
   const instance = fakeStores.get(key) ?? {
     $id: key,
     $dispose: vi.fn<() => void>(),
@@ -55,12 +55,12 @@ interface SentRequest {
 
 type Request = (request: SentRequest) => Promise<unknown>;
 
-// The viewer answers create_scene with a view of its own
+// The viewer answers create_viewer with a view of its own
 function mockViewer(): Mock<Request> {
   const viewerStore = useViewerStore();
   const request = vi.fn<Request>(async (sent) => {
     await Promise.resolve();
-    return { view_id: `view_${String(sent.params.scene_id)}` };
+    return { view_id: `view_${String(sent.params.viewer_id)}` };
   });
   viewerStore.request = mockAs<typeof viewerStore.request>(request);
   return request;
@@ -69,7 +69,7 @@ function mockViewer(): Mock<Request> {
 function sentTo(request: Mock<Request>, schema: { $id: string }): unknown[] {
   return request.mock.calls
     .filter(([sent]) => sent.schema.$id === schema.$id)
-    .map(([sent]) => sent.params.scene_id);
+    .map(([sent]) => sent.params.viewer_id);
 }
 
 const DATA_ITEM = {

@@ -1,5 +1,5 @@
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
-import type { SceneId } from "./types";
+import type { ViewerId } from "./types";
 import { isCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera";
 import { reportError } from "@ogw_internal/utils/error_feedback";
 import { toRaw } from "vue";
@@ -8,8 +8,8 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // The linked scenes take the z-scaling and the camera of the source scene, with propagate = false so that nothing
 // Comes back
 async function propagateToLinkedScenes(
-  linkedSceneIds: readonly SceneId[],
-  sourceId: SceneId,
+  linkedViewerIds: readonly ViewerId[],
+  sourceId: ViewerId,
 ): Promise<void> {
   const source = useHybridViewerStore(sourceId);
   // The camera options of a scene stay empty until its viewer has a camera
@@ -18,7 +18,7 @@ async function propagateToLinkedScenes(
     options = structuredClone(toRaw(source.camera_options));
   }
   await Promise.all(
-    linkedSceneIds.map(async (targetId) => {
+    linkedViewerIds.map(async (targetId) => {
       try {
         const target = useHybridViewerStore(targetId);
         if (target.zScale !== source.zScale) {
@@ -37,14 +37,14 @@ async function propagateToLinkedScenes(
 
 // A scene closed during a move leaves the scenes that followed it live with their local camera only: their viewer
 // Cameras take it, which brings their viewer images back
-function followersToSync(sceneId: SceneId, linkedSceneIds: readonly SceneId[]): SceneId[] {
-  if (!useHybridViewerStore(sceneId).is_moving) {
+function followersToSync(viewerId: ViewerId, linkedViewerIds: readonly ViewerId[]): ViewerId[] {
+  if (!useHybridViewerStore(viewerId).is_moving) {
     return [];
   }
-  return [...linkedSceneIds];
+  return [...linkedViewerIds];
 }
 
-async function syncFollowers(followerIds: readonly SceneId[]): Promise<void> {
+async function syncFollowers(followerIds: readonly ViewerId[]): Promise<void> {
   await Promise.all(
     followerIds.map(async (followerId) => {
       try {

@@ -18,18 +18,18 @@ import type {
 } from "@ogw_internal/database/tables/treeview_config";
 import { type Ref, ref, watch } from "vue";
 import type { TreeGroup, TreeNode, TreeViewIndex } from "@ogw_front/types/tree";
-import type { DataName } from "@ogw_front/types/data";
-import { consola } from "consola";
-
-// Not auto-fixable (eslint's sort-imports core rule has no autofixer) and this file's import order doesn't match its syntax-kind-then-alphabetical requirement - left as-is rather than manually reordered across the codebase for a purely cosmetic rule.
-// oxlint-disable eslint/sort-imports, eslint/max-lines
-import { defineStore } from "pinia";
 import {
   nextModelTreeColor,
   physicalPropertiesViewId,
   viewModelId,
 } from "@ogw_front/utils/treeview";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { DataName } from "@ogw_front/types/data";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import { consola } from "consola";
+
+// Not auto-fixable (eslint's sort-imports core rule has no autofixer) and this file's import order doesn't match its syntax-kind-then-alphabetical requirement - left as-is rather than manually reordered across the codebase for a purely cosmetic rule.
+// oxlint-disable eslint/sort-imports, eslint/max-lines
+import { defineStore } from "pinia";
 import { treeviewConfigDb } from "@ogw_internal/database/accessors";
 
 const PANEL_WIDTH = 300;
@@ -136,13 +136,13 @@ interface TreeviewStoreSetup {
   setScrollTop: (viewId: string, scrollTop: number) => void;
   setOpened: (viewId: string, opened: readonly string[]) => void;
   setRowHeights: (heights: readonly number[]) => void;
-  exportStores: () => Omit<TreeviewConfigRecord, "scene_id">;
+  exportStores: () => Omit<TreeviewConfigRecord, "viewer_id">;
   finalizeImportSelection: () => void;
   clear: () => void;
 }
 
 // oxlint-disable-next-line max-lines-per-function, max-statements
-function setupTreeviewStore(sceneId: SceneId): TreeviewStoreSetup {
+function setupTreeviewStore(viewerId: ViewerId): TreeviewStoreSetup {
   const items = ref<TreeviewGroup[]>([]);
   const selection = ref<DataId[]>([]);
   const activeItems = ref<TreeNodeId[]>([]);
@@ -158,7 +158,7 @@ function setupTreeviewStore(sceneId: SceneId): TreeviewStoreSetup {
 
   async function loadConfig(): Promise<void> {
     try {
-      const config = await treeviewConfigTable.get(sceneId);
+      const config = await treeviewConfigTable.get(viewerId);
       if (config?.opened_views) {
         opened_views.value = withModelTreeColors(config.opened_views);
       }
@@ -194,7 +194,7 @@ function setupTreeviewStore(sceneId: SceneId): TreeviewStoreSetup {
       // Best-effort persistence: a failure is logged, not thrown.
       try {
         await treeviewConfigTable.put({
-          scene_id: sceneId,
+          viewer_id: viewerId,
           opened_views: clean_opened_views,
           panelWidth: panelWidth.value,
           additionalPanelWidth: additionalPanelWidth.value,
@@ -476,7 +476,7 @@ function setupTreeviewStore(sceneId: SceneId): TreeviewStoreSetup {
     rowHeights.value = [...heights];
   }
 
-  function exportStores(): Omit<TreeviewConfigRecord, "scene_id"> {
+  function exportStores(): Omit<TreeviewConfigRecord, "viewer_id"> {
     return {
       opened_views: opened_views.value,
       panelWidth: panelWidth.value,
@@ -545,14 +545,14 @@ function setupTreeviewStore(sceneId: SceneId): TreeviewStoreSetup {
 type TreeviewStoreDefinition = ReturnType<typeof defineStore<string, TreeviewStoreSetup>>;
 
 // A scene keeps the store definition it was given first
-const treeviewStoreDefinitions = new Map<SceneId, TreeviewStoreDefinition>();
+const treeviewStoreDefinitions = new Map<ViewerId, TreeviewStoreDefinition>();
 
 // Each scene has its own tree view: its items, opened views and selection
-function useTreeviewStore(sceneId: SceneId): ReturnType<TreeviewStoreDefinition> {
-  let definition = treeviewStoreDefinitions.get(sceneId);
+function useTreeviewStore(viewerId: ViewerId): ReturnType<TreeviewStoreDefinition> {
+  let definition = treeviewStoreDefinitions.get(viewerId);
   if (!definition) {
-    definition = defineStore(`treeview-${sceneId}`, () => setupTreeviewStore(sceneId));
-    treeviewStoreDefinitions.set(sceneId, definition);
+    definition = defineStore(`treeview-${viewerId}`, () => setupTreeviewStore(viewerId));
+    treeviewStoreDefinitions.set(viewerId, definition);
   }
   return definition();
 }

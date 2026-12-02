@@ -82,9 +82,9 @@ function useOpenCrsAlignment(): (target: Pick<CrsItem, "data_id">) => Promise<vo
     // The panel needs the whole data: a linked data is only known by its CRS fields
     const full = await dataStore.item(target.data_id);
     // The scene that asked for the CRS edit, else the first one showing the data
-    const sceneId = crsStore.crsEditSceneId ?? scenesShowing([target.data_id])[0];
-    if (sceneId !== undefined) {
-      crsStore.openCrsAlign(full, sceneId);
+    const viewerId = crsStore.crsEditViewerId ?? scenesShowing([target.data_id])[0];
+    if (viewerId !== undefined) {
+      crsStore.openCrsAlign(full, viewerId);
     }
   };
 }

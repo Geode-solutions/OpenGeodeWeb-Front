@@ -1,16 +1,16 @@
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { useModelEdgesCommonStyle } from "./common";
 import { useModelEdgesVisibilityStyle } from "./visibility";
 import { useModelEdgesWidthStyle } from "./width";
 
 export function useModelEdgesStyle(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): ReturnType<typeof useModelEdgesCommonStyle> &
   ReturnType<typeof useModelEdgesVisibilityStyle> &
   ReturnType<typeof useModelEdgesWidthStyle> {
-  const modelEdgesCommonStyle = useModelEdgesCommonStyle(sceneId);
-  const modelEdgesVisibilityStyle = useModelEdgesVisibilityStyle(sceneId);
-  const modelEdgesWidthStyle = useModelEdgesWidthStyle(sceneId);
+  const modelEdgesCommonStyle = useModelEdgesCommonStyle(viewerId);
+  const modelEdgesVisibilityStyle = useModelEdgesVisibilityStyle(viewerId);
+  const modelEdgesWidthStyle = useModelEdgesWidthStyle(viewerId);
 
   return {
     ...modelEdgesCommonStyle,

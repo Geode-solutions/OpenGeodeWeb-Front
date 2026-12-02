@@ -14,7 +14,7 @@ function view(
 ):
   | { type: string; model_id?: string; title: string; color?: string; collapsed?: boolean }
   | undefined {
-  return useTreeviewStore("scene_1").opened_views.find((openedView) => openedView.id === id);
+  return useTreeviewStore("viewer_1").opened_views.find((openedView) => openedView.id === id);
 }
 
 describe("treeview store physical properties tree", () => {
@@ -23,7 +23,7 @@ describe("treeview store physical properties tree", () => {
   });
 
   test("the physical properties of a model open in their own tree, closed by the same button", () => {
-    const treeviewStore = useTreeviewStore("scene_1");
+    const treeviewStore = useTreeviewStore("viewer_1");
     treeviewStore.displayPhysicalPropertiesTree(MODEL_ID, "corbi", "BRep");
 
     expect(view(PHYSICAL_PROPERTIES_VIEW_ID)).toMatchObject({
@@ -40,7 +40,7 @@ describe("treeview store physical properties tree", () => {
   });
 
   test("the trees of a model share its color, other models get another one", () => {
-    const treeviewStore = useTreeviewStore("scene_1");
+    const treeviewStore = useTreeviewStore("viewer_1");
     treeviewStore.displayPhysicalPropertiesTree(MODEL_ID, "corbi", "BRep");
     treeviewStore.displayAdditionalTree(OTHER_MODEL_ID, "cube", "BRep");
     treeviewStore.displayAdditionalTree(MODEL_ID, "corbi", "BRep");
@@ -54,7 +54,7 @@ describe("treeview store physical properties tree", () => {
   });
 
   test("it collapses with the model trees", () => {
-    const treeviewStore = useTreeviewStore("scene_1");
+    const treeviewStore = useTreeviewStore("viewer_1");
     treeviewStore.displayAdditionalTree(MODEL_ID, "corbi", "BRep");
     treeviewStore.displayPhysicalPropertiesTree(MODEL_ID, "corbi", "BRep");
     treeviewStore.setAllCollapsed(true);
@@ -64,7 +64,7 @@ describe("treeview store physical properties tree", () => {
   });
 
   test("renaming the model renames both its trees", () => {
-    const treeviewStore = useTreeviewStore("scene_1");
+    const treeviewStore = useTreeviewStore("viewer_1");
     treeviewStore.displayAdditionalTree(MODEL_ID, "corbi", "BRep");
     treeviewStore.displayPhysicalPropertiesTree(MODEL_ID, "corbi", "BRep");
     treeviewStore.renameItem(MODEL_ID, "picasso");

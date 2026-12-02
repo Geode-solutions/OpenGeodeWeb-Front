@@ -8,10 +8,10 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Stores the attribute coloring of components, and sends it to the viewer
 export function useComponentAttributeSend(
-  { sceneId, schema }: ComponentAttributeConfig,
+  { viewerId, schema }: ComponentAttributeConfig,
   { mutateStyle, mutateStoredConfig }: ReturnType<typeof useComponentAttributeMutations>,
 ): ComponentAttribute["setAttribute"] {
-  const { seriesArrayName } = useAttributeTimeStepStyle(sceneId);
+  const { seriesArrayName } = useAttributeTimeStepStyle(viewerId);
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
 
@@ -29,7 +29,7 @@ export function useComponentAttributeSend(
     const result = await viewerStore.request({
       schema,
       params: {
-        scene_id: sceneId,
+        viewer_id: viewerId,
         id: modelId,
         block_ids,
         name: seriesArrayName(modelId, schema.$id, name),

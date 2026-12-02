@@ -15,7 +15,7 @@ import ViewerObjectTreeLayout from "@ogw_front/components/Viewer/ObjectTree/Layo
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMenuStore } from "@ogw_front/stores/menu";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Props of the interface laid over the viewer
@@ -35,12 +35,12 @@ const emit = defineEmits<ViewerUiEmits>();
 const menuStore = useMenuStore();
 const crsStore = useCrsStore();
 const viewerStore = useViewerStore();
-const sceneId = useSceneId();
-const hybridViewerStore = useHybridViewerStore(sceneId);
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 // The sharper map of the visible area follows the camera of this viewer
-useBasemapDetailStore(sceneId);
+useBasemapDetailStore(viewerId);
 onBeforeUnmount(() => {
-  disposeBasemapDetailStore(sceneId);
+  disposeBasemapDetailStore(viewerId);
 });
 
 const hoverHighlightLabel = computed(
@@ -91,7 +91,7 @@ function get_block_id(x: Coordinate, y: Coordinate): Promise<BlockIdResult> {
     ?.closest?.('[data-testid="hybridViewer"]')
     ?.getBoundingClientRect() ||
     document
-      .querySelector(`[data-scene-id="${sceneId}"] [data-testid="hybridViewer"]`)
+      .querySelector(`[data-viewer-id="${viewerId}"] [data-testid="hybridViewer"]`)
       ?.getBoundingClientRect() || {
       left: 0,
       top: 0,
@@ -115,7 +115,7 @@ defineExpose({ get_block_id });
     @show-menu="(args) => emit('show-menu', args)"
   />
   <ViewerContextMenu
-    v-if="displayMenu && menuStore.current_scene_id === sceneId"
+    v-if="displayMenu && menuStore.current_viewer_id === viewerId"
     :id="menuStore.current_id ?? ''"
     :x="menuStore.menuX"
     :y="menuStore.menuY"
@@ -135,7 +135,7 @@ defineExpose({ get_block_id });
 
   <v-fade-transition group>
     <ToolActiveChip
-      v-if="viewerStore.picking_mode && crsStore.crsAlignSceneId === sceneId"
+      v-if="viewerStore.picking_mode && crsStore.crsAlignViewerId === viewerId"
       key="picking"
       data-testid="pickingActiveChip"
       label="Picking active — click in the viewer"

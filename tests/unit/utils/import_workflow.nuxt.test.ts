@@ -19,8 +19,8 @@ vi.setConfig({ testTimeout: 10_000 });
 // Scene 1 is shown, without asking the viewer
 function showScene(): void {
   useScenesStore().$patch((state) => {
-    state.scenes = [{ id: "scene_1", name: "Scene 1", view_id: "view_scene_1" }];
-    state.contents = { scene_1: ["brep_id"] };
+    state.scenes = [{ id: "viewer_1", name: "Scene 1", view_id: "view_viewer_1" }];
+    state.contents = { viewer_1: ["brep_id"] };
   });
 }
 
@@ -36,8 +36,8 @@ function setup(): {
   const calls: string[] = [];
   const backStore = useBackStore();
   const dataStore = useDataStore();
-  const dataStyleStore = useDataStyleStore("scene_1");
-  const hybridViewerStore = useHybridViewerStore("scene_1");
+  const dataStyleStore = useDataStyleStore("viewer_1");
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   const request = vi.fn().mockResolvedValue({ id: "brep_id", viewer_object_type: "model" });
   const applyDefaultStyle = vi.fn().mockImplementation(() => {
     calls.push("style");
@@ -63,7 +63,7 @@ function setup(): {
     }),
   );
   const viewerStore = useViewerStore();
-  viewerStore.request = mockAs<typeof viewerStore.request>(vi.fn(() => calls.push("add_to_scene")));
+  viewerStore.request = mockAs<typeof viewerStore.request>(vi.fn(() => calls.push("add")));
   dataStyleStore.applyDefaultStyle =
     mockAs<typeof dataStyleStore.applyDefaultStyle>(applyDefaultStyle);
   dataStyleStore.addDataStyle = mockAs<typeof dataStyleStore.addDataStyle>(addDataStyle);
@@ -85,7 +85,7 @@ describe("apply time series workflow", () => {
       expect.objectContaining({ params: { id: "brep_id", filename: "time_series.pvd" } }),
     );
     // The geometry is unchanged: the local actor (and the camera) are kept
-    expect(calls).toStrictEqual(["deregister", "register", "add_to_scene", "style"]);
+    expect(calls).toStrictEqual(["deregister", "register", "add", "style"]);
     expect(applyDefaultStyle).toHaveBeenCalledWith("brep_id");
     expect(remoteRender).toHaveBeenCalledWith();
   });
@@ -108,7 +108,7 @@ describe("reload object", () => {
     await reloadObject("brep_id");
 
     expect(request).not.toHaveBeenCalled();
-    expect(calls).toStrictEqual(["deregister", "register", "add_to_scene", "style"]);
+    expect(calls).toStrictEqual(["deregister", "register", "add", "style"]);
     expect(applyDefaultStyle).toHaveBeenCalledWith("brep_id");
     expect(remoteRender).toHaveBeenCalledWith();
   });
@@ -118,7 +118,7 @@ describe("reload object", () => {
 
     await reloadObject("brep_id", { rebuildActor: true });
 
-    expect(calls).toStrictEqual(["deregister", "register", "add_to_scene", "hybrid", "style"]);
+    expect(calls).toStrictEqual(["deregister", "register", "add", "hybrid", "style"]);
   });
 });
 
@@ -142,7 +142,7 @@ describe("import workflow", () => {
           { filename: "broken.vtu", geode_object_type: "TetrahedralSolid3D" },
           { filename: "model.og_brep", geode_object_type: "BRep" },
         ],
-        "scene_1",
+        "viewer_1",
       ),
     ).rejects.toThrow("1 file(s) could not be imported");
     expect(dataStore.addItem).toHaveBeenCalledWith(
@@ -172,7 +172,7 @@ describe("import workflow", () => {
         { filename: "first.vtu", geode_object_type: "TetrahedralSolid3D" },
         { filename: "second.vtu", geode_object_type: "TetrahedralSolid3D" },
       ],
-      "scene_1",
+      "viewer_1",
     );
 
     expect(ids).toStrictEqual(["first_a", "first_b", "second"]);
@@ -183,11 +183,11 @@ describe("import workflow", () => {
       data: [{ id: "model.og_brep", name: "model", viewer_object_type: "mesh" }],
     });
     useScenesStore().$patch((state) => {
-      state.scenes.push({ id: "scene_2", name: "Scene 2", view_id: "view_scene_2" });
-      state.contents.scene_2 = [];
-      state.links = [{ id: "link_1", sceneIds: ["scene_1", "scene_2"], channels: ["content"] }];
+      state.scenes.push({ id: "viewer_2", name: "Scene 2", view_id: "view_viewer_2" });
+      state.contents.viewer_2 = [];
+      state.links = [{ id: "link_1", viewerIds: ["viewer_1", "viewer_2"], channels: ["content"] }];
     });
-    const viewers = ["scene_1", "scene_2"].map((id) => {
+    const viewers = ["viewer_1", "viewer_2"].map((id) => {
       const store = useHybridViewerStore(id);
       store.resetCamera = mockAs<typeof store.resetCamera>(vi.fn());
       store.remoteRender = mockAs<typeof store.remoteRender>(vi.fn());
@@ -201,7 +201,7 @@ describe("import workflow", () => {
       }),
     );
 
-    await importWorkflow([{ filename: "model.og_brep", geode_object_type: "BRep" }], "scene_1");
+    await importWorkflow([{ filename: "model.og_brep", geode_object_type: "BRep" }], "viewer_1");
 
     for (const store of viewers) {
       expect(store.resetCamera).toHaveBeenCalledWith();
@@ -227,7 +227,7 @@ describe("import file", () => {
       vi.fn().mockResolvedValue(false),
     );
 
-    const ids = await importFile("several.vtp", "PolygonalSurface3D", "scene_1");
+    const ids = await importFile("several.vtp", "PolygonalSurface3D", "viewer_1");
 
     expect(ids).toStrictEqual(["surface", "curve"]);
     expect(dataStore.addItem).toHaveBeenCalledWith(expect.objectContaining({ data_id: "surface" }));

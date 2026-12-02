@@ -62,12 +62,12 @@ async function flush(): Promise<void> {
 
 // Changes the camera: it is not at rest until the delay has passed
 function moveCamera(): void {
-  const hybridViewerStore = useHybridViewerStore("scene_1");
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   hybridViewerStore.is_moving = true;
 }
 
 function zoomCamera(factor: number): void {
-  const camera = useHybridViewerStore("scene_1").camera_options;
+  const camera = useHybridViewerStore("viewer_1").camera_options;
   Object.assign(camera, {
     position: [0, 0, 100 * factor],
     distance: 100 * factor,
@@ -75,7 +75,7 @@ function zoomCamera(factor: number): void {
 }
 
 function panCameraSlightly(): void {
-  const camera = useHybridViewerStore("scene_1").camera_options;
+  const camera = useHybridViewerStore("viewer_1").camera_options;
   Object.assign(camera, { position: [5, 5, 100], focal_point: [5, 5, 0] });
 }
 
@@ -212,9 +212,9 @@ describe("basemap detail store", () => {
     dataStore.deregisterObject = mockAs<typeof dataStore.deregisterObject>(deregisterObject);
     // Scene 1 is shown, without asking the viewer
     useScenesStore().$patch({
-      scenes: [{ id: "scene_1", name: "Scene 1", view_id: "view_scene_1" }],
+      scenes: [{ id: "viewer_1", name: "Scene 1", view_id: "view_viewer_1" }],
     });
-    const hybridViewerStore = useHybridViewerStore("scene_1");
+    const hybridViewerStore = useHybridViewerStore("viewer_1");
     hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(
       vi.fn().mockResolvedValue(undefined),
     );
@@ -231,7 +231,7 @@ describe("basemap detail store", () => {
       },
     });
     const basemap = useBasemapStore();
-    const detail = useBasemapDetailStore("scene_1");
+    const detail = useBasemapDetailStore("viewer_1");
     await basemap.setMaps(["satellite"]);
     await flush();
     backRequest.mockClear();

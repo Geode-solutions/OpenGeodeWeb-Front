@@ -11,9 +11,9 @@ import ViewerObjectTreeBox from "@ogw_front/components/Viewer/ObjectTree/Box.vue
 import { useAdaptiveStyles } from "@ogw_front/composables/use_adaptive_styles";
 import { useModelHeaderHover } from "@ogw_front/composables/model_header_hover";
 import { useModelTreeDrag } from "@ogw_front/composables/model_tree_drag";
-import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // The props of the layout of the objects tree and of the model trees
 
@@ -33,8 +33,8 @@ interface ObjectTreeLayoutProps {
 }
 const { containerWidth } = defineProps<ObjectTreeLayoutProps>();
 
-const sceneId = useSceneId();
-const treeviewStore = useTreeviewStore(sceneId);
+const viewerId = useViewerId();
+const treeviewStore = useTreeviewStore(viewerId);
 const scenesStore = useScenesStore();
 const { onModelHeaderEnter, onModelHeaderLeave } = useModelHeaderHover();
 const { draggedId, dropTargetId, onDragStart, onDragOver, onDragEnd, onDrop, dropSide } =

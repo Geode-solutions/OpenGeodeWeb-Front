@@ -18,8 +18,8 @@ vi.setConfig({ testTimeout: 10_000 });
 // Scene 1 is shown, without asking the viewer
 function showScene(): void {
   useScenesStore().$patch((state) => {
-    state.scenes = [{ id: "scene_1", name: "Scene 1", view_id: "view_scene_1" }];
-    state.contents = { scene_1: [] };
+    state.scenes = [{ id: "viewer_1", name: "Scene 1", view_id: "view_viewer_1" }];
+    state.contents = { viewer_1: [] };
   });
 }
 
@@ -30,8 +30,8 @@ function setup(): { request: Mock; addHybridItem: Mock } {
   showScene();
   const backStore = useBackStore();
   const dataStore = useDataStore();
-  const dataStyleStore = useDataStyleStore("scene_1");
-  const hybridViewerStore = useHybridViewerStore("scene_1");
+  const dataStyleStore = useDataStyleStore("viewer_1");
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   const request = vi.fn().mockResolvedValue({ data: [SURFACE] });
   const addHybridItem = vi.fn();
   backStore.request = mockAs<typeof backStore.request>(request);
@@ -56,7 +56,7 @@ function setup(): { request: Mock; addHybridItem: Mock } {
 }
 
 function isLoading(dataId: string): boolean | undefined {
-  return useTreeviewStore("scene_1")
+  return useTreeviewStore("viewer_1")
     .items.flatMap((group) => group.children)
     .find((child) => child.id === dataId)?.loading;
 }
@@ -69,7 +69,7 @@ describe("import progress in the object tree", () => {
     const { promise, resolve } = Promise.withResolvers<unknown>();
     request.mockReturnValueOnce(promise);
 
-    const importing = importFile("folder/surface.vtp", "PolygonalSurface3D", "scene_1");
+    const importing = importFile("folder/surface.vtp", "PolygonalSurface3D", "viewer_1");
 
     expect(useScenesStore().pendingImports).toStrictEqual([
       expect.objectContaining({
@@ -89,7 +89,7 @@ describe("import progress in the object tree", () => {
     const { request } = setup();
     request.mockRejectedValueOnce(new Error("conversion failed"));
 
-    await expect(importFile("broken.vtp", "PolygonalSurface3D", "scene_1")).rejects.toThrow(
+    await expect(importFile("broken.vtp", "PolygonalSurface3D", "viewer_1")).rejects.toThrow(
       "conversion failed",
     );
     expect(useScenesStore().pendingImports).toStrictEqual([]);
@@ -103,7 +103,7 @@ describe("import progress in the object tree", () => {
       loadingStates.push(isLoading("slow_surface"));
     });
 
-    await importFile("surface.vtp", "PolygonalSurface3D", "scene_1");
+    await importFile("surface.vtp", "PolygonalSurface3D", "viewer_1");
 
     expect(loadingStates).toStrictEqual([true]);
     expect(isLoading("slow_surface")).toBe(false);
@@ -114,7 +114,7 @@ describe("import progress in the object tree", () => {
     request.mockResolvedValueOnce({ data: [{ ...SURFACE, id: "broken_surface" }] });
     addHybridItem.mockRejectedValueOnce(new Error("viewer failed"));
 
-    await expect(importFile("surface.vtp", "PolygonalSurface3D", "scene_1")).rejects.toThrow(
+    await expect(importFile("surface.vtp", "PolygonalSurface3D", "viewer_1")).rejects.toThrow(
       "viewer failed",
     );
     expect(isLoading("broken_surface")).toBe(false);

@@ -1,6 +1,5 @@
 // Third party imports
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
@@ -9,6 +8,7 @@ import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const model_edges_schemas = viewer_schemas.opengeodeweb_viewer.model.edges;
@@ -47,7 +47,7 @@ describe("model edges", () => {
 
   describe("edges visibility", () => {
     test("visibility true", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
@@ -59,7 +59,7 @@ describe("model edges", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_edges_schemas.visibility;
-      const params = { scene_id: "scene_1", id, visibility };
+      const params = { viewer_id: "viewer_1", id, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -75,7 +75,7 @@ describe("model edges", () => {
 
   describe("edges width", () => {
     test("model edges width overrides components", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const surface_id = firstElement(await dataStore.getSurfacesGeodeIds(id));
@@ -88,7 +88,7 @@ describe("model edges", () => {
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_edges_schemas.width,
-          params: { scene_id: "scene_1", id, width: MODEL_EDGES_WIDTH },
+          params: { viewer_id: "viewer_1", id, width: MODEL_EDGES_WIDTH },
         },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
@@ -102,7 +102,7 @@ describe("model edges", () => {
 
   describe("edges style", () => {
     test("edges apply style", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyModelEdgesStyle(id);
 

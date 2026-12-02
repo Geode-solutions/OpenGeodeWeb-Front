@@ -1,10 +1,10 @@
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Third party imports
 
 // Local imports
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
 import { useMeshPolygonsColorStyle } from "./color";
 import { useMeshPolygonsCommonStyle } from "./common";
@@ -144,13 +144,13 @@ type UseMeshPolygonsStyleReturn = ReturnType<typeof useMeshPolygonsCommonStyle> 
   ReturnType<typeof useMeshPolygonsVertexAttributeStyle> &
   ReturnType<typeof useMeshPolygonsPolygonAttributeStyle>;
 
-export function useMeshPolygonsStyle(sceneId: SceneId): UseMeshPolygonsStyleReturn {
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle(sceneId);
-  const meshPolygonsVisibility = useMeshPolygonsVisibilityStyle(sceneId);
-  const meshPolygonsColorStyle = useMeshPolygonsColorStyle(sceneId);
-  const meshPolygonsTexturesStore = useMeshPolygonsTexturesStyle(sceneId);
-  const meshPolygonsVertexAttributeStyle = useMeshPolygonsVertexAttributeStyle(sceneId);
-  const meshPolygonsPolygonAttributeStyle = useMeshPolygonsPolygonAttributeStyle(sceneId);
+export function useMeshPolygonsStyle(viewerId: ViewerId): UseMeshPolygonsStyleReturn {
+  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle(viewerId);
+  const meshPolygonsVisibility = useMeshPolygonsVisibilityStyle(viewerId);
+  const meshPolygonsColorStyle = useMeshPolygonsColorStyle(viewerId);
+  const meshPolygonsTexturesStore = useMeshPolygonsTexturesStyle(viewerId);
+  const meshPolygonsVertexAttributeStyle = useMeshPolygonsVertexAttributeStyle(viewerId);
+  const meshPolygonsPolygonAttributeStyle = useMeshPolygonsPolygonAttributeStyle(viewerId);
 
   const activeColoringDeps: MeshPolygonsActiveColoringDeps = {
     commonStyle: meshPolygonsCommonStyle,

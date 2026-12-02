@@ -1,12 +1,11 @@
-// Third party imports
-import { type Ref, ref } from "vue";
-
 // Local imports
 import type { GeodeObjectTyped, TreeNodeId } from "@ogw_front/types/identifiers";
+// Third party imports
+import { type Ref, ref } from "vue";
 import type { FileName } from "@ogw_front/types/files";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-import type { SceneRecord } from "./types";
 import type { TreeNode } from "@ogw_front/types/tree";
+import type { ViewerRecord } from "./types";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 // A file being imported: shown in its type group while the back-end converts it, before its data exist
@@ -25,7 +24,7 @@ interface ImportState {
 }
 
 // An import is not specific to a scene: it is listed in the tree of every scene, by the scenes store
-function useImportState(scenes: Ref<readonly SceneRecord[]>): ImportState {
+function useImportState(scenes: Ref<readonly ViewerRecord[]>): ImportState {
   const isImporting = ref(false);
   const pendingImports = ref<PendingImport[]>([]);
   let lastPendingImport = 0;

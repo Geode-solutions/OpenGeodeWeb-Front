@@ -1,6 +1,5 @@
 // Third party imports
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
@@ -11,6 +10,7 @@ import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.model.surfaces.attribute.polygon.attribute;
@@ -35,7 +35,7 @@ describe("model time series", () => {
   });
 
   test("sends the time step array name for the surfaces", async () => {
-    const dataStyleStore = useDataStyleStore("scene_1");
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const viewerStore = useViewerStore();
     const dataStore = useDataStore();
     const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
@@ -48,7 +48,7 @@ describe("model time series", () => {
       SURFACES_TIME_STEP,
     );
     const params = {
-      scene_id: "scene_1",
+      viewer_id: "viewer_1",
       id,
       block_ids: surface_block_ids,
       name: `${temperature.name}@${SURFACES_TIME_STEP}`,
@@ -63,7 +63,7 @@ describe("model time series", () => {
   });
 
   test("keeps one time step per component type", async () => {
-    const dataStyleStore = useDataStyleStore("scene_1");
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const dataStore = useDataStore();
     const surface_ids = await dataStore.getSurfacesGeodeIds(id);
     const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));

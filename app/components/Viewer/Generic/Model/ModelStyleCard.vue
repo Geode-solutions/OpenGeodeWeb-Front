@@ -11,9 +11,9 @@ import { isNonEmpty } from "@ogw_front/utils/arrays";
 import { useModelMenuContext } from "@ogw_front/composables/model_menu_context";
 import { useModelStyle } from "@ogw_front/composables/model_style";
 import { useModelTabs } from "@ogw_front/composables/model_tabs";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
-const sceneId = useSceneId();
+const viewerId = useViewerId();
 
 interface Props {
   dataId: ModelId;
@@ -33,7 +33,7 @@ const {
   modelComponentsVisibility,
   modelComponentsColor,
   modelComponentsActiveColoring,
-} = useModelStyle(sceneId, modelId);
+} = useModelStyle(viewerId, modelId);
 </script>
 
 <template>

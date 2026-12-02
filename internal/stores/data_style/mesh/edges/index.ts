@@ -1,10 +1,10 @@
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Third party imports
 
 // Local imports
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
 import { useMeshEdgesColorStyle } from "./color";
 import { useMeshEdgesCommonStyle } from "./common";
@@ -129,13 +129,13 @@ type UseMeshEdgesStyleReturn = ReturnType<typeof useMeshEdgesCommonStyle> & {
   ReturnType<typeof useMeshEdgesVertexAttributeStyle> &
   ReturnType<typeof useMeshEdgesEdgeAttributeStyle>;
 
-export function useMeshEdgesStyle(sceneId: SceneId): UseMeshEdgesStyleReturn {
-  const meshEdgesCommonStyle = useMeshEdgesCommonStyle(sceneId);
-  const meshEdgesVisibility = useMeshEdgesVisibilityStyle(sceneId);
-  const meshEdgesColorStyle = useMeshEdgesColorStyle(sceneId);
-  const meshEdgesWidthStyle = useMeshEdgesWidthStyle(sceneId);
-  const meshEdgesVertexAttributeStyle = useMeshEdgesVertexAttributeStyle(sceneId);
-  const meshEdgesEdgeAttributeStyle = useMeshEdgesEdgeAttributeStyle(sceneId);
+export function useMeshEdgesStyle(viewerId: ViewerId): UseMeshEdgesStyleReturn {
+  const meshEdgesCommonStyle = useMeshEdgesCommonStyle(viewerId);
+  const meshEdgesVisibility = useMeshEdgesVisibilityStyle(viewerId);
+  const meshEdgesColorStyle = useMeshEdgesColorStyle(viewerId);
+  const meshEdgesWidthStyle = useMeshEdgesWidthStyle(viewerId);
+  const meshEdgesVertexAttributeStyle = useMeshEdgesVertexAttributeStyle(viewerId);
+  const meshEdgesEdgeAttributeStyle = useMeshEdgesEdgeAttributeStyle(viewerId);
 
   const activeColoringDeps: MeshEdgesActiveColoringDeps = {
     commonStyle: meshEdgesCommonStyle,

@@ -1,29 +1,29 @@
 <script setup lang="ts">
-import { MAX_SCENES, type SceneMode } from "@ogw_internal/stores/scenes/types";
+import { MAX_VIEWERS, type ViewerMode } from "@ogw_internal/stores/scenes/types";
 import SceneAddMenu from "@ogw_front/components/Scene/SceneAddMenu.vue";
 import { computed } from "vue";
 import { linkedScenes } from "@ogw_internal/stores/scenes/links";
-import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useScenesStore } from "@ogw_front/stores/scenes";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 const scenesStore = useScenesStore();
-const sceneId = useSceneId();
+const viewerId = useViewerId();
 
-const scene = computed(() => scenesStore.scenes.find((record) => record.id === sceneId));
+const scene = computed(() => scenesStore.scenes.find((record) => record.id === viewerId));
 // The name tells the scenes apart, so it only shows next to another scene
 const hasOtherScenes = computed(() => scenesStore.scenes.length > 1);
-const isFull = computed(() => scenesStore.scenes.length >= MAX_SCENES);
+const isFull = computed(() => scenesStore.scenes.length >= MAX_VIEWERS);
 // The other scenes of the group this scene is linked to
 const linkedNames = computed(() =>
-  linkedScenes(scenesStore.links, sceneId, "camera").map(
+  linkedScenes(scenesStore.links, viewerId, "camera").map(
     (linkedId) => scenesStore.scenes.find((record) => record.id === linkedId)?.name ?? linkedId,
   ),
 );
 const isLinked = computed(() => linkedNames.value.length > 0);
 
 // A duplicate copies the scene the menu was opened from
-async function addScene(mode: SceneMode): Promise<void> {
-  await scenesStore.createScene(mode, sceneId);
+async function addScene(mode: ViewerMode): Promise<void> {
+  await scenesStore.createScene(mode, viewerId);
 }
 </script>
 
@@ -61,7 +61,7 @@ async function addScene(mode: SceneMode): Promise<void> {
           <v-list-item
             title="Unlink"
             data-testid="sceneUnlink"
-            @click="scenesStore.unlink(sceneId)"
+            @click="scenesStore.unlink(viewerId)"
           />
         </v-list>
       </v-menu>
@@ -71,7 +71,7 @@ async function addScene(mode: SceneMode): Promise<void> {
         size="x-small"
         variant="text"
         data-testid="sceneClose"
-        @click="scenesStore.closeScene(sceneId)"
+        @click="scenesStore.closeScene(viewerId)"
       />
     </div>
   </div>

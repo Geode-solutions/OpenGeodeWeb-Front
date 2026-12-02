@@ -23,8 +23,8 @@ vi.setConfig({ testTimeout: 10_000 });
 // Scene 1 is shown, without asking the viewer
 function showScene(): void {
   useScenesStore().$patch((state) => {
-    state.scenes = [{ id: "scene_1", name: "Scene 1", view_id: "view_scene_1" }];
-    state.contents = { scene_1: [] };
+    state.scenes = [{ id: "viewer_1", name: "Scene 1", view_id: "view_viewer_1" }];
+    state.contents = { viewer_1: [] };
   });
 }
 
@@ -45,8 +45,8 @@ function setup(): {
   const calls: string[] = [];
   const backStore = useBackStore();
   const dataStore = useDataStore();
-  const dataStyleStore = useDataStyleStore("scene_1");
-  const hybridViewerStore = useHybridViewerStore("scene_1");
+  const dataStyleStore = useDataStyleStore("viewer_1");
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   const request = vi.fn().mockResolvedValue({ id: "brep_id", viewer_object_type: "model" });
   const applyDefaultStyle = vi.fn().mockImplementation(() => {
     calls.push("style");
@@ -112,7 +112,7 @@ describe("import workflow crs harmonization", () => {
 
     await importWorkflow(
       [{ filename: "new.vtu", geode_object_type: "TetrahedralSolid3D" }],
-      "scene_1",
+      "viewer_1",
     );
 
     expect(harmonizeImportedCrs).toHaveBeenCalledExactlyOnceWith(["new"], crs);
@@ -131,7 +131,7 @@ describe("import workflow crs harmonization", () => {
           { filename: "ok.vtu", geode_object_type: "TetrahedralSolid3D" },
           { filename: "broken.vtu", geode_object_type: "TetrahedralSolid3D" },
         ],
-        "scene_1",
+        "viewer_1",
       ),
     ).rejects.toThrow("1 file(s) could not be imported");
 
@@ -150,7 +150,7 @@ describe("import workflow crs harmonization", () => {
 
     await importWorkflow(
       [{ filename: "new.vtu", geode_object_type: "TetrahedralSolid3D" }],
-      "scene_1",
+      "viewer_1",
     );
     await vi.waitFor(() => {
       expect(harmonizeImportedCrs).toHaveBeenCalledExactlyOnceWith(["new"], undefined);

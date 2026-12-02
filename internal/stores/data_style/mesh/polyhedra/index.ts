@@ -1,10 +1,10 @@
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Third party imports
 
 // Local imports
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
 import { useMeshPolyhedraColorStyle } from "./color";
 import { useMeshPolyhedraCommonStyle } from "./common";
@@ -136,12 +136,12 @@ type UseMeshPolyhedraStyleReturn = ReturnType<typeof useMeshPolyhedraCommonStyle
   ReturnType<typeof useMeshPolyhedraVertexAttributeStyle> &
   ReturnType<typeof useMeshPolyhedraPolyhedronAttributeStyle>;
 
-export function useMeshPolyhedraStyle(sceneId: SceneId): UseMeshPolyhedraStyleReturn {
-  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle(sceneId);
-  const meshPolyhedraVisibility = useMeshPolyhedraVisibilityStyle(sceneId);
-  const meshPolyhedraColorStyle = useMeshPolyhedraColorStyle(sceneId);
-  const meshPolyhedraVertexAttributeStyle = useMeshPolyhedraVertexAttributeStyle(sceneId);
-  const meshPolyhedraPolyhedronAttributeStyle = useMeshPolyhedraPolyhedronAttributeStyle(sceneId);
+export function useMeshPolyhedraStyle(viewerId: ViewerId): UseMeshPolyhedraStyleReturn {
+  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle(viewerId);
+  const meshPolyhedraVisibility = useMeshPolyhedraVisibilityStyle(viewerId);
+  const meshPolyhedraColorStyle = useMeshPolyhedraColorStyle(viewerId);
+  const meshPolyhedraVertexAttributeStyle = useMeshPolyhedraVertexAttributeStyle(viewerId);
+  const meshPolyhedraPolyhedronAttributeStyle = useMeshPolyhedraPolyhedronAttributeStyle(viewerId);
 
   const activeColoringDeps: MeshPolyhedraActiveColoringDeps = {
     commonStyle: meshPolyhedraCommonStyle,

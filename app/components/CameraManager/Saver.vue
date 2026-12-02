@@ -2,11 +2,11 @@
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 const cameraManagerStore = useCameraManagerStore();
-const sceneId = useSceneId();
-const hybridViewerStore = useHybridViewerStore(sceneId);
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 
 const newPositionName = ref<string>("");
 

@@ -1,16 +1,15 @@
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
-// Third party imports
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
-
 import {
   EDGES_COMPONENT_TYPES,
   useModelComponentEdgesStyle,
 } from "@ogw_internal/stores/data_style/model/edges/component";
 import type { ModelId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useModelEdgesCommonStyle } from "./common";
 import { useModelEdgesWidthStyle } from "./width";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+// Third party imports
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { whenDefined } from "@ogw_internal/stores/data_style/when_defined";
 
 // Local constants
@@ -22,12 +21,12 @@ interface ModelEdgesVisibilityStyleApi {
   applyModelEdgesStyle: (modelId: ModelId) => Promise<unknown[]>;
 }
 
-export function useModelEdgesVisibilityStyle(sceneId: SceneId): ModelEdgesVisibilityStyleApi {
+export function useModelEdgesVisibilityStyle(viewerId: ViewerId): ModelEdgesVisibilityStyleApi {
   const viewerStore = useViewerStore();
-  const modelEdgesCommonStyle = useModelEdgesCommonStyle(sceneId);
-  const modelEdgesWidthStyle = useModelEdgesWidthStyle(sceneId);
+  const modelEdgesCommonStyle = useModelEdgesCommonStyle(viewerId);
+  const modelEdgesWidthStyle = useModelEdgesWidthStyle(viewerId);
   const componentsEdgesStyles = EDGES_COMPONENT_TYPES.map((type) =>
-    useModelComponentEdgesStyle(sceneId, type),
+    useModelComponentEdgesStyle(viewerId, type),
   );
 
   function modelEdgesVisibility(modelId: ModelId): Visibility | undefined {
@@ -42,7 +41,7 @@ export function useModelEdgesVisibilityStyle(sceneId: SceneId): ModelEdgesVisibi
     modelId: ModelId,
     visibility: Visibility,
   ): Promise<unknown> {
-    const params = { scene_id: sceneId, id: modelId, visibility };
+    const params = { viewer_id: viewerId, id: modelId, visibility };
     const result = await viewerStore.request(
       { schema, params },
       {

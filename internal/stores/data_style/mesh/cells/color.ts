@@ -1,32 +1,32 @@
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
-// Third party imports
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 
 // Local imports
 import { useMeshCellsCommonStyle } from "./common";
 import { useMeshCellsOpacityStyle } from "./opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+// Third party imports
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.cells.color;
 
-export function useMeshCellsColorStyle(sceneId: SceneId): ReturnType<
+export function useMeshCellsColorStyle(viewerId: ViewerId): ReturnType<
   typeof useMeshCellsOpacityStyle
 > & {
   meshCellsColor: (meshId: MeshId) => ColorRGBA | undefined;
   setMeshCellsColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshCellsCommonStyle = useMeshCellsCommonStyle(sceneId);
+  const meshCellsCommonStyle = useMeshCellsCommonStyle(viewerId);
 
   function meshCellsColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
     return meshCellsCommonStyle.meshCellsColoring(meshId).constant as ColorRGBA | undefined;
   }
   async function setMeshCellsColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
-    const params = { scene_id: sceneId, id: meshId, color };
+    const params = { viewer_id: viewerId, id: meshId, color };
     const result = await viewerStore.request(
       {
         schema,
@@ -47,6 +47,6 @@ export function useMeshCellsColorStyle(sceneId: SceneId): ReturnType<
   return {
     meshCellsColor,
     setMeshCellsColor,
-    ...useMeshCellsOpacityStyle(sceneId),
+    ...useMeshCellsOpacityStyle(viewerId),
   };
 }

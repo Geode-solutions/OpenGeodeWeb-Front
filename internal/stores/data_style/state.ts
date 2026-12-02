@@ -14,7 +14,7 @@ import {
 } from "@ogw_internal/database/accessors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentType } from "@ogw_front/types/model";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import merge from "lodash/merge";
 
@@ -32,12 +32,12 @@ interface DataStyleStateApi extends SharedState {
 }
 
 // oxlint-disable-next-line max-lines-per-function
-export function useDataStyleState(sceneId: SceneId): DataStyleStateApi {
+export function useDataStyleState(viewerId: ViewerId): DataStyleStateApi {
   const dataStyleTable = dataStyleDb();
   const modelComponentDataStyleTable = componentDataStyleDb();
   const modelComponentTypeDataStyleTable = componentTypeDataStyleDb();
 
-  const state = getSharedState(sceneId);
+  const state = getSharedState(viewerId);
   const { styles, modelComponentTypeStyles, componentStyles } = state;
 
   const objectVisibility = computed(() => (objectId: DataId): boolean | undefined => {
@@ -71,7 +71,7 @@ export function useDataStyleState(sceneId: SceneId): DataStyleStateApi {
     const currentStyle = getStyle(objectId);
     merge(currentStyle, styleValues);
     await dataStyleTable.put(
-      structuredClone({ ...toRaw(currentStyle), data_id: objectId, scene_id: sceneId }),
+      structuredClone({ ...toRaw(currentStyle), data_id: objectId, viewer_id: viewerId }),
     );
     return objectId;
   }
@@ -92,10 +92,10 @@ export function useDataStyleState(sceneId: SceneId): DataStyleStateApi {
   // Deletes the styles of this scene only: the other scenes keep theirs
   async function clear(): Promise<void> {
     await Promise.all([
-      dataStyleTable.where("scene_id").equals(sceneId).delete(),
-      modelComponentDataStyleTable.where("scene_id").equals(sceneId).delete(),
-      modelComponentTypeDataStyleTable.where("scene_id").equals(sceneId).delete(),
-      sceneStyleDb().delete(sceneId),
+      dataStyleTable.where("viewer_id").equals(viewerId).delete(),
+      modelComponentDataStyleTable.where("viewer_id").equals(viewerId).delete(),
+      modelComponentTypeDataStyleTable.where("viewer_id").equals(viewerId).delete(),
+      sceneStyleDb().delete(viewerId),
     ]);
     modelComponentTypeStyles.value = {};
     componentStyles.value = {};

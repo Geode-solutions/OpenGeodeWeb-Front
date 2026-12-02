@@ -1,10 +1,10 @@
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Third party imports
 
 // Local imports
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
 import { useMeshCellsCellAttributeStyle } from "./cell";
 import { useMeshCellsColorStyle } from "./color";
@@ -134,13 +134,13 @@ type UseMeshCellsStyleReturn = ReturnType<typeof useMeshCellsCommonStyle> & {
   ReturnType<typeof useMeshCellsVertexAttributeStyle> &
   ReturnType<typeof useMeshCellsCellAttributeStyle>;
 
-export function useMeshCellsStyle(sceneId: SceneId): UseMeshCellsStyleReturn {
-  const meshCellsCommonStyle = useMeshCellsCommonStyle(sceneId);
-  const meshCellsVisibility = useMeshCellsVisibilityStyle(sceneId);
-  const meshCellsColorStyle = useMeshCellsColorStyle(sceneId);
-  const meshCellsTexturesStore = useMeshCellsTexturesStyle(sceneId);
-  const meshCellsVertexAttributeStyle = useMeshCellsVertexAttributeStyle(sceneId);
-  const meshCellsCellAttributeStyle = useMeshCellsCellAttributeStyle(sceneId);
+export function useMeshCellsStyle(viewerId: ViewerId): UseMeshCellsStyleReturn {
+  const meshCellsCommonStyle = useMeshCellsCommonStyle(viewerId);
+  const meshCellsVisibility = useMeshCellsVisibilityStyle(viewerId);
+  const meshCellsColorStyle = useMeshCellsColorStyle(viewerId);
+  const meshCellsTexturesStore = useMeshCellsTexturesStyle(viewerId);
+  const meshCellsVertexAttributeStyle = useMeshCellsVertexAttributeStyle(viewerId);
+  const meshCellsCellAttributeStyle = useMeshCellsCellAttributeStyle(viewerId);
 
   const activeColoringDeps: MeshCellsActiveColoringDeps = {
     commonStyle: meshCellsCommonStyle,

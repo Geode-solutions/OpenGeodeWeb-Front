@@ -1,6 +1,5 @@
 // Third party imports
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
@@ -12,6 +11,7 @@ import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const model_blocks_edges_schemas = viewer_schemas.opengeodeweb_viewer.model.blocks.edges;
@@ -53,7 +53,7 @@ describe("model blocks edges", () => {
   test(
     "blocks edges visibility and width",
     async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const block_geode_ids = await dataStore.getBlocksGeodeIds(id);
@@ -67,7 +67,7 @@ describe("model blocks edges", () => {
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_blocks_edges_schemas.visibility,
-          params: { scene_id: "scene_1", id, block_ids, visibility: true },
+          params: { viewer_id: "viewer_1", id, block_ids, visibility: true },
         },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
@@ -77,7 +77,7 @@ describe("model blocks edges", () => {
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_blocks_edges_schemas.width,
-          params: { scene_id: "scene_1", id, block_ids, width: EDGES_WIDTH },
+          params: { viewer_id: "viewer_1", id, block_ids, width: EDGES_WIDTH },
         },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
@@ -98,7 +98,7 @@ describe("model blocks edges", () => {
   test(
     "single block edges color with opacity",
     async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const block_geode_id = firstElement(await dataStore.getBlocksGeodeIds(id));
@@ -112,7 +112,7 @@ describe("model blocks edges", () => {
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_blocks_edges_schemas.color,
-          params: { scene_id: "scene_1", id, block_ids, color },
+          params: { viewer_id: "viewer_1", id, block_ids, color },
         },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
@@ -128,7 +128,7 @@ describe("model blocks edges", () => {
   test(
     "blocks edges vertex attribute",
     async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const blockGeodeIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
@@ -147,7 +147,7 @@ describe("model blocks edges", () => {
       );
       await sleep(SLEEP_MS);
       const params = {
-        scene_id: "scene_1",
+        viewer_id: "viewer_1",
         id,
         block_ids,
         name,

@@ -5,11 +5,11 @@ import {
   panelOptions,
   rulerOption,
 } from "@ogw_front/composables/view_toolbar_tool_options";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { ViewToolbarTools } from "@ogw_front/composables/view_toolbar_tools";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 type HybridViewerStore = ReturnType<typeof useHybridViewerStore>;
@@ -80,7 +80,7 @@ function hoverHighlightOption(
 }
 
 function gridScaleOption(
-  sceneId: SceneId,
+  viewerId: ViewerId,
   hybridViewerStore: HybridViewerStore,
   viewerStore: ReturnType<typeof useViewerStore>,
   gridScale: Ref<boolean>,
@@ -92,7 +92,7 @@ function gridScaleOption(
     color: gridScale.value ? "primary" : undefined,
     action: (): void => {
       const schema = schemas.opengeodeweb_viewer.viewer.grid_scale;
-      const params = { scene_id: sceneId, visibility: !gridScale.value };
+      const params = { viewer_id: viewerId, visibility: !gridScale.value };
       void viewerStore.request(
         {
           schema,
@@ -111,8 +111,8 @@ function gridScaleOption(
 
 // The buttons of the view toolbar
 function useViewToolbarOptions(tools: ViewToolbarTools): ComputedRef<CameraOptionAction[]> {
-  const sceneId = useSceneId();
-  const hybridViewerStore = useHybridViewerStore(sceneId);
+  const viewerId = useViewerId();
+  const hybridViewerStore = useHybridViewerStore(viewerId);
   const viewerStore = useViewerStore();
   const gridScale = ref<boolean>(false);
 
@@ -120,7 +120,7 @@ function useViewToolbarOptions(tools: ViewToolbarTools): ComputedRef<CameraOptio
     ...pickingOptions(hybridViewerStore, tools),
     hoverHighlightOption(hybridViewerStore, tools),
     ...panelOptions(tools),
-    gridScaleOption(sceneId, hybridViewerStore, viewerStore, gridScale),
+    gridScaleOption(viewerId, hybridViewerStore, viewerStore, gridScale),
     ...controlOptions(tools),
     ...filterOptions(tools),
     rulerOption(tools),

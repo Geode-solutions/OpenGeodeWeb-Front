@@ -1,5 +1,5 @@
 import type { Ref } from "vue";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useDetailLayers } from "./basemap_helpers/detail_layers.js";
 import { useDetailMap } from "./basemap_helpers/detail_map.js";
@@ -7,13 +7,13 @@ import { useDetailRefresh } from "./basemap_helpers/detail_refresh.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // When the camera rests, the visible area of the basemap at the zoom of the screen
-function setupBasemapDetailStore(sceneId: SceneId): { detailId: Ref<string | undefined> } {
+function setupBasemapDetailStore(viewerId: ViewerId): { detailId: Ref<string | undefined> } {
   const basemapStore = useBasemapStore();
-  const hybridViewerStore = useHybridViewerStore(sceneId);
-  const detail = useDetailMap(sceneId);
+  const hybridViewerStore = useHybridViewerStore(viewerId);
+  const detail = useDetailMap(viewerId);
   const { detailId, newRefresh, forget, clear } = detail;
-  const layers = useDetailLayers(sceneId, detail);
-  const { scheduleRefresh, onCameraChange } = useDetailRefresh(sceneId, detail, layers);
+  const layers = useDetailLayers(viewerId, detail);
+  const { scheduleRefresh, onCameraChange } = useDetailRefresh(viewerId, detail, layers);
 
   watch(() => hybridViewerStore.camera_options, onCameraChange, { deep: true });
   watch(
@@ -57,24 +57,24 @@ type BasemapDetailStoreDefinition = ReturnType<
 >;
 
 // A scene keeps the store definition it was given first
-const basemapDetailStoreDefinitions = new Map<SceneId, BasemapDetailStoreDefinition>();
+const basemapDetailStoreDefinitions = new Map<ViewerId, BasemapDetailStoreDefinition>();
 
 // Each scene follows its own camera: the detail is built for what it shows
-function useBasemapDetailStore(sceneId: SceneId): ReturnType<BasemapDetailStoreDefinition> {
-  let definition = basemapDetailStoreDefinitions.get(sceneId);
+function useBasemapDetailStore(viewerId: ViewerId): ReturnType<BasemapDetailStoreDefinition> {
+  let definition = basemapDetailStoreDefinitions.get(viewerId);
   if (!definition) {
-    definition = defineStore(`basemapDetail-${sceneId}`, () => setupBasemapDetailStore(sceneId));
-    basemapDetailStoreDefinitions.set(sceneId, definition);
+    definition = defineStore(`basemapDetail-${viewerId}`, () => setupBasemapDetailStore(viewerId));
+    basemapDetailStoreDefinitions.set(viewerId, definition);
   }
   return definition();
 }
 
 // The detail of a closed scene stops following its camera
-function disposeBasemapDetailStore(sceneId: SceneId): void {
-  const definition = basemapDetailStoreDefinitions.get(sceneId);
+function disposeBasemapDetailStore(viewerId: ViewerId): void {
+  const definition = basemapDetailStoreDefinitions.get(viewerId);
   if (definition) {
     definition().$dispose();
-    basemapDetailStoreDefinitions.delete(sceneId);
+    basemapDetailStoreDefinitions.delete(viewerId);
   }
 }
 

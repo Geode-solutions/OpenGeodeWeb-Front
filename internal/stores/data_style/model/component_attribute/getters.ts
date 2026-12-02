@@ -20,12 +20,12 @@ type ComponentAttributeGetters = Pick<
 
 // The attribute coloring of components, read from their style
 export function useComponentAttributeGetters({
-  sceneId,
+  viewerId,
   schema,
   element,
   coloring,
 }: ComponentAttributeConfig): ComponentAttributeGetters {
-  const { attributeTimeStep } = useAttributeTimeStepStyle(sceneId);
+  const { attributeTimeStep } = useAttributeTimeStepStyle(viewerId);
 
   function attribute(modelId: ModelId, componentId?: ModelComponentId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- the coloring of an element is defined by the data style schema.

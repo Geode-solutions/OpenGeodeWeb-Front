@@ -53,7 +53,7 @@ function stubCrsStores(calls: string[]): CrsStubs {
     await Promise.resolve();
   });
   const focusCameraOnObject = vi
-    .spyOn(useHybridViewerStore("scene_1"), "focusCameraOnObject")
+    .spyOn(useHybridViewerStore("viewer_1"), "focusCameraOnObject")
     .mockImplementation(async () => {
       calls.push("focus");
       await Promise.resolve();

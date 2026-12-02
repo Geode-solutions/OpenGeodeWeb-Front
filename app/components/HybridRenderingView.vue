@@ -10,7 +10,7 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMenuStore } from "@ogw_front/stores/menu";
 import { useQuickColormap } from "@ogw_front/composables/use_quick_colormap";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 const DEFAULT_ELEMENT_HEIGHT = 100;
@@ -21,8 +21,8 @@ interface Emits {
 const emit = defineEmits<Emits>();
 
 const container = useTemplateRef("viewer");
-const sceneId = useSceneId();
-const hybridViewerStore = useHybridViewerStore(sceneId);
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 const viewerStore = useViewerStore();
 const menuStore = useMenuStore();
 const dataStore = useDataStore();
@@ -74,7 +74,7 @@ onMounted(async () => {
   }
 });
 
-const { pickColormap, quickColormap } = useQuickColormap(sceneId);
+const { pickColormap, quickColormap } = useQuickColormap(viewerId);
 
 async function handleClick(event: PointerEvent): Promise<void> {
   const { offsetX, offsetY, clientX, clientY } = event;
@@ -96,7 +96,7 @@ async function handleClick(event: PointerEvent): Promise<void> {
     const rect = containerEl.$el.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = elementHeight.value - (event.clientY - rect.top);
-    await viewerStore.set_picked_point(sceneId, x, y);
+    await viewerStore.set_picked_point(viewerId, x, y);
     return;
   }
 

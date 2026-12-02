@@ -73,7 +73,7 @@ function startResize(axis: "column" | "row", event: PointerEvent): void {
       <SceneView
         v-for="(scene, index) in scenesStore.scenes"
         :key="scene.id"
-        :scene-id="scene.id"
+        :viewer-id="scene.id"
         :style="cellStyle(index)"
       >
         <template #ui="slotProps">

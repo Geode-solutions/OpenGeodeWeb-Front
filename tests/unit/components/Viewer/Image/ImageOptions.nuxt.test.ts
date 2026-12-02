@@ -18,7 +18,7 @@ const MENU_ITEM_STUB = { template: "<div><slot name='options' /></div>" };
 
 async function mountOptions(visibility: boolean): Promise<VueWrapper> {
   const pinia = setupActivePinia();
-  const dataStyleStore = useDataStyleStore("scene_1");
+  const dataStyleStore = useDataStyleStore("viewer_1");
   dataStyleStore.imageVisibility = mockAs<typeof dataStyleStore.imageVisibility>(() => visibility);
   dataStyleStore.imageOpacity = mockAs<typeof dataStyleStore.imageOpacity>(() => OPACITY);
   dataStyleStore.setImageVisibility = mockAs<typeof dataStyleStore.setImageVisibility>(
@@ -27,7 +27,7 @@ async function mountOptions(visibility: boolean): Promise<VueWrapper> {
   dataStyleStore.setImageOpacity = mockAs<typeof dataStyleStore.setImageOpacity>(
     vi.fn().mockResolvedValue(undefined),
   );
-  const hybridViewerStore = useHybridViewerStore("scene_1");
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(
     vi.fn().mockResolvedValue(undefined),
   );
@@ -61,8 +61,8 @@ describe("image options", () => {
     await wrapper.getComponent({ name: "VSwitch" }).setValue(false);
     await flushPromises();
 
-    expect(useDataStyleStore("scene_1").setImageVisibility).toHaveBeenCalledWith(IMAGE_ID, false);
-    expect(useHybridViewerStore("scene_1").remoteRender).toHaveBeenCalledWith();
+    expect(useDataStyleStore("viewer_1").setImageVisibility).toHaveBeenCalledWith(IMAGE_ID, false);
+    expect(useHybridViewerStore("viewer_1").remoteRender).toHaveBeenCalledWith();
   });
 
   test("changes the opacity of the image", async () => {
@@ -70,10 +70,10 @@ describe("image options", () => {
     await wrapper.getComponent({ name: "VSlider" }).setValue(NEW_OPACITY);
     await flushPromises();
 
-    expect(useDataStyleStore("scene_1").setImageOpacity).toHaveBeenCalledWith(
+    expect(useDataStyleStore("viewer_1").setImageOpacity).toHaveBeenCalledWith(
       IMAGE_ID,
       NEW_OPACITY,
     );
-    expect(useHybridViewerStore("scene_1").remoteRender).toHaveBeenCalledWith();
+    expect(useHybridViewerStore("viewer_1").remoteRender).toHaveBeenCalledWith();
   });
 });

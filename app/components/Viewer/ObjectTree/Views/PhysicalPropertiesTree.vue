@@ -12,8 +12,8 @@ import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelPhysicalProperties } from "@ogw_front/composables/model_physical_properties";
 import { useModelVisibility } from "@ogw_front/composables/model_tree";
-import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
   // The model whose physical properties are listed
@@ -23,10 +23,10 @@ interface Props {
 }
 const { modelId, viewId } = defineProps<Props>();
 
-const sceneId = useSceneId();
-const treeviewStore = useTreeviewStore(sceneId);
+const viewerId = useViewerId();
+const treeviewStore = useTreeviewStore(viewerId);
 const dataStore = useDataStore();
-const hybridViewerStore = useHybridViewerStore(sceneId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
 const { onHoverEnter, onHoverLeave } = useHoverhighlight();
 const { selection: visibleComponents, updateVisibility } = useModelVisibility(modelId);
 const {

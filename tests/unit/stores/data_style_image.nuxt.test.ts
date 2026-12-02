@@ -1,7 +1,3 @@
-// Third party imports
-import { beforeEach, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
-
 // Local imports
 import {
   IMAGE_TYPES,
@@ -10,10 +6,13 @@ import {
   mockViewer,
   sentRequests,
 } from "@ogw_tests/unit/stores/image_style_helpers";
+// Third party imports
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -33,7 +32,7 @@ describe("data style store with images", () => {
     const request = mockViewer();
     mockHybridVisibility();
     mockImageItem(imageId, type);
-    const dataStyleStore = useDataStyleStore("scene_1");
+    const dataStyleStore = useDataStyleStore("viewer_1");
     await dataStyleStore.addDataStyle(imageId, type);
     await vi.waitFor(() => {
       expect(dataStyleStore.styles[imageId]).toBeDefined();
@@ -54,14 +53,14 @@ describe("data style store with images", () => {
     const request = mockViewer();
     const setVisibility = mockHybridVisibility();
     mockImageItem(imageId, type);
-    const dataStyleStore = useDataStyleStore("scene_1");
+    const dataStyleStore = useDataStyleStore("viewer_1");
 
     await dataStyleStore.setVisibility(imageId, false);
 
     expect(sentRequests(request)).toStrictEqual([
       {
         schema: image_schemas.visibility,
-        params: { scene_id: "scene_1", id: imageId, visibility: false },
+        params: { viewer_id: "viewer_1", id: imageId, visibility: false },
       },
     ]);
     expect(setVisibility).toHaveBeenCalledWith(imageId, false);
@@ -72,24 +71,24 @@ describe("data style store with images", () => {
     const request = mockViewer();
     mockHybridVisibility();
     mockImageItem(imageId, type);
-    const hybridViewerStore = useHybridViewerStore("scene_1");
+    const hybridViewerStore = useHybridViewerStore("viewer_1");
     hybridViewerStore.setBackgroundColor = mockAs<typeof hybridViewerStore.setBackgroundColor>(
       vi.fn<() => Promise<void>>().mockResolvedValue(),
     );
-    await useDataStyleState("scene_1").mutateStyle(imageId, {
+    await useDataStyleState("viewer_1").mutateStyle(imageId, {
       visibility: true,
       opacity: STORED_OPACITY,
     });
 
-    await useDataStyleStore("scene_1").applyAllStylesFromState();
+    await useDataStyleStore("viewer_1").applyAllStylesFromState();
 
     expect(sentRequests(request)).toContainEqual({
       schema: image_schemas.opacity,
-      params: { scene_id: "scene_1", id: imageId, opacity: STORED_OPACITY },
+      params: { viewer_id: "viewer_1", id: imageId, opacity: STORED_OPACITY },
     });
     expect(sentRequests(request)).toContainEqual({
       schema: image_schemas.visibility,
-      params: { scene_id: "scene_1", id: imageId, visibility: true },
+      params: { viewer_id: "viewer_1", id: imageId, visibility: true },
     });
   });
 });

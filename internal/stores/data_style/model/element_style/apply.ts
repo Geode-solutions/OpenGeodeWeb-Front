@@ -21,11 +21,11 @@ interface ElementStyleApplySource {
 
 // Only components with an explicit element style are styled, the others follow the model element style
 export function useElementStyleApply(
-  { sceneId, type, element, sizeKey }: ElementStyleConfig,
+  { viewerId, type, element, sizeKey }: ElementStyleConfig,
   { getters, mutateElement, setters, attributeSetters }: ElementStyleApplySource,
 ): ElementStyleApply {
   const dataStore = useDataStore();
-  const dataStyleState = useDataStyleState(sceneId);
+  const dataStyleState = useDataStyleState(viewerId);
 
   async function styledComponentIds(modelId: ModelId): Promise<ModelComponentId[]> {
     const componentIds = await dataStore.getMeshComponentGeodeIds(modelId, type);

@@ -1,7 +1,6 @@
 // oxlint-disable max-lines
 // Third party imports
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { assertDefined, assertNonEmpty } from "@ogw_tests/utils";
@@ -12,6 +11,7 @@ import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const model_lines_schemas = viewer_schemas.opengeodeweb_viewer.model.lines;
@@ -42,7 +42,7 @@ describe("model lines", () => {
 
   describe("lines visibility", () => {
     test("visibility false", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const line_ids = await dataStore.getLinesGeodeIds(id);
@@ -57,7 +57,7 @@ describe("model lines", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_lines_schemas.visibility;
-      const params = { scene_id: "scene_1", id, block_ids: lines_block_ids, visibility };
+      const params = { viewer_id: "viewer_1", id, block_ids: lines_block_ids, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -77,7 +77,7 @@ describe("model lines", () => {
 
   describe("lines color", () => {
     test("color red", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const line_ids = await dataStore.getLinesGeodeIds(id);
@@ -93,7 +93,7 @@ describe("model lines", () => {
       await sleep(SLEEP_MS);
       const schema = model_lines_schemas.color;
       const params = {
-        scene_id: "scene_1",
+        viewer_id: "viewer_1",
         id,
         block_ids: lines_block_ids,
         color,
@@ -118,7 +118,7 @@ describe("model lines", () => {
 
   describe("lines vertex attribute", () => {
     test("coloring vertex attribute — no request until range+colormap set", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
@@ -142,7 +142,7 @@ describe("model lines", () => {
     });
 
     test("coloring vertex attribute — request sent when all params defined", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
@@ -176,7 +176,7 @@ describe("model lines", () => {
     });
 
     test("stored configs 1 - select attribute points and item 2", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
@@ -188,7 +188,7 @@ describe("model lines", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
@@ -209,7 +209,7 @@ describe("model lines", () => {
     });
 
     test("stored configs 3 - select unique_vertices", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
@@ -221,7 +221,7 @@ describe("model lines", () => {
     });
 
     test("stored configs 4 - switch back to points and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
@@ -239,7 +239,7 @@ describe("model lines", () => {
 
   describe("lines edge attribute", () => {
     test("coloring edge attribute — no request until range+colormap set", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
@@ -263,7 +263,7 @@ describe("model lines", () => {
     });
 
     test("coloring edge attribute — request sent when all params defined", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
@@ -297,7 +297,7 @@ describe("model lines", () => {
     });
 
     test("stored configs 1 - select attribute edges and item 2", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
@@ -309,7 +309,7 @@ describe("model lines", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
@@ -330,7 +330,7 @@ describe("model lines", () => {
     });
 
     test("stored configs 3 - select dummy_attribute", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
@@ -342,7 +342,7 @@ describe("model lines", () => {
     });
 
     test("stored configs 4 - switch back to edges and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
@@ -360,7 +360,7 @@ describe("model lines", () => {
 
   describe("lines style", () => {
     test("lines apply style", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyModelLinesStyle(id);
 
@@ -374,7 +374,7 @@ describe("model lines", () => {
 
   describe("line component active coloring", () => {
     test("coloring color", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const line_ids = await dataStore.getLinesGeodeIds(id);
@@ -391,7 +391,7 @@ describe("model lines", () => {
     });
 
     test("coloring vertex", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const line_ids = await dataStore.getLinesGeodeIds(id);
@@ -409,7 +409,7 @@ describe("model lines", () => {
     });
 
     test("coloring edge", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const line_ids = await dataStore.getLinesGeodeIds(id);

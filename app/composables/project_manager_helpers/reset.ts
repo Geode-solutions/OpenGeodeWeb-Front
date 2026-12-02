@@ -5,7 +5,7 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
-// Empties the viewer and every store, ready to receive an imported project: scene_1 alone is left, empty.
+// Empties the viewer and every store, ready to receive an imported project: viewer_1 alone is left, empty.
 async function resetProject(): Promise<void> {
   const viewerStore = useViewerStore();
   const dataStore = useDataStore();

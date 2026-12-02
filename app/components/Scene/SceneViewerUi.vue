@@ -3,11 +3,11 @@ import { onMounted, shallowRef, useTemplateRef } from "vue";
 import ViewerUI from "@ogw_front/components/Viewer/Ui.vue";
 import { useEventListener } from "@vueuse/core";
 import { useMenuStore } from "@ogw_front/stores/menu";
-import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useViewerContextMenu } from "@ogw_front/composables/viewer_context_menu";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // The viewer UI of a scene, with its circular menu: the right click on the scene opens it for this scene only
-const sceneId = useSceneId();
+const viewerId = useViewerId();
 const menuStore = useMenuStore();
 const { display_menu } = storeToRefs(menuStore);
 const anchor = useTemplateRef<HTMLElement>("anchor");
@@ -17,11 +17,11 @@ const sceneElement = shallowRef<HTMLElement | undefined>();
 const { containerWidth, containerHeight, openTreeMenu, openViewerMenu } = useViewerContextMenu(
   sceneElement,
   viewerUI,
-  sceneId,
+  viewerId,
 );
 
 onMounted(() => {
-  sceneElement.value = anchor.value?.closest<HTMLElement>("[data-scene-id]") ?? undefined;
+  sceneElement.value = anchor.value?.closest<HTMLElement>("[data-viewer-id]") ?? undefined;
 });
 
 useEventListener(sceneElement, "contextmenu", async (event: MouseEvent) => {

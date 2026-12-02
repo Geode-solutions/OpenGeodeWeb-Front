@@ -1,6 +1,6 @@
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { Status } from "@ogw_front/utils/status";
 import type { ViewStreamLike } from "./vtk_types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import type { vtkGenericRenderWindow as VtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -27,7 +27,7 @@ interface HybridViewerCore {
   remoteRender: () => Promise<void>;
 }
 
-function createHybridViewerCore(sceneId: SceneId): HybridViewerCore {
+function createHybridViewerCore(viewerId: ViewerId): HybridViewerCore {
   const genericRenderWindow = reactive<GenericRenderWindowHolder>({});
   const status = ref(Status.NOT_CREATED);
   const is_moving = ref(false);
@@ -63,7 +63,7 @@ function createHybridViewerCore(sceneId: SceneId): HybridViewerCore {
       try {
         const viewerStore = useViewerStore();
         const schema = viewer_schemas.opengeodeweb_viewer.viewer.render;
-        await viewerStore.request({ schema, params: { scene_id: sceneId } });
+        await viewerStore.request({ schema, params: { viewer_id: viewerId } });
       } finally {
         renderPromise = undefined;
         if (renderPending) {
@@ -86,8 +86,8 @@ function createHybridViewerCore(sceneId: SceneId): HybridViewerCore {
 }
 
 // Render-window, status and drag/pick state shared across the hybrid viewer's slice composables (app/stores/hybrid_viewer.ts and internal/stores/hybrid_viewer/*), plus the debounced remote-render call they all trigger. One instance per scene (runInSceneScope, not a Pinia store) so those slices can depend on it directly instead of on the composed hybridViewer store, which would create an import cycle; a real Pinia store here would also pull its own $id/$patch/... properties into the composed store's spread and collapse its inferred type.
-function useHybridViewerCore(sceneId: SceneId): HybridViewerCore {
-  return runInSceneScope(sceneId, "hybridViewerCore", () => createHybridViewerCore(sceneId));
+function useHybridViewerCore(viewerId: ViewerId): HybridViewerCore {
+  return runInSceneScope(viewerId, "hybridViewerCore", () => createHybridViewerCore(viewerId));
 }
 
 export { requireRenderWindow, useHybridViewerCore };

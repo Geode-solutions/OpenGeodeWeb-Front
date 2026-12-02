@@ -2,8 +2,8 @@ import type { ModelId, ModelIdentified, TreeNodeId } from "@ogw_front/types/iden
 import { MESH_COMPONENT_TYPES } from "@ogw_front/utils/default_styles";
 import type { ModelComponentRecord } from "@ogw_internal/stores/data/model/mesh_components";
 import type { ModelComponentType } from "@ogw_front/types/model";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { modelComponentsOf } from "@ogw_internal/database/queries";
 import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
 import type { useDataStyleState } from "@ogw_internal/stores/data_style/state";
@@ -113,7 +113,7 @@ function useModelComponentRecords(modelId: ModelId): Ref<ModelComponentRecord[]>
 }
 
 function useModelSelection(
-  sceneId: SceneId,
+  viewerId: ViewerId,
   modelId: ModelId | undefined,
   dataStyleState: DataStyleState,
 ): ComputedRef<TreeNodeId[]> {
@@ -123,7 +123,7 @@ function useModelSelection(
 
   // Each scene caches the selections of its own styles
   const selectionCache = runInSceneScope(
-    sceneId,
+    viewerId,
     "modelSelection",
     () => new Map<ModelId, ComputedRef<TreeNodeId[]>>(),
   );

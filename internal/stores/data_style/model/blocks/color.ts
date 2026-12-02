@@ -3,8 +3,8 @@ import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelBlocksCommonStyle } from "./common";
@@ -15,7 +15,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.blocks.color;
 
-export function useModelBlocksColor(sceneId: SceneId): {
+export function useModelBlocksColor(viewerId: ViewerId): {
   modelBlockColoring: (modelId: ModelId, block_id?: BlockId) => StyleValues;
   modelBlockColor: (modelId: ModelId, block_id?: BlockId) => ColorRGBA | undefined;
   setModelBlocksColor: (
@@ -34,10 +34,10 @@ export function useModelBlocksColor(sceneId: SceneId): {
   ) => Promise<void>;
 } {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelCommonStyle(sceneId);
-  const modelBlocksCommonStyle = useModelBlocksCommonStyle(sceneId);
-  const modelBlocksVertexAttribute = useModelBlocksVertexAttribute(sceneId);
-  const modelBlocksPolyhedronAttribute = useModelBlocksPolyhedronAttribute(sceneId);
+  const modelCommonStyle = useModelCommonStyle(viewerId);
+  const modelBlocksCommonStyle = useModelBlocksCommonStyle(viewerId);
+  const modelBlocksVertexAttribute = useModelBlocksVertexAttribute(viewerId);
+  const modelBlocksPolyhedronAttribute = useModelBlocksPolyhedronAttribute(viewerId);
 
   function modelBlockColoring(modelId: ModelId, block_id?: BlockId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.

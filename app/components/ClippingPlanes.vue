@@ -20,15 +20,15 @@ import { useClippingSlices } from "@ogw_front/composables/clipping_slices";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDebounceFn } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
   escapeFunction: () => void;
 }
 const { escapeFunction } = defineProps<Props>();
 const show = defineModel<boolean>("show", { default: false });
-const sceneId = useSceneId();
-const hybridViewerStore = useHybridViewerStore(sceneId);
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 const targetAllVisible = ref<boolean>(true);
 const selectedDatasetIds = ref<DataId[]>([]);
 let lastItemId = 0;
@@ -40,7 +40,7 @@ function createPlane(origin: ClippingPlane["origin"], normal: number[]): Clippin
   return { id: newItemId(), origin, normal, opacity: DEFAULT_PLANE_OPACITY };
 }
 const planes = ref<ClippingPlane[]>([createPlane(undefined, [1, 0, 0])]);
-const allItems = computed(() => sceneItems(sceneId, useDataStore().registeredItems));
+const allItems = computed(() => sceneItems(viewerId, useDataStore().registeredItems));
 const allIds = computed<DataId[]>(() => allItems.value.map((item) => item.data_id));
 const targetIds = computed<DataId[]>(() =>
   targetAllVisible.value ? allIds.value : selectedDatasetIds.value,

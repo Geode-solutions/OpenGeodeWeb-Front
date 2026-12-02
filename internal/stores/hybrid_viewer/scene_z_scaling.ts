@@ -5,7 +5,7 @@ import type {
   vtkCamera,
 } from "./vtk_types";
 import type { Ratio, ZScale } from "@ogw_front/types/geometry";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { getCameraOptions } from "./camera_animation";
 import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
 import { useHybridViewerCore } from "./core";
@@ -43,12 +43,12 @@ function stretchLocalScene(
 // Stretches the local actors, then the viewer ones, keeping the camera on the point it looks at.
 // The linked scenes follow, and do not propagate back.
 async function applyZScaling(
-  sceneId: SceneId,
+  viewerId: ViewerId,
   z_scale: ZScale,
   ratio: Ratio,
   propagate: boolean,
 ): Promise<void> {
-  const { genericRenderWindow, remoteRender } = useHybridViewerCore(sceneId);
+  const { genericRenderWindow, remoteRender } = useHybridViewerCore(viewerId);
   // A scene not shown yet keeps its z-scaling: its actors take it when they are added
   let camera_options: CameraOptions | undefined = undefined;
   if (genericRenderWindow.value) {
@@ -58,7 +58,7 @@ async function applyZScaling(
   await viewerStore.request({
     schema: viewer_schemas.opengeodeweb_viewer.viewer.set_z_scaling,
     params: {
-      scene_id: sceneId,
+      viewer_id: viewerId,
       z_scale,
     },
   });
@@ -66,7 +66,7 @@ async function applyZScaling(
     await viewerStore.request({
       schema: viewer_schemas.opengeodeweb_viewer.viewer.update_camera,
       params: {
-        scene_id: sceneId,
+        viewer_id: viewerId,
         camera_options,
       },
     });
@@ -74,7 +74,7 @@ async function applyZScaling(
   await remoteRender();
   if (propagate) {
     const scenesStore = await loadScenesStore();
-    await scenesStore.propagateCamera(sceneId);
+    await scenesStore.propagateCamera(viewerId);
   }
 }
 

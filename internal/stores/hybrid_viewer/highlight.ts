@@ -8,7 +8,7 @@ import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataName } from "@ogw_front/types/data";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { dataDb } from "@ogw_internal/database/accessors.js";
 import { modelComponent } from "@ogw_internal/database/queries.js";
 import { runInSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
@@ -48,7 +48,7 @@ interface HybridViewerHighlight {
   hoverHighlight: (event: MouseEvent) => Promise<void>;
 }
 
-function createHybridViewerHighlight(sceneId: SceneId): HybridViewerHighlight {
+function createHybridViewerHighlight(viewerId: ViewerId): HybridViewerHighlight {
   const is_hover_highlight = ref(false);
   const hover_highlight_field_type = ref<PickedFieldType>("CELL");
   const hoverData = ref<HoverData | undefined>(undefined);
@@ -75,8 +75,8 @@ function createHybridViewerHighlight(sceneId: SceneId): HybridViewerHighlight {
     if (!is_hover_highlight.value) {
       return;
     }
-    const { genericRenderWindow } = useHybridViewerCore(sceneId);
-    const { hybridDb } = useHybridViewerScene(sceneId);
+    const { genericRenderWindow } = useHybridViewerCore(viewerId);
+    const { hybridDb } = useHybridViewerScene(viewerId);
     const container = genericRenderWindow.value?.getContainer();
     if (!container) {
       return;
@@ -85,7 +85,7 @@ function createHybridViewerHighlight(sceneId: SceneId): HybridViewerHighlight {
     const rect = container.getBoundingClientRect();
     const schema = viewer_schemas.opengeodeweb_viewer.viewer.highlight;
     const params = {
-      scene_id: sceneId,
+      viewer_id: viewerId,
       x: Math.round(event.clientX - rect.left),
       y: Math.round(rect.height - (event.clientY - rect.top)),
       field_type: hover_highlight_field_type.value,
@@ -147,7 +147,7 @@ function createHybridViewerHighlight(sceneId: SceneId): HybridViewerHighlight {
   }
 
   const hoverHighlight = useDebounceFn((event: MouseEvent) => {
-    const { genericRenderWindow } = useHybridViewerCore(sceneId);
+    const { genericRenderWindow } = useHybridViewerCore(viewerId);
     const containerElement = genericRenderWindow.value?.getContainer();
     let relativeMousePosition = {
       x: event.clientX,
@@ -165,11 +165,11 @@ function createHybridViewerHighlight(sceneId: SceneId): HybridViewerHighlight {
   }, HOVER_DEBOUNCE_MS);
 
   function requestClearHoverHighlight(): void {
-    const { hybridDb } = useHybridViewerScene(sceneId);
+    const { hybridDb } = useHybridViewerScene(viewerId);
     const viewerStore = useViewerStore();
     const schema = viewer_schemas.opengeodeweb_viewer.viewer.highlight;
     const params = {
-      scene_id: sceneId,
+      viewer_id: viewerId,
       x: -1,
       y: -1,
       field_type: hover_highlight_field_type.value,
@@ -200,9 +200,9 @@ function createHybridViewerHighlight(sceneId: SceneId): HybridViewerHighlight {
 }
 
 // One instance per scene (runInSceneScope, rather than merged into the parent hybridViewer store) so sibling slices, e.g. ruler.ts and viewport.ts, can read hover state/clearHoverHighlight/hoverHighlight directly without importing the parent store and creating a cycle. A Pinia store would work too but its $id/$patch/... properties would leak into the composed store's spread and collapse its inferred type.
-function useHybridViewerHighlight(sceneId: SceneId): HybridViewerHighlight {
-  return runInSceneScope(sceneId, "hybridViewerHighlight", () =>
-    createHybridViewerHighlight(sceneId),
+function useHybridViewerHighlight(viewerId: ViewerId): HybridViewerHighlight {
+  return runInSceneScope(viewerId, "hybridViewerHighlight", () =>
+    createHybridViewerHighlight(viewerId),
   );
 }
 

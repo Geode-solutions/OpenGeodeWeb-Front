@@ -1,8 +1,8 @@
 import type { CornerId, ModelId } from "@ogw_front/types/identifiers";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelCornersColor } from "./color";
@@ -31,12 +31,12 @@ type ModelCornersStyleApi = ReturnType<typeof useModelCornersCommonStyle> &
     setModelCornersDefaultStyle: (modelId: ModelId) => Promise<void>;
   };
 
-export function useModelCornersStyle(sceneId: SceneId): ModelCornersStyleApi {
+export function useModelCornersStyle(viewerId: ViewerId): ModelCornersStyleApi {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelCornersCommonStyle(sceneId);
-  const modelVisibilityStyle = useModelCornersVisibility(sceneId);
-  const modelColorStyle = useModelCornersColor(sceneId);
-  const modelCornersVertexAttribute = useModelCornersVertexAttribute(sceneId);
+  const modelCommonStyle = useModelCornersCommonStyle(viewerId);
+  const modelVisibilityStyle = useModelCornersVisibility(viewerId);
+  const modelColorStyle = useModelCornersColor(viewerId);
+  const modelCornersVertexAttribute = useModelCornersVertexAttribute(viewerId);
 
   async function applyModelCornersVisibilityStyle(
     modelId: ModelId,

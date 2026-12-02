@@ -14,7 +14,7 @@ import type { BasemapGrid } from "./builds.js";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { MapStyle } from "@ogw_front/utils/basemap_tree";
 import type { Pixels } from "@ogw_front/types/ui";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -50,10 +50,10 @@ interface DetailView {
 }
 
 // The stores are taken once: a call still running after a project reset reaches its own stores
-function useDetailView(sceneId: SceneId): DetailView {
+function useDetailView(viewerId: ViewerId): DetailView {
   const backStore = useBackStore();
   const crsStore = useCrsStore();
-  const hybridViewerStore = useHybridViewerStore(sceneId);
+  const hybridViewerStore = useHybridViewerStore(viewerId);
 
   function viewportSize(): [Pixels, Pixels] | undefined {
     // The store holds the render window in a holder: the vtk.js typing of its API is partial

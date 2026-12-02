@@ -4,14 +4,14 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import type { StoreGeneric } from "pinia";
 
+import { database } from "@ogw_internal/database/database.js";
+import { setupActivePinia } from "@ogw_tests/utils";
+
 import { useAppStore } from "@ogw_front/stores/app";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
-
-import { database } from "@ogw_internal/database/database.js";
-import { setupActivePinia } from "@ogw_tests/utils";
 
 const PANEL_WIDTH = 320;
 const Z_SCALE = 1.5;
@@ -38,7 +38,7 @@ vi.mock(import("@ogw_front/stores/hybrid_viewer"), async (importOriginal) => {
       save: () => void;
       load: () => void;
     } => {
-      const store = actual.useHybridViewerStore("scene_1");
+      const store = actual.useHybridViewerStore("viewer_1");
       store.initHybridViewer = vi.fn(async (): Promise<void> => {
         await Promise.resolve();
       });
@@ -65,9 +65,9 @@ describe("project import", () => {
     const stores = {
       app: useAppStore(),
       dataBase: useDataStore(),
-      treeview: useTreeviewStore("scene_1"),
-      dataStyle: useDataStyleStore("scene_1"),
-      hybrid: useHybridViewerStore("scene_1"),
+      treeview: useTreeviewStore("viewer_1"),
+      dataStyle: useDataStyleStore("viewer_1"),
+      hybrid: useHybridViewerStore("viewer_1"),
     };
 
     // NOTE: the real `useDataStore().importStores` now expects
@@ -111,7 +111,7 @@ describe("project import", () => {
           },
         ],
       },
-      "treeview-scene_1": {
+      "treeview-viewer_1": {
         items: [{ title: "PointSet2D", children: [] }],
         selection: [],
         components_selection: [],
@@ -121,11 +121,11 @@ describe("project import", () => {
         isTreeCollection: false,
         selectedTree: undefined,
       },
-      "dataStyle-scene_1": {
+      "dataStyle-viewer_1": {
         styles: { abc123: { some: "style" } },
         componentStyles: {},
       },
-      "hybridViewer-scene_1": { zScale: Z_SCALE },
+      "hybridViewer-viewer_1": { zScale: Z_SCALE },
     };
 
     await stores.app.importStores(snapshot);
@@ -135,7 +135,7 @@ describe("project import", () => {
     expect(item).toBeDefined();
     expect(item?.data_id).toBe("abc123");
 
-    const style = await database.data_style?.get(["scene_1", "abc123"]);
+    const style = await database.data_style?.get(["viewer_1", "abc123"]);
 
     expect(style).toBeDefined();
     expect(style?.data_id).toBe("abc123");

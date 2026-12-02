@@ -3,7 +3,7 @@ import type { AttributeTimeStep } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 
 // Local imports
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useMeshBaseStyle } from "./base_style";
 import { useMeshCellsStyle } from "./cells";
@@ -14,7 +14,7 @@ import { useMeshPolyhedraStyle } from "./polyhedra";
 import { whenDefined } from "@ogw_internal/stores/data_style/when_defined";
 
 // oxlint-disable-next-line max-lines-per-function
-export function useMeshStyle(sceneId: SceneId): {
+export function useMeshStyle(viewerId: ViewerId): {
   meshVisibility: (meshId: MeshId) => Visibility | undefined;
   setMeshVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
   meshColor: (meshId: MeshId) => ColorRGBA | undefined;
@@ -25,13 +25,13 @@ export function useMeshStyle(sceneId: SceneId): {
   ReturnType<typeof useMeshCellsStyle> &
   ReturnType<typeof useMeshPolygonsStyle> &
   ReturnType<typeof useMeshPolyhedraStyle> {
-  const dataStyleState = useDataStyleState(sceneId);
-  const { meshVisibility, setMeshVisibility, meshColor, setMeshColor } = useMeshBaseStyle(sceneId);
-  const meshPointsStyle = useMeshPointsStyle(sceneId);
-  const meshEdgesStyle = useMeshEdgesStyle(sceneId);
-  const meshCellsStyle = useMeshCellsStyle(sceneId);
-  const meshPolygonsStyle = useMeshPolygonsStyle(sceneId);
-  const meshPolyhedraStyle = useMeshPolyhedraStyle(sceneId);
+  const dataStyleState = useDataStyleState(viewerId);
+  const { meshVisibility, setMeshVisibility, meshColor, setMeshColor } = useMeshBaseStyle(viewerId);
+  const meshPointsStyle = useMeshPointsStyle(viewerId);
+  const meshEdgesStyle = useMeshEdgesStyle(viewerId);
+  const meshCellsStyle = useMeshCellsStyle(viewerId);
+  const meshPolygonsStyle = useMeshPolygonsStyle(viewerId);
+  const meshPolyhedraStyle = useMeshPolyhedraStyle(viewerId);
 
   const pointsCard = {
     key: "points",
@@ -131,7 +131,7 @@ export function useMeshStyle(sceneId: SceneId): {
         key === "blocks" ||
         key === "attributes" ||
         key === "data_id" ||
-        key === "scene_id"
+        key === "viewer_id"
       ) {
         // These keys are either handled elsewhere or not applicable to mesh objects
         continue;

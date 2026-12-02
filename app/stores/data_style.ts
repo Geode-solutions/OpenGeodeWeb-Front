@@ -3,8 +3,8 @@ import type {
   ModelComponentStyle,
   ModelComponentTypeStyle,
   ObjectStyle,
-  SceneId,
   SceneStyle,
+  ViewerId,
 } from "@ogw_internal/stores/data_style/types";
 import {
   componentDataStyleDb,
@@ -40,15 +40,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 // The rows of a scene are saved without its id: the snapshot key names the scene, and an import writes them under
 // The importing scene
-function withoutSceneId<Row extends object>(row: Row): Row {
+function withoutViewerId<Row extends object>(row: Row): Row {
   const copy = { ...toRaw(row) };
-  Reflect.deleteProperty(copy, "scene_id");
+  Reflect.deleteProperty(copy, "viewer_id");
   return copy;
 }
 
-function rowsWithoutSceneId<Row extends object>(rows: Record<string, Row>): Record<string, Row> {
+function rowsWithoutViewerId<Row extends object>(rows: Record<string, Row>): Record<string, Row> {
   return Object.fromEntries(
-    Object.entries(toRaw(rows)).map(([key, row]) => [key, withoutSceneId(row)]),
+    Object.entries(toRaw(rows)).map(([key, row]) => [key, withoutViewerId(row)]),
   );
 }
 
@@ -70,13 +70,13 @@ type DataStyleStoreSetup = DataStyleStoreActions &
   ReturnType<typeof useSceneStyle>;
 
 // oxlint-disable-next-line max-lines-per-function
-function setupDataStyleStore(sceneId: SceneId): DataStyleStoreSetup {
-  const dataStyleState = useDataStyleState(sceneId);
-  const imageStyleStore = useImageStyle(sceneId);
-  const meshStyleStore = useMeshStyle(sceneId);
-  const modelStyleStore = useModelStyle(sceneId);
-  const sceneStyleStore = useSceneStyle(sceneId);
-  const attributeTimeStepStyle = useAttributeTimeStepStyle(sceneId);
+function setupDataStyleStore(viewerId: ViewerId): DataStyleStoreSetup {
+  const dataStyleState = useDataStyleState(viewerId);
+  const imageStyleStore = useImageStyle(viewerId);
+  const meshStyleStore = useMeshStyle(viewerId);
+  const modelStyleStore = useModelStyle(viewerId);
+  const sceneStyleStore = useSceneStyle(viewerId);
+  const attributeTimeStepStyle = useAttributeTimeStepStyle(viewerId);
   const dataStyleTable = dataStyleDb();
   // Keyed by [id_model, type] and [id_model, id_component]
   const componentTypeDataStyleTable = componentTypeDataStyleDb();
@@ -88,7 +88,7 @@ function setupDataStyleStore(sceneId: SceneId): DataStyleStoreSetup {
       structuredClone({
         ...(isRecord(defaultStyle) ? defaultStyle : {}),
         data_id: dataId,
-        scene_id: sceneId,
+        viewer_id: viewerId,
       }),
     );
   }
@@ -130,10 +130,10 @@ function setupDataStyleStore(sceneId: SceneId): DataStyleStoreSetup {
 
   function exportStores(): DataStyleSnapshot {
     return {
-      styles: rowsWithoutSceneId(dataStyleState.styles.value),
-      componentStyles: rowsWithoutSceneId(dataStyleState.componentStyles.value),
-      modelComponentTypeStyles: rowsWithoutSceneId(dataStyleState.modelComponentTypeStyles.value),
-      sceneStyle: withoutSceneId(dataStyleState.sceneStyle.value),
+      styles: rowsWithoutViewerId(dataStyleState.styles.value),
+      componentStyles: rowsWithoutViewerId(dataStyleState.componentStyles.value),
+      modelComponentTypeStyles: rowsWithoutViewerId(dataStyleState.modelComponentTypeStyles.value),
+      sceneStyle: withoutViewerId(dataStyleState.sceneStyle.value),
     };
   }
 
@@ -150,15 +150,15 @@ function setupDataStyleStore(sceneId: SceneId): DataStyleStoreSetup {
         structuredClone({
           ...fromLegacyDataId<ObjectStyle>(style),
           data_id: dataId,
-          scene_id: sceneId,
+          viewer_id: viewerId,
         }),
     );
     // The rows are written under this scene, whichever scene the snapshot comes from
     const componentStyles = Object.values(componentStylesSnapshot).map((style) =>
-      structuredClone({ ...style, scene_id: sceneId }),
+      structuredClone({ ...style, viewer_id: viewerId }),
     );
     const modelComponentTypeStyles = Object.values(modelComponentTypeStylesSnapshot).map((style) =>
-      structuredClone({ ...style, scene_id: sceneId }),
+      structuredClone({ ...style, viewer_id: viewerId }),
     );
 
     // The snapshot replaces the stored styles as a whole: a failed import leaves the previous ones
@@ -210,14 +210,14 @@ function setupDataStyleStore(sceneId: SceneId): DataStyleStoreSetup {
 type DataStyleStoreDefinition = ReturnType<typeof defineStore<string, DataStyleStoreSetup>>;
 
 // A scene keeps the store definition it was given first
-const dataStyleStoreDefinitions = new Map<SceneId, DataStyleStoreDefinition>();
+const dataStyleStoreDefinitions = new Map<ViewerId, DataStyleStoreDefinition>();
 
 // Each scene has its own store: the same data can be styled differently in two scenes
-function useDataStyleStore(sceneId: SceneId): ReturnType<DataStyleStoreDefinition> {
-  let definition = dataStyleStoreDefinitions.get(sceneId);
+function useDataStyleStore(viewerId: ViewerId): ReturnType<DataStyleStoreDefinition> {
+  let definition = dataStyleStoreDefinitions.get(viewerId);
   if (!definition) {
-    definition = defineStore(`dataStyle-${sceneId}`, () => setupDataStyleStore(sceneId));
-    dataStyleStoreDefinitions.set(sceneId, definition);
+    definition = defineStore(`dataStyle-${viewerId}`, () => setupDataStyleStore(viewerId));
+    dataStyleStoreDefinitions.set(viewerId, definition);
   }
   return definition();
 }

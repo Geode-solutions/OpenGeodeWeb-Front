@@ -1,15 +1,15 @@
 import type { MeshId } from "@ogw_front/types/identifiers";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 
-export function useMeshEdgesCommonStyle(sceneId: SceneId): {
+export function useMeshEdgesCommonStyle(viewerId: ViewerId): {
   meshEdgesStyle: (meshId: MeshId) => StyleValues;
   meshEdgesColoring: (meshId: MeshId) => StyleValues;
   mutateMeshEdgesStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
   mutateMeshEdgesColoring: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
 } {
-  const dataStyleState = useDataStyleState(sceneId);
+  const dataStyleState = useDataStyleState(viewerId);
 
   async function mutateMeshEdgesStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await dataStyleState.mutateStyle(meshId, {

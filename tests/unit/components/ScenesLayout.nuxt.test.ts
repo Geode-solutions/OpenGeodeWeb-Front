@@ -1,10 +1,10 @@
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { flushPromises } from "@vue/test-utils";
-import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
 import ScenesLayout from "@ogw_front/components/Scene/ScenesLayout.vue";
+import { flushPromises } from "@vue/test-utils";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { useScenesStore } from "@ogw_front/stores/scenes";
 import { vuetify } from "@ogw_tests/utils";
 
@@ -15,11 +15,11 @@ describe("scenes layout", () => {
   beforeEach(() => {
     const scenesStore = useScenesStore();
     scenesStore.scenes = [
-      { id: "scene_1", name: "Scene 1", view_id: "1" },
-      { id: "scene_2", name: "Scene 2", view_id: "2" },
+      { id: "viewer_1", name: "Scene 1", view_id: "1" },
+      { id: "viewer_2", name: "Scene 2", view_id: "2" },
     ];
-    vi.spyOn(scenesStore, "closeScene").mockImplementation(async (sceneId) => {
-      scenesStore.scenes = scenesStore.scenes.filter((scene) => scene.id !== sceneId);
+    vi.spyOn(scenesStore, "closeScene").mockImplementation(async (viewerId) => {
+      scenesStore.scenes = scenesStore.scenes.filter((scene) => scene.id !== viewerId);
       await Promise.resolve();
     });
   });

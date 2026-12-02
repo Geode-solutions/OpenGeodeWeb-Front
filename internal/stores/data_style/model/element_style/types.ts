@@ -3,8 +3,8 @@ import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { AttributeState } from "@ogw_internal/stores/data_style/attribute_types";
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { ModelComponentType } from "@ogw_front/types/model";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import type viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 type ModelSchemas = (typeof viewer_schemas)["opengeodeweb_viewer"]["model"];
@@ -37,7 +37,7 @@ interface ElementStyle {
 }
 
 interface ElementStyleConfig {
-  sceneId: SceneId;
+  viewerId: ViewerId;
   type: ModelComponentType;
   element: ElementKey;
   sizeKey: SizeKey;

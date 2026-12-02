@@ -35,7 +35,7 @@ describe("mesh polygons", () => {
 
   describe("polygons visibility", () => {
     test("visibility true", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
@@ -45,7 +45,7 @@ describe("mesh polygons", () => {
 
       await result;
       const schema = mesh_polygons_schemas.visibility;
-      const params = { scene_id: "scene_1", id, visibility };
+      const params = { viewer_id: "viewer_1", id, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -61,7 +61,7 @@ describe("mesh polygons", () => {
 
   describe("polygons color", () => {
     test("color red", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
@@ -71,7 +71,7 @@ describe("mesh polygons", () => {
 
       await result;
       const schema = mesh_polygons_schemas.color;
-      const params = { scene_id: "scene_1", id, color };
+      const params = { viewer_id: "viewer_1", id, color };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -87,7 +87,7 @@ describe("mesh polygons", () => {
 
   describe("polygons opacity", () => {
     test("opacity half", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const result = dataStyleStore.setMeshPolygonsOpacity(id, HALF_OPACITY);
@@ -96,7 +96,7 @@ describe("mesh polygons", () => {
 
       await result;
       const schema = mesh_polygons_schemas.opacity;
-      const params = { scene_id: "scene_1", id, opacity: HALF_OPACITY };
+      const params = { viewer_id: "viewer_1", id, opacity: HALF_OPACITY };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -113,7 +113,7 @@ describe("mesh polygons", () => {
 
   describe("polygons vertex attribute", () => {
     test("coloring vertex attribute", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const vertex_attribute = {
@@ -131,7 +131,7 @@ describe("mesh polygons", () => {
       const schema = mesh_polygons_schemas.attribute.vertex.attribute;
       const points = getRGBPointsFromPreset(vertex_attribute.colorMap);
       const params = {
-        scene_id: "scene_1",
+        viewer_id: "viewer_1",
         id,
         name: vertex_attribute.name,
         item: vertex_attribute.item,
@@ -147,7 +147,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 1 - select attribute points and item 2", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const vertex_attribute = { name: "points", item: 2 };
       await dataStyleStore.setMeshPolygonsVertexAttributeName(id, vertex_attribute.name);
       await dataStyleStore.setMeshPolygonsVertexAttributeItem(id, vertex_attribute.item);
@@ -157,7 +157,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.setMeshPolygonsVertexAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshPolygonsVertexAttributeColorMap(id, "budaS");
 
@@ -166,7 +166,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 3 - select polygon_arround_vertex", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.setMeshPolygonsVertexAttributeName(id, "polygon_arround_vertex");
       await dataStyleStore.setMeshPolygonsVertexAttributeItem(id, 0);
 
@@ -175,7 +175,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 4 - switch back to points and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const vertex_attribute = { name: "points", item: 2 };
       await dataStyleStore.setMeshPolygonsVertexAttributeName(id, vertex_attribute.name);
 
@@ -188,7 +188,7 @@ describe("mesh polygons", () => {
 
   describe("points vertex attribute", () => {
     test("points vertex attribute", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const vertex_attribute = {
@@ -200,7 +200,7 @@ describe("mesh polygons", () => {
       };
       await dataStyleStore.setMeshPointsVertexAttribute(id, vertex_attribute);
       const params = {
-        scene_id: "scene_1",
+        viewer_id: "viewer_1",
         id,
         name: vertex_attribute.name,
         item: vertex_attribute.item,

@@ -2,7 +2,7 @@ import {
   type ModelComponentPointsStyle,
   useModelComponentPointsStyle,
 } from "@ogw_internal/stores/data_style/model/points/component";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 
 interface UseModelBlocksPointsStyleReturn {
   modelBlockPointsVisibility: ModelComponentPointsStyle["visibility"];
@@ -26,8 +26,8 @@ interface UseModelBlocksPointsStyleReturn {
   applyModelBlocksPointsStyle: ModelComponentPointsStyle["applyPointsStyle"];
 }
 
-export function useModelBlocksPointsStyle(sceneId: SceneId): UseModelBlocksPointsStyleReturn {
-  const points = useModelComponentPointsStyle(sceneId, "Block");
+export function useModelBlocksPointsStyle(viewerId: ViewerId): UseModelBlocksPointsStyleReturn {
+  const points = useModelComponentPointsStyle(viewerId, "Block");
   return {
     modelBlockPointsVisibility: points.visibility,
     modelBlockPointsSize: points.size,

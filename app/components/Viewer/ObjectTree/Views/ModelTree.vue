@@ -16,9 +16,9 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelTree } from "@ogw_front/composables/model_tree";
-import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useTreeFilter } from "@ogw_front/composables/tree_filter";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
   id: ModelId;
@@ -26,14 +26,14 @@ interface Props {
 const { id } = defineProps<Props>();
 
 const { onHoverEnter, onHoverLeave } = useHoverhighlight();
-const sceneId = useSceneId();
-const hybridViewerStore = useHybridViewerStore(sceneId);
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 interface Emits {
   "show-menu": [payload: ModelComponentMenuPayload];
 }
 const emit = defineEmits<Emits>();
 
-const treeviewStore = useTreeviewStore(sceneId);
+const treeviewStore = useTreeviewStore(viewerId);
 const dataStore = useDataStore();
 
 const {

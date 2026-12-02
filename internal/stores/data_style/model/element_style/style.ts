@@ -4,13 +4,13 @@ import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 
 // Without an explicit element style, components follow the model element style
 export function useElementStyle({
-  sceneId,
+  viewerId,
   type,
   element,
   sizeKey,
   defaults,
 }: ElementStyleConfig): ElementStyleGetter<ElementStyle> {
-  const dataStyleState = useDataStyleState(sceneId);
+  const dataStyleState = useDataStyleState(viewerId);
 
   return (modelId, componentId) => {
     // oxlint-disable-next-line no-unsafe-type-assertion -- the element shape is defined by the data style schema.

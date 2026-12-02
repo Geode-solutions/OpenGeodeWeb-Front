@@ -1,7 +1,6 @@
 // oxlint-disable max-lines
 // Third party imports
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { assertDefined, assertNonEmpty } from "@ogw_tests/utils";
@@ -12,6 +11,7 @@ import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const model_blocks_schemas = viewer_schemas.opengeodeweb_viewer.model.blocks;
@@ -42,7 +42,7 @@ describe("model blocks", () => {
 
   describe("blocks visibility", () => {
     test("visibility false", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const block_ids = await dataStore.getBlocksGeodeIds(id);
@@ -57,7 +57,7 @@ describe("model blocks", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_blocks_schemas.visibility;
-      const params = { scene_id: "scene_1", id, block_ids: component_block_ids, visibility };
+      const params = { viewer_id: "viewer_1", id, block_ids: component_block_ids, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -77,7 +77,7 @@ describe("model blocks", () => {
 
   describe("blocks color", () => {
     test("color red", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const block_ids = await dataStore.getBlocksGeodeIds(id);
@@ -88,7 +88,7 @@ describe("model blocks", () => {
       await sleep(SLEEP_MS);
       const schema = model_blocks_schemas.color;
       const params = {
-        scene_id: "scene_1",
+        viewer_id: "viewer_1",
         id,
         block_ids: component_block_ids,
         color,
@@ -113,7 +113,7 @@ describe("model blocks", () => {
 
   describe("blocks vertex attribute", () => {
     test("coloring vertex attribute — no request until range+colormap set", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
@@ -133,7 +133,7 @@ describe("model blocks", () => {
     });
 
     test("coloring vertex attribute — request sent when all params defined", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
@@ -167,7 +167,7 @@ describe("model blocks", () => {
     });
 
     test("stored configs 1 - select attribute points and item 2", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
@@ -179,7 +179,7 @@ describe("model blocks", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
@@ -200,7 +200,7 @@ describe("model blocks", () => {
     });
 
     test("stored configs 3 - select unique_vertices", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
@@ -212,7 +212,7 @@ describe("model blocks", () => {
     });
 
     test("stored configs 4 - switch back to points and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
@@ -230,7 +230,7 @@ describe("model blocks", () => {
 
   describe("blocks polyhedron attribute", () => {
     test("coloring polyhedron attribute — no request until range+colormap set", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
@@ -260,7 +260,7 @@ describe("model blocks", () => {
     });
 
     test("coloring polyhedron attribute — request sent when all params defined", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
@@ -294,7 +294,7 @@ describe("model blocks", () => {
     });
 
     test("stored configs 1 - select attribute tetrahedron_vertices and item 2", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
@@ -312,7 +312,7 @@ describe("model blocks", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
@@ -333,7 +333,7 @@ describe("model blocks", () => {
     });
 
     test("stored configs 3 - select tetrahedron_adjacents", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
@@ -351,7 +351,7 @@ describe("model blocks", () => {
     });
 
     test("stored configs 4 - switch back to tetrahedron_vertices and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
@@ -375,7 +375,7 @@ describe("model blocks", () => {
 
   describe("blocks style", () => {
     test("blocks apply style", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyModelBlocksStyle(id);
 
@@ -389,7 +389,7 @@ describe("model blocks", () => {
 
   describe("block component active coloring", () => {
     test("coloring color", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const block_ids = await dataStore.getBlocksGeodeIds(id);
@@ -406,7 +406,7 @@ describe("model blocks", () => {
     });
 
     test("coloring vertex", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const block_ids = await dataStore.getBlocksGeodeIds(id);
@@ -424,7 +424,7 @@ describe("model blocks", () => {
     });
 
     test("coloring polyhedron", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const block_ids = await dataStore.getBlocksGeodeIds(id);

@@ -4,9 +4,9 @@ import type {
   ModelComponentStyleKey,
   ModelComponentTypeStyleKey,
   ModelPhysicalPropertyKey,
-  SceneKeyed,
   SceneStyleKey,
   TreeviewConfigId,
+  ViewerKeyed,
 } from "./types";
 import { type CameraPositionRecord, cameraPositionsTable } from "./tables/camera_positions";
 import { type DataItem, dataTable } from "./tables/data";
@@ -52,24 +52,24 @@ function modelPhysicalPropertiesDb(): Table<ModelPhysicalPropertyRecord, ModelPh
   return liveTable(modelPhysicalPropertiesTable.name);
 }
 
-function dataStyleDb(): Table<SceneKeyed<ObjectStyle>, DataStyleKey> {
+function dataStyleDb(): Table<ViewerKeyed<ObjectStyle>, DataStyleKey> {
   return liveTable(dataStyleTable.name);
 }
 
-// Keyed by [scene_id, id_model, id_component]
-function componentDataStyleDb(): Table<SceneKeyed<ModelComponentStyle>, ModelComponentStyleKey> {
+// Keyed by [viewer_id, id_model, id_component]
+function componentDataStyleDb(): Table<ViewerKeyed<ModelComponentStyle>, ModelComponentStyleKey> {
   return liveTable(modelComponentDataStyleTable.name);
 }
 
-// Keyed by [scene_id, id_model, type]
+// Keyed by [viewer_id, id_model, type]
 function componentTypeDataStyleDb(): Table<
-  SceneKeyed<ModelComponentTypeStyle>,
+  ViewerKeyed<ModelComponentTypeStyle>,
   ModelComponentTypeStyleKey
 > {
   return liveTable(modelComponentTypeDataStyleTable.name);
 }
 
-function sceneStyleDb(): Table<SceneKeyed<SceneStyle>, SceneStyleKey> {
+function sceneStyleDb(): Table<ViewerKeyed<SceneStyle>, SceneStyleKey> {
   return liveTable(sceneStyleTable.name);
 }
 

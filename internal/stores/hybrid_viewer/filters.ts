@@ -14,19 +14,19 @@ import viewer_schemas, {
 } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import type { Bounds } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { SliceAxis } from "@ogw_front/utils/slice";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { useHybridViewerCamera } from "./camera";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 async function requestAndRender<Schema extends JsonRpcSchema>(
-  sceneId: SceneId,
+  viewerId: ViewerId,
   schema: Schema,
   params: ParamsOf<Schema> & { ids: DataId[] },
 ): Promise<ResponseOf<Schema>> {
   const viewerStore = useViewerStore();
-  const { remoteRender } = useHybridViewerCore(sceneId);
+  const { remoteRender } = useHybridViewerCore(viewerId);
   const response = await viewerStore.request({
     schema,
     params,
@@ -37,11 +37,11 @@ async function requestAndRender<Schema extends JsonRpcSchema>(
 
 // The simplified view shown while the camera moves follows the explosion, and so does the camera
 function explodeLightViewables(
-  sceneId: SceneId,
+  viewerId: ViewerId,
   explodedBounds: { id: DataId; bounds: Bounds }[],
 ): void {
-  const { genericRenderWindow } = useHybridViewerCore(sceneId);
-  const { hybridDb } = useHybridViewerScene(sceneId);
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
+  const { hybridDb } = useHybridViewerScene(viewerId);
   const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
   const boundsBefore = renderer.computeVisiblePropBounds();
   for (const { id, bounds } of explodedBounds) {
@@ -80,7 +80,7 @@ interface Threshold {
   thresholdAttribute: ThresholdAttribute | undefined;
 }
 
-function useHybridViewerFilters(sceneId: SceneId): {
+function useHybridViewerFilters(viewerId: ViewerId): {
   setClippingPlanes: (ids: DataId[], planes: ViewerClippingPlanesParams["planes"]) => Promise<void>;
   setShrink: (ids: DataId[], shrink_factor: FilterFactor) => Promise<void>;
   setExplode: (ids: DataId[], explode_factor: FilterFactor) => Promise<void>;
@@ -101,16 +101,16 @@ function useHybridViewerFilters(sceneId: SceneId): {
     ids: DataId[],
     planes: ViewerClippingPlanesParams["planes"],
   ): Promise<void> {
-    await requestAndRender(sceneId, viewer_schemas.opengeodeweb_viewer.viewer.clipping_planes, {
-      scene_id: sceneId,
+    await requestAndRender(viewerId, viewer_schemas.opengeodeweb_viewer.viewer.clipping_planes, {
+      viewer_id: viewerId,
       ids,
       planes,
     });
   }
 
   async function setShrink(ids: DataId[], shrink_factor: FilterFactor): Promise<void> {
-    await requestAndRender(sceneId, viewer_schemas.opengeodeweb_viewer.viewer.shrink, {
-      scene_id: sceneId,
+    await requestAndRender(viewerId, viewer_schemas.opengeodeweb_viewer.viewer.shrink, {
+      viewer_id: viewerId,
       ids,
       shrink_factor,
     });
@@ -120,10 +120,10 @@ function useHybridViewerFilters(sceneId: SceneId): {
     const viewerStore = useViewerStore();
     const { exploded_bounds } = await viewerStore.request({
       schema: viewer_schemas.opengeodeweb_viewer.viewer.explode,
-      params: { scene_id: sceneId, ids, explode_factor },
+      params: { viewer_id: viewerId, ids, explode_factor },
     });
-    explodeLightViewables(sceneId, exploded_bounds);
-    await useHybridViewerCamera(sceneId).syncRemoteCameraAsync();
+    explodeLightViewables(viewerId, exploded_bounds);
+    await useHybridViewerCamera(viewerId).syncRemoteCameraAsync();
   }
 
   async function setSlice(
@@ -132,8 +132,8 @@ function useHybridViewerFilters(sceneId: SceneId): {
   ): Promise<SliceMaxLayers> {
     const {
       max_indices: [max_i = 0, max_j = 0, max_k = 0],
-    } = await requestAndRender(sceneId, viewer_schemas.opengeodeweb_viewer.viewer.slice, {
-      scene_id: sceneId,
+    } = await requestAndRender(viewerId, viewer_schemas.opengeodeweb_viewer.viewer.slice, {
+      viewer_id: viewerId,
       ids,
       slices,
     });
@@ -141,8 +141,8 @@ function useHybridViewerFilters(sceneId: SceneId): {
   }
 
   async function setThreshold(ids: DataId[], attributes: ThresholdAttribute[]): Promise<void> {
-    await requestAndRender(sceneId, viewer_schemas.opengeodeweb_viewer.viewer.threshold, {
-      scene_id: sceneId,
+    await requestAndRender(viewerId, viewer_schemas.opengeodeweb_viewer.viewer.threshold, {
+      viewer_id: viewerId,
       ids,
       attributes,
     });

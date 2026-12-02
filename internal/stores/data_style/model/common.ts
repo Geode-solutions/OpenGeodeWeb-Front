@@ -10,8 +10,8 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { ParamsOf } from "@ogw_shared/utils/types.js";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import type viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -66,14 +66,14 @@ interface UseModelCommonStyleReturn {
 }
 
 // oxlint-disable-next-line max-lines-per-function
-export function useModelCommonStyle(sceneId: SceneId): UseModelCommonStyleReturn {
+export function useModelCommonStyle(viewerId: ViewerId): UseModelCommonStyleReturn {
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
   const { mutateComponentStyle, mutateModelComponentTypeStyle } =
-    useModelComponentStyleMutations(sceneId);
-  const { mutateComponentStyles } = useModelComponentsStyleMutation(sceneId);
+    useModelComponentStyleMutations(viewerId);
+  const { mutateComponentStyles } = useModelComponentsStyleMutation(viewerId);
   const { bulkMutateComponentStylesPerComponent } =
-    useModelComponentsPerComponentStyleMutation(sceneId);
+    useModelComponentsPerComponentStyleMutation(viewerId);
   async function setModelTypeColor(
     modelId: ModelId,
     componentIds: ModelComponentId[],
@@ -102,7 +102,7 @@ export function useModelCommonStyle(sceneId: SceneId): UseModelCommonStyleReturn
       throw new Error(`Unknown model color mode: ${activeColoring}`);
     }
     const params = {
-      scene_id: sceneId,
+      viewer_id: viewerId,
       id: modelId,
       block_ids,
       color_mode: activeColoring,
@@ -157,7 +157,7 @@ export function useModelCommonStyle(sceneId: SceneId): UseModelCommonStyleReturn
     if (!block_ids?.length) {
       return undefined;
     }
-    const params = { scene_id: sceneId, id: modelId, block_ids, visibility };
+    const params = { viewer_id: viewerId, id: modelId, block_ids, visibility };
     const result = await viewerStore.request(
       { schema, params },
       {

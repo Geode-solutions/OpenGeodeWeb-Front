@@ -10,7 +10,7 @@ import type { PhysicalPropertyNode } from "@ogw_front/utils/physical_properties_
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // The colormap the attribute selector starts with
 const DEFAULT_COLOR_MAP: AttributeColorMap = "batlow";
@@ -103,9 +103,9 @@ export function usePhysicalPropertyColoring(modelId: ModelId): {
   isColoredBy: (node: PhysicalPropertyNode) => boolean;
   toggleColoring: (node: PhysicalPropertyNode) => Promise<void>;
 } {
-  const sceneId = useSceneId();
-  const dataStyleStore = useDataStyleStore(sceneId);
-  const hybridViewerStore = useHybridViewerStore(sceneId);
+  const viewerId = useViewerId();
+  const dataStyleStore = useDataStyleStore(viewerId);
+  const hybridViewerStore = useHybridViewerStore(viewerId);
 
   function nodeMethods(node: PhysicalPropertyNode): ColoringMethods | undefined {
     return coloringMethods(dataStyleStore, node.component_type, node.element_type);

@@ -7,7 +7,7 @@ import { sceneItems } from "@ogw_front/composables/scene_items";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDebounceFn } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // The bounds, default and neutral values of a factor
 interface FactorRange {
@@ -43,13 +43,13 @@ const capitalizedPrefix = computed<TestId>(
 );
 const show = defineModel<boolean>("show", { default: false });
 const dataStore = useDataStore();
-const sceneId = useSceneId();
-const hybridViewerStore = useHybridViewerStore(sceneId);
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 const targetAllVisible = ref<boolean>(true);
 const selectedDatasetIds = ref<DataId[]>([]);
 const factor = ref<FilterFactor>(factorRange.defaultValue);
 
-const allItems = computed(() => sceneItems(sceneId, dataStore.registeredItems));
+const allItems = computed(() => sceneItems(viewerId, dataStore.registeredItems));
 const availableDatasets = computed<DatasetOption[]>(() =>
   allItems.value.map((item) => ({
     title: item.name || item.data_id,

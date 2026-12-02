@@ -1,27 +1,27 @@
 // Third party imports
 import * as components from "vuetify/components";
 import * as directives from "vuetify/directives";
-import type { HTTPMethod } from "h3";
-import { createApp } from "vue";
-import { createTestingPinia } from "@pinia/testing";
-import { createVuetify } from "vuetify";
-import { setActivePinia } from "pinia";
-import { vi } from "vitest";
 
 // Local imports
 import { type NonEmptyArray, isNonEmpty } from "@ogw_front/utils/arrays";
-import { SCENE_ID_KEY } from "@ogw_front/composables/scene_id";
+import type { HTTPMethod } from "h3";
+import { VIEWER_ID_KEY } from "@ogw_front/composables/viewer_id";
+import { createApp } from "vue";
+import { createTestingPinia } from "@pinia/testing";
+import { createVuetify } from "vuetify";
 import { phosphorIconOptions } from "@ogw_front/utils/phosphor_icons";
+import { setActivePinia } from "pinia";
+import { vi } from "vitest";
 
 const vuetify = createVuetify({ components, directives, icons: phosphorIconOptions() });
 
 // What a SceneView provides to its children: the components mounted alone take it from here
-const sceneProvide = { [SCENE_ID_KEY]: "scene_1" };
+const sceneProvide = { [VIEWER_ID_KEY]: "viewer_1" };
 
 // Runs a composable the way a component under a SceneView would
 function runInScene<Result>(composable: () => Result): Result {
   const app = createApp({});
-  app.provide(SCENE_ID_KEY, "scene_1");
+  app.provide(VIEWER_ID_KEY, "viewer_1");
   return app.runWithContext(composable);
 }
 

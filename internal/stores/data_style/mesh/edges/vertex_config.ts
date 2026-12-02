@@ -9,8 +9,8 @@ import type {
   AttributeStoredConfig,
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -42,9 +42,9 @@ interface UseMeshEdgesVertexAttributeConfigWriterReturn {
 }
 
 function useMeshEdgesVertexAttributeConfig(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshEdgesVertexAttributeConfigReturn {
-  const meshEdgesCommonStyle = useMeshEdgesCommonStyle(sceneId);
+  const meshEdgesCommonStyle = useMeshEdgesCommonStyle(viewerId);
   function meshEdgesVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshEdgesCommonStyle.meshEdgesColoring(meshId).vertex as AttributeState;
@@ -96,13 +96,13 @@ interface UseMeshEdgesVertexAttributeConfigValuesReturn {
 }
 
 function useMeshEdgesVertexAttributeConfigValues(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshEdgesVertexAttributeConfigValuesReturn {
   const {
     meshEdgesVertexAttributeName,
     meshEdgesVertexAttributeItem,
     meshEdgesVertexAttributeStoredConfig,
-  } = useMeshEdgesVertexAttributeConfig(sceneId);
+  } = useMeshEdgesVertexAttributeConfig(viewerId);
   function meshEdgesVertexAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshEdgesVertexAttributeName(meshId);
     const item = meshEdgesVertexAttributeItem(meshId);
@@ -129,9 +129,9 @@ function useMeshEdgesVertexAttributeConfigValues(
 }
 
 function useMeshEdgesVertexAttributeConfigWriter(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshEdgesVertexAttributeConfigWriterReturn {
-  const meshEdgesCommonStyle = useMeshEdgesCommonStyle(sceneId);
+  const meshEdgesCommonStyle = useMeshEdgesCommonStyle(viewerId);
   async function mutateMeshEdgesVertexStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await meshEdgesCommonStyle.mutateMeshEdgesStyle(meshId, {
       coloring: {

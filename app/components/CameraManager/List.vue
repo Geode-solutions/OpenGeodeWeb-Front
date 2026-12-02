@@ -2,11 +2,11 @@
 import type { CameraPositionId, CameraPositionName } from "@ogw_internal/database/types";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 const cameraManagerStore = useCameraManagerStore();
-const sceneId = useSceneId();
-const hybridViewerStore = useHybridViewerStore(sceneId);
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 
 const savedPositions = cameraManagerStore.refAllCameraPositions();
 
@@ -19,7 +19,7 @@ async function restorePosition(positionId: CameraPositionId): void {
     if (hybridViewerStore.genericRenderWindow) {
       hybridViewerStore.setCamera(position.camera_options);
     } else {
-      await cameraManagerStore.restoreCameraPosition(sceneId, positionId);
+      await cameraManagerStore.restoreCameraPosition(viewerId, positionId);
     }
   }
 }

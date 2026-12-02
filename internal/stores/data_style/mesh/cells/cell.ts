@@ -6,14 +6,6 @@ import type {
   AttributeRangeMinimum,
   ColorRGBA,
 } from "@geode/opengeodeweb-viewer/schema_types";
-import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
-import type { MeshId } from "@ogw_front/types/identifiers";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
-import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
-// Third party imports
-import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import {
@@ -21,19 +13,27 @@ import {
   useMeshCellsCellAttributeConfigValues,
   useMeshCellsCellAttributeConfigWriter,
 } from "./cell_config";
+import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
+import type { MeshId } from "@ogw_front/types/identifiers";
 import type { UseMeshCellsCellAttributeStyleReturn } from "./cell_attribute";
+import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+// Third party imports
+import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
+import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
 import { useAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/time_step";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const attributeNamesSchema = back_schemas.opengeodeweb_back.cell_attribute_names;
 const meshCellsCellAttributeSchemas = viewer_schemas.opengeodeweb_viewer.mesh.cells.attribute.cell;
 
 // oxlint-disable-next-line max-lines-per-function
-function useMeshCellsCellAttributeStyle(sceneId: SceneId): UseMeshCellsCellAttributeStyleReturn {
+function useMeshCellsCellAttributeStyle(viewerId: ViewerId): UseMeshCellsCellAttributeStyleReturn {
   const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
-    useAttributeTimeStepStyle(sceneId);
+    useAttributeTimeStepStyle(viewerId);
   const viewerStore = useViewerStore();
   const {
     meshCellsCellAttribute,
@@ -41,14 +41,14 @@ function useMeshCellsCellAttributeStyle(sceneId: SceneId): UseMeshCellsCellAttri
     meshCellsCellAttributeLastItem,
     meshCellsCellAttributeItem,
     meshCellsCellAttributeStoredConfig,
-  } = useMeshCellsCellAttributeConfig(sceneId);
+  } = useMeshCellsCellAttributeConfig(viewerId);
   const {
     meshCellsCellAttributeRange,
     meshCellsCellAttributeColorMap,
     meshCellsCellAttributeNoDataColor,
-  } = useMeshCellsCellAttributeConfigValues(sceneId);
+  } = useMeshCellsCellAttributeConfigValues(viewerId);
   const { mutateMeshCellsCellStyle, setMeshCellsCellAttributeStoredConfig } =
-    useMeshCellsCellAttributeConfigWriter(sceneId);
+    useMeshCellsCellAttributeConfigWriter(viewerId);
   function meshCellsCellAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(meshId, attributeNamesSchema.$id, meshCellsCellAttribute(meshId).name);
   }
@@ -76,7 +76,7 @@ function useMeshCellsCellAttributeStyle(sceneId: SceneId): UseMeshCellsCellAttri
     const points = [...getRGBPointsFromPreset(colorMap)];
     const schema = meshCellsCellAttributeSchemas.attribute;
     const params = {
-      scene_id: sceneId,
+      viewer_id: viewerId,
       id: meshId,
       name: seriesArrayName(meshId, attributeNamesSchema.$id, name),
       item,

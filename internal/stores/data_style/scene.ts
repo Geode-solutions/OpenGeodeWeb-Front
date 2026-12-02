@@ -1,14 +1,11 @@
-import type { SceneFontFamily, SceneOrientationWidget, SceneStyle } from "./types";
-import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
-// Third party imports
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
-
 // Local imports
 import {
   NO_VIEWER_MARKER,
   viewerOrientationMarker,
 } from "@ogw_front/composables/orientation_overlay";
+import type { SceneFontFamily, SceneOrientationWidget, SceneStyle } from "./types";
+import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { consola } from "consola";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { sceneStyleDb } from "@ogw_internal/database/accessors";
@@ -16,13 +13,15 @@ import { toViewerColor } from "@ogw_front/composables/viewer_reset";
 import { useDataStyleState } from "./state";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+// Third party imports
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const text_style_schema = viewer_schemas.opengeodeweb_viewer.viewer.set_text_style;
 const orientation_widget_schema = viewer_schemas.opengeodeweb_viewer.viewer.set_orientation_widget;
 
 // oxlint-disable-next-line max-lines-per-function
-export function useSceneStyle(sceneId: SceneId): {
+export function useSceneStyle(viewerId: ViewerId): {
   setSceneBackgroundColor: (color: ColorRGBA) => Promise<void>;
   setSceneTextColor: (color: ColorRGBA) => Promise<unknown>;
   setSceneFontFamily: (font_family: SceneFontFamily) => Promise<unknown>;
@@ -31,8 +30,8 @@ export function useSceneStyle(sceneId: SceneId): {
   importSceneStyle: (snapshot: SceneStyle | undefined) => Promise<void>;
 } {
   const viewerStore = useViewerStore();
-  const hybridViewerStore = useHybridViewerStore(sceneId);
-  const { sceneStyle } = useDataStyleState(sceneId);
+  const hybridViewerStore = useHybridViewerStore(viewerId);
+  const { sceneStyle } = useDataStyleState(viewerId);
   const sceneStyleTable = sceneStyleDb();
 
   async function saveSceneStyle(values: Partial<Omit<SceneStyle, "id">>): Promise<void> {
@@ -40,14 +39,14 @@ export function useSceneStyle(sceneId: SceneId): {
     // oxlint-disable-next-line unicorn/prefer-structured-clone, no-unsafe-type-assertion -- JSON round-trip of a known-shape style.
     const plainStyle = JSON.parse(JSON.stringify({ ...sceneStyle.value, ...values })) as SceneStyle;
     sceneStyle.value = plainStyle;
-    await sceneStyleTable.put({ ...plainStyle, scene_id: sceneId });
+    await sceneStyleTable.put({ ...plainStyle, viewer_id: viewerId });
   }
 
   async function requestTextStyle(text: SceneStyle["text"]): Promise<unknown> {
     // Update right away so a quick second change builds on this one instead of the saved state
     sceneStyle.value = { ...sceneStyle.value, text };
     const params = {
-      scene_id: sceneId,
+      viewer_id: viewerId,
       color: toViewerColor(text.color),
       font_family: text.font_family,
       opacity: text.color.alpha,
@@ -68,7 +67,10 @@ export function useSceneStyle(sceneId: SceneId): {
     const viewerMarker = viewerOrientationMarker(marker);
     try {
       const result = await viewerStore.request(
-        { schema: orientation_widget_schema, params: { scene_id: sceneId, marker: viewerMarker } },
+        {
+          schema: orientation_widget_schema,
+          params: { viewer_id: viewerId, marker: viewerMarker },
+        },
         {
           response_function: async () => {
             await saveSceneStyle({ orientation_widget: marker });

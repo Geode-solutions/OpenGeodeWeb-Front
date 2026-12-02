@@ -1,18 +1,12 @@
 <script setup lang="ts">
+// oxlint-disable max-dependencies, eslint/max-lines
+import type { CssColor, Title } from "@ogw_front/types/ui";
 import type {
   GeodeObjectTyped,
   TreeNodeId,
   TreeViewId,
   ViewerObjectTyped,
 } from "@ogw_front/types/identifiers";
-import {
-  type TreeMenuPayload,
-  compareSelections,
-  isObjectTreeRowViewable,
-  withPendingImports,
-} from "@ogw_front/utils/treeview";
-// oxlint-disable max-dependencies, eslint/max-lines
-import type { CssColor, Title } from "@ogw_front/types/ui";
 import type { LinkedTreeRow, TreeRowHoverPayload } from "@ogw_front/types/props/viewer/object_tree";
 import {
   type MapStyle,
@@ -21,6 +15,12 @@ import {
   mapId,
   nextBasemapMaps,
 } from "@ogw_front/utils/basemap_tree";
+import {
+  type TreeMenuPayload,
+  compareSelections,
+  isObjectTreeRowViewable,
+  withPendingImports,
+} from "@ogw_front/utils/treeview";
 import { isImage, isModel } from "@ogw_front/utils/viewer_object_type";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
@@ -32,10 +32,10 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useTreeFilter } from "@ogw_front/composables/tree_filter";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // A row of the objects tree: a data, a group of data by type or a basemap
 
@@ -47,12 +47,12 @@ interface GlobalObjectsTreeItem extends Partial<GeodeObjectTyped>, Partial<Viewe
   loading?: boolean;
 }
 
-const sceneId = useSceneId();
-const treeviewStore = useTreeviewStore(sceneId);
+const viewerId = useViewerId();
+const treeviewStore = useTreeviewStore(viewerId);
 const scenesStore = useScenesStore();
 const dataStore = useDataStore();
-const dataStyleStore = useDataStyleStore(sceneId);
-const hybridViewerStore = useHybridViewerStore(sceneId);
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
 const basemapStore = useBasemapStore();
 const { onHoverEnter, onHoverLeave } = useHoverhighlight();
 

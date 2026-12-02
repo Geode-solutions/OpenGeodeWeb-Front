@@ -1,6 +1,5 @@
 // Third party imports
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
@@ -12,6 +11,7 @@ import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const model_surfaces_points_schemas = viewer_schemas.opengeodeweb_viewer.model.surfaces.points;
@@ -53,7 +53,7 @@ describe("model surfaces points", () => {
   test(
     "surfaces points visibility and size",
     async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const surface_ids = await dataStore.getSurfacesGeodeIds(id);
@@ -67,7 +67,7 @@ describe("model surfaces points", () => {
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_surfaces_points_schemas.visibility,
-          params: { scene_id: "scene_1", id, block_ids, visibility: true },
+          params: { viewer_id: "viewer_1", id, block_ids, visibility: true },
         },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
@@ -77,7 +77,7 @@ describe("model surfaces points", () => {
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_surfaces_points_schemas.size,
-          params: { scene_id: "scene_1", id, block_ids, size: POINTS_SIZE },
+          params: { viewer_id: "viewer_1", id, block_ids, size: POINTS_SIZE },
         },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
@@ -98,7 +98,7 @@ describe("model surfaces points", () => {
   test(
     "single surface points color with opacity",
     async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const surface_id = firstElement(await dataStore.getSurfacesGeodeIds(id));
@@ -112,7 +112,7 @@ describe("model surfaces points", () => {
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_surfaces_points_schemas.color,
-          params: { scene_id: "scene_1", id, block_ids, color },
+          params: { viewer_id: "viewer_1", id, block_ids, color },
         },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
@@ -128,7 +128,7 @@ describe("model surfaces points", () => {
   test(
     "surfaces points vertex attribute",
     async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
@@ -147,7 +147,7 @@ describe("model surfaces points", () => {
       );
       await sleep(SLEEP_MS);
       const params = {
-        scene_id: "scene_1",
+        viewer_id: "viewer_1",
         id,
         block_ids,
         name,
@@ -177,7 +177,7 @@ describe("model surfaces points", () => {
   test(
     "model points visibility overrides components points",
     async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const surface_id = firstElement(await dataStore.getSurfacesGeodeIds(id));
       await dataStyleStore.setModelPointsVisibility(id, false);

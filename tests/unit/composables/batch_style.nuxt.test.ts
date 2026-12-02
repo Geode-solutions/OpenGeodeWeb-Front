@@ -1,14 +1,13 @@
-// Third party imports
-import { type Mock, beforeEach, describe, expect, test, vi } from "vitest";
-import { computed, createApp } from "vue";
-import { SCENE_ID_KEY } from "@ogw_front/composables/scene_id";
-
 // Local imports
 import {
   BATCH_GROUP_KEY,
   applyRangesPerData,
   useBatchStyle,
 } from "@ogw_front/composables/batch_style";
+// Third party imports
+import { type Mock, beforeEach, describe, expect, test, vi } from "vitest";
+import { computed, createApp } from "vue";
+import { VIEWER_ID_KEY } from "@ogw_front/composables/viewer_id";
 import { setupActivePinia } from "@ogw_tests/utils";
 
 const GROUP_IDS = ["surface_1", "surface_2", "surface_3"];
@@ -22,7 +21,7 @@ type StyleAction = (id: string) => Promise<unknown>;
 
 function batchStyleIn(targetIds: string[]): ReturnType<typeof useBatchStyle> {
   const app = createApp({});
-  app.provide(SCENE_ID_KEY, "scene_1");
+  app.provide(VIEWER_ID_KEY, "viewer_1");
   app.provide(
     BATCH_GROUP_KEY,
     computed(() => targetIds),

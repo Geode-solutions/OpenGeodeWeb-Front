@@ -3,8 +3,8 @@ import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelCommonStyle } from "@ogw_internal/stores/data_style/model/common";
@@ -15,7 +15,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.lines.color;
 
-export function useModelLinesColor(sceneId: SceneId): {
+export function useModelLinesColor(viewerId: ViewerId): {
   setModelLinesColor: (
     modelId: ModelId,
     lineIds: LineId[],
@@ -34,10 +34,10 @@ export function useModelLinesColor(sceneId: SceneId): {
   ) => Promise<unknown>;
 } {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelCommonStyle(sceneId);
-  const modelLinesCommonStyle = useModelLinesCommonStyle(sceneId);
-  const modelLinesVertexAttribute = useModelLinesVertexAttribute(sceneId);
-  const modelLinesEdgeAttribute = useModelLinesEdgeAttribute(sceneId);
+  const modelCommonStyle = useModelCommonStyle(viewerId);
+  const modelLinesCommonStyle = useModelLinesCommonStyle(viewerId);
+  const modelLinesVertexAttribute = useModelLinesVertexAttribute(viewerId);
+  const modelLinesEdgeAttribute = useModelLinesEdgeAttribute(viewerId);
 
   function modelLineColoring(modelId: ModelId, line_id?: LineId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.

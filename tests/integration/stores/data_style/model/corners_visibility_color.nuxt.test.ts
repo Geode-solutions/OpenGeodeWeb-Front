@@ -1,6 +1,3 @@
-// Third party imports
-import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-
 // Local imports
 import {
   SLEEP_MS,
@@ -9,6 +6,8 @@ import {
   model_corners_schemas,
   sleep,
 } from "@ogw_tests/integration/stores/data_style/model/corners_helpers";
+// Third party imports
+import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { Status } from "@ogw_front/utils/status";
 import { cleanupBackend } from "@ogw_server/utils/cleanup";
@@ -30,7 +29,7 @@ describe("model corners", () => {
 
   describe("corners visibility", () => {
     test("visibility false", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const corner_ids = await dataStore.getCornersGeodeIds(id);
@@ -45,7 +44,7 @@ describe("model corners", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_corners_schemas.visibility;
-      const params = { scene_id: "scene_1", id, block_ids: corner_block_ids, visibility };
+      const params = { viewer_id: "viewer_1", id, block_ids: corner_block_ids, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -65,7 +64,7 @@ describe("model corners", () => {
 
   describe("corner color", () => {
     test("color red", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const corner_ids = await dataStore.getCornersGeodeIds(id);
@@ -81,7 +80,7 @@ describe("model corners", () => {
       await sleep(SLEEP_MS);
       const schema = model_corners_schemas.color;
       const params = {
-        scene_id: "scene_1",
+        viewer_id: "viewer_1",
         id,
         block_ids: corner_block_ids,
         color,

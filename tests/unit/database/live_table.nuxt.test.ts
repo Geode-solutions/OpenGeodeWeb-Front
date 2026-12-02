@@ -4,12 +4,12 @@ import type { Dexie } from "dexie";
 
 // The treeview config rows are keyed by scene
 interface ConfigRecord {
-  scene_id: string;
+  viewer_id: string;
   value: number;
 }
 
-const ROW: ConfigRecord = { scene_id: "main", value: 1 };
-const UPDATED_ROW: ConfigRecord = { scene_id: "main", value: 2 };
+const ROW: ConfigRecord = { viewer_id: "main", value: 1 };
+const UPDATED_ROW: ConfigRecord = { viewer_id: "main", value: 2 };
 
 vi.setConfig({ testTimeout: 5000 });
 

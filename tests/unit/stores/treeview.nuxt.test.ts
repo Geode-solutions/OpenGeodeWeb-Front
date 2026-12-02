@@ -21,7 +21,7 @@ describe("treeview store state", () => {
   });
 
   test("initial state", () => {
-    const treeviewStore = useTreeviewStore("scene_1");
+    const treeviewStore = useTreeviewStore("viewer_1");
 
     expectTypeOf(treeviewStore.items).toBeArray();
   });
@@ -29,7 +29,7 @@ describe("treeview store state", () => {
 
 describe("treeview store actions", () => {
   test("addItem sorted check", () => {
-    const treeviewStore = useTreeviewStore("scene_1");
+    const treeviewStore = useTreeviewStore("viewer_1");
     const testItems = [
       {
         geode_object_type: "BRep" as const,
@@ -84,7 +84,7 @@ describe("treeview store actions", () => {
 });
 
 function viewColor(id: string): string | undefined {
-  return useTreeviewStore("scene_1").opened_views.find((view) => view.id === id)?.color;
+  return useTreeviewStore("viewer_1").opened_views.find((view) => view.id === id)?.color;
 }
 
 describe("treeview store model tree link", () => {
@@ -93,7 +93,7 @@ describe("treeview store model tree link", () => {
   });
 
   test("each opened model tree gets its own color", () => {
-    const treeviewStore = useTreeviewStore("scene_1");
+    const treeviewStore = useTreeviewStore("viewer_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.displayAdditionalTree("b", "corbi", "BRep");
 
@@ -103,7 +103,7 @@ describe("treeview store model tree link", () => {
   });
 
   test("a color stays with its tree when another one closes", () => {
-    const treeviewStore = useTreeviewStore("scene_1");
+    const treeviewStore = useTreeviewStore("viewer_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.displayAdditionalTree("b", "corbi", "BRep");
     const colorB = viewColor("b");
@@ -118,7 +118,7 @@ describe("treeview store model tree link", () => {
   });
 
   test("model trees restored without a color get distinct ones", () => {
-    const treeviewStore = useTreeviewStore("scene_1");
+    const treeviewStore = useTreeviewStore("viewer_1");
     treeviewStore.importStores({
       opened_views: [
         { type: "object", id: "main", title: "Objects", scrollTop: 0, opened: [] },
@@ -134,7 +134,7 @@ describe("treeview store model tree link", () => {
   });
 
   test("hovered model is shared and cleared", () => {
-    const treeviewStore = useTreeviewStore("scene_1");
+    const treeviewStore = useTreeviewStore("viewer_1");
     treeviewStore.setHoveredModel("a");
 
     expect(treeviewStore.hoveredModelId).toBe("a");
@@ -145,7 +145,7 @@ describe("treeview store model tree link", () => {
   });
 
   test("closing a hovered view clears the hovered model", () => {
-    const treeviewStore = useTreeviewStore("scene_1");
+    const treeviewStore = useTreeviewStore("viewer_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.setHoveredModel("a");
     treeviewStore.closeView("a");
@@ -154,7 +154,7 @@ describe("treeview store model tree link", () => {
   });
 
   test("closing another view keeps the hovered model", () => {
-    const treeviewStore = useTreeviewStore("scene_1");
+    const treeviewStore = useTreeviewStore("viewer_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.setHoveredModel("b");
     treeviewStore.closeView("a");
@@ -163,7 +163,7 @@ describe("treeview store model tree link", () => {
   });
 
   test("removing a hovered data clears the hovered model", () => {
-    const treeviewStore = useTreeviewStore("scene_1");
+    const treeviewStore = useTreeviewStore("viewer_1");
     treeviewStore.addItem("BRep", "corbi", "a", "geode-a", "model");
     treeviewStore.setHoveredModel("a");
     treeviewStore.removeItem("a");
@@ -178,23 +178,23 @@ describe("treeview store per scene", () => {
   });
 
   test("opened views are kept per scene", () => {
-    useTreeviewStore("scene_1").displayAdditionalTree("a", "corbi", "BRep");
+    useTreeviewStore("viewer_1").displayAdditionalTree("a", "corbi", "BRep");
 
-    expect(useTreeviewStore("scene_1").opened_views.map((view) => view.id)).toContain("a");
-    expect(useTreeviewStore("scene_2").opened_views.map((view) => view.id)).not.toContain("a");
+    expect(useTreeviewStore("viewer_1").opened_views.map((view) => view.id)).toContain("a");
+    expect(useTreeviewStore("viewer_2").opened_views.map((view) => view.id)).not.toContain("a");
   });
 
   test("each scene saves its own config row", async () => {
-    useTreeviewStore("scene_1").displayAdditionalTree("a", "corbi", "BRep");
-    useTreeviewStore("scene_2").setPanelWidth(WIDER_PANEL);
+    useTreeviewStore("viewer_1").displayAdditionalTree("a", "corbi", "BRep");
+    useTreeviewStore("viewer_2").setPanelWidth(WIDER_PANEL);
     await vi.waitFor(async () => {
-      const row1 = await treeviewConfigDb().get("scene_1");
-      const row2 = await treeviewConfigDb().get("scene_2");
+      const row1 = await treeviewConfigDb().get("viewer_1");
+      const row2 = await treeviewConfigDb().get("viewer_2");
 
       expect(row1?.opened_views.map((view) => view.id)).toContain("a");
       expect(row2?.panelWidth).toBe(WIDER_PANEL);
     });
-    const row2 = await treeviewConfigDb().get("scene_2");
+    const row2 = await treeviewConfigDb().get("viewer_2");
 
     expect(row2?.opened_views.map((view) => view.id)).not.toContain("a");
   });

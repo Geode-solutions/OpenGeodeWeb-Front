@@ -16,8 +16,8 @@ import type {
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import type viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 type ModelSchemas = (typeof viewer_schemas)["opengeodeweb_viewer"]["model"];
@@ -34,7 +34,7 @@ type ComponentIds = NonEmptyArray<ModelComponentId>;
 
 // How the components of one type store their coloring
 interface ComponentAttributeConfig {
-  sceneId: SceneId;
+  viewerId: ViewerId;
   schema: ComponentAttributeSchema;
   element: AttributeElement;
   coloring: (modelId: ModelId, componentId?: ModelComponentId) => StyleValues;

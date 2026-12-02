@@ -1,6 +1,5 @@
 // Third party imports
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
@@ -18,6 +17,7 @@ import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 let id = "";
 let projectFolderPath = "";
@@ -33,7 +33,7 @@ describe("mesh polygons", () => {
 
   describe("polygons polygon attribute", () => {
     test("coloring polygon attribute", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const polygon_attribute = {
@@ -51,7 +51,7 @@ describe("mesh polygons", () => {
       const schema = mesh_polygons_schemas.attribute.polygon.attribute;
       const points = getRGBPointsFromPreset(polygon_attribute.colorMap);
       const params = {
-        scene_id: "scene_1",
+        viewer_id: "viewer_1",
         id,
         name: polygon_attribute.name,
         item: polygon_attribute.item,
@@ -67,7 +67,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 1 - select attribute test_attribute and item 2", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const polygon_attribute = { name: "test_attribute", item: 2 };
       await dataStyleStore.setMeshPolygonsPolygonAttributeName(id, polygon_attribute.name);
       await dataStyleStore.setMeshPolygonsPolygonAttributeItem(id, polygon_attribute.item);
@@ -77,7 +77,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.setMeshPolygonsPolygonAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshPolygonsPolygonAttributeColorMap(id, "budaS");
 
@@ -86,7 +86,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 3 - select dummy_attribute", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.setMeshPolygonsPolygonAttributeName(id, "dummy_attribute");
       await dataStyleStore.setMeshPolygonsPolygonAttributeItem(id, 0);
 
@@ -95,7 +95,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 4 - switch back to test_attribute and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const polygon_attribute = { name: "test_attribute", item: 2 };
       await dataStyleStore.setMeshPolygonsPolygonAttributeName(id, polygon_attribute.name);
 
@@ -108,7 +108,7 @@ describe("mesh polygons", () => {
 
   describe("polygons active coloring", () => {
     test("coloring color", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const coloringName = "constant";
       const result = dataStyleStore.setMeshPolygonsActiveColoring(id, coloringName);
@@ -122,7 +122,7 @@ describe("mesh polygons", () => {
     });
 
     test("coloring vertex", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshPolygonsVertexAttributeName(id, default_vertex_attribute.name);
       const coloringName = "vertex";
@@ -137,12 +137,12 @@ describe("mesh polygons", () => {
     });
 
     test("coloring vertex restores the opacity", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       await dataStyleStore.setMeshPolygonsActiveColoring(id, "vertex");
       const schema = mesh_polygons_schemas.opacity;
-      const params = { scene_id: "scene_1", id, opacity: dataStyleStore.meshPolygonsOpacity(id) };
+      const params = { viewer_id: "viewer_1", id, opacity: dataStyleStore.meshPolygonsOpacity(id) };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -155,7 +155,7 @@ describe("mesh polygons", () => {
     });
 
     test("coloring polygon", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshPolygonsPolygonAttributeName(id, default_polygon_attribute.name);
       const coloringName = "polygon";
@@ -170,7 +170,7 @@ describe("mesh polygons", () => {
     });
 
     test("coloring textures without textures", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const coloringName = "textures";
@@ -192,7 +192,7 @@ describe("mesh polygons", () => {
   });
 
   test("polygons apply default style", async () => {
-    const dataStyleStore = useDataStyleStore("scene_1");
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const viewerStore = useViewerStore();
     const result = dataStyleStore.applyMeshPolygonsStyle(id);
 

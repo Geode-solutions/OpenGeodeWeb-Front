@@ -1,6 +1,3 @@
-// Third party imports
-import { beforeEach, describe, expect, test, vi } from "vitest";
-
 // Local imports
 import {
   DATA_ID,
@@ -10,6 +7,8 @@ import {
   mockData,
   mockViewer,
 } from "@ogw_tests/unit/stores/scenes_helpers";
+// Third party imports
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { restoreProject } from "@ogw_front/composables/project_manager_helpers/restore";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useScenesStore } from "@ogw_front/stores/scenes";
@@ -19,22 +18,22 @@ vi.setConfig({ testTimeout: 10_000 });
 vi.mock(import("@ogw_front/stores/data_style") as Promise<unknown>, async () => {
   const helpers = await import("@ogw_tests/unit/stores/scenes_helpers");
   return {
-    useDataStyleStore: (sceneId: string): Record<string, unknown> =>
-      helpers.fakeSceneStore("dataStyle", sceneId),
+    useDataStyleStore: (viewerId: string): Record<string, unknown> =>
+      helpers.fakeSceneStore("dataStyle", viewerId),
   };
 });
 vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, async () => {
   const helpers = await import("@ogw_tests/unit/stores/scenes_helpers");
   return {
-    useHybridViewerStore: (sceneId: string): Record<string, unknown> =>
-      helpers.fakeSceneStore("hybridViewer", sceneId),
+    useHybridViewerStore: (viewerId: string): Record<string, unknown> =>
+      helpers.fakeSceneStore("hybridViewer", viewerId),
   };
 });
 vi.mock(import("@ogw_front/stores/treeview") as Promise<unknown>, async () => {
   const helpers = await import("@ogw_tests/unit/stores/scenes_helpers");
   return {
-    useTreeviewStore: (sceneId: string): Record<string, unknown> =>
-      helpers.fakeSceneStore("treeview", sceneId),
+    useTreeviewStore: (viewerId: string): Record<string, unknown> =>
+      helpers.fakeSceneStore("treeview", viewerId),
   };
 });
 vi.mock(import("@ogw_front/stores/basemap") as Promise<unknown>, async () => {
@@ -62,8 +61,8 @@ describe("scenes of a project", () => {
     mockData();
     const scenesStore = useScenesStore();
     await scenesStore.resetScenes();
-    await scenesStore.addData("scene_1", DATA_ID);
-    await scenesStore.createScene("duplicate_linked", "scene_1");
+    await scenesStore.addData("viewer_1", DATA_ID);
+    await scenesStore.createScene("duplicate_linked", "viewer_1");
     const exported = scenesStore.exportStores();
     const { links } = exported;
 
@@ -75,18 +74,18 @@ describe("scenes of a project", () => {
     await restoreProject({
       scenes: exported,
       data: { items: [DATA_ITEM], modelComponents: [], modelComponentsRelations: [] },
-      "dataStyle-scene_2": DATA_STYLE,
+      "dataStyle-viewer_2": DATA_STYLE,
     });
 
     const restored = useScenesStore();
 
-    expect(restored.scenes.map((scene) => scene.id)).toStrictEqual(["scene_1", "scene_2"]);
+    expect(restored.scenes.map((scene) => scene.id)).toStrictEqual(["viewer_1", "viewer_2"]);
     expect(restored.links).toStrictEqual(links);
-    expect(restored.contents).toStrictEqual({ scene_1: [DATA_ID], scene_2: [DATA_ID] });
-    expect(fakeSceneStore("dataStyle", "scene_2").importStores).toHaveBeenCalledWith(DATA_STYLE);
+    expect(restored.contents).toStrictEqual({ viewer_1: [DATA_ID], viewer_2: [DATA_ID] });
+    expect(fakeSceneStore("dataStyle", "viewer_2").importStores).toHaveBeenCalledWith(DATA_STYLE);
   });
 
-  test("importStores maps a legacy snapshot to scene_1", async () => {
+  test("importStores maps a legacy snapshot to viewer_1", async () => {
     mockViewer();
     mockData();
     const treeview = { panelWidth: PANEL_WIDTH };
@@ -101,11 +100,11 @@ describe("scenes of a project", () => {
 
     const scenesStore = useScenesStore();
 
-    expect(scenesStore.scenes.map((scene) => scene.id)).toStrictEqual(["scene_1"]);
-    expect(scenesStore.contents).toStrictEqual({ scene_1: [DATA_ID] });
-    expect(fakeSceneStore("dataStyle", "scene_1").importStores).toHaveBeenCalledWith(DATA_STYLE);
-    expect(fakeSceneStore("treeview", "scene_1").importStores).toHaveBeenCalledWith(treeview);
-    expect(fakeSceneStore("hybridViewer", "scene_1").importStores).toHaveBeenCalledWith(
+    expect(scenesStore.scenes.map((scene) => scene.id)).toStrictEqual(["viewer_1"]);
+    expect(scenesStore.contents).toStrictEqual({ viewer_1: [DATA_ID] });
+    expect(fakeSceneStore("dataStyle", "viewer_1").importStores).toHaveBeenCalledWith(DATA_STYLE);
+    expect(fakeSceneStore("treeview", "viewer_1").importStores).toHaveBeenCalledWith(treeview);
+    expect(fakeSceneStore("hybridViewer", "viewer_1").importStores).toHaveBeenCalledWith(
       hybridViewer,
     );
   });

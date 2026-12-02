@@ -17,11 +17,11 @@ type SetTimeStep = (
 
 // The time step of an attribute is shared: the other components showing the same series follow it
 export function useComponentAttributeTimeStep(
-  { sceneId, schema, element, coloring, typeComponentIds }: ComponentAttributeConfig,
+  { viewerId, schema, element, coloring, typeComponentIds }: ComponentAttributeConfig,
   getters: ReturnType<typeof useComponentAttributeGetters>,
   applyAttribute: ReturnType<typeof useComponentAttributeApply>,
 ): SetTimeStep {
-  const { setAttributeTimeStep } = useAttributeTimeStepStyle(sceneId);
+  const { setAttributeTimeStep } = useAttributeTimeStepStyle(viewerId);
 
   // Components shown alike are applied together
   function seriesKey(

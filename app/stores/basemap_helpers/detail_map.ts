@@ -2,7 +2,7 @@ import type { BasemapId } from "@ogw_front/types/identifiers";
 import type { MapGrid } from "@ogw_front/utils/visible_map_area";
 import type { MapStyle } from "@ogw_front/utils/basemap_tree";
 import type { Ref } from "vue";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useBasemapViewer } from "./viewer.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -28,9 +28,9 @@ interface DetailMap {
 }
 
 // The detail shown over the basemap
-function useDetailMap(sceneId: SceneId): DetailMap {
+function useDetailMap(viewerId: ViewerId): DetailMap {
   const basemapStore = useBasemapStore();
-  const hybridViewerStore = useHybridViewerStore(sceneId);
+  const hybridViewerStore = useHybridViewerStore(viewerId);
   const { discardMap } = useBasemapViewer();
   const detailId = ref<BasemapId | undefined>(undefined);
   const shown: ShownDetail = { grid: undefined, maps: [] };

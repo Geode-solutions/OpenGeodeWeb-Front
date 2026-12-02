@@ -1,6 +1,5 @@
 // Third party imports
 import { type Mock, afterEach, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { Status } from "@ogw_front/utils/status";
@@ -10,6 +9,7 @@ import { mockViewer } from "@ogw_tests/unit/stores/scenes_helpers";
 import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerViewport } from "@ogw_internal/stores/hybrid_viewer/viewport";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const WIDTH = 800.4;
 const HEIGHT = 600.6;
@@ -19,8 +19,8 @@ const ROUNDED_HEIGHT = 601;
 type SetSize = (width: number, height: number) => void;
 
 // A created scene viewer, with the view stream of its own view
-function createdViewer(sceneId: string): Mock<SetSize> {
-  const core = useHybridViewerCore(sceneId);
+function createdViewer(viewerId: string): Mock<SetSize> {
+  const core = useHybridViewerCore(viewerId);
   core.status.value = Status.CREATED;
   const renderWindow = {
     getApiSpecificRenderWindow: (): unknown => ({
@@ -47,19 +47,19 @@ function createdViewer(sceneId: string): Mock<SetSize> {
 
 describe("hybrid viewer resize", () => {
   afterEach(() => {
-    disposeSceneScope("scene_1");
-    disposeSceneScope("scene_2");
+    disposeSceneScope("viewer_1");
+    disposeSceneScope("viewer_2");
   });
 
   test("stores the rounded view size used as the default screenshot size", async () => {
     const viewerStore = useViewerStore();
     viewerStore.status = Status.CONNECTED;
     mockViewer();
-    createdViewer("scene_1");
+    createdViewer("viewer_1");
 
-    await useHybridViewerViewport("scene_1").resize(WIDTH, HEIGHT);
+    await useHybridViewerViewport("viewer_1").resize(WIDTH, HEIGHT);
 
-    expect(viewerStore.view_size_of("scene_1")).toStrictEqual({
+    expect(viewerStore.view_size_of("viewer_1")).toStrictEqual({
       width: ROUNDED_WIDTH,
       height: ROUNDED_HEIGHT,
     });
@@ -68,16 +68,19 @@ describe("hybrid viewer resize", () => {
   test("resize targets its own view", async () => {
     useViewerStore().status = Status.CONNECTED;
     const request = mockViewer();
-    const firstSetSize = createdViewer("scene_1");
-    const secondSetSize = createdViewer("scene_2");
+    const firstSetSize = createdViewer("viewer_1");
+    const secondSetSize = createdViewer("viewer_2");
 
-    await useHybridViewerViewport("scene_2").resize(WIDTH, HEIGHT);
+    await useHybridViewerViewport("viewer_2").resize(WIDTH, HEIGHT);
 
     expect(secondSetSize).toHaveBeenCalledExactlyOnceWith(WIDTH, HEIGHT);
     expect(firstSetSize).not.toHaveBeenCalled();
     // The only request renders the resized view
     expect(request.mock.calls.map(([sent]) => sent)).toStrictEqual([
-      { schema: viewer_schemas.opengeodeweb_viewer.viewer.render, params: { scene_id: "scene_2" } },
+      {
+        schema: viewer_schemas.opengeodeweb_viewer.viewer.render,
+        params: { viewer_id: "viewer_2" },
+      },
     ]);
   });
 });
@@ -85,13 +88,13 @@ describe("hybrid viewer resize", () => {
 describe("hybrid viewer close", () => {
   test("a closed scene releases its view", () => {
     const releaseView = vi.fn<() => void>();
-    useHybridViewerCore("scene_1").viewStream.value = {
+    useHybridViewerCore("viewer_1").viewStream.value = {
       setSize: vi.fn<SetSize>(),
       onImageReady: vi.fn<() => void>(),
       delete: releaseView,
     };
 
-    disposeSceneScope("scene_1");
+    disposeSceneScope("viewer_1");
 
     expect(releaseView).toHaveBeenCalledExactlyOnceWith();
   });
@@ -99,13 +102,13 @@ describe("hybrid viewer close", () => {
   test("a closed scene stops its interactor before releasing its render window", () => {
     const interactor = { disable: vi.fn<() => void>(), delete: vi.fn<() => void>() };
     const releaseWindow = vi.fn<() => void>();
-    const holder = useHybridViewerCore("scene_1").genericRenderWindow;
+    const holder = useHybridViewerCore("viewer_1").genericRenderWindow;
     holder.value = mockAs<typeof holder.value>({
       getInteractor: (): typeof interactor => interactor,
       delete: releaseWindow,
     });
 
-    disposeSceneScope("scene_1");
+    disposeSceneScope("viewer_1");
 
     // A move animated after the close must not render the deleted window, nor its timers find it
     expect(interactor.disable).toHaveBeenCalledExactlyOnceWith();

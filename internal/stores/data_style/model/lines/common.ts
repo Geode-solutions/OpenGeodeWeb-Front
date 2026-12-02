@@ -1,11 +1,11 @@
 import type { LineId, ModelId } from "@ogw_front/types/identifiers";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import merge from "lodash/merge";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useModelCommonStyle } from "@ogw_internal/stores/data_style/model/common";
 
-export function useModelLinesCommonStyle(sceneId: SceneId): {
+export function useModelLinesCommonStyle(viewerId: ViewerId): {
   modelLinesStyle: (modelId: ModelId) => StyleValues;
   modelLineStyle: (modelId: ModelId, line_id?: LineId) => StyleValues;
   modelLineColoring: (modelId: ModelId, line_id?: LineId) => StyleValues;
@@ -16,8 +16,8 @@ export function useModelLinesCommonStyle(sceneId: SceneId): {
   ) => Promise<void>;
   mutateModelLinesTypeColoring: (modelId: ModelId, values: StyleValues) => Promise<void>;
 } {
-  const dataStyleState = useDataStyleState(sceneId);
-  const modelCommonStyle = useModelCommonStyle(sceneId);
+  const dataStyleState = useDataStyleState(viewerId);
+  const modelCommonStyle = useModelCommonStyle(viewerId);
 
   function modelLinesStyle(modelId: ModelId): StyleValues {
     return dataStyleState.getStyle(modelId).lines ?? {};

@@ -1,5 +1,5 @@
 import type { LineId, ModelId } from "@ogw_front/types/identifiers";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useModelCommonStyle } from "@ogw_internal/stores/data_style/model/common";
 import { useModelLinesCommonStyle } from "./common";
@@ -7,7 +7,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.lines.visibility;
 
-export function useModelLinesVisibility(sceneId: SceneId): {
+export function useModelLinesVisibility(viewerId: ViewerId): {
   setModelLinesVisibility: (
     modelId: ModelId,
     lines_ids: LineId[],
@@ -15,8 +15,8 @@ export function useModelLinesVisibility(sceneId: SceneId): {
   ) => Promise<unknown>;
   modelLineVisibility: (modelId: ModelId, line_id?: LineId) => unknown;
 } {
-  const modelCommonStyle = useModelCommonStyle(sceneId);
-  const modelLinesCommonStyle = useModelLinesCommonStyle(sceneId);
+  const modelCommonStyle = useModelCommonStyle(viewerId);
+  const modelLinesCommonStyle = useModelLinesCommonStyle(viewerId);
 
   function modelLineVisibility(modelId: ModelId, line_id?: LineId): unknown {
     return modelLinesCommonStyle.modelLineStyle(modelId, line_id).visibility;

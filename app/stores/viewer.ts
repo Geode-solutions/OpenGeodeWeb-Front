@@ -1,11 +1,8 @@
 // Third party imports
 // oxlint-disable-next-line no-unassigned-import
 import "@kitware/vtk.js/Rendering/OpenGL/Profiles/Geometry";
-import type { Coordinate } from "@ogw_front/types/geometry";
-import type { Pixels } from "@ogw_front/types/ui";
-import type { Vector3 } from "@kitware/vtk.js/types";
-import { connectImageStream } from "@kitware/vtk.js/Rendering/Misc/RemoteView";
-import { initWebSocketClient } from "@ogw_internal/utils/ws_client";
+
+import type { JsonRpcSchema, RequestHandlers, ResponseOf } from "@ogw_shared/utils/types.js";
 
 // Local imports
 import { type LaunchArgs, useInfraStore } from "@ogw_front/stores/infra";
@@ -21,12 +18,15 @@ import {
   showRenderingWarnings,
 } from "./viewer_helpers/actions.js";
 import { useMicroserviceVersion, useRequestCounter } from "@ogw_internal/stores/microservice";
-import { Status } from "@ogw_front/utils/status";
-import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
-
-import type { JsonRpcSchema, RequestHandlers, ResponseOf } from "@ogw_shared/utils/types.js";
+import type { Coordinate } from "@ogw_front/types/geometry";
+import type { Pixels } from "@ogw_front/types/ui";
 import type { RpcClient } from "@ogw_shared/utils/call_raw.js";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import { Status } from "@ogw_front/utils/status";
+import type { Vector3 } from "@kitware/vtk.js/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
+import { connectImageStream } from "@kitware/vtk.js/Rendering/Misc/RemoteView";
+import { initWebSocketClient } from "@ogw_internal/utils/ws_client";
+import { loadScenesStore } from "@ogw_internal/stores/scenes/load_store";
 
 interface ViewSize {
   width: Pixels;
@@ -50,14 +50,14 @@ export const useViewerStore = defineStore(
     const config = ref<unknown>(undefined);
     const picking_mode = ref(false);
     // The scene the point was picked in
-    const picked_scene_id = ref<SceneId | undefined>(undefined);
+    const picked_viewer_id = ref<ViewerId | undefined>(undefined);
     const picked_point = ref<PickedPoint>({
       x: undefined,
       y: undefined,
       z: undefined,
     });
     // Pixel size of the remote rendering view of each scene, as sent to the server by RemoteView.resize()
-    const view_sizes = ref<Record<SceneId, ViewSize>>({});
+    const view_sizes = ref<Record<ViewerId, ViewSize>>({});
     const { request_counter, is_busy, start_request, stop_request } = useRequestCounter();
     const status = ref(Status.NOT_CONNECTED);
     // The viewer warnings are shown once, not again on each reconnection
@@ -75,16 +75,16 @@ export const useViewerStore = defineStore(
     function toggle_picking_mode(value: boolean): void {
       picking_mode.value = value;
     }
-    function set_view_size(sceneId: SceneId, width: Pixels, height: Pixels): void {
-      view_sizes.value[sceneId] = { width, height };
+    function set_view_size(viewerId: ViewerId, width: Pixels, height: Pixels): void {
+      view_sizes.value[viewerId] = { width, height };
     }
     // A closed scene keeps no size
-    function forget_view_size(sceneId: SceneId): void {
-      Reflect.deleteProperty(view_sizes.value, sceneId);
+    function forget_view_size(viewerId: ViewerId): void {
+      Reflect.deleteProperty(view_sizes.value, viewerId);
     }
     // 0×0 while the view of the scene is not sized yet
-    function view_size_of(sceneId: SceneId): ViewSize {
-      return view_sizes.value[sceneId] ?? { width: 0, height: 0 };
+    function view_size_of(viewerId: ViewerId): ViewSize {
+      return view_sizes.value[viewerId] ?? { width: 0, height: 0 };
     }
     // oxlint-disable-next-line unicorn/consistent-function-scoping
     async function request<Schema extends JsonRpcSchema>(
@@ -102,16 +102,20 @@ export const useViewerStore = defineStore(
       return result;
     }
     async function pick_world_position(
-      sceneId: SceneId,
+      viewerId: ViewerId,
       x: Coordinate,
       y: Coordinate,
     ): Promise<Vector3> {
-      const position = await pickWorldPosition(request, sceneId, x, y);
+      const position = await pickWorldPosition(request, viewerId, x, y);
       return position;
     }
-    async function set_picked_point(sceneId: SceneId, x: Coordinate, y: Coordinate): Promise<void> {
-      const [world_x, world_y, world_z] = await pick_world_position(sceneId, x, y);
-      picked_scene_id.value = sceneId;
+    async function set_picked_point(
+      viewerId: ViewerId,
+      x: Coordinate,
+      y: Coordinate,
+    ): Promise<void> {
+      const [world_x, world_y, world_z] = await pick_world_position(viewerId, x, y);
+      picked_viewer_id.value = viewerId;
       picked_point.value = { x: world_x, y: world_y, z: world_z };
     }
     async function ws_connect(): Promise<void> {
@@ -134,7 +138,7 @@ export const useViewerStore = defineStore(
           connectImageStream(client.value.getConnection().getSession());
           // oxlint-disable-next-line no-unsafe-type-assertion -- endBusy is not part of the RpcClient type.
           (client.value as unknown as { endBusy: () => void }).endBusy();
-          // The project starts from scene_1 alone, whatever scenes the viewer still holds
+          // The project starts from viewer_1 alone, whatever scenes the viewer still holds
           const scenesStore = await loadScenesStore();
           await scenesStore.resetScenes();
           status.value = Status.CONNECTED;
@@ -164,7 +168,7 @@ export const useViewerStore = defineStore(
       config,
       picking_mode,
       picked_point,
-      picked_scene_id,
+      picked_viewer_id,
       view_sizes,
       set_view_size,
       view_size_of,

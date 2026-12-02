@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SceneMode } from "@ogw_internal/stores/scenes/types";
+import type { ViewerMode } from "@ogw_internal/stores/scenes/types";
 
 interface Props {
   disabled: boolean;
@@ -8,10 +8,10 @@ interface Props {
 const { disabled } = defineProps<Props>();
 
 const emit = defineEmits<{
-  select: [mode: SceneMode];
+  select: [mode: ViewerMode];
 }>();
 
-const items: { mode: SceneMode; title: string }[] = [
+const items: { mode: ViewerMode; title: string }[] = [
   { mode: "duplicate", title: "Duplicate" },
   { mode: "duplicate_linked", title: "Duplicate and link" },
 ];

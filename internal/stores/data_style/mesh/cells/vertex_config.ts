@@ -9,8 +9,8 @@ import type {
   AttributeStoredConfig,
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -42,9 +42,9 @@ interface UseMeshCellsVertexAttributeConfigWriterReturn {
 }
 
 function useMeshCellsVertexAttributeConfig(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshCellsVertexAttributeConfigReturn {
-  const meshCellsCommonStyle = useMeshCellsCommonStyle(sceneId);
+  const meshCellsCommonStyle = useMeshCellsCommonStyle(viewerId);
   function meshCellsVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshCellsCommonStyle.meshCellsColoring(meshId).vertex as AttributeState;
@@ -96,13 +96,13 @@ interface UseMeshCellsVertexAttributeConfigValuesReturn {
 }
 
 function useMeshCellsVertexAttributeConfigValues(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshCellsVertexAttributeConfigValuesReturn {
   const {
     meshCellsVertexAttributeName,
     meshCellsVertexAttributeItem,
     meshCellsVertexAttributeStoredConfig,
-  } = useMeshCellsVertexAttributeConfig(sceneId);
+  } = useMeshCellsVertexAttributeConfig(viewerId);
   function meshCellsVertexAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshCellsVertexAttributeName(meshId);
     const item = meshCellsVertexAttributeItem(meshId);
@@ -129,9 +129,9 @@ function useMeshCellsVertexAttributeConfigValues(
 }
 
 function useMeshCellsVertexAttributeConfigWriter(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshCellsVertexAttributeConfigWriterReturn {
-  const meshCellsCommonStyle = useMeshCellsCommonStyle(sceneId);
+  const meshCellsCommonStyle = useMeshCellsCommonStyle(viewerId);
   async function mutateMeshCellsVertexStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await meshCellsCommonStyle.mutateMeshCellsStyle(meshId, {
       coloring: {

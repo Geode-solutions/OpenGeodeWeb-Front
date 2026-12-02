@@ -13,7 +13,7 @@ import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // A style property of an attribute coloring, the suffix of its store methods ("Name", "Range", ...)
 type StyleProperty = string;
@@ -82,8 +82,8 @@ function attributeSchemas(prefix: SchemaPrefix, activeColoring: ColoringType): A
 // Colormap, range and time step of the attributes colored by a scalar bar
 function useAttributeColoringStyle(colorings: Ref<AttributeColoring[]>): AttributeColoringStyle {
   const backStore = useBackStore();
-  const sceneId = useSceneId();
-  const hybridViewerStore = useHybridViewerStore(sceneId);
+  const viewerId = useViewerId();
+  const hybridViewerStore = useHybridViewerStore(viewerId);
 
   const currentTimeSteps = ref<AttributeTimeValue[]>([]);
   const temporalColoring = shallowRef<AttributeColoring | undefined>(undefined);

@@ -1,7 +1,6 @@
 // oxlint-disable max-lines
 // Third party imports
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { assertDefined, assertNonEmpty } from "@ogw_tests/utils";
@@ -14,6 +13,7 @@ import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_vali
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const model_surfaces_schemas = viewer_schemas.opengeodeweb_viewer.model.surfaces;
@@ -56,7 +56,7 @@ describe("model surfaces", () => {
     test(
       "visibility true",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surface_ids = await dataStore.getSurfacesGeodeIds(id);
@@ -71,7 +71,7 @@ describe("model surfaces", () => {
         await result;
         await sleep(SLEEP_MS);
         const schema = model_surfaces_schemas.visibility;
-        const params = { scene_id: "scene_1", id, block_ids: surface_block_ids, visibility };
+        const params = { viewer_id: "viewer_1", id, block_ids: surface_block_ids, visibility };
 
         expect(spy).toHaveBeenCalledWith(
           { schema, params },
@@ -95,7 +95,7 @@ describe("model surfaces", () => {
     test(
       "color red",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surface_ids = await dataStore.getSurfacesGeodeIds(id);
@@ -111,7 +111,7 @@ describe("model surfaces", () => {
         await sleep(SLEEP_MS);
         const schema = model_surfaces_schemas.color;
         const params = {
-          scene_id: "scene_1",
+          viewer_id: "viewer_1",
           id,
           block_ids: surface_block_ids,
           color,
@@ -156,7 +156,7 @@ describe("model surfaces", () => {
     test(
       "coloring vertex attribute — direct set with full object",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
@@ -183,7 +183,7 @@ describe("model surfaces", () => {
         const schema = model_surfaces_schemas.attribute.vertex.attribute;
         const points = getRGBPointsFromPreset(vertex_attribute.colorMap);
         const params = {
-          scene_id: "scene_1",
+          viewer_id: "viewer_1",
           id,
           block_ids: surface_block_ids,
           name: vertex_attribute.name,
@@ -209,7 +209,7 @@ describe("model surfaces", () => {
     test(
       "coloring vertex attribute — item switching and stored configs restore",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
@@ -254,7 +254,7 @@ describe("model surfaces", () => {
     test(
       "coloring vertex attribute — request sent when all params defined",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
@@ -291,7 +291,7 @@ describe("model surfaces", () => {
     test(
       "stored configs 1 - select attribute points and item 2",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
@@ -307,7 +307,7 @@ describe("model surfaces", () => {
     test(
       "stored configs 2 - set range and colormap",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
@@ -332,7 +332,7 @@ describe("model surfaces", () => {
     test(
       "stored configs 3 - select unique_vertices",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
@@ -350,7 +350,7 @@ describe("model surfaces", () => {
     test(
       "stored configs 4 - switch back to points and verify restoration",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
@@ -388,7 +388,7 @@ describe("model surfaces", () => {
     test(
       "coloring polygon attribute — direct set with full object",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
@@ -415,7 +415,7 @@ describe("model surfaces", () => {
         const schema = model_surfaces_schemas.attribute.polygon.attribute;
         const points = getRGBPointsFromPreset(polygon_attribute.colorMap);
         const params = {
-          scene_id: "scene_1",
+          viewer_id: "viewer_1",
           id,
           block_ids: surface_block_ids,
           name: polygon_attribute.name,
@@ -441,7 +441,7 @@ describe("model surfaces", () => {
     test(
       "coloring polygon attribute — item switching and stored configs restore",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
@@ -486,7 +486,7 @@ describe("model surfaces", () => {
     test(
       "coloring polygon attribute — no request until range+colormap set",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
@@ -520,7 +520,7 @@ describe("model surfaces", () => {
     test(
       "coloring polygon attribute — request sent when all params defined",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
@@ -559,7 +559,7 @@ describe("model surfaces", () => {
     test(
       "stored configs 1 - select attribute triangle_vertices and item 2",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
@@ -581,7 +581,7 @@ describe("model surfaces", () => {
     test(
       "stored configs 2 - set range and colormap",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
@@ -606,7 +606,7 @@ describe("model surfaces", () => {
     test(
       "stored configs 3 - select triangle_adjacents",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
@@ -628,7 +628,7 @@ describe("model surfaces", () => {
     test(
       "stored configs 4 - switch back to triangle_vertices and verify restoration",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
@@ -656,7 +656,7 @@ describe("model surfaces", () => {
     test(
       "surfaces apply style",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const result = dataStyleStore.applyModelSurfacesStyle(id);
 
@@ -674,7 +674,7 @@ describe("model surfaces", () => {
     test(
       "coloring color",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surface_ids = await dataStore.getSurfacesGeodeIds(id);
@@ -695,7 +695,7 @@ describe("model surfaces", () => {
     test(
       "coloring vertex",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surface_ids = await dataStore.getSurfacesGeodeIds(id);
@@ -717,7 +717,7 @@ describe("model surfaces", () => {
     test(
       "coloring polygon",
       async () => {
-        const dataStyleStore = useDataStyleStore("scene_1");
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surface_ids = await dataStore.getSurfacesGeodeIds(id);

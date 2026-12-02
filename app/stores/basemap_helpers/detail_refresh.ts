@@ -5,7 +5,7 @@ import type { BasemapBuildResponse } from "@geode/opengeodeweb-back/opengeodeweb
 import type { BasemapGrid } from "./builds.js";
 import type { BasemapId } from "@ogw_front/types/identifiers";
 import type { DetailLayers } from "./detail_layers.js";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useBasemapViewer } from "./viewer.js";
 import { useDebounceFn } from "@vueuse/core";
@@ -25,10 +25,10 @@ const REST_DELAY_MILLISECONDS = 250;
 const DETAIL_NAME = "basemap detail";
 
 // Builds the detail of a view for the basemap shown, unless a newer refresh or base came meanwhile
-function useBuildDetail(sceneId: SceneId, detail: DetailMap, layers: DetailLayers): BuildDetail {
+function useBuildDetail(viewerId: ViewerId, detail: DetailMap, layers: DetailLayers): BuildDetail {
   const basemapStore = useBasemapStore();
   const { discardMap } = useBasemapViewer();
-  const { detailRequest } = useDetailView(sceneId);
+  const { detailRequest } = useDetailView(viewerId);
   const { newRefresh, isObsolete } = detail;
 
   // Shown unless a newer refresh or base came while it was applied
@@ -74,14 +74,14 @@ function useBuildDetail(sceneId: SceneId, detail: DetailMap, layers: DetailLayer
 
 // The visible area of the basemap at the zoom of the screen, built when the camera rests
 function useDetailRefresh(
-  sceneId: SceneId,
+  viewerId: ViewerId,
   detail: DetailMap,
   layers: DetailLayers,
 ): DetailRefresh {
   const basemapStore = useBasemapStore();
-  const hybridViewerStore = useHybridViewerStore(sceneId);
-  const { viewportSize, currentView } = useDetailView(sceneId);
-  const build = useBuildDetail(sceneId, detail, layers);
+  const hybridViewerStore = useHybridViewerStore(viewerId);
+  const { viewportSize, currentView } = useDetailView(viewerId);
+  const build = useBuildDetail(viewerId, detail, layers);
   const { shown, clear } = detail;
 
   async function refresh(): Promise<void> {

@@ -1,17 +1,16 @@
-// Third party imports
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
-
 // Local imports
 import { DATA_ID, mockViewer, sentTo } from "@ogw_tests/unit/stores/scenes_helpers";
+// Third party imports
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { disposeSceneScope } from "@ogw_internal/stores/scenes/scene_scope";
 import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerFilters } from "@ogw_internal/stores/hybrid_viewer/filters";
 import { useScenesStore } from "@ogw_front/stores/scenes";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
-const SCENES = ["scene_1", "scene_2", "scene_3"];
+const SCENES = ["viewer_1", "viewer_2", "viewer_3"];
 const SHRINK_FACTOR = 0.5;
 
 // A project import creates empty scenes: their data are added afterwards.
@@ -23,10 +22,10 @@ async function showScenes(): Promise<ReturnType<typeof mockViewer>> {
     scenes: SCENES.map((id) => ({ id, name: id, view_id: `view_${id}` })),
     contents: {},
     links: [],
-    lastUsedSceneId: "scene_1",
+    lastUsedViewerId: "viewer_1",
     counter: SCENES.length,
   });
-  scenesStore.contents = { scene_1: [DATA_ID], scene_2: [DATA_ID], scene_3: [] };
+  scenesStore.contents = { viewer_1: [DATA_ID], viewer_2: [DATA_ID], viewer_3: [] };
   return request;
 }
 
@@ -36,19 +35,19 @@ describe("hybrid viewer filters", () => {
   });
 
   afterEach(() => {
-    for (const sceneId of SCENES) {
-      disposeSceneScope(sceneId);
+    for (const viewerId of SCENES) {
+      disposeSceneScope(viewerId);
     }
   });
 
   test("renders its own scene only when it filters a data", async () => {
     const request = await showScenes();
-    await useHybridViewerFilters("scene_1").setShrink([DATA_ID], SHRINK_FACTOR);
+    await useHybridViewerFilters("viewer_1").setShrink([DATA_ID], SHRINK_FACTOR);
 
     const { viewer } = viewer_schemas.opengeodeweb_viewer;
 
-    expect(sentTo(request, viewer.shrink)).toStrictEqual(["scene_1"]);
-    expect(sentTo(request, viewer.render)).toStrictEqual(["scene_1"]);
+    expect(sentTo(request, viewer.shrink)).toStrictEqual(["viewer_1"]);
+    expect(sentTo(request, viewer.render)).toStrictEqual(["viewer_1"]);
   });
 
   test("explodes the light viewables of its own scene only", async () => {
@@ -60,8 +59,8 @@ describe("hybrid viewer filters", () => {
       computeVisiblePropBounds: (): number[] => bounds,
       resetCameraClippingRange: vi.fn<() => void>(),
     };
-    const holder = useHybridViewerCore("scene_1").genericRenderWindow;
-    const otherHolder = useHybridViewerCore("scene_2").genericRenderWindow;
+    const holder = useHybridViewerCore("viewer_1").genericRenderWindow;
+    const otherHolder = useHybridViewerCore("viewer_2").genericRenderWindow;
     const otherRenderer = { ...renderer, resetCameraClippingRange: vi.fn<() => void>() };
     otherHolder.value = mockAs<typeof otherHolder.value>({
       getRenderer: (): typeof otherRenderer => otherRenderer,
@@ -83,16 +82,16 @@ describe("hybrid viewer filters", () => {
     });
     request.mockImplementation(async (sent) => {
       await Promise.resolve();
-      return { view_id: "view", exploded_bounds: [], scene_id: sent.params.scene_id };
+      return { view_id: "view", exploded_bounds: [], viewer_id: sent.params.viewer_id };
     });
 
-    await useHybridViewerFilters("scene_1").setExplode([DATA_ID], 1);
+    await useHybridViewerFilters("viewer_1").setExplode([DATA_ID], 1);
 
     const { viewer } = viewer_schemas.opengeodeweb_viewer;
 
-    expect(sentTo(request, viewer.explode)).toStrictEqual(["scene_1"]);
+    expect(sentTo(request, viewer.explode)).toStrictEqual(["viewer_1"]);
     expect(renderer.resetCameraClippingRange).toHaveBeenCalledWith();
     expect(otherRenderer.resetCameraClippingRange).not.toHaveBeenCalled();
-    expect(sentTo(request, viewer.render)).not.toContain("scene_2");
+    expect(sentTo(request, viewer.render)).not.toContain("viewer_2");
   });
 });

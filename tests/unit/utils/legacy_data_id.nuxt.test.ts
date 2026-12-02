@@ -66,17 +66,17 @@ describe("legacy data id", () => {
     });
 
     test("the data style store stores the styles with a data_id", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.importStores({
         styles: { [DATA_ID]: { id: DATA_ID, visibility: true } },
         componentStyles: {},
         modelComponentTypeStyles: {},
       });
 
-      const style = await database.data_style?.get(["scene_1", DATA_ID]);
+      const style = await database.data_style?.get(["viewer_1", DATA_ID]);
 
       expect(style).toStrictEqual({
-        scene_id: "scene_1",
+        viewer_id: "viewer_1",
         data_id: DATA_ID,
         visibility: true,
       });

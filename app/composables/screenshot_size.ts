@@ -3,11 +3,11 @@ import { type ComputedRef, type Ref, computed, ref } from "vue";
 import { useDevicePixelRatio, useWindowSize } from "@vueuse/core";
 import type { Pixels } from "@ogw_front/types/ui";
 import type { Ratio } from "@ogw_front/types/geometry";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // The length of a side of the screenshot, in pixels
 type ScreenshotLength = number;
@@ -45,7 +45,7 @@ function ratioOf(view_size: Readonly<PixelSize>): Ratio {
 
 // The default size is the one of the view of the scene captured
 function useScreenshotSize(
-  sceneId: SceneId,
+  viewerId: ViewerId,
   include_ui: Readonly<Ref<boolean>>,
 ): ScreenshotSizeState {
   const viewerStore = useViewerStore();
@@ -56,7 +56,7 @@ function useScreenshotSize(
   const screenshot_size = ref<PixelSize>();
 
   function resetSize(): void {
-    const view_size = viewerStore.view_size_of(sceneId);
+    const view_size = viewerStore.view_size_of(viewerId);
     if (isSized(view_size)) {
       screenshot_size.value = {
         width: clampSize(view_size.width),
@@ -69,7 +69,7 @@ function useScreenshotSize(
   function setWidth(value: ScreenshotLength | null | undefined): void {
     if (typeof value === "number") {
       // Cap the edited side so the derived one stays within the bounds and keeps the ratio
-      const ratio = ratioOf(viewerStore.view_size_of(sceneId));
+      const ratio = ratioOf(viewerStore.view_size_of(viewerId));
       const width = clampSize(Math.min(value, MAX_SCREENSHOT_SIZE * ratio));
       const height = clampSize(width / ratio);
       screenshot_size.value = { width, height };
@@ -78,7 +78,7 @@ function useScreenshotSize(
 
   function setHeight(value: ScreenshotLength | null | undefined): void {
     if (typeof value === "number") {
-      const ratio = ratioOf(viewerStore.view_size_of(sceneId));
+      const ratio = ratioOf(viewerStore.view_size_of(viewerId));
       const height = clampSize(Math.min(value, MAX_SCREENSHOT_SIZE / ratio));
       const width = clampSize(height * ratio);
       screenshot_size.value = { width, height };

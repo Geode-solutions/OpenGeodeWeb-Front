@@ -1,10 +1,10 @@
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 // Third party imports
 
 // Local imports
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
 import { useMeshPointsColorStyle } from "./color";
 import { useMeshPointsCommonStyle } from "./common";
@@ -106,12 +106,12 @@ type UseMeshPointsStyleReturn = ReturnType<typeof useMeshPointsCommonStyle> & {
   ReturnType<typeof useMeshPointsSizeStyle> &
   ReturnType<typeof useMeshPointsVertexAttributeStyle>;
 
-export function useMeshPointsStyle(sceneId: SceneId): UseMeshPointsStyleReturn {
-  const meshPointsCommonStyle = useMeshPointsCommonStyle(sceneId);
-  const meshPointsVisibility = useMeshPointsVisibilityStyle(sceneId);
-  const meshPointsColorStyle = useMeshPointsColorStyle(sceneId);
-  const meshPointsSizeStyle = useMeshPointsSizeStyle(sceneId);
-  const meshPointsVertexAttributeStyle = useMeshPointsVertexAttributeStyle(sceneId);
+export function useMeshPointsStyle(viewerId: ViewerId): UseMeshPointsStyleReturn {
+  const meshPointsCommonStyle = useMeshPointsCommonStyle(viewerId);
+  const meshPointsVisibility = useMeshPointsVisibilityStyle(viewerId);
+  const meshPointsColorStyle = useMeshPointsColorStyle(viewerId);
+  const meshPointsSizeStyle = useMeshPointsSizeStyle(viewerId);
+  const meshPointsVertexAttributeStyle = useMeshPointsVertexAttributeStyle(viewerId);
 
   const activeColoringDeps: MeshPointsActiveColoringDeps = {
     commonStyle: meshPointsCommonStyle,

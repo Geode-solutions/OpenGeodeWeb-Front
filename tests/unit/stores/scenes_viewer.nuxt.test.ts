@@ -1,7 +1,3 @@
-// Third party imports
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
-
 // Local imports
 import {
   type Request,
@@ -9,32 +5,35 @@ import {
   mockViewer,
   sentTo,
 } from "@ogw_tests/unit/stores/scenes_helpers";
+// Third party imports
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { setSceneColors } from "@ogw_front/utils/default_styles";
 import { useScenesStore } from "@ogw_front/stores/scenes";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 vi.setConfig({ testTimeout: 10_000 });
 
 vi.mock(import("@ogw_front/stores/data_style") as Promise<unknown>, async () => {
   const helpers = await import("@ogw_tests/unit/stores/scenes_helpers");
   return {
-    useDataStyleStore: (sceneId: string): Record<string, unknown> =>
-      helpers.fakeSceneStore("dataStyle", sceneId),
+    useDataStyleStore: (viewerId: string): Record<string, unknown> =>
+      helpers.fakeSceneStore("dataStyle", viewerId),
   };
 });
 vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, async () => {
   const helpers = await import("@ogw_tests/unit/stores/scenes_helpers");
   return {
-    useHybridViewerStore: (sceneId: string): Record<string, unknown> =>
-      helpers.fakeSceneStore("hybridViewer", sceneId),
+    useHybridViewerStore: (viewerId: string): Record<string, unknown> =>
+      helpers.fakeSceneStore("hybridViewer", viewerId),
   };
 });
 vi.mock(import("@ogw_front/stores/treeview") as Promise<unknown>, async () => {
   const helpers = await import("@ogw_tests/unit/stores/scenes_helpers");
   return {
-    useTreeviewStore: (sceneId: string): Record<string, unknown> =>
-      helpers.fakeSceneStore("treeview", sceneId),
+    useTreeviewStore: (viewerId: string): Record<string, unknown> =>
+      helpers.fakeSceneStore("treeview", viewerId),
   };
 });
 
@@ -47,16 +46,16 @@ function mockLastingViewer(viewerScenes: Set<string>): void {
   viewerStore.request = mockAs<typeof viewerStore.request>(
     vi.fn<Request>(async ({ schema, params }) => {
       await Promise.resolve();
-      const sceneId = String(params.scene_id);
-      if (schema.$id === viewer.reset_scenes.$id) {
+      const viewerId = String(params.viewer_id);
+      if (schema.$id === viewer.reset_viewers.$id) {
         viewerScenes.clear();
-      } else if (schema.$id === viewer.create_scene.$id) {
-        if (viewerScenes.has(sceneId)) {
-          throw new Error(`Scene ${sceneId} already exists`);
+      } else if (schema.$id === viewer.create_viewer.$id) {
+        if (viewerScenes.has(viewerId)) {
+          throw new Error(`Scene ${viewerId} already exists`);
         }
-        viewerScenes.add(sceneId);
+        viewerScenes.add(viewerId);
       }
-      return { view_id: `view_${sceneId}` };
+      return { view_id: `view_${viewerId}` };
     }),
   );
 }
@@ -77,21 +76,21 @@ describe("scenes in the viewer", () => {
 
     await useScenesStore().resetScenes();
 
-    expect(sentTo(request, viewer.set_background_color)).toStrictEqual(["scene_1"]);
+    expect(sentTo(request, viewer.set_background_color)).toStrictEqual(["viewer_1"]);
   });
 
-  test("connecting twice to the same viewer ends with scene_1 alone", async () => {
+  test("connecting twice to the same viewer ends with viewer_1 alone", async () => {
     const viewerScenes = new Set<string>();
     mockLastingViewer(viewerScenes);
     await useScenesStore().resetScenes();
-    await useScenesStore().createScene("duplicate", "scene_1");
+    await useScenesStore().createScene("duplicate", "viewer_1");
 
     // The page reloads: a new front connects to the same viewer
     setupActivePinia();
     mockLastingViewer(viewerScenes);
     await useScenesStore().resetScenes();
 
-    expect(useScenesStore().scenes.map((scene) => scene.id)).toStrictEqual(["scene_1"]);
-    expect([...viewerScenes]).toStrictEqual(["scene_1"]);
+    expect(useScenesStore().scenes.map((scene) => scene.id)).toStrictEqual(["viewer_1"]);
+    expect([...viewerScenes]).toStrictEqual(["viewer_1"]);
   });
 });

@@ -1,8 +1,8 @@
 import { centerCameraOnPosition, useHybridViewerCamera } from "./camera";
 import type { Pixels } from "@ogw_front/types/ui";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import { Status } from "@ogw_front/utils/status";
 import type { ViewStreamLike } from "./vtk_types";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { WHEEL_TIME_OUT_MS } from "./constants";
 import { useHybridViewerCore } from "./core";
 import { useHybridViewerHighlight } from "./highlight";
@@ -17,8 +17,8 @@ interface HybridViewerViewport {
 }
 
 // Resizes the scene's own view only: its local canvas, its view stream and its remote render
-async function resizeView(sceneId: SceneId, width: Pixels, height: Pixels): Promise<void> {
-  const { genericRenderWindow, remoteRender, status, viewStream } = useHybridViewerCore(sceneId);
+async function resizeView(viewerId: ViewerId, width: Pixels, height: Pixels): Promise<void> {
+  const { genericRenderWindow, remoteRender, status, viewStream } = useHybridViewerCore(viewerId);
   const viewerStore = useViewerStore();
   if (viewerStore.status !== Status.CONNECTED || status.value !== Status.CREATED) {
     return;
@@ -44,22 +44,22 @@ async function resizeView(sceneId: SceneId, width: Pixels, height: Pixels): Prom
     await viewStream.value.setSize(width, height);
   }
   // Size of the server render window, used as the default screenshot size
-  viewerStore.set_view_size(sceneId, Math.round(width), Math.round(height));
+  viewerStore.set_view_size(viewerId, Math.round(width), Math.round(height));
   renderWindow.getRenderWindow().render();
   await remoteRender();
 }
 
 async function performClickPicking(
-  sceneId: SceneId,
+  viewerId: ViewerId,
   event: MouseEvent,
   containerElement: HTMLElement,
 ): Promise<void> {
-  const { genericRenderWindow } = useHybridViewerCore(sceneId);
-  const { syncRemoteCamera } = useHybridViewerCamera(sceneId);
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
+  const { syncRemoteCamera } = useHybridViewerCamera(viewerId);
   const viewerStore = useViewerStore();
   const rect = containerElement.getBoundingClientRect();
   const pickedPos = await viewerStore.pick_world_position(
-    sceneId,
+    viewerId,
     event.clientX - rect.left,
     rect.height - (event.clientY - rect.top),
   );
@@ -73,14 +73,14 @@ async function performClickPicking(
   syncRemoteCamera();
 }
 
-function attachContainer(sceneId: SceneId, container: ContainerRef | undefined): void {
+function attachContainer(viewerId: ViewerId, container: ContainerRef | undefined): void {
   if (!container || !container.value) {
     return;
   }
   const containerElement = container.value.$el;
-  const { genericRenderWindow, is_picking, is_moving } = useHybridViewerCore(sceneId);
-  const { syncRemoteCamera } = useHybridViewerCamera(sceneId);
-  const { hoverHighlight } = useHybridViewerHighlight(sceneId);
+  const { genericRenderWindow, is_picking, is_moving } = useHybridViewerCore(viewerId);
+  const { syncRemoteCamera } = useHybridViewerCamera(viewerId);
+  const { hoverHighlight } = useHybridViewerHighlight(viewerId);
   if (!genericRenderWindow.value) {
     return;
   }
@@ -98,7 +98,7 @@ function attachContainer(sceneId: SceneId, container: ContainerRef | undefined):
     transition: "opacity 0.1s ease-in",
     zIndex: 1,
   });
-  void resizeView(sceneId, containerElement.offsetWidth, containerElement.offsetHeight);
+  void resizeView(viewerId, containerElement.offsetWidth, containerElement.offsetHeight);
   let has_dragged = false;
   useMousePressed({
     target: containerElement,
@@ -110,7 +110,7 @@ function attachContainer(sceneId: SceneId, container: ContainerRef | undefined):
         return;
       }
       if (event.button === 0 && is_picking.value) {
-        void performClickPicking(sceneId, event, containerElement);
+        void performClickPicking(viewerId, event, containerElement);
         is_picking.value = false;
         return;
       }
@@ -161,15 +161,15 @@ function attachContainer(sceneId: SceneId, container: ContainerRef | undefined):
     }, WHEEL_TIME_OUT_MS);
   });
 }
-function useHybridViewerViewport(sceneId: SceneId): HybridViewerViewport {
-  const { viewStream } = useHybridViewerCore(sceneId);
+function useHybridViewerViewport(viewerId: ViewerId): HybridViewerViewport {
+  const { viewStream } = useHybridViewerCore(viewerId);
 
   function setContainer(container: ContainerRef | undefined): void {
-    attachContainer(sceneId, container);
+    attachContainer(viewerId, container);
   }
 
   async function resize(width: number, height: number): Promise<void> {
-    await resizeView(sceneId, width, height);
+    await resizeView(viewerId, width, height);
   }
 
   return {

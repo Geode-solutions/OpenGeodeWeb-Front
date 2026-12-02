@@ -1,10 +1,10 @@
 // Third party imports
 import { describe, expect, test } from "vitest";
-import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
 import { sceneProvide, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import Layout from "@ogw_front/components/Viewer/ObjectTree/Layout.vue";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 const CONTAINER_WIDTH = 2000;
@@ -19,7 +19,7 @@ function moveMouse(clientX: number): void {
 describe("object tree layout resize", () => {
   test("shrinking the model column collapses its last tree only", async () => {
     const pinia = setupActivePinia();
-    const treeviewStore = useTreeviewStore("scene_1");
+    const treeviewStore = useTreeviewStore("viewer_1");
     treeviewStore.addItem("BRep", "corbi", "a", "geode-a", "model");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.displayAdditionalTree("b", "cube", "BRep");

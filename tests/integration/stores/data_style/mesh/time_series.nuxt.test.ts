@@ -1,6 +1,5 @@
 // Third party imports
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
@@ -9,6 +8,7 @@ import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.polygons.attribute.vertex.attribute;
@@ -34,13 +34,13 @@ describe("mesh polygons vertex time series", () => {
   });
 
   test("sends the time step array name to the viewer", async () => {
-    const dataStyleStore = useDataStyleStore("scene_1");
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const viewerStore = useViewerStore();
     const spy = vi.spyOn(viewerStore, "request");
     await dataStyleStore.setMeshPolygonsVertexAttribute(id, vertex_attribute);
     await dataStyleStore.setMeshPolygonsVertexAttributeTimeStep(id, LAST_TIME_STEP);
     const params = {
-      scene_id: "scene_1",
+      viewer_id: "viewer_1",
       id,
       name: `${vertex_attribute.name}@${LAST_TIME_STEP}`,
       item: vertex_attribute.item,
@@ -55,7 +55,7 @@ describe("mesh polygons vertex time series", () => {
   });
 
   test("keeps the range when the time step changes", async () => {
-    const dataStyleStore = useDataStyleStore("scene_1");
+    const dataStyleStore = useDataStyleStore("viewer_1");
     await dataStyleStore.setMeshPolygonsVertexAttributeRange(id, MINIMUM_RANGE, MAXIMUM_RANGE);
     await dataStyleStore.setMeshPolygonsVertexAttributeTimeStep(id, 1);
 
@@ -66,13 +66,13 @@ describe("mesh polygons vertex time series", () => {
   });
 
   test("keeps the time step when styles are re-applied", async () => {
-    const dataStyleStore = useDataStyleStore("scene_1");
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const viewerStore = useViewerStore();
     await dataStyleStore.setMeshPolygonsActiveColoring(id, "vertex");
     const spy = vi.spyOn(viewerStore, "request");
     await dataStyleStore.applyMeshPolygonsStyle(id);
     const params = {
-      scene_id: "scene_1",
+      viewer_id: "viewer_1",
       id,
       name: `${vertex_attribute.name}@1`,
       item: vertex_attribute.item,
@@ -86,7 +86,7 @@ describe("mesh polygons vertex time series", () => {
   });
 
   test("shares the time step between cards showing the same series", async () => {
-    const dataStyleStore = useDataStyleStore("scene_1");
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const viewerStore = useViewerStore();
     await dataStyleStore.setMeshPointsVertexAttribute(id, { ...vertex_attribute });
     await dataStyleStore.setMeshPointsActiveColoring(id, "vertex");
@@ -94,7 +94,7 @@ describe("mesh polygons vertex time series", () => {
     await dataStyleStore.setMeshPolygonsVertexAttributeTimeStep(id, LAST_TIME_STEP);
     const pointsSchema = viewer_schemas.opengeodeweb_viewer.mesh.points.attribute.vertex.attribute;
     const params = {
-      scene_id: "scene_1",
+      viewer_id: "viewer_1",
       id,
       name: `${vertex_attribute.name}@${LAST_TIME_STEP}`,
       item: vertex_attribute.item,
@@ -109,7 +109,7 @@ describe("mesh polygons vertex time series", () => {
   });
 
   test("sends the plain name for a non temporal attribute", async () => {
-    const dataStyleStore = useDataStyleStore("scene_1");
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const viewerStore = useViewerStore();
     const spy = vi.spyOn(viewerStore, "request");
     await dataStyleStore.setMeshPolygonsVertexAttribute(id, {
@@ -117,7 +117,7 @@ describe("mesh polygons vertex time series", () => {
       name: "points",
     });
     const params = {
-      scene_id: "scene_1",
+      viewer_id: "viewer_1",
       id,
       name: "points",
       item: vertex_attribute.item,

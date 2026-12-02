@@ -93,4 +93,4 @@ export type {
   ViewerObjectTyped,
 };
 // A scene is identified like the data it shows
-export type { SceneId } from "@ogw_internal/stores/scenes/types";
+export type { ViewerId } from "@ogw_internal/stores/scenes/types";

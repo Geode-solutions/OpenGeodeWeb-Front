@@ -1,15 +1,14 @@
-// Third party imports
-import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { consola } from "consola";
-
 // Local imports
 import type { FileName, FileToImport } from "@ogw_front/types/files";
 import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
-import { type SceneId, useScenesStore } from "@ogw_front/stores/scenes";
+import { type ViewerId, useScenesStore } from "@ogw_front/stores/scenes";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
+// Third party imports
+import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { consola } from "consola";
 import { importItem } from "@ogw_front/utils/import_item";
 import { scenesShowing } from "@ogw_front/utils/reload_object";
 import { useBackStore } from "@ogw_front/stores/back";
@@ -24,7 +23,7 @@ type ChunkIndex = number;
 async function importFile(
   filename: FileName,
   geode_object_type: GeodeObjectType,
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): Promise<DataId[]> {
   const backStore = useBackStore();
   const schema = back_schemas.opengeodeweb_back.save_viewable_file;
@@ -39,18 +38,18 @@ async function importFile(
   const items = response.data as LegacyDataId<NewDataItem>[];
   const dataIds = await Promise.all(
     items.map(async (item) => {
-      const dataId = await importItem(item, sceneId);
+      const dataId = await importItem(item, viewerId);
       return dataId;
     }),
   );
   return dataIds;
 }
 
-function isSceneEmpty(sceneId: SceneId): boolean {
-  return Object.keys(useHybridViewerStore(sceneId).hybridDb).length === 0;
+function isSceneEmpty(viewerId: ViewerId): boolean {
+  return Object.keys(useHybridViewerStore(viewerId).hybridDb).length === 0;
 }
 
-async function importFiles(files: readonly FileToImport[], sceneId: SceneId): Promise<DataId[]> {
+async function importFiles(files: readonly FileToImport[], viewerId: ViewerId): Promise<DataId[]> {
   // Files are imported concurrently and the viewer only frames the first actor to arrive, so the camera is reset once everything is loaded
   // Scenes linked on content get the data too: the emptiness is taken for every scene before the import
   const emptyScenes = new Set(
@@ -74,7 +73,7 @@ async function importFiles(files: readonly FileToImport[], sceneId: SceneId): Pr
     // A failing file does not prevent the other files from being imported
     const chunk_results = await Promise.allSettled(
       chunk.map(async ({ filename, geode_object_type }) => {
-        const dataIds = await importFile(filename, geode_object_type, sceneId);
+        const dataIds = await importFile(filename, geode_object_type, viewerId);
         return dataIds;
       }),
     );
@@ -89,7 +88,7 @@ async function importFiles(files: readonly FileToImport[], sceneId: SceneId): Pr
   }
   await processChunk(0);
   await Promise.all(
-    [...new Set([sceneId, ...scenesShowing(results)])].map(async (id) => {
+    [...new Set([viewerId, ...scenesShowing(results)])].map(async (id) => {
       const hybridViewerStore = useHybridViewerStore(id);
       if (emptyScenes.has(id) && !isSceneEmpty(id)) {
         hybridViewerStore.resetCamera();
@@ -114,12 +113,15 @@ async function harmonize(ids: DataId[], projectCrs: CRS | undefined): Promise<vo
 
 // When a file fails, the workflow throws without returning the imported ids: they are found by difference.
 // The project CRS is read before the import, as the project follows the data as they land.
-async function importWorkflow(files: readonly FileToImport[], sceneId: SceneId): Promise<DataId[]> {
+async function importWorkflow(
+  files: readonly FileToImport[],
+  viewerId: ViewerId,
+): Promise<DataId[]> {
   const { projectCrs } = useCrsStore();
   const existingItems = await useDataStore().allItems();
   const existingIds = new Set(existingItems.map((item) => item.data_id));
   try {
-    const ids = await importFiles(files, sceneId);
+    const ids = await importFiles(files, viewerId);
     return ids;
   } finally {
     const items = await useDataStore().allItems();

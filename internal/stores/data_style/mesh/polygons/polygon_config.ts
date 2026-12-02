@@ -9,8 +9,8 @@ import type {
   AttributeStoredConfig,
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -42,9 +42,9 @@ interface UseMeshPolygonsPolygonAttributeConfigWriterReturn {
 }
 
 function useMeshPolygonsPolygonAttributeConfig(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshPolygonsPolygonAttributeConfigReturn {
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle(sceneId);
+  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle(viewerId);
   function meshPolygonsPolygonAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.polygon shape is defined by the data style schema.
     return meshPolygonsCommonStyle.meshPolygonsColoring(meshId).polygon as AttributeState;
@@ -96,13 +96,13 @@ interface UseMeshPolygonsPolygonAttributeConfigValuesReturn {
 }
 
 function useMeshPolygonsPolygonAttributeConfigValues(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshPolygonsPolygonAttributeConfigValuesReturn {
   const {
     meshPolygonsPolygonAttributeName,
     meshPolygonsPolygonAttributeItem,
     meshPolygonsPolygonAttributeStoredConfig,
-  } = useMeshPolygonsPolygonAttributeConfig(sceneId);
+  } = useMeshPolygonsPolygonAttributeConfig(viewerId);
   function meshPolygonsPolygonAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshPolygonsPolygonAttributeName(meshId);
     const item = meshPolygonsPolygonAttributeItem(meshId);
@@ -129,9 +129,9 @@ function useMeshPolygonsPolygonAttributeConfigValues(
 }
 
 function useMeshPolygonsPolygonAttributeConfigWriter(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshPolygonsPolygonAttributeConfigWriterReturn {
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle(sceneId);
+  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle(viewerId);
   async function mutateMeshPolygonsPolygonStyle(
     meshId: MeshId,
     values: StyleValues,

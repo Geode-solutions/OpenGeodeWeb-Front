@@ -16,7 +16,7 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useModelMenuContext } from "@ogw_front/composables/model_menu_context";
 import { useModelTabs } from "@ogw_front/composables/model_tabs";
-import { useSceneId } from "@ogw_front/composables/scene_id";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // Lines are edges themselves and corners have none: no edges options for them
 
@@ -38,8 +38,8 @@ interface Props {
 const { dataId } = defineProps<Props>();
 
 const dataStore = useDataStore();
-const sceneId = useSceneId();
-const dataStyleStore = useDataStyleStore(sceneId);
+const viewerId = useViewerId();
+const dataStyleStore = useDataStyleStore(viewerId);
 
 const { modelId, componentId, componentType, collections, targetComponentIds } =
   useModelMenuContext(() => dataId);

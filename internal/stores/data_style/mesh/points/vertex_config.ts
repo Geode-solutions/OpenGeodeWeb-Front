@@ -9,8 +9,8 @@ import type {
   AttributeStoredConfig,
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -42,9 +42,9 @@ interface UseMeshPointsVertexAttributeConfigWriterReturn {
 }
 
 function useMeshPointsVertexAttributeConfig(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshPointsVertexAttributeConfigReturn {
-  const meshPointsCommonStyle = useMeshPointsCommonStyle(sceneId);
+  const meshPointsCommonStyle = useMeshPointsCommonStyle(viewerId);
   function meshPointsVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshPointsCommonStyle.meshPointsColoring(meshId).vertex as AttributeState;
@@ -96,13 +96,13 @@ interface UseMeshPointsVertexAttributeConfigValuesReturn {
 }
 
 function useMeshPointsVertexAttributeConfigValues(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshPointsVertexAttributeConfigValuesReturn {
   const {
     meshPointsVertexAttributeName,
     meshPointsVertexAttributeItem,
     meshPointsVertexAttributeStoredConfig,
-  } = useMeshPointsVertexAttributeConfig(sceneId);
+  } = useMeshPointsVertexAttributeConfig(viewerId);
   function meshPointsVertexAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshPointsVertexAttributeName(meshId);
     const item = meshPointsVertexAttributeItem(meshId);
@@ -129,9 +129,9 @@ function useMeshPointsVertexAttributeConfigValues(
 }
 
 function useMeshPointsVertexAttributeConfigWriter(
-  sceneId: SceneId,
+  viewerId: ViewerId,
 ): UseMeshPointsVertexAttributeConfigWriterReturn {
-  const meshPointsCommonStyle = useMeshPointsCommonStyle(sceneId);
+  const meshPointsCommonStyle = useMeshPointsCommonStyle(viewerId);
   async function mutateMeshPointsVertexStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await meshPointsCommonStyle.mutateMeshPointsStyle(meshId, {
       coloring: {

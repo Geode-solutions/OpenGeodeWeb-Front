@@ -1,31 +1,31 @@
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 
-type SceneId = string;
-type SceneMode = "duplicate" | "duplicate_linked";
+type ViewerId = string;
+type ViewerMode = "duplicate" | "duplicate_linked";
 type LinkChannel = "camera" | "content";
 
-interface SceneRecord {
-  id: SceneId;
+interface ViewerRecord {
+  id: ViewerId;
   name: string;
   view_id: string;
 }
 
-interface SceneLink {
+interface ViewerLink {
   id: string;
-  sceneIds: SceneId[];
+  viewerIds: ViewerId[];
   channels: LinkChannel[];
 }
 
-interface ScenesSnapshot {
-  scenes: SceneRecord[];
-  contents: Record<SceneId, DataId[]>;
-  links: SceneLink[];
-  lastUsedSceneId: SceneId;
+interface ViewersSnapshot {
+  scenes: ViewerRecord[];
+  contents: Record<ViewerId, DataId[]>;
+  links: ViewerLink[];
+  lastUsedViewerId: ViewerId;
   counter: number;
 }
 
-const INITIAL_SCENE_ID = "scene_1";
-const MAX_SCENES = 4;
+const INITIAL_VIEWER_ID = "viewer_1";
+const MAX_VIEWERS = 4;
 
-export type { LinkChannel, SceneId, SceneLink, SceneMode, SceneRecord, ScenesSnapshot };
-export { INITIAL_SCENE_ID, MAX_SCENES };
+export type { LinkChannel, ViewerId, ViewerLink, ViewerMode, ViewerRecord, ViewersSnapshot };
+export { INITIAL_VIEWER_ID, MAX_VIEWERS };

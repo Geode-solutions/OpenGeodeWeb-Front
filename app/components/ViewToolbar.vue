@@ -11,12 +11,12 @@ import ThresholdFilter from "@ogw_front/components/ThresholdFilter.vue";
 import ZScaling from "@ogw_front/components/ZScaling.vue";
 import { onKeyStroke } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useSceneId } from "@ogw_front/composables/scene_id";
 import { useViewToolbarOptions } from "@ogw_front/composables/view_toolbar_options";
 import { useViewToolbarTools } from "@ogw_front/composables/view_toolbar_tools";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
-const sceneId = useSceneId();
-const hybridViewerStore = useHybridViewerStore(sceneId);
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 const tools = useViewToolbarTools();
 const {
   showScreenshot,

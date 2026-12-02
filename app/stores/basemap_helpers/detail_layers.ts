@@ -1,8 +1,8 @@
 import { coalesced, ignoreError, useBasemapViewer } from "./viewer.js";
 import type { BasemapBuildResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { DetailMap } from "./detail_map.js";
-import type { SceneId } from "@ogw_internal/stores/scenes/types";
 import type { SentLayers } from "./layers.js";
+import type { ViewerId } from "@ogw_internal/stores/scenes/types";
 import { sortedMaps } from "@ogw_front/utils/basemap_tree";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -15,10 +15,10 @@ interface DetailLayers {
 }
 
 // What the viewer shows of the detail: its layers, and the detail replacing the previous one
-function useDetailLayers(sceneId: SceneId, detail: DetailMap): DetailLayers {
+function useDetailLayers(viewerId: ViewerId, detail: DetailMap): DetailLayers {
   const dataStore = useDataStore();
   const basemapStore = useBasemapStore();
-  const hybridViewerStore = useHybridViewerStore(sceneId);
+  const hybridViewerStore = useHybridViewerStore(viewerId);
   const { discardMap } = useBasemapViewer();
   const { detailId, shown, clear } = detail;
 

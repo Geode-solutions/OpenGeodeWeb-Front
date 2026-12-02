@@ -1,6 +1,3 @@
-// Third party imports
-import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-
 // Local imports
 import {
   MAXIMUM_RANGE,
@@ -11,6 +8,8 @@ import {
   model_corners_schemas,
   sleep,
 } from "@ogw_tests/integration/stores/data_style/model/corners_helpers";
+// Third party imports
+import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { assertDefined, assertNonEmpty } from "@ogw_tests/utils";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
@@ -47,7 +46,7 @@ describe("model corners", () => {
     });
 
     test("coloring vertex attribute — no request until range+colormap set", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
@@ -71,7 +70,7 @@ describe("model corners", () => {
     });
 
     test("coloring vertex attribute — request sent when all params defined", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
@@ -105,7 +104,7 @@ describe("model corners", () => {
     });
 
     test("stored configs 1 - select attribute points and item 2", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const corner_id = assertDefined(cornerIds[0]);
@@ -117,7 +116,7 @@ describe("model corners", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const corner_id = assertDefined(cornerIds[0]);
@@ -138,7 +137,7 @@ describe("model corners", () => {
     });
 
     test("stored configs 3 - select unique_vertices", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const corner_id = assertDefined(cornerIds[0]);
@@ -150,7 +149,7 @@ describe("model corners", () => {
     });
 
     test("stored configs 4 - switch back to points and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const corner_id = assertDefined(cornerIds[0]);
@@ -168,7 +167,7 @@ describe("model corners", () => {
 
   describe("corner style", () => {
     test("corners apply style", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyModelCornersStyle(id);
 
@@ -182,7 +181,7 @@ describe("model corners", () => {
 
   describe("corner component active coloring", () => {
     test("coloring color", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const corner_ids = await dataStore.getCornersGeodeIds(id);
@@ -199,7 +198,7 @@ describe("model corners", () => {
     });
 
     test("coloring vertex", async () => {
-      const dataStyleStore = useDataStyleStore("scene_1");
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const corner_ids = await dataStore.getCornersGeodeIds(id);

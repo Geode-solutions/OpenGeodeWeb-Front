@@ -6,7 +6,7 @@ import { commitPointerPosition } from "./camera_interaction";
 import { moveMouseOutOfTheWay } from "./app_interaction";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
-type SceneCreationMode = "duplicate" | "duplicate_linked";
+type ViewerCreationMode = "duplicate" | "duplicate_linked";
 
 const ROTATE_DRAG_STEPS = 20;
 
@@ -28,7 +28,7 @@ async function focusScene(window: Page, index: number): Promise<void> {
 }
 
 // The plus menu of a scene duplicates that scene
-async function addScene(window: Page, mode: SceneCreationMode, index = 0): Promise<void> {
+async function addScene(window: Page, mode: ViewerCreationMode, index = 0): Promise<void> {
   await getSceneView(window, index).getByTestId("sceneAdd").click();
   await window.getByTestId(`sceneAdd_${mode}`).click();
   await moveMouseOutOfTheWay(window);
@@ -82,4 +82,4 @@ export {
   rotateSceneCamera,
   unlinkScene,
 };
-export type { SceneCreationMode };
+export type { ViewerCreationMode };

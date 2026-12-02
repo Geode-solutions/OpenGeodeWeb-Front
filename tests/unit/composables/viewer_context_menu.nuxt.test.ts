@@ -1,10 +1,10 @@
 // oxlint-disable vitest/require-mock-type-parameters
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { shallowRef } from "vue";
 
 // Local imports
 import { setupActivePinia } from "@ogw_tests/utils";
+import { shallowRef } from "vue";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useMenuStore } from "@ogw_front/stores/menu";
 import { useViewerContextMenu } from "@ogw_front/composables/viewer_context_menu";
@@ -26,7 +26,7 @@ describe("viewer context menu", () => {
       .fn<() => Promise<{ id: undefined; block_id: undefined }>>()
       .mockResolvedValue({ id: undefined, block_id: undefined });
     const viewerUI = shallowRef({ get_block_id });
-    const { openViewerMenu } = useViewerContextMenu(container, viewerUI, "scene_1");
+    const { openViewerMenu } = useViewerContextMenu(container, viewerUI, "viewer_1");
 
     await openViewerMenu(new MouseEvent("contextmenu", { clientX: CLICK_X, clientY: CLICK_Y }));
 
@@ -48,7 +48,7 @@ describe("viewer context menu", () => {
       .fn<() => Promise<{ id: undefined; block_id: undefined; dismissed: boolean }>>()
       .mockResolvedValue({ id: undefined, block_id: undefined, dismissed: true });
     const viewerUI = shallowRef({ get_block_id });
-    const { openViewerMenu } = useViewerContextMenu(container, viewerUI, "scene_1");
+    const { openViewerMenu } = useViewerContextMenu(container, viewerUI, "viewer_1");
 
     await openViewerMenu(new MouseEvent("contextmenu", { clientX: CLICK_X, clientY: CLICK_Y }));
 
@@ -62,7 +62,7 @@ describe("viewer context menu", () => {
       shallowRef<HTMLElement>(document.createElement("div")),
       // oxlint-disable-next-line unicorn/no-null -- a template ref, null until the viewer is mounted
       shallowRef<null>(null),
-      "scene_1",
+      "viewer_1",
     );
     const event = new MouseEvent("contextmenu");
 
