@@ -186,6 +186,22 @@ describe("viewers store", () => {
     expect(deleteItem).not.toHaveBeenCalled();
   });
 
+  test("a closing viewer leaves its links before it is deleted", async () => {
+    const viewersStore = useViewersStore();
+    await viewersStore.createViewer("duplicate_linked", "viewer_1");
+    const linksWhenSent: [string, unknown][] = [];
+    request.mockImplementation(async (sent) => {
+      linksWhenSent.push([sent.schema.$id, structuredClone(toRaw(viewersStore.links))]);
+      await Promise.resolve();
+      return {};
+    });
+
+    await viewersStore.closeViewer("viewer_1");
+
+    const linksWhenDeleted = linksWhenSent.filter(([id]) => id === viewer.delete_viewer.$id);
+    expect(linksWhenDeleted).toStrictEqual([[viewer.delete_viewer.$id, []]]);
+  });
+
   test("unknown viewer ids are rejected", async () => {
     const viewersStore = useViewersStore();
     await viewersStore.createViewer("duplicate", "viewer_1");

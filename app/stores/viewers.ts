@@ -108,6 +108,8 @@ export const useViewersStore = defineStore("viewers", () => {
       throw new Error("The last viewer cannot be closed");
     }
     const followers = followersToSync(viewerId, linkedViewers(links.value, viewerId));
+    // A camera synced by a linked viewer while this one closes must not reach it once deleted
+    links.value = leaveLinks(links.value, viewerId);
     await disposeViewerStores(viewerId);
     await useViewerStore().request({
       schema: viewerSchemas.delete_viewer,
@@ -115,7 +117,6 @@ export const useViewersStore = defineStore("viewers", () => {
     });
     useViewerStore().forget_view_size(viewerId);
     forgetOrientationMarker(viewerId);
-    links.value = leaveLinks(links.value, viewerId);
     await syncFollowers(followers);
     viewers.value = viewers.value.filter((viewer) => viewer.id !== viewerId);
     Reflect.deleteProperty(contents.value, viewerId);
