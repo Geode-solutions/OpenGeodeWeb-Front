@@ -2,7 +2,6 @@ import { type EntrySources, entrySourcesOf } from "@ogw_internal/stores/hybrid_v
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { drawnHeights, requireEntry } from "@ogw_tests/unit/helpers/hybrid_parts";
 import { lightViewableAlongZ, useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
-import { POINTS_DEFAULT_SIZE } from "@ogw_front/utils/default_styles/constants";
 import { setEntryExplodedBounds } from "@ogw_internal/stores/hybrid_viewer/parts";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useBackStore } from "@ogw_front/stores/back";
@@ -40,7 +39,12 @@ describe("hybrid scene actors", () => {
 
     const adding = scene.addItem(DATA_ID);
     scene.removeItem(DATA_ID);
-    sources.resolve({ lightViewables: { [DATA_ID]: lightViewableAlongZ([0]) }, hidden: new Set() });
+    sources.resolve({
+      lightViewables: { [DATA_ID]: lightViewableAlongZ([0]) },
+      hidden: new Set(),
+      isModel: false,
+      types: {},
+    });
     await adding;
 
     expect(scene.hybridDb[DATA_ID]).toBeUndefined();
@@ -54,6 +58,8 @@ describe("hybrid scene actors", () => {
       .mockResolvedValueOnce({
         lightViewables: { [DATA_ID]: lightViewableAlongZ([0, SECOND_TOP]) },
         hidden: new Set(),
+        isModel: false,
+        types: {},
       });
     const scene = useHybridViewerScene();
 
@@ -62,6 +68,8 @@ describe("hybrid scene actors", () => {
     firstSources.resolve({
       lightViewables: { [DATA_ID]: lightViewableAlongZ([0, FIRST_TOP]) },
       hidden: new Set(),
+      isModel: false,
+      types: {},
     });
     await first;
 
@@ -76,7 +84,12 @@ describe("hybrid scene actors", () => {
 
     const adding = scene.addItem(DATA_ID);
     scene.zScale.value = Z_SCALE;
-    sources.resolve({ lightViewables: { [DATA_ID]: lightViewableAlongZ([0]) }, hidden: new Set() });
+    sources.resolve({
+      lightViewables: { [DATA_ID]: lightViewableAlongZ([0]) },
+      hidden: new Set(),
+      isModel: false,
+      types: {},
+    });
     await adding;
 
     expect(scene.hybridDb[DATA_ID]?.actor.getScale()[2]).toBe(Z_SCALE);
@@ -86,6 +99,8 @@ describe("hybrid scene actors", () => {
     vi.mocked(entrySourcesOf).mockResolvedValue({
       lightViewables: { [DATA_ID]: lightViewableAlongZ([0, FIRST_TOP]) },
       hidden: new Set(),
+      isModel: false,
+      types: {},
     });
     const scene = useHybridViewerScene();
     await scene.addItem(DATA_ID);
@@ -103,6 +118,8 @@ describe("hybrid scene actors", () => {
     vi.mocked(entrySourcesOf).mockResolvedValue({
       lightViewables: { [DATA_ID]: lightViewableAlongZ([0]) },
       hidden: new Set(),
+      isModel: false,
+      types: {},
     });
     const scene = useHybridViewerScene();
     await scene.addItem(DATA_ID);
@@ -114,17 +131,5 @@ describe("hybrid scene actors", () => {
     await refining;
 
     expect(vi.mocked(entrySourcesOf).mock.calls).toStrictEqual([[DATA_ID], [DATA_ID]]);
-  });
-
-  test("corners are drawn as points of the default size", async () => {
-    vi.mocked(entrySourcesOf).mockResolvedValue({
-      lightViewables: { [DATA_ID]: lightViewableAlongZ([0]) },
-      hidden: new Set(),
-    });
-    const scene = useHybridViewerScene();
-
-    await scene.addItem(DATA_ID);
-
-    expect(scene.hybridDb[DATA_ID]?.actor.getProperty().getPointSize()).toBe(POINTS_DEFAULT_SIZE);
   });
 });

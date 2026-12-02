@@ -1,5 +1,6 @@
 import { type EntrySources, cancelRefine, entrySourcesOf, refineSceneItem } from "./detail";
-import type { HybridDb, HybridDbEntry, HybridPart, PartId, vtkRenderer } from "./vtk_types";
+import type { HybridDb, HybridDbEntry, HybridPart, PartId, Rgb, vtkRenderer } from "./vtk_types";
+import { applyMeshActorStyle, partColors } from "./entry_styles";
 import {
   newHybridEntry,
   setEntryExplodedBounds,
@@ -7,10 +8,8 @@ import {
   setPartsComponentVisibility,
 } from "./parts";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
-import { ACTOR_COLOR } from "./constants";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { LightViewable } from "@ogw_front/types/data";
-import { POINTS_DEFAULT_SIZE } from "@ogw_front/utils/default_styles/constants";
 import type { Ref } from "vue";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ZScale } from "@ogw_front/types/geometry";
@@ -18,30 +17,36 @@ import { base64ToArrayBuffer } from "./base64";
 import type vtkPolyData from "@kitware/vtk.js/Common/DataModel/PolyData";
 import { newInstance as vtkXMLPolyDataReader } from "@kitware/vtk.js/IO/XML/XMLPolyDataReader";
 
-function createHybridPart(binaryLightViewable: LightViewable): HybridPart {
+const WHITE: Rgb = [1, 1, 1];
+
+function createHybridPart(binaryLightViewable: LightViewable, color: Rgb): HybridPart {
   const reader = vtkXMLPolyDataReader();
   reader.parseAsArrayBuffer(base64ToArrayBuffer(binaryLightViewable));
   // oxlint-disable-next-line no-unsafe-type-assertion -- vtk.js's algorithm interface types getOutputData as `any`; this reader always produces polydata.
   const polydata = reader.getOutputData(0) as unknown as vtkPolyData;
-  return { polydata, componentVisible: true, color: ACTOR_COLOR };
+  return { polydata, componentVisible: true, color };
 }
 
+// Styles are read here, once the geometry has loaded, so a change made during the load is drawn.
+// Model points and lines stay one pixel wide, as the viewer draws them.
 function createHybridEntry(
-  { lightViewables, hidden }: Readonly<EntrySources>,
+  dataId: DataId,
+  sources: Readonly<EntrySources>,
   zScale: ZScale,
   previous: HybridDbEntry | undefined,
 ): HybridDbEntry {
+  const colors = partColors(dataId, sources);
   const parts: Record<PartId, HybridPart> = {};
-  for (const [partId, lightViewable] of Object.entries(lightViewables)) {
-    parts[partId] = createHybridPart(lightViewable);
+  for (const [partId, lightViewable] of Object.entries(sources.lightViewables)) {
+    parts[partId] = createHybridPart(lightViewable, colors[partId] ?? WHITE);
   }
   // A rebuilt entry keeps the visibility of the data
   const entry = newHybridEntry(parts, previous?.modelVisible ?? true);
-  entry.actor.getProperty().setColor(ACTOR_COLOR);
-  // Corners are single points: drawn at the default point size, else they are one pixel wide
-  entry.actor.getProperty().setPointSize(POINTS_DEFAULT_SIZE);
+  if (!sources.isModel) {
+    applyMeshActorStyle(entry, dataId);
+  }
   entry.actor.setScale(1, 1, zScale);
-  setPartsComponentVisibility(entry, hidden, false);
+  setPartsComponentVisibility(entry, sources.hidden, false);
   return entry;
 }
 
@@ -98,7 +103,7 @@ async function addSceneActor(
     return;
   }
   const previous = hybridDb[dataId];
-  const entry = createHybridEntry(sources, zScale.value, previous);
+  const entry = createHybridEntry(dataId, sources, zScale.value, previous);
   if (keepExplode && previous?.explodedBounds) {
     setEntryExplodedBounds(entry, previous.explodedBounds);
   }

@@ -1,6 +1,7 @@
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { LightViewable } from "@ogw_front/types/data";
 import type { ModelComponentRecord } from "@ogw_internal/database/tables/model_components";
+import type { ModelComponentType } from "@ogw_front/types/model";
 import { modelComponentsDb } from "@ogw_internal/database/accessors.js";
 
 interface ComponentLightViewable {
@@ -24,6 +25,17 @@ async function getComponentLightViewables(
     }
   }
   return lightViewables;
+}
+
+// The type of each component of a model, to style its light viewable
+async function getComponentTypes(
+  modelId: ModelId,
+): Promise<Record<ModelComponentId, ModelComponentType>> {
+  const components: ModelComponentRecord[] = await modelComponentsTable
+    .where("data_id")
+    .equals(modelId)
+    .toArray();
+  return Object.fromEntries(components.map((component) => [component.geode_id, component.type]));
 }
 
 async function setComponentLightViewables(
@@ -51,5 +63,10 @@ async function clearComponentLightViewables(modelId: ModelId): Promise<void> {
     });
 }
 
-export { clearComponentLightViewables, getComponentLightViewables, setComponentLightViewables };
+export {
+  clearComponentLightViewables,
+  getComponentLightViewables,
+  getComponentTypes,
+  setComponentLightViewables,
+};
 export type { ComponentLightViewable };
