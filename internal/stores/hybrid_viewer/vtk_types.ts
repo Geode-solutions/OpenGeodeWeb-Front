@@ -17,12 +17,23 @@ interface CameraOptions {
   distance: number;
 }
 
-interface HybridDbEntry {
+// One actor of the light view: a whole mesh, or one mesh component of a model
+interface HybridPart {
   actor: vtkActor;
   polydata: vtkPolyData;
   mapper: unknown;
   // The light viewable points as loaded, before the polydata is stretched over the exploded data
   compactPoints: Float64Array;
+  componentVisible: boolean;
+}
+
+// The data id (DataId) for a mesh part, the component id (ModelComponentId) for a model one
+type PartId = string;
+
+// A part is shown when both its data and its component are visible
+interface HybridDbEntry {
+  parts: Record<PartId, HybridPart>;
+  modelVisible: boolean;
 }
 
 type HybridDb = Record<DataId, HybridDbEntry>;
@@ -59,6 +70,8 @@ export type {
   CameraOptions,
   HybridDbEntry,
   HybridDb,
+  HybridPart,
+  PartId,
   HoverComponentInfo,
   HoverData,
   ViewStreamLike,

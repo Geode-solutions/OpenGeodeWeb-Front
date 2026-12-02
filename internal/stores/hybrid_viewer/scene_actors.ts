@@ -1,4 +1,5 @@
-import type { HybridDb, HybridDbEntry } from "./vtk_types";
+import type { HybridDb, HybridDbEntry, HybridPart } from "./vtk_types";
+import { applyPartVisibility, entryActors } from "./parts";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import { ACTOR_COLOR } from "./constants";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
@@ -22,7 +23,7 @@ async function fetchBinaryLightViewable(dataId: DataId): Promise<LightViewable |
   return value.binary_light_viewable;
 }
 
-function createHybridDbEntry(binaryLightViewable: LightViewable, zScale: ZScale): HybridDbEntry {
+function createHybridPart(binaryLightViewable: LightViewable, zScale: ZScale): HybridPart {
   const reader = vtkXMLPolyDataReader();
   reader.parseAsArrayBuffer(base64ToArrayBuffer(binaryLightViewable));
   const actor = vtkActor();
@@ -35,7 +36,7 @@ function createHybridDbEntry(binaryLightViewable: LightViewable, zScale: ZScale)
   actor.setMapper(mapper);
   actor.setScale(1, 1, zScale);
   const compactPoints = Float64Array.from(polydata.getPoints().getData());
-  return { actor, polydata, mapper, compactPoints };
+  return { actor, polydata, mapper, compactPoints, componentVisible: true };
 }
 
 // The scene z-scaling also applies to actors added after it was set
@@ -48,14 +49,24 @@ async function addSceneActor(hybridDb: HybridDb, dataId: DataId, zScale: ZScale)
   if (binaryLightViewable === undefined) {
     return;
   }
-  const entry = createHybridDbEntry(binaryLightViewable, zScale);
+  const previous = hybridDb[dataId];
+  const entry: HybridDbEntry = {
+    parts: { [dataId]: createHybridPart(binaryLightViewable, zScale) },
+    // A rebuilt entry keeps the visibility of the data
+    modelVisible: previous?.modelVisible ?? true,
+  };
+  applyPartVisibility(entry);
   const renderer = genericRenderWindow.value.getRenderer();
   // Replacing an actor keeps the camera where the user left it
-  const isFirst = !hybridDb[dataId] && renderer.getActors().length === 0;
-  if (hybridDb[dataId]) {
-    renderer.removeActor(hybridDb[dataId].actor);
+  const isFirst = !previous && renderer.getActors().length === 0;
+  if (previous) {
+    for (const actor of entryActors(previous)) {
+      renderer.removeActor(actor);
+    }
   }
-  renderer.addActor(entry.actor);
+  for (const actor of entryActors(entry)) {
+    renderer.addActor(actor);
+  }
   if (isFirst) {
     renderer.resetCamera();
   }
@@ -68,7 +79,9 @@ function removeSceneActor(hybridDb: HybridDb, dataId: DataId): void {
     return;
   }
   const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
-  renderer.removeActor(hybridDb[dataId].actor);
+  for (const actor of entryActors(hybridDb[dataId])) {
+    renderer.removeActor(actor);
+  }
   const renderWindow = requireRenderWindow(genericRenderWindow).getRenderWindow();
   renderWindow.render();
   Reflect.deleteProperty(hybridDb, dataId);
@@ -79,7 +92,8 @@ function setSceneActorVisibility(hybridDb: HybridDb, dataId: DataId, visibility:
   if (!hybridDb[dataId]) {
     return;
   }
-  hybridDb[dataId].actor.setVisibility(visibility);
+  hybridDb[dataId].modelVisible = visibility;
+  applyPartVisibility(hybridDb[dataId]);
   const renderWindow = requireRenderWindow(genericRenderWindow).getRenderWindow();
   renderWindow.render();
 }
@@ -97,4 +111,10 @@ function clearSceneActors(hybridDb: HybridDb): void {
   }
 }
 
-export { addSceneActor, clearSceneActors, removeSceneActor, setSceneActorVisibility };
+export {
+  addSceneActor,
+  clearSceneActors,
+  createHybridPart,
+  removeSceneActor,
+  setSceneActorVisibility,
+};

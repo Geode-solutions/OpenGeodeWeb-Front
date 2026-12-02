@@ -13,17 +13,13 @@ interface WritablePoints {
 }
 
 // The light viewable shows the compact data: stretch it along z over the exploded data bounds, so the simplified view seen while the camera moves stays as tall and as high as the exploded data.
+// The compact z range is the one of the whole data, so the parts of a model stretch as one object.
 function explodeAlongZ(
   compactPoints: Float64Array,
   points: WritablePoints,
   explodedBounds: Bounds,
+  [compactZMin, compactZMax]: readonly [number, number],
 ): void {
-  let compactZMin = Infinity;
-  let compactZMax = -Infinity;
-  for (let index = Z_OFFSET; index < compactPoints.length; index += COORDINATES) {
-    compactZMin = Math.min(compactZMin, compactPoints[index] ?? compactZMin);
-    compactZMax = Math.max(compactZMax, compactPoints[index] ?? compactZMax);
-  }
   const explodedZMin = explodedBounds[Z_MIN_BOUND] ?? compactZMin;
   const explodedZMax = explodedBounds[Z_MAX_BOUND] ?? compactZMax;
   const ratio =

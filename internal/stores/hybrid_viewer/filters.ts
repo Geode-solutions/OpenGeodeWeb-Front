@@ -7,6 +7,7 @@ import type {
 import type { FilterFactor, Index } from "@ogw_front/types/ui";
 import type { JsonRpcSchema, ParamsOf, ResponseOf } from "@ogw_shared/utils/types.js";
 import type { SliceLayer, SliceMaxLayers } from "@ogw_front/composables/clipping_slices";
+import { compactZRange, entryParts } from "./parts";
 import { explodeAlongZ, followCenter } from "./explode";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import viewer_schemas, {
@@ -57,10 +58,13 @@ function explodeLightViewables(explodedBounds: { id: DataId; bounds: Bounds }[])
   for (const { id, bounds } of explodedBounds) {
     const entry = hybridDb[id];
     if (entry) {
-      const points = entry.polydata.getPoints();
-      explodeAlongZ(entry.compactPoints, points.getData(), bounds);
-      points.modified();
-      entry.polydata.modified();
+      const compactRange = compactZRange(entry);
+      for (const part of entryParts(entry)) {
+        const points = part.polydata.getPoints();
+        explodeAlongZ(part.compactPoints, points.getData(), bounds, compactRange);
+        points.modified();
+        part.polydata.modified();
+      }
     }
   }
   const camera = renderer.getActiveCamera();
