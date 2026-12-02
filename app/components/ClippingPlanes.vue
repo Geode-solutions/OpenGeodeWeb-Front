@@ -45,6 +45,9 @@ const allIds = computed<DataId[]>(() => allItems.value.map((item) => item.data_i
 const targetIds = computed<DataId[]>(() =>
   targetAllVisible.value ? allIds.value : selectedDatasetIds.value,
 );
+watch(allIds, (shown) => {
+  selectedDatasetIds.value = selectedDatasetIds.value.filter((dataId) => shown.includes(dataId));
+});
 const availableDatasets = computed<DatasetOption[]>(() =>
   allItems.value.map((item) => ({ title: item.name || item.data_id, value: item.data_id })),
 );

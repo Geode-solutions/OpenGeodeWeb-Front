@@ -44,6 +44,12 @@ const availableDatasets = computed<DatasetOption[]>(() =>
   })),
 );
 
+watch(availableDatasets, (datasets) => {
+  if (!datasets.some((dataset) => dataset.value === selectedDatasetId.value)) {
+    selectedDatasetId.value = undefined;
+  }
+});
+
 async function applyThresholds(): Promise<void> {
   if (!selectedDatasetId.value) {
     return;

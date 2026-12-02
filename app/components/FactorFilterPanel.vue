@@ -111,6 +111,8 @@ watch(
 );
 
 watch(allItems, () => {
+  const shown = new Set(allItems.value.map((item) => item.data_id));
+  selectedDatasetIds.value = selectedDatasetIds.value.filter((dataId) => shown.has(dataId));
   if (show.value) {
     applyFactor();
   }

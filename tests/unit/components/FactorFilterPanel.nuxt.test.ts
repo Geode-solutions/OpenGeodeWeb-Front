@@ -4,6 +4,7 @@ import { setTimeout as wait } from "node:timers/promises";
 // Third party imports
 import { type Mock, beforeEach, describe, expect, test, vi } from "vitest";
 import { type VueWrapper, flushPromises } from "@vue/test-utils";
+import { VSelect } from "vuetify/components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
@@ -110,6 +111,24 @@ describe("factor filter panel", () => {
       await settle();
 
       expect(setFactor.mock.calls).toStrictEqual([[[DATA_ID], DEFAULT_VALUE]]);
+    },
+    TIMEOUT,
+  );
+
+  test(
+    "does not send a selected data that left the scene",
+    async () => {
+      const setFactor = mockSetFactor();
+      const wrapper = await mountOpenedPanel(setFactor);
+      await settle();
+      await wrapper.find('[data-testid="explodeTargetAllVisibleSwitch"] input').setValue(false);
+      await wrapper.findComponent(VSelect).setValue([DATA_ID]);
+      await settle();
+      setFactor.mockClear();
+      useScenesStore().contents = { scene_1: [OTHER_SCENE_DATA_ID] };
+      await settle();
+
+      expect(setFactor.mock.calls.flatMap(([ids]) => ids)).not.toContain(DATA_ID);
     },
     TIMEOUT,
   );
