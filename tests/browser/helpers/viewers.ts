@@ -11,38 +11,38 @@ type ViewerCreationMode = "duplicate" | "duplicate_linked";
 const ROTATE_DRAG_STEPS = 20;
 
 // The viewers in the order they are shown
-function getSceneViews(window: Page): Locator {
+function getViewerViews(window: Page): Locator {
   return window.getByTestId("viewerView");
 }
 
-function getSceneView(window: Page, index: number): Locator {
-  return getSceneViews(window).nth(index);
+function getViewerView(window: Page, index: number): Locator {
+  return getViewerViews(window).nth(index);
 }
 
 // A press in a viewer makes it the last used one, where the imports go
 // The press is dispatched: a click would land on the viewer or one of its overlays
-async function focusScene(window: Page, index: number): Promise<void> {
-  await getSceneView(window, index).evaluate((element) => {
+async function focusViewer(window: Page, index: number): Promise<void> {
+  await getViewerView(window, index).evaluate((element) => {
     element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
   });
 }
 
 // The plus menu of a viewer duplicates that viewer
 async function addViewer(window: Page, mode: ViewerCreationMode, index = 0): Promise<void> {
-  await getSceneView(window, index).getByTestId("viewerAdd").click();
+  await getViewerView(window, index).getByTestId("viewerAdd").click();
   await window.getByTestId(`viewerAdd_${mode}`).click();
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
 }
 
 async function closeViewer(window: Page, index: number): Promise<void> {
-  await getSceneView(window, index).getByTestId("viewerClose").click();
+  await getViewerView(window, index).getByTestId("viewerClose").click();
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
 }
 
-async function unlinkScene(window: Page, index: number): Promise<void> {
-  await getSceneView(window, index).getByTestId("viewerMenu").click();
+async function unlinkViewer(window: Page, index: number): Promise<void> {
+  await getViewerView(window, index).getByTestId("viewerMenu").click();
   await window.getByTestId("viewerUnlink").click();
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
@@ -50,8 +50,8 @@ async function unlinkScene(window: Page, index: number): Promise<void> {
 
 // Turns the camera of one viewer by dragging in its own viewer
 // The drag starts between the tree view and the toolbar overlays, which cover part of the canvas
-async function rotateSceneCamera(window: Page, index: number, deltaX: number): Promise<void> {
-  const viewerView = getSceneView(window, index);
+async function rotateViewerCamera(window: Page, index: number, deltaX: number): Promise<void> {
+  const viewerView = getViewerView(window, index);
   const canvas = viewerView.getByTestId("hybridViewer").locator("canvas");
   const box = await canvas.boundingBox();
   if (!box) {
@@ -76,10 +76,10 @@ async function rotateSceneCamera(window: Page, index: number, deltaX: number): P
 export {
   addViewer,
   closeViewer,
-  focusScene,
-  getSceneView,
-  getSceneViews,
-  rotateSceneCamera,
-  unlinkScene,
+  focusViewer,
+  getViewerView,
+  getViewerViews,
+  rotateViewerCamera,
+  unlinkViewer,
 };
 export type { ViewerCreationMode };

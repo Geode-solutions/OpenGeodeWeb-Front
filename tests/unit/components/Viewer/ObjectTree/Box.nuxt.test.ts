@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { sceneProvide, setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
 import Box from "@ogw_front/components/Viewer/ObjectTree/Box.vue";
 import type { VueWrapper } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
@@ -10,7 +10,7 @@ async function mountBox(props: Record<string, unknown>): Promise<VueWrapper> {
   const pinia = setupActivePinia();
   const wrapper = await mountSuspended(Box, {
     props: { title: "corbi", ...props },
-    global: { provide: sceneProvide, plugins: [vuetify, pinia] },
+    global: { provide: viewerProvide, plugins: [vuetify, pinia] },
   });
   return wrapper;
 }

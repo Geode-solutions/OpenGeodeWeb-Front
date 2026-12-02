@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
-import { mockAs, sceneProvide, vuetify } from "@ogw_tests/utils";
+import { mockAs, viewerProvide, vuetify } from "@ogw_tests/utils";
 import HybridRenderingView from "@ogw_front/components/HybridRenderingView.vue";
 import { flushPromises } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
@@ -59,7 +59,7 @@ describe("hybrid rendering view resize", () => {
     await mountSuspended(HybridRenderingView, {
       global: {
         plugins: [vuetify],
-        provide: sceneProvide,
+        provide: viewerProvide,
         stubs: {
           ClientOnly: false,
           ColormapQuickPicker: true,

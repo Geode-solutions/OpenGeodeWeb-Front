@@ -5,7 +5,7 @@ import { type Mock, afterEach, describe, expect, test, vi } from "vitest";
 import { Status } from "@ogw_front/utils/status";
 import { disposeViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { mockAs } from "@ogw_tests/utils";
-import { mockViewer } from "@ogw_tests/unit/stores/scenes_helpers";
+import { mockViewer } from "@ogw_tests/unit/stores/viewers_helpers";
 import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerViewport } from "@ogw_internal/stores/hybrid_viewer/viewport";
 import { useViewerStore } from "@ogw_front/stores/viewer";

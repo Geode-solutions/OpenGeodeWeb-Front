@@ -1,6 +1,6 @@
 // Third party imports
 import { describe, expect, test, vi } from "vitest";
-import { mockAs, sceneProvide, setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { mockAs, setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 
 // Local imports
@@ -49,7 +49,7 @@ describe("item label tooltip", () => {
   test("shows the geode id, not the data id", async () => {
     const wrapper = await mountSuspended(ItemLabel, {
       global: {
-        provide: sceneProvide,
+        provide: viewerProvide,
         plugins: [vuetify, pinia],
         stubs: { VTooltip: VTooltipStub },
       },
@@ -63,7 +63,7 @@ describe("item label tooltip", () => {
   test("a group node has no ID row", async () => {
     const wrapper = await mountSuspended(ItemLabel, {
       global: {
-        provide: sceneProvide,
+        provide: viewerProvide,
         plugins: [vuetify, pinia],
         stubs: { VTooltip: VTooltipStub },
       },
@@ -86,7 +86,7 @@ describe("item label tooltip", () => {
     crsStore.enableCrsEdit();
     const wrapper = await mountSuspended(ItemLabel, {
       global: {
-        provide: sceneProvide,
+        provide: viewerProvide,
         plugins: [vuetify, pinia],
         stubs: { VTooltip: OpenTooltipStub },
       },
@@ -110,7 +110,7 @@ describe("item label tooltip", () => {
     dataStore.refItem = mockAs<typeof dataStore.refItem>(refItem);
     await mountSuspended(ItemLabel, {
       global: {
-        provide: sceneProvide,
+        provide: viewerProvide,
         plugins: [vuetify, pinia],
         stubs: { VTooltip: VTooltipStub },
       },
@@ -127,7 +127,7 @@ describe("item label tooltip", () => {
   test("has no crs row without showCrs", async () => {
     const wrapper = await mountSuspended(ItemLabel, {
       global: {
-        provide: sceneProvide,
+        provide: viewerProvide,
         plugins: [vuetify, pinia],
         stubs: { VTooltip: VTooltipStub },
       },
@@ -150,7 +150,7 @@ describe("item label tooltip", () => {
     );
     const wrapper = await mountSuspended(ItemLabel, {
       global: {
-        provide: sceneProvide,
+        provide: viewerProvide,
         plugins: [vuetify, pinia],
         stubs: { VTooltip: OpenTooltipStub },
       },
@@ -182,7 +182,7 @@ describe("item label crs mismatch", () => {
     useCrsStore();
     const wrapper = await mountSuspended(ItemLabel, {
       global: {
-        provide: sceneProvide,
+        provide: viewerProvide,
         plugins: [vuetify, pinia],
         stubs: { VTooltip: VTooltipStub },
       },

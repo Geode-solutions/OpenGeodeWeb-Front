@@ -1,12 +1,12 @@
 // Third party imports
 import { describe, expect, test, vi } from "vitest";
-import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
-import { sceneProvide, setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
 import GlobalObjects from "@ogw_front/components/Viewer/ObjectTree/Views/GlobalObjects.vue";
 import ModelTree from "@ogw_front/components/Viewer/ObjectTree/Views/ModelTree.vue";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 const MODEL_ID = "model";
 const MESH_ID = "mesh";
@@ -46,7 +46,11 @@ describe("object tree hover highlight", () => {
 
   test.each(cases)("$name forwards the immediate flag", async ({ component, props, item }) => {
     const wrapper = await mountSuspended(component, {
-      global: { provide: sceneProvide, plugins: [vuetify, pinia], stubs: { CommonTreeView: true } },
+      global: {
+        provide: viewerProvide,
+        plugins: [vuetify, pinia],
+        stubs: { CommonTreeView: true },
+      },
       props,
     });
     const tree = wrapper.findComponent(CommonTreeView);
@@ -81,7 +85,7 @@ describe("global objects hover of an image", () => {
     async (geode_object_type) => {
       const wrapper = await mountSuspended(GlobalObjects, {
         global: {
-          provide: sceneProvide,
+          provide: viewerProvide,
           plugins: [vuetify, pinia],
           stubs: { CommonTreeView: true },
         },

@@ -3,7 +3,7 @@ import { type Mock, beforeEach, describe, expect, test, vi } from "vitest";
 import { type VueWrapper, flushPromises } from "@vue/test-utils";
 
 // Local imports
-import { sceneProvide, vuetify } from "@ogw_tests/utils";
+import { viewerProvide, vuetify } from "@ogw_tests/utils";
 import FactorFilterPanel from "@ogw_front/components/FactorFilterPanel.vue";
 import { VSelect } from "vuetify/components";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
@@ -12,7 +12,7 @@ import { useViewersStore } from "@ogw_front/stores/viewers";
 import { setTimeout as wait } from "node:timers/promises";
 
 const DATA_ID = "12345678901234567890123456789012";
-const OTHER_SCENE_DATA_ID = "99999999999999999999999999999999";
+const OTHER_VIEWER_DATA_ID = "99999999999999999999999999999999";
 const DEFAULT_VALUE = 0.5;
 const NEUTRAL_VALUE = 0;
 const DEBOUNCE_WAIT = 300;
@@ -24,7 +24,7 @@ vi.mock(import("@ogw_front/stores/data") as Promise<unknown>, () => ({
   useDataStore: (): { registeredItems: { data_id: string; name: string }[] } => ({
     registeredItems: [
       { data_id: DATA_ID, name: "model" },
-      { data_id: OTHER_SCENE_DATA_ID, name: "other" },
+      { data_id: OTHER_VIEWER_DATA_ID, name: "other" },
     ],
   }),
 }));
@@ -38,7 +38,7 @@ function mockSetFactor(): Mock<SetFactor> {
 
 async function mountOpenedPanel(setFactor: SetFactor): Promise<VueWrapper> {
   const wrapper = await mountSuspended(FactorFilterPanel, {
-    global: { provide: sceneProvide, plugins: [vuetify] },
+    global: { provide: viewerProvide, plugins: [vuetify] },
     props: {
       show: false,
       title: "Exploded View",
@@ -67,7 +67,7 @@ async function settle(): Promise<void> {
 describe("factor filter panel", () => {
   beforeEach(() => {
     // The panel is in viewer_1, which does not show the other data
-    useViewersStore().contents = { viewer_1: [DATA_ID], viewer_2: [OTHER_SCENE_DATA_ID] };
+    useViewersStore().contents = { viewer_1: [DATA_ID], viewer_2: [OTHER_VIEWER_DATA_ID] };
   });
 
   test(
@@ -124,7 +124,7 @@ describe("factor filter panel", () => {
       await wrapper.findComponent(VSelect).setValue([DATA_ID]);
       await settle();
       setFactor.mockClear();
-      useViewersStore().contents = { viewer_1: [OTHER_SCENE_DATA_ID] };
+      useViewersStore().contents = { viewer_1: [OTHER_VIEWER_DATA_ID] };
       await settle();
 
       expect(setFactor.mock.calls.flatMap(([ids]) => ids)).not.toContain(DATA_ID);

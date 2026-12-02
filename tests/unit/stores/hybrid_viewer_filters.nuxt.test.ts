@@ -1,5 +1,5 @@
 // Local imports
-import { DATA_ID, mockViewer, sentTo } from "@ogw_tests/unit/stores/scenes_helpers";
+import { DATA_ID, mockViewer, sentTo } from "@ogw_tests/unit/stores/viewers_helpers";
 // Third party imports
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
@@ -15,7 +15,7 @@ const SHRINK_FACTOR = 0.5;
 
 // A project import creates empty viewers: their data are added afterwards.
 // Viewer 1 and viewer 2 show the data, viewer 3 does not
-async function showScenes(): Promise<ReturnType<typeof mockViewer>> {
+async function showViewers(): Promise<ReturnType<typeof mockViewer>> {
   const request = mockViewer();
   const viewersStore = useViewersStore();
   await viewersStore.importStores({
@@ -41,7 +41,7 @@ describe("hybrid viewer filters", () => {
   });
 
   test("renders its own viewer only when it filters a data", async () => {
-    const request = await showScenes();
+    const request = await showViewers();
     await useHybridViewerFilters("viewer_1").setShrink([DATA_ID], SHRINK_FACTOR);
 
     const { viewer } = viewer_schemas.opengeodeweb_viewer;
@@ -51,7 +51,7 @@ describe("hybrid viewer filters", () => {
   });
 
   test("explodes the light viewables of its own viewer only", async () => {
-    const request = await showScenes();
+    const request = await showViewers();
     const camera = vtkCamera();
     const bounds = [0, 1, 0, 1, 0, 1];
     const renderer = {

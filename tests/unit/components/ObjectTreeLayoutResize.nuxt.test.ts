@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 
 // Local imports
-import { sceneProvide, setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
 import Layout from "@ogw_front/components/Viewer/ObjectTree/Layout.vue";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
@@ -25,7 +25,7 @@ describe("object tree layout resize", () => {
     treeviewStore.displayAdditionalTree("b", "cube", "BRep");
     const wrapper = await mountSuspended(Layout, {
       global: {
-        provide: sceneProvide,
+        provide: viewerProvide,
         plugins: [vuetify, pinia],
         stubs: { GlobalObjects: true, ModelTree: true },
       },

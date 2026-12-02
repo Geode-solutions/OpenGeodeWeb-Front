@@ -1,5 +1,5 @@
 import { type VueWrapper, flushPromises, mount } from "@vue/test-utils";
-import { sceneProvide, vuetify } from "@ogw_tests/utils";
+import { viewerProvide, vuetify } from "@ogw_tests/utils";
 import CrsAlign from "@ogw_front/components/CrsAlign.vue";
 import type { DataItem } from "@ogw_front/stores/data";
 import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
@@ -50,7 +50,7 @@ function mountWithWells(lambert: DataItem["crs"]): {
   return {
     wrapper: mount(CrsAlign, {
       props: { viewerId: "viewer_1" },
-      global: { provide: sceneProvide, plugins: [vuetify] },
+      global: { provide: viewerProvide, plugins: [vuetify] },
     }),
     wells,
   };

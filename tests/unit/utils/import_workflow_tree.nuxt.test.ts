@@ -16,7 +16,7 @@ import { useViewersStore } from "@ogw_front/stores/viewers";
 vi.setConfig({ testTimeout: 10_000 });
 
 // Viewer 1 is shown, without asking the viewer
-function showScene(): void {
+function showViewer(): void {
   useViewersStore().$patch((state) => {
     state.viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_viewer_1" }];
     state.contents = { viewer_1: [] };
@@ -27,7 +27,7 @@ const SURFACE = { id: "surface", name: "surface", viewer_object_type: "mesh" };
 
 // The data are registered in the viewer, which shows them in the viewer
 function setup(): { request: Mock; addHybridItem: Mock } {
-  showScene();
+  showViewer();
   const backStore = useBackStore();
   const dataStore = useDataStore();
   const dataStyleStore = useDataStyleStore("viewer_1");

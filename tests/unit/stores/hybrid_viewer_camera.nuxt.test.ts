@@ -2,7 +2,7 @@
 import type { CameraOptions, Vector3 } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 // Third party imports
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { mockViewer, sentTo } from "@ogw_tests/unit/stores/scenes_helpers";
+import { mockViewer, sentTo } from "@ogw_tests/unit/stores/viewers_helpers";
 import { centerCameraOnPosition } from "@ogw_internal/stores/hybrid_viewer/camera";
 import { disposeViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { setupActivePinia } from "@ogw_tests/utils";
@@ -87,7 +87,7 @@ function createdViewer(viewerId: string): ReturnType<typeof vtkCamera> {
 }
 
 // Viewer 1 and viewer 2 are linked, viewer 3 is not
-async function linkScenes(): Promise<void> {
+async function linkViewers(): Promise<void> {
   const viewers = ["viewer_1", "viewer_2", "viewer_3"];
   // The project import opens its viewers in the viewer
   mockViewer();
@@ -103,7 +103,7 @@ async function linkScenes(): Promise<void> {
 describe("camera link", () => {
   beforeEach(async () => {
     setupActivePinia();
-    await linkScenes();
+    await linkViewers();
   });
 
   afterEach(() => {

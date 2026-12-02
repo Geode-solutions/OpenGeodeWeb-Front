@@ -2,7 +2,7 @@
 // oxlint-disable max-dependencies
 import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { mockAs, sceneProvide, setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { mockAs, setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
 import GlobalObjects from "@ogw_front/components/Viewer/ObjectTree/Views/GlobalObjects.vue";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { setBasemapOption } from "@ogw_tests/unit/helpers/basemap_option";
@@ -49,7 +49,7 @@ async function mountTree(withCrs: boolean): Promise<VueWrapper> {
   );
   const wrapper = await mountSuspended(GlobalObjects, {
     global: {
-      provide: sceneProvide,
+      provide: viewerProvide,
       plugins: [vuetify, pinia],
       stubs: { CommonTreeView: TREE_STUB, ObjectTreeControls: true },
     },

@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
-import { mockViewer } from "@ogw_tests/unit/stores/scenes_helpers";
+import { mockViewer } from "@ogw_tests/unit/stores/viewers_helpers";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 import { useViewersStore } from "@ogw_front/stores/viewers";

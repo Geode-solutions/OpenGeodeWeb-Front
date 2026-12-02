@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import { effectScope } from "vue";
 import { flushPromises } from "@vue/test-utils";
-import { runInScene } from "@ogw_tests/utils";
+import { runInViewer } from "@ogw_tests/utils";
 
 // Local imports
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
@@ -27,7 +27,7 @@ vi.mock(import("@ogw_front/stores/data") as Promise<unknown>, () => ({
 // Runs a composable in its own scope, as a component would: stop() unmounts it
 function mount<Result>(setup: () => Result): { result: Result; stop: () => void } {
   const scope = effectScope();
-  const result = runInScene(() => scope.run(setup));
+  const result = runInViewer(() => scope.run(setup));
   if (result === undefined) {
     throw new Error("setup returned nothing");
   }

@@ -2,12 +2,12 @@
 import {
   DATA_ID,
   type Request,
-  fakeSceneStore,
   fakeStores,
+  fakeViewerStore,
   mockData,
   mockViewer,
   sentTo,
-} from "@ogw_tests/unit/stores/scenes_helpers";
+} from "@ogw_tests/unit/stores/viewers_helpers";
 // Third party imports
 import { type Mock, beforeEach, describe, expect, test, vi } from "vitest";
 import { toRaw, watch } from "vue";
@@ -20,24 +20,24 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 vi.setConfig({ testTimeout: 10_000 });
 
 vi.mock(import("@ogw_front/stores/data_style") as Promise<unknown>, async () => {
-  const helpers = await import("@ogw_tests/unit/stores/scenes_helpers");
+  const helpers = await import("@ogw_tests/unit/stores/viewers_helpers");
   return {
     useDataStyleStore: (viewerId: string): Record<string, unknown> =>
-      helpers.fakeSceneStore("dataStyle", viewerId),
+      helpers.fakeViewerStore("dataStyle", viewerId),
   };
 });
 vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, async () => {
-  const helpers = await import("@ogw_tests/unit/stores/scenes_helpers");
+  const helpers = await import("@ogw_tests/unit/stores/viewers_helpers");
   return {
     useHybridViewerStore: (viewerId: string): Record<string, unknown> =>
-      helpers.fakeSceneStore("hybridViewer", viewerId),
+      helpers.fakeViewerStore("hybridViewer", viewerId),
   };
 });
 vi.mock(import("@ogw_front/stores/treeview") as Promise<unknown>, async () => {
-  const helpers = await import("@ogw_tests/unit/stores/scenes_helpers");
+  const helpers = await import("@ogw_tests/unit/stores/viewers_helpers");
   return {
     useTreeviewStore: (viewerId: string): Record<string, unknown> =>
-      helpers.fakeSceneStore("treeview", viewerId),
+      helpers.fakeViewerStore("treeview", viewerId),
   };
 });
 
@@ -69,14 +69,14 @@ describe("viewers store", () => {
 
     expect(viewersStore.contents.viewer_2).toStrictEqual([DATA_ID]);
     expect(sentTo(request, viewer.add_to_viewer)).toStrictEqual(["viewer_1", "viewer_2"]);
-    expect(fakeSceneStore("dataStyle", "viewer_2").applyAllStylesFromState).toHaveBeenCalledWith();
+    expect(fakeViewerStore("dataStyle", "viewer_2").applyAllStylesFromState).toHaveBeenCalledWith();
     expect(viewersStore.links).toStrictEqual([]);
   });
 
   test("a duplicated viewer holds the camera of its source before it is shown", async () => {
     const viewersStore = useViewersStore();
     const camera_options = { position: [1, 2, 3] };
-    fakeSceneStore("hybridViewer", "viewer_1").exportStores = (): object => ({
+    fakeViewerStore("hybridViewer", "viewer_1").exportStores = (): object => ({
       zScale: 2,
       camera_options,
     });
@@ -85,7 +85,7 @@ describe("viewers store", () => {
       () => viewersStore.viewers.length,
       () => {
         shownWith = structuredClone(
-          toRaw(fakeSceneStore("hybridViewer", "viewer_2").camera_options),
+          toRaw(fakeViewerStore("hybridViewer", "viewer_2").camera_options),
         );
       },
       { flush: "sync" },
@@ -94,7 +94,7 @@ describe("viewers store", () => {
     await viewersStore.createViewer("duplicate", "viewer_1");
 
     expect(shownWith).toStrictEqual(camera_options);
-    expect(fakeSceneStore("hybridViewer", "viewer_2").zScale).toBe(2);
+    expect(fakeViewerStore("hybridViewer", "viewer_2").zScale).toBe(2);
   });
 
   test("createViewer duplicate_linked links camera and content", async () => {
@@ -155,7 +155,7 @@ describe("viewers store", () => {
       },
     ]);
     expect(sentTo(request, viewer.delete_viewer)).toStrictEqual(["viewer_3"]);
-    expect(fakeSceneStore("treeview", "viewer_3").$dispose).toHaveBeenCalledWith();
+    expect(fakeViewerStore("treeview", "viewer_3").$dispose).toHaveBeenCalledWith();
   });
 
   test("closeViewer deletes the rows of the viewer only", async () => {
@@ -166,7 +166,7 @@ describe("viewers store", () => {
 
     await viewersStore.closeViewer("viewer_2");
 
-    expect(fakeSceneStore("dataStyle", "viewer_2").clear).toHaveBeenCalledWith();
+    expect(fakeViewerStore("dataStyle", "viewer_2").clear).toHaveBeenCalledWith();
     await expect(treeviewConfigDb().get("viewer_2")).resolves.toBeUndefined();
     await expect(treeviewConfigDb().get("viewer_1")).resolves.toBeDefined();
   });

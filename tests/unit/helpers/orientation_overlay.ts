@@ -1,5 +1,5 @@
 // Local imports
-import { sceneProvide, setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
 import OrientationOverlay from "@ogw_front/components/Viewer/OrientationOverlay.vue";
 // Third party imports
 import type { VueWrapper } from "@vue/test-utils";
@@ -31,7 +31,7 @@ async function mountOrientationOverlay(): Promise<VueWrapper> {
   const pinia = setupActivePinia();
   setOverlayCamera();
   const wrapper = await mountSuspended(OrientationOverlay, {
-    global: { plugins: [vuetify, pinia], provide: sceneProvide },
+    global: { plugins: [vuetify, pinia], provide: viewerProvide },
   });
   return wrapper;
 }

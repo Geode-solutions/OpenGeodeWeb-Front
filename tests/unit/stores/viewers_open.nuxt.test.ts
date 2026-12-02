@@ -4,7 +4,7 @@ import {
   fakeStores,
   mockViewer,
   sentTo,
-} from "@ogw_tests/unit/stores/scenes_helpers";
+} from "@ogw_tests/unit/stores/viewers_helpers";
 // Third party imports
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
@@ -16,24 +16,24 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 vi.setConfig({ testTimeout: 10_000 });
 
 vi.mock(import("@ogw_front/stores/data_style") as Promise<unknown>, async () => {
-  const helpers = await import("@ogw_tests/unit/stores/scenes_helpers");
+  const helpers = await import("@ogw_tests/unit/stores/viewers_helpers");
   return {
     useDataStyleStore: (viewerId: string): Record<string, unknown> =>
-      helpers.fakeSceneStore("dataStyle", viewerId),
+      helpers.fakeViewerStore("dataStyle", viewerId),
   };
 });
 vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, async () => {
-  const helpers = await import("@ogw_tests/unit/stores/scenes_helpers");
+  const helpers = await import("@ogw_tests/unit/stores/viewers_helpers");
   return {
     useHybridViewerStore: (viewerId: string): Record<string, unknown> =>
-      helpers.fakeSceneStore("hybridViewer", viewerId),
+      helpers.fakeViewerStore("hybridViewer", viewerId),
   };
 });
 vi.mock(import("@ogw_front/stores/treeview") as Promise<unknown>, async () => {
-  const helpers = await import("@ogw_tests/unit/stores/scenes_helpers");
+  const helpers = await import("@ogw_tests/unit/stores/viewers_helpers");
   return {
     useTreeviewStore: (viewerId: string): Record<string, unknown> =>
-      helpers.fakeSceneStore("treeview", viewerId),
+      helpers.fakeViewerStore("treeview", viewerId),
   };
 });
 
@@ -41,19 +41,19 @@ const { viewer } = viewer_schemas.opengeodeweb_viewer;
 const BRAND_BACKGROUND = { red: 160, green: 180, blue: 187, alpha: 1 };
 
 // A viewer that outlives the front: it keeps its viewers and refuses to create one twice
-function mockLastingViewer(viewerScenes: Set<string>): void {
+function mockLastingViewer(createdViewers: Set<string>): void {
   const viewerStore = useViewerStore();
   viewerStore.request = mockAs<typeof viewerStore.request>(
     vi.fn<Request>(async ({ schema, params }) => {
       await Promise.resolve();
       const viewerId = String(params.viewer_id);
       if (schema.$id === viewer.reset_viewers.$id) {
-        viewerScenes.clear();
+        createdViewers.clear();
       } else if (schema.$id === viewer.create_viewer.$id) {
-        if (viewerScenes.has(viewerId)) {
+        if (createdViewers.has(viewerId)) {
           throw new Error(`Viewer ${viewerId} already exists`);
         }
-        viewerScenes.add(viewerId);
+        createdViewers.add(viewerId);
       }
       return { view_id: `view_${viewerId}` };
     }),
@@ -80,17 +80,17 @@ describe("viewers in the viewer", () => {
   });
 
   test("connecting twice to the same viewer ends with viewer_1 alone", async () => {
-    const viewerScenes = new Set<string>();
-    mockLastingViewer(viewerScenes);
+    const createdViewers = new Set<string>();
+    mockLastingViewer(createdViewers);
     await useViewersStore().resetViewers();
     await useViewersStore().createViewer("duplicate", "viewer_1");
 
     // The page reloads: a new front connects to the same viewer
     setupActivePinia();
-    mockLastingViewer(viewerScenes);
+    mockLastingViewer(createdViewers);
     await useViewersStore().resetViewers();
 
     expect(useViewersStore().viewers.map((record) => record.id)).toStrictEqual(["viewer_1"]);
-    expect([...viewerScenes]).toStrictEqual(["viewer_1"]);
+    expect([...createdViewers]).toStrictEqual(["viewer_1"]);
   });
 });

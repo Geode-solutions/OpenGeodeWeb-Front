@@ -3,7 +3,7 @@ import { applyPoints, item, mountWithWells } from "@ogw_tests/unit/helpers/crs_a
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
-import { sceneProvide, setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
 import CrsAlign from "@ogw_front/components/CrsAlign.vue";
 import type CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import type GlassCard from "@ogw_front/components/GlassCard.vue";
@@ -108,7 +108,7 @@ describe("crs align tool scope", () => {
     useCrsStore().openCrsAlign({ ...item, crs: LAMBERT }, "viewer_1");
     const wrapper = mount(CrsAlign, {
       props: { viewerId: "viewer_1" },
-      global: { provide: sceneProvide, plugins: [vuetify] },
+      global: { provide: viewerProvide, plugins: [vuetify] },
     });
     await flushPromises();
 

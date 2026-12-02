@@ -19,7 +19,7 @@ async function untilLoaded(_dataId: string, loading: Promise<void>): Promise<voi
   await loading;
 }
 
-function fakeSceneStore(storeId: string, viewerId: string): Record<string, unknown> {
+function fakeViewerStore(storeId: string, viewerId: string): Record<string, unknown> {
   const key = `${storeId}-${viewerId}`;
   const instance = fakeStores.get(key) ?? {
     $id: key,
@@ -117,5 +117,5 @@ function mockData(): { deleteItem: Mock<(dataId: string) => Promise<void>> } {
   return { deleteItem };
 }
 
-export { DATA_ID, DATA_ITEM, fakeSceneStore, fakeStores, mockData, mockViewer, sentTo };
+export { DATA_ID, DATA_ITEM, fakeViewerStore, fakeStores, mockData, mockViewer, sentTo };
 export type { Request };

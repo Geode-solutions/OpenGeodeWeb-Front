@@ -8,7 +8,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 import { vuetify } from "@ogw_tests/utils";
 
-const SCENE_VIEW = '[data-testid="viewerView"]';
+const VIEWER_VIEW = '[data-testid="viewerView"]';
 const CLOSE_BUTTON = '[data-testid="viewerClose"]';
 
 describe("viewers layout", () => {
@@ -29,13 +29,13 @@ describe("viewers layout", () => {
       global: { plugins: [vuetify], stubs: { HybridRenderingView: true } },
     });
 
-    expect(wrapper.findAll(SCENE_VIEW)).toHaveLength(2);
+    expect(wrapper.findAll(VIEWER_VIEW)).toHaveLength(2);
     expect(wrapper.findAll(CLOSE_BUTTON)).toHaveLength(2);
 
     await wrapper.get(CLOSE_BUTTON).trigger("click");
     await flushPromises();
 
-    expect(wrapper.findAll(SCENE_VIEW)).toHaveLength(1);
+    expect(wrapper.findAll(VIEWER_VIEW)).toHaveLength(1);
     expect(wrapper.findAll(CLOSE_BUTTON)).toHaveLength(0);
   });
 });

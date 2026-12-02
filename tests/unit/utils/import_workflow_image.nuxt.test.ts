@@ -18,7 +18,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 vi.setConfig({ testTimeout: 10_000 });
 
 // Viewer 1 is shown, without asking the viewer
-function showScene(): void {
+function showViewer(): void {
   useViewersStore().$patch((state) => {
     state.viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_viewer_1" }];
     state.contents = { viewer_1: [] };
@@ -30,7 +30,7 @@ const image_schemas = viewer_schemas.opengeodeweb_viewer.image;
 describe("import file of a raster image", () => {
   test.each(IMAGE_TYPES)("a %s is styled as an image", async (geode_object_type) => {
     setupActivePinia();
-    showScene();
+    showViewer();
     const imageId = crypto.randomUUID();
     const image = {
       id: imageId,

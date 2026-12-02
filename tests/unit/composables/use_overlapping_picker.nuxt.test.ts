@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { mockAs, runInScene, setupActivePinia } from "@ogw_tests/utils";
+import { mockAs, runInViewer, setupActivePinia } from "@ogw_tests/utils";
 import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useOverlappingPicker } from "@ogw_front/composables/use_overlapping_picker";
@@ -63,7 +63,7 @@ describe("overlapping picker", () => {
       .mockResolvedValue({ array_ids: [], block_id: 0 });
     viewerStore.request = mockAs<typeof viewerStore.request>(request);
 
-    const result = await runInScene(() => useOverlappingPicker()).get_block_id(PICK);
+    const result = await runInViewer(() => useOverlappingPicker()).get_block_id(PICK);
 
     expect(result).toStrictEqual({ id: undefined, block_id: undefined });
 

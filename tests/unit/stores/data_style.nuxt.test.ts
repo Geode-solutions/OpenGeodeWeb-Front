@@ -54,19 +54,19 @@ describe("data style store by viewer", () => {
 
   test("styles are isolated per viewer", async () => {
     const request = mockViewer();
-    const scene1 = useDataStyleStore("viewer_1");
-    const scene2 = useDataStyleStore("viewer_2");
-    await scene1.addDataStyle(meshId, "PointSet3D");
-    await scene2.addDataStyle(meshId, "PointSet3D");
+    const viewer1 = useDataStyleStore("viewer_1");
+    const viewer2 = useDataStyleStore("viewer_2");
+    await viewer1.addDataStyle(meshId, "PointSet3D");
+    await viewer2.addDataStyle(meshId, "PointSet3D");
     await vi.waitFor(() => {
-      expect(scene2.styles[meshId]).toBeDefined();
+      expect(viewer2.styles[meshId]).toBeDefined();
     });
-    const defaultColor = scene2.meshPointsColor(meshId);
+    const defaultColor = viewer2.meshPointsColor(meshId);
 
-    await scene1.setMeshPointsColor(meshId, RED);
+    await viewer1.setMeshPointsColor(meshId, RED);
 
-    expect(scene1.meshPointsColor(meshId)).toStrictEqual(RED);
-    expect(scene2.meshPointsColor(meshId)).toStrictEqual(defaultColor);
+    expect(viewer1.meshPointsColor(meshId)).toStrictEqual(RED);
+    expect(viewer2.meshPointsColor(meshId)).toStrictEqual(defaultColor);
     expect(sentRequests(request)).toStrictEqual([
       { schema: points_schemas.color, params: { viewer_id: "viewer_1", id: meshId, color: RED } },
     ]);
@@ -89,7 +89,7 @@ describe("data style store by viewer", () => {
     ]);
   });
 
-  test("a duplicated scene styles its own copy", async () => {
+  test("a duplicated viewer styles its own copy", async () => {
     mockViewer();
     const source = useDataStyleStore("viewer_1");
     await source.addDataStyle(meshId, "PointSet3D");

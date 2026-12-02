@@ -1,7 +1,7 @@
 // oxlint-disable vitest/require-mock-type-parameters
 import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { sceneProvide, setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
 import GlobalObjects from "@ogw_front/components/Viewer/ObjectTree/Views/GlobalObjects.vue";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
@@ -34,7 +34,7 @@ async function mountObjects(): Promise<VueWrapper> {
   treeviewStore.addItem("BRep", "corbi", "a", "geode-a", "model");
   const wrapper = await mountSuspended(GlobalObjects, {
     global: {
-      provide: sceneProvide,
+      provide: viewerProvide,
       plugins: [vuetify, pinia],
       stubs: { CommonTreeView: TREE_STUB, ObjectTreeControls: true },
     },

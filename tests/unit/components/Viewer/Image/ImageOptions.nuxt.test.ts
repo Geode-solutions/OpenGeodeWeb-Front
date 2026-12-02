@@ -1,7 +1,7 @@
 // oxlint-disable vitest/require-mock-type-parameters
 import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import { describe, expect, test, vi } from "vitest";
-import { mockAs, sceneProvide, setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { mockAs, setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
 import ImageOptions from "@ogw_front/components/Viewer/Image/ImageOptions.vue";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
@@ -34,7 +34,7 @@ async function mountOptions(visibility: boolean): Promise<VueWrapper> {
   const wrapper = await mountSuspended(ImageOptions, {
     props: { dataId: IMAGE_ID, index: 0 },
     global: {
-      provide: sceneProvide,
+      provide: viewerProvide,
       plugins: [vuetify, pinia],
       stubs: { ViewerContextMenuItem: MENU_ITEM_STUB },
     },
