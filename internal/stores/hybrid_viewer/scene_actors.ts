@@ -10,6 +10,7 @@ import { requireRenderWindow, useHybridViewerCore } from "./core";
 import { ACTOR_COLOR } from "./constants";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { LightViewable } from "@ogw_front/types/data";
+import { POINTS_DEFAULT_SIZE } from "@ogw_front/utils/default_styles/constants";
 import type { Ref } from "vue";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ZScale } from "@ogw_front/types/geometry";
@@ -37,6 +38,8 @@ function createHybridEntry(
   // A rebuilt entry keeps the visibility of the data
   const entry = newHybridEntry(parts, previous?.modelVisible ?? true);
   entry.actor.getProperty().setColor(ACTOR_COLOR);
+  // Corners are single points: drawn at the default point size, else they are one pixel wide
+  entry.actor.getProperty().setPointSize(POINTS_DEFAULT_SIZE);
   entry.actor.setScale(1, 1, zScale);
   setPartsComponentVisibility(entry, hidden, false);
   return entry;
