@@ -2,6 +2,7 @@ import type { ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { ComputedRef } from "vue";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
+import { useImplicitModelDefaultStyle } from "./implicit";
 import { useModelBlocksStyle } from "./blocks";
 import { useModelColorStyle } from "./color";
 import { useModelCornersStyle } from "./corners";
@@ -35,6 +36,10 @@ function useModelStyle(): UseModelStyleReturn {
   const modelLinesStyle = useModelLinesStyle();
   const modelPointsStyle = useModelPointsStyle();
   const modelSurfacesStyle = useModelSurfacesStyle();
+  const applyImplicitDefaultStyle = useImplicitModelDefaultStyle(
+    modelBlocksStyle,
+    modelSurfacesStyle,
+  );
 
   const componentStyleFunctions = {
     Corner: modelCornersStyle,
@@ -74,7 +79,8 @@ function useModelStyle(): UseModelStyleReturn {
   }
 
   async function setModelMeshComponentsDefaultStyle(modelId: ModelId): Promise<unknown[]> {
-    await dataStore.item(modelId);
+    const item = await dataStore.item(modelId);
+    await applyImplicitDefaultStyle(modelId, item.geode_object_type);
     const results = await Promise.all([
       modelBlocksStyle.setModelBlocksDefaultStyle(modelId),
       modelSurfacesStyle.setModelSurfacesDefaultStyle(modelId),
