@@ -14,6 +14,7 @@ const STOP_TIMEOUT_MS = 10_000;
 
 interface BrowserServer {
   port: number;
+  // Resolves once the server has exited; its microservices were sent SIGTERM, they may still be exiting
   stop: () => Promise<void>;
 }
 
@@ -38,7 +39,8 @@ async function waitStopTimeout(signal: AbortSignal): Promise<boolean> {
   return false;
 }
 
-// Asks the server to exit, which stops its microservices, then kills what is left after STOP_TIMEOUT_MS
+// Asks the server to exit, which sends SIGTERM to its microservices, then kills its process tree when it is still
+// Running after STOP_TIMEOUT_MS. It resolves once the server is gone: the microservices may still be exiting.
 async function stopServer(
   nuxtProcess: child_process.ChildProcessWithoutNullStreams,
   appBaseUrl: string,

@@ -6,7 +6,9 @@ import { consola } from "consola";
 
 // Local imports
 
-// The microservices run with --timeout 0: without this registry they outlive the server that spawned them
+// The microservices run with --timeout 0: without this registry they outlive the server that spawned them.
+// In dev, Nitro runs in a worker thread where the signal listeners below never fire: the cleanup then relies on
+// The Nitro close hook (../plugins/child_cleanup.ts) and on the exit event.
 const CLEANUP_SIGNALS: readonly NodeJS.Signals[] = ["SIGINT", "SIGTERM", "SIGHUP"];
 const children = new Set<ChildProcess>();
 let handlersInstalled = false;
