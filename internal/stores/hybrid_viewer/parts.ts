@@ -148,6 +148,8 @@ function setPartsColor(entry: HybridDbEntry, partIds: Iterable<PartId>, color: R
     }
   }
   scalars.modified();
+  // VTK uploads the colors again only when the polydata itself is modified, not its arrays
+  entry.polydata.modified();
 }
 
 // Undefined bounds make the entry compact again

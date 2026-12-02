@@ -85,4 +85,13 @@ describe("hybrid entry colors", () => {
 
     expect(drawnCellColors(entry)).toStrictEqual([BLUE_CELL, RED_CELL]);
   });
+
+  test("a recolored part marks the drawn polydata modified, so vtk.js uploads the new colors", () => {
+    const entry = entryOf({ low: partAlongZ([0, LOW_TOP], true, RED) });
+    const modifiedTime = entry.polydata.getMTime();
+
+    setPartsColor(entry, ["low"], GREEN);
+
+    expect(entry.polydata.getMTime()).toBeGreaterThan(modifiedTime);
+  });
 });
