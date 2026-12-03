@@ -3,8 +3,8 @@ import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { meshMainElement } from "@ogw_internal/stores/data_style/light/mesh/light_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
-// The viewer gives the points visibility to the mesh's main actor only when points are its main element
-// (a point set); otherwise they style an overlay the light view does not draw
+// The points visibility is the visibility of a point set, whose main element they are; on other meshes it applies to
+// The points drawn over them
 export function useLightMeshPointsVisibility(): {
   setLightMeshPointsVisibility: (meshId: MeshId, visibility: Visibility) => void;
 } {
@@ -13,7 +13,9 @@ export function useLightMeshPointsVisibility(): {
   function setLightMeshPointsVisibility(meshId: MeshId, visibility: Visibility): void {
     if (meshMainElement(meshId) === "points") {
       hybridViewerStore.setVisibility(meshId, visibility);
+      return;
     }
+    hybridViewerStore.setPointsVisibility(meshId, visibility);
   }
 
   return { setLightMeshPointsVisibility };

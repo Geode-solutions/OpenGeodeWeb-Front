@@ -1,8 +1,10 @@
 import type {
   ColorRGB,
+  ColorRGBA,
   EdgeWidth,
   Opacity,
   PointSize,
+  Visibility,
 } from "@geode/opengeodeweb-viewer/schema_types";
 import { constantOf, rgbOf } from "@ogw_internal/stores/data_style/light/model/light_colors";
 import type { MeshId } from "@ogw_front/types/identifiers";
@@ -51,5 +53,23 @@ function meshLightStyle(meshId: MeshId): MeshLightStyle {
   return { color: rgbOf(color), opacity: color.alpha, ...sizes };
 }
 
-export { meshLightStyle, meshMainElement };
-export type { MeshLightStyle, MeshMainElement };
+// The points and edges drawn over a mesh whose main element they are not: their visibility and color
+interface MeshOverlayStyle {
+  visibility: Visibility;
+  color: ColorRGBA | undefined;
+}
+
+function overlayStyle(meshId: MeshId, element: "points" | "edges"): MeshOverlayStyle {
+  if (meshMainElement(meshId) === element) {
+    return { visibility: false, color: undefined };
+  }
+  const style = useDataStyleState().getStyle(meshId)[element];
+  return { visibility: style?.visibility === true, color: constantOf(style) };
+}
+
+function meshOverlayStyles(meshId: MeshId): { points: MeshOverlayStyle; edges: MeshOverlayStyle } {
+  return { points: overlayStyle(meshId, "points"), edges: overlayStyle(meshId, "edges") };
+}
+
+export { meshLightStyle, meshMainElement, meshOverlayStyles };
+export type { MeshLightStyle, MeshMainElement, MeshOverlayStyle };

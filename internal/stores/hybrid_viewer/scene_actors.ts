@@ -1,7 +1,12 @@
 import type { ColorRGB, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { type EntrySources, cancelRefine, entrySourcesOf, refineSceneItem } from "./detail";
 import type { HybridDb, HybridDbEntry, HybridPart, PartId, vtkRenderer } from "./vtk_types";
-import { applyMeshActorStyle, applyModelActorStyle, partColors } from "./entry_styles";
+import {
+  applyMeshActorStyle,
+  applyMeshOverlayStyles,
+  applyModelActorStyle,
+  partColors,
+} from "./entry_styles";
 import {
   newHybridEntry,
   setEntryExplodedBounds,
@@ -41,12 +46,13 @@ function createHybridEntry(
   }
   // A rebuilt entry keeps the visibility of the data
   const entry = newHybridEntry(parts, previous?.modelVisible ?? true);
+  entry.actor.setScale(1, 1, zScale);
   if (sources.isModel) {
     applyModelActorStyle(entry, dataId);
   } else {
     applyMeshActorStyle(entry, dataId);
+    applyMeshOverlayStyles(entry, dataId);
   }
-  entry.actor.setScale(1, 1, zScale);
   setPartsComponentVisibility(entry, sources.hidden, false);
   return entry;
 }

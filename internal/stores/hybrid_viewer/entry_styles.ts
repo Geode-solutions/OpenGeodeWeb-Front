@@ -4,10 +4,16 @@ import {
   modelBoxLightColor,
   modelLightPointSize,
 } from "@ogw_internal/stores/data_style/light/model/light_colors";
+import {
+  meshLightStyle,
+  meshOverlayStyles,
+} from "@ogw_internal/stores/data_style/light/mesh/light_style";
 import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { EntrySources } from "./detail";
-import { meshLightStyle } from "@ogw_internal/stores/data_style/light/mesh/light_style";
+import { RGB_MAX } from "./constants";
+import { applyEntryVisibility } from "./parts";
+import { newPointsOverlay } from "./points_overlay";
 
 // The color of each part as the viewer draws it: a model component's color (its bounding box takes
 // The model's surfaces color), else the mesh's
@@ -43,4 +49,36 @@ function applyModelActorStyle(entry: HybridDbEntry, modelId: DataId): void {
   entry.actor.getProperty().setPointSize(modelLightPointSize(modelId));
 }
 
-export { applyMeshActorStyle, applyModelActorStyle, partColors };
+// The points and edges drawn over the mesh start as the viewer draws them
+function applyMeshOverlayStyles(entry: HybridDbEntry, meshId: DataId): void {
+  const { points, edges } = meshOverlayStyles(meshId);
+  const property = entry.actor.getProperty();
+  property.setEdgeVisibility(edges.visibility);
+  if (edges.color) {
+    property.setEdgeColor(
+      edges.color.red / RGB_MAX,
+      edges.color.green / RGB_MAX,
+      edges.color.blue / RGB_MAX,
+    );
+  }
+  if (!points.visibility) {
+    return;
+  }
+  const overlay = newPointsOverlay(entry);
+  overlay.visible = true;
+  overlay.actor.getProperty().setPointSize(property.getPointSize());
+  if (points.color) {
+    overlay.actor
+      .getProperty()
+      .setColor(
+        points.color.red / RGB_MAX,
+        points.color.green / RGB_MAX,
+        points.color.blue / RGB_MAX,
+      );
+    overlay.actor.getProperty().setOpacity(points.color.alpha);
+  }
+  entry.pointsOverlay = overlay;
+  applyEntryVisibility(entry);
+}
+
+export { applyMeshActorStyle, applyMeshOverlayStyles, applyModelActorStyle, partColors };

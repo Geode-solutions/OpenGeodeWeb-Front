@@ -20,6 +20,9 @@ const SEE_THROUGH_RED = { red: RGB_MAX, green: 0, blue: 0, alpha: HALF };
 const RED = { red: RGB_MAX, green: 0, blue: 0, alpha: 1 };
 const POINT_SIZE = 4;
 const LINE_WIDTH = 3;
+// Each test styles its own data: the styles cache empties only once the database is observed cleared
+const POINTED_MESH = "pointed-mesh";
+const EDGED_MESH = "edged-mesh";
 
 const meshSources: EntrySources = {
   lightViewables: { [MESH_ID]: lightViewableAlongZ([0, 1]) },
@@ -91,5 +94,38 @@ describe("hybrid scene mesh styles", () => {
     expect(requireEntry(scene.hybridDb[MESH_ID]).actor.getProperty().getEdgeColor()).toStrictEqual([
       1, 0, 0,
     ]);
+  });
+
+  test("a mesh built with visible points shows them in their color", async () => {
+    await useDataStyleState().mutateStyle(POINTED_MESH, {
+      polygons: {},
+      points: { visibility: true, coloring: { constant: RED } },
+    });
+    vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
+    const scene = useHybridViewerScene();
+
+    await scene.addItem(POINTED_MESH);
+
+    const overlay = requireEntry(scene.hybridDb[POINTED_MESH]).pointsOverlay?.actor;
+
+    expect([overlay?.getVisibility(), overlay?.getProperty().getColor()]).toStrictEqual([
+      true,
+      [1, 0, 0],
+    ]);
+  });
+
+  test("a mesh built with visible edges draws them", async () => {
+    await useDataStyleState().mutateStyle(EDGED_MESH, {
+      polygons: {},
+      edges: { visibility: true },
+    });
+    vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
+    const scene = useHybridViewerScene();
+
+    await scene.addItem(EDGED_MESH);
+
+    expect(requireEntry(scene.hybridDb[EDGED_MESH]).actor.getProperty().getEdgeVisibility()).toBe(
+      true,
+    );
   });
 });
