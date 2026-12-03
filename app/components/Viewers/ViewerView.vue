@@ -4,6 +4,7 @@ import HybridRenderingView from "@ogw_front/components/HybridRenderingView.vue";
 import ViewerOverlay from "@ogw_front/components/Viewers/ViewerOverlay.vue";
 import { computed } from "vue";
 import { provideViewerId } from "@ogw_front/composables/viewer_id";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { viewerSyncColor } from "@ogw_internal/stores/viewers/sync_colors";
 
 interface Props {
@@ -23,6 +24,8 @@ const syncColor = computed(() =>
     viewerId,
   ),
 );
+// The view stays hidden until it shows its data with their styles, tools and camera, at its own size
+const hybridViewerStore = useHybridViewerStore(viewerId);
 const isSynced = computed(() => syncColor.value !== undefined);
 const style = computed((): Record<string, string> => {
   if (syncColor.value === undefined) {
@@ -46,6 +49,15 @@ const style = computed((): Record<string, string> => {
           <slot name="ui" :viewer-id="viewerId"></slot>
         </template>
       </HybridRenderingView>
+      <Transition name="viewer-preparing">
+        <div
+          v-if="hybridViewerStore.is_preparing"
+          class="viewer-preparing"
+          data-testid="viewerPreparing"
+        >
+          <v-progress-circular indeterminate color="primary" />
+        </div>
+      </Transition>
       <ViewerOverlay />
     </div>
   </div>
@@ -74,6 +86,23 @@ const style = computed((): Record<string, string> => {
   border-radius: inherit;
   border: 2px solid var(--ogw-sync-color);
   box-shadow: inset 0 0 18px -6px var(--ogw-sync-color);
+}
+/* Above the view and its tools, below the viewer's name (ViewerOverlay.vue, z-index 5) */
+.viewer-preparing {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(var(--v-theme-surface));
+}
+/* Shown at once, as a fade in would show the view it hides; it fades out on the ready view */
+.viewer-preparing-leave-active {
+  transition: opacity 0.2s ease-out;
+}
+.viewer-preparing-leave-to {
+  opacity: 0;
 }
 .viewer-body {
   position: relative;

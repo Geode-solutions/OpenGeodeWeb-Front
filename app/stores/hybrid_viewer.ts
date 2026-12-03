@@ -139,11 +139,16 @@ function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
       if (imageStyle) {
         imageStyle.opacity = "1";
       }
+      if (latestImage) {
+        viewportStore.imageReceived(latestImage.width, latestImage.height);
+      }
     });
     const renderer = genericRenderWindow.value.getRenderer();
     const camera = renderer.getActiveCamera();
     trackLocalCamera(viewerId, camera);
-    await restoreViewer(viewerId, content, camera_copy);
+    await viewportStore.prepareWhile(async () => {
+      await restoreViewer(viewerId, content, camera_copy);
+    });
     status.value = Status.CREATED;
   }
 

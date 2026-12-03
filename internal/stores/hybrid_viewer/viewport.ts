@@ -1,3 +1,4 @@
+import { type HybridViewerPreparing, useHybridViewerPreparing } from "./preparing";
 import { centerCameraOnPosition, useHybridViewerCamera } from "./camera";
 import type { Pixels } from "@ogw_front/types/ui";
 import { Status } from "@ogw_front/utils/status";
@@ -10,7 +11,8 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 
 type ContainerRef = Ref<{ $el: HTMLElement } | undefined>;
 
-interface HybridViewerViewport {
+// The view is hidden while it is prepared, see HybridViewerPreparing
+interface HybridViewerViewport extends HybridViewerPreparing {
   setContainer: (container: ContainerRef | undefined) => void;
   resize: (width: Pixels, height: Pixels) => Promise<void>;
   viewStream: Ref<ViewStreamLike | undefined>;
@@ -46,6 +48,7 @@ async function resizeView(viewerId: ViewerId, width: Pixels, height: Pixels): Pr
   // Size of the server render window, used as the default screenshot size
   viewerStore.set_view_size(viewerId, Math.round(width), Math.round(height));
   renderWindow.getRenderWindow().render();
+  useHybridViewerPreparing(viewerId).resizing(width, height);
   await remoteRender();
 }
 
@@ -176,6 +179,7 @@ function useHybridViewerViewport(viewerId: ViewerId): HybridViewerViewport {
     setContainer,
     resize,
     viewStream,
+    ...useHybridViewerPreparing(viewerId),
   };
 }
 export { performClickPicking, useHybridViewerViewport };

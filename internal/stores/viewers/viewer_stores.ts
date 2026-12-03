@@ -9,6 +9,7 @@ import { treeviewConfigDb } from "@ogw_internal/database/accessors";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useHybridViewerPreparing } from "@ogw_internal/stores/hybrid_viewer/preparing";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -58,7 +59,7 @@ async function addToViewerStores(viewerId: ViewerId, dataId: DataId): Promise<vo
 }
 
 // Copies what the source viewer shows, its styles and its tree
-async function duplicateViewerStores(
+async function copyViewerContent(
   sourceId: ViewerId,
   viewerId: ViewerId,
   content: readonly DataId[],
@@ -77,6 +78,17 @@ async function duplicateViewerStores(
   const treeviewStore = useTreeviewStore(viewerId);
   treeviewStore.importStores(useTreeviewStore(sourceId).exportStores());
   treeviewStore.finalizeImportSelection();
+}
+
+// The new viewer is hidden until it shows the data with their styles
+async function duplicateViewerStores(
+  sourceId: ViewerId,
+  viewerId: ViewerId,
+  content: readonly DataId[],
+): Promise<void> {
+  await useHybridViewerPreparing(viewerId).prepareWhile(async () => {
+    await copyViewerContent(sourceId, viewerId, content);
+  });
 }
 
 // Applied by the hybrid viewer of the viewer when it is created: copied before the viewer is shown, as its viewer

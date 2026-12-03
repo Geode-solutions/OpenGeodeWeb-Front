@@ -12,6 +12,7 @@ import { useMenuStore } from "@ogw_front/stores/menu";
 import { useQuickColormap } from "@ogw_front/composables/use_quick_colormap";
 import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 const DEFAULT_ELEMENT_HEIGHT = 100;
 
@@ -26,6 +27,7 @@ const hybridViewerStore = useHybridViewerStore(viewerId);
 const viewerStore = useViewerStore();
 const menuStore = useMenuStore();
 const dataStore = useDataStore();
+const viewersStore = useViewersStore();
 
 const { width: elementWidth, height: elementHeight } = useElementSize(container);
 const { width: windowWidth, height: windowHeight } = useWindowSize();
@@ -58,7 +60,14 @@ const debouncedResize = leadingDebounce(() => {
   void hybridViewerStore.resize(elementWidth.value, elementHeight.value);
 }, DEFAULT_ELEMENT_HEIGHT);
 
+// A viewer added or closed resizes the others: each one is hidden until the image of its new size comes, as its
+// Old image is stretched to the new size meanwhile. A separator dragged shows the view as it goes
+let viewersCount = viewersStore.viewers.length;
 watch([elementWidth, elementHeight, windowWidth, windowHeight], (value) => {
+  if (viewersStore.viewers.length !== viewersCount) {
+    viewersCount = viewersStore.viewers.length;
+    hybridViewerStore.prepareUntilResized();
+  }
   debouncedResize();
 });
 
