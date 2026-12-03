@@ -6,6 +6,7 @@ import { MESH_ID } from "@ogw_tests/unit/helpers/hybrid_detail";
 import { Representation } from "@kitware/vtk.js/Rendering/Core/Property/Constants";
 import { setEntryExplodedBounds } from "@ogw_internal/stores/hybrid_viewer/parts";
 import { setupActivePinia } from "@ogw_tests/utils";
+import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerScene } from "@ogw_internal/stores/hybrid_viewer/scene";
 
@@ -19,6 +20,8 @@ vi.setConfig({ testTimeout: 10_000 });
 const HALF = 0.5;
 const POINT_SIZE = 4;
 const EXPLODED_TOP = 6;
+// Its own id: the styles cache empties only once the database is observed cleared
+const STYLED_MESH = "styled-mesh";
 const SEE_THROUGH_RED = { red: RGB_MAX, green: 0, blue: 0, alpha: HALF };
 
 const meshSources: EntrySources = {
@@ -108,5 +111,24 @@ describe("light points and edges overlays", () => {
     expect(requireEntry(scene.hybridDb[MESH_ID]).actor.getProperty().getEdgeVisibility()).toBe(
       true,
     );
+  });
+
+  test("points shown for the first time take their stored color and size", async () => {
+    await useDataStyleState().mutateStyle(STYLED_MESH, {
+      polygons: {},
+      points: { visibility: false, size: POINT_SIZE, coloring: { constant: SEE_THROUGH_RED } },
+    });
+    const scene = useHybridViewerScene();
+    await scene.addItem(STYLED_MESH);
+
+    scene.setPointsVisibility(STYLED_MESH, true);
+
+    const property = requireEntry(scene.hybridDb[STYLED_MESH]).pointsOverlay?.actor.getProperty();
+
+    expect([property?.getColor(), property?.getOpacity(), property?.getPointSize()]).toStrictEqual([
+      [1, 0, 0],
+      HALF,
+      POINT_SIZE,
+    ]);
   });
 });

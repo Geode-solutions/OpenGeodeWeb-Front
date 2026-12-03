@@ -64,19 +64,8 @@ function applyMeshOverlayStyles(entry: HybridDbEntry, meshId: DataId): void {
   if (!points.visibility) {
     return;
   }
-  const overlay = newPointsOverlay(entry);
+  const overlay = newPointsOverlay(entry, points.color);
   overlay.visible = true;
-  overlay.actor.getProperty().setPointSize(property.getPointSize());
-  if (points.color) {
-    overlay.actor
-      .getProperty()
-      .setColor(
-        points.color.red / RGB_MAX,
-        points.color.green / RGB_MAX,
-        points.color.blue / RGB_MAX,
-      );
-    overlay.actor.getProperty().setOpacity(points.color.alpha);
-  }
   entry.pointsOverlay = overlay;
   applyEntryVisibility(entry);
 }
