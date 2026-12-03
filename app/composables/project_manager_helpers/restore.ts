@@ -101,6 +101,7 @@ async function restoreProject(snapshot: ProjectSnapshot): Promise<void> {
 
   viewersStore.isImporting = true;
 
+  await viewersStore.closeEveryViewer();
   await importProjectToViewer(viewerStore.client);
   await viewersStore.importStores(project.viewers);
   await restoreData(project);

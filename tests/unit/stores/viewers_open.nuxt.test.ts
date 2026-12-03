@@ -2,6 +2,7 @@
 import {
   type Request,
   fakeStores,
+  fakeViewerStore,
   mockViewer,
   sentTo,
 } from "@ogw_tests/unit/stores/viewers_helpers";
@@ -77,6 +78,23 @@ describe("viewers in the viewer", () => {
     await useViewersStore().resetViewers();
 
     expect(sentTo(request, viewer.set_background_color)).toStrictEqual(["viewer_1"]);
+  });
+
+  // A view still shown when the viewer drops it would ask for renders of a viewer the viewer no longer knows
+  test("the viewers are closed before the viewer resets them", async () => {
+    const request = mockViewer();
+    const viewersStore = useViewersStore();
+    await viewersStore.resetViewers();
+    const dispose = vi.fn<() => void>();
+    fakeViewerStore("hybridViewer", "viewer_1").$dispose = dispose;
+
+    await viewersStore.resetViewers();
+    const sentIds = request.mock.calls.map(([sent]) => sent.schema.$id);
+    const resetOrders = request.mock.invocationCallOrder.filter(
+      (_order, index) => sentIds[index] === viewer.reset_viewers.$id,
+    );
+
+    expect(dispose.mock.invocationCallOrder[0]).toBeLessThan(Math.max(...resetOrders));
   });
 
   test("connecting twice to the same viewer ends with viewer_1 alone", async () => {

@@ -176,10 +176,15 @@ export const useViewersStore = defineStore("viewers", () => {
     importState.pendingImports.value = [];
   }
 
-  // The viewers of a project are created again, empty: its data are added to them by addData
-  async function importStores(snapshot: ViewersSnapshot): Promise<void> {
+  // The viewers are closed on the front before the viewer drops them: their views would still ask for renders
+  async function closeEveryViewer(): Promise<void> {
     await disposeEveryViewerStores(viewers.value);
     clear();
+  }
+
+  // The viewers of a project are created again, empty: its data are added to them by addData
+  async function importStores(snapshot: ViewersSnapshot): Promise<void> {
+    await closeEveryViewer();
     viewers.value = await Promise.all(
       snapshot.viewers.map(async (viewer) => {
         const view_id = await openViewer(viewer.id);
@@ -194,9 +199,8 @@ export const useViewersStore = defineStore("viewers", () => {
   // The viewer may hold the viewers of an earlier connection, after a reload or a reconnection: the viewer and the
   // Front start over from viewer_1 alone
   async function resetViewers(): Promise<ViewerId> {
+    await closeEveryViewer();
     await useViewerStore().request({ schema: viewerSchemas.reset_viewers, params: {} });
-    await disposeEveryViewerStores(viewers.value);
-    clear();
     return newViewer();
   }
 
@@ -215,6 +219,7 @@ export const useViewersStore = defineStore("viewers", () => {
     propagateCamera,
     exportStores,
     importStores,
+    closeEveryViewer,
     resetViewers,
     clear,
   };
