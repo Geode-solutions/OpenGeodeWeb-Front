@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import CrsOverlays from "@ogw_front/components/Viewer/CrsOverlays.vue";
+import ViewerHostUi from "@ogw_front/components/Viewers/ViewerHostUi.vue";
+import ViewerSyncBridge from "@ogw_front/components/Viewers/ViewerSyncBridge.vue";
 import ViewerView from "@ogw_front/components/Viewers/ViewerView.vue";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
@@ -40,11 +42,55 @@ function cellStyle(index: number): Record<string, string> {
   };
 }
 
+interface Bridge {
+  key: string;
+  viewerIds: [string, string];
+  position: number;
+}
+
+// The neighbours that a separator parts: index pairs and where along the separator their bridge sits
+const PERCENT = 100;
+function bridgesOf(pairs: [number, number, number][]): Bridge[] {
+  return pairs.flatMap(([first, second, position]) => {
+    const firstId = viewersStore.viewers[first]?.id;
+    const secondId = viewersStore.viewers[second]?.id;
+    if (firstId === undefined || secondId === undefined) {
+      return [];
+    }
+    return [
+      {
+        key: `${firstId}-${secondId}`,
+        viewerIds: [firstId, secondId],
+        position: position * PERCENT,
+      },
+    ];
+  });
+}
+const FOUR_VIEWERS = 4;
+const columnBridges = computed((): Bridge[] => {
+  if (viewerCount.value !== FOUR_VIEWERS) {
+    return bridgesOf([[0, 1, HALF]]);
+  }
+  return bridgesOf([
+    [0, 1, rowFraction.value / 2],
+    [2, 3, (1 + rowFraction.value) / 2],
+  ]);
+});
+// With three viewers, the bottom one neighbours both top ones
+const rowBridges = computed((): Bridge[] => {
+  const bottomRight = viewerCount.value === FOUR_VIEWERS ? 3 : 2;
+  return bridgesOf([
+    [0, 2, columnFraction.value / 2],
+    [1, bottomRight, (1 + columnFraction.value) / 2],
+  ]);
+});
+
 function clampFraction(value: number): number {
   return Math.min(Math.max(value, MIN_FRACTION), 1 - MIN_FRACTION);
 }
 
-function startResize(axis: "column" | "row", event: PointerEvent): void {
+// The crossing of the two separators resizes both at once
+function startResize(axis: "column" | "row" | "both", event: PointerEvent): void {
   const element = grid.value;
   if (!element) {
     return;
@@ -53,9 +99,10 @@ function startResize(axis: "column" | "row", event: PointerEvent): void {
   const target = event.currentTarget as HTMLElement;
   target.setPointerCapture(event.pointerId);
   function move(moveEvent: PointerEvent): void {
-    if (axis === "column") {
+    if (axis !== "row") {
       columnFraction.value = clampFraction((moveEvent.clientX - rect.left) / rect.width);
-    } else {
+    }
+    if (axis !== "column") {
       rowFraction.value = clampFraction((moveEvent.clientY - rect.top) / rect.height);
     }
   }
@@ -77,8 +124,9 @@ function startResize(axis: "column" | "row", event: PointerEvent): void {
         :viewer-id="viewer.id"
         :style="cellStyle(index)"
       >
+        <!-- Each viewer shows its UI and its own right-click menu, unless the app gives its own UI -->
         <template #ui="slotProps">
-          <slot name="ui" v-bind="slotProps"></slot>
+          <slot name="ui" v-bind="slotProps"><ViewerHostUi /></slot>
         </template>
       </ViewerView>
       <div
@@ -87,14 +135,35 @@ function startResize(axis: "column" | "row", event: PointerEvent): void {
         :style="{ gridColumn: '2', gridRow: hasTwoRows && viewerCount === 3 ? '1' : '1 / -1' }"
         data-testid="viewerSeparatorColumn"
         @pointerdown.prevent="startResize('column', $event)"
-      />
+      >
+        <ViewerSyncBridge
+          v-for="bridge in columnBridges"
+          :key="bridge.key"
+          :viewer-ids="bridge.viewerIds"
+          :style="{ top: `${bridge.position}%`, left: '50%' }"
+        />
+      </div>
       <div
         v-if="hasTwoRows"
         class="viewer-separator viewer-separator-row"
         :style="{ gridColumn: '1 / -1', gridRow: '2' }"
         data-testid="viewerSeparatorRow"
         @pointerdown.prevent="startResize('row', $event)"
-      />
+      >
+        <ViewerSyncBridge
+          v-for="bridge in rowBridges"
+          :key="bridge.key"
+          :viewer-ids="bridge.viewerIds"
+          :style="{ left: `${bridge.position}%`, top: '50%' }"
+        />
+      </div>
+      <div
+        v-if="hasTwoRows"
+        class="viewer-separator-crossing"
+        :style="{ left: `${columnFraction * PERCENT}%`, top: `${rowFraction * PERCENT}%` }"
+        data-testid="viewerSeparatorCrossing"
+        @pointerdown.prevent="startResize('both', $event)"
+      ></div>
     </div>
     <!-- The CRS tools are global: one of each, the alignment follows the viewer it was opened from -->
     <CrsOverlays />
@@ -107,20 +176,33 @@ function startResize(axis: "column" | "row", event: PointerEvent): void {
   height: 100%;
 }
 .viewers-grid {
+  position: relative;
   display: grid;
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;
 }
-/* The app may give the gap the color of its own background, so that each viewer floats on it */
+/* The gap shows the background of the app, so that each viewer floats on it; the app may give it a color, see
+   --ogw-viewers-gap-color */
 .viewer-separator {
+  position: relative;
   z-index: 10;
-  background: var(--ogw-viewers-gap-color, rgba(var(--v-border-color), var(--v-border-opacity)));
+  background: var(--ogw-viewers-gap-color, transparent);
 }
 .viewer-separator-column {
   cursor: col-resize;
 }
 .viewer-separator-row {
   cursor: row-resize;
+}
+/* Where the separators cross: an invisible area above both, whose cursor tells it moves the crossing */
+.viewer-separator-crossing {
+  position: absolute;
+  z-index: 11;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  cursor: move;
+  touch-action: none;
 }
 </style>
