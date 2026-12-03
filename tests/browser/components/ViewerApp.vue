@@ -4,6 +4,12 @@ import MicroservicesBusyIndicator from "@ogw_front/components/MicroservicesBusyI
 import ViewerHostUi from "@ogw_front/components/Viewers/ViewerHostUi.vue";
 import ViewersLayout from "@ogw_front/components/Viewers/ViewersLayout.vue";
 import ViewersLayoutSwitcher from "@ogw_front/components/Viewers/ViewersLayoutSwitcher.vue";
+
+interface Props {
+  layoutSwitcher?: boolean;
+}
+
+const { layoutSwitcher = false } = defineProps<Props>();
 </script>
 
 <template>
@@ -15,7 +21,7 @@ import ViewersLayoutSwitcher from "@ogw_front/components/Viewers/ViewersLayoutSw
         </template>
       </ViewersLayout>
       <!-- Where an app puts it in its bar: above the viewers, clear of their tree views and tool bars -->
-      <ViewersLayoutSwitcher class="viewers-layout-switcher" />
+      <ViewersLayoutSwitcher v-if="layoutSwitcher" class="viewers-layout-switcher" />
     </v-main>
     <MicroservicesBusyIndicator />
     <FeedBackSnackers />
