@@ -3,7 +3,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 import type { EdgeWidth } from "@geode/opengeodeweb-viewer/schema_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
-import { showMeshSizeChange } from "@ogw_internal/stores/data_style/mesh/light_view";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMeshEdgesCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -30,7 +30,7 @@ export function useMeshEdgesWidthStyle(): {
       },
       {
         response_function: async () => {
-          showMeshSizeChange(meshId, { lineWidth: width });
+          useHybridViewerStore().setLineWidth(meshId, width);
           const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesStyle(meshId, { width });
           return mutateResult;
         },

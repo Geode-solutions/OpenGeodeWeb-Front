@@ -160,8 +160,9 @@ describe("hybrid scene styles", () => {
     const scene = useHybridViewerScene();
     await scene.addItem(MESH_ID);
 
-    scene.setMeshStyle(MESH_ID, { color: SEE_THROUGH_RED });
-    scene.setMeshStyle(MESH_ID, { pointSize: POINT_SIZE, lineWidth: LINE_WIDTH });
+    scene.setMeshColor(MESH_ID, SEE_THROUGH_RED);
+    scene.setPointSize(MESH_ID, POINT_SIZE);
+    scene.setLineWidth(MESH_ID, LINE_WIDTH);
 
     const entry = requireEntry(scene.hybridDb[MESH_ID]);
     const property = entry.actor.getProperty();
@@ -177,7 +178,7 @@ describe("hybrid scene styles", () => {
     const scene = useHybridViewerScene();
     await scene.addItem(MESH_ID);
 
-    scene.setMeshStyle(MESH_ID, { opacity: HALF });
+    scene.setOpacity(MESH_ID, HALF);
 
     expect(requireEntry(scene.hybridDb[MESH_ID]).actor.getProperty().getOpacity()).toBe(HALF);
   });
@@ -186,7 +187,10 @@ describe("hybrid scene styles", () => {
     const scene = useHybridViewerScene();
 
     scene.setComponentsColors(MODEL_ID, { [LINE]: RED });
-    scene.setMeshStyle(MESH_ID, { opacity: HALF });
+    scene.setMeshColor(MESH_ID, RED);
+    scene.setOpacity(MESH_ID, HALF);
+    scene.setPointSize(MESH_ID, POINT_SIZE);
+    scene.setLineWidth(MESH_ID, LINE_WIDTH);
 
     expect(scene.hybridDb).toStrictEqual({});
   });

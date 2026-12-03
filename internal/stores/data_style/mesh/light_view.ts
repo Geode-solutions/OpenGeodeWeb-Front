@@ -1,9 +1,9 @@
+import type { ColorRGBA, Opacity } from "@geode/opengeodeweb-viewer/schema_types";
 import {
   type MeshMainElement,
   meshMainElement,
 } from "@ogw_internal/stores/data_style/mesh/light_style";
 import type { MeshId } from "@ogw_front/types/identifiers";
-import type { MeshStyleChange } from "@ogw_internal/stores/hybrid_viewer/scene_styles";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The element a mesh style setter styles; "mesh" for the mesh-wide color
@@ -18,23 +18,18 @@ function stylesMainActor(meshId: MeshId, element: MeshStyledElement): boolean {
   return true;
 }
 
-// Called once the viewer applied the change, so the light view looks the same
-function showMeshColorChange(
-  meshId: MeshId,
-  element: MeshStyledElement,
-  change: Pick<MeshStyleChange, "color" | "opacity">,
-): void {
+// Called once the viewer applied the color, so the light view looks the same
+function showMeshColor(meshId: MeshId, element: MeshStyledElement, color: ColorRGBA): void {
   if (stylesMainActor(meshId, element)) {
-    useHybridViewerStore().setMeshStyle(meshId, change);
+    useHybridViewerStore().setMeshColor(meshId, color);
   }
 }
 
-// The viewer gives the points size and edges width to the main actor of every mesh
-function showMeshSizeChange(
-  meshId: MeshId,
-  change: Pick<MeshStyleChange, "pointSize" | "lineWidth">,
-): void {
-  useHybridViewerStore().setMeshStyle(meshId, change);
+// Called once the viewer applied the opacity, so the light view looks the same
+function showMeshOpacity(meshId: MeshId, element: MeshStyledElement, opacity: Opacity): void {
+  if (stylesMainActor(meshId, element)) {
+    useHybridViewerStore().setOpacity(meshId, opacity);
+  }
 }
 
-export { showMeshColorChange, showMeshSizeChange };
+export { showMeshColor, showMeshOpacity };

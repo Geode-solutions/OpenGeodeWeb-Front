@@ -38,45 +38,43 @@ describe("mesh style changes reach the light view", () => {
   });
 
   test("a polygons color and opacity restyle the mesh's light actor", async () => {
-    const setMeshStyle = vi.spyOn(useHybridViewerStore(), "setMeshStyle").mockReturnValue();
+    const setMeshColor = vi.spyOn(useHybridViewerStore(), "setMeshColor").mockReturnValue();
+    const setOpacity = vi.spyOn(useHybridViewerStore(), "setOpacity").mockReturnValue();
     const polygonsStyle = useMeshPolygonsColorStyle();
 
     await polygonsStyle.setMeshPolygonsColor(MESH_ID, RED);
     await polygonsStyle.setMeshPolygonsOpacity(MESH_ID, HALF);
 
-    expect(setMeshStyle.mock.calls).toStrictEqual([
-      [MESH_ID, { color: RED }],
-      [MESH_ID, { opacity: HALF }],
-    ]);
+    expect(setMeshColor.mock.calls).toStrictEqual([[MESH_ID, RED]]);
+    expect(setOpacity.mock.calls).toStrictEqual([[MESH_ID, HALF]]);
   });
 
   test("a points size and an edges width restyle the mesh's light actor", async () => {
-    const setMeshStyle = vi.spyOn(useHybridViewerStore(), "setMeshStyle").mockReturnValue();
+    const setPointSize = vi.spyOn(useHybridViewerStore(), "setPointSize").mockReturnValue();
+    const setLineWidth = vi.spyOn(useHybridViewerStore(), "setLineWidth").mockReturnValue();
 
     await useMeshPointsSizeStyle().setMeshPointsSize(MESH_ID, POINT_SIZE);
     await useMeshEdgesWidthStyle().setMeshEdgesWidth(MESH_ID, LINE_WIDTH);
 
-    expect(setMeshStyle.mock.calls).toStrictEqual([
-      [MESH_ID, { pointSize: POINT_SIZE }],
-      [MESH_ID, { lineWidth: LINE_WIDTH }],
-    ]);
+    expect(setPointSize.mock.calls).toStrictEqual([[MESH_ID, POINT_SIZE]]);
+    expect(setLineWidth.mock.calls).toStrictEqual([[MESH_ID, LINE_WIDTH]]);
   });
 
   test("a points color leaves a surface's light actor alone", async () => {
     await useDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
-    const setMeshStyle = vi.spyOn(useHybridViewerStore(), "setMeshStyle").mockReturnValue();
+    const setMeshColor = vi.spyOn(useHybridViewerStore(), "setMeshColor").mockReturnValue();
 
     await useMeshPointsColorStyle().setMeshPointsColor(SURFACE_MESH, RED);
 
-    expect(setMeshStyle).not.toHaveBeenCalled();
+    expect(setMeshColor).not.toHaveBeenCalled();
   });
 
   test("a points color restyles a point set's light actor", async () => {
     await useDataStyleState().mutateStyle(POINT_SET, { points: {} });
-    const setMeshStyle = vi.spyOn(useHybridViewerStore(), "setMeshStyle").mockReturnValue();
+    const setMeshColor = vi.spyOn(useHybridViewerStore(), "setMeshColor").mockReturnValue();
 
     await useMeshPointsColorStyle().setMeshPointsColor(POINT_SET, RED);
 
-    expect(setMeshStyle.mock.calls).toStrictEqual([[POINT_SET, { color: RED }]]);
+    expect(setMeshColor.mock.calls).toStrictEqual([[POINT_SET, RED]]);
   });
 });

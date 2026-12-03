@@ -1,78 +1,72 @@
-import type { ColorRGBA, PointSize } from "@geode/opengeodeweb-viewer/schema_types";
-import type { HybridDb, PartId } from "./vtk_types";
+import type {
+  ColorRGBA,
+  EdgeWidth,
+  Opacity,
+  PointSize,
+} from "@geode/opengeodeweb-viewer/schema_types";
+import type { HybridDb, HybridDbEntry, PartId } from "./vtk_types";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { MeshLightStyle } from "@ogw_internal/stores/data_style/mesh/light_style";
 import { rgbOf } from "@ogw_internal/stores/data_style/model/light_colors";
 import { setPartsColor } from "./parts";
 
-// A style the viewer applied to a mesh: the colour's alpha is its opacity
-type MeshStyleChange = Readonly<
-  Partial<Omit<MeshLightStyle, "color">> & {
-    color?: ColorRGBA;
-  }
->;
-
-function render(): void {
-  const { genericRenderWindow } = useHybridViewerCore();
-  requireRenderWindow(genericRenderWindow).getRenderWindow().render();
+interface SceneStyles {
+  setComponentsColors: (modelId: DataId, colors: Readonly<Record<PartId, ColorRGBA>>) => void;
+  setMeshColor: (meshId: DataId, color: ColorRGBA) => void;
+  setOpacity: (dataId: DataId, opacity: Opacity) => void;
+  setPointSize: (dataId: DataId, size: PointSize) => void;
+  setLineWidth: (dataId: DataId, width: EdgeWidth) => void;
 }
 
 // The styles the viewer applies follow in the light view; data out of it are ignored
-function useSceneStyles(hybridDb: HybridDb): {
-  setComponentsColors: (modelId: DataId, colors: Readonly<Record<PartId, ColorRGBA>>) => void;
-  setMeshStyle: (meshId: DataId, style: MeshStyleChange) => void;
-  setPointSize: (dataId: DataId, size: PointSize) => void;
-} {
-  // Every component recolored at once renders once; the light view draws opaque models: the alpha is dropped
-  function setComponentsColors(modelId: DataId, colors: Readonly<Record<PartId, ColorRGBA>>): void {
-    const entry = hybridDb[modelId];
-    if (!entry) {
-      return;
-    }
-    for (const [componentId, color] of Object.entries(colors)) {
-      setPartsColor(entry, [componentId], rgbOf(color));
-    }
-    render();
-  }
-
-  function setMeshStyle(
-    meshId: DataId,
-    { color, opacity, pointSize, lineWidth }: MeshStyleChange,
-  ): void {
-    const entry = hybridDb[meshId];
-    if (!entry) {
-      return;
-    }
-    const property = entry.actor.getProperty();
-    if (color) {
-      setPartsColor(entry, [meshId], rgbOf(color));
-      property.setOpacity(color.alpha);
-    }
-    if (opacity !== undefined) {
-      property.setOpacity(opacity);
-    }
-    if (pointSize !== undefined) {
-      property.setPointSize(pointSize);
-    }
-    if (lineWidth !== undefined) {
-      property.setLineWidth(lineWidth);
-    }
-    render();
-  }
-
-  // A model's points size, which the viewer gives its corners
-  function setPointSize(dataId: DataId, size: PointSize): void {
+function useSceneStyles(hybridDb: HybridDb): SceneStyles {
+  function restyle(dataId: DataId, apply: (entry: HybridDbEntry) => void): void {
     const entry = hybridDb[dataId];
     if (!entry) {
       return;
     }
-    entry.actor.getProperty().setPointSize(size);
-    render();
+    apply(entry);
+    const { genericRenderWindow } = useHybridViewerCore();
+    requireRenderWindow(genericRenderWindow).getRenderWindow().render();
   }
 
-  return { setComponentsColors, setMeshStyle, setPointSize };
+  // Every component recolored at once renders once; the light view draws opaque models: the alpha is dropped
+  function setComponentsColors(modelId: DataId, colors: Readonly<Record<PartId, ColorRGBA>>): void {
+    restyle(modelId, (entry) => {
+      for (const [componentId, color] of Object.entries(colors)) {
+        setPartsColor(entry, [componentId], rgbOf(color));
+      }
+    });
+  }
+
+  // The alpha of a mesh color is its opacity
+  function setMeshColor(meshId: DataId, color: ColorRGBA): void {
+    restyle(meshId, (entry) => {
+      setPartsColor(entry, [meshId], rgbOf(color));
+      entry.actor.getProperty().setOpacity(color.alpha);
+    });
+  }
+
+  function setOpacity(dataId: DataId, opacity: Opacity): void {
+    restyle(dataId, (entry) => {
+      entry.actor.getProperty().setOpacity(opacity);
+    });
+  }
+
+  // A mesh's points size, or a model's, which the viewer gives its corners
+  function setPointSize(dataId: DataId, size: PointSize): void {
+    restyle(dataId, (entry) => {
+      entry.actor.getProperty().setPointSize(size);
+    });
+  }
+
+  function setLineWidth(dataId: DataId, width: EdgeWidth): void {
+    restyle(dataId, (entry) => {
+      entry.actor.getProperty().setLineWidth(width);
+    });
+  }
+
+  return { setComponentsColors, setMeshColor, setOpacity, setPointSize, setLineWidth };
 }
 
 export { useSceneStyles };
-export type { MeshStyleChange };
