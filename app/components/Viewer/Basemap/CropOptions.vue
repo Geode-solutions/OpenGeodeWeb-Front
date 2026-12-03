@@ -39,7 +39,6 @@ const indeterminate = computed(() => new Set(cropped.value).size > 1);
         label="Crop to data"
         data-testid="basemapCrop"
         density="compact"
-        color="primary"
         hide-details
         class="px-1"
         @update:model-value="(value) => basemapStore.setCrop(Boolean(value), mapStyles)"
