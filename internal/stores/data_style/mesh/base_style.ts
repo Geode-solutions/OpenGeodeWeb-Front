@@ -38,9 +38,7 @@ export function useMeshBaseStyle(): MeshBaseStyle {
       },
       {
         response_function: async () => {
-          if (visibility !== undefined) {
-            hybridViewerStore.setVisibility(meshId, visibility);
-          }
+          hybridViewerStore.setVisibility(meshId, visibility);
           const mutatedId = await dataStyleState.mutateStyle(meshId, { visibility });
           return mutatedId;
         },
