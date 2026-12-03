@@ -1,12 +1,10 @@
 // Third party imports
-import type { Locator, Page } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 
 // Local imports
 import { commitPointerPosition } from "./camera_interaction";
 import { moveMouseOutOfTheWay } from "./app_interaction";
 import { waitForActionSettled } from "./wait_for_action_settled";
-
-type ViewerCreationMode = "duplicate" | "duplicate_linked";
 
 const ROTATE_DRAG_STEPS = 20;
 
@@ -19,23 +17,40 @@ function getViewerView(window: Page, index: number): Locator {
   return getViewerViews(window).nth(index);
 }
 
-// The plus menu of a viewer duplicates that viewer
-async function addViewer(window: Page, mode: ViewerCreationMode, index = 0): Promise<void> {
-  await getViewerView(window, index).getByTestId("viewerAdd").click();
-  await window.getByTestId(`viewerAdd_${mode}`).click();
-  await moveMouseOutOfTheWay(window);
+// Each viewer shows a loader until it shows its data, styles and camera at its own size
+async function waitForViewersReady(window: Page): Promise<void> {
   await waitForActionSettled(window);
+  await expect(window.getByTestId("viewerPreparing")).toHaveCount(0);
+}
+
+// The layout switcher sets the number of viewers: the new ones duplicate the first viewer
+async function setViewersLayout(window: Page, count: number): Promise<void> {
+  await window.getByTestId("viewersLayoutCurrent").click();
+  await window.getByTestId(`viewersLayout_${count}`).click();
+  await moveMouseOutOfTheWay(window);
+  await waitForViewersReady(window);
 }
 
 async function closeViewer(window: Page, index: number): Promise<void> {
   await getViewerView(window, index).getByTestId("viewerClose").click();
   await moveMouseOutOfTheWay(window);
+  await waitForViewersReady(window);
+}
+
+// The switch syncs the cameras of every viewer, or gives each one its own camera back
+async function toggleEverySync(window: Page): Promise<void> {
+  await window.getByTestId("viewersSyncSwitch").click();
+  await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
 }
 
-async function unlinkViewer(window: Page, index: number): Promise<void> {
-  await getViewerView(window, index).getByTestId("viewerMenu").click();
-  await window.getByTestId("viewerUnlink").click();
+// A bridge between two neighbouring viewers syncs or unsyncs their cameras
+function getSyncBridges(window: Page): Locator {
+  return window.getByTestId("viewerSyncBridge");
+}
+
+async function toggleSyncBridge(window: Page, index: number): Promise<void> {
+  await getSyncBridges(window).nth(index).click();
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
 }
@@ -65,5 +80,13 @@ async function rotateViewerCamera(window: Page, index: number, deltaX: number): 
   await waitForActionSettled(window);
 }
 
-export { addViewer, closeViewer, getViewerView, getViewerViews, rotateViewerCamera, unlinkViewer };
-export type { ViewerCreationMode };
+export {
+  closeViewer,
+  getSyncBridges,
+  getViewerView,
+  getViewerViews,
+  rotateViewerCamera,
+  setViewersLayout,
+  toggleEverySync,
+  toggleSyncBridge,
+};
