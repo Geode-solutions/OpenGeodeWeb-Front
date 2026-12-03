@@ -136,7 +136,6 @@ watch(
         v-model="targetAllVisible"
         :data-testid="`${testIdPrefix}TargetAllVisibleSwitch`"
         label="Apply to all visible datasets"
-        color="primary"
         density="compact"
         hide-details
         class="mb-2 text-caption"

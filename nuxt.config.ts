@@ -143,6 +143,10 @@ export default defineNuxtConfig({
         VTooltip: {
           openDelay: 500,
         },
+        // Without a color, the on track keeps the off track color. The apps can override it (Vease: success).
+        VSwitch: {
+          color: "primary",
+        },
       },
     },
   },
