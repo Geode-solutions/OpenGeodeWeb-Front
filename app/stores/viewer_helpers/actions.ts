@@ -1,7 +1,9 @@
+import type { AuthToken } from "@ogw_front/types/server";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { LaunchArgs } from "@ogw_front/stores/infra";
 import type { Vector3 } from "@kitware/vtk.js/types";
 import type { ViewerRequest } from "./request.js";
+import { authorizationHeaders } from "@ogw_front/utils/auth_headers";
 import { consola } from "consola";
 import opengeodeweb_front_schemas from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";
 import opengeodeweb_viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -28,6 +30,7 @@ async function pickWorldPosition(
 async function launchViewerMicroservice(
   args: Readonly<LaunchArgs>,
   onPort: (port: string) => void,
+  authToken?: AuthToken,
 ): Promise<unknown> {
   const appStore = useAppStore();
   const { COMMAND_VIEWER, NUXT_ROOT_PATH } = useRuntimeConfig().public;
@@ -41,6 +44,7 @@ async function launchViewerMicroservice(
     {
       schema,
       params,
+      headers: authorizationHeaders(authToken),
     },
     {
       response_function: (response) => {

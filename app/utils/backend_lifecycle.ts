@@ -30,7 +30,8 @@ declare global {
   var electronAPI: ElectronApi["electronAPI"];
 }
 
-async function launchLocalServices(): Promise<void> {
+// `authToken` is the user's Firebase ID token, sent with every request that spawns a process
+async function launchLocalServices(authToken?: AuthToken): Promise<void> {
   const infraStore = useInfraStore();
   const appStore = useAppStore();
   await appStore.createProjectFolder();
@@ -43,10 +44,13 @@ async function launchLocalServices(): Promise<void> {
   const launch_promises: Promise<unknown>[] = infraStore.microservices
     .filter((store: Microservice) => store.launch)
     .map(async (store: Microservice) => {
-      const result = await store.launch?.({ projectFolderPath: appStore.projectFolderPath });
+      const result = await store.launch?.(
+        { projectFolderPath: appStore.projectFolderPath },
+        authToken,
+      );
       return result;
     });
-  launch_promises.push(registerRunningExtensions());
+  launch_promises.push(registerRunningExtensions(authToken));
   await Promise.all(launch_promises);
 }
 
@@ -147,7 +151,7 @@ async function createBackend(authToken?: AuthToken): Promise<void> {
         throw error;
       }
     } else {
-      await launchLocalServices();
+      await launchLocalServices(authToken);
     }
     infraStore.set_status(Status.CREATED);
     await infraStore.create_connection();

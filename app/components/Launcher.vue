@@ -10,24 +10,55 @@ import { useInfraStore } from "@ogw_front/stores/infra";
 
 interface Props {
   appName: AppName;
-  // Firebase ID token for the cloud launch; required in cloud mode.
+  // Firebase ID token for the cloud launch; required in cloud mode. Also sent with the local launches.
   authToken?: AuthToken;
   isUserAuthenticated?: boolean;
+  // True while the authentication state is being restored: the launcher waits instead of showing the auth slot.
+  isAuthPending?: boolean;
+  // Outside cloud mode, launches the local microservices only once the user is authenticated.
+  requireAuth?: boolean;
   logo?: ImageSource;
 }
 const {
   appName,
   authToken = undefined,
   isUserAuthenticated = false,
+  isAuthPending = false,
+  requireAuth = false,
   logo = "",
 } = defineProps<Props>();
 
 const infraStore = useInfraStore();
-// In cloud mode, wait for the user to authenticate and load the app, unless a `?cloud_url=` link
-// Points at an already running service: that one is connected straight away, without authentication.
-if (infraStore.app_mode !== appMode.CLOUD || getCloudUrlParam() !== undefined) {
+const isCloud = infraStore.app_mode === appMode.CLOUD;
+// The local launch is automatic once the user is authenticated: no "Load the app" button.
+const waitsForLogin = requireAuth && !isCloud;
+
+if (isCloud) {
+  // In cloud mode, wait for the user to authenticate and load the app, unless a `?cloud_url=` link
+  // Points at an already running service: that one is connected straight away, without authentication.
+  if (getCloudUrlParam() !== undefined) {
+    void createBackend(authToken);
+  }
+} else if (waitsForLogin) {
+  let launch_requested = false;
+  watch(
+    () => isUserAuthenticated && authToken !== undefined,
+    (is_ready) => {
+      if (!is_ready || launch_requested || infraStore.status !== Status.NOT_CREATED) {
+        return;
+      }
+      launch_requested = true;
+      void createBackend(authToken);
+    },
+    { immediate: true },
+  );
+} else {
   void createBackend(authToken);
 }
+
+const showLoadButton = computed(
+  () => !waitsForLogin && isUserAuthenticated && infraStore.status === Status.NOT_CREATED,
+);
 
 function cloudCreateBackend(): Promise<void> {
   return createBackend(authToken);
@@ -37,11 +68,14 @@ function cloudCreateBackend(): Promise<void> {
 <template>
   <VContainer class="justify">
     <VRow align-content="center" align="center" justify="center">
-      <VCol cols="12" align-self="center">
+      <VCol v-if="!isAuthPending" cols="12" align-self="center">
         <slot name="auth" />
       </VCol>
+      <VCol v-if="isAuthPending || infraStore.status === Status.CREATING">
+        <Loading :logo="logo" :app-name="appName" />
+      </VCol>
       <VCol
-        v-if="isUserAuthenticated && infraStore.status === Status.NOT_CREATED"
+        v-else-if="showLoadButton"
         class="d-flex justify-center align-center"
         cols="12"
         align-self="center"
@@ -55,9 +89,6 @@ function cloudCreateBackend(): Promise<void> {
           color="var(--ogw-launcher-button, white)"
           @click="cloudCreateBackend"
         />
-      </VCol>
-      <VCol v-else-if="infraStore.status === Status.CREATING">
-        <Loading :logo="logo" :app-name="appName" />
       </VCol>
     </VRow>
   </VContainer>

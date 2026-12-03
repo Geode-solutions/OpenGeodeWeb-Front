@@ -137,10 +137,18 @@ export const useViewerStore = defineStore(
         }
       });
     }
-    async function launch(args: Readonly<LaunchArgs>): Promise<unknown> {
-      const result = await launchViewerMicroservice(args, (new_port) => {
-        default_local_port.value = new_port;
-      });
+    // The token type is taken from the helper: one more import would exceed this file's dependency limit
+    async function launch(
+      args: Readonly<LaunchArgs>,
+      authToken?: Parameters<typeof launchViewerMicroservice>[2],
+    ): Promise<unknown> {
+      const result = await launchViewerMicroservice(
+        args,
+        (new_port) => {
+          default_local_port.value = new_port;
+        },
+        authToken,
+      );
       return result;
     }
     async function connect(): Promise<void> {
