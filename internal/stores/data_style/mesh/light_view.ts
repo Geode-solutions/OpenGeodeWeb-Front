@@ -1,4 +1,4 @@
-import type { ColorRGBA, Opacity } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ColorRGBA, Opacity, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import {
   type MeshMainElement,
   meshMainElement,
@@ -44,4 +44,17 @@ function showMeshOpacity(
   }
 }
 
-export { showMeshColor, showMeshOpacity };
+// Called once the viewer applied the visibility: polygons, cells and polyhedra show or hide the whole mesh,
+// Points and edges only when they are its main element
+function showMeshVisibility(
+  hybridViewerStore: HybridViewerStore,
+  meshId: MeshId,
+  element: MeshStyledElement,
+  visibility: Visibility,
+): void {
+  if (stylesMainActor(meshId, element)) {
+    hybridViewerStore.setVisibility(meshId, visibility);
+  }
+}
+
+export { showMeshColor, showMeshOpacity, showMeshVisibility };

@@ -4,6 +4,8 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 // Local imports
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
+import { showMeshVisibility } from "@ogw_internal/stores/data_style/mesh/light_view";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMeshCellsCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -15,6 +17,7 @@ export function useMeshCellsVisibilityStyle(): {
   setMeshCellsVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
+  const hybridViewerStore = useHybridViewerStore();
   const meshCellsCommonStyle = useMeshCellsCommonStyle();
 
   function meshCellsVisibility(meshId: MeshId): Visibility | undefined {
@@ -30,6 +33,7 @@ export function useMeshCellsVisibilityStyle(): {
       },
       {
         response_function: async () => {
+          showMeshVisibility(hybridViewerStore, meshId, "cells", visibility);
           const mutateResult = await meshCellsCommonStyle.mutateMeshCellsStyle(meshId, {
             visibility,
           });
