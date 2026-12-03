@@ -7,6 +7,7 @@ import type {
 import type { HybridDb, HybridDbEntry, PartId } from "./vtk_types";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import { RGB_MAX } from "./constants";
 import { rgbOf } from "@ogw_internal/stores/data_style/light/model/light_colors";
 import { setPartsColor } from "./parts";
 
@@ -16,6 +17,7 @@ interface SceneStyles {
   setOpacity: (dataId: DataId, opacity: Opacity) => void;
   setPointSize: (dataId: DataId, size: PointSize) => void;
   setLineWidth: (dataId: DataId, width: EdgeWidth) => void;
+  setEdgesColor: (dataId: DataId, color: ColorRGBA) => void;
 }
 
 // The styles the viewer applies follow in the light view; data out of it are ignored
@@ -66,7 +68,23 @@ function useSceneStyles(hybridDb: HybridDb): SceneStyles {
     });
   }
 
-  return { setComponentsColors, setMeshColor, setOpacity, setPointSize, setLineWidth };
+  // The edges drawn over the polygons of the light actor, opaque
+  function setEdgesColor(dataId: DataId, color: ColorRGBA): void {
+    restyle(dataId, (entry) => {
+      entry.actor
+        .getProperty()
+        .setEdgeColor(color.red / RGB_MAX, color.green / RGB_MAX, color.blue / RGB_MAX);
+    });
+  }
+
+  return {
+    setComponentsColors,
+    setMeshColor,
+    setOpacity,
+    setPointSize,
+    setLineWidth,
+    setEdgesColor,
+  };
 }
 
 export { useSceneStyles };
