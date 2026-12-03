@@ -4,6 +4,7 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { loadViewersStore } from "@ogw_internal/stores/viewers/load_store";
 import { toRaw } from "vue";
+import { useHybridViewerFilterTools } from "./filters_apply";
 import { useHybridViewerScene } from "./scene";
 
 interface ShownViewer {
@@ -30,7 +31,7 @@ function copiedCamera(viewerId: ViewerId): CameraOptions | undefined {
   return structuredClone(toRaw(camera_options));
 }
 
-// A duplicated viewer shows the content, the z-scaling and the camera copied from its source viewer
+// A duplicated viewer shows the content, the z-scaling, the tools and the camera copied from its source viewer
 async function restoreViewer(
   viewerId: ViewerId,
   content: readonly DataId[],
@@ -45,6 +46,7 @@ async function restoreViewer(
   if (zScale.value !== 1) {
     await setZScaling(zScale.value, false);
   }
+  await useHybridViewerFilterTools(viewerId).applyAllFiltersFromState();
   if (camera) {
     await useHybridViewerCamera(viewerId).setCameraOptions(camera, false);
   }

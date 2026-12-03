@@ -1,5 +1,4 @@
 import {
-  type CameraSnapshot,
   type HybridViewerCamera,
   applySnapshot,
   useHybridViewerCamera,
@@ -9,9 +8,17 @@ import {
   useHybridViewerCore,
 } from "@ogw_internal/stores/hybrid_viewer/core";
 import {
+  type HybridViewerFilterSet,
+  useHybridViewerFilterSet,
+} from "@ogw_internal/stores/hybrid_viewer/filters_apply";
+import {
   type HybridViewerHighlight,
   useHybridViewerHighlight,
 } from "@ogw_internal/stores/hybrid_viewer/highlight";
+import type {
+  HybridViewerImportSnapshot,
+  HybridViewerSnapshot,
+} from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import {
   type HybridViewerScene,
   createLocalRenderWindow,
@@ -31,20 +38,18 @@ import {
   restoreViewer,
   shownViewer,
 } from "@ogw_internal/stores/hybrid_viewer/restore";
-import type { HybridViewerSnapshot } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 
 import { Status } from "@ogw_front/utils/status";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { trackLocalCamera } from "@ogw_internal/stores/hybrid_viewer/camera_follow";
 import { useHybridViewerBrightness } from "@ogw_internal/stores/hybrid_viewer/brightness";
-import { useHybridViewerFilters } from "@ogw_internal/stores/hybrid_viewer/filters";
 import { useHybridViewerRuler } from "@ogw_internal/stores/hybrid_viewer/ruler";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 interface HybridViewerStoreActions {
   initHybridViewer: () => Promise<void>;
   exportStores: () => HybridViewerSnapshot;
-  importStores: (snapshot: CameraSnapshot | undefined) => Promise<void>;
+  importStores: (snapshot: HybridViewerImportSnapshot | undefined) => Promise<void>;
 }
 
 type HybridViewerStoreSetup = HybridViewerStoreActions &
@@ -52,7 +57,7 @@ type HybridViewerStoreSetup = HybridViewerStoreActions &
   ReturnType<typeof useHybridViewerBrightness> &
   HybridViewerScene &
   HybridViewerViewport &
-  ReturnType<typeof useHybridViewerFilters> &
+  HybridViewerFilterSet &
   HybridViewerHighlight &
   ReturnType<typeof useHybridViewerRuler> &
   HybridViewerCamera &
@@ -67,7 +72,7 @@ function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
 
   const brightnessStore = useHybridViewerBrightness(viewerId);
   const sceneStore = useHybridViewerScene(viewerId);
-  const filtersStore = useHybridViewerFilters(viewerId);
+  const filtersStore = useHybridViewerFilterSet(viewerId);
   const highlightStore = useHybridViewerHighlight(viewerId);
   const rulerStore = useHybridViewerRuler(viewerId);
   const cameraStore = useHybridViewerCamera(viewerId);
@@ -147,11 +152,16 @@ function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
     return {
       zScale: sceneStore.zScale.value,
       camera_options: cameraStore.camera_options,
+      filters: filtersStore.exportFilters(),
     };
   }
 
-  async function importStores(snapshot: CameraSnapshot | undefined): Promise<void> {
+  // The tools are only set here: the viewer applies them once the project data and styles are restored
+  async function importStores(snapshot: HybridViewerImportSnapshot | undefined): Promise<void> {
     await applySnapshot(viewerId, snapshot);
+    if (snapshot) {
+      filtersStore.importFilters(snapshot.filters);
+    }
   }
 
   return {

@@ -3,6 +3,7 @@ import type { ModelComponentName, ModelComponentType } from "@ogw_front/types/mo
 import type { AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataName } from "@ogw_front/types/data";
+import type { FiltersSnapshot } from "./filters_state";
 import type { Vector3 } from "@kitware/vtk.js/types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import type vtkActor from "@kitware/vtk.js/Rendering/Core/Actor";
@@ -18,10 +19,18 @@ interface CameraOptions {
   distance: number;
 }
 
-// What a project saves of the viewer: the z scale and the camera
+// What a project saves of the viewer: the z scale, the camera and the tools
+// What a project loads of the viewer: projects saved before the tools were have no filters
+interface HybridViewerImportSnapshot {
+  zScale?: ZScale;
+  camera_options?: CameraOptions;
+  filters?: Partial<FiltersSnapshot>;
+}
+
 interface HybridViewerSnapshot {
   zScale: ZScale;
   camera_options: CameraOptions | Record<string, unknown>;
+  filters: FiltersSnapshot;
 }
 
 interface HybridDbEntry {
@@ -70,6 +79,7 @@ export type {
   HybridDb,
   HoverComponentInfo,
   HoverData,
+  HybridViewerImportSnapshot,
   HybridViewerSnapshot,
   ViewStreamLike,
 };

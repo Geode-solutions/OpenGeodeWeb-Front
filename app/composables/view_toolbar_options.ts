@@ -6,11 +6,8 @@ import {
   rulerOption,
 } from "@ogw_front/composables/view_toolbar_tool_options";
 import type { ViewToolbarTools } from "@ogw_front/composables/view_toolbar_tools";
-import type { ViewerId } from "@ogw_internal/stores/viewers/types";
-import schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerId } from "@ogw_front/composables/viewer_id";
-import { useViewerStore } from "@ogw_front/stores/viewer";
 
 type HybridViewerStore = ReturnType<typeof useHybridViewerStore>;
 
@@ -79,32 +76,14 @@ function hoverHighlightOption(
   };
 }
 
-function gridScaleOption(
-  viewerId: ViewerId,
-  hybridViewerStore: HybridViewerStore,
-  viewerStore: ReturnType<typeof useViewerStore>,
-  gridScale: Ref<boolean>,
-): CameraOptionAction {
+function gridScaleOption(hybridViewerStore: HybridViewerStore): CameraOptionAction {
   return {
     testId: "gridScaleButton",
     tooltip: "Toggle grid scale",
     icon: "ph-grid-four",
-    color: gridScale.value ? "primary" : undefined,
+    color: hybridViewerStore.gridScale ? "primary" : undefined,
     action: (): void => {
-      const schema = schemas.opengeodeweb_viewer.viewer.grid_scale;
-      const params = { viewer_id: viewerId, visibility: !gridScale.value };
-      void viewerStore.request(
-        {
-          schema,
-          params,
-        },
-        {
-          response_function: () => {
-            gridScale.value = !gridScale.value;
-            void hybridViewerStore.remoteRender();
-          },
-        },
-      );
+      void hybridViewerStore.setGridScale(!hybridViewerStore.gridScale);
     },
   };
 }
@@ -113,14 +92,12 @@ function gridScaleOption(
 function useViewToolbarOptions(tools: ViewToolbarTools): ComputedRef<CameraOptionAction[]> {
   const viewerId = useViewerId();
   const hybridViewerStore = useHybridViewerStore(viewerId);
-  const viewerStore = useViewerStore();
-  const gridScale = ref<boolean>(false);
 
   return computed<CameraOptionAction[]>(() => [
     ...pickingOptions(hybridViewerStore, tools),
     hoverHighlightOption(hybridViewerStore, tools),
     ...panelOptions(tools),
-    gridScaleOption(viewerId, hybridViewerStore, viewerStore, gridScale),
+    gridScaleOption(hybridViewerStore),
     ...controlOptions(tools),
     ...filterOptions(tools),
     rulerOption(tools),

@@ -1,10 +1,3 @@
-import type {
-  AttributeItem,
-  AttributeName,
-  AttributeRangeMaximum,
-  AttributeRangeMinimum,
-} from "@geode/opengeodeweb-viewer/schema_types";
-import type { FilterFactor, Index } from "@ogw_front/types/ui";
 import type { JsonRpcSchema, ParamsOf, ResponseOf } from "@ogw_shared/utils/types.js";
 import type { SliceLayer, SliceMaxLayers } from "@ogw_front/composables/clipping_slices";
 import { explodeAlongZ, followCenter } from "./explode";
@@ -14,7 +7,9 @@ import viewer_schemas, {
 } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import type { Bounds } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { FilterFactor } from "@ogw_front/types/ui";
 import type { SliceAxis } from "@ogw_front/utils/slice";
+import type { ThresholdAttribute } from "./filters_thresholds";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useHybridViewerCamera } from "./camera";
 import { useHybridViewerScene } from "./scene";
@@ -57,29 +52,6 @@ function explodeLightViewables(
   followCenter(camera, boundsBefore, renderer.computeVisiblePropBounds());
   renderer.resetCameraClippingRange();
 }
-// A threshold of a data, by the id the filters store gives it
-type ThresholdId = number;
-
-// The position of a threshold in the list of thresholds of its data
-type ThresholdIndex = number;
-
-interface ThresholdAttribute {
-  name: AttributeName;
-  location: "point" | "cell";
-  item: AttributeItem;
-  minimum: AttributeRangeMinimum;
-  maximum: AttributeRangeMaximum;
-}
-interface Threshold {
-  id: ThresholdId;
-  sourceIndex: Index | undefined;
-  attributeName: AttributeName | undefined;
-  item: AttributeItem;
-  minimum: AttributeRangeMinimum | undefined;
-  maximum: AttributeRangeMaximum | undefined;
-  thresholdAttribute: ThresholdAttribute | undefined;
-}
-
 function useHybridViewerFilters(viewerId: ViewerId): {
   setClippingPlanes: (ids: DataId[], planes: ViewerClippingPlanesParams["planes"]) => Promise<void>;
   setShrink: (ids: DataId[], shrink_factor: FilterFactor) => Promise<void>;
@@ -89,14 +61,7 @@ function useHybridViewerFilters(viewerId: ViewerId): {
     slices: { axis: SliceAxis; index: SliceLayer }[],
   ) => Promise<SliceMaxLayers>;
   setThreshold: (ids: DataId[], attributes: ThresholdAttribute[]) => Promise<void>;
-  getThresholds: (dataId: DataId) => Threshold[];
-  addThreshold: (dataId: DataId) => void;
-  removeThreshold: (dataId: DataId, index: ThresholdIndex) => void;
-  removeThresholds: (dataId: DataId) => void;
 } {
-  const thresholds = reactive<Record<DataId, Threshold[]>>({});
-  let lastThresholdId = 0;
-
   async function setClippingPlanes(
     ids: DataId[],
     planes: ViewerClippingPlanesParams["planes"],
@@ -148,43 +113,18 @@ function useHybridViewerFilters(viewerId: ViewerId): {
     });
   }
 
-  function getThresholds(dataId: DataId): Threshold[] {
-    return thresholds[dataId] ?? [];
-  }
-
-  function addThreshold(dataId: DataId): void {
-    lastThresholdId += 1;
-    thresholds[dataId] ??= [];
-    thresholds[dataId].push({
-      id: lastThresholdId,
-      sourceIndex: undefined,
-      attributeName: undefined,
-      item: 0,
-      minimum: undefined,
-      maximum: undefined,
-      thresholdAttribute: undefined,
-    });
-  }
-
-  function removeThreshold(dataId: DataId, index: ThresholdIndex): void {
-    thresholds[dataId]?.splice(index, 1);
-  }
-
-  function removeThresholds(dataId: DataId): void {
-    thresholds[dataId] = [];
-  }
-
   return {
     setClippingPlanes,
     setShrink,
     setExplode,
     setSlice,
     setThreshold,
-    getThresholds,
-    addThreshold,
-    removeThreshold,
-    removeThresholds,
   };
 }
 export { useHybridViewerFilters };
-export type { Threshold, ThresholdAttribute, ThresholdId, ThresholdIndex };
+export type {
+  Threshold,
+  ThresholdAttribute,
+  ThresholdId,
+  ThresholdIndex,
+} from "./filters_thresholds";

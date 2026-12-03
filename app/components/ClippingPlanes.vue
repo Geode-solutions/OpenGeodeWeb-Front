@@ -7,15 +7,14 @@ import {
   DEBOUNCE_DELAY,
   DEFAULT_NORMALS,
   DEFAULT_PLANE_OPACITY,
-  getPlaneRgbaColor,
 } from "@ogw_front/utils/clipping_planes";
 import ClippingPlaneCard from "@ogw_front/components/ClippingPlaneCard.vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DatasetOption } from "@ogw_front/types/props/components_tools";
 import SliceCard from "@ogw_front/components/SliceCard.vue";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
+import { areAllGrids } from "@ogw_front/utils/slice";
 import { useClippingPlanesWidget } from "@ogw_front/composables/clipping_planes_widget";
-import { useClippingSlices } from "@ogw_front/composables/clipping_slices";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDebounceFn } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -29,22 +28,25 @@ const { escapeFunction } = defineProps<Props>();
 const show = defineModel<boolean>("show", { default: false });
 const viewerId = useViewerId();
 const hybridViewerStore = useHybridViewerStore(viewerId);
-const targetAllVisible = ref<boolean>(true);
-const selectedDatasetIds = ref<DataId[]>([]);
-let lastItemId = 0;
-function newItemId(): ClippingPlane["id"] {
-  lastItemId += 1;
-  return lastItemId;
-}
+// The state of the tool is the one of the viewer: a duplicated viewer and a saved project keep it
+const { targetAllVisible, selectedDatasetIds, planes, sliceEnabled, slices } = toRefs(
+  hybridViewerStore.clippingFilter,
+);
 function createPlane(origin: ClippingPlane["origin"], normal: number[]): ClippingPlane {
-  return { id: newItemId(), origin, normal, opacity: DEFAULT_PLANE_OPACITY };
+  return {
+    id: hybridViewerStore.newClippingItemId(),
+    origin,
+    normal,
+    opacity: DEFAULT_PLANE_OPACITY,
+  };
 }
-const planes = ref<ClippingPlane[]>([createPlane(undefined, [1, 0, 0])]);
 const allItems = computed(() => viewerItems(viewerId, useDataStore().registeredItems));
 const allIds = computed<DataId[]>(() => allItems.value.map((item) => item.data_id));
 const targetIds = computed<DataId[]>(() =>
   targetAllVisible.value ? allIds.value : selectedDatasetIds.value,
 );
+const isAllGrid = computed<boolean>(() => areAllGrids(allItems.value, targetIds.value));
+const isSliceActive = computed<boolean>(() => isAllGrid.value && sliceEnabled.value);
 watch(allIds, (shown) => {
   selectedDatasetIds.value = selectedDatasetIds.value.filter((dataId) => shown.includes(dataId));
 });
@@ -72,52 +74,8 @@ const {
   debouncedApply: (...args: unknown[]) => debouncedApply?.(...args),
 });
 
-function getUntargetedIds(): DataId[] {
-  return allIds.value.filter((dataId) => !targetIds.value.includes(dataId));
-}
-
-const {
-  sliceEnabled,
-  slices,
-  sliceMaxIndices,
-  isAllGrid,
-  isSliceActive,
-  applySlices,
-  addSlice,
-  removeSlice,
-  resetSlices,
-  removeSlices,
-} = useClippingSlices({ allItems, targetIds, getUntargetedIds, newItemId, hybridViewerStore });
-
-async function applyClippingPlanes(): Promise<void> {
-  if (allItems.value.length === 0) {
-    return;
-  }
-  const center = getSceneCenter();
-  const untargetedIds = getUntargetedIds();
-  const planesData = planes.value.map((plane, index) => ({
-    origin: (plane.origin || center).map(Number),
-    normal: plane.normal.map(Number),
-    color: getPlaneRgbaColor(index, plane.opacity),
-  }));
-  if (targetIds.value.length > 0) {
-    await hybridViewerStore.setClippingPlanes(
-      targetIds.value,
-      isSliceActive.value ? [] : planesData,
-    );
-  }
-  if (untargetedIds.length > 0) {
-    await hybridViewerStore.setClippingPlanes(untargetedIds, []);
-  }
-}
-
-async function applyAll(): Promise<void> {
-  await applyClippingPlanes();
-  await applySlices();
-}
-
-debouncedApply = useDebounceFn(() => applyClippingPlanes(), DEBOUNCE_DELAY);
-const debouncedApplySlices = useDebounceFn(() => applySlices(), DEBOUNCE_DELAY);
+debouncedApply = useDebounceFn(() => hybridViewerStore.applyClippingPlanes(), DEBOUNCE_DELAY);
+const debouncedApplySlices = useDebounceFn(() => hybridViewerStore.applySlices(), DEBOUNCE_DELAY);
 
 function addPlane(): void {
   // In-bounds by the modulo: the fallbacks only satisfy noUncheckedIndexedAccess, never hit at runtime.
@@ -133,21 +91,20 @@ function removePlane(index: ClippingPlaneIndex): void {
 function flipNormal(plane: ClippingPlane): void {
   plane.normal = plane.normal.map((component) => -component);
   syncWidgets();
-  applyClippingPlanes();
+  hybridViewerStore.applyClippingPlanes();
 }
 
 async function resetClippingPlanes(): Promise<void> {
   setFromWidget(true);
   planes.value = [createPlane(undefined, [1, 0, 0])];
-  resetSlices();
+  hybridViewerStore.resetSlices();
   updateWidgetPlacement({ isReset: true });
   setFromWidget(false);
-  await applyAll();
+  await hybridViewerStore.applyClippingFilter();
 }
 
 async function removeClippingPlanes(): Promise<void> {
-  await hybridViewerStore.setClippingPlanes(allIds.value, []);
-  await removeSlices(allIds.value);
+  await hybridViewerStore.removeClippingFilter();
 }
 
 watch(widgetContainer, (container) => {
@@ -159,7 +116,7 @@ watch(widgetContainer, (container) => {
 watch(
   planes,
   () => {
-    if (isFromWidget()) {
+    if (isFromWidget() || !show.value) {
       return;
     }
     syncWidgets();
@@ -171,7 +128,7 @@ watch(
 watch(show, (visible) => {
   if (visible) {
     updateWidgetPlacement({ isReset: true });
-    applyAll();
+    hybridViewerStore.applyClippingFilter();
   }
 });
 
@@ -180,7 +137,7 @@ watch(
   () => {
     if (show.value) {
       updateWidgetPlacement({ isReset: true });
-      applyAll();
+      hybridViewerStore.applyClippingFilter();
     }
   },
   { deep: true },
@@ -188,7 +145,7 @@ watch(
 
 watch(sliceEnabled, () => {
   if (show.value) {
-    applyAll();
+    hybridViewerStore.applyClippingFilter();
   }
 });
 
@@ -205,7 +162,7 @@ watch(
 watch(allItems, () => {
   if (show.value) {
     updateWidgetPlacement({ isReset: true });
-    applyAll();
+    hybridViewerStore.applyClippingFilter();
   }
 });
 
@@ -214,7 +171,7 @@ watch(
   (actorCount) => {
     if (show.value && actorCount > 0) {
       updateWidgetPlacement({ isReset: true });
-      applyAll();
+      hybridViewerStore.applyClippingFilter();
     }
   },
 );
@@ -288,7 +245,7 @@ onBeforeUnmount(cleanupLocalWidget);
                 variant="tonal"
                 color="primary"
                 icon="ph-plus"
-                @click="addSlice"
+                @click="hybridViewerStore.addSlice"
               />
             </v-col>
           </v-row>
@@ -297,8 +254,8 @@ onBeforeUnmount(cleanupLocalWidget);
             :key="slice.id"
             :slice="slice"
             :index="idx"
-            :max-index="sliceMaxIndices[slice.axis]"
-            @remove="removeSlice(idx)"
+            :max-index="hybridViewerStore.sliceMaxIndices[slice.axis]"
+            @remove="hybridViewerStore.removeSlice(idx)"
           />
         </template>
         <v-divider class="my-2" />

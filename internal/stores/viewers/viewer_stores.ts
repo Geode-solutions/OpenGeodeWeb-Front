@@ -80,12 +80,13 @@ async function duplicateViewerStores(
 }
 
 // Applied by the hybrid viewer of the viewer when it is created: copied before the viewer is shown, as its viewer
-// Reads them as soon as it mounts
+// Reads them as soon as it mounts. The tools are only copied: the viewer applies them once it shows the content
 function copyViewerView(sourceId: ViewerId, viewerId: ViewerId): void {
   const hybridViewerStore = useHybridViewerStore(viewerId);
-  const { zScale, camera_options } = useHybridViewerStore(sourceId).exportStores();
+  const { zScale, camera_options, filters } = useHybridViewerStore(sourceId).exportStores();
   hybridViewerStore.zScale = zScale;
   Object.assign(hybridViewerStore.camera_options, structuredClone(toRaw(camera_options)));
+  hybridViewerStore.importFilters(filters);
 }
 
 // The stores of a closed viewer are no longer saved in projects, nor its rows in the database

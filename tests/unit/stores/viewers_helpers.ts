@@ -36,6 +36,8 @@ function fakeViewerStore(storeId: string, viewerId: string): Record<string, unkn
     applyAllStylesFromState: resolves(),
     exportStores: vi.fn<() => object>(() => ({})),
     importStores: resolves(),
+    importFilters: vi.fn<(filters: unknown) => void>(),
+    applyAllFiltersFromState: resolves(),
     clear: resolves(),
     finalizeImportSelection: vi.fn<() => void>(),
     initHybridViewer: resolves(),

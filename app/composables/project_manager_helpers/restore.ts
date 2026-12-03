@@ -5,6 +5,7 @@ import { importProjectToViewer } from "@ogw_front/composables/project_manager_he
 import { importWorkflowFromSnapshot } from "@ogw_front/utils/import_workflow";
 import { oldestCrs } from "@ogw_front/utils/crs";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
+import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
@@ -70,17 +71,20 @@ async function restoreData(project: ViewersProject): Promise<void> {
 
 async function restoreViewerView(project: ViewersProject, viewerId: string): Promise<void> {
   const dataStyleStore = useDataStyleStore(viewerId);
-  await useHybridViewerStore(viewerId).importStores(project[`hybridViewer-${viewerId}`]);
+  const hybridViewerStore = useHybridViewerStore(viewerId);
+  await hybridViewerStore.importStores(project[`hybridViewer-${viewerId}`]);
   const dataStyle = project[`dataStyle-${viewerId}`];
   if (dataStyle !== undefined) {
     await dataStyleStore.importStores(dataStyle);
   }
   await dataStyleStore.applyAllStylesFromState();
+  await hybridViewerStore.applyAllFiltersFromState();
 }
 
 async function restoreViews(project: ViewersProject): Promise<void> {
   restoreCrs(project);
   await useBasemapStore().importStores(project.basemap);
+  await useCameraManagerStore().importStores(project.cameraManager);
   await Promise.all(
     viewerIds(project).map(async (viewerId) => {
       await restoreViewerView(project, viewerId);

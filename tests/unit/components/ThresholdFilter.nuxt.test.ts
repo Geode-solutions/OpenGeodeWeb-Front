@@ -12,7 +12,9 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 const DEBOUNCE_WAIT = 200;
 const LAST_STEP = 2;
 const timeStep = ref<number | undefined>(0);
-const setThreshold = vi.fn<(ids: string[], attributes: ThresholdAttribute[]) => Promise<void>>();
+const { setThreshold } = vi.hoisted(() => ({
+  setThreshold: vi.fn<(ids: string[], attributes: ThresholdAttribute[]) => Promise<void>>(),
+}));
 
 vi.mock(import("@ogw_front/stores/back") as Promise<unknown>, () => ({
   useBackStore: (): { request: () => Promise<unknown> } => ({
@@ -41,15 +43,24 @@ vi.mock(import("@ogw_front/stores/data_style") as Promise<unknown>, () => ({
     attributeTimeStep: (): number | undefined => timeStep.value,
   }),
 }));
-vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, async () => {
-  const { useHybridViewerFilters } = await import("@ogw_internal/stores/hybrid_viewer/filters");
-  const filters = useHybridViewerFilters("viewer_1");
+// The requests of the viewer are spied: the state and the tools of the panel are the real ones
+vi.mock(import("@ogw_internal/stores/hybrid_viewer/filters"), async (importOriginal) => {
+  const original = await importOriginal();
   return {
-    useHybridViewerStore: (): typeof filters => ({
-      ...filters,
+    ...original,
+    useHybridViewerFilters: (
+      viewerId: string,
+    ): ReturnType<typeof original.useHybridViewerFilters> => ({
+      ...original.useHybridViewerFilters(viewerId),
       setThreshold,
     }),
   };
+});
+vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, async () => {
+  const { useHybridViewerFilterSet } =
+    await import("@ogw_internal/stores/hybrid_viewer/filters_apply");
+  const filters = useHybridViewerFilterSet("viewer_1");
+  return { useHybridViewerStore: (): typeof filters => filters };
 });
 
 async function settle(): Promise<void> {
