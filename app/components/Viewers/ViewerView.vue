@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { type ViewerId, useViewersStore } from "@ogw_front/stores/viewers";
 import HybridRenderingView from "@ogw_front/components/HybridRenderingView.vue";
-import type { ViewerId } from "@ogw_front/stores/viewers";
 import ViewerOverlay from "@ogw_front/components/Viewers/ViewerOverlay.vue";
+import { computed } from "vue";
 import { provideViewerId } from "@ogw_front/composables/viewer_id";
+import { viewerSyncColor } from "@ogw_internal/stores/viewers/sync_colors";
 
 interface Props {
   viewerId: ViewerId;
@@ -11,10 +13,33 @@ interface Props {
 const { viewerId } = defineProps<Props>();
 
 provideViewerId(viewerId);
+
+const viewersStore = useViewersStore();
+// Each sync group has its own color: the viewers of a group wear it around them
+const syncColor = computed(() =>
+  viewerSyncColor(
+    viewersStore.links,
+    viewersStore.viewers.map((viewer) => viewer.id),
+    viewerId,
+  ),
+);
+const isSynced = computed(() => syncColor.value !== undefined);
+const style = computed((): Record<string, string> => {
+  if (syncColor.value === undefined) {
+    return {};
+  }
+  return { "--ogw-sync-color": syncColor.value };
+});
 </script>
 
 <template>
-  <div class="viewer-view d-flex flex-column" :data-viewer-id="viewerId" data-testid="viewerView">
+  <div
+    class="viewer-view d-flex flex-column"
+    :class="{ 'viewer-view-synced': isSynced }"
+    :style="style"
+    :data-viewer-id="viewerId"
+    data-testid="viewerView"
+  >
     <div class="viewer-body">
       <HybridRenderingView>
         <template #ui>
@@ -35,9 +60,20 @@ provideViewerId(viewerId);
   overflow: hidden;
   border: var(--ogw-viewer-border, none);
   border-radius: var(--ogw-viewer-radius, 8px);
+  transition:
+    box-shadow 0.25s,
+    border-color 0.25s;
 }
-.viewer-view:hover :deep(.viewer-overlay-actions) {
-  opacity: 1;
+/* A synced viewer glows with the color of its group, drawn above the canvas */
+.viewer-view-synced::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  border-radius: inherit;
+  border: 2px solid var(--ogw-sync-color);
+  box-shadow: inset 0 0 18px -6px var(--ogw-sync-color);
 }
 .viewer-body {
   position: relative;

@@ -15,11 +15,17 @@ import {
   duplicateViewerStores,
 } from "@ogw_internal/stores/viewers/viewer_stores";
 import {
+  cutLink,
+  isDirectlyLinked,
+  joinLink,
+  leaveLinks,
+  linkedViewers,
+} from "@ogw_internal/stores/viewers/links";
+import {
   followersToSync,
   propagateToLinkedViewers,
   syncFollowers,
 } from "@ogw_internal/stores/viewers/camera_link";
-import { joinLink, leaveLinks, linkedViewers } from "@ogw_internal/stores/viewers/links";
 // Third party imports
 import { ref, toRaw } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
@@ -28,6 +34,7 @@ import { forgetOrientationMarker } from "@ogw_front/composables/orientation_over
 import { openViewer } from "@ogw_internal/stores/viewers/open_viewer";
 import { useImportState } from "@ogw_internal/stores/viewers/import_state";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersLayout } from "@ogw_internal/stores/viewers/viewers_layout";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
@@ -132,6 +139,27 @@ export const useViewersStore = defineStore("viewers", () => {
     await propagateToLinkedViewers(linkedViewers(links.value, viewerId), viewerId);
   }
 
+  // The direct link between two viewers comes or goes, their other links stay: a new link gives the other viewer,
+  // And every viewer it reaches, the camera of the viewer
+  async function toggleSync(viewerId: ViewerId, otherId: ViewerId): Promise<void> {
+    assertViewer(viewers.value, viewerId);
+    assertViewer(viewers.value, otherId);
+    if (isDirectlyLinked(links.value, viewerId, otherId)) {
+      links.value = cutLink(links.value, viewerId, otherId);
+      return;
+    }
+    links.value = joinLink(links.value, viewerId, otherId);
+    await propagateCamera(viewerId);
+  }
+
+  const viewersLayout = useViewersLayout({
+    viewers,
+    links,
+    createViewer,
+    closeViewer,
+    propagateCamera,
+  });
+
   function exportStores(): ViewersSnapshot {
     return {
       viewers: viewers.value,
@@ -183,6 +211,8 @@ export const useViewersStore = defineStore("viewers", () => {
     closeViewer,
     addData,
     unlink,
+    toggleSync,
+    ...viewersLayout,
     propagateCamera,
     exportStores,
     importStores,
