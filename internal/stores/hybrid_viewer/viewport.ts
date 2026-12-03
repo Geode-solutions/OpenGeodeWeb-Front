@@ -1,11 +1,12 @@
+import { type GenericRenderWindowHolder, useHybridViewerCore } from "./core";
 import { type HybridViewerPreparing, useHybridViewerPreparing } from "./preparing";
 import { centerCameraOnPosition, useHybridViewerCamera } from "./camera";
 import type { Pixels } from "@ogw_front/types/ui";
 import { Status } from "@ogw_front/utils/status";
 import type { ViewStreamLike } from "./vtk_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import type { vtkGenericRenderWindow as VtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 import { WHEEL_TIME_OUT_MS } from "./constants";
-import { useHybridViewerCore } from "./core";
 import { useHybridViewerHighlight } from "./highlight";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -16,6 +17,35 @@ interface HybridViewerViewport extends HybridViewerPreparing {
   setContainer: (container: ContainerRef | undefined) => void;
   resize: (width: Pixels, height: Pixels) => Promise<void>;
   viewStream: Ref<ViewStreamLike | undefined>;
+}
+
+interface OpenGLRenderWindow {
+  getCanvas: () => HTMLCanvasElement;
+  setSize: (width: number, height: number) => void;
+}
+
+// Sizes the canvas of the local render window, returned to size the window itself after the next tick
+function sizeCanvas(
+  renderWindow: VtkGenericRenderWindow,
+  width: Pixels,
+  height: Pixels,
+): OpenGLRenderWindow {
+  // oxlint-disable-next-line no-unsafe-assignment -- vtk.js has no types for getApiSpecificRenderWindow(); narrowed below.
+  const webGLRenderWindow = renderWindow.getApiSpecificRenderWindow();
+  // oxlint-disable-next-line no-unsafe-type-assertion -- trusted vtk.js OpenGL render window API boundary.
+  const openGLRenderWindow = webGLRenderWindow as unknown as OpenGLRenderWindow;
+  const canvas = openGLRenderWindow.getCanvas();
+  canvas.width = width;
+  canvas.height = height;
+  return openGLRenderWindow;
+}
+
+// A viewer closed while it is resized has released its render window: the resize stops there
+function released(
+  holder: GenericRenderWindowHolder,
+  renderWindow: VtkGenericRenderWindow,
+): boolean {
+  return holder.value !== renderWindow;
 }
 
 // Resizes the viewer's own view only: its local canvas, its view stream and its remote render
@@ -29,21 +59,18 @@ async function resizeView(viewerId: ViewerId, width: Pixels, height: Pixels): Pr
   if (!renderWindow) {
     return;
   }
-  // oxlint-disable-next-line no-unsafe-assignment -- vtk.js has no types for getApiSpecificRenderWindow(); narrowed below.
-  const webGLRenderWindow = renderWindow.getApiSpecificRenderWindow();
-  // oxlint-disable-next-line no-unsafe-type-assertion -- trusted vtk.js OpenGL render window API boundary.
-  const openGLRenderWindow = webGLRenderWindow as unknown as {
-    getCanvas: () => HTMLCanvasElement;
-    setSize: (width: number, height: number) => void;
-  };
-  const canvas = openGLRenderWindow.getCanvas();
-  canvas.width = width;
-  canvas.height = height;
+  const openGLRenderWindow = sizeCanvas(renderWindow, width, height);
   await nextTick();
+  if (released(genericRenderWindow, renderWindow)) {
+    return;
+  }
   openGLRenderWindow.setSize(width, height);
   if (viewStream.value) {
     // The server render window is resized before the viewer is rendered again
     await viewStream.value.setSize(width, height);
+    if (released(genericRenderWindow, renderWindow)) {
+      return;
+    }
   }
   // Size of the server render window, used as the default screenshot size
   viewerStore.set_view_size(viewerId, Math.round(width), Math.round(height));

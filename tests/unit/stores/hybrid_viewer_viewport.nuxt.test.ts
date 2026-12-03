@@ -83,6 +83,18 @@ describe("hybrid viewer resize", () => {
       },
     ]);
   });
+
+  test("a viewer closed while it is resized stops its resize", async () => {
+    useViewerStore().status = Status.CONNECTED;
+    const request = mockViewer();
+    createdViewer("viewer_1");
+
+    const resized = useHybridViewerViewport("viewer_1").resize(WIDTH, HEIGHT);
+    disposeViewerScope("viewer_1");
+
+    await expect(resized).resolves.toBeUndefined();
+    expect(request).not.toHaveBeenCalled();
+  });
 });
 
 describe("hybrid viewer close", () => {
