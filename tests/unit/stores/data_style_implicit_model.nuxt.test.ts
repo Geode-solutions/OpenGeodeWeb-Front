@@ -4,10 +4,11 @@ import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schem
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import { IMPLICIT_ATTRIBUTE_NAME, getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import { IMPLICIT_ATTRIBUTE_NAME } from "@ogw_front/utils/implicit_model";
+import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { importItem } from "@ogw_front/utils/import_item";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";

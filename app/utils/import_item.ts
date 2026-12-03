@@ -2,7 +2,7 @@
 import { type LegacyDataId, fromLegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import { isImplicitModelType } from "@ogw_front/utils/colormap";
+import { isImplicitModelType } from "@ogw_front/utils/implicit_model";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
