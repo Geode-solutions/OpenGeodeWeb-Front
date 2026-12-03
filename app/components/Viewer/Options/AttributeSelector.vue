@@ -11,8 +11,8 @@ import {
   attributeItemOptions,
   attributeRangesPerTarget,
   attributeRequestParams,
-  useAttributeDefaultColorMap,
   useAttributeRangeBounds,
+  useSelectedAttributeColorMap,
   useSeriesTimeStepCommit,
 } from "@ogw_front/composables/attribute_selector";
 import type { AttributeItem, AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
@@ -65,7 +65,7 @@ let rangesName: AttributeName | undefined = undefined;
 let rangesLoading: Promise<void> = Promise.resolve();
 
 const groupTargetIds = useBatchGroup(() => dataId);
-const colorMaps = useAttributeDefaultColorMap(() => dataId, attributeName, attributeColorMap);
+const colorMaps = useSelectedAttributeColorMap(() => dataId, attributeName, attributeColorMap);
 
 const currentAttribute = computed<AttributeInfo | undefined>(() =>
   attributes.value.find((attr) => attr.attribute_name === attributeName.value),

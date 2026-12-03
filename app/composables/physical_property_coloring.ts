@@ -8,8 +8,8 @@ import type { AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { PhysicalPropertyNode } from "@ogw_front/utils/physical_properties_tree";
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
+import { useColorMapResolver } from "@ogw_front/composables/attribute_selector";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
-import { useDefaultAttributeColorMap } from "@ogw_front/composables/attribute_selector";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The coloring a component goes back to when the property coloring is removed
@@ -103,7 +103,7 @@ export function usePhysicalPropertyColoring(modelId: ModelId): {
 } {
   const dataStyleStore = useDataStyleStore();
   const hybridViewerStore = useHybridViewerStore();
-  const defaultColorMapFor = useDefaultAttributeColorMap(() => modelId);
+  const defaultColorMapFor = useColorMapResolver(() => modelId);
 
   function nodeMethods(node: PhysicalPropertyNode): ColoringMethods | undefined {
     return coloringMethods(dataStyleStore, node.component_type, node.element_type);

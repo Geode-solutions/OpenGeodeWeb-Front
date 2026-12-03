@@ -128,7 +128,7 @@ function attributeRequestParams(
 }
 
 // Resolves the default colormap of an attribute from its data's geode object type
-function useDefaultAttributeColorMap(
+function useColorMapResolver(
   dataId: () => DataId,
 ): (attributeName: AttributeName | undefined) => Promise<AttributeColorMap> {
   const dataStore = useDataStore();
@@ -159,7 +159,7 @@ function useDefaultAttributeColorMap(
 }
 
 // Resolves and fills the default colormap of the selected attribute when none is stored yet
-function useAttributeDefaultColorMap(
+function useSelectedAttributeColorMap(
   dataId: () => DataId,
   attributeName: Readonly<Ref<AttributeName | undefined>>,
   attributeColorMap: Ref<AttributeColorMap | undefined>,
@@ -167,7 +167,7 @@ function useAttributeDefaultColorMap(
   resolveColorMap: (name: AttributeName) => Promise<AttributeColorMap>;
   ensureColorMap: () => Promise<void>;
 } {
-  const defaultColorMapFor = useDefaultAttributeColorMap(dataId);
+  const defaultColorMapFor = useColorMapResolver(dataId);
 
   async function resolveColorMap(name: AttributeName): Promise<AttributeColorMap> {
     if (attributeColorMap.value !== undefined) {
@@ -198,8 +198,8 @@ export {
   attributeItemOptions,
   attributeRequestParams,
   attributeRangesPerTarget,
-  useAttributeDefaultColorMap,
   useAttributeRangeBounds,
-  useDefaultAttributeColorMap,
+  useColorMapResolver,
+  useSelectedAttributeColorMap,
   useSeriesTimeStepCommit,
 };
