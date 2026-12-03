@@ -9,6 +9,7 @@ import { page as vitestPage } from "vitest/browser";
 // Local imports
 import { APP_TEST_ID, startViewerApp, stopViewerApp } from "@ogw_tests/browser/utils/app";
 import { type Locator, Page } from "./playwright";
+import { screenshotFileName } from "@ogw_tests/browser/helpers/screenshot_order";
 import { waitForActionSettled } from "@ogw_tests/browser/helpers/wait_for_action_settled";
 
 const START_TIMEOUT = 180_000;
@@ -51,16 +52,22 @@ function registerAppHooks(): void {
   afterAll(stopViewerApp);
 }
 
-// Like Playwright's {testName} in the snapshot path
-function screenshotName(title: string): string {
-  return title
+// Tests declared in this file, which numbers the screenshots like the apps (see ../helpers/screenshot_order.ts)
+let declaredTests = 0;
+
+// Like Playwright's {testName} in the snapshot path, prefixed by the declaration order
+function screenshotName(index: number, title: string): string {
+  const name = title
     .toLowerCase()
     .replaceAll(/[^a-z0-9]+/gu, "-")
     .replaceAll(/^-|-$/gu, "");
+  return screenshotFileName(index, name);
 }
 
 function test(title: string, body: (fixtures: Fixtures) => Promise<void>): void {
   registerAppHooks();
+  declaredTests += 1;
+  const index = declaredTests;
   // Test.slow() is called inside the body, once the timeout already runs: it is read from the source
   const timeout = body.toString().includes("test.slow(")
     ? TEST_TIMEOUT * SLOW_FACTOR
@@ -78,7 +85,7 @@ function test(title: string, body: (fixtures: Fixtures) => Promise<void>): void 
 
       await expect
         .element(vitestPage.getByTestId(APP_TEST_ID))
-        .toMatchScreenshot(screenshotName(title), {
+        .toMatchScreenshot(screenshotName(index, title), {
           screenshotOptions: {
             mask: screenshotMask.locators.flatMap((locator) =>
               shimLocator(locator)
