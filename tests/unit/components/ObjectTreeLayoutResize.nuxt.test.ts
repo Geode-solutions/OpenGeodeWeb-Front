@@ -1,5 +1,6 @@
 // Third party imports
 import { describe, expect, test } from "vitest";
+import { nextTick } from "vue";
 
 // Local imports
 import { setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
@@ -38,6 +39,31 @@ describe("object tree layout resize", () => {
     const collapsed = treeviewStore.opened_views.map((view) => view.collapsed === true);
 
     expect(collapsed).toStrictEqual([false, false, true]);
+
+    wrapper.unmount();
+  });
+
+  // A viewer shown again, as on a project import, is measured after its trees are opened
+  test("a tree opened before the container is measured keeps the panel widths", async () => {
+    const pinia = setupActivePinia();
+    const treeviewStore = useTreeviewStore("viewer_1");
+    treeviewStore.addItem("BRep", "corbi", "a", "geode-a", "model");
+    const { panelWidth, additionalPanelWidth } = treeviewStore;
+    const wrapper = await mountSuspended(Layout, {
+      global: {
+        provide: viewerProvide,
+        plugins: [vuetify, pinia],
+        stubs: { GlobalObjects: true, ModelTree: true },
+      },
+      props: { containerWidth: 0 },
+    });
+    treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
+    await nextTick();
+
+    expect([treeviewStore.panelWidth, treeviewStore.additionalPanelWidth]).toStrictEqual([
+      panelWidth,
+      additionalPanelWidth,
+    ]);
 
     wrapper.unmount();
   });

@@ -84,7 +84,11 @@ watch(
   { immediate: true },
 );
 
+// A container not measured yet, as a viewer shown again, gives no width: the panels keep theirs until it is
 watch([maxWidth, (): Count => shownViews.value.length], ([newMax]): void => {
+  if (newMax <= 0) {
+    return;
+  }
   const hasAdditional = shownViews.value.length > 0;
   const gap = hasAdditional ? GAP_WIDTH : 0;
   const total =
