@@ -134,8 +134,12 @@ defineExpose({ get_block_id });
   />
 
   <v-fade-transition group>
+    <!-- A CRS alignment picks in its own viewer, the other tools in any viewer -->
     <ToolActiveChip
-      v-if="viewerStore.picking_mode && crsStore.crsAlignViewerId === viewerId"
+      v-if="
+        viewerStore.picking_mode &&
+        (crsStore.crsAlignViewerId === undefined || crsStore.crsAlignViewerId === viewerId)
+      "
       key="picking"
       data-testid="pickingActiveChip"
       label="Picking active — click in the viewer"
