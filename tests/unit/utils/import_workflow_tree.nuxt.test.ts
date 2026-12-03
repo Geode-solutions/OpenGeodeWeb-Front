@@ -114,9 +114,7 @@ describe("import progress in the object tree", () => {
     request.mockResolvedValueOnce({ data: [{ ...SURFACE, id: "broken_surface" }] });
     addHybridItem.mockRejectedValueOnce(new Error("viewer failed"));
 
-    await expect(importFile("surface.vtp", "PolygonalSurface3D")).rejects.toThrow(
-      "viewer failed",
-    );
+    await expect(importFile("surface.vtp", "PolygonalSurface3D")).rejects.toThrow("viewer failed");
     expect(isLoading("broken_surface")).toBe(false);
   });
 });

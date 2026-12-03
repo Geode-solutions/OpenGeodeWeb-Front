@@ -58,9 +58,7 @@ describe("import file of a raster image", () => {
     mockHybridVisibility();
     const request = mockViewer();
 
-    await expect(
-      importFile("image.og_img2d", geode_object_type),
-    ).resolves.toStrictEqual([imageId]);
+    await expect(importFile("image.og_img2d", geode_object_type)).resolves.toStrictEqual([imageId]);
 
     const schemas = sentRequests(request).map(({ schema }) => schema);
 
