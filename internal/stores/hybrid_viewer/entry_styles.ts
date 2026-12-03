@@ -3,11 +3,11 @@ import {
   componentLightColors,
   modelBoxLightColor,
   modelLightPointSize,
-} from "@ogw_internal/stores/data_style/model/light_colors";
+} from "@ogw_internal/stores/data_style/light/model/light_colors";
 import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { EntrySources } from "./detail";
-import { meshLightStyle } from "@ogw_internal/stores/data_style/mesh/light_style";
+import { meshLightStyle } from "@ogw_internal/stores/data_style/light/mesh/light_style";
 
 // The color of each part as the viewer draws it: a model component's color (its bounding box takes
 // The model's surfaces color), else the mesh's

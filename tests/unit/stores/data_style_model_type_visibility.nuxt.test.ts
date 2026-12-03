@@ -1,11 +1,11 @@
 import { MODEL_ID, SURFACE, model } from "@ogw_tests/unit/helpers/hybrid_detail";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { hiddenComponentIds } from "@ogw_internal/stores/data_style/model/hidden_components";
+import { hiddenComponentIds } from "@ogw_internal/stores/data_style/light/model/hidden_components";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useModelCommonStyle } from "@ogw_internal/stores/data_style/model/common";
+import { useModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 

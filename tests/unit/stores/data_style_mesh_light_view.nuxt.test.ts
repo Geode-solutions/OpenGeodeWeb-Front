@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { RGB_MAX } from "@ogw_tests/unit/helpers/hybrid_parts";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
+import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useMeshEdgesWidthStyle } from "@ogw_internal/stores/data_style/mesh/edges/width";
-import { useMeshPointsColorStyle } from "@ogw_internal/stores/data_style/mesh/points/color";
-import { useMeshPointsSizeStyle } from "@ogw_internal/stores/data_style/mesh/points/size";
-import { useMeshPolygonsColorStyle } from "@ogw_internal/stores/data_style/mesh/polygons/color";
+import { useMeshEdgesWidthStyle } from "@ogw_internal/stores/data_style/remote/mesh/edges/width";
+import { useMeshPointsColorStyle } from "@ogw_internal/stores/data_style/remote/mesh/points/color";
+import { useMeshPointsSizeStyle } from "@ogw_internal/stores/data_style/remote/mesh/points/size";
+import { useMeshPolygonsColorStyle } from "@ogw_internal/stores/data_style/remote/mesh/polygons/color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 vi.setConfig({ testTimeout: 10_000 });

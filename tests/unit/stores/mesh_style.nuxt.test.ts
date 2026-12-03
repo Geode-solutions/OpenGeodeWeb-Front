@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
-import { useMeshStyle } from "@ogw_internal/stores/data_style/mesh/index";
+import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useMeshStyle } from "@ogw_internal/stores/data_style/remote/mesh/index";
 
 const MESH_ID = "mesh-1";
 

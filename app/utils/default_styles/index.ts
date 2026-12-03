@@ -22,7 +22,7 @@ import {
 } from "./meshes";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-import type { SceneStyle } from "@ogw_internal/stores/data_style/types";
+import type { SceneStyle } from "@ogw_internal/stores/data_style/remote/types";
 import { imageDefaultStyle } from "./images";
 
 function default_styles(): Partial<Record<GeodeObjectType, unknown>> {

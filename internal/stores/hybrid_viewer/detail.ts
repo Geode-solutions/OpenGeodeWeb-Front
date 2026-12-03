@@ -9,7 +9,7 @@ import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { PartId } from "./vtk_types";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { hiddenComponentIds } from "@ogw_internal/stores/data_style/model/hidden_components";
+import { hiddenComponentIds } from "@ogw_internal/stores/data_style/light/model/hidden_components";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";

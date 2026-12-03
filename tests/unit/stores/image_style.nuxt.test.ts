@@ -11,8 +11,8 @@ import {
 } from "@ogw_tests/unit/stores/image_style_helpers";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
-import { useImageStyle } from "@ogw_internal/stores/data_style/image/index";
+import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useImageStyle } from "@ogw_internal/stores/data_style/remote/image/index";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 vi.setConfig({ testTimeout: 10_000 });

@@ -17,7 +17,7 @@ import type {
   ModelComponentTypeStyle,
   ObjectStyle,
   SceneStyle,
-} from "@ogw_internal/stores/data_style/types";
+} from "@ogw_internal/stores/data_style/remote/types";
 import {
   type ModelPhysicalPropertyRecord,
   modelPhysicalPropertiesTable,

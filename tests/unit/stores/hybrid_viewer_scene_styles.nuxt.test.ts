@@ -8,10 +8,10 @@ import { RGB_MAX, drawnCellColors, requireEntry } from "@ogw_tests/unit/helpers/
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { lightViewableAlongZ, useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
+import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerScene } from "@ogw_internal/stores/hybrid_viewer/scene";
-import { useModelComponentStyleMutations } from "@ogw_internal/stores/data_style/model/common_mutations";
+import { useModelComponentStyleMutations } from "@ogw_internal/stores/data_style/remote/model/common_mutations";
 
 vi.mock(import("@ogw_internal/stores/hybrid_viewer/detail"), async (importOriginal) => ({
   ...(await importOriginal()),

@@ -2,11 +2,11 @@ import { MESH_ID, mesh } from "@ogw_tests/unit/helpers/hybrid_detail";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
+import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useMeshPointsVisibilityStyle } from "@ogw_internal/stores/data_style/mesh/points/visibility";
-import { useMeshPolygonsVisibilityStyle } from "@ogw_internal/stores/data_style/mesh/polygons/visibility";
+import { useMeshPointsVisibilityStyle } from "@ogw_internal/stores/data_style/remote/mesh/points/visibility";
+import { useMeshPolygonsVisibilityStyle } from "@ogw_internal/stores/data_style/remote/mesh/polygons/visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 vi.setConfig({ testTimeout: 10_000 });

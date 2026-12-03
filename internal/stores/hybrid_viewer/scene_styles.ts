@@ -7,7 +7,7 @@ import type {
 import type { HybridDb, HybridDbEntry, PartId } from "./vtk_types";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import { rgbOf } from "@ogw_internal/stores/data_style/model/light_colors";
+import { rgbOf } from "@ogw_internal/stores/data_style/light/model/light_colors";
 import { setPartsColor } from "./parts";
 
 interface SceneStyles {

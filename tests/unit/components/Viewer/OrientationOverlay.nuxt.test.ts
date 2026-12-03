@@ -17,7 +17,7 @@ import {
 } from "@ogw_front/composables/orientation_overlay";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
+import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";

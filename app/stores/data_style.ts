@@ -4,7 +4,7 @@ import type {
   ModelComponentTypeStyle,
   ObjectStyle,
   SceneStyle,
-} from "@ogw_internal/stores/data_style/types";
+} from "@ogw_internal/stores/data_style/remote/types";
 import {
   componentDataStyleDb,
   componentTypeDataStyleDb,
@@ -17,13 +17,13 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
-import { useAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/time_step";
+import { useAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
-import { useImageStyle } from "@ogw_internal/stores/data_style/image/index";
-import { useMeshStyle } from "@ogw_internal/stores/data_style/mesh/index";
-import { useModelStyle } from "@ogw_internal/stores/data_style/model/index";
-import { useSceneStyle } from "@ogw_internal/stores/data_style/scene";
+import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useImageStyle } from "@ogw_internal/stores/data_style/remote/image/index";
+import { useMeshStyle } from "@ogw_internal/stores/data_style/remote/mesh/index";
+import { useModelStyle } from "@ogw_internal/stores/data_style/remote/model/index";
+import { useSceneStyle } from "@ogw_internal/stores/data_style/remote/scene";
 
 interface DataStyleSnapshot {
   // Projects saved before data_id existed hold their styles with an `id`

@@ -3,14 +3,17 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import {
   componentLightColors,
   modelBoxLightColor,
-} from "@ogw_internal/stores/data_style/model/light_colors";
-import { meshLightStyle, meshMainElement } from "@ogw_internal/stores/data_style/mesh/light_style";
+} from "@ogw_internal/stores/data_style/light/model/light_colors";
+import {
+  meshLightStyle,
+  meshMainElement,
+} from "@ogw_internal/stores/data_style/light/mesh/light_style";
 import { LINES_DEFAULT_COLOR } from "@ogw_front/utils/default_styles/constants";
 import { RGB_MAX } from "@ogw_tests/unit/helpers/hybrid_parts";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
+import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
-import { useModelComponentStyleMutations } from "@ogw_internal/stores/data_style/model/common_mutations";
+import { useModelComponentStyleMutations } from "@ogw_internal/stores/data_style/remote/model/common_mutations";
 
 vi.setConfig({ testTimeout: 10_000 });
 
