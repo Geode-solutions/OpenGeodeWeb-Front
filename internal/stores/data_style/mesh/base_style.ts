@@ -21,8 +21,8 @@ interface MeshBaseStyle {
 }
 
 export function useMeshBaseStyle(): MeshBaseStyle {
-  const hybridViewerStore = useHybridViewerStore();
   const viewerStore = useViewerStore();
+  const hybridViewerStore = useHybridViewerStore();
   const dataStyleState = useDataStyleState();
 
   function meshVisibility(meshId: MeshId): Visibility | undefined {
@@ -64,7 +64,7 @@ export function useMeshBaseStyle(): MeshBaseStyle {
       },
       {
         response_function: async () => {
-          showMeshColor(meshId, "mesh", color);
+          showMeshColor(hybridViewerStore, meshId, "mesh", color);
           const mutatedId = await dataStyleState.mutateStyle(meshId, { color });
           return mutatedId;
         },

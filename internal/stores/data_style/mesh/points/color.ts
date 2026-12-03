@@ -5,6 +5,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 // Local imports
 import { showMeshColor } from "@ogw_internal/stores/data_style/mesh/light_view";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMeshPointsCommonStyle } from "./common";
 import { useMeshPointsOpacityStyle } from "./opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -17,6 +18,7 @@ export function useMeshPointsColorStyle(): ReturnType<typeof useMeshPointsOpacit
   setMeshPointsColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
+  const hybridViewerStore = useHybridViewerStore();
   const meshPointsCommonStyle = useMeshPointsCommonStyle();
 
   function meshPointsColor(meshId: MeshId): ColorRGBA | undefined {
@@ -32,7 +34,7 @@ export function useMeshPointsColorStyle(): ReturnType<typeof useMeshPointsOpacit
       },
       {
         response_function: async () => {
-          showMeshColor(meshId, "points", color);
+          showMeshColor(hybridViewerStore, meshId, "points", color);
           const mutateResult = await meshPointsCommonStyle.mutateMeshPointsColoring(meshId, {
             constant: color,
           });

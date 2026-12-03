@@ -18,6 +18,7 @@ interface UseModelTypeVisibilityReturn {
 function useModelTypeVisibility(): UseModelTypeVisibilityReturn {
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
+  const hybridViewerStore = useHybridViewerStore();
   const { mutateComponentStyles } = useModelComponentsStyleMutation();
 
   async function setModelTypeVisibility(
@@ -41,7 +42,7 @@ function useModelTypeVisibility(): UseModelTypeVisibilityReturn {
         response_function: async () => {
           await mutateComponentStyles(modelId, componentIds, { visibility });
           // The light view shown while the camera moves follows the components too
-          useHybridViewerStore().setComponentsVisibility(modelId, componentIds, visibility);
+          hybridViewerStore.setComponentsVisibility(modelId, componentIds, visibility);
         },
       },
     );

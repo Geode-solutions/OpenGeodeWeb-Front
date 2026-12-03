@@ -5,6 +5,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 // Local imports
 import { showMeshColor } from "@ogw_internal/stores/data_style/mesh/light_view";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMeshPolyhedraCommonStyle } from "./common";
 import { useMeshPolyhedraOpacityStyle } from "./opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -17,6 +18,7 @@ export function useMeshPolyhedraColorStyle(): ReturnType<typeof useMeshPolyhedra
   setMeshPolyhedraColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
+  const hybridViewerStore = useHybridViewerStore();
   const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle();
 
   function meshPolyhedraColor(meshId: MeshId): ColorRGBA | undefined {
@@ -32,7 +34,7 @@ export function useMeshPolyhedraColorStyle(): ReturnType<typeof useMeshPolyhedra
       },
       {
         response_function: async () => {
-          showMeshColor(meshId, "polyhedra", color);
+          showMeshColor(hybridViewerStore, meshId, "polyhedra", color);
           const mutation_result = await meshPolyhedraCommonStyle.mutateMeshPolyhedraColoring(
             meshId,
             {

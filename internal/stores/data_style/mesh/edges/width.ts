@@ -15,6 +15,7 @@ export function useMeshEdgesWidthStyle(): {
   setMeshEdgesWidth: (meshId: MeshId, width: EdgeWidth) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
+  const hybridViewerStore = useHybridViewerStore();
   const meshEdgesCommonStyle = useMeshEdgesCommonStyle();
 
   function meshEdgesWidth(meshId: MeshId): EdgeWidth | undefined {
@@ -30,7 +31,7 @@ export function useMeshEdgesWidthStyle(): {
       },
       {
         response_function: async () => {
-          useHybridViewerStore().setLineWidth(meshId, width);
+          hybridViewerStore.setLineWidth(meshId, width);
           const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesStyle(meshId, { width });
           return mutateResult;
         },

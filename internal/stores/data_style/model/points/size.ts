@@ -20,6 +20,7 @@ export function useModelPointsSizeStyle(): {
   setModelPointsSize: (modelId: ModelId, size: PointSize) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
+  const hybridViewerStore = useHybridViewerStore();
   const modelPointsCommonStyle = useModelPointsCommonStyle();
   const componentsPointsStyles = POINTS_COMPONENT_TYPES.map((type) =>
     useModelComponentPointsStyle(type),
@@ -39,7 +40,7 @@ export function useModelPointsSizeStyle(): {
       },
       {
         response_function: async () => {
-          useHybridViewerStore().setPointSize(modelId, size);
+          hybridViewerStore.setPointSize(modelId, size);
           const [mutateResult] = await Promise.all([
             modelPointsCommonStyle.mutateModelPointsStyle(modelId, { size }),
             ...componentsPointsStyles.map(async (pointsStyle) => {

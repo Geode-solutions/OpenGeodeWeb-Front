@@ -50,11 +50,11 @@ function constantColoring(color: ColorRGBA | undefined): StyleValues {
 
 // Stores the colors the viewer applied, the constant one or one per component otherwise, and shows them in the light view
 function colorResponseFunction(
+  hybridViewerStore: ReturnType<typeof useHybridViewerStore>,
   mutations: Readonly<ColorMutations>,
   { modelId, componentIds, color, activeColoring }: Readonly<ColorRequest>,
 ): (response: ResponseOf<ModelColorSchema>) => Promise<void> {
   return async ({ colors }) => {
-    const hybridViewerStore = useHybridViewerStore();
     if (activeColoring === "constant") {
       if (color) {
         hybridViewerStore.setComponentsColors(
@@ -87,6 +87,7 @@ function colorResponseFunction(
 function useModelTypeColor(): UseModelTypeColorReturn {
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
+  const hybridViewerStore = useHybridViewerStore();
   const mutations: ColorMutations = {
     ...useModelComponentsStyleMutation(),
     ...useModelComponentsPerComponentStyleMutation(),
@@ -122,7 +123,7 @@ function useModelTypeColor(): UseModelTypeColorReturn {
     return viewerStore.request(
       { schema, params },
       {
-        response_function: colorResponseFunction(mutations, {
+        response_function: colorResponseFunction(hybridViewerStore, mutations, {
           modelId,
           componentIds,
           color,

@@ -16,6 +16,7 @@ export function useMeshPointsSizeStyle(): {
   setMeshPointsSize: (meshId: MeshId, size: PointSize) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
+  const hybridViewerStore = useHybridViewerStore();
   const meshPointsCommonStyle = useMeshPointsCommonStyle();
 
   function meshPointsSize(meshId: MeshId): PointSize | undefined {
@@ -31,7 +32,7 @@ export function useMeshPointsSizeStyle(): {
       },
       {
         response_function: async () => {
-          useHybridViewerStore().setPointSize(meshId, size);
+          hybridViewerStore.setPointSize(meshId, size);
           const mutateResult = await meshPointsCommonStyle.mutateMeshPointsStyle(meshId, { size });
           return mutateResult;
         },

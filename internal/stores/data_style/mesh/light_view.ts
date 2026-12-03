@@ -4,7 +4,9 @@ import {
   meshMainElement,
 } from "@ogw_internal/stores/data_style/mesh/light_style";
 import type { MeshId } from "@ogw_front/types/identifiers";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import type { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+
+type HybridViewerStore = ReturnType<typeof useHybridViewerStore>;
 
 // The element a mesh style setter styles; "mesh" for the mesh-wide color
 type MeshStyledElement = "mesh" | MeshMainElement;
@@ -19,16 +21,26 @@ function stylesMainActor(meshId: MeshId, element: MeshStyledElement): boolean {
 }
 
 // Called once the viewer applied the color, so the light view looks the same
-function showMeshColor(meshId: MeshId, element: MeshStyledElement, color: ColorRGBA): void {
+function showMeshColor(
+  hybridViewerStore: HybridViewerStore,
+  meshId: MeshId,
+  element: MeshStyledElement,
+  color: ColorRGBA,
+): void {
   if (stylesMainActor(meshId, element)) {
-    useHybridViewerStore().setMeshColor(meshId, color);
+    hybridViewerStore.setMeshColor(meshId, color);
   }
 }
 
 // Called once the viewer applied the opacity, so the light view looks the same
-function showMeshOpacity(meshId: MeshId, element: MeshStyledElement, opacity: Opacity): void {
+function showMeshOpacity(
+  hybridViewerStore: HybridViewerStore,
+  meshId: MeshId,
+  element: MeshStyledElement,
+  opacity: Opacity,
+): void {
   if (stylesMainActor(meshId, element)) {
-    useHybridViewerStore().setOpacity(meshId, opacity);
+    hybridViewerStore.setOpacity(meshId, opacity);
   }
 }
 
