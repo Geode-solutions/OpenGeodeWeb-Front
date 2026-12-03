@@ -3,6 +3,7 @@ import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { entryWithBounds } from "@ogw_tests/unit/helpers/hybrid_parts";
 import { setBasemapOption } from "@ogw_tests/unit/helpers/basemap_option";
 import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
 import { useBackStore } from "@ogw_front/stores/back";
@@ -27,10 +28,6 @@ const FIRST_DATA = "a";
 const LOCAL_DATA = "b";
 const SECOND_DATA = "c";
 const DELETE_ROUTE = back_schemas.opengeodeweb_back.basemap.delete.$id;
-
-function fakeActor(bounds: number[]): unknown {
-  return { parts: { part: { polydata: { getBounds: () => bounds } } }, modelVisible: true };
-}
 
 interface Request {
   schema: { $id: string };
@@ -94,8 +91,8 @@ describe("basemap store", () => {
     const hybridViewerStore = useHybridViewerStore();
     hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(remoteRender);
     Object.assign(hybridViewerStore.hybridDb, {
-      [FIRST_DATA]: fakeActor(BOX_A),
-      [SECOND_DATA]: fakeActor(BOX_B),
+      [FIRST_DATA]: entryWithBounds(BOX_A),
+      [SECOND_DATA]: entryWithBounds(BOX_B),
     });
     return useBasemapStore();
   }
@@ -153,7 +150,7 @@ describe("basemap store", () => {
     const store = setup();
     // Data still in local coordinates would stretch the basemap far from the georeferenced data
     Object.assign(useHybridViewerStore().hybridDb, {
-      [LOCAL_DATA]: fakeActor([0, 1e9, 0, 1e9, -1e9, 0]),
+      [LOCAL_DATA]: entryWithBounds([0, 1e9, 0, 1e9, -1e9, 0]),
     });
     await store.setMaps(["satellite"]);
     const params: unknown = expect.objectContaining({
@@ -172,7 +169,7 @@ describe("basemap store", () => {
 
     // A re-align keeps the CRS but rebuilds the local actor at the new place
     Object.assign(useHybridViewerStore().hybridDb, {
-      [FIRST_DATA]: fakeActor([100, 110, 100, 120, -5, 5]),
+      [FIRST_DATA]: entryWithBounds([100, 110, 100, 120, -5, 5]),
     });
     await nextTick();
     await vi.advanceTimersByTimeAsync(REBUILD_DELAY);
@@ -343,7 +340,7 @@ describe("basemap store", () => {
 
     expect(backRequest).not.toHaveBeenCalled();
 
-    Object.assign(hybridDb, { [FIRST_DATA]: fakeActor(BOX_A) });
+    Object.assign(hybridDb, { [FIRST_DATA]: entryWithBounds(BOX_A) });
     await nextTick();
     await vi.advanceTimersByTimeAsync(REBUILD_DELAY);
 

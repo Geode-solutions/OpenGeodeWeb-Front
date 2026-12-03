@@ -47,6 +47,15 @@ function drawnCellColors(entry: HybridDbEntry): number[][] {
   );
 }
 
+// An entry whose geometry spans the given bounds: two points at opposite corners, joined by a line
+function entryWithBounds(bounds: readonly number[]): HybridDbEntry {
+  const [xMin = 0, xMax = 0, yMin = 0, yMax = 0, zMin = 0, zMax = 0] = bounds;
+  const polydata = vtkPolyData();
+  polydata.getPoints().setData(Float64Array.from([xMin, yMin, zMin, xMax, yMax, zMax]), 3);
+  polydata.getLines().setData(Uint32Array.from([2, 0, 1]));
+  return newHybridEntry({ part: { polydata, componentVisible: true, color: BLACK } }, true);
+}
+
 function entryOf(parts: Record<string, HybridPart>, modelVisible = true): HybridDbEntry {
   return newHybridEntry(parts, modelVisible);
 }
@@ -71,6 +80,7 @@ export {
   drawnCellColors,
   drawnHeights,
   entryOf,
+  entryWithBounds,
   partAlongZ,
   partWithCorner,
   partWithFaces,

@@ -1,0 +1,103 @@
+import { type EntrySources, entrySourcesOf } from "@ogw_internal/stores/hybrid_viewer/detail";
+import { LINE, MESH_ID, SURFACE } from "@ogw_tests/unit/helpers/hybrid_detail";
+import { RGB_MAX, drawnCellColors, requireEntry } from "@ogw_tests/unit/helpers/hybrid_parts";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { lightViewableAlongZ, useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { attributeColoring } from "@ogw_tests/unit/helpers/attribute_coloring";
+import { nextTick } from "vue";
+import { setupActivePinia } from "@ogw_tests/utils";
+import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useHybridViewerScene } from "@ogw_internal/stores/hybrid_viewer/scene";
+import { useModelComponentStyleMutations } from "@ogw_internal/stores/data_style/remote/model/common_mutations";
+
+vi.mock(import("@ogw_internal/stores/hybrid_viewer/detail"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  entrySourcesOf: vi.fn<typeof entrySourcesOf>(),
+}));
+
+vi.setConfig({ testTimeout: 10_000 });
+
+const BLUE = { red: 0, green: 0, blue: RGB_MAX, alpha: 1 };
+const GREEN = { red: 0, green: RGB_MAX, blue: 0, alpha: 1 };
+const BLUE_CELL = [0, 0, RGB_MAX];
+const GREEN_CELL = [0, RGB_MAX, 0];
+// Each test styles its own data: the styles cache empties only once the database is observed cleared
+const ATTRIBUTE_MESH = "attribute-mesh";
+const ATTRIBUTE_MODEL = "attribute-model";
+const RECOLORED_MODEL = "recolored-model";
+
+const meshSources: EntrySources = {
+  lightViewables: { [MESH_ID]: lightViewableAlongZ([0, 1]) },
+  hidden: new Set(),
+  isModel: false,
+  types: {},
+};
+
+const modelSources: EntrySources = {
+  lightViewables: { [SURFACE]: lightViewableAlongZ([0, 1]), [LINE]: lightViewableAlongZ([2, 3]) },
+  hidden: new Set(),
+  isModel: true,
+  types: { [SURFACE]: "Surface", [LINE]: "Line" },
+};
+
+describe("light view restyled from the data style store", () => {
+  setupActivePinia();
+
+  beforeEach(async () => {
+    useFakeRenderWindow();
+    useHybridViewerScene().clear();
+    await useDataStyleStore().clear();
+    vi.mocked(entrySourcesOf).mockReset();
+  });
+
+  test("a mesh colored by an attribute is drawn in its no-data color", async () => {
+    vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
+    const scene = useHybridViewerScene();
+    await scene.addItem(ATTRIBUTE_MESH);
+
+    await useDataStyleState().mutateStyle(ATTRIBUTE_MESH, {
+      polygons: { coloring: attributeColoring("polygon", BLUE) },
+    });
+    await nextTick();
+
+    expect(drawnCellColors(requireEntry(scene.hybridDb[ATTRIBUTE_MESH]))).toStrictEqual([
+      BLUE_CELL,
+    ]);
+  });
+
+  test("a model component colored by an attribute is drawn in its no-data color", async () => {
+    vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
+    const scene = useHybridViewerScene();
+    await scene.addItem(ATTRIBUTE_MODEL);
+
+    await useModelComponentStyleMutations().mutateComponentStyle(ATTRIBUTE_MODEL, SURFACE, {
+      coloring: attributeColoring("vertex", BLUE),
+    });
+    await nextTick();
+
+    expect(drawnCellColors(requireEntry(scene.hybridDb[ATTRIBUTE_MODEL]))[0]).toStrictEqual(
+      BLUE_CELL,
+    );
+  });
+
+  test("a component back to a constant color is drawn in it", async () => {
+    vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
+    const scene = useHybridViewerScene();
+    await scene.addItem(RECOLORED_MODEL);
+    const mutations = useModelComponentStyleMutations();
+    await mutations.mutateComponentStyle(RECOLORED_MODEL, SURFACE, {
+      coloring: attributeColoring("vertex", BLUE),
+    });
+    await nextTick();
+
+    await mutations.mutateComponentStyle(RECOLORED_MODEL, SURFACE, {
+      coloring: { active: "constant", constant: GREEN },
+    });
+    await nextTick();
+
+    expect(drawnCellColors(requireEntry(scene.hybridDb[RECOLORED_MODEL]))[0]).toStrictEqual(
+      GREEN_CELL,
+    );
+  });
+});

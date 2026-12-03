@@ -15,11 +15,13 @@ import { cancelRefine } from "./detail";
 import { setBackgroundColor } from "./scene_background";
 import { useSceneOverlays } from "./scene_overlays";
 import { useSceneStyles } from "./scene_styles";
+import { watchEntryStyles } from "./scene_style_watch";
 
 // Shared via createSharedComposable (rather than merged into the parent hybridViewer store) so sibling slices, e.g. camera.ts and ruler.ts, can read hybridDb/setZScaling directly without importing the parent store and creating a cycle. A Pinia store would work too but its $id/$patch/... properties would leak into the composed store's spread and collapse its inferred type.
 const useHybridViewerScene = createSharedComposable(() => {
   const hybridDb = reactive<HybridDb>({});
   const zScale = ref(1);
+  watchEntryStyles(hybridDb);
 
   async function addItem(dataId: DataId): Promise<void> {
     await addSceneActor(hybridDb, dataId, { zScale });

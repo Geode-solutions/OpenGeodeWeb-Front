@@ -39,13 +39,15 @@ function createHybridEntry(
   zScale: ZScale,
   previous: HybridDbEntry | undefined,
 ): HybridDbEntry {
-  const colors = partColors(dataId, sources);
+  const componentTypes = sources.isModel ? sources.types : undefined;
+  const colors = partColors(dataId, Object.keys(sources.lightViewables), componentTypes);
   const parts: Record<PartId, HybridPart> = {};
   for (const [partId, lightViewable] of Object.entries(sources.lightViewables)) {
     parts[partId] = createHybridPart(lightViewable, colors[partId] ?? WHITE);
   }
   // A rebuilt entry keeps the visibility of the data
   const entry = newHybridEntry(parts, previous?.modelVisible ?? true);
+  entry.componentTypes = componentTypes;
   entry.actor.setScale(1, 1, zScale);
   if (sources.isModel) {
     applyModelActorStyle(entry, dataId);

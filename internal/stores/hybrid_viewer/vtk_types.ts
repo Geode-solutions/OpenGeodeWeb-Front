@@ -49,8 +49,10 @@ interface HybridDbEntry {
   modelVisible: boolean;
   // The bounds of the exploded data in the viewer, undefined while compact
   explodedBounds: Bounds | undefined;
-  // Created the first time the points of the mesh are styled
+  // Created the first time the points of the mesh are shown
   pointsOverlay: PointsOverlay | undefined;
+  // The type of each component of a model, to restyle its parts; undefined for a mesh
+  componentTypes: Record<ModelComponentId, ModelComponentType> | undefined;
 }
 
 type HybridDb = Record<DataId, HybridDbEntry>;

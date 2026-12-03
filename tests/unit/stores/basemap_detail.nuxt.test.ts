@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { entryWithBounds } from "@ogw_tests/unit/helpers/hybrid_parts";
 import { setBasemapOption } from "@ogw_tests/unit/helpers/basemap_option";
 import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
 import { useBackStore } from "@ogw_front/stores/back";
@@ -214,10 +215,7 @@ describe("basemap detail store", () => {
       vi.fn().mockResolvedValue(undefined),
     );
     Object.assign(hybridViewerStore.hybridDb, {
-      [FIRST_DATA]: {
-        parts: { [FIRST_DATA]: { polydata: { getBounds: () => BASE_BOX } } },
-        modelVisible: true,
-      },
+      [FIRST_DATA]: entryWithBounds(BASE_BOX),
     });
     Object.assign(hybridViewerStore.camera_options, TOP_VIEW);
     hybridViewerStore.is_moving = false;

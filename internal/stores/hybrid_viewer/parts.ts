@@ -122,6 +122,7 @@ function newHybridEntry(parts: Record<PartId, HybridPart>, modelVisible: boolean
     modelVisible,
     explodedBounds: undefined,
     pointsOverlay: undefined,
+    componentTypes: undefined,
   };
   refreshEntryGeometry(entry);
   return entry;

@@ -1,4 +1,5 @@
 import type { HybridDbEntry, PartId } from "./vtk_types";
+import { applyEntryVisibility, setPartsColor } from "./parts";
 import {
   componentLightColors,
   modelBoxLightColor,
@@ -10,23 +11,23 @@ import {
 } from "@ogw_internal/stores/data_style/light/mesh/light_style";
 import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { EntrySources } from "./detail";
+import type { ModelComponentId } from "@ogw_front/types/identifiers";
+import type { ModelComponentType } from "@ogw_front/types/model";
 import { RGB_MAX } from "./constants";
-import { applyEntryVisibility } from "./parts";
 import { newPointsOverlay } from "./points_overlay";
 
 // The color of each part as the viewer draws it: a model component's color (its bounding box takes
 // The model's surfaces color), else the mesh's
 function partColors(
   dataId: DataId,
-  { lightViewables, isModel, types }: Readonly<EntrySources>,
+  partIds: readonly PartId[],
+  componentTypes: Readonly<Record<ModelComponentId, ModelComponentType>> | undefined,
 ): Record<PartId, ColorRGB> {
-  const partIds = Object.keys(lightViewables);
-  if (!isModel) {
+  if (!componentTypes) {
     const { color } = meshLightStyle(dataId);
     return Object.fromEntries(partIds.map((partId) => [partId, color]));
   }
-  const colors = componentLightColors(dataId, types);
+  const colors = componentLightColors(dataId, componentTypes);
   const boxColor = modelBoxLightColor(dataId);
   return Object.fromEntries(partIds.map((partId) => [partId, colors[partId] ?? boxColor]));
 }
@@ -70,4 +71,42 @@ function applyMeshOverlayStyles(entry: HybridDbEntry, meshId: DataId): void {
   applyEntryVisibility(entry);
 }
 
-export { applyMeshActorStyle, applyMeshOverlayStyles, applyModelActorStyle, partColors };
+// The light parts, actor and overlays take the styles stored now, e.g. after an attribute coloring changed
+function refreshEntryStyles(entry: HybridDbEntry, dataId: DataId): void {
+  const colors = partColors(dataId, Object.keys(entry.parts), entry.componentTypes);
+  for (const [partId, color] of Object.entries(colors)) {
+    setPartsColor(entry, [partId], color);
+  }
+  if (entry.componentTypes) {
+    applyModelActorStyle(entry, dataId);
+    return;
+  }
+  applyMeshActorStyle(entry, dataId);
+  const { points, edges } = meshOverlayStyles(dataId);
+  if (edges.color) {
+    entry.actor
+      .getProperty()
+      .setEdgeColor(
+        edges.color.red / RGB_MAX,
+        edges.color.green / RGB_MAX,
+        edges.color.blue / RGB_MAX,
+      );
+  }
+  const overlayProperty = entry.pointsOverlay?.actor.getProperty();
+  if (points.color && overlayProperty) {
+    overlayProperty.setColor(
+      points.color.red / RGB_MAX,
+      points.color.green / RGB_MAX,
+      points.color.blue / RGB_MAX,
+    );
+    overlayProperty.setOpacity(points.color.alpha);
+  }
+}
+
+export {
+  applyMeshActorStyle,
+  applyMeshOverlayStyles,
+  applyModelActorStyle,
+  partColors,
+  refreshEntryStyles,
+};
