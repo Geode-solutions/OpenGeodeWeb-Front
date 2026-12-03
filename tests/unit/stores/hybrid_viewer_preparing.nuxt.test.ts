@@ -27,11 +27,14 @@ describe("hybrid viewer preparing", () => {
 
     await preparing.prepareWhile(async () => {
       await Promise.resolve();
+
       expect(preparing.is_preparing.value).toBe(true);
     });
+
     expect(preparing.is_preparing.value).toBe(true);
 
     preparing.imageReceived(WIDTH, HEIGHT);
+
     expect(preparing.is_preparing.value).toBe(false);
   });
 
@@ -40,14 +43,17 @@ describe("hybrid viewer preparing", () => {
 
     preparing.prepareUntilResized();
     preparing.imageReceived(WIDTH, HEIGHT);
+
     expect(preparing.is_preparing.value).toBe(true);
 
     preparing.resizing(WIDTH / 2, HEIGHT);
     // Rendered before the resize, at the old size
     preparing.imageReceived(WIDTH, HEIGHT);
+
     expect(preparing.is_preparing.value).toBe(true);
 
     preparing.imageReceived(WIDTH / 2, HEIGHT);
+
     expect(preparing.is_preparing.value).toBe(false);
   });
 

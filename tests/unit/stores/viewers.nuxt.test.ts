@@ -199,6 +199,7 @@ describe("viewers store", () => {
     await viewersStore.closeViewer("viewer_1");
 
     const linksWhenDeleted = linksWhenSent.filter(([id]) => id === viewer.delete_viewer.$id);
+
     expect(linksWhenDeleted).toStrictEqual([[viewer.delete_viewer.$id, []]]);
   });
 

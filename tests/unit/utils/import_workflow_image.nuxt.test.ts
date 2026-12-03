@@ -59,7 +59,7 @@ describe("import file of a raster image", () => {
     const request = mockViewer();
 
     await expect(
-      importFile("image.og_img2d", geode_object_type, "viewer_1"),
+      importFile("image.og_img2d", geode_object_type),
     ).resolves.toStrictEqual([imageId]);
 
     const schemas = sentRequests(request).map(({ schema }) => schema);

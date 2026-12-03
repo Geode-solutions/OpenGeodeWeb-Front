@@ -69,7 +69,7 @@ describe("import progress in the object tree", () => {
     const { promise, resolve } = Promise.withResolvers<unknown>();
     request.mockReturnValueOnce(promise);
 
-    const importing = importFile("folder/surface.vtp", "PolygonalSurface3D", "viewer_1");
+    const importing = importFile("folder/surface.vtp", "PolygonalSurface3D");
 
     expect(useViewersStore().pendingImports).toStrictEqual([
       expect.objectContaining({
@@ -89,7 +89,7 @@ describe("import progress in the object tree", () => {
     const { request } = setup();
     request.mockRejectedValueOnce(new Error("conversion failed"));
 
-    await expect(importFile("broken.vtp", "PolygonalSurface3D", "viewer_1")).rejects.toThrow(
+    await expect(importFile("broken.vtp", "PolygonalSurface3D")).rejects.toThrow(
       "conversion failed",
     );
     expect(useViewersStore().pendingImports).toStrictEqual([]);
@@ -103,7 +103,7 @@ describe("import progress in the object tree", () => {
       loadingStates.push(isLoading("slow_surface"));
     });
 
-    await importFile("surface.vtp", "PolygonalSurface3D", "viewer_1");
+    await importFile("surface.vtp", "PolygonalSurface3D");
 
     expect(loadingStates).toStrictEqual([true]);
     expect(isLoading("slow_surface")).toBe(false);
@@ -114,7 +114,7 @@ describe("import progress in the object tree", () => {
     request.mockResolvedValueOnce({ data: [{ ...SURFACE, id: "broken_surface" }] });
     addHybridItem.mockRejectedValueOnce(new Error("viewer failed"));
 
-    await expect(importFile("surface.vtp", "PolygonalSurface3D", "viewer_1")).rejects.toThrow(
+    await expect(importFile("surface.vtp", "PolygonalSurface3D")).rejects.toThrow(
       "viewer failed",
     );
     expect(isLoading("broken_surface")).toBe(false);
