@@ -1,0 +1,20 @@
+import type { MeshId } from "@ogw_front/types/identifiers";
+import type { Opacity } from "@geode/opengeodeweb-viewer/schema_types";
+import { meshMainElement } from "@ogw_internal/stores/data_style/light/mesh/light_style";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+
+// The viewer gives the edges opacity to the mesh's main actor only when edges are its main element
+// (a curve); otherwise they style an overlay the light view does not draw
+export function useMeshEdgesOpacityLight(): {
+  showMeshEdgesOpacity: (meshId: MeshId, opacity: Opacity) => void;
+} {
+  const hybridViewerStore = useHybridViewerStore();
+
+  function showMeshEdgesOpacity(meshId: MeshId, opacity: Opacity): void {
+    if (meshMainElement(meshId) === "edges") {
+      hybridViewerStore.setOpacity(meshId, opacity);
+    }
+  }
+
+  return { showMeshEdgesOpacity };
+}

@@ -4,9 +4,8 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import { showMeshOpacity } from "@ogw_internal/stores/data_style/light/mesh/light_view";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMeshPolygonsCommonStyle } from "./common";
+import { useMeshPolygonsOpacityLight } from "@ogw_internal/stores/data_style/light/mesh/polygons/opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -18,7 +17,7 @@ export function useMeshPolygonsOpacityStyle(): {
   setMeshPolygonsOpacity: (meshId: MeshId, opacity: Opacity) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const meshPolygonsOpacityLight = useMeshPolygonsOpacityLight();
   const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle();
 
   function meshPolygonsConstantColor(meshId: MeshId): ColorRGBA | undefined {
@@ -37,7 +36,7 @@ export function useMeshPolygonsOpacityStyle(): {
       },
       {
         response_function: async () => {
-          showMeshOpacity(hybridViewerStore, meshId, "polygons", opacity);
+          meshPolygonsOpacityLight.showMeshPolygonsOpacity(meshId, opacity);
           const color = meshPolygonsConstantColor(meshId);
           if (color === undefined) {
             return undefined;

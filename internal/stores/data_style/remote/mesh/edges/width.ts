@@ -3,8 +3,8 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 import type { EdgeWidth } from "@geode/opengeodeweb-viewer/schema_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMeshEdgesCommonStyle } from "./common";
+import { useMeshEdgesWidthLight } from "@ogw_internal/stores/data_style/light/mesh/edges/width";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -15,7 +15,7 @@ export function useMeshEdgesWidthStyle(): {
   setMeshEdgesWidth: (meshId: MeshId, width: EdgeWidth) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const meshEdgesWidthLight = useMeshEdgesWidthLight();
   const meshEdgesCommonStyle = useMeshEdgesCommonStyle();
 
   function meshEdgesWidth(meshId: MeshId): EdgeWidth | undefined {
@@ -31,7 +31,7 @@ export function useMeshEdgesWidthStyle(): {
       },
       {
         response_function: async () => {
-          hybridViewerStore.setLineWidth(meshId, width);
+          meshEdgesWidthLight.showMeshEdgesWidth(meshId, width);
           const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesStyle(meshId, { width });
           return mutateResult;
         },

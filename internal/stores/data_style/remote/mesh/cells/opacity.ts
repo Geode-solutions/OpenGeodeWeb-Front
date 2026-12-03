@@ -4,9 +4,8 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import { showMeshOpacity } from "@ogw_internal/stores/data_style/light/mesh/light_view";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMeshCellsCommonStyle } from "./common";
+import { useMeshCellsOpacityLight } from "@ogw_internal/stores/data_style/light/mesh/cells/opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -18,7 +17,7 @@ export function useMeshCellsOpacityStyle(): {
   setMeshCellsOpacity: (meshId: MeshId, opacity: Opacity) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const meshCellsOpacityLight = useMeshCellsOpacityLight();
   const meshCellsCommonStyle = useMeshCellsCommonStyle();
 
   function meshCellsConstantColor(meshId: MeshId): ColorRGBA | undefined {
@@ -37,7 +36,7 @@ export function useMeshCellsOpacityStyle(): {
       },
       {
         response_function: async () => {
-          showMeshOpacity(hybridViewerStore, meshId, "cells", opacity);
+          meshCellsOpacityLight.showMeshCellsOpacity(meshId, opacity);
           const color = meshCellsConstantColor(meshId);
           if (color === undefined) {
             return undefined;

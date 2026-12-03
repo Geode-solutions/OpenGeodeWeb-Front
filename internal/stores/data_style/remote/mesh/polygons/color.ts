@@ -4,8 +4,7 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import { showMeshColor } from "@ogw_internal/stores/data_style/light/mesh/light_view";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useMeshPolygonsColorLight } from "@ogw_internal/stores/data_style/light/mesh/polygons/color";
 import { useMeshPolygonsCommonStyle } from "./common";
 import { useMeshPolygonsOpacityStyle } from "./opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -18,7 +17,7 @@ export function useMeshPolygonsColorStyle(): ReturnType<typeof useMeshPolygonsOp
   setMeshPolygonsColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const meshPolygonsColorLight = useMeshPolygonsColorLight();
   const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle();
 
   function meshPolygonsColor(meshId: MeshId): ColorRGBA | undefined {
@@ -34,7 +33,7 @@ export function useMeshPolygonsColorStyle(): ReturnType<typeof useMeshPolygonsOp
       },
       {
         response_function: async () => {
-          showMeshColor(hybridViewerStore, meshId, "polygons", color);
+          meshPolygonsColorLight.showMeshPolygonsColor(meshId, color);
           const mutateResult = await meshPolygonsCommonStyle.mutateMeshPolygonsColoring(meshId, {
             constant: color,
           });

@@ -1,0 +1,16 @@
+import type { EdgeWidth } from "@geode/opengeodeweb-viewer/schema_types";
+import type { MeshId } from "@ogw_front/types/identifiers";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+
+// The viewer gives the edges width to the main actor of every mesh
+export function useMeshEdgesWidthLight(): {
+  showMeshEdgesWidth: (meshId: MeshId, width: EdgeWidth) => void;
+} {
+  const hybridViewerStore = useHybridViewerStore();
+
+  function showMeshEdgesWidth(meshId: MeshId, width: EdgeWidth): void {
+    hybridViewerStore.setLineWidth(meshId, width);
+  }
+
+  return { showMeshEdgesWidth };
+}

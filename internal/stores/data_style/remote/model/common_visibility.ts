@@ -2,8 +2,8 @@ import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { ModelVisibilitySchema } from "./common_schemas";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelComponentsStyleMutation } from "./common_mutations";
+import { useModelTypeVisibilityLight } from "@ogw_internal/stores/data_style/light/model/common_visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 interface UseModelTypeVisibilityReturn {
@@ -18,7 +18,7 @@ interface UseModelTypeVisibilityReturn {
 function useModelTypeVisibility(): UseModelTypeVisibilityReturn {
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const modelTypeVisibilityLight = useModelTypeVisibilityLight();
   const { mutateComponentStyles } = useModelComponentsStyleMutation();
 
   async function setModelTypeVisibility(
@@ -42,7 +42,7 @@ function useModelTypeVisibility(): UseModelTypeVisibilityReturn {
         response_function: async () => {
           await mutateComponentStyles(modelId, componentIds, { visibility });
           // The light view shown while the camera moves follows the components too
-          hybridViewerStore.setComponentsVisibility(modelId, componentIds, visibility);
+          modelTypeVisibilityLight.showModelComponentsVisibility(modelId, componentIds, visibility);
         },
       },
     );

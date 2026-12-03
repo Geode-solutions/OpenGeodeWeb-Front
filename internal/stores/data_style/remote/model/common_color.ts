@@ -10,7 +10,7 @@ import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ResponseOf } from "@ogw_shared/utils/types.js";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useModelTypeColorLight } from "@ogw_internal/stores/data_style/light/model/common_color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 function isModelColorMode(value: ColoringType): value is ModelColorMode {
@@ -50,17 +50,14 @@ function constantColoring(color: ColorRGBA | undefined): StyleValues {
 
 // Stores the colors the viewer applied, the constant one or one per component otherwise, and shows them in the light view
 function colorResponseFunction(
-  hybridViewerStore: ReturnType<typeof useHybridViewerStore>,
+  modelTypeColorLight: ReturnType<typeof useModelTypeColorLight>,
   mutations: Readonly<ColorMutations>,
   { modelId, componentIds, color, activeColoring }: Readonly<ColorRequest>,
 ): (response: ResponseOf<ModelColorSchema>) => Promise<void> {
   return async ({ colors }) => {
     if (activeColoring === "constant") {
       if (color) {
-        hybridViewerStore.setComponentsColors(
-          modelId,
-          Object.fromEntries(componentIds.map((componentId) => [componentId, color])),
-        );
+        modelTypeColorLight.showModelComponentsColor(modelId, componentIds, color);
       }
       await mutations.mutateComponentStyles(modelId, componentIds, constantColoring(color));
       return;
@@ -68,12 +65,7 @@ function colorResponseFunction(
     if (colors.length === 0) {
       return;
     }
-    hybridViewerStore.setComponentsColors(
-      modelId,
-      Object.fromEntries(
-        colors.map((componentColor) => [componentColor.geode_id, componentColor.color]),
-      ),
-    );
+    modelTypeColorLight.showModelComponentsColors(modelId, colors);
     await mutations.bulkMutateComponentStylesPerComponent(
       modelId,
       colors.map((componentColor) => ({
@@ -87,7 +79,7 @@ function colorResponseFunction(
 function useModelTypeColor(): UseModelTypeColorReturn {
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const modelTypeColorLight = useModelTypeColorLight();
   const mutations: ColorMutations = {
     ...useModelComponentsStyleMutation(),
     ...useModelComponentsPerComponentStyleMutation(),
@@ -123,7 +115,7 @@ function useModelTypeColor(): UseModelTypeColorReturn {
     return viewerStore.request(
       { schema, params },
       {
-        response_function: colorResponseFunction(hybridViewerStore, mutations, {
+        response_function: colorResponseFunction(modelTypeColorLight, mutations, {
           modelId,
           componentIds,
           color,

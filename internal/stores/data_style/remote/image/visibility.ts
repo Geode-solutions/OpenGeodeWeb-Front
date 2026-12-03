@@ -5,7 +5,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 // Local imports
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useImageVisibilityLight } from "@ogw_internal/stores/data_style/light/image/visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -16,7 +16,7 @@ export function useImageVisibilityStyle(): {
   setImageVisibility: (imageId: ImageId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const imageVisibilityLight = useImageVisibilityLight();
   const dataStyleState = useDataStyleState();
 
   function imageVisibility(imageId: ImageId): Visibility | undefined {
@@ -29,7 +29,7 @@ export function useImageVisibilityStyle(): {
       { schema, params },
       {
         response_function: async () => {
-          hybridViewerStore.setVisibility(imageId, visibility);
+          imageVisibilityLight.showImageVisibility(imageId, visibility);
           const mutatedId = await dataStyleState.mutateStyle(imageId, { visibility });
           return mutatedId;
         },

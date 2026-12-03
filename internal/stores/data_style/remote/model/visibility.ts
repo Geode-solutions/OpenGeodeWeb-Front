@@ -2,9 +2,9 @@ import type { ComponentStyleFunctions } from "./visibility_dispatch";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelComponentsVisibilityGetters } from "./visibility_getters";
 import { useModelComponentsVisibilitySetters } from "./visibility_components";
+import { useModelVisibilityLight } from "@ogw_internal/stores/data_style/light/model/visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -20,7 +20,7 @@ function useModelVisibilityStyle(
   componentStyleFunctions: ComponentStyleFunctions,
 ): UseModelVisibilityStyleReturn {
   const dataStyleState = useDataStyleState();
-  const hybridViewerStore = useHybridViewerStore();
+  const modelVisibilityLight = useModelVisibilityLight();
   const viewerStore = useViewerStore();
   function modelVisibility(modelId: ModelId): Visibility | undefined {
     return dataStyleState.getStyle(modelId).visibility;
@@ -38,7 +38,7 @@ function useModelVisibilityStyle(
       },
       {
         response_function: async () => {
-          hybridViewerStore.setVisibility(modelId, visibility);
+          modelVisibilityLight.showModelVisibility(modelId, visibility);
           await dataStyleState.mutateStyle(modelId, {
             visibility,
           });

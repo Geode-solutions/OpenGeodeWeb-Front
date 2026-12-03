@@ -13,7 +13,7 @@ import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { sceneStyleDb } from "@ogw_internal/database/accessors";
 import { toViewerColor } from "@ogw_front/composables/viewer_reset";
 import { useDataStyleState } from "./state";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useSceneLight } from "@ogw_internal/stores/data_style/light/scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -30,7 +30,7 @@ export function useSceneStyle(): {
   importSceneStyle: (snapshot: SceneStyle | undefined) => Promise<void>;
 } {
   const viewerStore = useViewerStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const sceneLight = useSceneLight();
   const { sceneStyle } = useDataStyleState();
   const sceneStyleTable = sceneStyleDb();
 
@@ -86,7 +86,7 @@ export function useSceneStyle(): {
   }
 
   async function setSceneBackgroundColor(color: ColorRGBA): Promise<void> {
-    await hybridViewerStore.setBackgroundColor(toViewerColor(color));
+    await sceneLight.showSceneBackgroundColor(color);
     await saveSceneStyle({ background_color: color });
   }
 

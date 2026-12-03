@@ -3,9 +3,8 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
-import { showMeshVisibility } from "@ogw_internal/stores/data_style/light/mesh/light_view";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMeshEdgesCommonStyle } from "./common";
+import { useMeshEdgesVisibilityLight } from "@ogw_internal/stores/data_style/light/mesh/edges/visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -16,7 +15,7 @@ export function useMeshEdgesVisibilityStyle(): {
   setMeshEdgesVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const meshEdgesVisibilityLight = useMeshEdgesVisibilityLight();
   const meshEdgesCommonStyle = useMeshEdgesCommonStyle();
 
   function meshEdgesVisibility(meshId: MeshId): Visibility | undefined {
@@ -32,7 +31,7 @@ export function useMeshEdgesVisibilityStyle(): {
       },
       {
         response_function: async () => {
-          showMeshVisibility(hybridViewerStore, meshId, "edges", visibility);
+          meshEdgesVisibilityLight.showMeshEdgesVisibility(meshId, visibility);
           const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesStyle(meshId, {
             visibility,
           });

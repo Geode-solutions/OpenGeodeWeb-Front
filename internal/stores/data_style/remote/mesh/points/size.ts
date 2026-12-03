@@ -4,8 +4,8 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 // Local imports
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { PointSize } from "@geode/opengeodeweb-viewer/schema_types";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMeshPointsCommonStyle } from "./common";
+import { useMeshPointsSizeLight } from "@ogw_internal/stores/data_style/light/mesh/points/size";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -16,7 +16,7 @@ export function useMeshPointsSizeStyle(): {
   setMeshPointsSize: (meshId: MeshId, size: PointSize) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const meshPointsSizeLight = useMeshPointsSizeLight();
   const meshPointsCommonStyle = useMeshPointsCommonStyle();
 
   function meshPointsSize(meshId: MeshId): PointSize | undefined {
@@ -32,7 +32,7 @@ export function useMeshPointsSizeStyle(): {
       },
       {
         response_function: async () => {
-          hybridViewerStore.setPointSize(meshId, size);
+          meshPointsSizeLight.showMeshPointsSize(meshId, size);
           const mutateResult = await meshPointsCommonStyle.mutateMeshPointsStyle(meshId, { size });
           return mutateResult;
         },

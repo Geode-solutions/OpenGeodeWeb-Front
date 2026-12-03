@@ -4,9 +4,8 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 // Local imports
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
-import { showMeshVisibility } from "@ogw_internal/stores/data_style/light/mesh/light_view";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMeshPolyhedraCommonStyle } from "./common";
+import { useMeshPolyhedraVisibilityLight } from "@ogw_internal/stores/data_style/light/mesh/polyhedra/visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -17,7 +16,7 @@ export function useMeshPolyhedraVisibilityStyle(): {
   setMeshPolyhedraVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const meshPolyhedraVisibilityLight = useMeshPolyhedraVisibilityLight();
   const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle();
 
   function meshPolyhedraVisibility(meshId: MeshId): Visibility | undefined {
@@ -36,7 +35,7 @@ export function useMeshPolyhedraVisibilityStyle(): {
       },
       {
         response_function: async () => {
-          showMeshVisibility(hybridViewerStore, meshId, "polyhedra", visibility);
+          meshPolyhedraVisibilityLight.showMeshPolyhedraVisibility(meshId, visibility);
           const mutation_result = await meshPolyhedraCommonStyle.mutateMeshPolyhedraStyle(meshId, {
             visibility,
           });

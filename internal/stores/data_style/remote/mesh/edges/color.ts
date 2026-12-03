@@ -4,8 +4,7 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import { showMeshColor } from "@ogw_internal/stores/data_style/light/mesh/light_view";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useMeshEdgesColorLight } from "@ogw_internal/stores/data_style/light/mesh/edges/color";
 import { useMeshEdgesCommonStyle } from "./common";
 import { useMeshEdgesOpacityStyle } from "./opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -18,7 +17,7 @@ export function useMeshEdgesColorStyle(): ReturnType<typeof useMeshEdgesOpacityS
   setMeshEdgesColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const meshEdgesColorLight = useMeshEdgesColorLight();
   const meshEdgesCommonStyle = useMeshEdgesCommonStyle();
 
   function meshEdgesColor(meshId: MeshId): ColorRGBA | undefined {
@@ -34,7 +33,7 @@ export function useMeshEdgesColorStyle(): ReturnType<typeof useMeshEdgesOpacityS
       },
       {
         response_function: async () => {
-          showMeshColor(hybridViewerStore, meshId, "edges", color);
+          meshEdgesColorLight.showMeshEdgesColor(meshId, color);
           const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesColoring(meshId, {
             constant: color,
           });

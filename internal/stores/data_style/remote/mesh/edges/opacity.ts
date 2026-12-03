@@ -4,9 +4,8 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import { showMeshOpacity } from "@ogw_internal/stores/data_style/light/mesh/light_view";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMeshEdgesCommonStyle } from "./common";
+import { useMeshEdgesOpacityLight } from "@ogw_internal/stores/data_style/light/mesh/edges/opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -18,7 +17,7 @@ export function useMeshEdgesOpacityStyle(): {
   setMeshEdgesOpacity: (meshId: MeshId, opacity: Opacity) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const meshEdgesOpacityLight = useMeshEdgesOpacityLight();
   const meshEdgesCommonStyle = useMeshEdgesCommonStyle();
 
   function meshEdgesConstantColor(meshId: MeshId): ColorRGBA | undefined {
@@ -37,7 +36,7 @@ export function useMeshEdgesOpacityStyle(): {
       },
       {
         response_function: async () => {
-          showMeshOpacity(hybridViewerStore, meshId, "edges", opacity);
+          meshEdgesOpacityLight.showMeshEdgesOpacity(meshId, opacity);
           const color = meshEdgesConstantColor(meshId);
           if (color === undefined) {
             return undefined;
