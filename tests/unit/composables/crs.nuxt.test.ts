@@ -17,6 +17,16 @@ vi.setConfig({ testTimeout: 10_000 });
 // Hoisted with vi.mock, so the reloadObject mock can record its call order
 const { calls } = vi.hoisted(() => ({ calls: [] as string[] }));
 
+// The stored detail of the moved data is dropped before its actor is rebuilt
+vi.mock(import("@ogw_internal/stores/data/model/light_viewables"), () => ({
+  clearComponentLightViewables: vi.fn<() => Promise<void>>().mockImplementation(async () => {
+    calls.push("clear");
+    await Promise.resolve();
+  }),
+  getComponentLightViewables: vi.fn<() => Promise<Record<string, string>>>().mockResolvedValue({}),
+  setComponentLightViewables: vi.fn<() => Promise<void>>().mockResolvedValue(),
+}));
+
 vi.mock(import("@ogw_front/utils/reload_object"), () => ({
   reloadObject: vi.fn<typeof reloadObject>().mockImplementation(async () => {
     calls.push("reload");
@@ -41,7 +51,15 @@ describe("useCrs composable", () => {
     );
     // The actor is rebuilt from the moved geometry before the CRS is stored: a basemap built
     // On the new CRS must never read the previous coordinates
-    expect(calls).toStrictEqual(["request", "update", "reload", "update", "focus"]);
+    expect(calls).toStrictEqual([
+      "request",
+      "clear",
+      "update",
+      "reload",
+      "update",
+      "focus",
+      "refine",
+    ]);
     expect(vi.mocked(useDataStore().updateItem).mock.calls).toStrictEqual([
       ["item-1", { binary_light_viewable: "light" }],
       ["item-1", { crs: LAMBERT }],
@@ -54,7 +72,7 @@ describe("useCrs composable", () => {
   test("convertCrs without focus does not move the camera", async () => {
     await useCrs().convertCrs(item, LAMBERT, { focus: false });
 
-    expect(calls).toStrictEqual(["request", "update", "reload", "update"]);
+    expect(calls).toStrictEqual(["request", "clear", "update", "reload", "update", "refine"]);
     expect(focusCameraOnObject).not.toHaveBeenCalled();
   });
 
@@ -85,7 +103,15 @@ describe("useCrs composable", () => {
         },
       }),
     );
-    expect(calls).toStrictEqual(["request", "update", "reload", "update", "focus"]);
+    expect(calls).toStrictEqual([
+      "request",
+      "clear",
+      "update",
+      "reload",
+      "update",
+      "focus",
+      "refine",
+    ]);
   });
 
   test("alignCrs aligns the linked items in the same request", async () => {
@@ -114,13 +140,17 @@ describe("useCrs composable", () => {
     // The camera focuses on the aligned item only, once every item is reloaded
     expect(calls).toStrictEqual([
       "request",
+      "clear",
       "update",
       "reload",
       "update",
+      "refine",
+      "clear",
       "update",
       "reload",
       "update",
       "focus",
+      "refine",
     ]);
   });
 
@@ -145,13 +175,17 @@ describe("useCrs composable", () => {
     expect(useDataStore().updateItem).toHaveBeenCalledWith("item-2", { crs: LAMBERT });
     expect(calls).toStrictEqual([
       "request",
+      "clear",
       "update",
       "reload",
       "update",
+      "refine",
+      "clear",
       "update",
       "reload",
       "update",
       "focus",
+      "refine",
     ]);
   });
 });

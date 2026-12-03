@@ -1,69 +1,134 @@
-import type { HybridDb, HybridDbEntry } from "./vtk_types";
+import type { ColorRGB, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
+import { type EntrySources, cancelRefine, entrySourcesOf, refineSceneItem } from "./detail";
+import type { HybridDb, HybridDbEntry, HybridPart, PartId, vtkRenderer } from "./vtk_types";
+import { applyMeshActorStyle, applyModelActorStyle, partColors } from "./entry_styles";
+import {
+  newHybridEntry,
+  setEntryExplodedBounds,
+  setEntryModelVisibility,
+  setPartsComponentVisibility,
+} from "./parts";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
-import { ACTOR_COLOR } from "./constants";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { LightViewable } from "@ogw_front/types/data";
-import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
+import type { Ref } from "vue";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { base64ToArrayBuffer } from "./base64";
-import { useDataStore } from "@ogw_front/stores/data";
-import { newInstance as vtkActor } from "@kitware/vtk.js/Rendering/Core/Actor";
-import { newInstance as vtkMapper } from "@kitware/vtk.js/Rendering/Core/Mapper";
 import type vtkPolyData from "@kitware/vtk.js/Common/DataModel/PolyData";
 import { newInstance as vtkXMLPolyDataReader } from "@kitware/vtk.js/IO/XML/XMLPolyDataReader";
 
-async function fetchBinaryLightViewable(dataId: DataId): Promise<LightViewable | undefined> {
-  const dataStore = useDataStore();
-  const isViewable = await dataStore.fetchIsViewable(dataId);
-  if (!isViewable) {
-    return undefined;
-  }
-  const value = await dataStore.item(dataId);
-  return value.binary_light_viewable;
-}
+const WHITE: ColorRGB = { red: 255, green: 255, blue: 255 };
 
-function createHybridDbEntry(binaryLightViewable: LightViewable, zScale: ZScale): HybridDbEntry {
+function createHybridPart(binaryLightViewable: LightViewable, color: ColorRGB): HybridPart {
   const reader = vtkXMLPolyDataReader();
   reader.parseAsArrayBuffer(base64ToArrayBuffer(binaryLightViewable));
-  const actor = vtkActor();
-  const mapper = vtkMapper();
   // oxlint-disable-next-line no-unsafe-type-assertion -- vtk.js's algorithm interface types getOutputData as `any`; this reader always produces polydata.
   const polydata = reader.getOutputData(0) as unknown as vtkPolyData;
-  mapper.setInputData(polydata);
-  const property = actor.getProperty();
-  property.setColor(ACTOR_COLOR);
-  actor.setMapper(mapper);
-  actor.setScale(1, 1, zScale);
-  const compactPoints = Float64Array.from(polydata.getPoints().getData());
-  return { actor, polydata, mapper, compactPoints };
+  return { polydata, componentVisible: true, color };
 }
 
-// The scene z-scaling also applies to actors added after it was set
-async function addSceneActor(hybridDb: HybridDb, dataId: DataId, zScale: ZScale): Promise<void> {
-  const { genericRenderWindow } = useHybridViewerCore();
-  if (!genericRenderWindow.value) {
-    return;
+// Styles are read here, once the geometry has loaded, so a change made during the load is drawn.
+function createHybridEntry(
+  dataId: DataId,
+  sources: Readonly<EntrySources>,
+  zScale: ZScale,
+  previous: HybridDbEntry | undefined,
+): HybridDbEntry {
+  const colors = partColors(dataId, sources);
+  const parts: Record<PartId, HybridPart> = {};
+  for (const [partId, lightViewable] of Object.entries(sources.lightViewables)) {
+    parts[partId] = createHybridPart(lightViewable, colors[partId] ?? WHITE);
   }
-  const binaryLightViewable = await fetchBinaryLightViewable(dataId);
-  if (binaryLightViewable === undefined) {
-    return;
+  // A rebuilt entry keeps the visibility of the data
+  const entry = newHybridEntry(parts, previous?.modelVisible ?? true);
+  if (sources.isModel) {
+    applyModelActorStyle(entry, dataId);
+  } else {
+    applyMeshActorStyle(entry, dataId);
   }
-  const entry = createHybridDbEntry(binaryLightViewable, zScale);
-  const renderer = genericRenderWindow.value.getRenderer();
-  // Replacing an actor keeps the camera where the user left it
-  const isFirst = !hybridDb[dataId] && renderer.getActors().length === 0;
-  if (hybridDb[dataId]) {
-    renderer.removeActor(hybridDb[dataId].actor);
+  entry.actor.setScale(1, 1, zScale);
+  setPartsComponentVisibility(entry, sources.hidden, false);
+  return entry;
+}
+
+// The latest add or removal of each data.
+// An add whose geometry loaded after a later add or removal of the same data is dropped.
+const sceneGenerations = new Map<DataId, number>();
+let lastGeneration = 0;
+
+function nextGeneration(dataId: DataId): number {
+  lastGeneration += 1;
+  sceneGenerations.set(dataId, lastGeneration);
+  return lastGeneration;
+}
+
+// Replacing an actor keeps the camera where the user left it
+function replaceActor(
+  renderer: vtkRenderer,
+  previous: HybridDbEntry | undefined,
+  entry: HybridDbEntry,
+): void {
+  const isFirst = !previous && renderer.getActors().length === 0;
+  if (previous) {
+    renderer.removeActor(previous.actor);
   }
   renderer.addActor(entry.actor);
   if (isFirst) {
     renderer.resetCamera();
   }
+}
+
+interface AddOptions {
+  // Read once the geometry is loaded, so a z-scaling set meanwhile applies
+  zScale: Readonly<Ref<ZScale>>;
+  // A rebuild of the same geometry (the detail replacing the bounding box) stays exploded
+  keepExplode?: boolean;
+}
+
+// The scene z-scaling also applies to actors added after it was set
+async function addSceneActor(
+  hybridDb: HybridDb,
+  dataId: DataId,
+  { zScale, keepExplode = false }: Readonly<AddOptions>,
+): Promise<void> {
+  const { genericRenderWindow } = useHybridViewerCore();
+  if (!genericRenderWindow.value) {
+    return;
+  }
+  const generation = nextGeneration(dataId);
+  const sources = await entrySourcesOf(dataId);
+  if (sceneGenerations.get(dataId) !== generation) {
+    return;
+  }
+  if (Object.keys(sources.lightViewables).length === 0) {
+    return;
+  }
+  const previous = hybridDb[dataId];
+  const entry = createHybridEntry(dataId, sources, zScale.value, previous);
+  if (keepExplode && previous?.explodedBounds) {
+    setEntryExplodedBounds(entry, previous.explodedBounds);
+  }
+  replaceActor(requireRenderWindow(genericRenderWindow).getRenderer(), previous, entry);
   hybridDb[dataId] = entry;
+}
+
+// The bounding box shown first is replaced by the simplified light viewable once computed.
+// Same geometry, more detail: the data stays exploded.
+async function refineSceneActor(
+  hybridDb: HybridDb,
+  dataId: DataId,
+  zScale: Readonly<Ref<ZScale>>,
+): Promise<void> {
+  async function rebuild(id: DataId): Promise<void> {
+    await addSceneActor(hybridDb, id, { zScale, keepExplode: true });
+  }
+  await refineSceneItem(dataId, { isInScene: (id) => hybridDb[id] !== undefined, rebuild });
 }
 
 function removeSceneActor(hybridDb: HybridDb, dataId: DataId): void {
   const { genericRenderWindow } = useHybridViewerCore();
+  nextGeneration(dataId);
+  cancelRefine(dataId);
   if (!hybridDb[dataId]) {
     return;
   }
@@ -79,13 +144,33 @@ function setSceneActorVisibility(hybridDb: HybridDb, dataId: DataId, visibility:
   if (!hybridDb[dataId]) {
     return;
   }
-  hybridDb[dataId].actor.setVisibility(visibility);
+  setEntryModelVisibility(hybridDb[dataId], visibility);
+  const renderWindow = requireRenderWindow(genericRenderWindow).getRenderWindow();
+  renderWindow.render();
+}
+
+function setSceneComponentsVisibility(
+  hybridDb: HybridDb,
+  modelId: DataId,
+  componentIds: readonly PartId[],
+  visibility: Visibility,
+): void {
+  const { genericRenderWindow } = useHybridViewerCore();
+  if (!hybridDb[modelId]) {
+    return;
+  }
+  setPartsComponentVisibility(hybridDb[modelId], componentIds, visibility);
   const renderWindow = requireRenderWindow(genericRenderWindow).getRenderWindow();
   renderWindow.render();
 }
 
 function clearSceneActors(hybridDb: HybridDb): void {
   const { genericRenderWindow } = useHybridViewerCore();
+  // Pending adds no longer match any generation, pending details are ignored
+  sceneGenerations.clear();
+  for (const dataId of Object.keys(hybridDb)) {
+    cancelRefine(dataId);
+  }
   const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
   for (const actor of renderer.getActors()) {
     renderer.removeActor(actor);
@@ -97,4 +182,12 @@ function clearSceneActors(hybridDb: HybridDb): void {
   }
 }
 
-export { addSceneActor, clearSceneActors, removeSceneActor, setSceneActorVisibility };
+export {
+  addSceneActor,
+  clearSceneActors,
+  createHybridPart,
+  refineSceneActor,
+  removeSceneActor,
+  setSceneActorVisibility,
+  setSceneComponentsVisibility,
+};

@@ -12,6 +12,7 @@ import type { CameraOptions } from "./vtk_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { animateCameraOrientation } from "./camera_orientation";
+import { entrySceneBounds } from "./parts";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -99,8 +100,9 @@ const useHybridViewerCamera = createSharedComposable(() => {
       return;
     }
     const viewerStore = useViewerStore();
-    let bounds: [number, number, number, number, number, number] =
-      hybridDb[dataId].actor.getBounds();
+    let bounds: [number, number, number, number, number, number] = entrySceneBounds(
+      hybridDb[dataId],
+    );
     if (block_ids.length > 0) {
       const response = await viewerStore.request({
         schema: viewer_schemas.opengeodeweb_viewer.model.get_blocks_bounds,

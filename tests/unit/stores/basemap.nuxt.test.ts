@@ -29,7 +29,7 @@ const SECOND_DATA = "c";
 const DELETE_ROUTE = back_schemas.opengeodeweb_back.basemap.delete.$id;
 
 function fakeActor(bounds: number[]): unknown {
-  return { polydata: { getBounds: () => bounds } };
+  return { parts: { part: { polydata: { getBounds: () => bounds } } }, modelVisible: true };
 }
 
 interface Request {

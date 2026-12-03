@@ -5,7 +5,7 @@ import {
   alignCameraToMainCamera,
   computeSceneBoundsInfo,
   followsSceneCenter,
-  resolveActiveActors,
+  resolveActiveEntries,
 } from "@ogw_front/utils/clipping_planes";
 import {
   type ClippingPlane,
@@ -19,6 +19,7 @@ import type { Coordinates } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataIdentified } from "@ogw_front/types/identifiers";
 import type { vtkGenericRenderWindow as GenericRenderWindowInstance } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
+import { entrySceneBounds } from "@ogw_internal/stores/hybrid_viewer/parts";
 import type { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import type { vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 import { newInstance as vtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
@@ -58,12 +59,12 @@ function useClippingPlanesWidget({
 
   function getSceneBoundsInfo(): SceneBoundsInfo {
     return computeSceneBoundsInfo(
-      resolveActiveActors(
+      resolveActiveEntries(
         targetAllVisible.value,
         allItems.value,
         selectedDatasetIds.value,
         hybridViewerStore.hybridDb,
-      ),
+      ).map((entry) => entrySceneBounds(entry)),
     );
   }
   function getSceneCenter(): Readonly<Coordinates> {

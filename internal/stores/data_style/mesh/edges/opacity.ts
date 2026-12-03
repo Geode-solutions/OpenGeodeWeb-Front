@@ -4,6 +4,7 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
+import { showMeshColorChange } from "@ogw_internal/stores/data_style/mesh/light_view";
 import { useMeshEdgesCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -34,6 +35,7 @@ export function useMeshEdgesOpacityStyle(): {
       },
       {
         response_function: async () => {
+          showMeshColorChange(meshId, "edges", { opacity });
           const color = meshEdgesConstantColor(meshId);
           if (color === undefined) {
             return undefined;

@@ -11,6 +11,10 @@ const POSITION_X = 110;
 const POSITION_Y = 120;
 const POSITION_Z = 50;
 const Z_SCALE_RATIO = 3;
+const PART_Z = 5;
+const DATA_Z_MAX = 7;
+const DATA_EXPLODED_Z_MAX = 14;
+const PART_EXPLODED_Z = 10;
 
 describe("followZScaling helper", () => {
   test("keeps the focused point under the camera when the scene is stretched along z", () => {
@@ -67,7 +71,12 @@ describe("explodeAlongZ helper", () => {
     ]);
     const points = new Float32Array(compactPoints.length);
 
-    explodeAlongZ(compactPoints, points, [0, 1, 0, 1, EXPLODED_Z_MIN, EXPLODED_Z_MAX]);
+    explodeAlongZ(
+      compactPoints,
+      points,
+      [0, 1, 0, 1, EXPLODED_Z_MIN, EXPLODED_Z_MAX],
+      [0, COMPACT_Z_MAX],
+    );
 
     const middleZ = (EXPLODED_Z_MIN + EXPLODED_Z_MAX) / 2;
 
@@ -88,9 +97,18 @@ describe("explodeAlongZ helper", () => {
     const compactPoints = Float64Array.from([1, 2, 0, 3, 4, COMPACT_Z_MAX]);
     const points = new Float64Array(compactPoints.length);
 
-    explodeAlongZ(compactPoints, points, [1, 3, 2, 4, 0, COMPACT_Z_MAX]);
+    explodeAlongZ(compactPoints, points, [1, 3, 2, 4, 0, COMPACT_Z_MAX], [0, COMPACT_Z_MAX]);
 
     expect([...points]).toStrictEqual([...compactPoints]);
+  });
+
+  test("stretches a part over the z range of its whole data", () => {
+    const compactPoints = Float64Array.from([0, 0, PART_Z]);
+    const points = new Float64Array(compactPoints.length);
+
+    explodeAlongZ(compactPoints, points, [0, 1, 0, 1, 0, DATA_EXPLODED_Z_MAX], [0, DATA_Z_MAX]);
+
+    expect([...points]).toStrictEqual([0, 0, PART_EXPLODED_Z]);
   });
 });
 

@@ -8,6 +8,7 @@ import {
 } from "@ogw_internal/stores/data_style/model/points/component";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { PointSize } from "@geode/opengeodeweb-viewer/schema_types";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelPointsCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -38,6 +39,7 @@ export function useModelPointsSizeStyle(): {
       },
       {
         response_function: async () => {
+          useHybridViewerStore().setPointSize(modelId, size);
           const [mutateResult] = await Promise.all([
             modelPointsCommonStyle.mutateModelPointsStyle(modelId, { size }),
             ...componentsPointsStyles.map(async (pointsStyle) => {

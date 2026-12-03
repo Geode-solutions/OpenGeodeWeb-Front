@@ -214,7 +214,10 @@ describe("basemap detail store", () => {
       vi.fn().mockResolvedValue(undefined),
     );
     Object.assign(hybridViewerStore.hybridDb, {
-      [FIRST_DATA]: { polydata: { getBounds: () => BASE_BOX } },
+      [FIRST_DATA]: {
+        parts: { [FIRST_DATA]: { polydata: { getBounds: () => BASE_BOX } } },
+        modelVisible: true,
+      },
     });
     Object.assign(hybridViewerStore.camera_options, TOP_VIEW);
     hybridViewerStore.is_moving = false;

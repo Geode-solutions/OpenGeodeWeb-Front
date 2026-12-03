@@ -31,6 +31,15 @@ async function addToViewerWhenViewable(
   return useHybridViewerStore().addItem(item.data_id);
 }
 
+// The simplified light viewable takes a while: the import does not wait for it
+async function refineWhenShown(item: NewDataItem, shown: Promise<unknown>): Promise<void> {
+  await shown;
+  if (!(await useDataStore().fetchIsViewable(item.data_id))) {
+    return;
+  }
+  await useHybridViewerStore().refineItem(item.data_id);
+}
+
 async function applyStyleWhenReady(item: NewDataItem, ready: Promise<unknown>): Promise<unknown> {
   await ready;
   if (!(await useDataStore().fetchIsViewable(item.data_id))) {
@@ -92,6 +101,10 @@ async function importDataItem(item: NewDataItem): Promise<DataId> {
     addViewerTask,
     applyStyleTask,
   ]);
+  // The detail is stored on the component rows: they must exist first
+  // A failed detail leaves the bounding box shown; the back store reports the error
+  // oxlint-disable-next-line promise/prefer-await-to-then -- fire-and-forget: the import does not wait for the detail.
+  refineWhenShown(item, Promise.all([addViewerTask, addDataComponentsTask])).catch(() => undefined);
   return item.data_id;
 }
 // Every item comes through here: from the back-end, which still names its data id `id`, or from a project
