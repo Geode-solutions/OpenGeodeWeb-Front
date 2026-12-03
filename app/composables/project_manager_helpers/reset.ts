@@ -1,5 +1,6 @@
 import { releaseViewerDatabase } from "@ogw_front/composables/project_manager_helpers/viewer_session";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
+import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -20,6 +21,7 @@ async function resetProject(): Promise<void> {
   await dataStore.clear();
   crsStore.reset();
   basemapStore.reset();
+  await useCameraManagerStore().reset();
 }
 
 export { resetProject };

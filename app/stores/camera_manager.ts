@@ -7,6 +7,12 @@ import { cameraPositionsDb } from "@ogw_internal/database/accessors.js";
 import { liveObservable } from "@ogw_front/utils/live_observable";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useObservable } from "@vueuse/rxjs";
+
+// What a project saves of the camera manager: the camera positions the user saved
+interface CameraManagerSnapshot {
+  positions: CameraPositionRecord[];
+}
+
 // oxlint-disable-next-line max-lines-per-function
 export const useCameraManagerStore = defineStore("cameraManager", () => {
   // Keyed by an auto-incremented number
@@ -58,6 +64,20 @@ export const useCameraManagerStore = defineStore("cameraManager", () => {
     await cameraPositionsTable.update(id, { name: newName });
   }
 
+  async function exportStores(): Promise<CameraManagerSnapshot> {
+    return { positions: await cameraPositionsTable.toArray() };
+  }
+
+  // A project saved before the camera positions were has none: the positions of the previous project are forgotten
+  async function importStores(snapshot: CameraManagerSnapshot | undefined): Promise<void> {
+    await cameraPositionsTable.clear();
+    await cameraPositionsTable.bulkPut(snapshot?.positions ?? []);
+  }
+
+  async function reset(): Promise<void> {
+    await cameraPositionsTable.clear();
+  }
+
   return {
     refAllCameraPositions,
     getCameraPosition,
@@ -65,5 +85,10 @@ export const useCameraManagerStore = defineStore("cameraManager", () => {
     restoreCameraPosition,
     deleteCameraPosition,
     renameCameraPosition,
+    exportStores,
+    importStores,
+    reset,
   };
 });
+
+export type { CameraManagerSnapshot };
