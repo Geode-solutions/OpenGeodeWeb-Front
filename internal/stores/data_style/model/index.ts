@@ -1,7 +1,9 @@
 import type { ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { ComputedRef } from "vue";
+import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
+import { useImplicitModelDefaultStyle } from "./implicit";
 import { useModelBlocksStyle } from "./blocks";
 import { useModelColorStyle } from "./color";
 import { useModelCornersStyle } from "./corners";
@@ -23,6 +25,10 @@ type UseModelStyleReturn = ReturnType<typeof useModelColorStyle> &
     visibleMeshComponents: (modelId: ModelId) => ComputedRef<TreeNodeId[]>;
     applyModelStyle: (modelId: ModelId) => Promise<unknown[]>;
     setModelMeshComponentsDefaultStyle: (modelId: ModelId) => Promise<unknown[]>;
+    applyImplicitDefaultStyle: (
+      modelId: ModelId,
+      geodeObjectType: GeodeObjectType,
+    ) => Promise<void>;
   };
 
 // oxlint-disable-next-line max-lines-per-function, max-statements
@@ -35,6 +41,10 @@ function useModelStyle(): UseModelStyleReturn {
   const modelLinesStyle = useModelLinesStyle();
   const modelPointsStyle = useModelPointsStyle();
   const modelSurfacesStyle = useModelSurfacesStyle();
+  const applyImplicitDefaultStyle = useImplicitModelDefaultStyle(
+    modelBlocksStyle,
+    modelSurfacesStyle,
+  );
 
   const componentStyleFunctions = {
     Corner: modelCornersStyle,
@@ -88,6 +98,7 @@ function useModelStyle(): UseModelStyleReturn {
     visibleMeshComponents,
     applyModelStyle,
     setModelMeshComponentsDefaultStyle,
+    applyImplicitDefaultStyle,
     ...modelColorStyle,
     ...modelVisibilityStyle,
     ...modelBlocksStyle,

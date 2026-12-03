@@ -3,7 +3,11 @@ import type {
   AttributeRangeMaximum,
   AttributeRangeMinimum,
 } from "@geode/opengeodeweb-viewer/schema_types";
-import { drawCanvasForPreset, getPresetsWithCurrentAtTop } from "@ogw_front/utils/colormap";
+import {
+  DEFAULT_COLORMAP,
+  drawCanvasForPreset,
+  getPresetsWithCurrentAtTop,
+} from "@ogw_front/utils/colormap";
 import type { AttributeColorMap } from "@ogw_front/types/attribute";
 import ColorMapList from "./ColorMapList.vue";
 import type { ColorMapPreset } from "@ogw_front/types/props/viewer/options";
@@ -16,7 +20,7 @@ interface Props {
 const { max, min } = defineProps<Props>();
 
 const selectedPresetName = defineModel<AttributeColorMap>("selectedPresetName", {
-  default: "batlow",
+  default: DEFAULT_COLORMAP,
 });
 
 const menuOpen = ref<boolean>(false);

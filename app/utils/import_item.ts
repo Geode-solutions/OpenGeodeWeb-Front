@@ -2,6 +2,7 @@
 import { type LegacyDataId, fromLegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import { isImplicitModelType } from "@ogw_front/utils/implicit_model";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
@@ -43,6 +44,9 @@ async function applyStyleWhenReady(item: NewDataItem, ready: Promise<unknown>): 
   await ready;
   if (!(await useDataStore().fetchIsViewable(item.data_id))) {
     return undefined;
+  }
+  if (isImplicitModelType(item.geode_object_type)) {
+    await useDataStyleStore().applyImplicitDefaultStyle(item.data_id, item.geode_object_type);
   }
   return useDataStyleStore().applyDefaultStyle(item.data_id);
 }
