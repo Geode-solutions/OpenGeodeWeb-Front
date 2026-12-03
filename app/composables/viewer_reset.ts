@@ -10,6 +10,7 @@ import {
   hideViewerMarker,
   resetOrientationMarkerVisibility,
 } from "@ogw_front/composables/orientation_overlay";
+import { getHighlightColors } from "@ogw_front/utils/highlight_colors";
 
 // The scene colors of the viewer have no alpha (the text one takes it as its opacity)
 function toViewerColor({ red, green, blue }: ColorRGBA): ColorRGB {
@@ -39,6 +40,17 @@ async function applyAppSceneColors(request: ViewerRequest): Promise<void> {
   }
 }
 
+// A reset viewer highlights with its own colors: give it the app's (`ogwFront.highlightColors`), if any
+async function applyAppHighlightColors(request: ViewerRequest): Promise<void> {
+  const highlightColors = getHighlightColors();
+  if (highlightColors) {
+    await request({
+      schema: viewer_schemas.opengeodeweb_viewer.viewer.set_highlight_colors,
+      params: highlightColors,
+    });
+  }
+}
+
 // To call after each viewer reset (reset_visualization), which brings back the viewer's own scene. Neither
 // Step fails the reset: the viewer stays usable with its own colors, and the marker is hidden either way
 async function afterViewerReset(request: ViewerRequest): Promise<void> {
@@ -47,6 +59,11 @@ async function afterViewerReset(request: ViewerRequest): Promise<void> {
     await applyAppSceneColors(request);
   } catch (error) {
     consola.warn("[SceneColors] The viewer kept its own scene colors:", error);
+  }
+  try {
+    await applyAppHighlightColors(request);
+  } catch (error) {
+    consola.warn("[HighlightColors] The viewer kept its own highlight colors:", error);
   }
   await hideViewerMarker(request);
 }
