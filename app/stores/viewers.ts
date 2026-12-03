@@ -65,17 +65,16 @@ export const useViewersStore = defineStore("viewers", () => {
   const counter = ref(0);
   const importState = useImportState(viewers);
 
-  // The data is added to every viewer that does not show it yet
+  // The data is added to every viewer that does not show it yet. It is listed in a viewer once the viewer holds it:
+  // A filter sent before would name a data the viewer does not know
   async function addData(dataId: DataId): Promise<void> {
     const targets = viewers.value
       .map((viewer) => viewer.id)
       .filter((targetId) => !(contents.value[targetId] ?? []).includes(dataId));
-    for (const targetId of targets) {
-      contents.value[targetId] = [...(contents.value[targetId] ?? []), dataId];
-    }
     await Promise.all(
       targets.map(async (targetId) => {
         await addToViewerStores(targetId, dataId);
+        contents.value[targetId] = [...(contents.value[targetId] ?? []), dataId];
       }),
     );
   }

@@ -127,6 +127,10 @@ describe("viewers store", () => {
     mockData();
     await viewersStore.createViewer("duplicate_linked", "viewer_1");
     await viewersStore.createViewer("duplicate", "viewer_1");
+    // A filter sent before the viewer holds the data would name a data unknown to the viewer
+    fakeViewerStore("hybridViewer", "viewer_1").addItem = (): void => {
+      expect(viewersStore.contents.viewer_1).toStrictEqual([]);
+    };
 
     await viewersStore.addData(DATA_ID);
 
