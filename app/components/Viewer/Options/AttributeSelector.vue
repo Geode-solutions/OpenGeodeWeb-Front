@@ -12,6 +12,7 @@ import {
   attributeRangesPerTarget,
   attributeRequestParams,
   useAttributeRangeBounds,
+  useSelectedAttributeColorMap,
   useSeriesTimeStepCommit,
 } from "@ogw_front/composables/attribute_selector";
 import type { AttributeItem, AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
@@ -64,6 +65,7 @@ let rangesName: AttributeName | undefined = undefined;
 let rangesLoading: Promise<void> = Promise.resolve();
 
 const groupTargetIds = useBatchGroup(() => dataId);
+const colorMaps = useSelectedAttributeColorMap(() => dataId, attributeName, attributeColorMap);
 
 const currentAttribute = computed<AttributeInfo | undefined>(() =>
   attributes.value.find((attr) => attr.attribute_name === attributeName.value),
@@ -158,10 +160,11 @@ async function getGroupAttributes(targetIds: DataId[]): Promise<void> {
 
 async function initGroupAttribute(name: AttributeName, item: AttributeItem): Promise<void> {
   await loadRanges(name);
+  const colorMap = await colorMaps.resolveColorMap(name);
   if (attributeName.value !== name) {
     return;
   }
-  emit("update:attributeColorMap", attributeColorMap.value ?? "batlow");
+  emit("update:attributeColorMap", colorMap);
   emit("ranges_per_data", attributeRangesPerTarget(rangesPerTarget.value, item));
 }
 
@@ -204,9 +207,7 @@ watch([attributeName, attributeItem, currentAttribute], async () => {
   if (groupTargetIds.value) {
     return;
   }
-  if (attributeColorMap.value === undefined) {
-    attributeColorMap.value = "batlow";
-  }
+  await colorMaps.ensureColorMap();
   if (attributeNoDataColor.value === undefined) {
     attributeNoDataColor.value = DEFAULT_NO_DATA_COLOR;
   }

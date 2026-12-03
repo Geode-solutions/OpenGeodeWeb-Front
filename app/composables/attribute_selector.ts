@@ -1,20 +1,24 @@
 import type {
+  AttributeColorMap,
+  AttributeTimeStep,
+  AttributeTimeValue,
+  ValidAttributeRange,
+} from "@ogw_front/types/attribute";
+import type {
   AttributeItem,
   AttributeName,
   AttributeRangeMaximum,
   AttributeRangeMinimum,
 } from "@geode/opengeodeweb-viewer/schema_types";
-import type {
-  AttributeTimeStep,
-  AttributeTimeValue,
-  ValidAttributeRange,
-} from "@ogw_front/types/attribute";
 import type { Count, Title } from "@ogw_front/types/ui";
 import type { AttributeRangeInfo } from "@ogw_front/utils/attribute_range";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
+import { defaultAttributeColorMap } from "@ogw_front/utils/colormap";
 import { getAttributeRange } from "@ogw_front/utils/attributes";
+import { useDataStore } from "@ogw_front/stores/data";
 
 // The minimum and maximum of an attribute range: each one is clamped by the other
 function useAttributeRangeBounds(attributeRange: Ref<(number | undefined)[]>): {
@@ -123,6 +127,70 @@ function attributeRequestParams(
   return { id: dataId, component_ids: componentIds };
 }
 
+// Resolves the default colormap of an attribute from its data's geode object type
+function useColorMapResolver(
+  dataId: () => DataId,
+): (attributeName: AttributeName | undefined) => Promise<AttributeColorMap> {
+  const dataStore = useDataStore();
+  let cachedId: DataId | undefined = undefined;
+  let cachedType: GeodeObjectType | undefined = undefined;
+
+  async function resolveObjectType(): Promise<GeodeObjectType | undefined> {
+    const requestedId = dataId();
+    if (cachedId === requestedId) {
+      return cachedType;
+    }
+    try {
+      const dataItem = await dataStore.item(requestedId);
+      if (requestedId === dataId()) {
+        cachedType = dataItem.geode_object_type;
+        cachedId = requestedId;
+      }
+      return dataItem.geode_object_type;
+    } catch {
+      return undefined;
+    }
+  }
+
+  return async (attributeName) => {
+    const objectType = await resolveObjectType();
+    return defaultAttributeColorMap(objectType, attributeName);
+  };
+}
+
+// Resolves and fills the default colormap of the selected attribute when none is stored yet
+function useSelectedAttributeColorMap(
+  dataId: () => DataId,
+  attributeName: Readonly<Ref<AttributeName | undefined>>,
+  attributeColorMap: Ref<AttributeColorMap | undefined>,
+): {
+  resolveColorMap: (name: AttributeName) => Promise<AttributeColorMap>;
+  ensureColorMap: () => Promise<void>;
+} {
+  const defaultColorMapFor = useColorMapResolver(dataId);
+
+  async function resolveColorMap(name: AttributeName): Promise<AttributeColorMap> {
+    if (attributeColorMap.value !== undefined) {
+      return attributeColorMap.value;
+    }
+    const colorMap = await defaultColorMapFor(name);
+    return colorMap;
+  }
+
+  async function ensureColorMap(): Promise<void> {
+    const selectedName = attributeName.value;
+    if (attributeColorMap.value !== undefined || selectedName === undefined) {
+      return;
+    }
+    const defaultColorMap = await defaultColorMapFor(selectedName);
+    if (attributeName.value === selectedName && attributeColorMap.value === undefined) {
+      attributeColorMap.value = defaultColorMap;
+    }
+  }
+
+  return { resolveColorMap, ensureColorMap };
+}
+
 export type { AttributeInfo } from "@ogw_front/utils/attributes";
 export {
   type AttributeItemOption,
@@ -131,5 +199,7 @@ export {
   attributeRequestParams,
   attributeRangesPerTarget,
   useAttributeRangeBounds,
+  useColorMapResolver,
+  useSelectedAttributeColorMap,
   useSeriesTimeStepCommit,
 };
