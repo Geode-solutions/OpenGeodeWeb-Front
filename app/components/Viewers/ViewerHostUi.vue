@@ -34,7 +34,6 @@ useEventListener(viewerElement, "contextmenu", async (event: MouseEvent) => {
   <div ref="anchor" class="viewer-host-ui">
     <ViewerUI
       ref="viewerUI"
-      class="viewer-ui-layer"
       :display-menu="display_menu"
       :container-width="containerWidth"
       :container-height="containerHeight"
@@ -47,9 +46,5 @@ useEventListener(viewerElement, "contextmenu", async (event: MouseEvent) => {
 /* The wrapper takes no space: the overlays keep their place in the viewer */
 .viewer-host-ui {
   display: contents;
-}
-:deep(.viewer-ui-layer),
-:deep(.viewer-ui-layer .v-navigation-drawer) {
-  z-index: 5 !important;
 }
 </style>
