@@ -5,10 +5,10 @@ import type {
 import { DEFAULT_SLICE_AXIS, SLICE_AXES } from "@ogw_front/utils/slice";
 import type { Slice, SliceIndex, SliceMaxLayers } from "@ogw_front/composables/clipping_slices";
 import { type Thresholds, type ThresholdsSnapshot, createThresholds } from "./filters_thresholds";
-import { DEFAULT_PLANE_OPACITY } from "@ogw_front/utils/clipping_planes";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { FilterFactor } from "@ogw_front/types/ui";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { createClippingPlane } from "@ogw_front/utils/clipping_planes";
 import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { toRaw } from "vue";
 
@@ -111,14 +111,7 @@ function createClippingFilter(newClippingItemId: () => ClippingItemId): Clipping
     targetAllVisible: true,
     selectedDatasetIds: [],
     applied: false,
-    planes: [
-      {
-        id: newClippingItemId(),
-        origin: undefined,
-        normal: [1, 0, 0],
-        opacity: DEFAULT_PLANE_OPACITY,
-      },
-    ],
+    planes: [createClippingPlane(newClippingItemId(), undefined, [1, 0, 0])],
     sliceEnabled: false,
     slices: [{ id: newClippingItemId(), axis: DEFAULT_SLICE_AXIS, index: 0 }],
     slicesApplied: false,

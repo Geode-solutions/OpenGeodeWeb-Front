@@ -3,6 +3,7 @@ import type { ComputedRef } from "vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
+import { useImplicitModelDefaultStyle } from "./implicit";
 import { useModelBlocksStyle } from "./blocks";
 import { useModelColorStyle } from "./color";
 import { useModelCornersStyle } from "./corners";
@@ -24,6 +25,7 @@ type UseModelStyleReturn = ReturnType<typeof useModelColorStyle> &
     visibleMeshComponents: (modelId: ModelId) => ComputedRef<TreeNodeId[]>;
     applyModelStyle: (modelId: ModelId) => Promise<unknown[]>;
     setModelMeshComponentsDefaultStyle: (modelId: ModelId) => Promise<unknown[]>;
+    applyImplicitDefaultStyle: ReturnType<typeof useImplicitModelDefaultStyle>;
   };
 
 // oxlint-disable-next-line max-lines-per-function, max-statements
@@ -36,6 +38,10 @@ function useModelStyle(viewerId: ViewerId): UseModelStyleReturn {
   const modelLinesStyle = useModelLinesStyle(viewerId);
   const modelPointsStyle = useModelPointsStyle(viewerId);
   const modelSurfacesStyle = useModelSurfacesStyle(viewerId);
+  const applyImplicitDefaultStyle = useImplicitModelDefaultStyle(
+    modelBlocksStyle,
+    modelSurfacesStyle,
+  );
 
   const componentStyleFunctions = {
     Corner: modelCornersStyle,
@@ -89,6 +95,7 @@ function useModelStyle(viewerId: ViewerId): UseModelStyleReturn {
     visibleMeshComponents,
     applyModelStyle,
     setModelMeshComponentsDefaultStyle,
+    applyImplicitDefaultStyle,
     ...modelColorStyle,
     ...modelVisibilityStyle,
     ...modelBlocksStyle,

@@ -55,7 +55,7 @@ function onFocusOut(event: FocusEvent): void {
 </script>
 
 <template>
-  <v-row dense align="center" class="controls-row pa-1 py-0">
+  <v-row density="compact" align="center" class="controls-row pa-1 py-0">
     <v-col cols="12">
       <div
         ref="capsule"

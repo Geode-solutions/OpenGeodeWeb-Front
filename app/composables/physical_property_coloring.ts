@@ -1,4 +1,3 @@
-import type { AttributeColorMap, ColoringType } from "@ogw_front/types/attribute";
 import type {
   ComponentType,
   ElementType,
@@ -6,14 +5,14 @@ import type {
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import { type NonEmptyArray, isNonEmpty } from "@ogw_front/utils/arrays";
 import type { AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ColoringType } from "@ogw_front/types/attribute";
 import type { PhysicalPropertyNode } from "@ogw_front/utils/physical_properties_tree";
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
+import { useColorMapResolver } from "@ogw_front/composables/attribute_selector";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerId } from "@ogw_front/composables/viewer_id";
 
-// The colormap the attribute selector starts with
-const DEFAULT_COLOR_MAP: AttributeColorMap = "batlow";
 // The coloring a component goes back to when the property coloring is removed
 const CONSTANT_COLORING: ColoringType = "constant";
 
@@ -106,6 +105,7 @@ export function usePhysicalPropertyColoring(modelId: ModelId): {
   const viewerId = useViewerId();
   const dataStyleStore = useDataStyleStore(viewerId);
   const hybridViewerStore = useHybridViewerStore(viewerId);
+  const defaultColorMapFor = useColorMapResolver(() => modelId);
 
   function nodeMethods(node: PhysicalPropertyNode): ColoringMethods | undefined {
     return coloringMethods(dataStyleStore, node.component_type, node.element_type);
@@ -134,12 +134,13 @@ export function usePhysicalPropertyColoring(modelId: ModelId): {
       await methods.setActiveColoring(modelId, componentIds, CONSTANT_COLORING);
     } else if (node.coloring !== undefined) {
       const { item, minimum, maximum } = node.coloring;
+      const colorMap = await defaultColorMapFor(node.attribute_name);
       await methods.setAttribute(modelId, componentIds, {
         name: node.attribute_name,
         item,
         minimum,
         maximum,
-        colorMap: DEFAULT_COLOR_MAP,
+        colorMap,
       });
       await methods.setActiveColoring(modelId, componentIds, node.element_type);
     }

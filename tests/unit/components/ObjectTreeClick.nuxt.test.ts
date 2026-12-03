@@ -5,6 +5,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 // Local imports
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
+import { alwaysViewable } from "@ogw_tests/unit/helpers/object_tree";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -29,7 +30,7 @@ describe("object tree row click", () => {
         active: [],
         scrollTop: 0,
         options: {},
-        isRowViewable: () => true,
+        isRowViewable: alwaysViewable,
       },
     });
     const rows = wrapper.findAll("[data-testid='treeRowWrapper']");

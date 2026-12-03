@@ -6,7 +6,7 @@ import type {
 import {
   DEBOUNCE_DELAY,
   DEFAULT_NORMALS,
-  DEFAULT_PLANE_OPACITY,
+  createClippingPlane,
 } from "@ogw_front/utils/clipping_planes";
 import ClippingPlaneCard from "@ogw_front/components/ClippingPlaneCard.vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
@@ -33,12 +33,7 @@ const { targetAllVisible, selectedDatasetIds, planes, sliceEnabled, slices } = t
   hybridViewerStore.clippingFilter,
 );
 function createPlane(origin: ClippingPlane["origin"], normal: number[]): ClippingPlane {
-  return {
-    id: hybridViewerStore.newClippingItemId(),
-    origin,
-    normal,
-    opacity: DEFAULT_PLANE_OPACITY,
-  };
+  return createClippingPlane(hybridViewerStore.newClippingItemId(), origin, normal);
 }
 const allItems = computed(() => viewerItems(viewerId, useDataStore().registeredItems));
 const allIds = computed<DataId[]>(() => allItems.value.map((item) => item.data_id));

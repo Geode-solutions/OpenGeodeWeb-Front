@@ -5,6 +5,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 // Local imports
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
+import { alwaysViewable } from "@ogw_tests/unit/helpers/object_tree";
 
 const items = [
   {
@@ -63,7 +64,7 @@ describe("object tree keyboard shortcuts", () => {
         active: [],
         scrollTop: 0,
         options: {},
-        isRowViewable: () => true,
+        isRowViewable: alwaysViewable,
         ...props,
       },
     });

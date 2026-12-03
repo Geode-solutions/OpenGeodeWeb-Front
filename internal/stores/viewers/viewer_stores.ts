@@ -4,6 +4,7 @@ import type { ViewerId, ViewerRecord } from "./types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_internal/database/tables/data";
 import { disposeViewerScope } from "./viewer_scope";
+import { isImplicitModelType } from "@ogw_front/utils/implicit_model";
 import { toRaw } from "vue";
 import { treeviewConfigDb } from "@ogw_internal/database/accessors";
 import { useAppStore } from "@ogw_front/stores/app";
@@ -54,6 +55,9 @@ async function addToViewerStores(viewerId: ViewerId, dataId: DataId): Promise<vo
   await dataStyleStore.addDataStyle(dataId, item.geode_object_type);
   await showItem(viewerId, item);
   if (useDataStore().isRegistered(dataId)) {
+    if (isImplicitModelType(item.geode_object_type)) {
+      await dataStyleStore.applyImplicitDefaultStyle(dataId, item.geode_object_type);
+    }
     await dataStyleStore.applyDefaultStyle(dataId);
   }
 }

@@ -28,6 +28,8 @@ interface ClippingPlaneGeometry {
 // A clipping plane of the list, with the id of its widget entry
 interface ClippingPlane extends ClippingPlaneGeometry {
   id: ClippingItemId;
+  // The scene center the origin was last placed at
+  sceneCenter?: Coordinates;
 }
 
 interface ClippingWidgetState {

@@ -75,7 +75,10 @@ export default defineConfig({
     // Vue logs it for every component mounted under <Suspense> (Nuxt app root):
     // https://github.com/nuxt/nuxt/discussions/25973#discussioncomment-11308604
     onConsoleLog: (log) => !log.startsWith(SUSPENSE_WARNING),
-    setupFiles: [path.resolve(__dirname, "./setup_indexeddb.ts")],
+    setupFiles: [
+      path.resolve(__dirname, "./setup_indexeddb.ts"),
+      path.resolve(__dirname, "./fail_on_vue_warnings.ts"),
+    ],
     projects: [
       // oxlint-disable-next-line no-top-level-await
       await defineVitestProject({
@@ -86,7 +89,10 @@ export default defineConfig({
           environment: "nuxt",
           alias: aliases,
           testTimeout: TIMEOUTS.unit,
-          setupFiles: [path.resolve(__dirname, "./setup_indexeddb.ts")],
+          setupFiles: [
+            path.resolve(__dirname, "./setup_indexeddb.ts"),
+            path.resolve(__dirname, "./fail_on_vue_warnings.ts"),
+          ],
           server: {
             deps: {
               inline: ["vuetify"],
@@ -105,7 +111,10 @@ export default defineConfig({
           alias: aliases,
           maxWorkers,
           testTimeout: TIMEOUTS.integration,
-          setupFiles: [path.resolve(__dirname, "./setup_indexeddb.ts")],
+          setupFiles: [
+            path.resolve(__dirname, "./setup_indexeddb.ts"),
+            path.resolve(__dirname, "./fail_on_vue_warnings.ts"),
+          ],
           server: {
             deps: {
               inline: ["vuetify"],
@@ -124,7 +133,10 @@ export default defineConfig({
           globals: true,
           environment: "nuxt",
           alias: browserAliases,
-          setupFiles: [path.resolve(__dirname, "browser", "setup_clipboard.ts")],
+          setupFiles: [
+            path.resolve(__dirname, "browser", "setup_clipboard.ts"),
+            path.resolve(__dirname, "./fail_on_vue_warnings.ts"),
+          ],
           maxWorkers: BROWSER_WORKERS,
           retry: browserRetry,
           testTimeout: BROWSER_TIMEOUT,

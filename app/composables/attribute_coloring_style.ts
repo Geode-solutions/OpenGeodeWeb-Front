@@ -7,6 +7,7 @@ import type {
 } from "@ogw_front/types/attribute";
 import { type AttributeInfo, getAttributeRange } from "@ogw_front/utils/attributes";
 import { type AttributeSchemas, fetchAttributeRange } from "@ogw_front/utils/attribute_range";
+import { DEFAULT_COLORMAP } from "@ogw_front/utils/colormap";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { JsonRpcSchema } from "@ogw_shared/utils/types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
@@ -100,7 +101,7 @@ function useAttributeColoringStyle(colorings: Ref<AttributeColoring[]>): Attribu
   const currentColormap = computed((): AttributeColorMap => {
     const [coloring] = colorings.value;
     if (!coloring) {
-      return "batlow";
+      return DEFAULT_COLORMAP;
     }
     return String(coloring.read("ColorMap"));
   });
