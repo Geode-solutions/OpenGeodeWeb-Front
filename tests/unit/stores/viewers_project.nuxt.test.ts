@@ -85,6 +85,20 @@ describe("viewers of a project", () => {
     expect(fakeViewerStore("dataStyle", "viewer_2").importStores).toHaveBeenCalledWith(DATA_STYLE);
   });
 
+  test("a viewer opened again under the same id starts from an empty state", async () => {
+    const pinia = setupActivePinia();
+    mockViewer();
+    mockData();
+    const viewersStore = useViewersStore();
+    await viewersStore.resetViewers();
+    // The state of the viewer_1 shown before: its stores of the same id would be hydrated from it
+    pinia.state.value["hybridViewer-viewer_1"] = { status: "CREATED" };
+
+    await viewersStore.resetViewers();
+
+    expect(pinia.state.value).not.toHaveProperty("hybridViewer-viewer_1");
+  });
+
   test("importStores maps a legacy snapshot to viewer_1", async () => {
     mockViewer();
     mockData();

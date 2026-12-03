@@ -1,4 +1,5 @@
 import { type EffectScope, effectScope } from "vue";
+import { type StoreGeneric, getActivePinia } from "pinia";
 import type { ViewerId } from "./types";
 
 interface ViewerScopeEntry {
@@ -50,4 +51,14 @@ function disposeViewerScope(viewerId: ViewerId): void {
   viewerScopes.delete(viewerId);
 }
 
-export { disposeViewerScope, runInViewerScope };
+// A store of a closed viewer goes with its state: a store opened again under the same id would be hydrated from
+// It, and a viewer opened again under the same id would show the view of the closed viewer
+function disposeViewerStore(store: StoreGeneric): void {
+  store.$dispose();
+  const pinia = getActivePinia();
+  if (pinia) {
+    Reflect.deleteProperty(pinia.state.value, store.$id);
+  }
+}
+
+export { disposeViewerScope, disposeViewerStore, runInViewerScope };

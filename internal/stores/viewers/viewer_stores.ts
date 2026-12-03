@@ -1,9 +1,9 @@
 // Local imports
 import type { ViewerId, ViewerRecord } from "./types";
+import { disposeViewerScope, disposeViewerStore } from "./viewer_scope";
 // Third party imports
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_internal/database/tables/data";
-import { disposeViewerScope } from "./viewer_scope";
 import { isImplicitModelType } from "@ogw_front/utils/implicit_model";
 import { toRaw } from "vue";
 import { treeviewConfigDb } from "@ogw_internal/database/accessors";
@@ -115,7 +115,7 @@ async function disposeViewerStores(viewerId: ViewerId): Promise<void> {
     useHybridViewerStore(viewerId),
     useTreeviewStore(viewerId),
   ]) {
-    store.$dispose();
+    disposeViewerStore(store);
     appStore.unregisterStore(store.$id);
   }
   disposeViewerScope(viewerId);
