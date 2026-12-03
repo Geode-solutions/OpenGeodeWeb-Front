@@ -6,9 +6,10 @@ import type {
   PointSize,
   Visibility,
 } from "@geode/opengeodeweb-viewer/schema_types";
-import { constantOf, rgbOf } from "@ogw_internal/stores/data_style/light/model/light_colors";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import { lightColorOf } from "@ogw_internal/stores/data_style/light/attribute_no_data";
+import { rgbOf } from "@ogw_internal/stores/data_style/light/model/light_colors";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 // The elements whose color the viewer gives a mesh's main actor, the first one present gives the mesh its look
@@ -46,7 +47,7 @@ function meshLightStyle(meshId: MeshId): MeshLightStyle {
   if (element === undefined) {
     return { color: WHITE, opacity: 1, ...sizes };
   }
-  const color = constantOf(style[element]);
+  const color = lightColorOf(style[element]);
   if (!color) {
     return { color: WHITE, opacity: 1, ...sizes };
   }
@@ -64,7 +65,10 @@ function overlayStyle(meshId: MeshId, element: "points" | "edges"): MeshOverlayS
     return { visibility: false, color: undefined };
   }
   const style = useDataStyleState().getStyle(meshId)[element];
-  return { visibility: style?.visibility === true, color: constantOf(style) };
+  return {
+    visibility: style?.visibility === true,
+    color: lightColorOf(style),
+  };
 }
 
 function meshOverlayStyles(meshId: MeshId): { points: MeshOverlayStyle; edges: MeshOverlayStyle } {

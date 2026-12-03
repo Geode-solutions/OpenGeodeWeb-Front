@@ -1,0 +1,86 @@
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
+import { RGB_MAX } from "@ogw_tests/unit/helpers/hybrid_parts";
+import { SURFACE } from "@ogw_tests/unit/helpers/hybrid_detail";
+import { attributeColoring } from "@ogw_tests/unit/helpers/attribute_coloring";
+import { componentLightColors } from "@ogw_internal/stores/data_style/light/model/light_colors";
+import { meshLightStyle } from "@ogw_internal/stores/data_style/light/mesh/light_style";
+import { setupActivePinia } from "@ogw_tests/utils";
+import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useModelComponentStyleMutations } from "@ogw_internal/stores/data_style/remote/model/common_mutations";
+
+vi.setConfig({ testTimeout: 10_000 });
+
+const HALF = 0.5;
+const SEE_THROUGH_BLUE = { red: 0, green: 0, blue: RGB_MAX, alpha: HALF };
+const GREEN = { red: 0, green: RGB_MAX, blue: 0, alpha: 1 };
+const NO_DATA_GREY = {
+  red: DEFAULT_NO_DATA_COLOR.red,
+  green: DEFAULT_NO_DATA_COLOR.green,
+  blue: DEFAULT_NO_DATA_COLOR.blue,
+};
+// Each test styles its own data: the styles cache empties only once the database is observed cleared
+const MODEL_1 = "no-data-model-1";
+const MODEL_2 = "no-data-model-2";
+const MODEL_3 = "no-data-model-3";
+const MODEL_4 = "no-data-model-4";
+const MESH_5 = "no-data-mesh-5";
+
+describe("light no-data colors", () => {
+  setupActivePinia();
+
+  beforeEach(async () => {
+    await useDataStyleStore().clear();
+  });
+
+  test("a component colored by an attribute takes its no-data color, without alpha", async () => {
+    await useModelComponentStyleMutations().mutateComponentStyle(MODEL_1, SURFACE, {
+      coloring: attributeColoring("vertex", SEE_THROUGH_BLUE),
+    });
+
+    expect(componentLightColors(MODEL_1, { [SURFACE]: "Surface" })).toStrictEqual({
+      [SURFACE]: { red: 0, green: 0, blue: RGB_MAX },
+    });
+  });
+
+  test("an attribute without stored no-data color gives the default one", async () => {
+    await useModelComponentStyleMutations().mutateComponentStyle(MODEL_2, SURFACE, {
+      coloring: attributeColoring("polygon"),
+    });
+
+    expect(componentLightColors(MODEL_2, { [SURFACE]: "Surface" })).toStrictEqual({
+      [SURFACE]: NO_DATA_GREY,
+    });
+  });
+
+  test("a component of a type group colored by an attribute takes its no-data color", async () => {
+    await useModelComponentStyleMutations().mutateModelComponentTypeStyle(MODEL_3, "Surface", {
+      coloring: attributeColoring("vertex", SEE_THROUGH_BLUE),
+    });
+
+    expect(componentLightColors(MODEL_3, { [SURFACE]: "Surface" })).toStrictEqual({
+      [SURFACE]: { red: 0, green: 0, blue: RGB_MAX },
+    });
+  });
+
+  test("random colors keep the component's own color", async () => {
+    await useModelComponentStyleMutations().mutateComponentStyle(MODEL_4, SURFACE, {
+      coloring: { active: "random", constant: GREEN },
+    });
+
+    expect(componentLightColors(MODEL_4, { [SURFACE]: "Surface" })).toStrictEqual({
+      [SURFACE]: { red: 0, green: RGB_MAX, blue: 0 },
+    });
+  });
+
+  test("a mesh colored by an attribute takes its no-data color, its alpha as opacity", async () => {
+    await useDataStyleState().mutateStyle(MESH_5, {
+      polygons: { coloring: attributeColoring("polygon", SEE_THROUGH_BLUE) },
+    });
+
+    const { color, opacity } = meshLightStyle(MESH_5);
+
+    expect([color, opacity]).toStrictEqual([{ red: 0, green: 0, blue: RGB_MAX }, HALF]);
+  });
+});

@@ -8,6 +8,8 @@ import {
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import { lightColorOf } from "@ogw_internal/stores/data_style/light/attribute_no_data";
+import merge from "lodash/merge";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 // The light view draws opaque models: the alpha is dropped
@@ -28,19 +30,31 @@ function modelTypeStyle(modelId: ModelId, type: ModelComponentType): StyleValues
   return useDataStyleState().getStyle(modelId)[`${type.toLowerCase()}s`] as StyleValues | undefined;
 }
 
-// The color the viewer draws a component with: its own, else its type group's, else the model's
-// Color of its type, else its type's default
+// A component's coloring as the Front reads it: the model's style of its type, its type group's, then its own
+function componentColoring(
+  modelId: ModelId,
+  componentId: ModelComponentId,
+  type: ModelComponentType,
+): StyleValues {
+  const dataStyleState = useDataStyleState();
+  return merge(
+    {},
+    modelTypeStyle(modelId, type)?.coloring,
+    dataStyleState.getModelComponentTypeStyle(modelId, type).coloring,
+    dataStyleState.getComponentStyle(modelId, componentId).coloring,
+  );
+}
+
+// The color the light view draws a component with: its constant color (its own, else its type group's, else
+// The model's color of its type, else its type's default), or the no-data color of the attribute coloring it
 function componentLightColors(
   modelId: ModelId,
   types: Readonly<Record<ModelComponentId, ModelComponentType>>,
 ): Record<ModelComponentId, ColorRGB> {
-  const dataStyleState = useDataStyleState();
   const colors: Record<ModelComponentId, ColorRGB> = {};
   for (const [componentId, type] of Object.entries(types)) {
     const color =
-      constantOf(dataStyleState.getComponentStyle(modelId, componentId)) ??
-      constantOf(dataStyleState.getModelComponentTypeStyle(modelId, type)) ??
-      constantOf(modelTypeStyle(modelId, type)) ??
+      lightColorOf({ coloring: componentColoring(modelId, componentId, type) }) ??
       DEFAULT_MODEL_COMPONENT_TYPE_COLORS[type] ??
       MODEL_DEFAULT_COLOR;
     colors[componentId] = rgbOf(color);
