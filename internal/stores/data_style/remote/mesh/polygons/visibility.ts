@@ -4,20 +4,20 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 // Local imports
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
-import { useMeshPolygonsCommonStyle } from "./common";
-import { useMeshPolygonsVisibilityLight } from "@ogw_internal/stores/data_style/light/mesh/polygons/visibility";
+import { useLightMeshPolygonsVisibility } from "@ogw_internal/stores/data_style/light/mesh/polygons/visibility";
+import { useRemoteMeshPolygonsCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.polygons.visibility;
 
-export function useMeshPolygonsVisibilityStyle(): {
+export function useRemoteMeshPolygonsVisibilityStyle(): {
   meshPolygonsVisibility: (meshId: MeshId) => Visibility | undefined;
   setMeshPolygonsVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshPolygonsVisibilityLight = useMeshPolygonsVisibilityLight();
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle();
+  const lightMeshPolygonsVisibility = useLightMeshPolygonsVisibility();
+  const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle();
 
   function meshPolygonsVisibility(meshId: MeshId): Visibility | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- visibility is defined as boolean in the data style schema.
@@ -35,7 +35,7 @@ export function useMeshPolygonsVisibilityStyle(): {
       },
       {
         response_function: async () => {
-          meshPolygonsVisibilityLight.showMeshPolygonsVisibility(meshId, visibility);
+          lightMeshPolygonsVisibility.setLightMeshPolygonsVisibility(meshId, visibility);
           const mutateResult = await meshPolygonsCommonStyle.mutateMeshPolygonsStyle(meshId, {
             visibility,
           });

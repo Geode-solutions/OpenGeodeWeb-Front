@@ -5,16 +5,16 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The viewer gives the edges visibility to the mesh's main actor only when edges are its main element
 // (a curve); otherwise they style an overlay the light view does not draw
-export function useMeshEdgesVisibilityLight(): {
-  showMeshEdgesVisibility: (meshId: MeshId, visibility: Visibility) => void;
+export function useLightMeshEdgesVisibility(): {
+  setLightMeshEdgesVisibility: (meshId: MeshId, visibility: Visibility) => void;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
-  function showMeshEdgesVisibility(meshId: MeshId, visibility: Visibility): void {
+  function setLightMeshEdgesVisibility(meshId: MeshId, visibility: Visibility): void {
     if (meshMainElement(meshId) === "edges") {
       hybridViewerStore.setVisibility(meshId, visibility);
     }
   }
 
-  return { showMeshEdgesVisibility };
+  return { setLightMeshEdgesVisibility };
 }

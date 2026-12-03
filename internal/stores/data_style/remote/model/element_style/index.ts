@@ -16,7 +16,9 @@ type ModelComponentElementStyle = Omit<ElementStyleGetters, "style" | "lastItem"
   ReturnType<typeof useElementStyleApply>;
 
 // The style of the points or the edges of the components of one type
-function useModelComponentElementStyle(config: ElementStyleConfig): ModelComponentElementStyle {
+function useRemoteModelComponentElementStyle(
+  config: ElementStyleConfig,
+): ModelComponentElementStyle {
   const getters = useElementStyleGetters(config);
   const mutateElement = useElementStyleMutation(config);
   const requestElement = useElementStyleRequest(mutateElement);
@@ -44,5 +46,5 @@ function useModelComponentElementStyle(config: ElementStyleConfig): ModelCompone
   };
 }
 
-export { useModelComponentElementStyle };
+export { useRemoteModelComponentElementStyle };
 export type { ModelComponentElementStyle };

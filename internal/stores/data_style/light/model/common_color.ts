@@ -5,13 +5,13 @@ import type { ResponseOf } from "@ogw_shared/utils/types.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The light parts of the components take the colors the viewer applied, all at once (one render)
-export function useModelTypeColorLight(): {
-  showModelComponentsColor: (
+export function useLightModelTypeColor(): {
+  setLightModelComponentsColor: (
     modelId: ModelId,
     componentIds: ModelComponentId[],
     color: ColorRGBA,
   ) => void;
-  showModelComponentsColors: (
+  setLightModelComponentsColors: (
     modelId: ModelId,
     colors: ResponseOf<ModelColorSchema>["colors"],
   ) => void;
@@ -19,7 +19,7 @@ export function useModelTypeColorLight(): {
   const hybridViewerStore = useHybridViewerStore();
 
   // One constant color for every component
-  function showModelComponentsColor(
+  function setLightModelComponentsColor(
     modelId: ModelId,
     componentIds: ModelComponentId[],
     color: ColorRGBA,
@@ -31,7 +31,7 @@ export function useModelTypeColorLight(): {
   }
 
   // One color per component, e.g. random colors
-  function showModelComponentsColors(
+  function setLightModelComponentsColors(
     modelId: ModelId,
     colors: ResponseOf<ModelColorSchema>["colors"],
   ): void {
@@ -43,5 +43,5 @@ export function useModelTypeColorLight(): {
     );
   }
 
-  return { showModelComponentsColor, showModelComponentsColors };
+  return { setLightModelComponentsColor, setLightModelComponentsColors };
 }

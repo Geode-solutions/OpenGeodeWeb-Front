@@ -4,24 +4,24 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 // Local imports
 import {
   EDGES_COMPONENT_TYPES,
-  useModelComponentEdgesStyle,
+  useRemoteModelComponentEdgesStyle,
 } from "@ogw_internal/stores/data_style/remote/model/edges/component";
 import type { EdgeWidth } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
-import { useModelEdgesCommonStyle } from "./common";
+import { useRemoteModelEdgesCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.model.edges.width;
 
-export function useModelEdgesWidthStyle(): {
+export function useRemoteModelEdgesWidthStyle(): {
   modelEdgesWidth: (modelId: ModelId) => EdgeWidth | undefined;
   setModelEdgesWidth: (modelId: ModelId, width: EdgeWidth) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const modelEdgesCommonStyle = useModelEdgesCommonStyle();
+  const modelEdgesCommonStyle = useRemoteModelEdgesCommonStyle();
   const componentsEdgesStyles = EDGES_COMPONENT_TYPES.map((type) =>
-    useModelComponentEdgesStyle(type),
+    useRemoteModelComponentEdgesStyle(type),
   );
 
   function modelEdgesWidth(modelId: ModelId): EdgeWidth | undefined {

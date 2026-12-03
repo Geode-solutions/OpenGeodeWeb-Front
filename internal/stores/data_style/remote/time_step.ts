@@ -51,7 +51,7 @@ async function reapplySameSeries(
 
 // The key of a series is a schema $id: the back attribute names schema for meshes
 // (cards share a step), the viewer attribute schema for models (one step per component type)
-function useAttributeTimeStepStyle(): UseAttributeTimeStepStyleReturn {
+function useRemoteAttributeTimeStepStyle(): UseAttributeTimeStepStyleReturn {
   const dataStyleState = useDataStyleState();
 
   function attributeTimeStep(
@@ -85,4 +85,4 @@ function useAttributeTimeStepStyle(): UseAttributeTimeStepStyleReturn {
   return { attributeTimeStep, setAttributeTimeStep, seriesArrayName };
 }
 
-export { reapplySameSeries, useAttributeTimeStepStyle };
+export { reapplySameSeries, useRemoteAttributeTimeStepStyle };

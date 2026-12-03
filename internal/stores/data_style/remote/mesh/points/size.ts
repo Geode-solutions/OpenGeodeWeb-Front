@@ -4,20 +4,20 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 // Local imports
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { PointSize } from "@geode/opengeodeweb-viewer/schema_types";
-import { useMeshPointsCommonStyle } from "./common";
-import { useMeshPointsSizeLight } from "@ogw_internal/stores/data_style/light/mesh/points/size";
+import { useLightMeshPointsSize } from "@ogw_internal/stores/data_style/light/mesh/points/size";
+import { useRemoteMeshPointsCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.points.size;
 
-export function useMeshPointsSizeStyle(): {
+export function useRemoteMeshPointsSizeStyle(): {
   meshPointsSize: (meshId: MeshId) => PointSize | undefined;
   setMeshPointsSize: (meshId: MeshId, size: PointSize) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshPointsSizeLight = useMeshPointsSizeLight();
-  const meshPointsCommonStyle = useMeshPointsCommonStyle();
+  const lightMeshPointsSize = useLightMeshPointsSize();
+  const meshPointsCommonStyle = useRemoteMeshPointsCommonStyle();
 
   function meshPointsSize(meshId: MeshId): PointSize | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- size is defined as number in the data style schema.
@@ -32,7 +32,7 @@ export function useMeshPointsSizeStyle(): {
       },
       {
         response_function: async () => {
-          meshPointsSizeLight.showMeshPointsSize(meshId, size);
+          lightMeshPointsSize.setLightMeshPointsSize(meshId, size);
           const mutateResult = await meshPointsCommonStyle.mutateMeshPointsStyle(meshId, { size });
           return mutateResult;
         },

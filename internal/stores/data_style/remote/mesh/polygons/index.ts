@@ -5,27 +5,27 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
-import { useMeshPolygonsColorStyle } from "./color";
-import { useMeshPolygonsCommonStyle } from "./common";
-import { useMeshPolygonsPolygonAttributeStyle } from "./polygon";
-import { useMeshPolygonsTexturesStyle } from "./textures";
-import { useMeshPolygonsVertexAttributeStyle } from "./vertex";
-import { useMeshPolygonsVisibilityStyle } from "./visibility";
+import { useRemoteMeshPolygonsColorStyle } from "./color";
+import { useRemoteMeshPolygonsCommonStyle } from "./common";
+import { useRemoteMeshPolygonsPolygonAttributeStyle } from "./polygon";
+import { useRemoteMeshPolygonsTexturesStyle } from "./textures";
+import { useRemoteMeshPolygonsVertexAttributeStyle } from "./vertex";
+import { useRemoteMeshPolygonsVisibilityStyle } from "./visibility";
 import { whenDefined } from "@ogw_internal/stores/data_style/remote/when_defined";
 
 // Local constants
 
 interface MeshPolygonsActiveColoringDeps {
-  readonly commonStyle: ReturnType<typeof useMeshPolygonsCommonStyle>;
-  readonly colorStyle: ReturnType<typeof useMeshPolygonsColorStyle>;
-  readonly texturesStyle: ReturnType<typeof useMeshPolygonsTexturesStyle>;
-  readonly vertexAttributeStyle: ReturnType<typeof useMeshPolygonsVertexAttributeStyle>;
-  readonly polygonAttributeStyle: ReturnType<typeof useMeshPolygonsPolygonAttributeStyle>;
+  readonly commonStyle: ReturnType<typeof useRemoteMeshPolygonsCommonStyle>;
+  readonly colorStyle: ReturnType<typeof useRemoteMeshPolygonsColorStyle>;
+  readonly texturesStyle: ReturnType<typeof useRemoteMeshPolygonsTexturesStyle>;
+  readonly vertexAttributeStyle: ReturnType<typeof useRemoteMeshPolygonsVertexAttributeStyle>;
+  readonly polygonAttributeStyle: ReturnType<typeof useRemoteMeshPolygonsPolygonAttributeStyle>;
 }
 
 function handleMeshPolygonsVertexColoring(
   meshId: MeshId,
-  vertexAttributeStyle: ReturnType<typeof useMeshPolygonsVertexAttributeStyle>,
+  vertexAttributeStyle: ReturnType<typeof useRemoteMeshPolygonsVertexAttributeStyle>,
 ): Promise<unknown> | undefined {
   const name = vertexAttributeStyle.meshPolygonsVertexAttributeName(meshId);
   const item = vertexAttributeStyle.meshPolygonsVertexAttributeItem(meshId);
@@ -41,7 +41,7 @@ function handleMeshPolygonsVertexColoring(
 
 function handleMeshPolygonsPolygonColoring(
   meshId: MeshId,
-  polygonAttributeStyle: ReturnType<typeof useMeshPolygonsPolygonAttributeStyle>,
+  polygonAttributeStyle: ReturnType<typeof useRemoteMeshPolygonsPolygonAttributeStyle>,
 ): Promise<unknown> | undefined {
   const name = polygonAttributeStyle.meshPolygonsPolygonAttributeName(meshId);
   const item = polygonAttributeStyle.meshPolygonsPolygonAttributeItem(meshId);
@@ -115,7 +115,7 @@ async function setMeshPolygonsActiveColoring(
 
 async function applyMeshPolygonsStyle(
   meshId: MeshId,
-  visibilityStyle: ReturnType<typeof useMeshPolygonsVisibilityStyle>,
+  visibilityStyle: ReturnType<typeof useRemoteMeshPolygonsVisibilityStyle>,
   activeColoringType: ColoringType | undefined,
   deps: MeshPolygonsActiveColoringDeps,
 ): Promise<unknown[]> {
@@ -129,7 +129,7 @@ async function applyMeshPolygonsStyle(
   return result;
 }
 
-type UseMeshPolygonsStyleReturn = ReturnType<typeof useMeshPolygonsCommonStyle> & {
+type UseMeshPolygonsStyleReturn = ReturnType<typeof useRemoteMeshPolygonsCommonStyle> & {
   meshPolygonsColoring: (meshId: MeshId) => StyleValues;
   meshPolygonsActiveColoring: (meshId: MeshId) => ColoringType | undefined;
   setMeshPolygonsActiveColoring: (
@@ -137,19 +137,19 @@ type UseMeshPolygonsStyleReturn = ReturnType<typeof useMeshPolygonsCommonStyle> 
     type: ColoringType | undefined,
   ) => Promise<unknown>;
   applyMeshPolygonsStyle: (meshId: MeshId) => Promise<unknown[]>;
-} & ReturnType<typeof useMeshPolygonsVisibilityStyle> &
-  ReturnType<typeof useMeshPolygonsColorStyle> &
-  ReturnType<typeof useMeshPolygonsTexturesStyle> &
-  ReturnType<typeof useMeshPolygonsVertexAttributeStyle> &
-  ReturnType<typeof useMeshPolygonsPolygonAttributeStyle>;
+} & ReturnType<typeof useRemoteMeshPolygonsVisibilityStyle> &
+  ReturnType<typeof useRemoteMeshPolygonsColorStyle> &
+  ReturnType<typeof useRemoteMeshPolygonsTexturesStyle> &
+  ReturnType<typeof useRemoteMeshPolygonsVertexAttributeStyle> &
+  ReturnType<typeof useRemoteMeshPolygonsPolygonAttributeStyle>;
 
-export function useMeshPolygonsStyle(): UseMeshPolygonsStyleReturn {
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle();
-  const meshPolygonsVisibility = useMeshPolygonsVisibilityStyle();
-  const meshPolygonsColorStyle = useMeshPolygonsColorStyle();
-  const meshPolygonsTexturesStore = useMeshPolygonsTexturesStyle();
-  const meshPolygonsVertexAttributeStyle = useMeshPolygonsVertexAttributeStyle();
-  const meshPolygonsPolygonAttributeStyle = useMeshPolygonsPolygonAttributeStyle();
+export function useRemoteMeshPolygonsStyle(): UseMeshPolygonsStyleReturn {
+  const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle();
+  const meshPolygonsVisibility = useRemoteMeshPolygonsVisibilityStyle();
+  const meshPolygonsColorStyle = useRemoteMeshPolygonsColorStyle();
+  const meshPolygonsTexturesStore = useRemoteMeshPolygonsTexturesStyle();
+  const meshPolygonsVertexAttributeStyle = useRemoteMeshPolygonsVertexAttributeStyle();
+  const meshPolygonsPolygonAttributeStyle = useRemoteMeshPolygonsPolygonAttributeStyle();
 
   const activeColoringDeps: MeshPolygonsActiveColoringDeps = {
     commonStyle: meshPolygonsCommonStyle,

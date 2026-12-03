@@ -6,12 +6,12 @@ import {
 } from "./apply_coloring";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelBlocksColor } from "./color";
-import { useModelBlocksCommonStyle } from "./common";
-import { useModelBlocksEdgesStyle } from "./edges";
-import { useModelBlocksPointsStyle } from "./points";
 import { useModelBlocksPolyhedronAttribute } from "./polyhedron";
 import { useModelBlocksVertexAttribute } from "./vertex";
 import { useModelBlocksVisibility } from "./visibility";
+import { useRemoteModelBlocksCommonStyle } from "./common";
+import { useRemoteModelBlocksEdgesStyle } from "./edges";
+import { useRemoteModelBlocksPointsStyle } from "./points";
 
 async function setModelBlocksDefaultStyle(_id: ModelId): Promise<void> {
   // Placeholder
@@ -20,24 +20,24 @@ async function setModelBlocksDefaultStyle(_id: ModelId): Promise<void> {
 type UseModelBlocksStyleReturn = {
   applyModelBlocksStyle: (modelId: ModelId) => Promise<void>;
   setModelBlocksDefaultStyle: (modelId: ModelId) => Promise<void>;
-} & ReturnType<typeof useModelBlocksCommonStyle> &
+} & ReturnType<typeof useRemoteModelBlocksCommonStyle> &
   ReturnType<typeof useModelBlocksVisibility> &
   ReturnType<typeof useModelBlocksColor> &
-  ReturnType<typeof useModelBlocksPointsStyle> &
-  ReturnType<typeof useModelBlocksEdgesStyle> &
+  ReturnType<typeof useRemoteModelBlocksPointsStyle> &
+  ReturnType<typeof useRemoteModelBlocksEdgesStyle> &
   ReturnType<typeof useModelBlocksVertexAttribute> &
   ReturnType<typeof useModelBlocksPolyhedronAttribute>;
 
 // oxlint-disable-next-line max-lines-per-function
-export function useModelBlocksStyle(): UseModelBlocksStyleReturn {
+export function useRemoteModelBlocksStyle(): UseModelBlocksStyleReturn {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelBlocksCommonStyle();
+  const modelCommonStyle = useRemoteModelBlocksCommonStyle();
   const modelVisibilityStyle = useModelBlocksVisibility();
   const modelColorStyle = useModelBlocksColor();
   const modelBlocksVertexAttribute = useModelBlocksVertexAttribute();
   const modelBlocksPolyhedronAttribute = useModelBlocksPolyhedronAttribute();
-  const modelBlocksPointsStyle = useModelBlocksPointsStyle();
-  const modelBlocksEdgesStyle = useModelBlocksEdgesStyle();
+  const modelBlocksPointsStyle = useRemoteModelBlocksPointsStyle();
+  const modelBlocksEdgesStyle = useRemoteModelBlocksEdgesStyle();
 
   async function applyModelBlocksVisibilityStyle(
     modelId: ModelId,

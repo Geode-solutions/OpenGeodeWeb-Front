@@ -1,6 +1,6 @@
 import {
   type ModelComponentPointsStyle,
-  useModelComponentPointsStyle,
+  useRemoteModelComponentPointsStyle,
 } from "@ogw_internal/stores/data_style/remote/model/points/component";
 
 interface UseModelBlocksPointsStyleReturn {
@@ -25,8 +25,8 @@ interface UseModelBlocksPointsStyleReturn {
   applyModelBlocksPointsStyle: ModelComponentPointsStyle["applyPointsStyle"];
 }
 
-export function useModelBlocksPointsStyle(): UseModelBlocksPointsStyleReturn {
-  const points = useModelComponentPointsStyle("Block");
+export function useRemoteModelBlocksPointsStyle(): UseModelBlocksPointsStyleReturn {
+  const points = useRemoteModelComponentPointsStyle("Block");
   return {
     modelBlockPointsVisibility: points.visibility,
     modelBlockPointsSize: points.size,

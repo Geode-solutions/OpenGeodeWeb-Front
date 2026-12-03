@@ -3,7 +3,7 @@ import {
   useComponentAttribute,
 } from "@ogw_internal/stores/data_style/remote/model/component_attribute";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useModelCornersCommonStyle } from "./common";
+import { useRemoteModelCornersCommonStyle } from "./common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 interface UseModelCornersVertexAttributeReturn {
@@ -26,7 +26,7 @@ interface UseModelCornersVertexAttributeReturn {
 // The coloring of the corners by an attribute of their vertexs
 function useModelCornersVertexAttribute(): UseModelCornersVertexAttributeReturn {
   const dataStore = useDataStore();
-  const modelCornersCommonStyle = useModelCornersCommonStyle();
+  const modelCornersCommonStyle = useRemoteModelCornersCommonStyle();
   const attribute = useComponentAttribute({
     schema: viewer_schemas.opengeodeweb_viewer.model.corners.attribute.vertex.attribute,
     element: "vertex",

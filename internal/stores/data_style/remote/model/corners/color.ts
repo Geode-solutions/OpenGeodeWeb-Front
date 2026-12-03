@@ -6,9 +6,9 @@ import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
-import { useModelCornersCommonStyle } from "./common";
 import { useModelCornersVertexAttribute } from "./vertex";
+import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
+import { useRemoteModelCornersCommonStyle } from "./common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.corners.color;
@@ -34,8 +34,8 @@ interface ModelCornersColorApi {
 
 export function useModelCornersColor(): ModelCornersColorApi {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelCommonStyle();
-  const modelCornersCommonStyle = useModelCornersCommonStyle();
+  const modelCommonStyle = useRemoteModelCommonStyle();
+  const modelCornersCommonStyle = useRemoteModelCornersCommonStyle();
   const modelCornersVertexAttribute = useModelCornersVertexAttribute();
 
   function modelCornerColoring(modelId: ModelId, corner_id?: CornerId): StyleValues {

@@ -13,7 +13,7 @@ import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.j
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/remote/attribute_default";
 
 // Local imports
-import { useMeshPolyhedraCommonStyle } from "./common";
+import { useRemoteMeshPolyhedraCommonStyle } from "./common";
 
 interface UseMeshPolyhedraVertexAttributeConfigReturn {
   meshPolyhedraVertexAttribute: (meshId: MeshId) => AttributeState;
@@ -41,7 +41,7 @@ interface UseMeshPolyhedraVertexAttributeConfigWriterReturn {
 }
 
 function useMeshPolyhedraVertexAttributeConfig(): UseMeshPolyhedraVertexAttributeConfigReturn {
-  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle();
+  const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
   function meshPolyhedraVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshPolyhedraCommonStyle.meshPolyhedraColoring(meshId).vertex as AttributeState;
@@ -124,7 +124,7 @@ function useMeshPolyhedraVertexAttributeConfigValues(): UseMeshPolyhedraVertexAt
 }
 
 function useMeshPolyhedraVertexAttributeConfigWriter(): UseMeshPolyhedraVertexAttributeConfigWriterReturn {
-  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle();
+  const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
   async function mutateMeshPolyhedraVertexStyle(
     meshId: MeshId,
     values: StyleValues,

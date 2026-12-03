@@ -2,7 +2,7 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
-export function useMeshCellsCommonStyle(): {
+export function useRemoteMeshCellsCommonStyle(): {
   meshCellsStyle: (meshId: MeshId) => StyleValues;
   meshCellsColoring: (meshId: MeshId) => StyleValues;
   mutateMeshCellsStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;

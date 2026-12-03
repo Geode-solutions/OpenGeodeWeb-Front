@@ -4,7 +4,7 @@ import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import { currentConfigOf, itemOf, lastItemOf, storedConfigOf } from "./attribute_state";
 import type { AttributeRange } from "@ogw_front/types/attribute";
 import type { AttributeState } from "@ogw_internal/stores/data_style/remote/attribute_types";
-import { useAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
+import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
 
 type ComponentAttributeGetters = Pick<
   ComponentAttribute,
@@ -24,7 +24,7 @@ export function useComponentAttributeGetters({
   element,
   coloring,
 }: ComponentAttributeConfig): ComponentAttributeGetters {
-  const { attributeTimeStep } = useAttributeTimeStepStyle();
+  const { attributeTimeStep } = useRemoteAttributeTimeStepStyle();
 
   function attribute(modelId: ModelId, componentId?: ModelComponentId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- the coloring of an element is defined by the data style schema.

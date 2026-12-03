@@ -6,33 +6,33 @@ import {
 } from "./apply_coloring";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelLinesColor } from "./color";
-import { useModelLinesCommonStyle } from "./common";
 import { useModelLinesEdgeAttribute } from "./edge";
-import { useModelLinesPointsStyle } from "./points";
 import { useModelLinesVertexAttribute } from "./vertex";
 import { useModelLinesVisibility } from "./visibility";
+import { useRemoteModelLinesCommonStyle } from "./common";
+import { useRemoteModelLinesPointsStyle } from "./points";
 
 async function setModelLinesDefaultStyle(_id: ModelId): Promise<void> {
   // Placeholder
 }
 
 // oxlint-disable-next-line max-lines-per-function
-export function useModelLinesStyle(): ReturnType<typeof useModelLinesCommonStyle> &
+export function useRemoteModelLinesStyle(): ReturnType<typeof useRemoteModelLinesCommonStyle> &
   ReturnType<typeof useModelLinesVisibility> &
   ReturnType<typeof useModelLinesColor> &
-  ReturnType<typeof useModelLinesPointsStyle> &
+  ReturnType<typeof useRemoteModelLinesPointsStyle> &
   ReturnType<typeof useModelLinesVertexAttribute> &
   ReturnType<typeof useModelLinesEdgeAttribute> & {
     applyModelLinesStyle: (modelId: ModelId) => Promise<void>;
     setModelLinesDefaultStyle: (modelId: ModelId) => Promise<void>;
   } {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelLinesCommonStyle();
+  const modelCommonStyle = useRemoteModelLinesCommonStyle();
   const modelVisibilityStyle = useModelLinesVisibility();
   const modelColorStyle = useModelLinesColor();
   const modelLinesVertexAttribute = useModelLinesVertexAttribute();
   const modelLinesEdgeAttribute = useModelLinesEdgeAttribute();
-  const modelLinesPointsStyle = useModelLinesPointsStyle();
+  const modelLinesPointsStyle = useRemoteModelLinesPointsStyle();
 
   async function applyModelLinesVisibilityStyle(
     modelId: ModelId,

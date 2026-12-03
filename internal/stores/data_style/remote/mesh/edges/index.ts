@@ -5,26 +5,26 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
-import { useMeshEdgesColorStyle } from "./color";
-import { useMeshEdgesCommonStyle } from "./common";
-import { useMeshEdgesEdgeAttributeStyle } from "./edge";
-import { useMeshEdgesVertexAttributeStyle } from "./vertex";
-import { useMeshEdgesVisibilityStyle } from "./visibility";
-import { useMeshEdgesWidthStyle } from "./width";
+import { useRemoteMeshEdgesColorStyle } from "./color";
+import { useRemoteMeshEdgesCommonStyle } from "./common";
+import { useRemoteMeshEdgesEdgeAttributeStyle } from "./edge";
+import { useRemoteMeshEdgesVertexAttributeStyle } from "./vertex";
+import { useRemoteMeshEdgesVisibilityStyle } from "./visibility";
+import { useRemoteMeshEdgesWidthStyle } from "./width";
 import { whenDefined } from "@ogw_internal/stores/data_style/remote/when_defined";
 
 // Local constants
 
 interface MeshEdgesActiveColoringDeps {
-  readonly commonStyle: ReturnType<typeof useMeshEdgesCommonStyle>;
-  readonly colorStyle: ReturnType<typeof useMeshEdgesColorStyle>;
-  readonly vertexAttributeStyle: ReturnType<typeof useMeshEdgesVertexAttributeStyle>;
-  readonly edgeAttributeStyle: ReturnType<typeof useMeshEdgesEdgeAttributeStyle>;
+  readonly commonStyle: ReturnType<typeof useRemoteMeshEdgesCommonStyle>;
+  readonly colorStyle: ReturnType<typeof useRemoteMeshEdgesColorStyle>;
+  readonly vertexAttributeStyle: ReturnType<typeof useRemoteMeshEdgesVertexAttributeStyle>;
+  readonly edgeAttributeStyle: ReturnType<typeof useRemoteMeshEdgesEdgeAttributeStyle>;
 }
 
 function handleMeshEdgesVertexColoring(
   meshId: MeshId,
-  vertexAttributeStyle: ReturnType<typeof useMeshEdgesVertexAttributeStyle>,
+  vertexAttributeStyle: ReturnType<typeof useRemoteMeshEdgesVertexAttributeStyle>,
 ): Promise<unknown> | undefined {
   const name = vertexAttributeStyle.meshEdgesVertexAttributeName(meshId);
   const item = vertexAttributeStyle.meshEdgesVertexAttributeItem(meshId);
@@ -40,7 +40,7 @@ function handleMeshEdgesVertexColoring(
 
 function handleMeshEdgesEdgeColoring(
   meshId: MeshId,
-  edgeAttributeStyle: ReturnType<typeof useMeshEdgesEdgeAttributeStyle>,
+  edgeAttributeStyle: ReturnType<typeof useRemoteMeshEdgesEdgeAttributeStyle>,
 ): Promise<unknown> | undefined {
   const name = edgeAttributeStyle.meshEdgesEdgeAttributeName(meshId);
   const item = edgeAttributeStyle.meshEdgesEdgeAttributeItem(meshId);
@@ -98,8 +98,8 @@ async function setMeshEdgesActiveColoring(
 
 async function applyMeshEdgesStyle(
   meshId: MeshId,
-  visibilityStyle: ReturnType<typeof useMeshEdgesVisibilityStyle>,
-  widthStyle: ReturnType<typeof useMeshEdgesWidthStyle>,
+  visibilityStyle: ReturnType<typeof useRemoteMeshEdgesVisibilityStyle>,
+  widthStyle: ReturnType<typeof useRemoteMeshEdgesWidthStyle>,
   activeColoringType: ColoringType | undefined,
   deps: MeshEdgesActiveColoringDeps,
 ): Promise<unknown[]> {
@@ -117,24 +117,24 @@ async function applyMeshEdgesStyle(
   return result;
 }
 
-type UseMeshEdgesStyleReturn = ReturnType<typeof useMeshEdgesCommonStyle> & {
+type UseMeshEdgesStyleReturn = ReturnType<typeof useRemoteMeshEdgesCommonStyle> & {
   meshEdgesColoring: (meshId: MeshId) => StyleValues;
   meshEdgesActiveColoring: (meshId: MeshId) => ColoringType | undefined;
   setMeshEdgesActiveColoring: (meshId: MeshId, type: ColoringType | undefined) => Promise<unknown>;
   applyMeshEdgesStyle: (meshId: MeshId) => Promise<unknown[]>;
-} & ReturnType<typeof useMeshEdgesVisibilityStyle> &
-  ReturnType<typeof useMeshEdgesColorStyle> &
-  ReturnType<typeof useMeshEdgesWidthStyle> &
-  ReturnType<typeof useMeshEdgesVertexAttributeStyle> &
-  ReturnType<typeof useMeshEdgesEdgeAttributeStyle>;
+} & ReturnType<typeof useRemoteMeshEdgesVisibilityStyle> &
+  ReturnType<typeof useRemoteMeshEdgesColorStyle> &
+  ReturnType<typeof useRemoteMeshEdgesWidthStyle> &
+  ReturnType<typeof useRemoteMeshEdgesVertexAttributeStyle> &
+  ReturnType<typeof useRemoteMeshEdgesEdgeAttributeStyle>;
 
-export function useMeshEdgesStyle(): UseMeshEdgesStyleReturn {
-  const meshEdgesCommonStyle = useMeshEdgesCommonStyle();
-  const meshEdgesVisibility = useMeshEdgesVisibilityStyle();
-  const meshEdgesColorStyle = useMeshEdgesColorStyle();
-  const meshEdgesWidthStyle = useMeshEdgesWidthStyle();
-  const meshEdgesVertexAttributeStyle = useMeshEdgesVertexAttributeStyle();
-  const meshEdgesEdgeAttributeStyle = useMeshEdgesEdgeAttributeStyle();
+export function useRemoteMeshEdgesStyle(): UseMeshEdgesStyleReturn {
+  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
+  const meshEdgesVisibility = useRemoteMeshEdgesVisibilityStyle();
+  const meshEdgesColorStyle = useRemoteMeshEdgesColorStyle();
+  const meshEdgesWidthStyle = useRemoteMeshEdgesWidthStyle();
+  const meshEdgesVertexAttributeStyle = useRemoteMeshEdgesVertexAttributeStyle();
+  const meshEdgesEdgeAttributeStyle = useRemoteMeshEdgesEdgeAttributeStyle();
 
   const activeColoringDeps: MeshEdgesActiveColoringDeps = {
     commonStyle: meshEdgesCommonStyle,

@@ -5,24 +5,24 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
-import { useMeshPointsColorStyle } from "./color";
-import { useMeshPointsCommonStyle } from "./common";
-import { useMeshPointsSizeStyle } from "./size";
-import { useMeshPointsVertexAttributeStyle } from "./vertex";
-import { useMeshPointsVisibilityStyle } from "./visibility";
+import { useRemoteMeshPointsColorStyle } from "./color";
+import { useRemoteMeshPointsCommonStyle } from "./common";
+import { useRemoteMeshPointsSizeStyle } from "./size";
+import { useRemoteMeshPointsVertexAttributeStyle } from "./vertex";
+import { useRemoteMeshPointsVisibilityStyle } from "./visibility";
 import { whenDefined } from "@ogw_internal/stores/data_style/remote/when_defined";
 
 // Local constants
 
 interface MeshPointsActiveColoringDeps {
-  readonly commonStyle: ReturnType<typeof useMeshPointsCommonStyle>;
-  readonly colorStyle: ReturnType<typeof useMeshPointsColorStyle>;
-  readonly vertexAttributeStyle: ReturnType<typeof useMeshPointsVertexAttributeStyle>;
+  readonly commonStyle: ReturnType<typeof useRemoteMeshPointsCommonStyle>;
+  readonly colorStyle: ReturnType<typeof useRemoteMeshPointsColorStyle>;
+  readonly vertexAttributeStyle: ReturnType<typeof useRemoteMeshPointsVertexAttributeStyle>;
 }
 
 function handleMeshPointsVertexColoring(
   meshId: MeshId,
-  vertexAttributeStyle: ReturnType<typeof useMeshPointsVertexAttributeStyle>,
+  vertexAttributeStyle: ReturnType<typeof useRemoteMeshPointsVertexAttributeStyle>,
 ): Promise<unknown> | undefined {
   const name = vertexAttributeStyle.meshPointsVertexAttributeName(meshId);
   const item = vertexAttributeStyle.meshPointsVertexAttributeItem(meshId);
@@ -76,8 +76,8 @@ async function setMeshPointsActiveColoring(
 
 async function applyMeshPointsStyle(
   meshId: MeshId,
-  visibilityStyle: ReturnType<typeof useMeshPointsVisibilityStyle>,
-  sizeStyle: ReturnType<typeof useMeshPointsSizeStyle>,
+  visibilityStyle: ReturnType<typeof useRemoteMeshPointsVisibilityStyle>,
+  sizeStyle: ReturnType<typeof useRemoteMeshPointsSizeStyle>,
   activeColoringType: ColoringType | undefined,
   deps: MeshPointsActiveColoringDeps,
 ): Promise<unknown[]> {
@@ -95,22 +95,22 @@ async function applyMeshPointsStyle(
   return result;
 }
 
-type UseMeshPointsStyleReturn = ReturnType<typeof useMeshPointsCommonStyle> & {
+type UseMeshPointsStyleReturn = ReturnType<typeof useRemoteMeshPointsCommonStyle> & {
   meshPointsColoring: (meshId: MeshId) => StyleValues;
   meshPointsActiveColoring: (meshId: MeshId) => ColoringType | undefined;
   setMeshPointsActiveColoring: (meshId: MeshId, type: ColoringType | undefined) => Promise<unknown>;
   applyMeshPointsStyle: (meshId: MeshId) => Promise<unknown[]>;
-} & ReturnType<typeof useMeshPointsVisibilityStyle> &
-  ReturnType<typeof useMeshPointsColorStyle> &
-  ReturnType<typeof useMeshPointsSizeStyle> &
-  ReturnType<typeof useMeshPointsVertexAttributeStyle>;
+} & ReturnType<typeof useRemoteMeshPointsVisibilityStyle> &
+  ReturnType<typeof useRemoteMeshPointsColorStyle> &
+  ReturnType<typeof useRemoteMeshPointsSizeStyle> &
+  ReturnType<typeof useRemoteMeshPointsVertexAttributeStyle>;
 
-export function useMeshPointsStyle(): UseMeshPointsStyleReturn {
-  const meshPointsCommonStyle = useMeshPointsCommonStyle();
-  const meshPointsVisibility = useMeshPointsVisibilityStyle();
-  const meshPointsColorStyle = useMeshPointsColorStyle();
-  const meshPointsSizeStyle = useMeshPointsSizeStyle();
-  const meshPointsVertexAttributeStyle = useMeshPointsVertexAttributeStyle();
+export function useRemoteMeshPointsStyle(): UseMeshPointsStyleReturn {
+  const meshPointsCommonStyle = useRemoteMeshPointsCommonStyle();
+  const meshPointsVisibility = useRemoteMeshPointsVisibilityStyle();
+  const meshPointsColorStyle = useRemoteMeshPointsColorStyle();
+  const meshPointsSizeStyle = useRemoteMeshPointsSizeStyle();
+  const meshPointsVertexAttributeStyle = useRemoteMeshPointsVertexAttributeStyle();
 
   const activeColoringDeps: MeshPointsActiveColoringDeps = {
     commonStyle: meshPointsCommonStyle,

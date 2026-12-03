@@ -6,10 +6,10 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useMeshEdgesWidthStyle } from "@ogw_internal/stores/data_style/remote/mesh/edges/width";
-import { useMeshPointsColorStyle } from "@ogw_internal/stores/data_style/remote/mesh/points/color";
-import { useMeshPointsSizeStyle } from "@ogw_internal/stores/data_style/remote/mesh/points/size";
-import { useMeshPolygonsColorStyle } from "@ogw_internal/stores/data_style/remote/mesh/polygons/color";
+import { useRemoteMeshEdgesWidthStyle } from "@ogw_internal/stores/data_style/remote/mesh/edges/width";
+import { useRemoteMeshPointsColorStyle } from "@ogw_internal/stores/data_style/remote/mesh/points/color";
+import { useRemoteMeshPointsSizeStyle } from "@ogw_internal/stores/data_style/remote/mesh/points/size";
+import { useRemoteMeshPolygonsColorStyle } from "@ogw_internal/stores/data_style/remote/mesh/polygons/color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -40,7 +40,7 @@ describe("mesh style changes reach the light view", () => {
   test("a polygons color and opacity restyle the mesh's light actor", async () => {
     const setMeshColor = vi.spyOn(useHybridViewerStore(), "setMeshColor").mockReturnValue();
     const setOpacity = vi.spyOn(useHybridViewerStore(), "setOpacity").mockReturnValue();
-    const polygonsStyle = useMeshPolygonsColorStyle();
+    const polygonsStyle = useRemoteMeshPolygonsColorStyle();
 
     await polygonsStyle.setMeshPolygonsColor(MESH_ID, RED);
     await polygonsStyle.setMeshPolygonsOpacity(MESH_ID, HALF);
@@ -53,8 +53,8 @@ describe("mesh style changes reach the light view", () => {
     const setPointSize = vi.spyOn(useHybridViewerStore(), "setPointSize").mockReturnValue();
     const setLineWidth = vi.spyOn(useHybridViewerStore(), "setLineWidth").mockReturnValue();
 
-    await useMeshPointsSizeStyle().setMeshPointsSize(MESH_ID, POINT_SIZE);
-    await useMeshEdgesWidthStyle().setMeshEdgesWidth(MESH_ID, LINE_WIDTH);
+    await useRemoteMeshPointsSizeStyle().setMeshPointsSize(MESH_ID, POINT_SIZE);
+    await useRemoteMeshEdgesWidthStyle().setMeshEdgesWidth(MESH_ID, LINE_WIDTH);
 
     expect(setPointSize.mock.calls).toStrictEqual([[MESH_ID, POINT_SIZE]]);
     expect(setLineWidth.mock.calls).toStrictEqual([[MESH_ID, LINE_WIDTH]]);
@@ -64,7 +64,7 @@ describe("mesh style changes reach the light view", () => {
     await useDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
     const setMeshColor = vi.spyOn(useHybridViewerStore(), "setMeshColor").mockReturnValue();
 
-    await useMeshPointsColorStyle().setMeshPointsColor(SURFACE_MESH, RED);
+    await useRemoteMeshPointsColorStyle().setMeshPointsColor(SURFACE_MESH, RED);
 
     expect(setMeshColor).not.toHaveBeenCalled();
   });
@@ -73,7 +73,7 @@ describe("mesh style changes reach the light view", () => {
     await useDataStyleState().mutateStyle(POINT_SET, { points: {} });
     const setMeshColor = vi.spyOn(useHybridViewerStore(), "setMeshColor").mockReturnValue();
 
-    await useMeshPointsColorStyle().setMeshPointsColor(POINT_SET, RED);
+    await useRemoteMeshPointsColorStyle().setMeshPointsColor(POINT_SET, RED);
 
     expect(setMeshColor.mock.calls).toStrictEqual([[POINT_SET, RED]]);
   });

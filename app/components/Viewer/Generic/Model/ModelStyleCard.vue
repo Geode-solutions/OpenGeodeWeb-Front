@@ -9,8 +9,8 @@ import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Opti
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { isNonEmpty } from "@ogw_front/utils/arrays";
 import { useModelMenuContext } from "@ogw_front/composables/model_menu_context";
-import { useModelStyle } from "@ogw_front/composables/model_style";
 import { useModelTabs } from "@ogw_front/composables/model_tabs";
+import { useRemoteModelStyle } from "@ogw_front/composables/model_style";
 
 interface Props {
   dataId: ModelId;
@@ -30,7 +30,7 @@ const {
   modelComponentsVisibility,
   modelComponentsColor,
   modelComponentsActiveColoring,
-} = useModelStyle(modelId);
+} = useRemoteModelStyle(modelId);
 </script>
 
 <template>

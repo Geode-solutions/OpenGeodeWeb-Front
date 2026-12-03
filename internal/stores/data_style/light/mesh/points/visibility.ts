@@ -5,16 +5,16 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The viewer gives the points visibility to the mesh's main actor only when points are its main element
 // (a point set); otherwise they style an overlay the light view does not draw
-export function useMeshPointsVisibilityLight(): {
-  showMeshPointsVisibility: (meshId: MeshId, visibility: Visibility) => void;
+export function useLightMeshPointsVisibility(): {
+  setLightMeshPointsVisibility: (meshId: MeshId, visibility: Visibility) => void;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
-  function showMeshPointsVisibility(meshId: MeshId, visibility: Visibility): void {
+  function setLightMeshPointsVisibility(meshId: MeshId, visibility: Visibility): void {
     if (meshMainElement(meshId) === "points") {
       hybridViewerStore.setVisibility(meshId, visibility);
     }
   }
 
-  return { showMeshPointsVisibility };
+  return { setLightMeshPointsVisibility };
 }

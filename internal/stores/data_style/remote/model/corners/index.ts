@@ -5,9 +5,9 @@ import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/remote
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelCornersColor } from "./color";
-import { useModelCornersCommonStyle } from "./common";
 import { useModelCornersVertexAttribute } from "./vertex";
 import { useModelCornersVisibility } from "./visibility";
+import { useRemoteModelCornersCommonStyle } from "./common";
 
 interface ColorGroup {
   color: ColorRGBA | undefined;
@@ -22,7 +22,7 @@ async function setModelCornersDefaultStyle(_id: ModelId): Promise<void> {
   // Placeholder
 }
 
-type ModelCornersStyleApi = ReturnType<typeof useModelCornersCommonStyle> &
+type ModelCornersStyleApi = ReturnType<typeof useRemoteModelCornersCommonStyle> &
   ReturnType<typeof useModelCornersVisibility> &
   ReturnType<typeof useModelCornersColor> &
   ReturnType<typeof useModelCornersVertexAttribute> & {
@@ -30,9 +30,9 @@ type ModelCornersStyleApi = ReturnType<typeof useModelCornersCommonStyle> &
     setModelCornersDefaultStyle: (modelId: ModelId) => Promise<void>;
   };
 
-export function useModelCornersStyle(): ModelCornersStyleApi {
+export function useRemoteModelCornersStyle(): ModelCornersStyleApi {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelCornersCommonStyle();
+  const modelCommonStyle = useRemoteModelCornersCommonStyle();
   const modelVisibilityStyle = useModelCornersVisibility();
   const modelColorStyle = useModelCornersColor();
   const modelCornersVertexAttribute = useModelCornersVertexAttribute();

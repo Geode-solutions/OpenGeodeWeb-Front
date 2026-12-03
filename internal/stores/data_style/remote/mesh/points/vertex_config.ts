@@ -13,7 +13,7 @@ import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.j
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/remote/attribute_default";
 
 // Local imports
-import { useMeshPointsCommonStyle } from "./common";
+import { useRemoteMeshPointsCommonStyle } from "./common";
 
 interface UseMeshPointsVertexAttributeConfigReturn {
   meshPointsVertexAttribute: (meshId: MeshId) => AttributeState;
@@ -41,7 +41,7 @@ interface UseMeshPointsVertexAttributeConfigWriterReturn {
 }
 
 function useMeshPointsVertexAttributeConfig(): UseMeshPointsVertexAttributeConfigReturn {
-  const meshPointsCommonStyle = useMeshPointsCommonStyle();
+  const meshPointsCommonStyle = useRemoteMeshPointsCommonStyle();
   function meshPointsVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshPointsCommonStyle.meshPointsColoring(meshId).vertex as AttributeState;
@@ -124,7 +124,7 @@ function useMeshPointsVertexAttributeConfigValues(): UseMeshPointsVertexAttribut
 }
 
 function useMeshPointsVertexAttributeConfigWriter(): UseMeshPointsVertexAttributeConfigWriterReturn {
-  const meshPointsCommonStyle = useMeshPointsCommonStyle();
+  const meshPointsCommonStyle = useRemoteMeshPointsCommonStyle();
   async function mutateMeshPointsVertexStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await meshPointsCommonStyle.mutateMeshPointsStyle(meshId, {
       coloring: {

@@ -4,21 +4,23 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import { useMeshEdgesColorLight } from "@ogw_internal/stores/data_style/light/mesh/edges/color";
-import { useMeshEdgesCommonStyle } from "./common";
-import { useMeshEdgesOpacityStyle } from "./opacity";
+import { useLightMeshEdgesColor } from "@ogw_internal/stores/data_style/light/mesh/edges/color";
+import { useRemoteMeshEdgesCommonStyle } from "./common";
+import { useRemoteMeshEdgesOpacityStyle } from "./opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.edges.color;
 
-export function useMeshEdgesColorStyle(): ReturnType<typeof useMeshEdgesOpacityStyle> & {
+export function useRemoteMeshEdgesColorStyle(): ReturnType<
+  typeof useRemoteMeshEdgesOpacityStyle
+> & {
   meshEdgesColor: (meshId: MeshId) => ColorRGBA | undefined;
   setMeshEdgesColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshEdgesColorLight = useMeshEdgesColorLight();
-  const meshEdgesCommonStyle = useMeshEdgesCommonStyle();
+  const lightMeshEdgesColor = useLightMeshEdgesColor();
+  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
 
   function meshEdgesColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
@@ -33,7 +35,7 @@ export function useMeshEdgesColorStyle(): ReturnType<typeof useMeshEdgesOpacityS
       },
       {
         response_function: async () => {
-          meshEdgesColorLight.showMeshEdgesColor(meshId, color);
+          lightMeshEdgesColor.setLightMeshEdgesColor(meshId, color);
           const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesColoring(meshId, {
             constant: color,
           });
@@ -47,6 +49,6 @@ export function useMeshEdgesColorStyle(): ReturnType<typeof useMeshEdgesOpacityS
   return {
     meshEdgesColor,
     setMeshEdgesColor,
-    ...useMeshEdgesOpacityStyle(),
+    ...useRemoteMeshEdgesOpacityStyle(),
   };
 }

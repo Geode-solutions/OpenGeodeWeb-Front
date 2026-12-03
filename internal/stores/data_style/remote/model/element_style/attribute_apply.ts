@@ -1,8 +1,8 @@
 import type { ElementStyleConfig, ElementStyleRequest } from "./types";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
-import { useAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
 import type { useElementStyleGetters } from "./getters";
+import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
 
 type ElementAttributeApply = (
   modelId: ModelId,
@@ -15,7 +15,7 @@ export function useElementAttributeApply(
   getters: ReturnType<typeof useElementStyleGetters>,
   requestElement: ElementStyleRequest,
 ): ElementAttributeApply {
-  const { seriesArrayName } = useAttributeTimeStepStyle();
+  const { seriesArrayName } = useRemoteAttributeTimeStepStyle();
 
   return async (modelId, componentIds) => {
     const [referenceId] = componentIds;

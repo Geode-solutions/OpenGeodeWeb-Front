@@ -4,7 +4,7 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import { useMeshBaseLight } from "@ogw_internal/stores/data_style/light/mesh/base_style";
+import { useLightMeshBase } from "@ogw_internal/stores/data_style/light/mesh/base_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
@@ -19,9 +19,9 @@ interface MeshBaseStyle {
   setMeshColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 }
 
-export function useMeshBaseStyle(): MeshBaseStyle {
+export function useRemoteMeshBaseStyle(): MeshBaseStyle {
   const viewerStore = useViewerStore();
-  const meshBaseLight = useMeshBaseLight();
+  const lightMeshBase = useLightMeshBase();
   const dataStyleState = useDataStyleState();
 
   function meshVisibility(meshId: MeshId): Visibility | undefined {
@@ -37,7 +37,7 @@ export function useMeshBaseStyle(): MeshBaseStyle {
       },
       {
         response_function: async () => {
-          meshBaseLight.showMeshVisibility(meshId, visibility);
+          lightMeshBase.setLightMeshVisibility(meshId, visibility);
           const mutatedId = await dataStyleState.mutateStyle(meshId, { visibility });
           return mutatedId;
         },
@@ -61,7 +61,7 @@ export function useMeshBaseStyle(): MeshBaseStyle {
       },
       {
         response_function: async () => {
-          meshBaseLight.showMeshColor(meshId, color);
+          lightMeshBase.setLightMeshColor(meshId, color);
           const mutatedId = await dataStyleState.mutateStyle(meshId, { color });
           return mutatedId;
         },

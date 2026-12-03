@@ -3,7 +3,7 @@ import {
   useComponentAttribute,
 } from "@ogw_internal/stores/data_style/remote/model/component_attribute";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useModelSurfacesCommonStyle } from "./common";
+import { useRemoteModelSurfacesCommonStyle } from "./common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 interface UseModelSurfacesVertexAttributeReturn {
@@ -26,7 +26,7 @@ interface UseModelSurfacesVertexAttributeReturn {
 // The coloring of the surfaces by an attribute of their vertexs
 function useModelSurfacesVertexAttribute(): UseModelSurfacesVertexAttributeReturn {
   const dataStore = useDataStore();
-  const modelSurfacesCommonStyle = useModelSurfacesCommonStyle();
+  const modelSurfacesCommonStyle = useRemoteModelSurfacesCommonStyle();
   const attribute = useComponentAttribute({
     schema: viewer_schemas.opengeodeweb_viewer.model.surfaces.attribute.vertex.attribute,
     element: "vertex",

@@ -3,25 +3,25 @@ import type { ComputedRef } from "vue";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
-import { useImplicitModelDefaultStyle } from "./implicit";
-import { useModelBlocksStyle } from "./blocks";
-import { useModelColorStyle } from "./color";
-import { useModelCornersStyle } from "./corners";
-import { useModelEdgesStyle } from "./edges";
-import { useModelLinesStyle } from "./lines";
-import { useModelPointsStyle } from "./points";
 import { useModelSelection } from "./selection";
-import { useModelSurfacesStyle } from "./surfaces";
-import { useModelVisibilityStyle } from "./visibility";
+import { useRemoteImplicitModelDefaultStyle } from "./implicit";
+import { useRemoteModelBlocksStyle } from "./blocks";
+import { useRemoteModelColorStyle } from "./color";
+import { useRemoteModelCornersStyle } from "./corners";
+import { useRemoteModelEdgesStyle } from "./edges";
+import { useRemoteModelLinesStyle } from "./lines";
+import { useRemoteModelPointsStyle } from "./points";
+import { useRemoteModelSurfacesStyle } from "./surfaces";
+import { useRemoteModelVisibilityStyle } from "./visibility";
 
-type UseModelStyleReturn = ReturnType<typeof useModelColorStyle> &
-  ReturnType<typeof useModelVisibilityStyle> &
-  ReturnType<typeof useModelBlocksStyle> &
-  ReturnType<typeof useModelCornersStyle> &
-  ReturnType<typeof useModelEdgesStyle> &
-  ReturnType<typeof useModelLinesStyle> &
-  ReturnType<typeof useModelPointsStyle> &
-  ReturnType<typeof useModelSurfacesStyle> & {
+type UseModelStyleReturn = ReturnType<typeof useRemoteModelColorStyle> &
+  ReturnType<typeof useRemoteModelVisibilityStyle> &
+  ReturnType<typeof useRemoteModelBlocksStyle> &
+  ReturnType<typeof useRemoteModelCornersStyle> &
+  ReturnType<typeof useRemoteModelEdgesStyle> &
+  ReturnType<typeof useRemoteModelLinesStyle> &
+  ReturnType<typeof useRemoteModelPointsStyle> &
+  ReturnType<typeof useRemoteModelSurfacesStyle> & {
     visibleMeshComponents: (modelId: ModelId) => ComputedRef<TreeNodeId[]>;
     applyModelStyle: (modelId: ModelId) => Promise<unknown[]>;
     setModelMeshComponentsDefaultStyle: (modelId: ModelId) => Promise<unknown[]>;
@@ -32,16 +32,16 @@ type UseModelStyleReturn = ReturnType<typeof useModelColorStyle> &
   };
 
 // oxlint-disable-next-line max-lines-per-function, max-statements
-function useModelStyle(): UseModelStyleReturn {
+function useRemoteModelStyle(): UseModelStyleReturn {
   const dataStore = useDataStore();
   const dataStyleState = useDataStyleState();
-  const modelCornersStyle = useModelCornersStyle();
-  const modelBlocksStyle = useModelBlocksStyle();
-  const modelEdgesStyle = useModelEdgesStyle();
-  const modelLinesStyle = useModelLinesStyle();
-  const modelPointsStyle = useModelPointsStyle();
-  const modelSurfacesStyle = useModelSurfacesStyle();
-  const applyImplicitDefaultStyle = useImplicitModelDefaultStyle(
+  const modelCornersStyle = useRemoteModelCornersStyle();
+  const modelBlocksStyle = useRemoteModelBlocksStyle();
+  const modelEdgesStyle = useRemoteModelEdgesStyle();
+  const modelLinesStyle = useRemoteModelLinesStyle();
+  const modelPointsStyle = useRemoteModelPointsStyle();
+  const modelSurfacesStyle = useRemoteModelSurfacesStyle();
+  const applyImplicitDefaultStyle = useRemoteImplicitModelDefaultStyle(
     modelBlocksStyle,
     modelSurfacesStyle,
   );
@@ -53,8 +53,8 @@ function useModelStyle(): UseModelStyleReturn {
     Block: modelBlocksStyle,
   };
 
-  const modelColorStyle = useModelColorStyle(componentStyleFunctions);
-  const modelVisibilityStyle = useModelVisibilityStyle(componentStyleFunctions);
+  const modelColorStyle = useRemoteModelColorStyle(componentStyleFunctions);
+  const modelVisibilityStyle = useRemoteModelVisibilityStyle(componentStyleFunctions);
 
   function visibleMeshComponents(modelId: ModelId): ComputedRef<TreeNodeId[]> {
     return useModelSelection(modelId, dataStyleState);
@@ -110,4 +110,4 @@ function useModelStyle(): UseModelStyleReturn {
   };
 }
 
-export { useModelStyle };
+export { useRemoteModelStyle };

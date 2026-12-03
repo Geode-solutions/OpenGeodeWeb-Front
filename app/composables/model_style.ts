@@ -13,7 +13,7 @@ interface ModelStyle {
 }
 
 // The style of a whole model, applied to the batch of the model then rendered
-export function useModelStyle(modelId: MaybeRefOrGetter<ModelId>): ModelStyle {
+export function useRemoteModelStyle(modelId: MaybeRefOrGetter<ModelId>): ModelStyle {
   const dataStyleStore = useDataStyleStore();
 
   function visibleComponents(targetId: ModelId): ModelComponentId[] {

@@ -11,8 +11,8 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
-import { useModelTypeColor } from "./common_color";
-import { useModelTypeVisibility } from "./common_visibility";
+import { useRemoteModelTypeColor } from "./common_color";
+import { useRemoteModelTypeVisibility } from "./common_visibility";
 
 interface UseModelCommonStyleReturn {
   mutateComponentStyle: (
@@ -50,12 +50,12 @@ interface UseModelCommonStyleReturn {
   ) => Promise<unknown>;
 }
 
-export function useModelCommonStyle(): UseModelCommonStyleReturn {
+export function useRemoteModelCommonStyle(): UseModelCommonStyleReturn {
   const { mutateComponentStyle, mutateModelComponentTypeStyle } = useModelComponentStyleMutations();
   const { mutateComponentStyles } = useModelComponentsStyleMutation();
   const { bulkMutateComponentStylesPerComponent } = useModelComponentsPerComponentStyleMutation();
-  const { setModelTypeColor } = useModelTypeColor();
-  const { setModelTypeVisibility } = useModelTypeVisibility();
+  const { setModelTypeColor } = useRemoteModelTypeColor();
+  const { setModelTypeVisibility } = useRemoteModelTypeVisibility();
   return {
     mutateComponentStyle,
     mutateModelComponentTypeStyle,

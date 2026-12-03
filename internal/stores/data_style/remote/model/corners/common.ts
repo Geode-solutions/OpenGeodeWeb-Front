@@ -2,9 +2,9 @@ import type { CornerId, ModelId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import merge from "lodash/merge";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
-import { useModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
+import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 
-export function useModelCornersCommonStyle(): {
+export function useRemoteModelCornersCommonStyle(): {
   modelCornersStyle: (modelId: ModelId) => StyleValues;
   modelCornerStyle: (modelId: ModelId, corner_id?: CornerId) => StyleValues;
   modelCornerColoring: (modelId: ModelId, corner_id?: CornerId) => StyleValues;
@@ -16,7 +16,7 @@ export function useModelCornersCommonStyle(): {
   mutateModelCornersTypeColoring: (modelId: ModelId, values: StyleValues) => Promise<void>;
 } {
   const dataStyleState = useDataStyleState();
-  const modelCommonStyle = useModelCommonStyle();
+  const modelCommonStyle = useRemoteModelCommonStyle();
 
   function modelCornersStyle(modelId: ModelId): StyleValues {
     const { corners } = dataStyleState.getStyle(modelId);

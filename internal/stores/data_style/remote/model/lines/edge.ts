@@ -3,7 +3,7 @@ import {
   useComponentAttribute,
 } from "@ogw_internal/stores/data_style/remote/model/component_attribute";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useModelLinesCommonStyle } from "./common";
+import { useRemoteModelLinesCommonStyle } from "./common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 interface UseModelLinesEdgeAttributeReturn {
@@ -26,7 +26,7 @@ interface UseModelLinesEdgeAttributeReturn {
 // The coloring of the lines by an attribute of their edges
 function useModelLinesEdgeAttribute(): UseModelLinesEdgeAttributeReturn {
   const dataStore = useDataStore();
-  const modelLinesCommonStyle = useModelLinesCommonStyle();
+  const modelLinesCommonStyle = useRemoteModelLinesCommonStyle();
   const attribute = useComponentAttribute({
     schema: viewer_schemas.opengeodeweb_viewer.model.lines.attribute.edge.attribute,
     element: "edge",

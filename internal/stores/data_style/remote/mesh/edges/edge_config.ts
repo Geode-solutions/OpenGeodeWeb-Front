@@ -13,7 +13,7 @@ import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.j
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/remote/attribute_default";
 
 // Local imports
-import { useMeshEdgesCommonStyle } from "./common";
+import { useRemoteMeshEdgesCommonStyle } from "./common";
 
 interface UseMeshEdgesEdgeAttributeConfigReturn {
   meshEdgesEdgeAttribute: (meshId: MeshId) => AttributeState;
@@ -41,7 +41,7 @@ interface UseMeshEdgesEdgeAttributeConfigWriterReturn {
 }
 
 function useMeshEdgesEdgeAttributeConfig(): UseMeshEdgesEdgeAttributeConfigReturn {
-  const meshEdgesCommonStyle = useMeshEdgesCommonStyle();
+  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
   function meshEdgesEdgeAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.edge shape is defined by the data style schema.
     return meshEdgesCommonStyle.meshEdgesColoring(meshId).edge as AttributeState;
@@ -124,7 +124,7 @@ function useMeshEdgesEdgeAttributeConfigValues(): UseMeshEdgesEdgeAttributeConfi
 }
 
 function useMeshEdgesEdgeAttributeConfigWriter(): UseMeshEdgesEdgeAttributeConfigWriterReturn {
-  const meshEdgesCommonStyle = useMeshEdgesCommonStyle();
+  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
   async function mutateMeshEdgesEdgeStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await meshEdgesCommonStyle.mutateMeshEdgesStyle(meshId, {
       coloring: {

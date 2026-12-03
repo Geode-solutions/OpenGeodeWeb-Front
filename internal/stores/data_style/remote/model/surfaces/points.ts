@@ -1,6 +1,6 @@
 import {
   type ModelComponentPointsStyle,
-  useModelComponentPointsStyle,
+  useRemoteModelComponentPointsStyle,
 } from "@ogw_internal/stores/data_style/remote/model/points/component";
 
 interface UseModelSurfacesPointsStyleReturn {
@@ -25,8 +25,8 @@ interface UseModelSurfacesPointsStyleReturn {
   applyModelSurfacesPointsStyle: ModelComponentPointsStyle["applyPointsStyle"];
 }
 
-export function useModelSurfacesPointsStyle(): UseModelSurfacesPointsStyleReturn {
-  const points = useModelComponentPointsStyle("Surface");
+export function useRemoteModelSurfacesPointsStyle(): UseModelSurfacesPointsStyleReturn {
+  const points = useRemoteModelComponentPointsStyle("Surface");
   return {
     modelSurfacePointsVisibility: points.visibility,
     modelSurfacePointsSize: points.size,

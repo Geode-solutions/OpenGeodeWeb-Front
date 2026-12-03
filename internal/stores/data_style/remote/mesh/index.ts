@@ -4,33 +4,33 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 
 // Local imports
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
-import { useMeshBaseStyle } from "./base_style";
-import { useMeshCellsStyle } from "./cells";
-import { useMeshEdgesStyle } from "./edges";
-import { useMeshPointsStyle } from "./points";
-import { useMeshPolygonsStyle } from "./polygons";
-import { useMeshPolyhedraStyle } from "./polyhedra";
+import { useRemoteMeshBaseStyle } from "./base_style";
+import { useRemoteMeshCellsStyle } from "./cells";
+import { useRemoteMeshEdgesStyle } from "./edges";
+import { useRemoteMeshPointsStyle } from "./points";
+import { useRemoteMeshPolygonsStyle } from "./polygons";
+import { useRemoteMeshPolyhedraStyle } from "./polyhedra";
 import { whenDefined } from "@ogw_internal/stores/data_style/remote/when_defined";
 
 // oxlint-disable-next-line max-lines-per-function
-export function useMeshStyle(): {
+export function useRemoteMeshStyle(): {
   meshVisibility: (meshId: MeshId) => Visibility | undefined;
   setMeshVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
   meshColor: (meshId: MeshId) => ColorRGBA | undefined;
   setMeshColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
   applyMeshStyle: (meshId: MeshId) => Promise<unknown[]>;
-} & ReturnType<typeof useMeshPointsStyle> &
-  ReturnType<typeof useMeshEdgesStyle> &
-  ReturnType<typeof useMeshCellsStyle> &
-  ReturnType<typeof useMeshPolygonsStyle> &
-  ReturnType<typeof useMeshPolyhedraStyle> {
+} & ReturnType<typeof useRemoteMeshPointsStyle> &
+  ReturnType<typeof useRemoteMeshEdgesStyle> &
+  ReturnType<typeof useRemoteMeshCellsStyle> &
+  ReturnType<typeof useRemoteMeshPolygonsStyle> &
+  ReturnType<typeof useRemoteMeshPolyhedraStyle> {
   const dataStyleState = useDataStyleState();
-  const { meshVisibility, setMeshVisibility, meshColor, setMeshColor } = useMeshBaseStyle();
-  const meshPointsStyle = useMeshPointsStyle();
-  const meshEdgesStyle = useMeshEdgesStyle();
-  const meshCellsStyle = useMeshCellsStyle();
-  const meshPolygonsStyle = useMeshPolygonsStyle();
-  const meshPolyhedraStyle = useMeshPolyhedraStyle();
+  const { meshVisibility, setMeshVisibility, meshColor, setMeshColor } = useRemoteMeshBaseStyle();
+  const meshPointsStyle = useRemoteMeshPointsStyle();
+  const meshEdgesStyle = useRemoteMeshEdgesStyle();
+  const meshCellsStyle = useRemoteMeshCellsStyle();
+  const meshPolygonsStyle = useRemoteMeshPolygonsStyle();
+  const meshPolyhedraStyle = useRemoteMeshPolyhedraStyle();
 
   const pointsCard = {
     key: "points",

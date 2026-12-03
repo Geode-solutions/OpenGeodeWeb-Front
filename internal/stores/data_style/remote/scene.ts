@@ -13,7 +13,7 @@ import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { sceneStyleDb } from "@ogw_internal/database/accessors";
 import { toViewerColor } from "@ogw_front/composables/viewer_reset";
 import { useDataStyleState } from "./state";
-import { useSceneLight } from "@ogw_internal/stores/data_style/light/scene";
+import { useLightScene } from "@ogw_internal/stores/data_style/light/scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -21,7 +21,7 @@ const text_style_schema = viewer_schemas.opengeodeweb_viewer.viewer.set_text_sty
 const orientation_widget_schema = viewer_schemas.opengeodeweb_viewer.viewer.set_orientation_widget;
 
 // oxlint-disable-next-line max-lines-per-function
-export function useSceneStyle(): {
+export function useRemoteSceneStyle(): {
   setSceneBackgroundColor: (color: ColorRGBA) => Promise<void>;
   setSceneTextColor: (color: ColorRGBA) => Promise<unknown>;
   setSceneFontFamily: (font_family: SceneFontFamily) => Promise<unknown>;
@@ -30,7 +30,7 @@ export function useSceneStyle(): {
   importSceneStyle: (snapshot: SceneStyle | undefined) => Promise<void>;
 } {
   const viewerStore = useViewerStore();
-  const sceneLight = useSceneLight();
+  const lightScene = useLightScene();
   const { sceneStyle } = useDataStyleState();
   const sceneStyleTable = sceneStyleDb();
 
@@ -86,7 +86,7 @@ export function useSceneStyle(): {
   }
 
   async function setSceneBackgroundColor(color: ColorRGBA): Promise<void> {
-    await sceneLight.showSceneBackgroundColor(color);
+    await lightScene.setLightSceneBackgroundColor(color);
     await saveSceneStyle({ background_color: color });
   }
 

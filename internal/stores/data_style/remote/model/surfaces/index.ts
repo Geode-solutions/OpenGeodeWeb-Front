@@ -6,22 +6,22 @@ import {
 } from "./apply_coloring";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelSurfacesColor } from "./color";
-import { useModelSurfacesCommonStyle } from "./common";
-import { useModelSurfacesEdgesStyle } from "./edges";
-import { useModelSurfacesPointsStyle } from "./points";
 import { useModelSurfacesPolygonAttribute } from "./polygon";
 import { useModelSurfacesVertexAttribute } from "./vertex";
 import { useModelSurfacesVisibility } from "./visibility";
+import { useRemoteModelSurfacesCommonStyle } from "./common";
+import { useRemoteModelSurfacesEdgesStyle } from "./edges";
+import { useRemoteModelSurfacesPointsStyle } from "./points";
 
 async function setModelSurfacesDefaultStyle(_id: ModelId): Promise<void> {
   // Placeholder
 }
 
-type UseModelSurfacesStyleReturn = ReturnType<typeof useModelSurfacesCommonStyle> &
+type UseModelSurfacesStyleReturn = ReturnType<typeof useRemoteModelSurfacesCommonStyle> &
   ReturnType<typeof useModelSurfacesVisibility> &
   ReturnType<typeof useModelSurfacesColor> &
-  ReturnType<typeof useModelSurfacesPointsStyle> &
-  ReturnType<typeof useModelSurfacesEdgesStyle> &
+  ReturnType<typeof useRemoteModelSurfacesPointsStyle> &
+  ReturnType<typeof useRemoteModelSurfacesEdgesStyle> &
   ReturnType<typeof useModelSurfacesVertexAttribute> &
   ReturnType<typeof useModelSurfacesPolygonAttribute> & {
     applyModelSurfacesStyle: (modelId: ModelId) => Promise<void>;
@@ -29,15 +29,15 @@ type UseModelSurfacesStyleReturn = ReturnType<typeof useModelSurfacesCommonStyle
   };
 
 // oxlint-disable-next-line max-lines-per-function
-export function useModelSurfacesStyle(): UseModelSurfacesStyleReturn {
+export function useRemoteModelSurfacesStyle(): UseModelSurfacesStyleReturn {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelSurfacesCommonStyle();
+  const modelCommonStyle = useRemoteModelSurfacesCommonStyle();
   const modelVisibilityStyle = useModelSurfacesVisibility();
   const modelColorStyle = useModelSurfacesColor();
   const modelSurfacesVertexAttribute = useModelSurfacesVertexAttribute();
   const modelSurfacesPolygonAttribute = useModelSurfacesPolygonAttribute();
-  const modelSurfacesPointsStyle = useModelSurfacesPointsStyle();
-  const modelSurfacesEdgesStyle = useModelSurfacesEdgesStyle();
+  const modelSurfacesPointsStyle = useRemoteModelSurfacesPointsStyle();
+  const modelSurfacesEdgesStyle = useRemoteModelSurfacesEdgesStyle();
 
   async function applyModelSurfacesVisibilityStyle(
     modelId: ModelId,

@@ -5,7 +5,7 @@ import { setupActivePinia } from "@ogw_tests/utils";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
+import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -29,7 +29,7 @@ describe("model component visibility in the light view", () => {
       .spyOn(useHybridViewerStore(), "setComponentsVisibility")
       .mockReturnValue();
 
-    await useModelCommonStyle().setModelTypeVisibility(
+    await useRemoteModelCommonStyle().setModelTypeVisibility(
       MODEL_ID,
       [SURFACE],
       false,
@@ -42,7 +42,7 @@ describe("model component visibility in the light view", () => {
   test("the hidden components are read from their stored style", async () => {
     vi.spyOn(useHybridViewerStore(), "setComponentsVisibility").mockReturnValue();
 
-    await useModelCommonStyle().setModelTypeVisibility(
+    await useRemoteModelCommonStyle().setModelTypeVisibility(
       MODEL_ID,
       [SURFACE],
       false,

@@ -5,8 +5,8 @@ import { setupActivePinia } from "@ogw_tests/utils";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
-import { useModelPointsSizeStyle } from "@ogw_internal/stores/data_style/remote/model/points/size";
+import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
+import { useRemoteModelPointsSizeStyle } from "@ogw_internal/stores/data_style/remote/model/points/size";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -38,7 +38,7 @@ describe("model style changes reach the light view", () => {
       .mockReturnValue();
     viewerResponse = { colors: [] };
 
-    await useModelCommonStyle().setModelTypeColor(
+    await useRemoteModelCommonStyle().setModelTypeColor(
       MODEL_ID,
       [SURFACE],
       RED,
@@ -59,7 +59,7 @@ describe("model style changes reach the light view", () => {
       ],
     };
 
-    await useModelCommonStyle().setModelTypeColor(
+    await useRemoteModelCommonStyle().setModelTypeColor(
       MODEL_ID,
       [SURFACE, LINE],
       undefined,
@@ -76,7 +76,7 @@ describe("model style changes reach the light view", () => {
   test("a model points size resizes the model's light corners", async () => {
     const setPointSize = vi.spyOn(useHybridViewerStore(), "setPointSize").mockReturnValue();
 
-    await useModelPointsSizeStyle().setModelPointsSize(MODEL_ID, POINT_SIZE);
+    await useRemoteModelPointsSizeStyle().setModelPointsSize(MODEL_ID, POINT_SIZE);
 
     expect(setPointSize.mock.calls).toStrictEqual([[MODEL_ID, POINT_SIZE]]);
   });

@@ -5,7 +5,7 @@ import {
 } from "@ogw_front/utils/default_styles/constants";
 import {
   type ModelComponentElementStyle,
-  useModelComponentElementStyle,
+  useRemoteModelComponentElementStyle,
 } from "@ogw_internal/stores/data_style/remote/model/element_style";
 import type { ElementStyle } from "@ogw_internal/stores/data_style/remote/model/element_style/types";
 import type { ModelId } from "@ogw_front/types/identifiers";
@@ -33,26 +33,28 @@ type ModelComponentEdgesStyle = Omit<
   applyEdgesStyle: ModelComponentElementStyle["applyStyle"];
 };
 
-function useModelComponentEdgesStyle(type: EdgesComponentType): ModelComponentEdgesStyle {
+function useRemoteModelComponentEdgesStyle(type: EdgesComponentType): ModelComponentEdgesStyle {
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
   const schemas = modelSchemas[COMPONENT_TYPE_KEYS[type]].edges;
-  const { size, setSize, mutateStyled, applyStyle, ...style } = useModelComponentElementStyle({
-    type,
-    element: "edges",
-    sizeKey: "width",
-    defaults: {
-      visibility: EDGES_DEFAULT_VISIBILITY,
-      size: EDGES_DEFAULT_WIDTH,
-      color: EDGES_DEFAULT_COLOR,
+  const { size, setSize, mutateStyled, applyStyle, ...style } = useRemoteModelComponentElementStyle(
+    {
+      type,
+      element: "edges",
+      sizeKey: "width",
+      defaults: {
+        visibility: EDGES_DEFAULT_VISIBILITY,
+        size: EDGES_DEFAULT_WIDTH,
+        color: EDGES_DEFAULT_COLOR,
+      },
+      schemas: {
+        visibility: schemas.visibility,
+        size: schemas.width,
+        color: schemas.color,
+        vertexAttribute: schemas.attribute.vertex.attribute,
+      },
     },
-    schemas: {
-      visibility: schemas.visibility,
-      size: schemas.width,
-      color: schemas.color,
-      vertexAttribute: schemas.attribute.vertex.attribute,
-    },
-  });
+  );
 
   // The viewer draws the edges of unstyled components in its own color, so they get the default one.
   // It is not stored as a component style: the explicit styles applied next override it
@@ -77,5 +79,5 @@ function useModelComponentEdgesStyle(type: EdgesComponentType): ModelComponentEd
   };
 }
 
-export { EDGES_COMPONENT_TYPES, useModelComponentEdgesStyle };
+export { EDGES_COMPONENT_TYPES, useRemoteModelComponentEdgesStyle };
 export type { ModelComponentEdgesStyle };

@@ -5,13 +5,13 @@ import viewer_schemas, {
 
 // Local imports
 import type { MeshId } from "@ogw_front/types/identifiers";
-import { useMeshPolygonsCommonStyle } from "./common";
+import { useRemoteMeshPolygonsCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.apply_textures;
 
-export function useMeshPolygonsTexturesStyle(): {
+export function useRemoteMeshPolygonsTexturesStyle(): {
   meshPolygonsTextures: (meshId: MeshId) => MeshApplyTexturesParams["textures"] | undefined;
   setMeshPolygonsTextures: (
     meshId: MeshId,
@@ -19,7 +19,7 @@ export function useMeshPolygonsTexturesStyle(): {
   ) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle();
+  const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle();
 
   function meshPolygonsTextures(meshId: MeshId): MeshApplyTexturesParams["textures"] | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- textures shape is defined by the data style schema.

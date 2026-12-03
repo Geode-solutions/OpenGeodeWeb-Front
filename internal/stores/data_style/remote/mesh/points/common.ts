@@ -3,7 +3,7 @@ import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.j
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
-export function useMeshPointsCommonStyle(): {
+export function useRemoteMeshPointsCommonStyle(): {
   meshPointsStyle: (meshId: MeshId) => StyleValues;
   meshPointsColoring: (meshId: MeshId) => StyleValues;
   mutateMeshPointsColoring: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;

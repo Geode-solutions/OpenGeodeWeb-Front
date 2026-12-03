@@ -3,7 +3,7 @@ import merge from "lodash/merge";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 // Without an explicit element style, components follow the model element style
-export function useElementStyle({
+export function useRemoteElementStyle({
   type,
   element,
   sizeKey,

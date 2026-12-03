@@ -4,21 +4,23 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import { useMeshPointsColorLight } from "@ogw_internal/stores/data_style/light/mesh/points/color";
-import { useMeshPointsCommonStyle } from "./common";
-import { useMeshPointsOpacityStyle } from "./opacity";
+import { useLightMeshPointsColor } from "@ogw_internal/stores/data_style/light/mesh/points/color";
+import { useRemoteMeshPointsCommonStyle } from "./common";
+import { useRemoteMeshPointsOpacityStyle } from "./opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.points.color;
 
-export function useMeshPointsColorStyle(): ReturnType<typeof useMeshPointsOpacityStyle> & {
+export function useRemoteMeshPointsColorStyle(): ReturnType<
+  typeof useRemoteMeshPointsOpacityStyle
+> & {
   meshPointsColor: (meshId: MeshId) => ColorRGBA | undefined;
   setMeshPointsColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshPointsColorLight = useMeshPointsColorLight();
-  const meshPointsCommonStyle = useMeshPointsCommonStyle();
+  const lightMeshPointsColor = useLightMeshPointsColor();
+  const meshPointsCommonStyle = useRemoteMeshPointsCommonStyle();
 
   function meshPointsColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
@@ -33,7 +35,7 @@ export function useMeshPointsColorStyle(): ReturnType<typeof useMeshPointsOpacit
       },
       {
         response_function: async () => {
-          meshPointsColorLight.showMeshPointsColor(meshId, color);
+          lightMeshPointsColor.setLightMeshPointsColor(meshId, color);
           const mutateResult = await meshPointsCommonStyle.mutateMeshPointsColoring(meshId, {
             constant: color,
           });
@@ -47,6 +49,6 @@ export function useMeshPointsColorStyle(): ReturnType<typeof useMeshPointsOpacit
   return {
     meshPointsColor,
     setMeshPointsColor,
-    ...useMeshPointsOpacityStyle(),
+    ...useRemoteMeshPointsOpacityStyle(),
   };
 }

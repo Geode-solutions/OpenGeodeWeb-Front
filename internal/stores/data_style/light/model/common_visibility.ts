@@ -3,8 +3,8 @@ import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The light parts of the components follow their visibility
-export function useModelTypeVisibilityLight(): {
-  showModelComponentsVisibility: (
+export function useLightModelTypeVisibility(): {
+  setLightModelComponentsVisibility: (
     modelId: ModelId,
     componentIds: ModelComponentId[],
     visibility: Visibility,
@@ -12,7 +12,7 @@ export function useModelTypeVisibilityLight(): {
 } {
   const hybridViewerStore = useHybridViewerStore();
 
-  function showModelComponentsVisibility(
+  function setLightModelComponentsVisibility(
     modelId: ModelId,
     componentIds: ModelComponentId[],
     visibility: Visibility,
@@ -20,5 +20,5 @@ export function useModelTypeVisibilityLight(): {
     hybridViewerStore.setComponentsVisibility(modelId, componentIds, visibility);
   }
 
-  return { showModelComponentsVisibility };
+  return { setLightModelComponentsVisibility };
 }

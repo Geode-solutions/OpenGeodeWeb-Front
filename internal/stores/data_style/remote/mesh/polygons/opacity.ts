@@ -4,21 +4,21 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import { useMeshPolygonsCommonStyle } from "./common";
-import { useMeshPolygonsOpacityLight } from "@ogw_internal/stores/data_style/light/mesh/polygons/opacity";
+import { useLightMeshPolygonsOpacity } from "@ogw_internal/stores/data_style/light/mesh/polygons/opacity";
+import { useRemoteMeshPolygonsCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.polygons.opacity;
 
 // The opacity is the constant color alpha, the viewer applies it whatever the coloring
-export function useMeshPolygonsOpacityStyle(): {
+export function useRemoteMeshPolygonsOpacityStyle(): {
   meshPolygonsOpacity: (meshId: MeshId) => Opacity | undefined;
   setMeshPolygonsOpacity: (meshId: MeshId, opacity: Opacity) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshPolygonsOpacityLight = useMeshPolygonsOpacityLight();
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle();
+  const lightMeshPolygonsOpacity = useLightMeshPolygonsOpacity();
+  const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle();
 
   function meshPolygonsConstantColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
@@ -36,7 +36,7 @@ export function useMeshPolygonsOpacityStyle(): {
       },
       {
         response_function: async () => {
-          meshPolygonsOpacityLight.showMeshPolygonsOpacity(meshId, opacity);
+          lightMeshPolygonsOpacity.setLightMeshPolygonsOpacity(meshId, opacity);
           const color = meshPolygonsConstantColor(meshId);
           if (color === undefined) {
             return undefined;

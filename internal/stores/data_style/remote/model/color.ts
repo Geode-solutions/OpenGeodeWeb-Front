@@ -13,7 +13,7 @@ import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.j
 import { dispatchToComponentTypes } from "./visibility";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
-import { useModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
+import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 
 // The four per-component-type style composables (Surface/Line/Block/Corner) each expose a different, large set of methods (color, visibility, per-attribute-kind getters/setters...). This module only cares about looking a handful of them up dynamically by name (built into ATTRIBUTE_FUNCTIONS below), so a precise structural type for componentStyleFunctions isn't worth modelling here; `any` keeps the dynamic dispatch table honest about that.
 interface AttributeAccessors {
@@ -92,7 +92,7 @@ async function applyAttributeAccessors(
 }
 
 // oxlint-disable-next-line max-lines-per-function
-function useModelColorStyle(componentStyleFunctions: ComponentStyleFunctions): {
+function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctions): {
   getModelColor: (modelId: ModelId) => ColorRGBA | undefined;
   getModelActiveColoring: (modelId: ModelId) => unknown;
   getModelComponentColor: (modelId: ModelId, componentId: ModelComponentId) => unknown;
@@ -128,7 +128,7 @@ function useModelColorStyle(componentStyleFunctions: ComponentStyleFunctions): {
 } {
   const dataStore = useDataStore();
   const dataStyleState = useDataStyleState();
-  const modelCommonStyle = useModelCommonStyle();
+  const modelCommonStyle = useRemoteModelCommonStyle();
   // oxlint-disable-next-line no-unsafe-type-assertion -- componentStyleFunctions is a dynamic dispatch table typed any by design; see ComponentStyleFunctions comment above.
   const Surface = componentStyleFunctions.Surface as DynamicStyleFunctions;
   // oxlint-disable-next-line no-unsafe-type-assertion -- componentStyleFunctions is a dynamic dispatch table typed any by design; see ComponentStyleFunctions comment above.
@@ -386,4 +386,4 @@ function useModelColorStyle(componentStyleFunctions: ComponentStyleFunctions): {
     setModelComponentsColor,
   };
 }
-export { useModelColorStyle };
+export { useRemoteModelColorStyle };

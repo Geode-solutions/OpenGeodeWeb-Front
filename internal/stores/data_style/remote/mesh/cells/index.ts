@@ -5,27 +5,27 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
-import { useMeshCellsCellAttributeStyle } from "./cell";
-import { useMeshCellsColorStyle } from "./color";
-import { useMeshCellsCommonStyle } from "./common";
-import { useMeshCellsTexturesStyle } from "./textures";
-import { useMeshCellsVertexAttributeStyle } from "./vertex";
-import { useMeshCellsVisibilityStyle } from "./visibility";
+import { useRemoteMeshCellsCellAttributeStyle } from "./cell";
+import { useRemoteMeshCellsColorStyle } from "./color";
+import { useRemoteMeshCellsCommonStyle } from "./common";
+import { useRemoteMeshCellsTexturesStyle } from "./textures";
+import { useRemoteMeshCellsVertexAttributeStyle } from "./vertex";
+import { useRemoteMeshCellsVisibilityStyle } from "./visibility";
 import { whenDefined } from "@ogw_internal/stores/data_style/remote/when_defined";
 
 // Local constants
 
 interface MeshCellsActiveColoringDeps {
-  readonly commonStyle: ReturnType<typeof useMeshCellsCommonStyle>;
-  readonly colorStyle: ReturnType<typeof useMeshCellsColorStyle>;
-  readonly texturesStyle: ReturnType<typeof useMeshCellsTexturesStyle>;
-  readonly vertexAttributeStyle: ReturnType<typeof useMeshCellsVertexAttributeStyle>;
-  readonly cellAttributeStyle: ReturnType<typeof useMeshCellsCellAttributeStyle>;
+  readonly commonStyle: ReturnType<typeof useRemoteMeshCellsCommonStyle>;
+  readonly colorStyle: ReturnType<typeof useRemoteMeshCellsColorStyle>;
+  readonly texturesStyle: ReturnType<typeof useRemoteMeshCellsTexturesStyle>;
+  readonly vertexAttributeStyle: ReturnType<typeof useRemoteMeshCellsVertexAttributeStyle>;
+  readonly cellAttributeStyle: ReturnType<typeof useRemoteMeshCellsCellAttributeStyle>;
 }
 
 function handleMeshCellsVertexColoring(
   meshId: MeshId,
-  vertexAttributeStyle: ReturnType<typeof useMeshCellsVertexAttributeStyle>,
+  vertexAttributeStyle: ReturnType<typeof useRemoteMeshCellsVertexAttributeStyle>,
 ): Promise<unknown> | undefined {
   const name = vertexAttributeStyle.meshCellsVertexAttributeName(meshId);
   const item = vertexAttributeStyle.meshCellsVertexAttributeItem(meshId);
@@ -41,7 +41,7 @@ function handleMeshCellsVertexColoring(
 
 function handleMeshCellsCellColoring(
   meshId: MeshId,
-  cellAttributeStyle: ReturnType<typeof useMeshCellsCellAttributeStyle>,
+  cellAttributeStyle: ReturnType<typeof useRemoteMeshCellsCellAttributeStyle>,
 ): Promise<unknown> | undefined {
   const name = cellAttributeStyle.meshCellsCellAttributeName(meshId);
   const item = cellAttributeStyle.meshCellsCellAttributeItem(meshId);
@@ -108,7 +108,7 @@ async function setMeshCellsActiveColoring(
 
 async function applyMeshCellsStyle(
   meshId: MeshId,
-  visibilityStyle: ReturnType<typeof useMeshCellsVisibilityStyle>,
+  visibilityStyle: ReturnType<typeof useRemoteMeshCellsVisibilityStyle>,
   activeColoringType: ColoringType | undefined,
   deps: MeshCellsActiveColoringDeps,
 ): Promise<unknown[]> {
@@ -122,24 +122,24 @@ async function applyMeshCellsStyle(
   return result;
 }
 
-type UseMeshCellsStyleReturn = ReturnType<typeof useMeshCellsCommonStyle> & {
+type UseMeshCellsStyleReturn = ReturnType<typeof useRemoteMeshCellsCommonStyle> & {
   meshCellsColoring: (meshId: MeshId) => StyleValues;
   meshCellsActiveColoring: (meshId: MeshId) => ColoringType | undefined;
   setMeshCellsActiveColoring: (meshId: MeshId, type: ColoringType | undefined) => Promise<unknown>;
   applyMeshCellsStyle: (meshId: MeshId) => Promise<unknown[]>;
-} & ReturnType<typeof useMeshCellsVisibilityStyle> &
-  ReturnType<typeof useMeshCellsColorStyle> &
-  ReturnType<typeof useMeshCellsTexturesStyle> &
-  ReturnType<typeof useMeshCellsVertexAttributeStyle> &
-  ReturnType<typeof useMeshCellsCellAttributeStyle>;
+} & ReturnType<typeof useRemoteMeshCellsVisibilityStyle> &
+  ReturnType<typeof useRemoteMeshCellsColorStyle> &
+  ReturnType<typeof useRemoteMeshCellsTexturesStyle> &
+  ReturnType<typeof useRemoteMeshCellsVertexAttributeStyle> &
+  ReturnType<typeof useRemoteMeshCellsCellAttributeStyle>;
 
-export function useMeshCellsStyle(): UseMeshCellsStyleReturn {
-  const meshCellsCommonStyle = useMeshCellsCommonStyle();
-  const meshCellsVisibility = useMeshCellsVisibilityStyle();
-  const meshCellsColorStyle = useMeshCellsColorStyle();
-  const meshCellsTexturesStore = useMeshCellsTexturesStyle();
-  const meshCellsVertexAttributeStyle = useMeshCellsVertexAttributeStyle();
-  const meshCellsCellAttributeStyle = useMeshCellsCellAttributeStyle();
+export function useRemoteMeshCellsStyle(): UseMeshCellsStyleReturn {
+  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
+  const meshCellsVisibility = useRemoteMeshCellsVisibilityStyle();
+  const meshCellsColorStyle = useRemoteMeshCellsColorStyle();
+  const meshCellsTexturesStore = useRemoteMeshCellsTexturesStyle();
+  const meshCellsVertexAttributeStyle = useRemoteMeshCellsVertexAttributeStyle();
+  const meshCellsCellAttributeStyle = useRemoteMeshCellsCellAttributeStyle();
 
   const activeColoringDeps: MeshCellsActiveColoringDeps = {
     commonStyle: meshCellsCommonStyle,

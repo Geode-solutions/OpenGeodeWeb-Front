@@ -22,7 +22,7 @@ import {
 } from "./edge_config";
 import type { UseMeshEdgesEdgeAttributeStyleReturn } from "./edge_attribute";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
-import { useAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
+import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -30,8 +30,9 @@ const attributeNamesSchema = back_schemas.opengeodeweb_back.edge_attribute_names
 const meshEdgesEdgeAttributeSchemas = viewer_schemas.opengeodeweb_viewer.mesh.edges.attribute.edge;
 
 // oxlint-disable-next-line max-lines-per-function
-function useMeshEdgesEdgeAttributeStyle(): UseMeshEdgesEdgeAttributeStyleReturn {
-  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+function useRemoteMeshEdgesEdgeAttributeStyle(): UseMeshEdgesEdgeAttributeStyleReturn {
+  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
+    useRemoteAttributeTimeStepStyle();
   const viewerStore = useViewerStore();
   const {
     meshEdgesEdgeAttribute,
@@ -190,4 +191,4 @@ function useMeshEdgesEdgeAttributeStyle(): UseMeshEdgesEdgeAttributeStyleReturn 
     setMeshEdgesEdgeAttributeNoDataColor,
   };
 }
-export { useMeshEdgesEdgeAttributeStyle };
+export { useRemoteMeshEdgesEdgeAttributeStyle };

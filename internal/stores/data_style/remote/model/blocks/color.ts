@@ -6,10 +6,10 @@ import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useModelBlocksCommonStyle } from "./common";
 import { useModelBlocksPolyhedronAttribute } from "./polyhedron";
 import { useModelBlocksVertexAttribute } from "./vertex";
-import { useModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
+import { useRemoteModelBlocksCommonStyle } from "./common";
+import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.blocks.color;
@@ -33,8 +33,8 @@ export function useModelBlocksColor(): {
   ) => Promise<void>;
 } {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelCommonStyle();
-  const modelBlocksCommonStyle = useModelBlocksCommonStyle();
+  const modelCommonStyle = useRemoteModelCommonStyle();
+  const modelBlocksCommonStyle = useRemoteModelBlocksCommonStyle();
   const modelBlocksVertexAttribute = useModelBlocksVertexAttribute();
   const modelBlocksPolyhedronAttribute = useModelBlocksPolyhedronAttribute();
 

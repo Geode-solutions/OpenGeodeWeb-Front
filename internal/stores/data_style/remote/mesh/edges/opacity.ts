@@ -4,21 +4,21 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import { useMeshEdgesCommonStyle } from "./common";
-import { useMeshEdgesOpacityLight } from "@ogw_internal/stores/data_style/light/mesh/edges/opacity";
+import { useLightMeshEdgesOpacity } from "@ogw_internal/stores/data_style/light/mesh/edges/opacity";
+import { useRemoteMeshEdgesCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.edges.opacity;
 
 // The opacity is the constant color alpha, the viewer applies it whatever the coloring
-export function useMeshEdgesOpacityStyle(): {
+export function useRemoteMeshEdgesOpacityStyle(): {
   meshEdgesOpacity: (meshId: MeshId) => Opacity | undefined;
   setMeshEdgesOpacity: (meshId: MeshId, opacity: Opacity) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshEdgesOpacityLight = useMeshEdgesOpacityLight();
-  const meshEdgesCommonStyle = useMeshEdgesCommonStyle();
+  const lightMeshEdgesOpacity = useLightMeshEdgesOpacity();
+  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
 
   function meshEdgesConstantColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
@@ -36,7 +36,7 @@ export function useMeshEdgesOpacityStyle(): {
       },
       {
         response_function: async () => {
-          meshEdgesOpacityLight.showMeshEdgesOpacity(meshId, opacity);
+          lightMeshEdgesOpacity.setLightMeshEdgesOpacity(meshId, opacity);
           const color = meshEdgesConstantColor(meshId);
           if (color === undefined) {
             return undefined;

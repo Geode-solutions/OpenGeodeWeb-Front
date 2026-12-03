@@ -13,7 +13,7 @@ import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.j
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/remote/attribute_default";
 
 // Local imports
-import { useMeshPolygonsCommonStyle } from "./common";
+import { useRemoteMeshPolygonsCommonStyle } from "./common";
 
 interface UseMeshPolygonsPolygonAttributeConfigReturn {
   meshPolygonsPolygonAttribute: (meshId: MeshId) => AttributeState;
@@ -41,7 +41,7 @@ interface UseMeshPolygonsPolygonAttributeConfigWriterReturn {
 }
 
 function useMeshPolygonsPolygonAttributeConfig(): UseMeshPolygonsPolygonAttributeConfigReturn {
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle();
+  const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle();
   function meshPolygonsPolygonAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.polygon shape is defined by the data style schema.
     return meshPolygonsCommonStyle.meshPolygonsColoring(meshId).polygon as AttributeState;
@@ -124,7 +124,7 @@ function useMeshPolygonsPolygonAttributeConfigValues(): UseMeshPolygonsPolygonAt
 }
 
 function useMeshPolygonsPolygonAttributeConfigWriter(): UseMeshPolygonsPolygonAttributeConfigWriterReturn {
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle();
+  const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle();
   async function mutateMeshPolygonsPolygonStyle(
     meshId: MeshId,
     values: StyleValues,

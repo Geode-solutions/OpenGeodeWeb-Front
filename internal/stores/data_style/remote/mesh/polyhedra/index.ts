@@ -5,25 +5,27 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
-import { useMeshPolyhedraColorStyle } from "./color";
-import { useMeshPolyhedraCommonStyle } from "./common";
-import { useMeshPolyhedraPolyhedronAttributeStyle } from "./polyhedron";
-import { useMeshPolyhedraVertexAttributeStyle } from "./vertex";
-import { useMeshPolyhedraVisibilityStyle } from "./visibility";
+import { useRemoteMeshPolyhedraColorStyle } from "./color";
+import { useRemoteMeshPolyhedraCommonStyle } from "./common";
+import { useRemoteMeshPolyhedraPolyhedronAttributeStyle } from "./polyhedron";
+import { useRemoteMeshPolyhedraVertexAttributeStyle } from "./vertex";
+import { useRemoteMeshPolyhedraVisibilityStyle } from "./visibility";
 import { whenDefined } from "@ogw_internal/stores/data_style/remote/when_defined";
 
 // Local constants
 
 interface MeshPolyhedraActiveColoringDeps {
-  readonly commonStyle: ReturnType<typeof useMeshPolyhedraCommonStyle>;
-  readonly colorStyle: ReturnType<typeof useMeshPolyhedraColorStyle>;
-  readonly vertexAttributeStyle: ReturnType<typeof useMeshPolyhedraVertexAttributeStyle>;
-  readonly polyhedronAttributeStyle: ReturnType<typeof useMeshPolyhedraPolyhedronAttributeStyle>;
+  readonly commonStyle: ReturnType<typeof useRemoteMeshPolyhedraCommonStyle>;
+  readonly colorStyle: ReturnType<typeof useRemoteMeshPolyhedraColorStyle>;
+  readonly vertexAttributeStyle: ReturnType<typeof useRemoteMeshPolyhedraVertexAttributeStyle>;
+  readonly polyhedronAttributeStyle: ReturnType<
+    typeof useRemoteMeshPolyhedraPolyhedronAttributeStyle
+  >;
 }
 
 function handleMeshPolyhedraVertexColoring(
   meshId: MeshId,
-  vertexAttributeStyle: ReturnType<typeof useMeshPolyhedraVertexAttributeStyle>,
+  vertexAttributeStyle: ReturnType<typeof useRemoteMeshPolyhedraVertexAttributeStyle>,
 ): Promise<unknown> | undefined {
   const name = vertexAttributeStyle.meshPolyhedraVertexAttributeName(meshId);
   const item = vertexAttributeStyle.meshPolyhedraVertexAttributeItem(meshId);
@@ -39,7 +41,7 @@ function handleMeshPolyhedraVertexColoring(
 
 function handleMeshPolyhedraPolyhedronColoring(
   meshId: MeshId,
-  polyhedronAttributeStyle: ReturnType<typeof useMeshPolyhedraPolyhedronAttributeStyle>,
+  polyhedronAttributeStyle: ReturnType<typeof useRemoteMeshPolyhedraPolyhedronAttributeStyle>,
 ): Promise<unknown> | undefined {
   const name = polyhedronAttributeStyle.meshPolyhedraPolyhedronAttributeName(meshId);
   const item = polyhedronAttributeStyle.meshPolyhedraPolyhedronAttributeItem(meshId);
@@ -108,7 +110,7 @@ async function setMeshPolyhedraActiveColoring(
 
 async function applyMeshPolyhedraStyle(
   meshId: MeshId,
-  visibilityStyle: ReturnType<typeof useMeshPolyhedraVisibilityStyle>,
+  visibilityStyle: ReturnType<typeof useRemoteMeshPolyhedraVisibilityStyle>,
   activeColoringType: ColoringType | undefined,
   deps: MeshPolyhedraActiveColoringDeps,
 ): Promise<unknown[]> {
@@ -122,7 +124,7 @@ async function applyMeshPolyhedraStyle(
   return result;
 }
 
-type UseMeshPolyhedraStyleReturn = ReturnType<typeof useMeshPolyhedraCommonStyle> & {
+type UseMeshPolyhedraStyleReturn = ReturnType<typeof useRemoteMeshPolyhedraCommonStyle> & {
   meshPolyhedraColoring: (meshId: MeshId) => StyleValues;
   meshPolyhedraActiveColoring: (meshId: MeshId) => ColoringType | undefined;
   setMeshPolyhedraActiveColoring: (
@@ -130,17 +132,17 @@ type UseMeshPolyhedraStyleReturn = ReturnType<typeof useMeshPolyhedraCommonStyle
     type: ColoringType | undefined,
   ) => Promise<unknown>;
   applyMeshPolyhedraStyle: (meshId: MeshId) => Promise<unknown[]>;
-} & ReturnType<typeof useMeshPolyhedraVisibilityStyle> &
-  ReturnType<typeof useMeshPolyhedraColorStyle> &
-  ReturnType<typeof useMeshPolyhedraVertexAttributeStyle> &
-  ReturnType<typeof useMeshPolyhedraPolyhedronAttributeStyle>;
+} & ReturnType<typeof useRemoteMeshPolyhedraVisibilityStyle> &
+  ReturnType<typeof useRemoteMeshPolyhedraColorStyle> &
+  ReturnType<typeof useRemoteMeshPolyhedraVertexAttributeStyle> &
+  ReturnType<typeof useRemoteMeshPolyhedraPolyhedronAttributeStyle>;
 
-export function useMeshPolyhedraStyle(): UseMeshPolyhedraStyleReturn {
-  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle();
-  const meshPolyhedraVisibility = useMeshPolyhedraVisibilityStyle();
-  const meshPolyhedraColorStyle = useMeshPolyhedraColorStyle();
-  const meshPolyhedraVertexAttributeStyle = useMeshPolyhedraVertexAttributeStyle();
-  const meshPolyhedraPolyhedronAttributeStyle = useMeshPolyhedraPolyhedronAttributeStyle();
+export function useRemoteMeshPolyhedraStyle(): UseMeshPolyhedraStyleReturn {
+  const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
+  const meshPolyhedraVisibility = useRemoteMeshPolyhedraVisibilityStyle();
+  const meshPolyhedraColorStyle = useRemoteMeshPolyhedraColorStyle();
+  const meshPolyhedraVertexAttributeStyle = useRemoteMeshPolyhedraVertexAttributeStyle();
+  const meshPolyhedraPolyhedronAttributeStyle = useRemoteMeshPolyhedraPolyhedronAttributeStyle();
 
   const activeColoringDeps: MeshPolyhedraActiveColoringDeps = {
     commonStyle: meshPolyhedraCommonStyle,

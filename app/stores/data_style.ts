@@ -17,13 +17,13 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
-import { useAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
-import { useImageStyle } from "@ogw_internal/stores/data_style/remote/image/index";
-import { useMeshStyle } from "@ogw_internal/stores/data_style/remote/mesh/index";
-import { useModelStyle } from "@ogw_internal/stores/data_style/remote/model/index";
-import { useSceneStyle } from "@ogw_internal/stores/data_style/remote/scene";
+import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
+import { useRemoteImageStyle } from "@ogw_internal/stores/data_style/remote/image/index";
+import { useRemoteMeshStyle } from "@ogw_internal/stores/data_style/remote/mesh/index";
+import { useRemoteModelStyle } from "@ogw_internal/stores/data_style/remote/model/index";
+import { useRemoteSceneStyle } from "@ogw_internal/stores/data_style/remote/scene";
 
 interface DataStyleSnapshot {
   // Projects saved before data_id existed hold their styles with an `id`
@@ -41,11 +41,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 // oxlint-disable-next-line max-lines-per-function
 export const useDataStyleStore = defineStore("dataStyle", () => {
   const dataStyleState = useDataStyleState();
-  const imageStyleStore = useImageStyle();
-  const meshStyleStore = useMeshStyle();
-  const modelStyleStore = useModelStyle();
-  const sceneStyleStore = useSceneStyle();
-  const attributeTimeStepStyle = useAttributeTimeStepStyle();
+  const imageStyleStore = useRemoteImageStyle();
+  const meshStyleStore = useRemoteMeshStyle();
+  const modelStyleStore = useRemoteModelStyle();
+  const sceneStyleStore = useRemoteSceneStyle();
+  const attributeTimeStepStyle = useRemoteAttributeTimeStepStyle();
   const dataStore = useDataStore();
   const dataStyleTable = dataStyleDb();
   // Keyed by [id_model, type] and [id_model, id_component]

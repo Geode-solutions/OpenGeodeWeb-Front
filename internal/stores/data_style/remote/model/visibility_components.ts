@@ -4,7 +4,7 @@ import { MESH_COMPONENT_TYPES } from "@ogw_front/utils/default_styles";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
+import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 
 interface ModelComponentsVisibilitySetters {
   setModelComponentsVisibility: (
@@ -41,7 +41,7 @@ export function useModelComponentsVisibilitySetters(
   componentStyleFunctions: ComponentStyleFunctions,
 ): ModelComponentsVisibilitySetters {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelCommonStyle();
+  const modelCommonStyle = useRemoteModelCommonStyle();
 
   async function setModelComponentTypeVisibility(
     modelId: ModelId,

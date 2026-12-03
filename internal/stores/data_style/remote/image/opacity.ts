@@ -10,7 +10,7 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.image.opacity;
 
-export function useImageOpacityStyle(): {
+export function useRemoteImageOpacityStyle(): {
   imageOpacity: (imageId: ImageId) => Opacity | undefined;
   setImageOpacity: (imageId: ImageId, opacity: Opacity) => Promise<unknown>;
 } {

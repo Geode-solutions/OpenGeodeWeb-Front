@@ -3,7 +3,7 @@ import {
   useComponentAttribute,
 } from "@ogw_internal/stores/data_style/remote/model/component_attribute";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useModelBlocksCommonStyle } from "./common";
+import { useRemoteModelBlocksCommonStyle } from "./common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 interface UseModelBlocksVertexAttributeReturn {
@@ -26,7 +26,7 @@ interface UseModelBlocksVertexAttributeReturn {
 // The coloring of the blocks by an attribute of their vertexs
 function useModelBlocksVertexAttribute(): UseModelBlocksVertexAttributeReturn {
   const dataStore = useDataStore();
-  const modelBlocksCommonStyle = useModelBlocksCommonStyle();
+  const modelBlocksCommonStyle = useRemoteModelBlocksCommonStyle();
   const attribute = useComponentAttribute({
     schema: viewer_schemas.opengeodeweb_viewer.model.blocks.attribute.vertex.attribute,
     element: "vertex",

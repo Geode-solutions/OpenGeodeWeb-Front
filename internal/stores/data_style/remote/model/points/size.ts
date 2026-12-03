@@ -4,26 +4,26 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 // Local imports
 import {
   POINTS_COMPONENT_TYPES,
-  useModelComponentPointsStyle,
+  useRemoteModelComponentPointsStyle,
 } from "@ogw_internal/stores/data_style/remote/model/points/component";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { PointSize } from "@geode/opengeodeweb-viewer/schema_types";
-import { useModelPointsCommonStyle } from "./common";
-import { useModelPointsSizeLight } from "@ogw_internal/stores/data_style/light/model/points/size";
+import { useLightModelPointsSize } from "@ogw_internal/stores/data_style/light/model/points/size";
+import { useRemoteModelPointsCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.model.points.size;
 
-export function useModelPointsSizeStyle(): {
+export function useRemoteModelPointsSizeStyle(): {
   modelPointsSize: (modelId: ModelId) => PointSize | undefined;
   setModelPointsSize: (modelId: ModelId, size: PointSize) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const modelPointsSizeLight = useModelPointsSizeLight();
-  const modelPointsCommonStyle = useModelPointsCommonStyle();
+  const lightModelPointsSize = useLightModelPointsSize();
+  const modelPointsCommonStyle = useRemoteModelPointsCommonStyle();
   const componentsPointsStyles = POINTS_COMPONENT_TYPES.map((type) =>
-    useModelComponentPointsStyle(type),
+    useRemoteModelComponentPointsStyle(type),
   );
 
   function modelPointsSize(modelId: ModelId): PointSize | undefined {
@@ -40,7 +40,7 @@ export function useModelPointsSizeStyle(): {
       },
       {
         response_function: async () => {
-          modelPointsSizeLight.showModelPointsSize(modelId, size);
+          lightModelPointsSize.setLightModelPointsSize(modelId, size);
           const [mutateResult] = await Promise.all([
             modelPointsCommonStyle.mutateModelPointsStyle(modelId, { size }),
             ...componentsPointsStyles.map(async (pointsStyle) => {

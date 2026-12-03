@@ -1,6 +1,6 @@
 import {
   type ModelComponentElementStyle,
-  useModelComponentElementStyle,
+  useRemoteModelComponentElementStyle,
 } from "@ogw_internal/stores/data_style/remote/model/element_style";
 import {
   POINTS_DEFAULT_COLOR,
@@ -32,24 +32,26 @@ type ModelComponentPointsStyle = Omit<
   applyPointsStyle: ModelComponentElementStyle["applyStyle"];
 };
 
-function useModelComponentPointsStyle(type: PointsComponentType): ModelComponentPointsStyle {
+function useRemoteModelComponentPointsStyle(type: PointsComponentType): ModelComponentPointsStyle {
   const schemas = modelSchemas[COMPONENT_TYPE_KEYS[type]].points;
-  const { size, setSize, mutateStyled, applyStyle, ...style } = useModelComponentElementStyle({
-    type,
-    element: "points",
-    sizeKey: "size",
-    defaults: {
-      visibility: POINTS_DEFAULT_VISIBILITY,
-      size: POINTS_DEFAULT_SIZE,
-      color: POINTS_DEFAULT_COLOR,
+  const { size, setSize, mutateStyled, applyStyle, ...style } = useRemoteModelComponentElementStyle(
+    {
+      type,
+      element: "points",
+      sizeKey: "size",
+      defaults: {
+        visibility: POINTS_DEFAULT_VISIBILITY,
+        size: POINTS_DEFAULT_SIZE,
+        color: POINTS_DEFAULT_COLOR,
+      },
+      schemas: {
+        visibility: schemas.visibility,
+        size: schemas.size,
+        color: schemas.color,
+        vertexAttribute: schemas.attribute.vertex.attribute,
+      },
     },
-    schemas: {
-      visibility: schemas.visibility,
-      size: schemas.size,
-      color: schemas.color,
-      vertexAttribute: schemas.attribute.vertex.attribute,
-    },
-  });
+  );
   return {
     ...style,
     size,
@@ -59,5 +61,5 @@ function useModelComponentPointsStyle(type: PointsComponentType): ModelComponent
   };
 }
 
-export { POINTS_COMPONENT_TYPES, useModelComponentPointsStyle };
+export { POINTS_COMPONENT_TYPES, useRemoteModelComponentPointsStyle };
 export type { ModelComponentPointsStyle };

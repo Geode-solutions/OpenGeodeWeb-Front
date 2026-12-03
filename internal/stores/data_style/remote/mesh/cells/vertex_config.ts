@@ -13,7 +13,7 @@ import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.j
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/remote/attribute_default";
 
 // Local imports
-import { useMeshCellsCommonStyle } from "./common";
+import { useRemoteMeshCellsCommonStyle } from "./common";
 
 interface UseMeshCellsVertexAttributeConfigReturn {
   meshCellsVertexAttribute: (meshId: MeshId) => AttributeState;
@@ -41,7 +41,7 @@ interface UseMeshCellsVertexAttributeConfigWriterReturn {
 }
 
 function useMeshCellsVertexAttributeConfig(): UseMeshCellsVertexAttributeConfigReturn {
-  const meshCellsCommonStyle = useMeshCellsCommonStyle();
+  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
   function meshCellsVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshCellsCommonStyle.meshCellsColoring(meshId).vertex as AttributeState;
@@ -124,7 +124,7 @@ function useMeshCellsVertexAttributeConfigValues(): UseMeshCellsVertexAttributeC
 }
 
 function useMeshCellsVertexAttributeConfigWriter(): UseMeshCellsVertexAttributeConfigWriterReturn {
-  const meshCellsCommonStyle = useMeshCellsCommonStyle();
+  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
   async function mutateMeshCellsVertexStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await meshCellsCommonStyle.mutateMeshCellsStyle(meshId, {
       coloring: {

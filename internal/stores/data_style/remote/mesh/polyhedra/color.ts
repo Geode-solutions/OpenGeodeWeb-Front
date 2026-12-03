@@ -4,21 +4,23 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import { useMeshPolyhedraColorLight } from "@ogw_internal/stores/data_style/light/mesh/polyhedra/color";
-import { useMeshPolyhedraCommonStyle } from "./common";
-import { useMeshPolyhedraOpacityStyle } from "./opacity";
+import { useLightMeshPolyhedraColor } from "@ogw_internal/stores/data_style/light/mesh/polyhedra/color";
+import { useRemoteMeshPolyhedraCommonStyle } from "./common";
+import { useRemoteMeshPolyhedraOpacityStyle } from "./opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.polyhedra.color;
 
-export function useMeshPolyhedraColorStyle(): ReturnType<typeof useMeshPolyhedraOpacityStyle> & {
+export function useRemoteMeshPolyhedraColorStyle(): ReturnType<
+  typeof useRemoteMeshPolyhedraOpacityStyle
+> & {
   meshPolyhedraColor: (meshId: MeshId) => ColorRGBA | undefined;
   setMeshPolyhedraColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshPolyhedraColorLight = useMeshPolyhedraColorLight();
-  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle();
+  const lightMeshPolyhedraColor = useLightMeshPolyhedraColor();
+  const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
 
   function meshPolyhedraColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
@@ -33,7 +35,7 @@ export function useMeshPolyhedraColorStyle(): ReturnType<typeof useMeshPolyhedra
       },
       {
         response_function: async () => {
-          meshPolyhedraColorLight.showMeshPolyhedraColor(meshId, color);
+          lightMeshPolyhedraColor.setLightMeshPolyhedraColor(meshId, color);
           const mutation_result = await meshPolyhedraCommonStyle.mutateMeshPolyhedraColoring(
             meshId,
             {
@@ -50,6 +52,6 @@ export function useMeshPolyhedraColorStyle(): ReturnType<typeof useMeshPolyhedra
   return {
     meshPolyhedraColor,
     setMeshPolyhedraColor,
-    ...useMeshPolyhedraOpacityStyle(),
+    ...useRemoteMeshPolyhedraOpacityStyle(),
   };
 }

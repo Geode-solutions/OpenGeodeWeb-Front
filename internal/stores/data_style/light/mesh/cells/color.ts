@@ -3,14 +3,14 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The cells colour is the colour of the whole mesh in the viewer: the light actor follows
-export function useMeshCellsColorLight(): {
-  showMeshCellsColor: (meshId: MeshId, color: ColorRGBA) => void;
+export function useLightMeshCellsColor(): {
+  setLightMeshCellsColor: (meshId: MeshId, color: ColorRGBA) => void;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
-  function showMeshCellsColor(meshId: MeshId, color: ColorRGBA): void {
+  function setLightMeshCellsColor(meshId: MeshId, color: ColorRGBA): void {
     hybridViewerStore.setMeshColor(meshId, color);
   }
 
-  return { showMeshCellsColor };
+  return { setLightMeshCellsColor };
 }

@@ -2,7 +2,7 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
-export function useMeshPolyhedraCommonStyle(): {
+export function useRemoteMeshPolyhedraCommonStyle(): {
   meshPolyhedraStyle: (meshId: MeshId) => StyleValues;
   meshPolyhedraColoring: (meshId: MeshId) => StyleValues;
   mutateMeshPolyhedraStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;

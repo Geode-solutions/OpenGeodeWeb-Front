@@ -3,20 +3,20 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
-import { useMeshEdgesCommonStyle } from "./common";
-import { useMeshEdgesVisibilityLight } from "@ogw_internal/stores/data_style/light/mesh/edges/visibility";
+import { useLightMeshEdgesVisibility } from "@ogw_internal/stores/data_style/light/mesh/edges/visibility";
+import { useRemoteMeshEdgesCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.edges.visibility;
 
-export function useMeshEdgesVisibilityStyle(): {
+export function useRemoteMeshEdgesVisibilityStyle(): {
   meshEdgesVisibility: (meshId: MeshId) => Visibility | undefined;
   setMeshEdgesVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshEdgesVisibilityLight = useMeshEdgesVisibilityLight();
-  const meshEdgesCommonStyle = useMeshEdgesCommonStyle();
+  const lightMeshEdgesVisibility = useLightMeshEdgesVisibility();
+  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
 
   function meshEdgesVisibility(meshId: MeshId): Visibility | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- visibility is defined as boolean in the data style schema.
@@ -31,7 +31,7 @@ export function useMeshEdgesVisibilityStyle(): {
       },
       {
         response_function: async () => {
-          meshEdgesVisibilityLight.showMeshEdgesVisibility(meshId, visibility);
+          lightMeshEdgesVisibility.setLightMeshEdgesVisibility(meshId, visibility);
           const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesStyle(meshId, {
             visibility,
           });

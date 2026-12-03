@@ -1,13 +1,13 @@
-import { useModelEdgesCommonStyle } from "./common";
-import { useModelEdgesVisibilityStyle } from "./visibility";
-import { useModelEdgesWidthStyle } from "./width";
+import { useRemoteModelEdgesCommonStyle } from "./common";
+import { useRemoteModelEdgesVisibilityStyle } from "./visibility";
+import { useRemoteModelEdgesWidthStyle } from "./width";
 
-export function useModelEdgesStyle(): ReturnType<typeof useModelEdgesCommonStyle> &
-  ReturnType<typeof useModelEdgesVisibilityStyle> &
-  ReturnType<typeof useModelEdgesWidthStyle> {
-  const modelEdgesCommonStyle = useModelEdgesCommonStyle();
-  const modelEdgesVisibilityStyle = useModelEdgesVisibilityStyle();
-  const modelEdgesWidthStyle = useModelEdgesWidthStyle();
+export function useRemoteModelEdgesStyle(): ReturnType<typeof useRemoteModelEdgesCommonStyle> &
+  ReturnType<typeof useRemoteModelEdgesVisibilityStyle> &
+  ReturnType<typeof useRemoteModelEdgesWidthStyle> {
+  const modelEdgesCommonStyle = useRemoteModelEdgesCommonStyle();
+  const modelEdgesVisibilityStyle = useRemoteModelEdgesVisibilityStyle();
+  const modelEdgesWidthStyle = useRemoteModelEdgesWidthStyle();
 
   return {
     ...modelEdgesCommonStyle,

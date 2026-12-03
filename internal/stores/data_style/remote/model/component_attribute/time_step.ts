@@ -2,7 +2,7 @@ import type { ComponentAttributeConfig, ComponentIds } from "./types";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import {
   reapplySameSeries,
-  useAttributeTimeStepStyle,
+  useRemoteAttributeTimeStepStyle,
 } from "@ogw_internal/stores/data_style/remote/time_step";
 import type { AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
 import type { AttributeTimeStep } from "@ogw_front/types/attribute";
@@ -21,7 +21,7 @@ export function useComponentAttributeTimeStep(
   getters: ReturnType<typeof useComponentAttributeGetters>,
   applyAttribute: ReturnType<typeof useComponentAttributeApply>,
 ): SetTimeStep {
-  const { setAttributeTimeStep } = useAttributeTimeStepStyle();
+  const { setAttributeTimeStep } = useRemoteAttributeTimeStepStyle();
 
   // Components shown alike are applied together
   function seriesKey(

@@ -22,7 +22,7 @@ import {
 } from "./polygon_config";
 import type { UseMeshPolygonsPolygonAttributeStyleReturn } from "./polygon_attribute";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
-import { useAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
+import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -31,8 +31,9 @@ const meshPolygonsPolygonAttributeSchemas =
   viewer_schemas.opengeodeweb_viewer.mesh.polygons.attribute.polygon;
 
 // oxlint-disable-next-line max-lines-per-function
-function useMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAttributeStyleReturn {
-  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+function useRemoteMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAttributeStyleReturn {
+  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
+    useRemoteAttributeTimeStepStyle();
   const viewerStore = useViewerStore();
   const {
     meshPolygonsPolygonAttribute,
@@ -195,4 +196,4 @@ function useMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAttribute
     setMeshPolygonsPolygonAttributeNoDataColor,
   };
 }
-export { useMeshPolygonsPolygonAttributeStyle };
+export { useRemoteMeshPolygonsPolygonAttributeStyle };

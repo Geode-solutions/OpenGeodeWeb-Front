@@ -1,20 +1,20 @@
 import type { ImageId } from "@ogw_front/types/identifiers";
 // Local imports
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
-import { useImageOpacityStyle } from "./opacity";
-import { useImageVisibilityStyle } from "./visibility";
+import { useRemoteImageOpacityStyle } from "./opacity";
+import { useRemoteImageVisibilityStyle } from "./visibility";
 import { whenDefined } from "@ogw_internal/stores/data_style/remote/when_defined";
 
-type ImageStyleStore = ReturnType<typeof useImageVisibilityStyle> &
-  ReturnType<typeof useImageOpacityStyle> & {
+type ImageStyleStore = ReturnType<typeof useRemoteImageVisibilityStyle> &
+  ReturnType<typeof useRemoteImageOpacityStyle> & {
     applyImageStyle: (imageId: ImageId) => Promise<unknown[]>;
   };
 
 // An image shows its own colors: only its visibility and its opacity are styled
-export function useImageStyle(): ImageStyleStore {
+export function useRemoteImageStyle(): ImageStyleStore {
   const dataStyleState = useDataStyleState();
-  const visibilityStyle = useImageVisibilityStyle();
-  const opacityStyle = useImageOpacityStyle();
+  const visibilityStyle = useRemoteImageVisibilityStyle();
+  const opacityStyle = useRemoteImageOpacityStyle();
 
   async function applyImageStyle(imageId: ImageId): Promise<unknown[]> {
     const style = dataStyleState.getStyle(imageId);

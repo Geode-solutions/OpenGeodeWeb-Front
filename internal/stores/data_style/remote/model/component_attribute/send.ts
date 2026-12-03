@@ -1,9 +1,9 @@
 import type { ComponentAttribute, ComponentAttributeConfig } from "./types";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
-import { useAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
 import type { useComponentAttributeMutations } from "./mutations";
 import { useDataStore } from "@ogw_front/stores/data";
+import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Stores the attribute coloring of components, and sends it to the viewer
@@ -11,7 +11,7 @@ export function useComponentAttributeSend(
   { schema }: ComponentAttributeConfig,
   { mutateStyle, mutateStoredConfig }: ReturnType<typeof useComponentAttributeMutations>,
 ): ComponentAttribute["setAttribute"] {
-  const { seriesArrayName } = useAttributeTimeStepStyle();
+  const { seriesArrayName } = useRemoteAttributeTimeStepStyle();
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
 

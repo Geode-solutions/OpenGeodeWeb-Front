@@ -1,7 +1,7 @@
 import type { LineId, ModelId } from "@ogw_front/types/identifiers";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
-import { useModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
-import { useModelLinesCommonStyle } from "./common";
+import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
+import { useRemoteModelLinesCommonStyle } from "./common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.lines.visibility;
@@ -14,8 +14,8 @@ export function useModelLinesVisibility(): {
   ) => Promise<unknown>;
   modelLineVisibility: (modelId: ModelId, line_id?: LineId) => unknown;
 } {
-  const modelCommonStyle = useModelCommonStyle();
-  const modelLinesCommonStyle = useModelLinesCommonStyle();
+  const modelCommonStyle = useRemoteModelCommonStyle();
+  const modelLinesCommonStyle = useRemoteModelLinesCommonStyle();
 
   function modelLineVisibility(modelId: ModelId, line_id?: LineId): unknown {
     return modelLinesCommonStyle.modelLineStyle(modelId, line_id).visibility;

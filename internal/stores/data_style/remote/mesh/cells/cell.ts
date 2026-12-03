@@ -22,7 +22,7 @@ import {
 } from "./cell_config";
 import type { UseMeshCellsCellAttributeStyleReturn } from "./cell_attribute";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
-import { useAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
+import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -30,8 +30,9 @@ const attributeNamesSchema = back_schemas.opengeodeweb_back.cell_attribute_names
 const meshCellsCellAttributeSchemas = viewer_schemas.opengeodeweb_viewer.mesh.cells.attribute.cell;
 
 // oxlint-disable-next-line max-lines-per-function
-function useMeshCellsCellAttributeStyle(): UseMeshCellsCellAttributeStyleReturn {
-  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+function useRemoteMeshCellsCellAttributeStyle(): UseMeshCellsCellAttributeStyleReturn {
+  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
+    useRemoteAttributeTimeStepStyle();
   const viewerStore = useViewerStore();
   const {
     meshCellsCellAttribute,
@@ -190,4 +191,4 @@ function useMeshCellsCellAttributeStyle(): UseMeshCellsCellAttributeStyleReturn 
     setMeshCellsCellAttributeNoDataColor,
   };
 }
-export { useMeshCellsCellAttributeStyle };
+export { useRemoteMeshCellsCellAttributeStyle };

@@ -5,13 +5,13 @@ import viewer_schemas, {
 
 // Local imports
 import type { MeshId } from "@ogw_front/types/identifiers";
-import { useMeshCellsCommonStyle } from "./common";
+import { useRemoteMeshCellsCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.apply_textures;
 
-export function useMeshCellsTexturesStyle(): {
+export function useRemoteMeshCellsTexturesStyle(): {
   meshCellsTextures: (meshId: MeshId) => MeshApplyTexturesParams["textures"] | undefined;
   setMeshCellsTextures: (
     meshId: MeshId,
@@ -19,7 +19,7 @@ export function useMeshCellsTexturesStyle(): {
   ) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshCellsCommonStyle = useMeshCellsCommonStyle();
+  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
 
   function meshCellsTextures(meshId: MeshId): MeshApplyTexturesParams["textures"] | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- textures shape is defined by the data style schema.

@@ -6,10 +6,10 @@ import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
-import { useModelLinesCommonStyle } from "./common";
 import { useModelLinesEdgeAttribute } from "./edge";
 import { useModelLinesVertexAttribute } from "./vertex";
+import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
+import { useRemoteModelLinesCommonStyle } from "./common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.lines.color;
@@ -33,8 +33,8 @@ export function useModelLinesColor(): {
   ) => Promise<unknown>;
 } {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelCommonStyle();
-  const modelLinesCommonStyle = useModelLinesCommonStyle();
+  const modelCommonStyle = useRemoteModelCommonStyle();
+  const modelLinesCommonStyle = useRemoteModelLinesCommonStyle();
   const modelLinesVertexAttribute = useModelLinesVertexAttribute();
   const modelLinesEdgeAttribute = useModelLinesEdgeAttribute();
 

@@ -12,7 +12,7 @@ import {
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
-import { useImageStyle } from "@ogw_internal/stores/data_style/remote/image/index";
+import { useRemoteImageStyle } from "@ogw_internal/stores/data_style/remote/image/index";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -41,7 +41,7 @@ describe("image style", () => {
     const request = mockViewer();
     await useDataStyleState().mutateStyle(imageId, {});
 
-    await expect(useImageStyle().applyImageStyle(imageId)).resolves.toStrictEqual([]);
+    await expect(useRemoteImageStyle().applyImageStyle(imageId)).resolves.toStrictEqual([]);
     expect(request).not.toHaveBeenCalled();
   });
 
@@ -49,7 +49,7 @@ describe("image style", () => {
     mockViewer();
     await useDataStyleState().mutateStyle(imageId, { points: {} });
 
-    await expect(useImageStyle().applyImageStyle(imageId)).rejects.toThrow(
+    await expect(useRemoteImageStyle().applyImageStyle(imageId)).rejects.toThrow(
       "Unknown image key: points",
     );
   });
@@ -57,7 +57,7 @@ describe("image style", () => {
   test.each([true, false])("visibility %s is sent and stored", async (visibility) => {
     const request = mockViewer();
     const setVisibility = mockHybridVisibility();
-    const imageStyle = useImageStyle();
+    const imageStyle = useRemoteImageStyle();
 
     await imageStyle.setImageVisibility(imageId, visibility);
 
@@ -70,7 +70,7 @@ describe("image style", () => {
 
   test.each([0, HALF_OPACITY, 1])("opacity %s is sent and stored", async (opacity) => {
     const request = mockViewer();
-    const imageStyle = useImageStyle();
+    const imageStyle = useRemoteImageStyle();
 
     await imageStyle.setImageOpacity(imageId, opacity);
 
@@ -86,7 +86,7 @@ describe("image style", () => {
       vi.fn<() => Promise<never>>().mockRejectedValue(new Error("viewer down")),
     );
     await useDataStyleState().mutateStyle(imageId, { visibility: true, opacity: 1 });
-    const imageStyle = useImageStyle();
+    const imageStyle = useRemoteImageStyle();
 
     await expect(imageStyle.setImageOpacity(imageId, LOW_OPACITY)).rejects.toThrow("viewer down");
     await expect(imageStyle.setImageVisibility(imageId, false)).rejects.toThrow("viewer down");
@@ -99,7 +99,7 @@ describe("image style", () => {
     mockHybridVisibility();
     await useDataStyleState().mutateStyle(imageId, { visibility: false, opacity: STORED_OPACITY });
 
-    await useImageStyle().applyImageStyle(imageId);
+    await useRemoteImageStyle().applyImageStyle(imageId);
 
     const sent = sentRequests(request);
 

@@ -4,21 +4,23 @@ import type { MeshId } from "@ogw_front/types/identifiers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import { useMeshCellsColorLight } from "@ogw_internal/stores/data_style/light/mesh/cells/color";
-import { useMeshCellsCommonStyle } from "./common";
-import { useMeshCellsOpacityStyle } from "./opacity";
+import { useLightMeshCellsColor } from "@ogw_internal/stores/data_style/light/mesh/cells/color";
+import { useRemoteMeshCellsCommonStyle } from "./common";
+import { useRemoteMeshCellsOpacityStyle } from "./opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.cells.color;
 
-export function useMeshCellsColorStyle(): ReturnType<typeof useMeshCellsOpacityStyle> & {
+export function useRemoteMeshCellsColorStyle(): ReturnType<
+  typeof useRemoteMeshCellsOpacityStyle
+> & {
   meshCellsColor: (meshId: MeshId) => ColorRGBA | undefined;
   setMeshCellsColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshCellsColorLight = useMeshCellsColorLight();
-  const meshCellsCommonStyle = useMeshCellsCommonStyle();
+  const lightMeshCellsColor = useLightMeshCellsColor();
+  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
 
   function meshCellsColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
@@ -33,7 +35,7 @@ export function useMeshCellsColorStyle(): ReturnType<typeof useMeshCellsOpacityS
       },
       {
         response_function: async () => {
-          meshCellsColorLight.showMeshCellsColor(meshId, color);
+          lightMeshCellsColor.setLightMeshCellsColor(meshId, color);
           const mutateResult = await meshCellsCommonStyle.mutateMeshCellsColoring(meshId, {
             constant: color,
           });
@@ -47,6 +49,6 @@ export function useMeshCellsColorStyle(): ReturnType<typeof useMeshCellsOpacityS
   return {
     meshCellsColor,
     setMeshCellsColor,
-    ...useMeshCellsOpacityStyle(),
+    ...useRemoteMeshCellsOpacityStyle(),
   };
 }

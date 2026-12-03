@@ -1,19 +1,19 @@
 // Local imports
 import type { PointSize, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
-import { useModelPointsCommonStyle } from "./common";
-import { useModelPointsSizeStyle } from "./size";
-import { useModelPointsVisibilityStyle } from "./visibility";
+import { useRemoteModelPointsCommonStyle } from "./common";
+import { useRemoteModelPointsSizeStyle } from "./size";
+import { useRemoteModelPointsVisibilityStyle } from "./visibility";
 import { whenDefined } from "@ogw_internal/stores/data_style/remote/when_defined";
 
-export function useModelPointsStyle(): {
+export function useRemoteModelPointsStyle(): {
   applyModelPointsStyle: (modelId: ModelId) => Promise<unknown[]>;
-} & ReturnType<typeof useModelPointsCommonStyle> &
-  ReturnType<typeof useModelPointsVisibilityStyle> &
-  ReturnType<typeof useModelPointsSizeStyle> {
-  const modelPointsCommonStyle = useModelPointsCommonStyle();
-  const modelPointsVisibilityStyle = useModelPointsVisibilityStyle();
-  const modelPointsSizeStyle = useModelPointsSizeStyle();
+} & ReturnType<typeof useRemoteModelPointsCommonStyle> &
+  ReturnType<typeof useRemoteModelPointsVisibilityStyle> &
+  ReturnType<typeof useRemoteModelPointsSizeStyle> {
+  const modelPointsCommonStyle = useRemoteModelPointsCommonStyle();
+  const modelPointsVisibilityStyle = useRemoteModelPointsVisibilityStyle();
+  const modelPointsSizeStyle = useRemoteModelPointsSizeStyle();
 
   async function applyModelPointsStyle(modelId: ModelId): Promise<unknown[]> {
     const style = modelPointsCommonStyle.modelPointsStyle(modelId);

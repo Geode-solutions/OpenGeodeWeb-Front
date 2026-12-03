@@ -2,7 +2,7 @@ import type { ModelId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
-export function useModelEdgesCommonStyle(): {
+export function useRemoteModelEdgesCommonStyle(): {
   modelEdgesStyle: (modelId: ModelId) => StyleValues;
   mutateModelEdgesStyle: (modelId: ModelId, values: StyleValues) => Promise<ModelId>;
 } {

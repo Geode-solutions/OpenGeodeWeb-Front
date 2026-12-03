@@ -3,12 +3,12 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 import {
   EDGES_COMPONENT_TYPES,
-  useModelComponentEdgesStyle,
+  useRemoteModelComponentEdgesStyle,
 } from "@ogw_internal/stores/data_style/remote/model/edges/component";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
-import { useModelEdgesCommonStyle } from "./common";
-import { useModelEdgesWidthStyle } from "./width";
+import { useRemoteModelEdgesCommonStyle } from "./common";
+import { useRemoteModelEdgesWidthStyle } from "./width";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { whenDefined } from "@ogw_internal/stores/data_style/remote/when_defined";
 
@@ -21,12 +21,12 @@ interface ModelEdgesVisibilityStyleApi {
   applyModelEdgesStyle: (modelId: ModelId) => Promise<unknown[]>;
 }
 
-export function useModelEdgesVisibilityStyle(): ModelEdgesVisibilityStyleApi {
+export function useRemoteModelEdgesVisibilityStyle(): ModelEdgesVisibilityStyleApi {
   const viewerStore = useViewerStore();
-  const modelEdgesCommonStyle = useModelEdgesCommonStyle();
-  const modelEdgesWidthStyle = useModelEdgesWidthStyle();
+  const modelEdgesCommonStyle = useRemoteModelEdgesCommonStyle();
+  const modelEdgesWidthStyle = useRemoteModelEdgesWidthStyle();
   const componentsEdgesStyles = EDGES_COMPONENT_TYPES.map((type) =>
-    useModelComponentEdgesStyle(type),
+    useRemoteModelComponentEdgesStyle(type),
   );
 
   function modelEdgesVisibility(modelId: ModelId): Visibility | undefined {

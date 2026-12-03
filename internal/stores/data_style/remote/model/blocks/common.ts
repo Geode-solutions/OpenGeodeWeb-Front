@@ -2,9 +2,9 @@ import type { BlockId, ModelId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import merge from "lodash/merge";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
-import { useModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
+import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 
-export function useModelBlocksCommonStyle(): {
+export function useRemoteModelBlocksCommonStyle(): {
   modelBlocksStyle: (modelId: ModelId) => StyleValues;
   modelBlockStyle: (modelId: ModelId, block_id?: BlockId) => StyleValues;
   modelBlockColoring: (modelId: ModelId, block_id?: BlockId) => StyleValues;
@@ -16,7 +16,7 @@ export function useModelBlocksCommonStyle(): {
   mutateModelBlocksTypeColoring: (modelId: ModelId, values: StyleValues) => Promise<void>;
 } {
   const dataStyleState = useDataStyleState();
-  const modelCommonStyle = useModelCommonStyle();
+  const modelCommonStyle = useRemoteModelCommonStyle();
 
   function modelBlocksStyle(modelId: ModelId): StyleValues {
     return dataStyleState.getStyle(modelId).blocks ?? {};

@@ -10,8 +10,8 @@ import { fetchAttributeRange } from "@ogw_front/utils/attribute_range";
 import { getAttributeRange } from "@ogw_front/utils/attributes";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
-import type { useModelBlocksStyle } from "./blocks";
-import type { useModelSurfacesStyle } from "./surfaces";
+import type { useRemoteModelBlocksStyle } from "./blocks";
+import type { useRemoteModelSurfacesStyle } from "./surfaces";
 
 interface ImplicitComponentTarget {
   getIds: (modelId: ModelId) => Promise<ModelComponentId[]>;
@@ -46,8 +46,8 @@ function buildImplicitColoring(minimum: number, maximum: number): StyleValues {
 
 function candidateTargetsFor(
   geodeObjectType: GeodeObjectType,
-  modelBlocksStyle: ReturnType<typeof useModelBlocksStyle>,
-  modelSurfacesStyle: ReturnType<typeof useModelSurfacesStyle>,
+  modelBlocksStyle: ReturnType<typeof useRemoteModelBlocksStyle>,
+  modelSurfacesStyle: ReturnType<typeof useRemoteModelSurfacesStyle>,
 ): ImplicitComponentTarget[] {
   const dataStore = useDataStore();
   const blockTarget: ImplicitComponentTarget = {
@@ -113,9 +113,9 @@ async function applyImplicitTarget(
 }
 
 // Activates geode_implicit_attribute with the implicit colormap on the implicit model's components
-function useImplicitModelDefaultStyle(
-  modelBlocksStyle: ReturnType<typeof useModelBlocksStyle>,
-  modelSurfacesStyle: ReturnType<typeof useModelSurfacesStyle>,
+function useRemoteImplicitModelDefaultStyle(
+  modelBlocksStyle: ReturnType<typeof useRemoteModelBlocksStyle>,
+  modelSurfacesStyle: ReturnType<typeof useRemoteModelSurfacesStyle>,
 ): (modelId: ModelId, geodeObjectType: GeodeObjectType) => Promise<void> {
   const backStore = useBackStore();
 
@@ -134,4 +134,4 @@ function useImplicitModelDefaultStyle(
   };
 }
 
-export { useImplicitModelDefaultStyle };
+export { useRemoteImplicitModelDefaultStyle };

@@ -5,8 +5,8 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useMeshPointsVisibilityStyle } from "@ogw_internal/stores/data_style/remote/mesh/points/visibility";
-import { useMeshPolygonsVisibilityStyle } from "@ogw_internal/stores/data_style/remote/mesh/polygons/visibility";
+import { useRemoteMeshPointsVisibilityStyle } from "@ogw_internal/stores/data_style/remote/mesh/points/visibility";
+import { useRemoteMeshPolygonsVisibilityStyle } from "@ogw_internal/stores/data_style/remote/mesh/polygons/visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -33,7 +33,7 @@ describe("mesh visibility changes reach the light view", () => {
   test("hiding the polygons of a surface hides its light actor", async () => {
     const setVisibility = vi.spyOn(useHybridViewerStore(), "setVisibility").mockReturnValue();
 
-    await useMeshPolygonsVisibilityStyle().setMeshPolygonsVisibility(MESH_ID, false);
+    await useRemoteMeshPolygonsVisibilityStyle().setMeshPolygonsVisibility(MESH_ID, false);
 
     expect(setVisibility.mock.calls).toStrictEqual([[MESH_ID, false]]);
   });
@@ -43,7 +43,7 @@ describe("mesh visibility changes reach the light view", () => {
     const setVisibility = vi.spyOn(useHybridViewerStore(), "setVisibility").mockReturnValue();
     viewerResponse = { id: SURFACE_MESH, visibility: false };
 
-    await useMeshPointsVisibilityStyle().setMeshPointsVisibility(SURFACE_MESH, false);
+    await useRemoteMeshPointsVisibilityStyle().setMeshPointsVisibility(SURFACE_MESH, false);
 
     expect(setVisibility).not.toHaveBeenCalled();
   });
@@ -53,7 +53,7 @@ describe("mesh visibility changes reach the light view", () => {
     const setVisibility = vi.spyOn(useHybridViewerStore(), "setVisibility").mockReturnValue();
     viewerResponse = { id: POINT_SET, visibility: false };
 
-    await useMeshPointsVisibilityStyle().setMeshPointsVisibility(POINT_SET, false);
+    await useRemoteMeshPointsVisibilityStyle().setMeshPointsVisibility(POINT_SET, false);
 
     expect(setVisibility.mock.calls).toStrictEqual([[POINT_SET, false]]);
   });
