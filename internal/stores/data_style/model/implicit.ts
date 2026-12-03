@@ -1,7 +1,7 @@
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-import { IMPLICIT_ATTRIBUTE_NAME, isImplicitModelType } from "@ogw_front/utils/implicit_model";
+import { IMPLICIT_ATTRIBUTE_NAME } from "@ogw_front/utils/implicit_model";
 import { IMPLICIT_COLORMAP } from "@ogw_front/utils/colormap";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
@@ -120,9 +120,6 @@ function useImplicitModelDefaultStyle(
   const backStore = useBackStore();
 
   return async (modelId: ModelId, geodeObjectType: GeodeObjectType): Promise<void> => {
-    if (!isImplicitModelType(geodeObjectType)) {
-      return;
-    }
     try {
       const targets = candidateTargetsFor(geodeObjectType, modelBlocksStyle, modelSurfacesStyle);
       for (const target of targets) {

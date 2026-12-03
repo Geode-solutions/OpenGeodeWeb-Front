@@ -37,7 +37,7 @@ async function applyStyleWhenReady(item: NewDataItem, ready: Promise<unknown>): 
     return undefined;
   }
   if (isImplicitModelType(item.geode_object_type)) {
-    await useDataStyleStore().setModelMeshComponentsDefaultStyle(item.data_id);
+    await useDataStyleStore().applyImplicitDefaultStyle(item.data_id, item.geode_object_type);
   }
   return useDataStyleStore().applyDefaultStyle(item.data_id);
 }
