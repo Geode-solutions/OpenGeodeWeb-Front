@@ -71,8 +71,14 @@ function replaceActor(
   const isFirst = !previous && renderer.getActors().length === 0;
   if (previous) {
     renderer.removeActor(previous.actor);
+    if (previous.pointsOverlay) {
+      renderer.removeActor(previous.pointsOverlay.actor);
+    }
   }
   renderer.addActor(entry.actor);
+  if (entry.pointsOverlay) {
+    renderer.addActor(entry.pointsOverlay.actor);
+  }
   if (isFirst) {
     renderer.resetCamera();
   }
@@ -134,6 +140,10 @@ function removeSceneActor(hybridDb: HybridDb, dataId: DataId): void {
   }
   const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
   renderer.removeActor(hybridDb[dataId].actor);
+  const { pointsOverlay } = hybridDb[dataId];
+  if (pointsOverlay) {
+    renderer.removeActor(pointsOverlay.actor);
+  }
   const renderWindow = requireRenderWindow(genericRenderWindow).getRenderWindow();
   renderWindow.render();
   Reflect.deleteProperty(hybridDb, dataId);

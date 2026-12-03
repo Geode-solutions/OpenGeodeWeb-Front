@@ -20,16 +20,25 @@ interface SceneStyles {
   setEdgesColor: (dataId: DataId, color: ColorRGBA) => void;
 }
 
-// The styles the viewer applies follow in the light view; data out of it are ignored
+// Applies a style to the entry of a data, then renders; data out of the light view are ignored
+function restyleEntry(
+  hybridDb: HybridDb,
+  dataId: DataId,
+  apply: (entry: HybridDbEntry) => void,
+): void {
+  const entry = hybridDb[dataId];
+  if (!entry) {
+    return;
+  }
+  apply(entry);
+  const { genericRenderWindow } = useHybridViewerCore();
+  requireRenderWindow(genericRenderWindow).getRenderWindow().render();
+}
+
+// The styles the viewer applies follow in the light view
 function useSceneStyles(hybridDb: HybridDb): SceneStyles {
   function restyle(dataId: DataId, apply: (entry: HybridDbEntry) => void): void {
-    const entry = hybridDb[dataId];
-    if (!entry) {
-      return;
-    }
-    apply(entry);
-    const { genericRenderWindow } = useHybridViewerCore();
-    requireRenderWindow(genericRenderWindow).getRenderWindow().render();
+    restyleEntry(hybridDb, dataId, apply);
   }
 
   // Every component recolored at once renders once; the light view draws opaque models: the alpha is dropped
@@ -55,10 +64,11 @@ function useSceneStyles(hybridDb: HybridDb): SceneStyles {
     });
   }
 
-  // A mesh's points size, or a model's, which the viewer gives its corners
+  // A mesh's points size, or a model's, which the viewer gives its corners; also the size of a points overlay
   function setPointSize(dataId: DataId, size: PointSize): void {
     restyle(dataId, (entry) => {
       entry.actor.getProperty().setPointSize(size);
+      entry.pointsOverlay?.actor.getProperty().setPointSize(size);
     });
   }
 
@@ -87,4 +97,4 @@ function useSceneStyles(hybridDb: HybridDb): SceneStyles {
   };
 }
 
-export { useSceneStyles };
+export { restyleEntry, useSceneStyles };

@@ -74,8 +74,11 @@ function entrySceneBounds(entry: HybridDbEntry): Bounds {
   ];
 }
 
+// The points overlay, if any, shows with the data
 function applyEntryVisibility(entry: HybridDbEntry): void {
-  entry.actor.setVisibility(entry.modelVisible && visibleParts(entry).length > 0);
+  const shown = entry.modelVisible && visibleParts(entry).length > 0;
+  entry.actor.setVisibility(shown);
+  entry.pointsOverlay?.actor.setVisibility(shown && entry.pointsOverlay.visible);
 }
 
 // The actor draws the visible parts merged, stretched along z while the data is exploded.
@@ -96,6 +99,7 @@ function refreshEntryGeometry(entry: HybridDbEntry): void {
   );
   entry.polydata = merged;
   entry.mapper.setInputData(merged);
+  entry.pointsOverlay?.mapper.setInputData(merged);
   applyEntryVisibility(entry);
 }
 
@@ -117,6 +121,7 @@ function newHybridEntry(parts: Record<PartId, HybridPart>, modelVisible: boolean
     parts,
     modelVisible,
     explodedBounds: undefined,
+    pointsOverlay: undefined,
   };
   refreshEntryGeometry(entry);
   return entry;
@@ -167,6 +172,7 @@ function setEntryExplodedBounds(
 }
 
 export {
+  applyEntryVisibility,
   compactZRange,
   entryBounds,
   entrySceneBounds,

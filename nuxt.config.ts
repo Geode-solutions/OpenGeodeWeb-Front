@@ -172,6 +172,7 @@ export default defineNuxtConfig({
         "@kitware/vtk.js/Rendering/Core/ColorTransferFunction",
         "@kitware/vtk.js/Rendering/Core/Mapper",
         "@kitware/vtk.js/Rendering/Core/Mapper/CoincidentTopologyHelper",
+        "@kitware/vtk.js/Rendering/Core/Property/Constants",
         "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow",
         "@kitware/vtk.js/Rendering/Misc/RemoteView",
         "@kitware/vtk.js/Rendering/OpenGL/Profiles/Geometry",

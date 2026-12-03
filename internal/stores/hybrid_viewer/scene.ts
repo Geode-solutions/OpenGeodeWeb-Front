@@ -13,6 +13,7 @@ import type { ZScale } from "@ogw_front/types/geometry";
 import { applyZScaling } from "./scene_z_scaling";
 import { cancelRefine } from "./detail";
 import { setBackgroundColor } from "./scene_background";
+import { useSceneOverlays } from "./scene_overlays";
 import { useSceneStyles } from "./scene_styles";
 
 // Shared via createSharedComposable (rather than merged into the parent hybridViewer store) so sibling slices, e.g. camera.ts and ruler.ts, can read hybridDb/setZScaling directly without importing the parent store and creating a cycle. A Pinia store would work too but its $id/$patch/... properties would leak into the composed store's spread and collapse its inferred type.
@@ -56,6 +57,7 @@ const useHybridViewerScene = createSharedComposable(() => {
 
   return {
     ...useSceneStyles(hybridDb),
+    ...useSceneOverlays(hybridDb),
     hybridDb,
     zScale,
     addItem,

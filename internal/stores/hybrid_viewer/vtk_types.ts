@@ -29,6 +29,13 @@ interface HybridPart {
 // The data id (DataId) for a mesh part, the component id (ModelComponentId) for a model one
 type PartId = string;
 
+// The points of a mesh drawn over it while their visibility is on: the merged polydata as points only
+interface PointsOverlay {
+  actor: vtkActor;
+  mapper: vtkMapper;
+  visible: boolean;
+}
+
 // One actor per data, drawing its visible parts merged in one polydata: one draw call per data.
 // The actor is shown when the data is visible and at least one of its parts is.
 interface HybridDbEntry {
@@ -42,6 +49,8 @@ interface HybridDbEntry {
   modelVisible: boolean;
   // The bounds of the exploded data in the viewer, undefined while compact
   explodedBounds: Bounds | undefined;
+  // Created the first time the points of the mesh are styled
+  pointsOverlay: PointsOverlay | undefined;
 }
 
 type HybridDb = Record<DataId, HybridDbEntry>;
@@ -80,6 +89,7 @@ export type {
   HybridDb,
   HybridPart,
   PartId,
+  PointsOverlay,
   HoverComponentInfo,
   HoverData,
   ViewStreamLike,
