@@ -57,34 +57,30 @@ function describeError(error: unknown): string {
   return String(error);
 }
 
+// Unlisted before anything is disposed: its views unmount first, and nothing asks the stores of a viewer that is
+// Being closed (a store opened again would stay registered, and be saved in the projects). A failure is reported:
+// The viewer is already gone from the list, and the others must go on
+async function removeViewer(state: ViewersState, viewerId: ViewerId): Promise<void> {
+  const { viewers, contents, links } = state;
+  links.value = leaveLinks(links.value, viewerId);
+  viewers.value = viewers.value.filter((viewer) => viewer.id !== viewerId);
+  Reflect.deleteProperty(contents.value, viewerId);
+  await nextTick();
+  try {
+    await disposeViewerStores(viewerId);
+    await useViewerStore().request({
+      schema: viewerSchemas.delete_viewer,
+      params: { viewer_id: viewerId },
+    });
+  } catch (error) {
+    const message = describeError(error);
+    useFeedbackStore().add_error(0, "", "Viewer error", `Failed to close ${viewerId}: ${message}`);
+  }
+}
+
 // These actions are not queued: the viewers store runs them one after the other, see lifecycle_queue
 function useViewerLifecycle(state: ViewersState): ViewerLifecycle {
   const { viewers, contents, links, counter } = state;
-
-  // Unlisted before anything is disposed: its views unmount first, and nothing asks the stores of a viewer that is
-  // Being closed (a store opened again would stay registered, and be saved in the projects). A failure is reported:
-  // The viewer is already gone from the list, and the others must go on
-  async function removeViewer(viewerId: ViewerId): Promise<void> {
-    links.value = leaveLinks(links.value, viewerId);
-    viewers.value = viewers.value.filter((viewer) => viewer.id !== viewerId);
-    Reflect.deleteProperty(contents.value, viewerId);
-    await nextTick();
-    try {
-      await disposeViewerStores(viewerId);
-      await useViewerStore().request({
-        schema: viewerSchemas.delete_viewer,
-        params: { viewer_id: viewerId },
-      });
-    } catch (error) {
-      const message = describeError(error);
-      useFeedbackStore().add_error(
-        0,
-        "",
-        "Viewer error",
-        `Failed to close ${viewerId}: ${message}`,
-      );
-    }
-  }
 
   // The viewer is prepared before it is shown: its views mount as soon as it is listed. A viewer that fails to get
   // Ready is closed again: no half-built viewer stays listed
@@ -97,7 +93,7 @@ function useViewerLifecycle(state: ViewersState): ViewerLifecycle {
       viewers.value.push({ id: viewerId, name: freeViewerName(viewers.value), view_id });
       contents.value[viewerId] = [];
     } catch (error) {
-      await removeViewer(viewerId);
+      await removeViewer(state, viewerId);
       throw error;
     }
     return viewerId;
@@ -121,7 +117,7 @@ function useViewerLifecycle(state: ViewersState): ViewerLifecycle {
         links.value = joinLink(links.value, sourceId, viewerId);
       }
     } catch (error) {
-      await removeViewer(viewerId);
+      await removeViewer(state, viewerId);
       throw error;
     }
     return viewerId;
@@ -134,7 +130,7 @@ function useViewerLifecycle(state: ViewersState): ViewerLifecycle {
     }
     const followers = followersToSync(viewerId, linkedViewers(links.value, viewerId));
     // A camera synced by a linked viewer while this one closes must not reach it once deleted
-    await removeViewer(viewerId);
+    await removeViewer(state, viewerId);
     await syncFollowers(followers);
   }
 
