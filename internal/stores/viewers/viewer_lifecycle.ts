@@ -10,7 +10,7 @@ import { copyViewerView, disposeViewerStores, duplicateViewerStores } from "./vi
 import { followersToSync, syncFollowers } from "./camera_link";
 import { joinLink, leaveLinks, linkedViewers } from "./links";
 // Third party imports
-import { type Ref, nextTick } from "vue";
+import { type ComputedRef, type Ref, nextTick } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { openViewer } from "./open_viewer";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
@@ -21,6 +21,7 @@ const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
 
 interface ViewersState {
   viewers: Ref<ViewerRecord[]>;
+  viewerIdList: ComputedRef<ViewerId[]>;
   contents: Ref<Record<ViewerId, DataId[]>>;
   links: Ref<ViewerLink[]>;
   counter: Ref<number>;

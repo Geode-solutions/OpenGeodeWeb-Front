@@ -14,10 +14,10 @@ import {
 } from "@ogw_internal/stores/viewers/links";
 import { assertViewer } from "@ogw_internal/stores/viewers/viewer_lifecycle";
 // Third party imports
+import { computed, ref } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { defineStore } from "pinia";
 import { propagateToLinkedViewers } from "@ogw_internal/stores/viewers/camera_link";
-import { ref } from "vue";
 import { useImportState } from "@ogw_internal/stores/viewers/import_state";
 import { useViewersActions } from "@ogw_internal/stores/viewers/viewers_actions";
 import { useViewersLayout } from "@ogw_internal/stores/viewers/viewers_layout";
@@ -30,8 +30,9 @@ export const useViewersStore = defineStore("viewers", () => {
   // Viewer ids are never reused: viewer_<counter>
   const counter = ref(0);
   const importState = useImportState(viewers);
+  const viewerIdList = computed(() => viewers.value.map((viewer) => viewer.id));
   const actions = useViewersActions(
-    { viewers, contents, links, counter },
+    { viewers, viewerIdList, contents, links, counter },
     importState.pendingImports,
   );
   const {
@@ -69,6 +70,7 @@ export const useViewersStore = defineStore("viewers", () => {
 
   const viewersLayout = useViewersLayout({
     viewers,
+    viewerIdList,
     links,
     createViewer: actions.unqueued.createViewer,
     closeViewer: actions.unqueued.closeViewer,
@@ -87,6 +89,7 @@ export const useViewersStore = defineStore("viewers", () => {
 
   return {
     viewers,
+    viewerIdList,
     contents,
     links,
     counter,

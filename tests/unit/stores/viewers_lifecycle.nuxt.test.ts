@@ -10,6 +10,11 @@ import {
 } from "@ogw_tests/unit/stores/viewers_helpers";
 // Third party imports
 import { type Mock, beforeEach, describe, expect, test, vi } from "vitest";
+import {
+  resetOrientationMarkerVisibility,
+  setOrientationMarkerVisibility,
+  useOrientationMarkerVisible,
+} from "@ogw_front/composables/orientation_overlay";
 import { MAX_VIEWERS } from "@ogw_internal/stores/viewers/types";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -73,6 +78,24 @@ describe("viewers lifecycle", () => {
     await viewersStore.closeViewer("viewer_2");
 
     expect(sent).toStrictEqual([[viewer.delete_viewer.$id, ["viewer_1"], 1]]);
+  });
+
+  test("closing every viewer forgets their orientation markers", async () => {
+    resetOrientationMarkerVisibility("viewer_1");
+    await setOrientationMarkerVisibility("viewer_1", false, vi.fn<() => Promise<void>>());
+
+    expect(useOrientationMarkerVisible("viewer_1").value).toBe(false);
+
+    await useViewersStore().closeEveryViewer();
+
+    expect(useOrientationMarkerVisible("viewer_1").value).toBe(true);
+  });
+
+  test("viewerIdList follows the listed viewers", async () => {
+    const viewersStore = useViewersStore();
+    await viewersStore.createViewer("duplicate", "viewer_1");
+
+    expect(viewersStore.viewerIdList).toStrictEqual(["viewer_1", "viewer_2"]);
   });
 
   test("closing every viewer forgets their sizes", async () => {

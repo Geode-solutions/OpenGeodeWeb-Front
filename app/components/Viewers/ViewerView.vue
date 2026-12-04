@@ -18,11 +18,7 @@ provideViewerId(viewerId);
 const viewersStore = useViewersStore();
 // Each sync group has its own color: the viewers of a group wear it around them
 const syncColor = computed(() =>
-  viewerSyncColor(
-    viewersStore.links,
-    viewersStore.viewers.map((viewer) => viewer.id),
-    viewerId,
-  ),
+  viewerSyncColor(viewersStore.links, viewersStore.viewerIdList, viewerId),
 );
 // The view stays hidden until it shows its data with their styles, tools and camera, at its own size
 const hybridViewerStore = useHybridViewerStore(viewerId);

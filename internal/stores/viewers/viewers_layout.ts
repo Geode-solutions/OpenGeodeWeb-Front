@@ -4,6 +4,7 @@ import { isEveryViewerSynced, syncEveryViewer } from "./links";
 
 interface ViewersLayoutContext {
   viewers: Ref<ViewerRecord[]>;
+  viewerIdList: ComputedRef<ViewerId[]>;
   links: Ref<ViewerLink[]>;
   createViewer: (mode: ViewerMode, sourceId: ViewerId) => Promise<ViewerId>;
   closeViewer: (viewerId: ViewerId) => Promise<void>;
@@ -21,13 +22,8 @@ interface ViewersLayout {
 
 // The app-level controls of the viewers: how many are shown, and whether they all share one camera
 function useViewersLayout(context: ViewersLayoutContext): ViewersLayout {
-  const { viewers, links } = context;
-  const everyViewerSynced = computed(() =>
-    isEveryViewerSynced(
-      links.value,
-      viewers.value.map((viewer) => viewer.id),
-    ),
-  );
+  const { viewers, viewerIdList, links } = context;
+  const everyViewerSynced = computed(() => isEveryViewerSynced(links.value, viewerIdList.value));
 
   // Every viewer takes the camera of the first one, or each viewer gets its own camera back
   async function syncEveryCamera(synced: boolean): Promise<void> {
@@ -35,9 +31,8 @@ function useViewersLayout(context: ViewersLayoutContext): ViewersLayout {
       links.value = [];
       return;
     }
-    const viewerIds = viewers.value.map((viewer) => viewer.id);
-    links.value = syncEveryViewer(links.value, viewerIds);
-    const [first] = viewerIds;
+    links.value = syncEveryViewer(links.value, viewerIdList.value);
+    const [first] = viewerIdList.value;
     if (first !== undefined) {
       await context.propagateCamera(first);
     }
@@ -54,10 +49,7 @@ function useViewersLayout(context: ViewersLayoutContext): ViewersLayout {
       await context.createViewer("duplicate", first.id);
     }
     if (synced) {
-      links.value = syncEveryViewer(
-        links.value,
-        viewers.value.map((viewer) => viewer.id),
-      );
+      links.value = syncEveryViewer(links.value, viewerIdList.value);
     }
     while (viewers.value.length > Math.max(count, 1)) {
       const last = viewers.value.at(-1);

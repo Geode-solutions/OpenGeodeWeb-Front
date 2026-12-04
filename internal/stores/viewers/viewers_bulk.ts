@@ -26,14 +26,14 @@ function useViewersBulk(
   pendingImports: Ref<PendingImport[]>,
   newViewer: () => Promise<ViewerId>,
 ): ViewersBulk {
-  const { viewers, contents, links, counter } = state;
+  const { viewers, viewerIdList, contents, links, counter } = state;
 
   // The data is added to every viewer that does not show it yet. It is listed in a viewer once the viewer holds it:
   // A filter sent before would name a data the viewer does not know
   async function addData(dataId: DataId): Promise<void> {
-    const targets = viewers.value
-      .map((viewer) => viewer.id)
-      .filter((targetId) => !(contents.value[targetId] ?? []).includes(dataId));
+    const targets = viewerIdList.value.filter(
+      (targetId) => !(contents.value[targetId] ?? []).includes(dataId),
+    );
     await Promise.all(
       targets.map(async (targetId) => {
         await addToViewerStores(targetId, dataId);
@@ -68,7 +68,7 @@ function useViewersBulk(
         return { id: viewer.id, name: viewer.name, view_id };
       }),
     );
-    contents.value = Object.fromEntries(viewers.value.map((viewer) => [viewer.id, []]));
+    contents.value = Object.fromEntries(viewerIdList.value.map((viewerId) => [viewerId, []]));
     links.value = structuredClone(toRaw(snapshot.links));
     counter.value = snapshot.counter;
   }

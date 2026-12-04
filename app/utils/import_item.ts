@@ -89,7 +89,7 @@ async function importWorkflowFromSnapshot(
   }
   await processChunk(0);
   await Promise.all(
-    useViewersStore().viewers.map(async ({ id }) => {
+    useViewersStore().viewerIdList.map(async (id) => {
       await useHybridViewerStore(id).remoteRender();
     }),
   );

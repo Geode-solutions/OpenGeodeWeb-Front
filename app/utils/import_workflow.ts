@@ -50,11 +50,7 @@ function isViewerEmpty(viewerId: ViewerId): boolean {
 async function importFiles(files: readonly FileToImport[]): Promise<DataId[]> {
   // Files are imported concurrently and the viewer only frames the first actor to arrive, so the camera is reset once everything is loaded
   // Every viewer gets the data: the emptiness is taken for every viewer before the import
-  const emptyViewers = new Set(
-    useViewersStore()
-      .viewers.map((viewer) => viewer.id)
-      .filter((id) => isViewerEmpty(id)),
-  );
+  const emptyViewers = new Set(useViewersStore().viewerIdList.filter((id) => isViewerEmpty(id)));
   const chunk_size = 5;
   const chunks: FileToImport[][] = [];
   for (let i = 0; i < files.length; i += chunk_size) {
@@ -86,7 +82,7 @@ async function importFiles(files: readonly FileToImport[]): Promise<DataId[]> {
   }
   await processChunk(0);
   await Promise.all(
-    useViewersStore().viewers.map(async ({ id }) => {
+    useViewersStore().viewerIdList.map(async (id) => {
       const hybridViewerStore = useHybridViewerStore(id);
       if (emptyViewers.has(id) && !isViewerEmpty(id)) {
         hybridViewerStore.resetCamera();

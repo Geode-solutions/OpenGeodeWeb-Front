@@ -8,7 +8,7 @@ function noViewerError(): Error {
 
 // An app action that names no viewer changes the view of every viewer
 function viewerIds(): ViewerId[] {
-  return useViewersStore().viewers.map(({ id }) => id);
+  return useViewersStore().viewerIdList;
 }
 
 // An app action that names no viewer reads the first one: every viewer shows the same data
