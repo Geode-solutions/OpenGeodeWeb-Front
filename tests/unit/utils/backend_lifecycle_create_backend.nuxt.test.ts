@@ -52,7 +52,7 @@ vi.stubGlobal(
 async function respondWithSuccess(
   options: FetchOptions | undefined,
   request: FetchRequest,
-  data: { url: string },
+  data: object,
 ): Promise<void> {
   const onResponse = options?.onResponse;
   if (typeof onResponse !== "function") {
@@ -64,6 +64,50 @@ async function respondWithSuccess(
   );
   const resolvedOptions: ResolvedFetchOptions = { headers: new Headers() };
   await onResponse({ request, options: resolvedOptions, response });
+}
+
+const TOKEN = "token";
+const SPAWNING_ROUTES = [
+  "api/local/app/run_back",
+  "api/local/app/run_viewer",
+  "api/local/extensions/run",
+];
+// What the app server answers to each request of a local launch
+const LOCAL_RESPONSES: Record<string, object> = {
+  "api/local/app/project_folder_path": { projectFolderPath: "/project" },
+  "api/microservice/app/set_app_base_url": {},
+  "api/local/app/run_back": { port: 5001 },
+  "api/local/app/run_viewer": { port: 1234 },
+  "api/local/extensions/run": { extensionsArray: [] },
+};
+
+function routeOf(request: FetchRequest): string {
+  return typeof request === "string" ? request : request.url;
+}
+
+// Answers every request of a local launch, and registers the back and viewer launches with a
+// No-op connect so the test stops at the requests the launch sends.
+function setupLocalLaunch(): void {
+  const infraStore = useInfraStore();
+  const backStore = useBackStore();
+  const viewerStore = useViewerStore();
+  infraStore.app_mode = appMode.BROWSER;
+  infraStore.register_microservice({ $id: "back", launch: backStore.launch, connect: vi.fn() });
+  infraStore.register_microservice({
+    $id: "viewer",
+    launch: viewerStore.launch,
+    connect: vi.fn(),
+  });
+  vi.mocked($fetch).mockImplementation(async (request, options) => {
+    const data = LOCAL_RESPONSES[routeOf(request)] ?? {};
+    await respondWithSuccess(options, request, data);
+    return data;
+  });
+}
+
+function headersSentTo(route: string): unknown {
+  const call = vi.mocked($fetch).mock.calls.find(([request]) => routeOf(request) === route);
+  return call?.[1]?.headers;
 }
 
 describe("backend lifecycle", () => {
@@ -102,6 +146,31 @@ describe("backend lifecycle", () => {
 
       await expect(createBackend("token")).rejects.toThrow("unreachable");
       expect(infraStore.status).toBe(Status.NOT_CREATED);
+    });
+  });
+
+  describe("launch the local microservices", () => {
+    beforeEach(() => {
+      vi.mocked($fetch).mockReset();
+      setupLocalLaunch();
+    });
+
+    test("sends the token to every request that spawns a process", async () => {
+      await createBackend(TOKEN);
+
+      expect(useInfraStore().status).toBe(Status.CREATED);
+      expect(SPAWNING_ROUTES.map((route) => headersSentTo(route))).toStrictEqual(
+        SPAWNING_ROUTES.map(() => ({ Authorization: `Bearer ${TOKEN}` })),
+      );
+    });
+
+    test("sends no token without an authenticated user", async () => {
+      await createBackend();
+
+      expect(useInfraStore().status).toBe(Status.CREATED);
+      expect(SPAWNING_ROUTES.map((route) => headersSentTo(route))).toStrictEqual(
+        SPAWNING_ROUTES.map(() => ({})),
+      );
     });
   });
 });

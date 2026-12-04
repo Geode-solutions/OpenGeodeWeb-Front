@@ -6,9 +6,11 @@ import {
   usePing,
   useRequestCounter,
 } from "@ogw_internal/stores/microservice";
+import type { AuthToken } from "@ogw_front/types/server";
 import type { RequestHandlers } from "@ogw_shared/utils/types.js";
 import { Status } from "@ogw_front/utils/status";
 import type { Url } from "@ogw_front/types/files";
+import { authorizationHeaders } from "@ogw_front/utils/auth_headers";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import opengeodeweb_front_schemas from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";
 import { useAppStore } from "@ogw_front/stores/app";
@@ -67,14 +69,14 @@ export const useBackStore = defineStore(
 
     const { start_ping, stop_ping } = usePing(ping);
 
-    async function launch(args: LaunchArgs): Promise<unknown> {
+    async function launch(args: LaunchArgs, authToken?: AuthToken): Promise<unknown> {
       const appStore = useAppStore();
       const { COMMAND_BACK, NUXT_ROOT_PATH } = useRuntimeConfig().public;
       const schema = opengeodeweb_front_schemas.api.local.app.run_back;
       const params = { COMMAND_BACK, NUXT_ROOT_PATH, args };
 
       const result = await appStore.request(
-        { schema, params },
+        { schema, params, headers: authorizationHeaders(authToken) },
         {
           response_function: (response) => {
             default_local_port.value = String(response.port);
