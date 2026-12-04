@@ -16,4 +16,12 @@ async function openViewer(viewerId: ViewerId): Promise<string> {
   return view_id;
 }
 
-export { openViewer };
+// Deletes a viewer the front no longer lists
+async function deleteViewer(viewerId: ViewerId): Promise<void> {
+  await useViewerStore().request({
+    schema: viewer_schemas.opengeodeweb_viewer.viewer.delete_viewer,
+    params: { viewer_id: viewerId },
+  });
+}
+
+export { deleteViewer, openViewer };

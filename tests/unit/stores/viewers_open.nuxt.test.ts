@@ -7,7 +7,7 @@ import {
   sentTo,
 } from "@ogw_tests/unit/stores/viewers_helpers";
 // Third party imports
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { type Mock, afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { setSceneColors } from "@ogw_front/utils/default_styles";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -50,6 +50,20 @@ function mockLastingViewer(createdViewers: Set<string>): void {
       return { view_id: `view_${viewerId.replace("viewer_", "")}` };
     }),
   );
+}
+
+// A viewer that fails the given request for the given viewer, and answers the others
+function mockFailingViewer(schema: { $id: string }, failingId: string): Mock<Request> {
+  const request = mockViewer();
+  const answer = request.getMockImplementation();
+  request.mockImplementation(async (sent) => {
+    await Promise.resolve();
+    if (sent.schema.$id === schema.$id && sent.params.viewer_id === failingId) {
+      throw new Error(`${schema.$id} failed`);
+    }
+    return answer?.(sent);
+  });
+  return request;
 }
 
 describe("viewers in the viewer", () => {
@@ -101,5 +115,22 @@ describe("viewers in the viewer", () => {
 
     expect(useViewersStore().viewers.map((record) => record.id)).toStrictEqual(["viewer_1"]);
     expect([...createdViewers]).toStrictEqual(["viewer_1"]);
+  });
+
+  test("a project whose viewer fails to open closes the viewers it opened", async () => {
+    const request = mockFailingViewer(viewer.create_viewer, "viewer_2");
+    const snapshot = {
+      viewers: [
+        { id: "viewer_1", name: "Viewer 1", view_id: "" },
+        { id: "viewer_2", name: "Viewer 2", view_id: "" },
+      ],
+      links: [],
+      counter: 2,
+    };
+
+    await expect(useViewersStore().importStores(snapshot)).rejects.toThrow("failed");
+
+    expect(sentTo(request, viewer.delete_viewer)).toStrictEqual(["viewer_1"]);
+    expect(useViewersStore().viewers).toStrictEqual([]);
   });
 });
