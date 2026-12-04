@@ -14,6 +14,7 @@ import { applyZScaling } from "./scene_z_scaling";
 import { cancelRefine } from "./detail";
 import { setBackgroundColor } from "./scene_background";
 import { useSceneOverlays } from "./scene_overlays";
+import { useSceneStyleGetters } from "./scene_style_getters";
 import { useSceneStyles } from "./scene_styles";
 import { watchEntryStyles } from "./scene_style_watch";
 
@@ -59,6 +60,7 @@ const useHybridViewerScene = createSharedComposable(() => {
 
   return {
     ...useSceneStyles(hybridDb),
+    ...useSceneStyleGetters(hybridDb),
     ...useSceneOverlays(hybridDb),
     hybridDb,
     zScale,

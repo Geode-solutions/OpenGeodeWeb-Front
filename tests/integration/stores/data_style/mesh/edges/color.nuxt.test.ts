@@ -10,6 +10,9 @@ import {
 } from "@ogw_tests/integration/helpers/data_style/mesh/edges";
 import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useLightMeshEdgesColor } from "@ogw_internal/stores/data_style/light/mesh/edges/color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -17,6 +20,9 @@ let id = "";
 describe("mesh edges", () => {
   beforeAll(async () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
+    // The light view draws the light viewable the back serves
+    useFakeRenderWindow();
+    await useHybridViewerStore().addItem(id);
   }, beforeAllTimeout);
 
   describe("edges", () => {
@@ -42,6 +48,21 @@ describe("mesh edges", () => {
       );
       expect(dataStyleStore.meshEdgesColor(id)).toStrictEqual(color);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+    });
+
+    // A curve's edges are its main element: their color is the color of its whole light actor
+    test("edges color reaches the light view", async () => {
+      const color = { red: 0, green: 255, blue: 0, alpha: 1 };
+      const setMeshColor = vi.spyOn(useHybridViewerStore(), "setMeshColor");
+
+      await useDataStyleStore().setMeshEdgesColor(id, color);
+
+      expect(setMeshColor).toHaveBeenCalledWith(id, color);
+      expect(useLightMeshEdgesColor().lightMeshEdgesColor(id)).toStrictEqual({
+        red: color.red,
+        green: color.green,
+        blue: color.blue,
+      });
     });
   });
 });

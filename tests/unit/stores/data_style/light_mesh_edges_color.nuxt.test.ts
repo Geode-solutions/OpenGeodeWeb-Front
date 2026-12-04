@@ -9,6 +9,7 @@ import { useLightMeshEdgesColor } from "@ogw_internal/stores/data_style/light/me
 vi.setConfig({ testTimeout: 10_000 });
 
 const RED = { red: RGB_MAX, green: 0, blue: 0, alpha: 1 };
+const RED_RGB = { red: RGB_MAX, green: 0, blue: 0 };
 // Each test styles its own data: the styles cache empties only once the database is observed cleared
 const SURFACE_MESH = "surface-mesh";
 const CURVE = "curve";
@@ -36,5 +37,19 @@ describe("light mesh edges color", () => {
     useLightMeshEdgesColor().setLightMeshEdgesColor(CURVE, RED);
 
     expect(setMeshColor.mock.calls).toStrictEqual([[CURVE, RED]]);
+  });
+
+  test("a surface's light edges color is the color of the edges drawn over it", async () => {
+    await useDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
+    vi.spyOn(useHybridViewerStore(), "edgesColor").mockReturnValue(RED_RGB);
+
+    expect(useLightMeshEdgesColor().lightMeshEdgesColor(SURFACE_MESH)).toStrictEqual(RED_RGB);
+  });
+
+  test("a curve's light edges color is the color of its whole light actor", async () => {
+    await useDataStyleState().mutateStyle(CURVE, { points: {}, edges: {} });
+    vi.spyOn(useHybridViewerStore(), "meshColor").mockReturnValue(RED_RGB);
+
+    expect(useLightMeshEdgesColor().lightMeshEdgesColor(CURVE)).toStrictEqual(RED_RGB);
   });
 });
