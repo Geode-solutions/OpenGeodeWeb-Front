@@ -131,7 +131,12 @@ async function disposeEveryViewerStores(viewers: readonly ViewerRecord[]): Promi
       await disposeViewerStores(viewer.id);
     }),
   );
-  const errors = results.flatMap((result) => (result.status === "rejected" ? [result.reason] : []));
+  const errors: unknown[] = [];
+  for (const result of results) {
+    if (result.status === "rejected") {
+      errors.push(result.reason);
+    }
+  }
   if (errors.length > 0) {
     throw new AggregateError(errors, "Some viewers could not be disposed");
   }
