@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import {
+  bridgesBetweenColumns,
+  bridgesBetweenRows,
+  cellStyle,
+} from "@ogw_front/utils/viewers_layout";
 import { computed, ref } from "vue";
 import CrsOverlays from "@ogw_front/components/Viewer/CrsOverlays.vue";
 import ViewerHostUi from "@ogw_front/components/Viewers/ViewerHostUi.vue";
@@ -8,6 +13,7 @@ import { useViewersStore } from "@ogw_front/stores/viewers";
 
 const MIN_FRACTION = 0.15;
 const HALF = 0.5;
+const PERCENT = 100;
 // The app may widen the gap between the viewers, see --ogw-viewers-gap
 const SEPARATOR_SIZE = "var(--ogw-viewers-gap, 6px)";
 const TWO_COLUMNS_FROM = 2;
@@ -31,59 +37,12 @@ const gridStyle = computed(() => ({
     : "1fr",
 }));
 
-// The third viewer takes the whole bottom row
-function cellStyle(index: number): Record<string, string> {
-  const column = index % TWO_COLUMNS_FROM;
-  const row = Math.floor(index / TWO_COLUMNS_FROM);
-  const isAlone = index === viewerCount.value - 1 && column === 0 && row > 0;
-  return {
-    gridColumn: isAlone ? "1 / 4" : `${column * 2 + 1}`,
-    gridRow: `${row * 2 + 1}`,
-  };
-}
-
-interface Bridge {
-  key: string;
-  viewerIds: [string, string];
-  position: number;
-}
-
-// The neighbours that a separator parts: index pairs and where along the separator their bridge sits
-const PERCENT = 100;
-function bridgesOf(pairs: [number, number, number][]): Bridge[] {
-  return pairs.flatMap(([first, second, position]) => {
-    const firstId = viewersStore.viewers[first]?.id;
-    const secondId = viewersStore.viewers[second]?.id;
-    if (firstId === undefined || secondId === undefined) {
-      return [];
-    }
-    return [
-      {
-        key: `${firstId}-${secondId}`,
-        viewerIds: [firstId, secondId],
-        position: position * PERCENT,
-      },
-    ];
-  });
-}
-const FOUR_VIEWERS = 4;
-const columnBridges = computed((): Bridge[] => {
-  if (viewerCount.value !== FOUR_VIEWERS) {
-    return bridgesOf([[0, 1, HALF]]);
-  }
-  return bridgesOf([
-    [0, 1, rowFraction.value / 2],
-    [2, 3, (1 + rowFraction.value) / 2],
-  ]);
-});
-// With three viewers, the bottom one neighbours both top ones
-const rowBridges = computed((): Bridge[] => {
-  const bottomRight = viewerCount.value === FOUR_VIEWERS ? 3 : 2;
-  return bridgesOf([
-    [0, 2, columnFraction.value / 2],
-    [1, bottomRight, (1 + columnFraction.value) / 2],
-  ]);
-});
+const columnBridges = computed(() =>
+  bridgesBetweenColumns(viewersStore.viewerIdList, rowFraction.value),
+);
+const rowBridges = computed(() =>
+  bridgesBetweenRows(viewersStore.viewerIdList, columnFraction.value),
+);
 
 function clampFraction(value: number): number {
   return Math.min(Math.max(value, MIN_FRACTION), 1 - MIN_FRACTION);
@@ -122,7 +81,7 @@ function startResize(axis: "column" | "row" | "both", event: PointerEvent): void
         v-for="(viewer, index) in viewersStore.viewers"
         :key="viewer.id"
         :viewer-id="viewer.id"
-        :style="cellStyle(index)"
+        :style="cellStyle(index, viewerCount)"
       >
         <!-- Each viewer shows its UI and its own right-click menu, unless the app gives its own UI -->
         <template #ui="slotProps">
