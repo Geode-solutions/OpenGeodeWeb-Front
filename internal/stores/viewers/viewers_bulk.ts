@@ -1,5 +1,9 @@
 // Local imports
-import { addToViewerStores, disposeEveryViewerStores } from "./viewer_stores";
+import {
+  addToViewerStores,
+  disposeEveryViewerStores,
+  removeFromViewerStores,
+} from "./viewer_stores";
 // Third party imports
 import { type Ref, nextTick, toRaw } from "vue";
 import type { ViewerId, ViewerRecord, ViewersSnapshot } from "./types";
@@ -17,6 +21,7 @@ interface ViewersBulk {
   clear: () => void;
   closeEveryViewer: () => Promise<void>;
   importStores: (snapshot: ViewersSnapshot) => Promise<void>;
+  removeData: (dataId: DataId) => void;
   resetViewers: () => Promise<ViewerId>;
 }
 
@@ -70,6 +75,17 @@ function useViewersBulk(
     );
   }
 
+  // Every viewer that shows the data drops it
+  function removeData(dataId: DataId): void {
+    for (const viewerId of viewerIdList.value) {
+      const shown = contents.value[viewerId] ?? [];
+      if (shown.includes(dataId)) {
+        removeFromViewerStores(viewerId, dataId);
+        contents.value[viewerId] = shown.filter((shownId) => shownId !== dataId);
+      }
+    }
+  }
+
   function clear(): void {
     viewers.value = [];
     contents.value = {};
@@ -105,7 +121,7 @@ function useViewersBulk(
     return viewerId;
   }
 
-  return { addData, clear, closeEveryViewer, importStores, resetViewers };
+  return { addData, clear, closeEveryViewer, importStores, removeData, resetViewers };
 }
 
 export type { ViewersBulk };

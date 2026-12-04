@@ -13,6 +13,7 @@ interface ViewersActions extends Pick<
   ViewersBulk,
   "addData" | "clear" | "closeEveryViewer" | "importStores" | "resetViewers"
 > {
+  removeData: (...args: Parameters<ViewersBulk["removeData"]>) => Promise<void>;
   createViewer: ReturnType<typeof useViewerLifecycle>["createViewer"];
   closeViewer: ReturnType<typeof useViewerLifecycle>["closeViewer"];
   // The same actions, for what runs inside a queued task: waiting for the queue from there would never end
@@ -35,6 +36,7 @@ function useViewersActions(
     clear: bulk.clear,
     closeEveryViewer: queue.queued(bulk.closeEveryViewer),
     importStores: queue.queued(bulk.importStores),
+    removeData: queue.queued(bulk.removeData),
     resetViewers: queue.queued(bulk.resetViewers),
     createViewer: queue.queued(unqueued.createViewer),
     closeViewer: queue.queued(unqueued.closeViewer),

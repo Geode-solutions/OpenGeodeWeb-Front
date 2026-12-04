@@ -41,6 +41,7 @@ export const useViewersStore = defineStore("viewers", () => {
     closeViewer,
     closeEveryViewer,
     importStores,
+    removeData,
     resetViewers,
     clear,
   } = actions;
@@ -98,6 +99,7 @@ export const useViewersStore = defineStore("viewers", () => {
     createViewer,
     closeViewer,
     addData,
+    removeData,
     unlink,
     syncColorOf,
     toggleSync,

@@ -1,7 +1,7 @@
 interface LifecycleQueue {
   enqueue: <Result>(task: () => Promise<Result>) => Promise<Result>;
   queued: <Args extends unknown[], Result>(
-    action: (...args: Args) => Promise<Result>,
+    action: (...args: Args) => Result | Promise<Result>,
   ) => (...args: Args) => Promise<Result>;
 }
 
@@ -32,8 +32,9 @@ function useLifecycleQueue(): LifecycleQueue {
     return result;
   }
 
+  // The action may change the state at once: queued, it still waits for the actions before it
   function queued<Args extends unknown[], Result>(
-    action: (...args: Args) => Promise<Result>,
+    action: (...args: Args) => Result | Promise<Result>,
   ): (...args: Args) => Promise<Result> {
     return async (...args) => {
       const result = await enqueue(async () => {

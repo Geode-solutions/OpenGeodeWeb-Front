@@ -61,6 +61,14 @@ async function addToViewerStores(viewerId: ViewerId, dataId: DataId): Promise<vo
   }
 }
 
+// The viewer no longer shows the data: its tree and its view drop it
+function removeFromViewerStores(viewerId: ViewerId, dataId: DataId): void {
+  useHybridViewerStore(viewerId).removeItem(dataId);
+  const treeviewStore = useTreeviewStore(viewerId);
+  treeviewStore.removeItem(dataId);
+  treeviewStore.closeView(dataId);
+}
+
 // Copies what the source viewer shows, its styles and its tree
 async function copyViewerContent(
   sourceId: ViewerId,
@@ -140,4 +148,5 @@ export {
   disposeEveryViewerStores,
   disposeViewerStores,
   duplicateViewerStores,
+  removeFromViewerStores,
 };
