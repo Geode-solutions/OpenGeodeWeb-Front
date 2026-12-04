@@ -15,6 +15,8 @@ vi.setConfig({ testTimeout: 10_000 });
 const HALF = 0.5;
 const SEE_THROUGH_BLUE = { red: 0, green: 0, blue: RGB_MAX, alpha: HALF };
 const GREEN = { red: 0, green: RGB_MAX, blue: 0, alpha: 1 };
+const SEE_THROUGH_GREEN = { red: 0, green: RGB_MAX, blue: 0, alpha: HALF };
+const BLUE = { red: 0, green: 0, blue: RGB_MAX, alpha: 1 };
 const NO_DATA_GREY = {
   red: DEFAULT_NO_DATA_COLOR.red,
   green: DEFAULT_NO_DATA_COLOR.green,
@@ -26,6 +28,7 @@ const MODEL_2 = "no-data-model-2";
 const MODEL_3 = "no-data-model-3";
 const MODEL_4 = "no-data-model-4";
 const MESH_5 = "no-data-mesh-5";
+const MESH_6 = "no-data-mesh-6";
 
 describe("light no-data colors", () => {
   setupActivePinia();
@@ -74,13 +77,23 @@ describe("light no-data colors", () => {
     });
   });
 
-  test("a mesh colored by an attribute takes its no-data color, its alpha as opacity", async () => {
+  test("a mesh colored by an attribute takes its no-data color and keeps its opacity", async () => {
     await useDataStyleState().mutateStyle(MESH_5, {
-      polygons: { coloring: attributeColoring("polygon", SEE_THROUGH_BLUE) },
+      polygons: {
+        coloring: { ...attributeColoring("polygon", BLUE), constant: SEE_THROUGH_GREEN },
+      },
     });
 
     const { color, opacity } = meshLightStyle(MESH_5);
 
     expect([color, opacity]).toStrictEqual([{ red: 0, green: 0, blue: RGB_MAX }, HALF]);
+  });
+
+  test("a textured mesh keeps its constant color", async () => {
+    await useDataStyleState().mutateStyle(MESH_6, {
+      polygons: { coloring: { active: "textures", constant: GREEN, textures: {} } },
+    });
+
+    expect(meshLightStyle(MESH_6).color).toStrictEqual({ red: 0, green: RGB_MAX, blue: 0 });
   });
 });

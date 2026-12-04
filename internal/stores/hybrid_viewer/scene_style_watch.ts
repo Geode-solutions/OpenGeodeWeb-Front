@@ -7,6 +7,7 @@ import { useHybridViewerCore } from "./core";
 // Batched per tick, then renders once
 function watchEntryStyles(hybridDb: HybridDb): void {
   const { styles, componentStyles, modelComponentTypeStyles } = useDataStyleState();
+  const { genericRenderWindow } = useHybridViewerCore();
   watch(
     [styles, componentStyles, modelComponentTypeStyles],
     () => {
@@ -17,7 +18,6 @@ function watchEntryStyles(hybridDb: HybridDb): void {
           refreshEntryStyles(entry, dataId);
         }
       }
-      const { genericRenderWindow } = useHybridViewerCore();
       if (dataIds.length > 0 && genericRenderWindow.value) {
         genericRenderWindow.value.getRenderWindow().render();
       }
