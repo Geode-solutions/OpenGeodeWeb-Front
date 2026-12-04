@@ -7,7 +7,7 @@ import type {
 import type { Ratio, ZScale } from "@ogw_front/types/geometry";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getCameraOptions } from "./camera_animation";
-import { loadViewersStore } from "@ogw_internal/stores/viewers/load_store";
+import { propagateToLinked } from "@ogw_internal/stores/viewers/viewers_port";
 import { useHybridViewerCore } from "./core";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -73,8 +73,7 @@ async function applyZScaling(
   }
   await remoteRender();
   if (propagate) {
-    const viewersStore = await loadViewersStore();
-    await viewersStore.propagateCamera(viewerId);
+    await propagateToLinked(viewerId);
   }
 }
 

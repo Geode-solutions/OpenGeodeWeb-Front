@@ -122,10 +122,7 @@ function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
     if (!isViewerScopeAlive(viewerId)) {
       return;
     }
-    const { view_id, content } = await shownViewer(viewerId);
-    if (!isViewerScopeAlive(viewerId)) {
-      return;
-    }
+    const { view_id, content } = shownViewer(viewerId);
     // oxlint-disable-next-line no-unsafe-type-assertion -- trusted @kitware/vtk.js WebSocket client API boundary.
     const clientApi = viewerStore.client as unknown as {
       getImageStream: () => {

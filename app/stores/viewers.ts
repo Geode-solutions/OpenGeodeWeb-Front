@@ -10,14 +10,13 @@ import {
   isDirectlyLinked,
   joinLink,
   leaveLinks,
-  linkedViewers,
 } from "@ogw_internal/stores/viewers/links";
 import { assertViewer } from "@ogw_internal/stores/viewers/viewer_lifecycle";
 // Third party imports
 import { computed, ref } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { defineStore } from "pinia";
-import { propagateToLinkedViewers } from "@ogw_internal/stores/viewers/camera_link";
+import { useCameraPropagation } from "@ogw_internal/stores/viewers/camera_link";
 import { useImportState } from "@ogw_internal/stores/viewers/import_state";
 import { useViewersActions } from "@ogw_internal/stores/viewers/viewers_actions";
 import { useViewersLayout } from "@ogw_internal/stores/viewers/viewers_layout";
@@ -50,10 +49,7 @@ export const useViewersStore = defineStore("viewers", () => {
     links.value = leaveLinks(links.value, viewerId);
   }
 
-  // The viewers linked on camera take the z-scaling and the camera of the viewer, without propagating them back
-  async function propagateCamera(viewerId: ViewerId): Promise<void> {
-    await propagateToLinkedViewers(linkedViewers(links.value, viewerId), viewerId);
-  }
+  const { propagateCamera } = useCameraPropagation({ viewers, contents, links });
 
   // The direct link between two viewers comes or goes, their other links stay: a new link gives the other viewer,
   // And every viewer it reaches, the camera of the viewer

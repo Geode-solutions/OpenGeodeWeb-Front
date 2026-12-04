@@ -7,7 +7,7 @@ import { mockAs } from "@ogw_tests/utils";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
-const shownViewer = vi.hoisted(() => vi.fn<() => Promise<unknown>>());
+const shownViewer = vi.hoisted(() => vi.fn<() => unknown>());
 
 vi.mock(import("@ogw_internal/stores/hybrid_viewer/scene") as Promise<unknown>, async () => {
   const actual = await vi.importActual<Record<string, unknown>>(

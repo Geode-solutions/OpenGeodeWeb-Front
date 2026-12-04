@@ -13,7 +13,7 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { animateCameraOrientation } from "./camera_orientation";
-import { loadViewersStore } from "@ogw_internal/stores/viewers/load_store";
+import { propagateToLinked } from "@ogw_internal/stores/viewers/viewers_port";
 import { reportError } from "@ogw_internal/utils/error_feedback";
 import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { useHybridViewerScene } from "./scene";
@@ -62,8 +62,7 @@ function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
     await remoteRender();
     Object.assign(camera_options, sentOptions);
     if (propagate) {
-      const viewersStore = await loadViewersStore();
-      await viewersStore.propagateCamera(viewerId);
+      await propagateToLinked(viewerId);
     }
   }
 

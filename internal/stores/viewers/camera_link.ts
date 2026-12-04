@@ -1,6 +1,8 @@
+import { type ViewersPortState, registerViewersPort } from "./viewers_port";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import type { ViewerId } from "./types";
 import { isCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera";
+import { linkedViewers } from "./links";
 import { reportError } from "@ogw_internal/utils/error_feedback";
 import { toRaw } from "vue";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -35,6 +37,18 @@ async function propagateToLinkedViewers(
   );
 }
 
+// The viewers linked on camera take the z-scaling and the camera of the viewer, without propagating them back. The
+// Per-viewer stores ask for it through the viewers port
+function useCameraPropagation(state: ViewersPortState): {
+  propagateCamera: (viewerId: ViewerId) => Promise<void>;
+} {
+  async function propagateCamera(viewerId: ViewerId): Promise<void> {
+    await propagateToLinkedViewers(linkedViewers(state.links.value, viewerId), viewerId);
+  }
+  registerViewersPort(state, propagateCamera);
+  return { propagateCamera };
+}
+
 // A viewer closed during a move leaves the viewers that followed it live with their local camera only: their viewer
 // Cameras take it, which brings their viewer images back
 function followersToSync(viewerId: ViewerId, linkedViewerIds: readonly ViewerId[]): ViewerId[] {
@@ -56,4 +70,4 @@ async function syncFollowers(followerIds: readonly ViewerId[]): Promise<void> {
   );
 }
 
-export { followersToSync, propagateToLinkedViewers, syncFollowers };
+export { followersToSync, propagateToLinkedViewers, syncFollowers, useCameraPropagation };

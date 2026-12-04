@@ -47,7 +47,7 @@ async function applyFactorFilter(
   setFactor: SetFactor,
 ): Promise<void> {
   filter.appliedFactor = filter.factor;
-  const { allIds, targetIds, untargetedIds } = targetsOf(await shownItems(viewerId), filter);
+  const { allIds, targetIds, untargetedIds } = targetsOf(shownItems(viewerId), filter);
   if (allIds.length === 0) {
     return;
   }
@@ -77,7 +77,7 @@ function createClippingTools(
 
   // A plane without an origin cuts through the center of the targeted data
   async function applyClippingPlanes(): Promise<void> {
-    const items = await shownItems(viewerId);
+    const items = shownItems(viewerId);
     if (items.length === 0) {
       return;
     }
@@ -111,7 +111,7 @@ function createClippingTools(
   }
 
   async function removeClippingFilter(): Promise<void> {
-    const { allIds } = targetsOf(await shownItems(viewerId), clippingFilter);
+    const { allIds } = targetsOf(shownItems(viewerId), clippingFilter);
     await setClippingPlanes(allIds, []);
     await removeSlices(allIds);
     clippingFilter.applied = false;

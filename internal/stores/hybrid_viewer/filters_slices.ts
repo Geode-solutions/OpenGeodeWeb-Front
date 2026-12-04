@@ -42,7 +42,7 @@ function createSlicesApplier(viewerId: ViewerId): SlicesApplier {
   const queueSliceTask = createSliceQueue();
 
   async function sendSlices(): Promise<void> {
-    const items = await shownItems(viewerId);
+    const items = shownItems(viewerId);
     const { targetIds, untargetedIds } = targetsOf(items, clippingFilter);
     const isAllGrid = areAllGrids(items, targetIds);
     if (!isAllGrid && !clippingFilter.slicesApplied) {

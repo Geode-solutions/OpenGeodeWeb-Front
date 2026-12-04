@@ -2,8 +2,7 @@ import type { CameraOptions, vtkCamera } from "./vtk_types";
 import { applyCameraOptions, getImageStyle } from "./camera_helpers";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getCameraOptions } from "./camera_animation";
-import { linkedViewers } from "@ogw_internal/stores/viewers/links";
-import { loadViewersStore } from "@ogw_internal/stores/viewers/load_store";
+import { linkedViewersOf } from "@ogw_internal/stores/viewers/viewers_port";
 import { reportError } from "@ogw_internal/utils/error_feedback";
 import { useHybridViewerCamera } from "./camera";
 import { useHybridViewerCore } from "./core";
@@ -34,13 +33,12 @@ function followCamera(viewerId: ViewerId, options: CameraOptions): void {
 
 // While the camera of a viewer moves, the viewers linked to it on camera follow it locally: the viewer cameras are
 // Synced once the move ends
-async function previewLinkedCameras(viewerId: ViewerId, options: CameraOptions): Promise<void> {
+function previewLinkedCameras(viewerId: ViewerId, options: CameraOptions): void {
   if (following.has(viewerId)) {
     return;
   }
   try {
-    const viewersStore = await loadViewersStore();
-    for (const targetId of linkedViewers(viewersStore.links, viewerId)) {
+    for (const targetId of linkedViewersOf(viewerId)) {
       followCamera(targetId, options);
     }
   } catch (error) {
@@ -58,7 +56,7 @@ function trackLocalCamera(viewerId: ViewerId, camera: vtkCamera): void {
     const options = getCameraOptions(camera);
     Object.assign(camera_options, options);
     if (is_moving.value) {
-      void previewLinkedCameras(viewerId, options);
+      previewLinkedCameras(viewerId, options);
     }
   });
 }

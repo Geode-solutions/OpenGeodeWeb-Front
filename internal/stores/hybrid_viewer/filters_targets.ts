@@ -3,8 +3,8 @@ import type { DataIdentified } from "@ogw_front/types/identifiers";
 import type { FilterTargets } from "./filters_state";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
-import { loadViewersStore } from "@ogw_internal/stores/viewers/load_store";
 import { useDataStore } from "@ogw_front/stores/data";
+import { viewerContentOf } from "@ogw_internal/stores/viewers/viewers_port";
 
 type ShownItem = DataIdentified & { geode_object_type: GeodeObjectType };
 
@@ -15,9 +15,8 @@ interface FilterTargetIds {
 }
 
 // A tool acts on the registered data its viewer shows, never on the data of another viewer
-async function shownItems(viewerId: ViewerId): Promise<ShownItem[]> {
-  const { contents } = await loadViewersStore();
-  const shown = contents[viewerId] ?? [];
+function shownItems(viewerId: ViewerId): ShownItem[] {
+  const shown = viewerContentOf(viewerId);
   return useDataStore().registeredItems.filter((item) => shown.includes(item.data_id));
 }
 

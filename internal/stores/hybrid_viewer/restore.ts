@@ -1,8 +1,8 @@
 import { isCameraOptions, useHybridViewerCamera } from "./camera";
+import { viewerContentOf, viewerRecordOf } from "@ogw_internal/stores/viewers/viewers_port";
 import type { CameraOptions } from "./vtk_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
-import { loadViewersStore } from "@ogw_internal/stores/viewers/load_store";
 import { toRaw } from "vue";
 import { useHybridViewerFilterTools } from "./filters_apply";
 import { useHybridViewerScene } from "./scene";
@@ -13,13 +13,12 @@ interface ShownViewer {
 }
 
 // The view of the viewer in the viewer, and the data the viewer shows
-async function shownViewer(viewerId: ViewerId): Promise<ShownViewer> {
-  const viewersStore = await loadViewersStore();
-  const viewer = viewersStore.viewers.find((record) => record.id === viewerId);
+function shownViewer(viewerId: ViewerId): ShownViewer {
+  const viewer = viewerRecordOf(viewerId);
   if (!viewer) {
     throw new Error(`Unknown viewer: ${viewerId}`);
   }
-  return { view_id: viewer.view_id, content: viewersStore.contents[viewerId] ?? [] };
+  return { view_id: viewer.view_id, content: [...viewerContentOf(viewerId)] };
 }
 
 // A duplicated viewer holds the camera of its source viewer before its viewer has a camera
