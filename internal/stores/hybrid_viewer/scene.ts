@@ -6,7 +6,18 @@ import {
   setComponentsVisibility,
   setVisibility,
 } from "./scene_actors";
-import { edgesColor, meshColor } from "./scene_style_getters";
+import {
+  componentColor,
+  componentVisibility,
+  edgesColor,
+  edgesVisibility,
+  lineWidth,
+  meshColor,
+  opacity,
+  pointSize,
+  visibility,
+} from "./scene_style_getters";
+import { pointsColor, pointsOpacity, pointsVisibility } from "./scene_overlay_getters";
 import {
   setComponentsColors,
   setEdgesColor,
@@ -58,6 +69,16 @@ const useHybridViewerScene = createSharedComposable(() => {
     setEdgesColor,
     meshColor,
     edgesColor,
+    visibility,
+    opacity,
+    pointSize,
+    lineWidth,
+    edgesVisibility,
+    componentColor,
+    componentVisibility,
+    pointsVisibility,
+    pointsColor,
+    pointsOpacity,
     setPointsVisibility,
     setPointsColor,
     setPointsOpacity,
