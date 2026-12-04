@@ -5,6 +5,7 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // The viewer gives the points size to the main actor of every mesh
 export function useLightMeshPointsSize(): {
   setLightMeshPointsSize: (meshId: MeshId, size: PointSize) => void;
+  lightMeshPointsSize: (meshId: MeshId) => PointSize | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
@@ -12,5 +13,9 @@ export function useLightMeshPointsSize(): {
     hybridViewerStore.setPointSize(meshId, size);
   }
 
-  return { setLightMeshPointsSize };
+  function lightMeshPointsSize(meshId: MeshId): PointSize | undefined {
+    return hybridViewerStore.pointSize(meshId);
+  }
+
+  return { setLightMeshPointsSize, lightMeshPointsSize };
 }

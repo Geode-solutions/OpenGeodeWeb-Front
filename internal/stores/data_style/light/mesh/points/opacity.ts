@@ -7,6 +7,7 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // The points drawn over them
 export function useLightMeshPointsOpacity(): {
   setLightMeshPointsOpacity: (meshId: MeshId, opacity: Opacity) => void;
+  lightMeshPointsOpacity: (meshId: MeshId) => Opacity | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
@@ -18,5 +19,12 @@ export function useLightMeshPointsOpacity(): {
     hybridViewerStore.setPointsOpacity(meshId, opacity);
   }
 
-  return { setLightMeshPointsOpacity };
+  function lightMeshPointsOpacity(meshId: MeshId): Opacity | undefined {
+    if (meshMainElement(meshId) === "points") {
+      return hybridViewerStore.opacity(meshId);
+    }
+    return hybridViewerStore.pointsOpacity(meshId);
+  }
+
+  return { setLightMeshPointsOpacity, lightMeshPointsOpacity };
 }

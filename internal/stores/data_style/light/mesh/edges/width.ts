@@ -5,6 +5,7 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // The viewer gives the edges width to the main actor of every mesh
 export function useLightMeshEdgesWidth(): {
   setLightMeshEdgesWidth: (meshId: MeshId, width: EdgeWidth) => void;
+  lightMeshEdgesWidth: (meshId: MeshId) => EdgeWidth | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
@@ -12,5 +13,9 @@ export function useLightMeshEdgesWidth(): {
     hybridViewerStore.setLineWidth(meshId, width);
   }
 
-  return { setLightMeshEdgesWidth };
+  function lightMeshEdgesWidth(meshId: MeshId): EdgeWidth | undefined {
+    return hybridViewerStore.lineWidth(meshId);
+  }
+
+  return { setLightMeshEdgesWidth, lightMeshEdgesWidth };
 }

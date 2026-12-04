@@ -1,4 +1,4 @@
-import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ColorRGB, ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import { meshMainElement } from "@ogw_internal/stores/data_style/light/mesh/light_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -7,6 +7,7 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // The points drawn over them
 export function useLightMeshPointsColor(): {
   setLightMeshPointsColor: (meshId: MeshId, color: ColorRGBA) => void;
+  lightMeshPointsColor: (meshId: MeshId) => ColorRGB | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
@@ -18,5 +19,12 @@ export function useLightMeshPointsColor(): {
     hybridViewerStore.setPointsColor(meshId, color);
   }
 
-  return { setLightMeshPointsColor };
+  function lightMeshPointsColor(meshId: MeshId): ColorRGB | undefined {
+    if (meshMainElement(meshId) === "points") {
+      return hybridViewerStore.meshColor(meshId);
+    }
+    return hybridViewerStore.pointsColor(meshId);
+  }
+
+  return { setLightMeshPointsColor, lightMeshPointsColor };
 }

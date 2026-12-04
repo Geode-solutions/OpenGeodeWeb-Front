@@ -5,6 +5,7 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // The cells visibility shows or hides the whole mesh in the viewer: the light actor follows
 export function useLightMeshCellsVisibility(): {
   setLightMeshCellsVisibility: (meshId: MeshId, visibility: Visibility) => void;
+  lightMeshCellsVisibility: (meshId: MeshId) => Visibility | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
@@ -12,5 +13,9 @@ export function useLightMeshCellsVisibility(): {
     hybridViewerStore.setVisibility(meshId, visibility);
   }
 
-  return { setLightMeshCellsVisibility };
+  function lightMeshCellsVisibility(meshId: MeshId): Visibility | undefined {
+    return hybridViewerStore.visibility(meshId);
+  }
+
+  return { setLightMeshCellsVisibility, lightMeshCellsVisibility };
 }

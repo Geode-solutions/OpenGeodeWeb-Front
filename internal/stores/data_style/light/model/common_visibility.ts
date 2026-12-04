@@ -9,6 +9,10 @@ export function useLightModelTypeVisibility(): {
     componentIds: ModelComponentId[],
     visibility: Visibility,
   ) => void;
+  lightModelComponentVisibility: (
+    modelId: ModelId,
+    componentId: ModelComponentId,
+  ) => Visibility | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
@@ -20,5 +24,12 @@ export function useLightModelTypeVisibility(): {
     hybridViewerStore.setComponentsVisibility(modelId, componentIds, visibility);
   }
 
-  return { setLightModelComponentsVisibility };
+  function lightModelComponentVisibility(
+    modelId: ModelId,
+    componentId: ModelComponentId,
+  ): Visibility | undefined {
+    return hybridViewerStore.componentVisibility(modelId, componentId);
+  }
+
+  return { setLightModelComponentsVisibility, lightModelComponentVisibility };
 }

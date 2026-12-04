@@ -5,6 +5,7 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // The polyhedra opacity is the opacity of the whole mesh in the viewer: the light actor follows
 export function useLightMeshPolyhedraOpacity(): {
   setLightMeshPolyhedraOpacity: (meshId: MeshId, opacity: Opacity) => void;
+  lightMeshPolyhedraOpacity: (meshId: MeshId) => Opacity | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
@@ -12,5 +13,9 @@ export function useLightMeshPolyhedraOpacity(): {
     hybridViewerStore.setOpacity(meshId, opacity);
   }
 
-  return { setLightMeshPolyhedraOpacity };
+  function lightMeshPolyhedraOpacity(meshId: MeshId): Opacity | undefined {
+    return hybridViewerStore.opacity(meshId);
+  }
+
+  return { setLightMeshPolyhedraOpacity, lightMeshPolyhedraOpacity };
 }

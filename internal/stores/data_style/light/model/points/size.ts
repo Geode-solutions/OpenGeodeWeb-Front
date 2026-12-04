@@ -5,6 +5,7 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // The viewer draws the corners of a model with its points size
 export function useLightModelPointsSize(): {
   setLightModelPointsSize: (modelId: ModelId, size: PointSize) => void;
+  lightModelPointsSize: (modelId: ModelId) => PointSize | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
@@ -12,5 +13,9 @@ export function useLightModelPointsSize(): {
     hybridViewerStore.setPointSize(modelId, size);
   }
 
-  return { setLightModelPointsSize };
+  function lightModelPointsSize(modelId: ModelId): PointSize | undefined {
+    return hybridViewerStore.pointSize(modelId);
+  }
+
+  return { setLightModelPointsSize, lightModelPointsSize };
 }

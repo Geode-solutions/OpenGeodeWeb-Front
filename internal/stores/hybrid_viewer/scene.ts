@@ -6,6 +6,7 @@ import {
   setComponentsVisibility,
   setVisibility,
 } from "./scene_actors";
+import { backgroundColor, setBackgroundColor } from "./scene_background";
 import {
   componentColor,
   componentVisibility,
@@ -36,7 +37,6 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { applyZScaling } from "./scene_z_scaling";
 import { cancelRefine } from "./detail";
-import { setBackgroundColor } from "./scene_background";
 import { useHybridDb } from "./hybrid_db";
 import { watchEntryStyles } from "./scene_style_watch";
 
@@ -93,6 +93,7 @@ const useHybridViewerScene = createSharedComposable(() => {
     setComponentsVisibility,
     setZScaling,
     setBackgroundColor,
+    backgroundColor,
     clear,
   };
 });

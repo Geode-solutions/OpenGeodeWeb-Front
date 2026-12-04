@@ -7,6 +7,7 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // The points drawn over them
 export function useLightMeshPointsVisibility(): {
   setLightMeshPointsVisibility: (meshId: MeshId, visibility: Visibility) => void;
+  lightMeshPointsVisibility: (meshId: MeshId) => Visibility | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
@@ -18,5 +19,12 @@ export function useLightMeshPointsVisibility(): {
     hybridViewerStore.setPointsVisibility(meshId, visibility);
   }
 
-  return { setLightMeshPointsVisibility };
+  function lightMeshPointsVisibility(meshId: MeshId): Visibility | undefined {
+    if (meshMainElement(meshId) === "points") {
+      return hybridViewerStore.visibility(meshId);
+    }
+    return hybridViewerStore.pointsVisibility(meshId);
+  }
+
+  return { setLightMeshPointsVisibility, lightMeshPointsVisibility };
 }

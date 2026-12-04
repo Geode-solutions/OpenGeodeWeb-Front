@@ -5,6 +5,7 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // The light actor of an image follows its visibility
 export function useLightImageVisibility(): {
   setLightImageVisibility: (imageId: ImageId, visibility: Visibility) => void;
+  lightImageVisibility: (imageId: ImageId) => Visibility | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
@@ -12,5 +13,9 @@ export function useLightImageVisibility(): {
     hybridViewerStore.setVisibility(imageId, visibility);
   }
 
-  return { setLightImageVisibility };
+  function lightImageVisibility(imageId: ImageId): Visibility | undefined {
+    return hybridViewerStore.visibility(imageId);
+  }
+
+  return { setLightImageVisibility, lightImageVisibility };
 }

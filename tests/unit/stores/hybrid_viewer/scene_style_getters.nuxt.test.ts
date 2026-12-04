@@ -114,4 +114,14 @@ describe("hybrid scene style getters", () => {
 
     expect(scene.edgesVisibility(MESH_ID)).toBe(true);
   });
+
+  test("the background color is the one of the light renderer", () => {
+    useFakeRenderWindow().setBackground([0, 0, 1]);
+
+    expect(useHybridViewerScene().backgroundColor()).toStrictEqual({
+      red: 0,
+      green: 0,
+      blue: RGB_MAX,
+    });
+  });
 });

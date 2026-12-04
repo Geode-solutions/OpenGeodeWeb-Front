@@ -7,6 +7,7 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // The edges drawn over them
 export function useLightMeshEdgesVisibility(): {
   setLightMeshEdgesVisibility: (meshId: MeshId, visibility: Visibility) => void;
+  lightMeshEdgesVisibility: (meshId: MeshId) => Visibility | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
@@ -18,5 +19,12 @@ export function useLightMeshEdgesVisibility(): {
     hybridViewerStore.setEdgesVisibility(meshId, visibility);
   }
 
-  return { setLightMeshEdgesVisibility };
+  function lightMeshEdgesVisibility(meshId: MeshId): Visibility | undefined {
+    if (meshMainElement(meshId) === "edges") {
+      return hybridViewerStore.visibility(meshId);
+    }
+    return hybridViewerStore.edgesVisibility(meshId);
+  }
+
+  return { setLightMeshEdgesVisibility, lightMeshEdgesVisibility };
 }

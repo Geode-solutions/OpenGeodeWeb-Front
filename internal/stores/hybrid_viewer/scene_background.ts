@@ -2,8 +2,10 @@ import { requireRenderWindow, useHybridViewerCore } from "./core";
 import viewer_schemas, {
   type ViewerSetBackgroundColorParams,
 } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
 import { RGB_MAX } from "./constants";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
+import { rgbFromUnit } from "./scene_style_getters";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // The local renderer shows while the camera moves: it starts on the scene background the viewer gets after a reset
@@ -30,4 +32,11 @@ async function setBackgroundColor(color: ViewerSetBackgroundColorParams["color"]
   await remoteRender();
 }
 
-export { localBackgroundColor, setBackgroundColor };
+// The background the light view draws, undefined before the viewer is set up
+function backgroundColor(): ColorRGB | undefined {
+  const { genericRenderWindow } = useHybridViewerCore();
+  const background = genericRenderWindow.value?.getRenderer().getBackground();
+  return background && rgbFromUnit(background);
+}
+
+export { backgroundColor, localBackgroundColor, setBackgroundColor };

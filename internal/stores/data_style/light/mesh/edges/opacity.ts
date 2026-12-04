@@ -7,6 +7,7 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // (a curve); otherwise they style an overlay the light view does not draw
 export function useLightMeshEdgesOpacity(): {
   setLightMeshEdgesOpacity: (meshId: MeshId, opacity: Opacity) => void;
+  lightMeshEdgesOpacity: (meshId: MeshId) => Opacity | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
@@ -16,5 +17,12 @@ export function useLightMeshEdgesOpacity(): {
     }
   }
 
-  return { setLightMeshEdgesOpacity };
+  function lightMeshEdgesOpacity(meshId: MeshId): Opacity | undefined {
+    if (meshMainElement(meshId) !== "edges") {
+      return undefined;
+    }
+    return hybridViewerStore.opacity(meshId);
+  }
+
+  return { setLightMeshEdgesOpacity, lightMeshEdgesOpacity };
 }
