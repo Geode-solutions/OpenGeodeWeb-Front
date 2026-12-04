@@ -27,7 +27,7 @@ import {
   syncFollowers,
 } from "@ogw_internal/stores/viewers/camera_link";
 // Third party imports
-import { ref, toRaw } from "vue";
+import { nextTick, ref, toRaw } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { defineStore } from "pinia";
 import { openViewer } from "@ogw_internal/stores/viewers/open_viewer";
@@ -115,14 +115,17 @@ export const useViewersStore = defineStore("viewers", () => {
     const followers = followersToSync(viewerId, linkedViewers(links.value, viewerId));
     // A camera synced by a linked viewer while this one closes must not reach it once deleted
     links.value = leaveLinks(links.value, viewerId);
+    // Unlisted before anything is disposed: its views unmount first, and nothing asks the stores of a viewer that is
+    // Being closed (a store opened again would stay registered, and be saved in the projects)
+    viewers.value = viewers.value.filter((viewer) => viewer.id !== viewerId);
+    Reflect.deleteProperty(contents.value, viewerId);
+    await nextTick();
     await disposeViewerStores(viewerId);
     await useViewerStore().request({
       schema: viewerSchemas.delete_viewer,
       params: { viewer_id: viewerId },
     });
     await syncFollowers(followers);
-    viewers.value = viewers.value.filter((viewer) => viewer.id !== viewerId);
-    Reflect.deleteProperty(contents.value, viewerId);
   }
 
   // The viewer keeps what it shows and diverges from its group
@@ -175,11 +178,11 @@ export const useViewersStore = defineStore("viewers", () => {
 
   // The viewers are closed on the front before the viewer drops them: their views would still ask for renders
   async function closeEveryViewer(): Promise<void> {
-    try {
-      await disposeEveryViewerStores(viewers.value);
-    } finally {
-      clear();
-    }
+    const closing = [...viewers.value];
+    // Unlisted before anything is disposed, like a single closed viewer: one failing disposal still clears them
+    clear();
+    await nextTick();
+    await disposeEveryViewerStores(closing);
   }
 
   // The viewers of a project are created again, empty: its data are added to them by addData

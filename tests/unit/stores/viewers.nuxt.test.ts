@@ -208,6 +208,27 @@ describe("viewers store", () => {
     expect(linksWhenDeleted).toStrictEqual([[viewer.delete_viewer.$id, []]]);
   });
 
+  test("a closing viewer is unlisted and disposed before it is deleted", async () => {
+    const viewersStore = useViewersStore();
+    await viewersStore.createViewer("duplicate", "viewer_1");
+    const stateWhenDeleted: [string[], boolean][] = [];
+    request.mockImplementation(async (sent) => {
+      if (sent.schema.$id === viewer.delete_viewer.$id) {
+        stateWhenDeleted.push([
+          viewersStore.viewers.map((record) => record.id),
+          vi.mocked(fakeViewerStore("treeview", "viewer_2").$dispose as () => void).mock.calls
+            .length > 0,
+        ]);
+      }
+      await Promise.resolve();
+      return {};
+    });
+
+    await viewersStore.closeViewer("viewer_2");
+
+    expect(stateWhenDeleted).toStrictEqual([[["viewer_1"], true]]);
+  });
+
   test("unknown viewer ids are rejected", async () => {
     const viewersStore = useViewersStore();
     await viewersStore.createViewer("duplicate", "viewer_1");
