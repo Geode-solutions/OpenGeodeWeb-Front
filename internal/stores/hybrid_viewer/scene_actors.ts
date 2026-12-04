@@ -1,6 +1,6 @@
 import type { ColorRGB, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { type EntrySources, cancelRefine, entrySourcesOf, refineSceneItem } from "./detail";
-import type { HybridDb, HybridDbEntry, HybridPart, PartId, vtkRenderer } from "./vtk_types";
+import type { HybridDbEntry, HybridPart, PartId, vtkRenderer } from "./vtk_types";
 import {
   applyMeshActorStyle,
   applyMeshOverlayStyles,
@@ -19,6 +19,7 @@ import type { LightViewable } from "@ogw_front/types/data";
 import type { Ref } from "vue";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { base64ToArrayBuffer } from "./base64";
+import { useHybridDb } from "./hybrid_db";
 import type vtkPolyData from "@kitware/vtk.js/Common/DataModel/PolyData";
 import { newInstance as vtkXMLPolyDataReader } from "@kitware/vtk.js/IO/XML/XMLPolyDataReader";
 
@@ -101,7 +102,6 @@ interface AddOptions {
 
 // The scene z-scaling also applies to actors added after it was set
 async function addSceneActor(
-  hybridDb: HybridDb,
   dataId: DataId,
   { zScale, keepExplode = false }: Readonly<AddOptions>,
 ): Promise<void> {
@@ -109,6 +109,7 @@ async function addSceneActor(
   if (!genericRenderWindow.value) {
     return;
   }
+  const hybridDb = useHybridDb();
   const generation = nextGeneration(dataId);
   const sources = await entrySourcesOf(dataId);
   if (sceneGenerations.get(dataId) !== generation) {
@@ -128,19 +129,17 @@ async function addSceneActor(
 
 // The bounding box shown first is replaced by the simplified light viewable once computed.
 // Same geometry, more detail: the data stays exploded.
-async function refineSceneActor(
-  hybridDb: HybridDb,
-  dataId: DataId,
-  zScale: Readonly<Ref<ZScale>>,
-): Promise<void> {
+async function refineSceneActor(dataId: DataId, zScale: Readonly<Ref<ZScale>>): Promise<void> {
+  const hybridDb = useHybridDb();
   async function rebuild(id: DataId): Promise<void> {
-    await addSceneActor(hybridDb, id, { zScale, keepExplode: true });
+    await addSceneActor(id, { zScale, keepExplode: true });
   }
   await refineSceneItem(dataId, { isInScene: (id) => hybridDb[id] !== undefined, rebuild });
 }
 
-function removeSceneActor(hybridDb: HybridDb, dataId: DataId): void {
+function removeItem(dataId: DataId): void {
   const { genericRenderWindow } = useHybridViewerCore();
+  const hybridDb = useHybridDb();
   nextGeneration(dataId);
   cancelRefine(dataId);
   if (!hybridDb[dataId]) {
@@ -157,8 +156,9 @@ function removeSceneActor(hybridDb: HybridDb, dataId: DataId): void {
   Reflect.deleteProperty(hybridDb, dataId);
 }
 
-function setSceneActorVisibility(hybridDb: HybridDb, dataId: DataId, visibility: Visibility): void {
+function setVisibility(dataId: DataId, visibility: Visibility): void {
   const { genericRenderWindow } = useHybridViewerCore();
+  const hybridDb = useHybridDb();
   if (!hybridDb[dataId]) {
     return;
   }
@@ -167,13 +167,13 @@ function setSceneActorVisibility(hybridDb: HybridDb, dataId: DataId, visibility:
   renderWindow.render();
 }
 
-function setSceneComponentsVisibility(
-  hybridDb: HybridDb,
+function setComponentsVisibility(
   modelId: DataId,
   componentIds: readonly PartId[],
   visibility: Visibility,
 ): void {
   const { genericRenderWindow } = useHybridViewerCore();
+  const hybridDb = useHybridDb();
   if (!hybridDb[modelId]) {
     return;
   }
@@ -182,8 +182,9 @@ function setSceneComponentsVisibility(
   renderWindow.render();
 }
 
-function clearSceneActors(hybridDb: HybridDb): void {
+function clear(): void {
   const { genericRenderWindow } = useHybridViewerCore();
+  const hybridDb = useHybridDb();
   // Pending adds no longer match any generation, pending details are ignored
   sceneGenerations.clear();
   for (const dataId of Object.keys(hybridDb)) {
@@ -202,10 +203,10 @@ function clearSceneActors(hybridDb: HybridDb): void {
 
 export {
   addSceneActor,
-  clearSceneActors,
+  clear,
   createHybridPart,
   refineSceneActor,
-  removeSceneActor,
-  setSceneActorVisibility,
-  setSceneComponentsVisibility,
+  removeItem,
+  setComponentsVisibility,
+  setVisibility,
 };

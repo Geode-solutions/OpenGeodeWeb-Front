@@ -16,8 +16,8 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { SliceAxis } from "@ogw_front/utils/slice";
 import { followCenter } from "./explode";
 import { setEntryExplodedBounds } from "./parts";
+import { useHybridDb } from "./hybrid_db";
 import { useHybridViewerCamera } from "./camera";
-import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 async function requestAndRender<Schema extends JsonRpcSchema>(
@@ -52,7 +52,7 @@ async function setShrink(ids: DataId[], shrink_factor: FilterFactor): Promise<vo
 // The simplified view shown while the camera moves follows the explosion, and so does the camera
 function explodeLightViewables(explodedBounds: { id: DataId; bounds: Bounds }[]): void {
   const { genericRenderWindow } = useHybridViewerCore();
-  const { hybridDb } = useHybridViewerScene();
+  const hybridDb = useHybridDb();
   const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
   const boundsBefore = renderer.computeVisiblePropBounds();
   for (const { id, bounds } of explodedBounds) {

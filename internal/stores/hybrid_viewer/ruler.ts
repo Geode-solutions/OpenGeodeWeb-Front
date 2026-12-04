@@ -2,9 +2,9 @@ import type { Coordinate, Coordinates } from "@ogw_front/types/geometry";
 import viewer_schemas, {
   type PickedFieldType,
 } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+import { useHybridDb } from "./hybrid_db";
 import { useHybridViewerCore } from "./core";
 import { useHybridViewerHighlight } from "./highlight";
-import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 interface RulerHoverState {
@@ -73,7 +73,7 @@ function useHybridViewerRuler(): {
   }
 
   async function handleRulerClick(x: Coordinate, y: Coordinate): Promise<void> {
-    const { hybridDb } = useHybridViewerScene();
+    const hybridDb = useHybridDb();
     const viewerStore = useViewerStore();
     let coords: Coordinates | undefined = undefined;
     if (ruler_snap.value) {

@@ -13,6 +13,7 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { animateCameraOrientation } from "./camera_orientation";
 import { entrySceneBounds } from "./parts";
+import { useHybridDb } from "./hybrid_db";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -95,7 +96,7 @@ const useHybridViewerCamera = createSharedComposable(() => {
     block_ids: BlockIds = [],
   ): Promise<void> {
     const { genericRenderWindow } = useHybridViewerCore();
-    const { hybridDb } = useHybridViewerScene();
+    const hybridDb = useHybridDb();
     if (!hybridDb[dataId]) {
       return;
     }

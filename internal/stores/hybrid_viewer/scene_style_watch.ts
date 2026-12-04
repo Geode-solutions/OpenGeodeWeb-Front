@@ -1,11 +1,12 @@
-import type { HybridDb } from "./vtk_types";
 import { refreshEntryStyles } from "./entry_styles";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useHybridDb } from "./hybrid_db";
 import { useHybridViewerCore } from "./core";
 
 // Every change of the stored styles (colors, attribute colorings, project load...) restyles the light entries,
 // Batched per tick, then renders once
-function watchEntryStyles(hybridDb: HybridDb): void {
+function watchEntryStyles(): void {
+  const hybridDb = useHybridDb();
   const { styles, componentStyles, modelComponentTypeStyles } = useDataStyleState();
   const { genericRenderWindow } = useHybridViewerCore();
   watch(

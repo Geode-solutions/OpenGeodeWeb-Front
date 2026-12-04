@@ -1,0 +1,7 @@
+import type { HybridDb } from "./vtk_types";
+
+// The light entries of the scene, one per data. Its own shared module, so that every slice of the hybrid viewer
+// Reads it directly instead of receiving it, without importing scene.ts (which imports them)
+const useHybridDb = createSharedComposable(() => reactive<HybridDb>({}));
+
+export { useHybridDb };
