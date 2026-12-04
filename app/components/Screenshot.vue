@@ -82,7 +82,7 @@ async function deliverScreenshot(
   }
 }
 
-async function takeSceneScreenshot(currentFilename: FileName): Promise<void> {
+async function takeViewerScreenshot(currentFilename: FileName): Promise<void> {
   const viewerStore = useViewerStore();
   const dataStyleStore = useDataStyleStore(viewerId);
   const schema = viewer_schemas.opengeodeweb_viewer.viewer.take_screenshot;
@@ -167,7 +167,7 @@ async function takeScreenshot(): Promise<void> {
     await nextTick();
     await takeUiScreenshot(currentFilename);
   } else {
-    await takeSceneScreenshot(currentFilename);
+    await takeViewerScreenshot(currentFilename);
     show.value = false;
   }
 }

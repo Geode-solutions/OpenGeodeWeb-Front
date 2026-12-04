@@ -3,7 +3,7 @@ import {
   NO_VIEWER_MARKER,
   viewerOrientationMarker,
 } from "@ogw_front/composables/orientation_overlay";
-import type { SceneFontFamily, SceneOrientationWidget, SceneStyle } from "./types";
+import type { ViewerFontFamily, ViewerOrientationWidget, ViewerStyle } from "./types";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
@@ -24,25 +24,28 @@ const orientation_widget_schema = viewer_schemas.opengeodeweb_viewer.viewer.set_
 export function useSceneStyle(viewerId: ViewerId): {
   setSceneBackgroundColor: (color: ColorRGBA) => Promise<void>;
   setSceneTextColor: (color: ColorRGBA) => Promise<unknown>;
-  setSceneFontFamily: (font_family: SceneFontFamily) => Promise<unknown>;
-  setSceneOrientationWidget: (marker: SceneOrientationWidget) => Promise<unknown>;
+  setSceneFontFamily: (font_family: ViewerFontFamily) => Promise<unknown>;
+  setSceneOrientationWidget: (marker: ViewerOrientationWidget) => Promise<unknown>;
   applySceneStyle: () => Promise<void>;
-  importSceneStyle: (snapshot: SceneStyle | undefined) => Promise<void>;
+  importSceneStyle: (snapshot: ViewerStyle | undefined) => Promise<void>;
 } {
   const viewerStore = useViewerStore();
   const hybridViewerStore = useHybridViewerStore(viewerId);
   const { sceneStyle } = useDataStyleState(viewerId);
   const sceneStyleTable = sceneStyleDb();
 
-  async function saveSceneStyle(values: Partial<Omit<SceneStyle, "id">>): Promise<void> {
+  async function saveSceneStyle(values: Partial<Omit<ViewerStyle, "id">>): Promise<void> {
     // Values may hold nested reactive proxies (e.g. an exported snapshot), which IndexedDB cannot clone
-    // oxlint-disable-next-line unicorn/prefer-structured-clone, no-unsafe-type-assertion -- JSON round-trip of a known-shape style.
-    const plainStyle = JSON.parse(JSON.stringify({ ...sceneStyle.value, ...values })) as SceneStyle;
+    // oxlint-disable unicorn/prefer-structured-clone, no-unsafe-type-assertion -- JSON round-trip of a known-shape style.
+    const plainStyle = JSON.parse(
+      JSON.stringify({ ...sceneStyle.value, ...values }),
+    ) as ViewerStyle;
+    // oxlint-enable unicorn/prefer-structured-clone, no-unsafe-type-assertion
     sceneStyle.value = plainStyle;
     await sceneStyleTable.put({ ...plainStyle, viewer_id: viewerId });
   }
 
-  async function requestTextStyle(text: SceneStyle["text"]): Promise<unknown> {
+  async function requestTextStyle(text: ViewerStyle["text"]): Promise<unknown> {
     // Update right away so a quick second change builds on this one instead of the saved state
     sceneStyle.value = { ...sceneStyle.value, text };
     const params = {
@@ -62,7 +65,7 @@ export function useSceneStyle(viewerId: ViewerId): {
     return result;
   }
 
-  async function requestOrientationWidget(marker: SceneOrientationWidget): Promise<unknown> {
+  async function requestOrientationWidget(marker: ViewerOrientationWidget): Promise<unknown> {
     // With the front overlay, the viewer hides its marker while the scene style keeps the choice
     const viewerMarker = viewerOrientationMarker(marker);
     try {
@@ -99,12 +102,12 @@ export function useSceneStyle(viewerId: ViewerId): {
     return result;
   }
 
-  async function setSceneFontFamily(font_family: SceneFontFamily): Promise<unknown> {
+  async function setSceneFontFamily(font_family: ViewerFontFamily): Promise<unknown> {
     const result = await requestTextStyle({ ...sceneStyle.value.text, font_family });
     return result;
   }
 
-  async function setSceneOrientationWidget(marker: SceneOrientationWidget): Promise<unknown> {
+  async function setSceneOrientationWidget(marker: ViewerOrientationWidget): Promise<unknown> {
     const result = await requestOrientationWidget(marker);
     return result;
   }
@@ -118,7 +121,7 @@ export function useSceneStyle(viewerId: ViewerId): {
     ]);
   }
 
-  async function importSceneStyle(snapshot: SceneStyle | undefined): Promise<void> {
+  async function importSceneStyle(snapshot: ViewerStyle | undefined): Promise<void> {
     const { background_color, text, orientation_widget } = snapshot ?? getDefaultSceneStyle();
     await saveSceneStyle({ background_color, text, orientation_widget });
   }

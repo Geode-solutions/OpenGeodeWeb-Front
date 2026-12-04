@@ -3,8 +3,8 @@ import type {
   ModelComponentStyle,
   ModelComponentTypeStyle,
   ObjectStyle,
-  SceneStyle,
   StyleValues,
+  ViewerStyle,
 } from "./types";
 import {
   componentDataStyleDb,
@@ -26,7 +26,7 @@ interface SharedState {
   styles: Ref<Record<DataId, ObjectStyle>>;
   modelComponentTypeStyles: Ref<Record<string, ModelComponentTypeStyle>>;
   componentStyles: Ref<Record<string, ModelComponentStyle>>;
-  sceneStyle: Ref<SceneStyle>;
+  sceneStyle: Ref<ViewerStyle>;
   loadFromDatabase: () => Promise<void>;
   updateComponentStyleCache: (
     modelId: ModelId,
@@ -80,7 +80,7 @@ function createSharedState(viewerId: ViewerId): SharedState {
   const modelComponentTypeStyles = ref<Record<string, ModelComponentTypeStyle>>({});
   const componentStyles = ref<Record<string, ModelComponentStyle>>({});
   const sceneStyleTable = sceneStyleDb();
-  const sceneStyle = ref<SceneStyle>(getDefaultSceneStyle());
+  const sceneStyle = ref<ViewerStyle>(getDefaultSceneStyle());
 
   async function loadFromDatabase(): Promise<void> {
     const [fetchedTypeStyles, fetchedComponentStyles, fetchedSceneStyle] = await Promise.all([

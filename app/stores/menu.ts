@@ -27,7 +27,7 @@ interface OpenMenuOptions {
 
 const MENU_RADIUS = 80;
 // Same gap between neighbour items as a 4-item object menu (3 items, no center button)
-const SCENE_MENU_RADIUS = 65;
+const VIEWER_MENU_RADIUS = 65;
 // A menu does not follow the user to another page
 function closeOnNavigation(isOpen: () => boolean, closeMenu: () => void): void {
   const router = useRouter();
@@ -56,7 +56,7 @@ export const useMenuStore = defineStore("menu", () => {
   const active_item_index = ref<MenuItemIndex | undefined>(undefined);
   const current_meta_data = ref<MenuMetaData>({});
   const menuRadius = computed(() =>
-    current_meta_data.value.viewer_object_type === "scene" ? SCENE_MENU_RADIUS : MENU_RADIUS,
+    current_meta_data.value.viewer_object_type === "scene" ? VIEWER_MENU_RADIUS : MENU_RADIUS,
   );
 
   function getMenuItems(

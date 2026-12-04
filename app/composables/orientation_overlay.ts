@@ -1,14 +1,14 @@
 import { type ComputedRef, type Ref, onScopeDispose } from "vue";
 import { isViewerScopeAlive, runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
-import type { SceneOrientationWidget } from "@ogw_internal/stores/data_style/types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import type { ViewerOrientationWidget } from "@ogw_internal/stores/data_style/types";
 import { consola } from "consola";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Marker value hiding the VTK orientation marker of the viewer
 const NO_VIEWER_MARKER = "none";
 
-type ViewerOrientationMarker = SceneOrientationWidget | typeof NO_VIEWER_MARKER;
+type ViewerOrientationMarker = ViewerOrientationWidget | typeof NO_VIEWER_MARKER;
 
 // Apps opt in with `ogwFront.orientationOverlay` in their app.config.ts: the front then draws the
 // Orientation marker (Viewer/OrientationOverlay.vue) and the viewer draws none.
@@ -28,7 +28,7 @@ function useOrientationOverlay(): ComputedRef<boolean> {
 }
 
 // Marker sent to the viewer for the scene style choice: the scene style keeps the user's choice
-function viewerOrientationMarker(marker: SceneOrientationWidget): ViewerOrientationMarker {
+function viewerOrientationMarker(marker: ViewerOrientationWidget): ViewerOrientationMarker {
   return isOrientationOverlayEnabled() ? NO_VIEWER_MARKER : marker;
 }
 
@@ -122,7 +122,7 @@ interface ViewerMarkerRequest {
 // User's choice is drawn for the time of the capture, then hidden again (also when the capture fails)
 async function withViewerMarker<Result>(
   viewerId: ViewerId,
-  marker: SceneOrientationWidget,
+  marker: ViewerOrientationWidget,
   request: (args: ViewerMarkerRequest) => Promise<unknown>,
   capture: () => Promise<Result>,
 ): Promise<Result> {

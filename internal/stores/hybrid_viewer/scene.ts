@@ -10,7 +10,7 @@ import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { ViewerSetBackgroundColorParams } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ZScale } from "@ogw_front/types/geometry";
-import { applyZScaling } from "./scene_z_scaling";
+import { applyZScaling } from "./viewer_z_scaling";
 import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { setBackgroundColor } from "./scene_background";
 

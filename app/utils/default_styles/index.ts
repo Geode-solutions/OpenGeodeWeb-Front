@@ -22,7 +22,7 @@ import {
 } from "./meshes";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-import type { SceneStyle } from "@ogw_internal/stores/data_style/types";
+import type { ViewerStyle } from "@ogw_internal/stores/data_style/types";
 import { imageDefaultStyle } from "./images";
 
 function default_styles(): Partial<Record<GeodeObjectType, unknown>> {
@@ -77,7 +77,7 @@ function getSceneColors(): Readonly<SceneColors> {
   return appSceneColors;
 }
 
-function getDefaultSceneStyle(): SceneStyle {
+function getDefaultSceneStyle(): ViewerStyle {
   const background = appSceneColors.background ?? SCENE_DEFAULT_BACKGROUND_COLOR;
   const text = appSceneColors.text ?? SCENE_DEFAULT_TEXT_COLOR;
   return {

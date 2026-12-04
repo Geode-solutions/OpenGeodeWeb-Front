@@ -29,7 +29,7 @@ type TreeviewConfigId = ViewerId;
 type ViewerKeyed<Row> = Row & { viewer_id: ViewerId };
 
 // The key of a scene style row: its viewer
-type SceneStyleKey = ViewerId;
+type ViewerStyleKey = ViewerId;
 
 // The key of a data style row: its viewer and its data
 type DataStyleKey = [ViewerId, DataId];
@@ -59,7 +59,7 @@ export type {
   ModelComponentTypeStyleKey,
   ModelPhysicalPropertyKey,
   ViewerKeyed,
-  SceneStyleKey,
+  ViewerStyleKey,
   SchemaDefinition,
   TableName,
   TableSchemas,

@@ -3,8 +3,8 @@ import type {
   ModelComponentStyle,
   ModelComponentTypeStyle,
   ObjectStyle,
-  SceneStyle,
   ViewerId,
+  ViewerStyle,
 } from "@ogw_internal/stores/data_style/types";
 import {
   componentDataStyleDb,
@@ -32,7 +32,7 @@ interface DataStyleSnapshot {
   readonly componentStyles: Record<string, ModelComponentStyle>;
   // Projects saved before the styles by component type (2026-04) have none
   readonly modelComponentTypeStyles?: Record<string, ModelComponentTypeStyle>;
-  readonly sceneStyle?: SceneStyle;
+  readonly sceneStyle?: ViewerStyle;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
