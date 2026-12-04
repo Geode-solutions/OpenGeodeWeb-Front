@@ -72,7 +72,6 @@ async function applyManualCoords(): Promise<void> {
         v-model="hybridViewerStore.ruler_snap"
         data-testid="rulerSnapToggle"
         label="Snap to vertex"
-        color="primary"
         density="compact"
         hide-details
         class="mb-4"

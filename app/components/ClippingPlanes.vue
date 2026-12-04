@@ -196,7 +196,6 @@ onBeforeUnmount(cleanupLocalWidget);
         v-model="targetAllVisible"
         data-testid="targetAllVisibleSwitch"
         label="Apply to all visible datasets"
-        color="primary"
         density="compact"
         hide-details
         class="mb-2 text-caption"
@@ -225,7 +224,6 @@ onBeforeUnmount(cleanupLocalWidget);
           v-model="sliceEnabled"
           data-testid="sliceSwitch"
           label="Slice"
-          color="primary"
           density="compact"
           hide-details
           class="mb-2 text-caption"

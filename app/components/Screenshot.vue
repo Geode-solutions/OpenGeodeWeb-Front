@@ -312,8 +312,8 @@ function handleClose(): void {
         <v-icon icon="ph-lock" size="small" class="ml-1" title="Aspect ratio locked to the view" />
       </v-row>
 
-      <v-row density="compact" class="flex-nowrap">
-        <v-col class="py-0">
+      <v-row density="compact">
+        <v-col cols="12" class="py-0">
           <v-switch
             data-testid="screenshotIncludeUiSwitch"
             v-model="include_ui"
@@ -324,7 +324,7 @@ function handleClose(): void {
             class="text-caption"
           ></v-switch>
         </v-col>
-        <v-col class="py-0">
+        <v-col cols="12" class="py-0">
           <v-switch
             data-testid="screenshotIncludeBackgroundSwitch"
             v-model="include_background"
