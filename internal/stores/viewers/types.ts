@@ -1,5 +1,3 @@
-import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-
 type ViewerId = string;
 type ViewerMode = "duplicate" | "duplicate_linked";
 
@@ -16,7 +14,6 @@ interface ViewerLink {
 
 interface ViewersSnapshot {
   viewers: ViewerRecord[];
-  contents: Record<ViewerId, DataId[]>;
   links: ViewerLink[];
   counter: number;
 }

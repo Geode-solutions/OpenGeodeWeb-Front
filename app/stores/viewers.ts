@@ -83,7 +83,6 @@ export const useViewersStore = defineStore("viewers", () => {
   function exportStores(): ViewersSnapshot {
     return {
       viewers: viewers.value,
-      contents: contents.value,
       links: links.value,
       counter: counter.value,
     };

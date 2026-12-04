@@ -93,7 +93,6 @@ async function linkViewers(): Promise<void> {
   mockViewer();
   await useViewersStore().importStores({
     viewers: viewers.map((id) => ({ id, name: id, view_id: `view_${id.replace("viewer_", "")}` })),
-    contents: Object.fromEntries(viewers.map((id) => [id, []])),
     links: [{ id: "link_2", viewerIds: ["viewer_1", "viewer_2"] }],
     counter: viewers.length,
   });

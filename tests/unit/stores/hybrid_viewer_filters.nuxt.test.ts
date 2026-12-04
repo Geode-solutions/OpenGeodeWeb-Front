@@ -21,7 +21,6 @@ async function showViewers(): Promise<ReturnType<typeof mockViewer>> {
   const viewersStore = useViewersStore();
   await viewersStore.importStores({
     viewers: VIEWERS.map((id) => ({ id, name: id, view_id: `view_${id.replace("viewer_", "")}` })),
-    contents: {},
     links: [],
     counter: VIEWERS.length,
   });

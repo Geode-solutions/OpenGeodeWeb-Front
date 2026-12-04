@@ -1,6 +1,5 @@
 import { INITIAL_VIEWER_ID, type ViewersSnapshot } from "@ogw_internal/stores/viewers/types";
 import type { ProjectSnapshot } from "@ogw_front/composables/project_manager_helpers/types";
-import { fromLegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import { importProjectToViewer } from "@ogw_front/composables/project_manager_helpers/viewer_session";
 import { importWorkflowFromSnapshot } from "@ogw_front/utils/import_workflow";
 import { oldestCrs } from "@ogw_front/utils/crs";
@@ -21,12 +20,10 @@ function withViewers(snapshot: ProjectSnapshot): ViewersProject {
   if (snapshot.viewers !== undefined) {
     return { ...snapshot, viewers: snapshot.viewers };
   }
-  const dataIds = (snapshot.data?.items ?? []).map((item) => fromLegacyDataId(item).data_id);
   return {
     ...snapshot,
     viewers: {
       viewers: [{ id: INITIAL_VIEWER_ID, name: "Viewer 1", view_id: "" }],
-      contents: { [INITIAL_VIEWER_ID]: dataIds },
       links: [],
       counter: 1,
     },
