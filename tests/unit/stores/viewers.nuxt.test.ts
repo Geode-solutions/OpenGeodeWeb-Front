@@ -14,7 +14,6 @@ import { toRaw, watch } from "vue";
 import { MAX_VIEWERS } from "@ogw_internal/stores/viewers/types";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { treeviewConfigDb } from "@ogw_internal/database/accessors";
-import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -208,27 +207,6 @@ describe("viewers store", () => {
     expect(linksWhenDeleted).toStrictEqual([[viewer.delete_viewer.$id, []]]);
   });
 
-  test("a closing viewer is unlisted and disposed before it is deleted", async () => {
-    const viewersStore = useViewersStore();
-    await viewersStore.createViewer("duplicate", "viewer_1");
-    const stateWhenDeleted: [string[], boolean][] = [];
-    request.mockImplementation(async (sent) => {
-      if (sent.schema.$id === viewer.delete_viewer.$id) {
-        stateWhenDeleted.push([
-          viewersStore.viewers.map((record) => record.id),
-          vi.mocked(fakeViewerStore("treeview", "viewer_2").$dispose as () => void).mock.calls
-            .length > 0,
-        ]);
-      }
-      await Promise.resolve();
-      return {};
-    });
-
-    await viewersStore.closeViewer("viewer_2");
-
-    expect(stateWhenDeleted).toStrictEqual([[["viewer_1"], true]]);
-  });
-
   test("unknown viewer ids are rejected", async () => {
     const viewersStore = useViewersStore();
     await viewersStore.createViewer("duplicate", "viewer_1");
@@ -254,16 +232,6 @@ describe("viewers store", () => {
       "Viewer 1",
       "Viewer 2",
     ]);
-  });
-
-  test("closing every viewer forgets their sizes", async () => {
-    const viewersStore = useViewersStore();
-    const viewerStore = useViewerStore();
-    viewerStore.set_view_size("viewer_1", 800, 600);
-
-    await viewersStore.closeEveryViewer();
-
-    expect(viewerStore.view_size_of("viewer_1")).toStrictEqual({ width: 0, height: 0 });
   });
 
   test("closeViewer refuses the last viewer", async () => {

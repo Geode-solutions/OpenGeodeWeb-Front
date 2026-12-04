@@ -8,6 +8,9 @@ interface ViewersLayoutContext {
   createViewer: (mode: ViewerMode, sourceId: ViewerId) => Promise<ViewerId>;
   closeViewer: (viewerId: ViewerId) => Promise<void>;
   propagateCamera: (viewerId: ViewerId) => Promise<void>;
+  // Runs a task after the pending lifecycle actions of the viewers store, which createViewer and closeViewer here
+  // Do not wait for: they are the unqueued ones, called from inside a queued task
+  runExclusive: <Result>(task: () => Promise<Result>) => Promise<Result>;
 }
 
 interface ViewersLayout {
@@ -40,9 +43,7 @@ function useViewersLayout(context: ViewersLayoutContext): ViewersLayout {
     }
   }
 
-  // New viewers duplicate the first one, and link to their neighbours when every viewer is synced; the last
-  // Viewers close first
-  async function setViewerCount(count: number): Promise<void> {
+  async function resizeViewers(count: number): Promise<void> {
     const synced = everyViewerSynced.value;
     while (viewers.value.length < count) {
       const [first] = viewers.value;
@@ -66,6 +67,14 @@ function useViewersLayout(context: ViewersLayoutContext): ViewersLayout {
       // oxlint-disable-next-line no-await-in-loop -- a viewer closes after the previous one is gone
       await context.closeViewer(last.id);
     }
+  }
+
+  // New viewers duplicate the first one, and link to their neighbours when every viewer is synced; the last
+  // Viewers close first. The whole resize is one queued action: a quick second resize starts from its result
+  async function setViewerCount(count: number): Promise<void> {
+    await context.runExclusive(async () => {
+      await resizeViewers(count);
+    });
   }
 
   return { everyViewerSynced, syncEveryCamera, setViewerCount };

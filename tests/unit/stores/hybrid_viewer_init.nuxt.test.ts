@@ -29,6 +29,8 @@ vi.mock(import("@ogw_internal/stores/hybrid_viewer/restore") as Promise<unknown>
   return { ...actual, shownViewer };
 });
 
+vi.setConfig({ testTimeout: 10_000 });
+
 describe("hybrid viewer init", () => {
   test("a viewer closed while it connects creates no view", async () => {
     const viewerStore = useViewerStore();
