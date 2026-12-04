@@ -109,6 +109,9 @@ function copyViewerView(sourceId: ViewerId, viewerId: ViewerId): void {
 async function disposeViewerStores(viewerId: ViewerId): Promise<void> {
   await useDataStyleStore(viewerId).clear();
   await treeviewConfigDb().delete(viewerId);
+  // A viewer opened again under the same id must not inherit its size. The other per-viewer state (such as the
+  // Orientation marker) goes with the viewer scope
+  useViewerStore().forget_view_size(viewerId);
   const appStore = useAppStore();
   for (const store of [
     useDataStyleStore(viewerId),
@@ -121,12 +124,17 @@ async function disposeViewerStores(viewerId: ViewerId): Promise<void> {
   disposeViewerScope(viewerId);
 }
 
+// Every viewer is disposed even if one fails: a mix of disposed and live viewers is worse than a reported error
 async function disposeEveryViewerStores(viewers: readonly ViewerRecord[]): Promise<void> {
-  await Promise.all(
+  const results = await Promise.allSettled(
     viewers.map(async (viewer) => {
       await disposeViewerStores(viewer.id);
     }),
   );
+  const errors = results.flatMap((result) => (result.status === "rejected" ? [result.reason] : []));
+  if (errors.length > 0) {
+    throw new AggregateError(errors, "Some viewers could not be disposed");
+  }
 }
 
 export {

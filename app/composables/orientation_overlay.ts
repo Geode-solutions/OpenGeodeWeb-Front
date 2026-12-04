@@ -1,7 +1,8 @@
-import type { ComputedRef, Ref } from "vue";
+import { type ComputedRef, type Ref, onScopeDispose } from "vue";
 import type { SceneOrientationWidget } from "@ogw_internal/stores/data_style/types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
+import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Marker value hiding the VTK orientation marker of the viewer
@@ -77,9 +78,14 @@ function useOrientationMarkerVisible(viewerId: ViewerId): Readonly<Ref<boolean>>
   return computed(() => orientationMarkersHidden.value[viewerId] !== true);
 }
 
-// A closed viewer keeps no state
-function forgetOrientationMarker(viewerId: ViewerId): void {
-  Reflect.deleteProperty(orientationMarkersHidden.value, viewerId);
+// A closed viewer keeps no state: the viewer scope that is disposed with it clears it, once it holds a state
+function forgetOnViewerDispose(viewerId: ViewerId): void {
+  runInViewerScope(viewerId, "orientationMarker", () => {
+    onScopeDispose(() => {
+      Reflect.deleteProperty(orientationMarkersHidden.value, viewerId);
+    });
+    return true;
+  });
 }
 
 // The viewer keeps the visibility for its own marker (scene screenshots), the overlay follows it
@@ -92,11 +98,13 @@ async function setOrientationMarkerVisibility(
     schema: viewer_schemas.opengeodeweb_viewer.viewer.axes,
     params: { viewer_id: viewerId, visibility },
   });
+  forgetOnViewerDispose(viewerId);
   orientationMarkersHidden.value[viewerId] = !visibility;
 }
 
 // To call after each viewer reset, which shows the VTK marker again
 function resetOrientationMarkerVisibility(viewerId: ViewerId): void {
+  forgetOnViewerDispose(viewerId);
   orientationMarkersHidden.value[viewerId] = false;
 }
 
@@ -129,7 +137,6 @@ async function withViewerMarker<Result>(
 
 export {
   NO_VIEWER_MARKER,
-  forgetOrientationMarker,
   hideViewerMarker,
   hideViewerMarkerRequest,
   isOrientationOverlayEnabled,

@@ -106,6 +106,7 @@ const viewerStoreMock = {
   base_url: vi.fn(() => ""),
   // Each viewer of the project is created again in the viewer
   request: vi.fn().mockResolvedValue({ view_id: "view" }),
+  forget_view_size: vi.fn(),
 };
 const treeviewStoreMock = {
   $dispose: vi.fn(),

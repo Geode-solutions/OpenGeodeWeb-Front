@@ -30,7 +30,6 @@ import {
 import { ref, toRaw } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { defineStore } from "pinia";
-import { forgetOrientationMarker } from "@ogw_front/composables/orientation_overlay";
 import { openViewer } from "@ogw_internal/stores/viewers/open_viewer";
 import { useImportState } from "@ogw_internal/stores/viewers/import_state";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -121,8 +120,6 @@ export const useViewersStore = defineStore("viewers", () => {
       schema: viewerSchemas.delete_viewer,
       params: { viewer_id: viewerId },
     });
-    useViewerStore().forget_view_size(viewerId);
-    forgetOrientationMarker(viewerId);
     await syncFollowers(followers);
     viewers.value = viewers.value.filter((viewer) => viewer.id !== viewerId);
     Reflect.deleteProperty(contents.value, viewerId);
@@ -178,8 +175,11 @@ export const useViewersStore = defineStore("viewers", () => {
 
   // The viewers are closed on the front before the viewer drops them: their views would still ask for renders
   async function closeEveryViewer(): Promise<void> {
-    await disposeEveryViewerStores(viewers.value);
-    clear();
+    try {
+      await disposeEveryViewerStores(viewers.value);
+    } finally {
+      clear();
+    }
   }
 
   // The viewers of a project are created again, empty: its data are added to them by addData

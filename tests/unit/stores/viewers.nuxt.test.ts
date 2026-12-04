@@ -14,6 +14,7 @@ import { toRaw, watch } from "vue";
 import { MAX_VIEWERS } from "@ogw_internal/stores/viewers/types";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { treeviewConfigDb } from "@ogw_internal/database/accessors";
+import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -232,6 +233,16 @@ describe("viewers store", () => {
       "Viewer 1",
       "Viewer 2",
     ]);
+  });
+
+  test("closing every viewer forgets their sizes", async () => {
+    const viewersStore = useViewersStore();
+    const viewerStore = useViewerStore();
+    viewerStore.set_view_size("viewer_1", 800, 600);
+
+    await viewersStore.closeEveryViewer();
+
+    expect(viewerStore.view_size_of("viewer_1")).toStrictEqual({ width: 0, height: 0 });
   });
 
   test("closeViewer refuses the last viewer", async () => {
