@@ -9,7 +9,11 @@ import {
   mesh_points_schemas,
 } from "@ogw_tests/integration/helpers/data_style/mesh/points";
 import { Status } from "@ogw_front/utils/status";
+import { lightRgb } from "@ogw_tests/integration/helpers/data_style/light";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useLightMeshPointsColor } from "@ogw_internal/stores/data_style/light/mesh/points/color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -17,6 +21,9 @@ let id = "";
 describe("mesh points", () => {
   beforeAll(async () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
+    // The light view draws the light viewable the back serves
+    useFakeRenderWindow();
+    await useHybridViewerStore().addItem(id);
   }, beforeAllTimeout);
 
   describe("points color", () => {
@@ -42,6 +49,17 @@ describe("mesh points", () => {
       );
       expect(dataStyleStore.meshPointsColor(id)).toStrictEqual(color);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+    });
+
+    // A curve's points are drawn over it
+    test("points color reaches the light view", async () => {
+      const color = { red: 255, green: 0, blue: 0, alpha: 1 };
+      const lightSpy = vi.spyOn(useHybridViewerStore(), "setPointsColor");
+
+      await useDataStyleStore().setMeshPointsColor(id, color);
+
+      expect(lightSpy).toHaveBeenCalledWith(id, color);
+      expect(useLightMeshPointsColor().lightMeshPointsColor(id)).toStrictEqual(lightRgb(color));
     });
   });
 });

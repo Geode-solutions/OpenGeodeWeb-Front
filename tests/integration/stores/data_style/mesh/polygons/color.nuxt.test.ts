@@ -9,7 +9,11 @@ import {
   mesh_polygons_schemas,
 } from "@ogw_tests/integration/helpers/data_style/mesh/polygons";
 import { Status } from "@ogw_front/utils/status";
+import { lightRgb } from "@ogw_tests/integration/helpers/data_style/light";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useLightMeshPolygonsColor } from "@ogw_internal/stores/data_style/light/mesh/polygons/color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -17,6 +21,9 @@ let id = "";
 describe("mesh polygons", () => {
   beforeAll(async () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
+    // The light view draws the light viewable the back serves
+    useFakeRenderWindow();
+    await useHybridViewerStore().addItem(id);
   }, beforeAllTimeout);
 
   describe("polygons color", () => {
@@ -42,6 +49,16 @@ describe("mesh polygons", () => {
       );
       expect(dataStyleStore.meshPolygonsColor(id)).toStrictEqual(color);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+    });
+
+    test("polygons color reaches the light view", async () => {
+      const color = { red: 255, green: 0, blue: 0, alpha: 1 };
+      const lightSpy = vi.spyOn(useHybridViewerStore(), "setMeshColor");
+
+      await useDataStyleStore().setMeshPolygonsColor(id, color);
+
+      expect(lightSpy).toHaveBeenCalledWith(id, color);
+      expect(useLightMeshPolygonsColor().lightMeshPolygonsColor(id)).toStrictEqual(lightRgb(color));
     });
   });
 });

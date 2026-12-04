@@ -9,7 +9,11 @@ import {
   mesh_cells_schemas,
 } from "@ogw_tests/integration/helpers/data_style/mesh/cells";
 import { Status } from "@ogw_front/utils/status";
+import { lightRgb } from "@ogw_tests/integration/helpers/data_style/light";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useLightMeshCellsColor } from "@ogw_internal/stores/data_style/light/mesh/cells/color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -18,6 +22,9 @@ describe("mesh cells", () => {
   beforeAll(async () => {
     id = "";
     ({ id } = await setupIntegrationTests(file_name, geode_object));
+    // The light view draws the light viewable the back serves
+    useFakeRenderWindow();
+    await useHybridViewerStore().addItem(id);
   }, beforeAllTimeout);
 
   describe("cells color", () => {
@@ -43,6 +50,16 @@ describe("mesh cells", () => {
       );
       expect(dataStyleStore.meshCellsColor(id)).toStrictEqual(color);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+    });
+
+    test("cells color reaches the light view", async () => {
+      const color = { red: 255, green: 0, blue: 0, alpha: 1 };
+      const lightSpy = vi.spyOn(useHybridViewerStore(), "setMeshColor");
+
+      await useDataStyleStore().setMeshCellsColor(id, color);
+
+      expect(lightSpy).toHaveBeenCalledWith(id, color);
+      expect(useLightMeshCellsColor().lightMeshCellsColor(id)).toStrictEqual(lightRgb(color));
     });
   });
 });

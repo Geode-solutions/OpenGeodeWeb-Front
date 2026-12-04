@@ -1,7 +1,9 @@
 // Third party imports
 import { beforeAll, describe, expect, test } from "vitest";
+import { nextTick } from "vue";
 
 // Local imports
+import { NO_DATA_RGB, lightRgb } from "@ogw_tests/integration/helpers/data_style/light";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import {
   default_polyhedron_attribute,
@@ -11,6 +13,9 @@ import {
 } from "@ogw_tests/integration/helpers/data_style/mesh/polyhedra";
 import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useLightMeshPolyhedraColor } from "@ogw_internal/stores/data_style/light/mesh/polyhedra/color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -18,6 +23,9 @@ let id = "";
 describe("mesh polyhedra", () => {
   beforeAll(async () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
+    // The light view draws the light viewable the back serves
+    useFakeRenderWindow();
+    await useHybridViewerStore().addItem(id);
   }, beforeAllTimeout);
 
   describe("polyhedra", () => {
@@ -33,6 +41,10 @@ describe("mesh polyhedra", () => {
 
       expect(dataStyleStore.meshPolyhedraActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+      await nextTick();
+      expect(useLightMeshPolyhedraColor().lightMeshPolyhedraColor(id)).toStrictEqual(
+        lightRgb(useDataStyleStore().meshPolyhedraColor(id)),
+      );
     });
 
     test("coloring vertex", async () => {
@@ -48,6 +60,8 @@ describe("mesh polyhedra", () => {
 
       expect(dataStyleStore.meshPolyhedraActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+      await nextTick();
+      expect(useLightMeshPolyhedraColor().lightMeshPolyhedraColor(id)).toStrictEqual(NO_DATA_RGB);
     });
 
     test("coloring polyhedron", async () => {
@@ -66,6 +80,8 @@ describe("mesh polyhedra", () => {
 
       expect(dataStyleStore.meshPolyhedraActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+      await nextTick();
+      expect(useLightMeshPolyhedraColor().lightMeshPolyhedraColor(id)).toStrictEqual(NO_DATA_RGB);
     });
   });
 });
