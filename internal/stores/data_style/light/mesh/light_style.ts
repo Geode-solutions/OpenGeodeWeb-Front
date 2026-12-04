@@ -45,8 +45,9 @@ function meshLightStyle(meshId: MeshId): MeshLightStyle {
     pointSize: numberOf(style.points, "size"),
     lineWidth: numberOf(style.edges, "width"),
   };
+  // An image has no element: its opacity is its own
   if (element === undefined) {
-    return { color: WHITE, opacity: 1, ...sizes };
+    return { color: WHITE, opacity: numberOf(style, "opacity") ?? 1, ...sizes };
   }
   const color = lightColorOf(style[element]);
   if (!color) {

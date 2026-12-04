@@ -7,6 +7,7 @@ import {
 } from "@ogw_internal/stores/data_style/remote/model/edges/component";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
+import { useLightModelEdgesVisibility } from "@ogw_internal/stores/data_style/light/model/edges/visibility";
 import { useRemoteModelEdgesCommonStyle } from "./common";
 import { useRemoteModelEdgesWidthStyle } from "./width";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -23,6 +24,7 @@ interface ModelEdgesVisibilityStyleApi {
 
 export function useRemoteModelEdgesVisibilityStyle(): ModelEdgesVisibilityStyleApi {
   const viewerStore = useViewerStore();
+  const lightModelEdgesVisibility = useLightModelEdgesVisibility();
   const modelEdgesCommonStyle = useRemoteModelEdgesCommonStyle();
   const modelEdgesWidthStyle = useRemoteModelEdgesWidthStyle();
   const componentsEdgesStyles = EDGES_COMPONENT_TYPES.map((type) =>
@@ -46,6 +48,7 @@ export function useRemoteModelEdgesVisibilityStyle(): ModelEdgesVisibilityStyleA
       { schema, params },
       {
         response_function: async () => {
+          lightModelEdgesVisibility.setLightModelEdgesVisibility(modelId, visibility);
           await Promise.all([
             modelEdgesCommonStyle.mutateModelEdgesStyle(modelId, { visibility }),
             ...componentsEdgesStyles.map(async (edgesStyle) => {

@@ -3,6 +3,7 @@ import { applyEntryVisibility, setPartsColor } from "./parts";
 import {
   componentLightColors,
   modelBoxLightColor,
+  modelLightEdges,
   modelLightPointSize,
 } from "@ogw_internal/stores/data_style/light/model/light_colors";
 import {
@@ -45,9 +46,14 @@ function applyMeshActorStyle(entry: HybridDbEntry, meshId: DataId): void {
   }
 }
 
-// A model actor draws its corners with the model's points size; its lines stay one pixel wide
+// A model actor draws its corners with the model's points size, and the edges of its polygons as the model edges
+// Style says (VTK has one line width per actor: its lines take the edges width too)
 function applyModelActorStyle(entry: HybridDbEntry, modelId: DataId): void {
-  entry.actor.getProperty().setPointSize(modelLightPointSize(modelId));
+  const property = entry.actor.getProperty();
+  property.setPointSize(modelLightPointSize(modelId));
+  const edges = modelLightEdges(modelId);
+  property.setEdgeVisibility(edges.visibility);
+  property.setLineWidth(edges.width);
 }
 
 // The points and edges drawn over the mesh start as the viewer draws them

@@ -5,6 +5,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 // Local imports
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useLightImageOpacity } from "@ogw_internal/stores/data_style/light/image/opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -15,6 +16,7 @@ export function useRemoteImageOpacityStyle(): {
   setImageOpacity: (imageId: ImageId, opacity: Opacity) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
+  const lightImageOpacity = useLightImageOpacity();
   const dataStyleState = useDataStyleState();
 
   function imageOpacity(imageId: ImageId): Opacity | undefined {
@@ -28,6 +30,7 @@ export function useRemoteImageOpacityStyle(): {
       { schema, params },
       {
         response_function: async () => {
+          lightImageOpacity.setLightImageOpacity(imageId, opacity);
           const mutatedId = await dataStyleState.mutateStyle(imageId, { opacity });
           return mutatedId;
         },

@@ -8,6 +8,7 @@ import {
 } from "@ogw_internal/stores/data_style/remote/model/edges/component";
 import type { EdgeWidth } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
+import { useLightModelEdgesWidth } from "@ogw_internal/stores/data_style/light/model/edges/width";
 import { useRemoteModelEdgesCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -19,6 +20,7 @@ export function useRemoteModelEdgesWidthStyle(): {
   setModelEdgesWidth: (modelId: ModelId, width: EdgeWidth) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
+  const lightModelEdgesWidth = useLightModelEdgesWidth();
   const modelEdgesCommonStyle = useRemoteModelEdgesCommonStyle();
   const componentsEdgesStyles = EDGES_COMPONENT_TYPES.map((type) =>
     useRemoteModelComponentEdgesStyle(type),
@@ -38,6 +40,7 @@ export function useRemoteModelEdgesWidthStyle(): {
       },
       {
         response_function: async () => {
+          lightModelEdgesWidth.setLightModelEdgesWidth(modelId, width);
           const [mutateResult] = await Promise.all([
             modelEdgesCommonStyle.mutateModelEdgesStyle(modelId, { width }),
             ...componentsEdgesStyles.map(async (edgesStyle) => {

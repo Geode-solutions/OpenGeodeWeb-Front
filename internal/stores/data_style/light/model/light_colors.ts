@@ -1,4 +1,10 @@
-import type { ColorRGB, ColorRGBA, PointSize } from "@geode/opengeodeweb-viewer/schema_types";
+import type {
+  ColorRGB,
+  ColorRGBA,
+  EdgeWidth,
+  PointSize,
+  Visibility,
+} from "@geode/opengeodeweb-viewer/schema_types";
 import {
   DEFAULT_MODEL_COMPONENT_TYPE_COLORS,
   MODEL_DEFAULT_COLOR,
@@ -73,4 +79,20 @@ function modelLightPointSize(modelId: ModelId): PointSize {
   return typeof size === "number" ? size : POINTS_DEFAULT_SIZE;
 }
 
-export { componentLightColors, constantOf, modelBoxLightColor, modelLightPointSize, rgbOf };
+// The edges the viewer draws over a model's surfaces and blocks: hidden and one pixel wide until styled
+function modelLightEdges(modelId: ModelId): { visibility: Visibility; width: EdgeWidth } {
+  const { edges } = useDataStyleState().getStyle(modelId);
+  return {
+    visibility: edges?.visibility === true,
+    width: typeof edges?.width === "number" ? edges.width : 1,
+  };
+}
+
+export {
+  componentLightColors,
+  constantOf,
+  modelBoxLightColor,
+  modelLightEdges,
+  modelLightPointSize,
+  rgbOf,
+};
