@@ -8,7 +8,7 @@ import {
   mockHybridVisibility,
   mockViewer,
   sentRequests,
-} from "@ogw_tests/unit/stores/image_style_helpers";
+} from "@ogw_tests/unit/helpers/image_style";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";

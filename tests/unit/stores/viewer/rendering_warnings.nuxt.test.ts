@@ -2,7 +2,7 @@
 import { describe, expect, test, vi } from "vitest";
 
 // Local imports
-import { TIMEOUT, setupViewerEnvironment } from "@ogw_tests/unit/stores/viewer_helpers";
+import { TIMEOUT, setupViewerEnvironment } from "@ogw_tests/unit/helpers/viewer_environment";
 import type { ViewerRequest } from "@ogw_front/stores/viewer_helpers/request";
 import { mockAs } from "@ogw_tests/utils";
 import { showRenderingWarnings } from "@ogw_front/stores/viewer_helpers/actions";

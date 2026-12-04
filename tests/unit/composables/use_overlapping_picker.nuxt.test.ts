@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useOverlappingPicker } from "@ogw_front/composables/use_overlapping_picker";
 import { useViewerStore } from "@ogw_front/stores/viewer";

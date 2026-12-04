@@ -6,7 +6,7 @@ import {
   TIMEOUT,
   setupViewerEnvironment,
   stubNavigatorLocks,
-} from "@ogw_tests/unit/stores/viewer_helpers";
+} from "@ogw_tests/unit/helpers/viewer_environment";
 import { appMode } from "@ogw_shared/app_mode";
 import { useInfraStore } from "@ogw_front/stores/infra";
 import { useViewerStore } from "@ogw_front/stores/viewer";

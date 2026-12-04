@@ -6,7 +6,7 @@ import ProjectCrs from "@ogw_front/components/ProjectCrs.vue";
 // Local imports
 import type { VueWrapper } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
 const LAMBERT = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };

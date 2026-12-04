@@ -1,6 +1,6 @@
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { type MockInstance, vi } from "vitest";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 

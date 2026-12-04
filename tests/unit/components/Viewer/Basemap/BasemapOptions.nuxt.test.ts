@@ -6,7 +6,7 @@ import type { Component } from "vue";
 import CropOptions from "@ogw_front/components/Viewer/Basemap/CropOptions.vue";
 import OpacityOptions from "@ogw_front/components/Viewer/Basemap/OpacityOptions.vue";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 
 vi.setConfig({ testTimeout: 10_000 });

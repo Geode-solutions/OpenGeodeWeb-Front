@@ -5,7 +5,7 @@ import { describe, expect, test, vi } from "vitest";
 import { useMenuStore } from "@ogw_front/stores/menu";
 
 // Local imports
-import { IMAGE_TYPES } from "@ogw_tests/unit/stores/image_style_helpers";
+import { IMAGE_TYPES } from "@ogw_tests/unit/helpers/image_style";
 import ImageOptions from "@ogw_front/components/Viewer/Image/ImageOptions.vue";
 import ModelEdgesOptions from "@ogw_front/components/Viewer/Generic/Model/EdgesOptions.vue";
 import ModelPointsOptions from "@ogw_front/components/Viewer/Generic/Model/PointsOptions.vue";

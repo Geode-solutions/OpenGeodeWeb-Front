@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
 import { type ModelComponentInput, useDataStore } from "@ogw_front/stores/data";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { setupActivePinia } from "@ogw_tests/utils";
 
 const DATA_ID_LENGTH = 32;
