@@ -1,8 +1,8 @@
 import { type ComputedRef, type Ref, onScopeDispose } from "vue";
+import { isViewerScopeAlive, runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import type { SceneOrientationWidget } from "@ogw_internal/stores/data_style/types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
-import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Marker value hiding the VTK orientation marker of the viewer
@@ -94,10 +94,15 @@ async function setOrientationMarkerVisibility(
   visibility: boolean,
   request: (args: AxesVisibilityRequest) => Promise<unknown>,
 ): Promise<void> {
+  const wasAlive = isViewerScopeAlive(viewerId);
   await request({
     schema: viewer_schemas.opengeodeweb_viewer.viewer.axes,
     params: { viewer_id: viewerId, visibility },
   });
+  // A viewer closed meanwhile keeps no state: a new scope of it would never be disposed
+  if (wasAlive && !isViewerScopeAlive(viewerId)) {
+    return;
+  }
   forgetOnViewerDispose(viewerId);
   orientationMarkersHidden.value[viewerId] = !visibility;
 }

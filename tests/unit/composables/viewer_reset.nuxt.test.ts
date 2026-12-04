@@ -2,6 +2,11 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import {
+  disposeViewerScope,
+  isViewerScopeAlive,
+  runInViewerScope,
+} from "@ogw_internal/stores/viewers/viewer_scope";
+import {
   setOrientationMarkerVisibility,
   useOrientationMarkerVisible,
 } from "@ogw_front/composables/orientation_overlay";
@@ -82,5 +87,18 @@ describe("after a viewer reset", () => {
     await afterViewerReset(request, "viewer_1");
 
     expect(useOrientationMarkerVisible("viewer_1").value).toBe(true);
+  });
+
+  test("a viewer closed while its marker is hidden gets no scope again", async () => {
+    runInViewerScope("viewer_9", "slice", () => ({}));
+    const request = vi.fn(async () => {
+      await Promise.resolve();
+      disposeViewerScope("viewer_9");
+    });
+
+    await setOrientationMarkerVisibility("viewer_9", false, request);
+
+    expect(isViewerScopeAlive("viewer_9")).toBe(false);
+    expect(useOrientationMarkerVisible("viewer_9").value).toBe(true);
   });
 });
