@@ -5,6 +5,7 @@ import {
   applyMeshActorStyle,
   applyMeshOverlayStyles,
   applyModelActorStyle,
+  applyModelOverlayStyles,
   partColors,
 } from "./entry_styles";
 import {
@@ -52,6 +53,7 @@ function createHybridEntry(
   entry.actor.setScale(1, 1, zScale);
   if (sources.isModel) {
     applyModelActorStyle(entry, dataId);
+    applyModelOverlayStyles(entry, dataId);
   } else {
     applyMeshActorStyle(entry, dataId);
     applyMeshOverlayStyles(entry, dataId);

@@ -8,6 +8,7 @@ import {
 } from "@ogw_internal/stores/data_style/remote/model/points/component";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
+import { useLightModelPointsVisibility } from "@ogw_internal/stores/data_style/light/model/points/visibility";
 import { useRemoteModelPointsCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -19,6 +20,7 @@ export function useRemoteModelPointsVisibilityStyle(): {
   setModelPointsVisibility: (modelId: ModelId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
+  const lightModelPointsVisibility = useLightModelPointsVisibility();
   const modelPointsCommonStyle = useRemoteModelPointsCommonStyle();
   const componentsPointsStyles = POINTS_COMPONENT_TYPES.map((type) =>
     useRemoteModelComponentPointsStyle(type),
@@ -38,6 +40,7 @@ export function useRemoteModelPointsVisibilityStyle(): {
       { schema, params },
       {
         response_function: async () => {
+          lightModelPointsVisibility.setLightModelPointsVisibility(modelId, visibility);
           const [mutateResult] = await Promise.all([
             modelPointsCommonStyle.mutateModelPointsStyle(modelId, { visibility }),
             ...componentsPointsStyles.map(async (pointsStyle) => {

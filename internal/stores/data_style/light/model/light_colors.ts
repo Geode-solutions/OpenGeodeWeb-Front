@@ -88,11 +88,17 @@ function modelLightEdges(modelId: ModelId): { visibility: Visibility; width: Edg
   };
 }
 
+// The points the viewer draws over every component of a model, hidden until shown
+function modelLightPointsVisibility(modelId: ModelId): Visibility {
+  return useDataStyleState().getStyle(modelId).points?.visibility === true;
+}
+
 export {
   componentLightColors,
   constantOf,
   modelBoxLightColor,
   modelLightEdges,
   modelLightPointSize,
+  modelLightPointsVisibility,
   rgbOf,
 };

@@ -5,6 +5,7 @@ import {
   modelBoxLightColor,
   modelLightEdges,
   modelLightPointSize,
+  modelLightPointsVisibility,
 } from "@ogw_internal/stores/data_style/light/model/light_colors";
 import {
   meshLightStyle,
@@ -77,6 +78,17 @@ function applyMeshOverlayStyles(entry: HybridDbEntry, meshId: DataId): void {
   applyEntryVisibility(entry);
 }
 
+// The points drawn over a model start as the viewer draws them
+function applyModelOverlayStyles(entry: HybridDbEntry, modelId: DataId): void {
+  if (!modelLightPointsVisibility(modelId)) {
+    return;
+  }
+  const overlay = newPointsOverlay(entry, undefined);
+  overlay.visible = true;
+  entry.pointsOverlay = overlay;
+  applyEntryVisibility(entry);
+}
+
 // The light parts, actor and overlays take the styles stored now, e.g. after an attribute coloring changed
 function refreshEntryStyles(entry: HybridDbEntry, dataId: DataId): void {
   const colors = partColors(dataId, Object.keys(entry.parts), entry.componentTypes);
@@ -113,6 +125,7 @@ export {
   applyMeshActorStyle,
   applyMeshOverlayStyles,
   applyModelActorStyle,
+  applyModelOverlayStyles,
   partColors,
   refreshEntryStyles,
 };
