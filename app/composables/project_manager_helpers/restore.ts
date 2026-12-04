@@ -99,8 +99,6 @@ async function restoreProject(snapshot: ProjectSnapshot): Promise<void> {
   const viewersStore = useViewersStore();
   const project = withViewers(snapshot);
 
-  viewersStore.isImporting = true;
-
   await viewersStore.closeEveryViewer();
   await importProjectToViewer(viewerStore.client);
   await viewersStore.importStores(project.viewers);
@@ -110,7 +108,6 @@ async function restoreProject(snapshot: ProjectSnapshot): Promise<void> {
   for (const viewerId of viewerIds(project)) {
     useTreeviewStore(viewerId).finalizeImportSelection();
   }
-  viewersStore.isImporting = false;
 }
 
 export { restoreProject };

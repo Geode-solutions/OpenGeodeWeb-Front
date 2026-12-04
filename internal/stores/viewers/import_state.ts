@@ -14,7 +14,6 @@ interface PendingImport extends TreeNode, GeodeObjectTyped {
 }
 
 interface ImportState {
-  isImporting: Ref<boolean>;
   pendingImports: Ref<PendingImport[]>;
   whilePendingImport: <Result>(
     geodeObjectType: GeodeObjectType,
@@ -25,7 +24,6 @@ interface ImportState {
 
 // An import is not specific to a viewer: it is listed in the tree of every viewer, by the viewers store
 function useImportState(viewers: Ref<readonly ViewerRecord[]>): ImportState {
-  const isImporting = ref(false);
   const pendingImports = ref<PendingImport[]>([]);
   let lastPendingImport = 0;
 
@@ -60,7 +58,7 @@ function useImportState(viewers: Ref<readonly ViewerRecord[]>): ImportState {
     }
   }
 
-  return { isImporting, pendingImports, whilePendingImport };
+  return { pendingImports, whilePendingImport };
 }
 
 export type { ImportState, PendingImport };
