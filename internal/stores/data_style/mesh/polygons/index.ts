@@ -4,6 +4,7 @@
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
 import { useMeshPolygonsColorStyle } from "./color";
 import { useMeshPolygonsCommonStyle } from "./common";
@@ -143,13 +144,13 @@ type UseMeshPolygonsStyleReturn = ReturnType<typeof useMeshPolygonsCommonStyle> 
   ReturnType<typeof useMeshPolygonsVertexAttributeStyle> &
   ReturnType<typeof useMeshPolygonsPolygonAttributeStyle>;
 
-export function useMeshPolygonsStyle(): UseMeshPolygonsStyleReturn {
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle();
-  const meshPolygonsVisibility = useMeshPolygonsVisibilityStyle();
-  const meshPolygonsColorStyle = useMeshPolygonsColorStyle();
-  const meshPolygonsTexturesStore = useMeshPolygonsTexturesStyle();
-  const meshPolygonsVertexAttributeStyle = useMeshPolygonsVertexAttributeStyle();
-  const meshPolygonsPolygonAttributeStyle = useMeshPolygonsPolygonAttributeStyle();
+export function useMeshPolygonsStyle(viewerId: ViewerId): UseMeshPolygonsStyleReturn {
+  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle(viewerId);
+  const meshPolygonsVisibility = useMeshPolygonsVisibilityStyle(viewerId);
+  const meshPolygonsColorStyle = useMeshPolygonsColorStyle(viewerId);
+  const meshPolygonsTexturesStore = useMeshPolygonsTexturesStyle(viewerId);
+  const meshPolygonsVertexAttributeStyle = useMeshPolygonsVertexAttributeStyle(viewerId);
+  const meshPolygonsPolygonAttributeStyle = useMeshPolygonsPolygonAttributeStyle(viewerId);
 
   const activeColoringDeps: MeshPolygonsActiveColoringDeps = {
     commonStyle: meshPolygonsCommonStyle,

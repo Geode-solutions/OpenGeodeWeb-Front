@@ -11,6 +11,7 @@ import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attrib
 import { useColorMapResolver } from "@ogw_front/composables/attribute_selector";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // The coloring a component goes back to when the property coloring is removed
 const CONSTANT_COLORING: ColoringType = "constant";
@@ -101,8 +102,9 @@ export function usePhysicalPropertyColoring(modelId: ModelId): {
   isColoredBy: (node: PhysicalPropertyNode) => boolean;
   toggleColoring: (node: PhysicalPropertyNode) => Promise<void>;
 } {
-  const dataStyleStore = useDataStyleStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const viewerId = useViewerId();
+  const dataStyleStore = useDataStyleStore(viewerId);
+  const hybridViewerStore = useHybridViewerStore(viewerId);
   const defaultColorMapFor = useColorMapResolver(() => modelId);
 
   function nodeMethods(node: PhysicalPropertyNode): ColoringMethods | undefined {

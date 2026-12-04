@@ -2,6 +2,7 @@ import {
   type ComponentAttribute,
   useComponentAttribute,
 } from "@ogw_internal/stores/data_style/model/component_attribute";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelLinesCommonStyle } from "./common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -24,10 +25,11 @@ interface UseModelLinesVertexAttributeReturn {
 }
 
 // The coloring of the lines by an attribute of their vertexs
-function useModelLinesVertexAttribute(): UseModelLinesVertexAttributeReturn {
+function useModelLinesVertexAttribute(viewerId: ViewerId): UseModelLinesVertexAttributeReturn {
   const dataStore = useDataStore();
-  const modelLinesCommonStyle = useModelLinesCommonStyle();
+  const modelLinesCommonStyle = useModelLinesCommonStyle(viewerId);
   const attribute = useComponentAttribute({
+    viewerId,
     schema: viewer_schemas.opengeodeweb_viewer.model.lines.attribute.vertex.attribute,
     element: "vertex",
     coloring: modelLinesCommonStyle.modelLineColoring,

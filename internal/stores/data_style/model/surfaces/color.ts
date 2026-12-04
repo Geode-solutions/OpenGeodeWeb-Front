@@ -4,6 +4,7 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelCommonStyle } from "@ogw_internal/stores/data_style/model/common";
@@ -14,7 +15,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.surfaces.color;
 
-export function useModelSurfacesColor(): {
+export function useModelSurfacesColor(viewerId: ViewerId): {
   setModelSurfacesColor: (
     modelId: ModelId,
     surfaceIds: SurfaceId[],
@@ -33,10 +34,10 @@ export function useModelSurfacesColor(): {
   ) => Promise<unknown>;
 } {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelCommonStyle();
-  const modelSurfacesCommonStyle = useModelSurfacesCommonStyle();
-  const modelSurfacesVertexAttribute = useModelSurfacesVertexAttribute();
-  const modelSurfacesPolygonAttribute = useModelSurfacesPolygonAttribute();
+  const modelCommonStyle = useModelCommonStyle(viewerId);
+  const modelSurfacesCommonStyle = useModelSurfacesCommonStyle(viewerId);
+  const modelSurfacesVertexAttribute = useModelSurfacesVertexAttribute(viewerId);
+  const modelSurfacesPolygonAttribute = useModelSurfacesPolygonAttribute(viewerId);
 
   function modelSurfaceColoring(modelId: ModelId, surface_id?: SurfaceId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.

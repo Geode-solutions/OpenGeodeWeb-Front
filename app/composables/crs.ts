@@ -1,12 +1,12 @@
 import type { AssignResponse, PlausibleEntry } from "@ogw_front/composables/crs_assign";
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { formatCrsCode, sameCrs } from "@ogw_front/utils/crs";
+import { reloadObject, viewersShowing } from "@ogw_front/utils/reload_object";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { LightViewable } from "@ogw_front/types/data";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { reloadObject } from "@ogw_front/utils/reload_object";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
@@ -74,7 +74,12 @@ async function refresh(
   // Which must no longer hold the previous coordinates
   await dataStore.updateItem(item.data_id, { crs });
   if (focus) {
-    await useHybridViewerStore().focusCameraOnObject(item.data_id);
+    // The coordinates moved in every viewer showing the item
+    await Promise.all(
+      viewersShowing([item.data_id]).map(async (viewerId) => {
+        await useHybridViewerStore(viewerId).focusCameraOnObject(item.data_id);
+      }),
+    );
   }
 }
 

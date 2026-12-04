@@ -1,15 +1,14 @@
-// Third party imports
-import { beforeEach, describe, expect, test, vi } from "vitest";
-import { flushPromises, mount } from "@vue/test-utils";
-import { ref } from "vue";
-
 // Local imports
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { SOURCE, TARGET, fill, fillPoints, item } from "@ogw_tests/unit/helpers/crs_align";
-import { setupActivePinia, vuetify } from "@ogw_tests/utils";
+// Third party imports
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { flushPromises, mount } from "@vue/test-utils";
+import { setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
 import CrsAlign from "@ogw_front/components/CrsAlign.vue";
 import type CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import type GlassCard from "@ogw_front/components/GlassCard.vue";
+import { ref } from "vue";
 import type { useCrs } from "@ogw_front/composables/crs";
 import { useCrsShortlist } from "@ogw_front/composables/crs_shortlist";
 import { useCrsStore } from "@ogw_front/stores/crs";
@@ -77,11 +76,14 @@ describe("crs align tool", () => {
     vi.spyOn(useViewerStore(), "request").mockResolvedValue(undefined);
     alignCrs.mockReset().mockResolvedValue(undefined);
     followProject.mockReset().mockResolvedValue(undefined);
-    useCrsStore().openCrsAlign(item);
+    useCrsStore().openCrsAlign(item, "viewer_1");
   });
 
   test("asks for three pairs", () => {
-    const wrapper = mount(CrsAlign, { global: { plugins: [vuetify] } });
+    const wrapper = mount(CrsAlign, {
+      props: { viewerId: "viewer_1" },
+      global: { provide: viewerProvide, plugins: [vuetify] },
+    });
 
     expect(wrapper.findAll('[data-testid^="crsAlignSource-"]')).toHaveLength(3);
     expect(wrapper.findAll('[data-testid^="crsAlignTarget-"]')).toHaveLength(3);
@@ -91,7 +93,10 @@ describe("crs align tool", () => {
 
   test("applies an affine alignment once every point and the crs are set", async () => {
     const success = vi.spyOn(useFeedbackStore(), "add_success");
-    const wrapper = mount(CrsAlign, { global: { plugins: [vuetify] } });
+    const wrapper = mount(CrsAlign, {
+      props: { viewerId: "viewer_1" },
+      global: { provide: viewerProvide, plugins: [vuetify] },
+    });
     const apply = wrapper.find('[data-testid="crsAlignApplyButton"]');
 
     expect(apply.attributes("disabled")).toBeDefined();
@@ -119,9 +124,12 @@ describe("crs align tool", () => {
   });
 
   test("opening for another item resets points", async () => {
-    const wrapper = mount(CrsAlign, { global: { plugins: [vuetify] } });
+    const wrapper = mount(CrsAlign, {
+      props: { viewerId: "viewer_1" },
+      global: { provide: viewerProvide, plugins: [vuetify] },
+    });
     await fill(wrapper, "crsAlignSource-0", { x: 1, y: 2 });
-    useCrsStore().openCrsAlign({ ...item, data_id: "item-2" });
+    useCrsStore().openCrsAlign({ ...item, data_id: "item-2" }, "viewer_1");
     await flushPromises();
 
     const inputs = wrapper.find('[data-testid="crsAlignSource-0"]').findAll("input");
@@ -132,7 +140,10 @@ describe("crs align tool", () => {
   });
 
   test("closes when its data is deleted", async () => {
-    const wrapper = mount(CrsAlign, { global: { plugins: [vuetify] } });
+    const wrapper = mount(CrsAlign, {
+      props: { viewerId: "viewer_1" },
+      global: { provide: viewerProvide, plugins: [vuetify] },
+    });
     await flushPromises();
 
     expect(useCrsStore().showCrsAlign).toBe(true);

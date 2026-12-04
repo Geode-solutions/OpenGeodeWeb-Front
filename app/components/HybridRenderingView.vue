@@ -10,7 +10,9 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMenuStore } from "@ogw_front/stores/menu";
 import { useQuickColormap } from "@ogw_front/composables/use_quick_colormap";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 const DEFAULT_ELEMENT_HEIGHT = 100;
 
@@ -20,34 +22,52 @@ interface Emits {
 const emit = defineEmits<Emits>();
 
 const container = useTemplateRef("viewer");
-const hybridViewerStore = useHybridViewerStore();
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 const viewerStore = useViewerStore();
 const menuStore = useMenuStore();
 const dataStore = useDataStore();
+const viewersStore = useViewersStore();
 
 const { width: elementWidth, height: elementHeight } = useElementSize(container);
 const { width: windowWidth, height: windowHeight } = useWindowSize();
 
-function debounce<Callback extends (...args: unknown[]) => void>(
-  func: Callback,
-  wait: Milliseconds,
-) {
+// The first change is applied at once, as a panel that shrinks because a viewer was added must not keep the
+// Render of its old size while waiting: the changes that follow (a separator dragged) are applied at the end
+function leadingDebounce(func: () => void, wait: Milliseconds): () => void {
   let timeout: ReturnType<typeof setTimeout> | undefined = undefined;
-  return function executedFunction(...args: Parameters<Callback>): void {
-    function later(): void {
-      clearTimeout(timeout);
-      func(...args);
+  let pending = false;
+  function release(): void {
+    timeout = undefined;
+    if (pending) {
+      pending = false;
+      func();
+      timeout = setTimeout(release, wait);
     }
-    clearTimeout(timeout);
-    timeout = setTimeout(later, wait);
+  }
+  return function executedFunction(): void {
+    if (timeout === undefined) {
+      func();
+      timeout = setTimeout(release, wait);
+      return;
+    }
+    pending = true;
   };
 }
 
-const debouncedResize = debounce(() => {
-  hybridViewerStore.resize(elementWidth.value, elementHeight.value);
+// Reads the size when it is applied: the render window of this viewer follows its own panel
+const debouncedResize = leadingDebounce(() => {
+  void hybridViewerStore.resize(elementWidth.value, elementHeight.value);
 }, DEFAULT_ELEMENT_HEIGHT);
 
+// A viewer added or closed resizes the others: each one is hidden until the image of its new size comes, as its
+// Old image is stretched to the new size meanwhile. A separator dragged shows the view as it goes
+let viewersCount = viewersStore.viewers.length;
 watch([elementWidth, elementHeight, windowWidth, windowHeight], (value) => {
+  if (viewersStore.viewers.length !== viewersCount) {
+    viewersCount = viewersStore.viewers.length;
+    hybridViewerStore.prepareUntilResized();
+  }
   debouncedResize();
 });
 
@@ -63,7 +83,7 @@ onMounted(async () => {
   }
 });
 
-const { pickColormap, quickColormap } = useQuickColormap();
+const { pickColormap, quickColormap } = useQuickColormap(viewerId);
 
 async function handleClick(event: PointerEvent): Promise<void> {
   const { offsetX, offsetY, clientX, clientY } = event;
@@ -85,7 +105,7 @@ async function handleClick(event: PointerEvent): Promise<void> {
     const rect = containerEl.$el.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = elementHeight.value - (event.clientY - rect.top);
-    await viewerStore.set_picked_point(x, y);
+    await viewerStore.set_picked_point(viewerId, x, y);
     return;
   }
 

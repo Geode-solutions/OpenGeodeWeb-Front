@@ -4,6 +4,7 @@ import {
   applyModelBlocksPolyhedronColoring,
   applyModelBlocksVertexColoring,
 } from "./apply_coloring";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelBlocksColor } from "./color";
 import { useModelBlocksCommonStyle } from "./common";
@@ -29,15 +30,15 @@ type UseModelBlocksStyleReturn = {
   ReturnType<typeof useModelBlocksPolyhedronAttribute>;
 
 // oxlint-disable-next-line max-lines-per-function
-export function useModelBlocksStyle(): UseModelBlocksStyleReturn {
+export function useModelBlocksStyle(viewerId: ViewerId): UseModelBlocksStyleReturn {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelBlocksCommonStyle();
-  const modelVisibilityStyle = useModelBlocksVisibility();
-  const modelColorStyle = useModelBlocksColor();
-  const modelBlocksVertexAttribute = useModelBlocksVertexAttribute();
-  const modelBlocksPolyhedronAttribute = useModelBlocksPolyhedronAttribute();
-  const modelBlocksPointsStyle = useModelBlocksPointsStyle();
-  const modelBlocksEdgesStyle = useModelBlocksEdgesStyle();
+  const modelCommonStyle = useModelBlocksCommonStyle(viewerId);
+  const modelVisibilityStyle = useModelBlocksVisibility(viewerId);
+  const modelColorStyle = useModelBlocksColor(viewerId);
+  const modelBlocksVertexAttribute = useModelBlocksVertexAttribute(viewerId);
+  const modelBlocksPolyhedronAttribute = useModelBlocksPolyhedronAttribute(viewerId);
+  const modelBlocksPointsStyle = useModelBlocksPointsStyle(viewerId);
+  const modelBlocksEdgesStyle = useModelBlocksEdgesStyle(viewerId);
 
   async function applyModelBlocksVisibilityStyle(
     modelId: ModelId,

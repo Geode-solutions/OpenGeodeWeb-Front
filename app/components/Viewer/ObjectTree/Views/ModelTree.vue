@@ -2,13 +2,12 @@
 import type { ModelComponentId, ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { ModelTreeItem, TreeRowHoverPayload } from "@ogw_front/types/props/viewer/object_tree";
 import {
+  extractBlockIds,
   extractComponentIds,
-  extractViewerIds,
-  getLeafViewerIds,
+  getLeafBlockIds,
   modelTreeItems,
 } from "@ogw_front/utils/model_tree_items";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
-import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import FetchingData from "@ogw_front/components/FetchingData.vue";
 import type { ModelComponentMenuPayload } from "@ogw_front/utils/treeview";
 import ObjectTreeControls from "@ogw_front/components/Viewer/ObjectTree/Base/Controls.vue";
@@ -19,6 +18,7 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelTree } from "@ogw_front/composables/model_tree";
 import { useTreeFilter } from "@ogw_front/composables/tree_filter";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
   id: ModelId;
@@ -26,13 +26,14 @@ interface Props {
 const { id } = defineProps<Props>();
 
 const { onHoverEnter, onHoverLeave } = useHoverhighlight();
-const hybridViewerStore = useHybridViewerStore();
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 interface Emits {
   "show-menu": [payload: ModelComponentMenuPayload];
 }
 const emit = defineEmits<Emits>();
 
-const treeviewStore = useTreeviewStore();
+const treeviewStore = useTreeviewStore(viewerId);
 const dataStore = useDataStore();
 
 const {
@@ -123,8 +124,8 @@ function handleHoverEnter({ item, immediate = false }: TreeRowHoverPayload<Model
     return;
   }
 
-  const viewerIdsToHover = extractViewerIds(actualItem);
-  onHoverEnter(id, () => viewerIdsToHover, "model", immediate);
+  const blockIdsToHover = extractBlockIds(actualItem);
+  onHoverEnter(id, () => blockIdsToHover, "model", immediate);
 }
 
 function handleHoverLeave(): void {
@@ -186,7 +187,7 @@ function expandAll(): void {
     >
       <template #title="{ item, isLeaf }">
         <ObjectTreeItemLabel
-          :item="item as unknown as DisplayItem"
+          :item="item as unknown as TreeRowHoverPayload['item']"
           :is-leaf="isLeaf"
           :model-id="id"
           show-tooltip
@@ -197,7 +198,7 @@ function expandAll(): void {
 
       <template #append="{ item }">
         <v-btn
-          v-if="getLeafViewerIds(item as unknown as ModelTreeItem).length > 0"
+          v-if="getLeafBlockIds(item as unknown as ModelTreeItem).length > 0"
           icon="ph-target"
           size="medium"
           variant="text"
@@ -205,7 +206,7 @@ function expandAll(): void {
           @click.stop="
             hybridViewerStore.focusCameraOnObject(
               id,
-              getLeafViewerIds(item as unknown as ModelTreeItem),
+              getLeafBlockIds(item as unknown as ModelTreeItem),
             )
           "
         />

@@ -18,6 +18,7 @@ import ViewerOptionsAttributeRangeSelector from "@ogw_front/components/Viewer/Op
 import { fetchAttributeRange } from "@ogw_front/utils/attribute_range";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
   datasetId: DataId;
@@ -33,7 +34,8 @@ interface Emits {
 const emit = defineEmits<Emits>();
 
 const backStore = useBackStore();
-const dataStyleStore = useDataStyleStore();
+const viewerId = useViewerId();
+const dataStyleStore = useDataStyleStore(viewerId);
 const {
   sourceIndex: selectedSourceIndex,
   attributeName,

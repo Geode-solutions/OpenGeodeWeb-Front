@@ -1,14 +1,13 @@
+// Local imports
+import { applyPoints, item, mountWithWells } from "@ogw_tests/unit/helpers/crs_align";
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
-import { ref } from "vue";
-
-// Local imports
-import { applyPoints, item, mountWithWells } from "@ogw_tests/unit/helpers/crs_align";
-import { setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
 import CrsAlign from "@ogw_front/components/CrsAlign.vue";
 import type CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import type GlassCard from "@ogw_front/components/GlassCard.vue";
+import { ref } from "vue";
 import type { useCrs } from "@ogw_front/composables/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -106,8 +105,11 @@ describe("crs align tool scope", () => {
 
   // Data in the same CRS are usually the whole project: a re-align moves this data only by default
   test("re-aligning a georeferenced data defaults to this data only", async () => {
-    useCrsStore().openCrsAlign({ ...item, crs: LAMBERT });
-    const wrapper = mount(CrsAlign, { global: { plugins: [vuetify] } });
+    useCrsStore().openCrsAlign({ ...item, crs: LAMBERT }, "viewer_1");
+    const wrapper = mount(CrsAlign, {
+      props: { viewerId: "viewer_1" },
+      global: { provide: viewerProvide, plugins: [vuetify] },
+    });
     await flushPromises();
 
     expect(wrapper.find('[data-testid="crsAlignScope-one"] input').element).toHaveProperty(

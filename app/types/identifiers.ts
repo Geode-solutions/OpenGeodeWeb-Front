@@ -92,3 +92,5 @@ export type {
   TreeViewId,
   ViewerObjectTyped,
 };
+// A viewer is identified like the data it shows
+export type { ViewerId } from "@ogw_internal/stores/viewers/types";

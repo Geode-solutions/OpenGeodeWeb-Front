@@ -1,6 +1,5 @@
 // Third party imports
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
@@ -10,6 +9,7 @@ import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const mesh_points_schemas = viewer_schemas.opengeodeweb_viewer.mesh.points;
@@ -34,7 +34,7 @@ describe("mesh points", () => {
 
   describe("points visibility", () => {
     test("visibility true", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
@@ -44,7 +44,7 @@ describe("mesh points", () => {
 
       await result;
       const schema = mesh_points_schemas.visibility;
-      const params = { id, visibility };
+      const params = { viewer_id: "viewer_1", id, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -60,7 +60,7 @@ describe("mesh points", () => {
 
   describe("points color", () => {
     test("color red", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
@@ -70,7 +70,7 @@ describe("mesh points", () => {
 
       await result;
       const schema = mesh_points_schemas.color;
-      const params = { id, color };
+      const params = { viewer_id: "viewer_1", id, color };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -86,7 +86,7 @@ describe("mesh points", () => {
 
   describe("points active coloring", () => {
     test("coloring color", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const coloringName = "constant";
       const result = dataStyleStore.setMeshPointsActiveColoring(id, coloringName);
@@ -100,7 +100,7 @@ describe("mesh points", () => {
     });
 
     test("coloring vertex", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshPointsVertexAttributeName(id, default_vertex_attribute.name);
       const coloringName = "vertex";
@@ -117,7 +117,7 @@ describe("mesh points", () => {
 
   describe("points size", () => {
     test("size 20", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const size = 20;
       const spy = vi.spyOn(viewerStore, "request");
@@ -127,7 +127,7 @@ describe("mesh points", () => {
 
       await result;
       const schema = mesh_points_schemas.size;
-      const params = { id, size };
+      const params = { viewer_id: "viewer_1", id, size };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -143,7 +143,7 @@ describe("mesh points", () => {
 
   describe("points vertex attribute", () => {
     test("vertex attribute", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
 
       const spy = vi.spyOn(viewerStore, "request");
@@ -158,6 +158,7 @@ describe("mesh points", () => {
       const schema = mesh_points_schemas.attribute.vertex.attribute;
       const points = getRGBPointsFromPreset(vertex_attribute.colorMap);
       const params = {
+        viewer_id: "viewer_1",
         id,
         name: vertex_attribute.name,
         item: vertex_attribute.item,
@@ -173,7 +174,7 @@ describe("mesh points", () => {
     });
 
     test("stored configs 1 - select attribute points and item 2", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const vertex_attribute = { name: "points", item: 2 };
       await dataStyleStore.setMeshPointsVertexAttributeName(id, vertex_attribute.name);
       await dataStyleStore.setMeshPointsVertexAttributeItem(id, vertex_attribute.item);
@@ -183,7 +184,7 @@ describe("mesh points", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.setMeshPointsVertexAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshPointsVertexAttributeColorMap(id, "budaS");
 
@@ -192,7 +193,7 @@ describe("mesh points", () => {
     });
 
     test("stored configs 3 - select unique_vertices", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.setMeshPointsVertexAttributeName(id, "unique_vertices");
       await dataStyleStore.setMeshPointsVertexAttributeItem(id, 0);
 
@@ -201,7 +202,7 @@ describe("mesh points", () => {
     });
 
     test("stored configs 4 - switch back to points and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const vertex_attribute = { name: "points", item: 2 };
       await dataStyleStore.setMeshPointsVertexAttributeName(id, vertex_attribute.name);
 
@@ -213,7 +214,7 @@ describe("mesh points", () => {
   });
 
   test("points apply default style", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const viewerStore = useViewerStore();
     const result = dataStyleStore.applyMeshPointsStyle(id);
 

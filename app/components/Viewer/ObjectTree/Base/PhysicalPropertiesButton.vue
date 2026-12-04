@@ -5,6 +5,7 @@ import type { ModelId } from "@ogw_front/types/identifiers";
 import { physicalPropertiesViewId } from "@ogw_front/utils/treeview";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
   // The row of the model in the objects tree
@@ -14,7 +15,8 @@ const { model } = defineProps<Props>();
 const modelId = model.id;
 
 const dataStore = useDataStore();
-const treeviewStore = useTreeviewStore();
+const viewerId = useViewerId();
+const treeviewStore = useTreeviewStore(viewerId);
 const physicalProperties = dataStore.refPhysicalProperties(modelId);
 
 // Shown only for a model carrying physical properties

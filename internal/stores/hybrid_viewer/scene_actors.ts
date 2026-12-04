@@ -3,6 +3,7 @@ import { requireRenderWindow, useHybridViewerCore } from "./core";
 import { ACTOR_COLOR } from "./constants";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { LightViewable } from "@ogw_front/types/data";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { base64ToArrayBuffer } from "./base64";
@@ -39,8 +40,13 @@ function createHybridDbEntry(binaryLightViewable: LightViewable, zScale: ZScale)
 }
 
 // The scene z-scaling also applies to actors added after it was set
-async function addSceneActor(hybridDb: HybridDb, dataId: DataId, zScale: ZScale): Promise<void> {
-  const { genericRenderWindow } = useHybridViewerCore();
+async function addSceneActor(
+  viewerId: ViewerId,
+  hybridDb: HybridDb,
+  dataId: DataId,
+  zScale: ZScale,
+): Promise<void> {
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
   if (!genericRenderWindow.value) {
     return;
   }
@@ -62,8 +68,8 @@ async function addSceneActor(hybridDb: HybridDb, dataId: DataId, zScale: ZScale)
   hybridDb[dataId] = entry;
 }
 
-function removeSceneActor(hybridDb: HybridDb, dataId: DataId): void {
-  const { genericRenderWindow } = useHybridViewerCore();
+function removeSceneActor(viewerId: ViewerId, hybridDb: HybridDb, dataId: DataId): void {
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
   if (!hybridDb[dataId]) {
     return;
   }
@@ -74,8 +80,13 @@ function removeSceneActor(hybridDb: HybridDb, dataId: DataId): void {
   Reflect.deleteProperty(hybridDb, dataId);
 }
 
-function setSceneActorVisibility(hybridDb: HybridDb, dataId: DataId, visibility: Visibility): void {
-  const { genericRenderWindow } = useHybridViewerCore();
+function setSceneActorVisibility(
+  viewerId: ViewerId,
+  hybridDb: HybridDb,
+  dataId: DataId,
+  visibility: Visibility,
+): void {
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
   if (!hybridDb[dataId]) {
     return;
   }
@@ -84,8 +95,8 @@ function setSceneActorVisibility(hybridDb: HybridDb, dataId: DataId, visibility:
   renderWindow.render();
 }
 
-function clearSceneActors(hybridDb: HybridDb): void {
-  const { genericRenderWindow } = useHybridViewerCore();
+function clearSceneActors(viewerId: ViewerId, hybridDb: HybridDb): void {
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
   const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
   for (const actor of renderer.getActors()) {
     renderer.removeActor(actor);

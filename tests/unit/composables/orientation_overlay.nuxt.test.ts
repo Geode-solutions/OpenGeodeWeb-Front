@@ -1,6 +1,5 @@
 // oxlint-disable vitest/require-mock-type-parameters
 import { afterEach, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 import {
   hideViewerMarker,
@@ -9,6 +8,7 @@ import {
   withViewerMarker,
 } from "@ogw_front/composables/orientation_overlay";
 import { setOrientationOverlay } from "@ogw_tests/unit/helpers/orientation_overlay";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -23,7 +23,7 @@ describe("orientation marker sent to the viewer", () => {
     setOrientationOverlay(false);
 
     expect(viewerOrientationMarker("compass")).toBe("compass");
-    expect(hideViewerMarkerRequest()).toBeUndefined();
+    expect(hideViewerMarkerRequest("viewer_1")).toBeUndefined();
   });
 
   test("hides the VTK marker after a viewer reset only with the overlay", async () => {
@@ -31,17 +31,17 @@ describe("orientation marker sent to the viewer", () => {
       await Promise.reject(new Error("unknown marker"));
     });
     setOrientationOverlay(false);
-    await hideViewerMarker(request);
+    await hideViewerMarker("viewer_1", request);
 
     expect(request).not.toHaveBeenCalled();
 
     setOrientationOverlay(true);
 
     // An older viewer rejecting the "none" marker does not fail the reset
-    await expect(hideViewerMarker(request)).resolves.toBeUndefined();
+    await expect(hideViewerMarker("viewer_1", request)).resolves.toBeUndefined();
     expect(request).toHaveBeenCalledWith({
       schema: set_orientation_widget,
-      params: { marker: "none" },
+      params: { viewer_id: "viewer_1", marker: "none" },
     });
   });
 
@@ -58,13 +58,13 @@ describe("orientation marker sent to the viewer", () => {
     }
     setOrientationOverlay(false);
 
-    await expect(withViewerMarker("compass", request, capture)).resolves.toBe("image");
+    await expect(withViewerMarker("viewer_1", "compass", request, capture)).resolves.toBe("image");
     expect(calls).toStrictEqual(["capture"]);
 
     calls.length = 0;
     setOrientationOverlay(true);
 
-    await expect(withViewerMarker("compass", request, capture)).resolves.toBe("image");
+    await expect(withViewerMarker("viewer_1", "compass", request, capture)).resolves.toBe("image");
     expect(calls).toStrictEqual(["compass", "capture", "none"]);
   });
 
@@ -77,7 +77,7 @@ describe("orientation marker sent to the viewer", () => {
     setOrientationOverlay(true);
 
     await expect(
-      withViewerMarker("axes", request, async () => {
+      withViewerMarker("viewer_1", "axes", request, async () => {
         await Promise.reject(new Error("capture failed"));
       }),
     ).rejects.toThrow("capture failed");

@@ -13,6 +13,8 @@ import { fetchSources } from "@ogw_front/utils/threshold_sources";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDebounceFn } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
+import { viewerItems } from "@ogw_front/composables/viewer_items";
 
 const DEBOUNCE_DELAY = 100;
 
@@ -23,8 +25,9 @@ const { escapeFunction } = defineProps<Props>();
 
 const show = defineModel<boolean>("show", { default: false });
 const dataStore = useDataStore();
-const hybridViewerStore = useHybridViewerStore();
-const selectedDatasetId = ref<DataId>();
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
+const selectedDatasetId = toRef(hybridViewerStore.thresholdFilter, "selectedDatasetId");
 const sources = ref<AttributeSource[]>([]);
 const thresholds = computed<Threshold[]>(() => {
   if (!selectedDatasetId.value) {
@@ -35,25 +38,22 @@ const thresholds = computed<Threshold[]>(() => {
 const cards = useTemplateRef("cards");
 
 const availableDatasets = computed<DatasetOption[]>(() =>
-  dataStore.items.map((item) => ({
+  viewerItems(viewerId, dataStore.items).map((item) => ({
     title: item.name || item.data_id,
     value: item.data_id,
   })),
 );
 
-async function applyThresholds(): Promise<void> {
-  if (!selectedDatasetId.value) {
-    return;
+watch(availableDatasets, (datasets) => {
+  if (!datasets.some((dataset) => dataset.value === selectedDatasetId.value)) {
+    selectedDatasetId.value = undefined;
   }
-  await hybridViewerStore.setThreshold(
-    [selectedDatasetId.value],
-    thresholds.value
-      .map((threshold) => threshold.thresholdAttribute)
-      .filter((attribute): attribute is ThresholdAttribute => attribute !== undefined),
-  );
-}
+});
 
-const debouncedApply = useDebounceFn(() => applyThresholds(), DEBOUNCE_DELAY);
+const debouncedApply = useDebounceFn(
+  () => hybridViewerStore.applyThresholdFilter(),
+  DEBOUNCE_DELAY,
+);
 
 function addThreshold(): void {
   if (selectedDatasetId.value) {
@@ -83,31 +83,39 @@ async function removeThresholds(): Promise<void> {
   }
 }
 
-watch(selectedDatasetId, async (dataId, previousId) => {
-  if (previousId) {
-    await clearThresholds(previousId);
-  }
-  if (dataId) {
-    sources.value = await fetchSources(dataStore, dataId);
-  } else {
-    sources.value = [];
-  }
-  if (dataId && hybridViewerStore.getThresholds(dataId).length === 0) {
-    hybridViewerStore.addThreshold(dataId);
-  }
-});
+// Immediate: the selected dataset may be the one of a duplicated viewer, selected before the panel exists
+watch(
+  selectedDatasetId,
+  async (dataId, previousId) => {
+    if (previousId) {
+      await clearThresholds(previousId);
+    }
+    if (dataId) {
+      sources.value = await fetchSources(dataStore, dataId);
+    } else {
+      sources.value = [];
+    }
+    if (dataId && hybridViewerStore.getThresholds(dataId).length === 0) {
+      hybridViewerStore.addThreshold(dataId);
+    }
+  },
+  { immediate: true },
+);
 
+// Only the thresholds edited in the panel are applied: those of a project are applied by the viewer
 watch(
   thresholds,
   () => {
-    debouncedApply();
+    if (show.value) {
+      debouncedApply();
+    }
   },
   { deep: true },
 );
 
 watch(show, (visible) => {
   if (visible) {
-    applyThresholds();
+    hybridViewerStore.applyThresholdFilter();
   }
 });
 </script>

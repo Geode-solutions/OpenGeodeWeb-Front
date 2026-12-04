@@ -2,6 +2,7 @@ import type { ColorRGBA, Visibility } from "@geode/opengeodeweb-viewer/schema_ty
 import type { MaybeRefOrGetter, WritableComputedRef } from "vue";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { ColoringType } from "@ogw_front/types/attribute";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBatchStyleModel } from "@ogw_front/composables/batch_style_model";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 
@@ -13,8 +14,8 @@ interface ModelStyle {
 }
 
 // The style of a whole model, applied to the batch of the model then rendered
-export function useModelStyle(modelId: MaybeRefOrGetter<ModelId>): ModelStyle {
-  const dataStyleStore = useDataStyleStore();
+export function useModelStyle(viewerId: ViewerId, modelId: MaybeRefOrGetter<ModelId>): ModelStyle {
+  const dataStyleStore = useDataStyleStore(viewerId);
 
   function visibleComponents(targetId: ModelId): ModelComponentId[] {
     return dataStyleStore.visibleMeshComponents(targetId).value;

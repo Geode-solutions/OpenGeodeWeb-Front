@@ -14,9 +14,11 @@ import {
   getCameraOptions,
 } from "./camera_animation";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { dot } from "@kitware/vtk.js/Common/Core/Math";
 
 function animateCameraOrientation(
+  viewerId: ViewerId,
   orientation: CameraOrientationKey,
   syncRemoteCamera: () => void,
 ): void {
@@ -24,8 +26,8 @@ function animateCameraOrientation(
   if (!config) {
     return;
   }
-  const { genericRenderWindow, is_moving } = useHybridViewerCore();
-  const imageStyle = getImageStyle();
+  const { genericRenderWindow, is_moving } = useHybridViewerCore(viewerId);
+  const imageStyle = getImageStyle(viewerId);
   const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
   const camera = renderer.getActiveCamera();
   const startState = getCameraOptions(camera);

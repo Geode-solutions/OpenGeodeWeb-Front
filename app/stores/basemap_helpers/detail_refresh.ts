@@ -5,6 +5,7 @@ import type { BasemapBuildResponse } from "@geode/opengeodeweb-back/opengeodeweb
 import type { BasemapGrid } from "./builds.js";
 import type { BasemapId } from "@ogw_front/types/identifiers";
 import type { DetailLayers } from "./detail_layers.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useBasemapViewer } from "./viewer.js";
 import { useDebounceFn } from "@vueuse/core";
@@ -24,10 +25,10 @@ const REST_DELAY_MILLISECONDS = 250;
 const DETAIL_NAME = "basemap detail";
 
 // Builds the detail of a view for the basemap shown, unless a newer refresh or base came meanwhile
-function useBuildDetail(detail: DetailMap, layers: DetailLayers): BuildDetail {
+function useBuildDetail(viewerId: ViewerId, detail: DetailMap, layers: DetailLayers): BuildDetail {
   const basemapStore = useBasemapStore();
   const { discardMap } = useBasemapViewer();
-  const { detailRequest } = useDetailView();
+  const { detailRequest } = useDetailView(viewerId);
   const { newRefresh, isObsolete } = detail;
 
   // Shown unless a newer refresh or base came while it was applied
@@ -38,7 +39,7 @@ function useBuildDetail(detail: DetailMap, layers: DetailLayers): BuildDetail {
   ): Promise<void> {
     let sentLayers = "";
     try {
-      sentLayers = await basemapStore.applyBasemap(response, DETAIL_NAME, basemapId);
+      sentLayers = await basemapStore.applyBasemap(response, DETAIL_NAME, { basemapId, viewerId });
     } catch {
       // The request feedback already shows the error: the detail must not stay registered
       await discardMap(response.id, true);
@@ -72,11 +73,15 @@ function useBuildDetail(detail: DetailMap, layers: DetailLayers): BuildDetail {
 }
 
 // The visible area of the basemap at the zoom of the screen, built when the camera rests
-function useDetailRefresh(detail: DetailMap, layers: DetailLayers): DetailRefresh {
+function useDetailRefresh(
+  viewerId: ViewerId,
+  detail: DetailMap,
+  layers: DetailLayers,
+): DetailRefresh {
   const basemapStore = useBasemapStore();
-  const hybridViewerStore = useHybridViewerStore();
-  const { viewportSize, currentView } = useDetailView();
-  const build = useBuildDetail(detail, layers);
+  const hybridViewerStore = useHybridViewerStore(viewerId);
+  const { viewportSize, currentView } = useDetailView(viewerId);
+  const build = useBuildDetail(viewerId, detail, layers);
   const { shown, clear } = detail;
 
   async function refresh(): Promise<void> {

@@ -10,41 +10,82 @@ import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { BlockIds } from "@geode/opengeodeweb-viewer/schema_types";
 import type { CameraOptions } from "./vtk_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { animateCameraOrientation } from "./camera_orientation";
+import { propagateToLinked } from "@ogw_internal/stores/viewers/viewers_port";
+import { reportError } from "@ogw_internal/utils/error_feedback";
+import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
-// Shared via createSharedComposable (rather than merged into the parent hybridViewer store) so sibling slices, e.g. viewport.ts and ruler.ts, can read camera_options/setCamera/syncRemoteCamera directly without importing the parent store and creating a cycle. A Pinia store would work too but its $id/$patch/... properties would leak into the composed store's spread and collapse its inferred type.
-const useHybridViewerCamera = createSharedComposable(() => {
+interface HybridViewerCamera {
+  camera_options: Record<string, unknown>;
+  setCameraOptions: (options: CameraOptions, propagate?: boolean) => Promise<void>;
+  syncRemoteCamera: () => void;
+  syncRemoteCameraAsync: () => Promise<void>;
+  setCamera: (targetCameraOptions: CameraOptions) => void;
+  resetCamera: () => void;
+  focusCameraOnObject: (dataId: DataId, block_ids?: number[]) => Promise<void>;
+  setCameraOrientation: (orientation: string) => void;
+}
+
+const CAMERA_OPTION_KEYS = ["focal_point", "view_up", "position", "view_angle"];
+
+// The camera options of a viewer are empty until its viewer has a camera
+function isCameraOptions(
+  options: Record<string, unknown>,
+): options is CameraOptions & Record<string, unknown> {
+  return CAMERA_OPTION_KEYS.every((key) => key in options);
+}
+
+function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
   const camera_options = reactive<Record<string, unknown>>({});
 
-  async function syncRemoteCameraAsync(): Promise<void> {
-    const { genericRenderWindow, remoteRender } = useHybridViewerCore();
-    const viewerStore = useViewerStore();
-    const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
-    const options_camera = getCameraOptions(renderer.getActiveCamera());
-    await viewerStore.request({
+  // Moves the local and the viewer cameras, then the cameras of the linked viewers, which do not propagate back
+  async function setCameraOptions(options: CameraOptions, propagate = true): Promise<void> {
+    const { genericRenderWindow, remoteRender } = useHybridViewerCore(viewerId);
+    let sentOptions = options;
+    if (genericRenderWindow.value) {
+      const renderer = genericRenderWindow.value.getRenderer();
+      const camera = renderer.getActiveCamera();
+      applyCameraOptions(camera, options);
+      renderer.resetCameraClippingRange();
+      genericRenderWindow.value.getRenderWindow().render();
+      sentOptions = getCameraOptions(camera);
+    }
+    await useViewerStore().request({
       schema: viewer_schemas.opengeodeweb_viewer.viewer.update_camera,
-      params: { camera_options: options_camera },
+      params: { viewer_id: viewerId, camera_options: sentOptions },
     });
     await remoteRender();
-    Object.assign(camera_options, options_camera);
+    Object.assign(camera_options, sentOptions);
+    if (propagate) {
+      await propagateToLinked(viewerId);
+    }
   }
 
-  function performSyncRemoteCamera(): void {
-    // oxlint-disable-next-line promise/prefer-await-to-then -- fire-and-forget inside a sync caller; see codebase convention in global_attribute_style.ts.
-    syncRemoteCameraAsync().catch(() => undefined);
+  async function syncRemoteCameraAsync(): Promise<void> {
+    const { genericRenderWindow } = useHybridViewerCore(viewerId);
+    const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
+    await setCameraOptions(getCameraOptions(renderer.getActiveCamera()));
   }
 
   function syncRemoteCamera(): void {
-    performSyncRemoteCamera();
+    // Fire-and-forget inside a sync caller: a failure is reported to the user, never ignored
+    void (async (): Promise<void> => {
+      try {
+        await syncRemoteCameraAsync();
+      } catch (error) {
+        reportError(`camera sync of ${viewerId}`, error);
+      }
+    })();
   }
 
-  function performSetCamera(targetCameraOptions: CameraOptions): void {
-    const { genericRenderWindow, is_moving } = useHybridViewerCore();
-    const imageStyle = getImageStyle();
+  function setCamera(targetCameraOptions: CameraOptions): void {
+    const { genericRenderWindow, is_moving } = useHybridViewerCore(viewerId);
+    const imageStyle = getImageStyle(viewerId);
     const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
     const camera = renderer.getActiveCamera();
     const startState = getCameraOptions(camera);
@@ -71,17 +112,13 @@ const useHybridViewerCamera = createSharedComposable(() => {
         const renderWindow = requireRenderWindow(genericRenderWindow).getRenderWindow();
         renderWindow.render();
         is_moving.value = false;
-        performSyncRemoteCamera();
+        syncRemoteCamera();
       },
     });
   }
 
-  function setCamera(targetCameraOptions: CameraOptions): void {
-    performSetCamera(targetCameraOptions);
-  }
-
   function resetCamera(): void {
-    const { genericRenderWindow } = useHybridViewerCore();
+    const { genericRenderWindow } = useHybridViewerCore(viewerId);
     const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
     renderer.resetCamera();
     const renderWindow = requireRenderWindow(genericRenderWindow).getRenderWindow();
@@ -89,12 +126,9 @@ const useHybridViewerCamera = createSharedComposable(() => {
     syncRemoteCamera();
   }
 
-  async function performFocusCameraOnObject(
-    dataId: DataId,
-    block_ids: BlockIds = [],
-  ): Promise<void> {
-    const { genericRenderWindow } = useHybridViewerCore();
-    const { hybridDb } = useHybridViewerScene();
+  async function focusCameraOnObject(dataId: DataId, block_ids: BlockIds = []): Promise<void> {
+    const { genericRenderWindow } = useHybridViewerCore(viewerId);
+    const { hybridDb } = useHybridViewerScene(viewerId);
     if (!hybridDb[dataId]) {
       return;
     }
@@ -117,19 +151,16 @@ const useHybridViewerCamera = createSharedComposable(() => {
     renderer.resetCamera(bounds);
     const targetOptions = getCameraOptions(camera);
     applyCameraOptions(camera, startOptions);
-    performSetCamera(targetOptions);
-  }
-
-  async function focusCameraOnObject(dataId: DataId, block_ids: BlockIds = []): Promise<void> {
-    await performFocusCameraOnObject(dataId, block_ids);
+    setCamera(targetOptions);
   }
 
   function setCameraOrientation(orientation: CameraOrientationKey): void {
-    animateCameraOrientation(orientation, performSyncRemoteCamera);
+    animateCameraOrientation(viewerId, orientation, syncRemoteCamera);
   }
 
   return {
     camera_options,
+    setCameraOptions,
     syncRemoteCamera,
     syncRemoteCameraAsync,
     setCamera,
@@ -137,22 +168,31 @@ const useHybridViewerCamera = createSharedComposable(() => {
     focusCameraOnObject,
     setCameraOrientation,
   };
-});
+}
+
+// One instance per viewer, see runInViewerScope
+function useHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
+  return runInViewerScope(viewerId, "hybridViewerCamera", () => createHybridViewerCamera(viewerId));
+}
 
 interface CameraSnapshot {
   zScale?: ZScale;
   camera_options?: CameraOptions;
 }
 
-async function applySnapshot(snapshot: CameraSnapshot | undefined): Promise<void> {
+// Each viewer restores its own z-scaling: the linked viewers have theirs in the snapshot
+async function applySnapshot(
+  viewerId: ViewerId,
+  snapshot: CameraSnapshot | undefined,
+): Promise<void> {
   if (!snapshot) {
     return;
   }
   if (typeof snapshot.zScale === "number") {
-    await useHybridViewerScene().setZScaling(snapshot.zScale);
+    await useHybridViewerScene(viewerId).setZScaling(snapshot.zScale, false);
   }
   if (snapshot.camera_options) {
-    useHybridViewerCamera().setCamera(snapshot.camera_options);
+    useHybridViewerCamera(viewerId).setCamera(snapshot.camera_options);
   }
 }
 export {
@@ -163,5 +203,5 @@ export {
   applyCameraOptions,
   centerCameraOnPosition,
 } from "./camera_helpers";
-export { applySnapshot, useHybridViewerCamera };
-export type { CameraSnapshot };
+export { applySnapshot, isCameraOptions, useHybridViewerCamera };
+export type { CameraSnapshot, HybridViewerCamera };

@@ -15,16 +15,18 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
 const MODEL_GEODE_ID = "00000000-0000-0000-0000-000000000001";
 const BLOCK_ID = "00000000-0000-0000-0000-000000000010";
 const SURFACE_ID = "00000000-0000-0000-0000-000000000020";
-const BLOCK_VIEWER_ID = 2;
-const SURFACE_VIEWER_ID = 1;
+const BLOCK_BLOCK_ID = 2;
+const SURFACE_BLOCK_ID = 1;
 const IMPLICIT_MIN = -11.5;
 const IMPLICIT_MAX = 6.75;
+const VIEWER_ID = "viewer_1";
 const backSchemas = back_schemas.opengeodeweb_back;
 const viewerSchemas = viewer_schemas.opengeodeweb_viewer;
 
@@ -38,7 +40,7 @@ function modelItemPayload(
       geode_id: SURFACE_ID,
       name: "Surface 0",
       type: "Surface",
-      viewer_id: SURFACE_VIEWER_ID,
+      block_id: SURFACE_BLOCK_ID,
       is_active: true,
     },
   ];
@@ -47,7 +49,7 @@ function modelItemPayload(
       geode_id: BLOCK_ID,
       name: "Block 0",
       type: "Block",
-      viewer_id: BLOCK_VIEWER_ID,
+      block_id: BLOCK_BLOCK_ID,
       is_active: true,
     });
   }
@@ -79,8 +81,13 @@ function setupBackAndViewerMocks(attributesByComponentId: Record<string, string[
 } {
   const backStore = useBackStore();
   const dataStore = useDataStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const hybridViewerStore = useHybridViewerStore(VIEWER_ID);
   const viewerStore = useViewerStore();
+  // Viewer 1 is shown, without asking the viewer
+  useViewersStore().$patch((state) => {
+    state.viewers = [{ id: VIEWER_ID, name: "Viewer 1", view_id: "view_1" }];
+    state.contents = { [VIEWER_ID]: [] };
+  });
 
   const backRequest = vi.fn<BackRequestFn>(({ schema, params }) => {
     if (schema.$id === backSchemas.model_component_vertex_attribute_names.$id) {
@@ -105,6 +112,9 @@ function setupBackAndViewerMocks(attributesByComponentId: Record<string, string[
   backStore.request = mockAs<typeof backStore.request>(backRequest);
   viewerStore.request = mockAs<typeof viewerStore.request>(viewerRequest);
   dataStore.registerObject = mockAs<typeof dataStore.registerObject>(resolveNothing());
+  dataStore.isRegistered = mockAs<typeof dataStore.isRegistered>(
+    vi.fn<() => boolean>().mockReturnValue(true),
+  );
   dataStore.addComponentRelations =
     mockAs<typeof dataStore.addComponentRelations>(resolveNothing());
   dataStore.addPhysicalProperties =
@@ -119,13 +129,13 @@ describe("implicit model default attribute style on import", () => {
 
   beforeEach(async () => {
     await useDataStore().clear();
-    await useDataStyleStore().clear();
+    await useDataStyleStore(VIEWER_ID).clear();
   });
 
   test("activates geode_implicit_attribute with implicit colormap on ImplicitStructuralModel blocks", async () => {
     const modelId = "implicit-structural-model";
     const { viewerRequest } = setupBackAndViewerMocks({ [BLOCK_ID]: [IMPLICIT_ATTRIBUTE_NAME] });
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore(VIEWER_ID);
 
     await importItem(modelItemPayload(modelId, "ImplicitStructuralModel", true));
 
@@ -144,8 +154,9 @@ describe("implicit model default attribute style on import", () => {
     expect(viewerRequest).toHaveBeenCalledWith({
       schema: viewerSchemas.model.blocks.attribute.vertex.attribute,
       params: {
+        viewer_id: VIEWER_ID,
         id: modelId,
-        block_ids: [BLOCK_VIEWER_ID],
+        block_ids: [BLOCK_BLOCK_ID],
         name: IMPLICIT_ATTRIBUTE_NAME,
         item: 0,
         points: [...getRGBPointsFromPreset("implicit")],
@@ -161,7 +172,7 @@ describe("implicit model default attribute style on import", () => {
     const { viewerRequest } = setupBackAndViewerMocks({
       [SURFACE_ID]: [IMPLICIT_ATTRIBUTE_NAME],
     });
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore(VIEWER_ID);
 
     await importItem(modelItemPayload(modelId, "ImplicitCrossSection", false));
 
@@ -179,8 +190,9 @@ describe("implicit model default attribute style on import", () => {
     expect(viewerRequest).toHaveBeenCalledWith({
       schema: viewerSchemas.model.surfaces.attribute.vertex.attribute,
       params: {
+        viewer_id: VIEWER_ID,
         id: modelId,
-        block_ids: [SURFACE_VIEWER_ID],
+        block_ids: [SURFACE_BLOCK_ID],
         name: IMPLICIT_ATTRIBUTE_NAME,
         item: 0,
         points: [...getRGBPointsFromPreset("implicit")],
@@ -194,7 +206,7 @@ describe("implicit model default attribute style on import", () => {
   test("keeps constant coloring when an implicit model has no geode_implicit_attribute", async () => {
     const modelId = "implicit-without-attribute";
     setupBackAndViewerMocks({ [SURFACE_ID]: ["unique vertices"] });
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore(VIEWER_ID);
 
     await importItem(modelItemPayload(modelId, "ImplicitCrossSection", false));
 
@@ -205,7 +217,7 @@ describe("implicit model default attribute style on import", () => {
   test("keeps constant coloring on non-implicit models even if they carry geode_implicit_attribute", async () => {
     const modelId = "explicit-brep";
     const { backRequest } = setupBackAndViewerMocks({ [BLOCK_ID]: [IMPLICIT_ATTRIBUTE_NAME] });
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore(VIEWER_ID);
 
     await importItem(modelItemPayload(modelId, "BRep", true));
 

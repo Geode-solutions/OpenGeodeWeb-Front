@@ -19,6 +19,7 @@ import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwi
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
   modelId: ModelId;
@@ -27,8 +28,9 @@ interface Props {
 }
 const { modelId, targets, referenceComponentId = undefined } = defineProps<Props>();
 
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const viewerId = useViewerId();
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
 
 // Each component type exposes its own edges functions in the data style store
 const EDGES_STYLES = {

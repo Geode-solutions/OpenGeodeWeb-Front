@@ -10,6 +10,7 @@ import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { ComponentStyleFunctions } from "./visibility_dispatch";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { dispatchToComponentTypes } from "./visibility";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
@@ -92,7 +93,10 @@ async function applyAttributeAccessors(
 }
 
 // oxlint-disable-next-line max-lines-per-function
-function useModelColorStyle(componentStyleFunctions: ComponentStyleFunctions): {
+function useModelColorStyle(
+  viewerId: ViewerId,
+  componentStyleFunctions: ComponentStyleFunctions,
+): {
   getModelColor: (modelId: ModelId) => ColorRGBA | undefined;
   getModelActiveColoring: (modelId: ModelId) => unknown;
   getModelComponentColor: (modelId: ModelId, componentId: ModelComponentId) => unknown;
@@ -127,8 +131,8 @@ function useModelColorStyle(componentStyleFunctions: ComponentStyleFunctions): {
   ) => Promise<unknown[]>;
 } {
   const dataStore = useDataStore();
-  const dataStyleState = useDataStyleState();
-  const modelCommonStyle = useModelCommonStyle();
+  const dataStyleState = useDataStyleState(viewerId);
+  const modelCommonStyle = useModelCommonStyle(viewerId);
   // oxlint-disable-next-line no-unsafe-type-assertion -- componentStyleFunctions is a dynamic dispatch table typed any by design; see ComponentStyleFunctions comment above.
   const Surface = componentStyleFunctions.Surface as DynamicStyleFunctions;
   // oxlint-disable-next-line no-unsafe-type-assertion -- componentStyleFunctions is a dynamic dispatch table typed any by design; see ComponentStyleFunctions comment above.

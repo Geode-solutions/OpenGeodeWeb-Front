@@ -1,12 +1,8 @@
 // Third party imports
 // oxlint-disable-next-line no-unassigned-import
 import "@kitware/vtk.js/Rendering/OpenGL/Profiles/Geometry";
-import type { Coordinate } from "@ogw_front/types/geometry";
-import type { Pixels } from "@ogw_front/types/ui";
-import type { Vector3 } from "@kitware/vtk.js/types";
-import { connectImageStream } from "@kitware/vtk.js/Rendering/Misc/RemoteView";
-import { initWebSocketClient } from "@ogw_internal/utils/ws_client";
-import opengeodeweb_viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+
+import type { JsonRpcSchema, RequestHandlers, ResponseOf } from "@ogw_shared/utils/types.js";
 
 // Local imports
 import { type LaunchArgs, useInfraStore } from "@ogw_front/stores/infra";
@@ -22,11 +18,15 @@ import {
   showRenderingWarnings,
 } from "./viewer_helpers/actions.js";
 import { useMicroserviceVersion, useRequestCounter } from "@ogw_internal/stores/microservice";
-import { Status } from "@ogw_front/utils/status";
-import { afterViewerReset } from "@ogw_front/composables/viewer_reset";
-
-import type { JsonRpcSchema, RequestHandlers, ResponseOf } from "@ogw_shared/utils/types.js";
+import type { Coordinate } from "@ogw_front/types/geometry";
+import type { Pixels } from "@ogw_front/types/ui";
 import type { RpcClient } from "@ogw_shared/utils/call_raw.js";
+import { Status } from "@ogw_front/utils/status";
+import type { Vector3 } from "@kitware/vtk.js/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { connectImageStream } from "@kitware/vtk.js/Rendering/Misc/RemoteView";
+import { initWebSocketClient } from "@ogw_internal/utils/ws_client";
+import { loadViewersStore } from "@ogw_internal/stores/viewers/load_store";
 
 interface ViewSize {
   width: Pixels;
@@ -49,13 +49,15 @@ export const useViewerStore = defineStore(
     const client = ref<RpcClient>({} as RpcClient);
     const config = ref<unknown>(undefined);
     const picking_mode = ref(false);
+    // The viewer the point was picked in
+    const picked_viewer_id = ref<ViewerId | undefined>(undefined);
     const picked_point = ref<PickedPoint>({
       x: undefined,
       y: undefined,
       z: undefined,
     });
-    // Pixel size of the remote rendering view, as sent to the server by RemoteView.resize()
-    const view_size = ref<ViewSize>({ width: 0, height: 0 });
+    // Pixel size of the remote rendering view of each viewer, as sent to the server by RemoteView.resize()
+    const view_sizes = ref<Record<ViewerId, ViewSize>>({});
     const { request_counter, is_busy, start_request, stop_request } = useRequestCounter();
     const status = ref(Status.NOT_CONNECTED);
     // The viewer warnings are shown once, not again on each reconnection
@@ -73,8 +75,16 @@ export const useViewerStore = defineStore(
     function toggle_picking_mode(value: boolean): void {
       picking_mode.value = value;
     }
-    function set_view_size(width: Pixels, height: Pixels): void {
-      view_size.value = { width, height };
+    function set_view_size(viewerId: ViewerId, width: Pixels, height: Pixels): void {
+      view_sizes.value[viewerId] = { width, height };
+    }
+    // A closed viewer keeps no size
+    function forget_view_size(viewerId: ViewerId): void {
+      Reflect.deleteProperty(view_sizes.value, viewerId);
+    }
+    // 0×0 while the view of the viewer is not sized yet
+    function view_size_of(viewerId: ViewerId): ViewSize {
+      return view_sizes.value[viewerId] ?? { width: 0, height: 0 };
     }
     // oxlint-disable-next-line unicorn/consistent-function-scoping
     async function request<Schema extends JsonRpcSchema>(
@@ -91,12 +101,21 @@ export const useViewerStore = defineStore(
       const result = await callViewer(microservice, args, callbacks);
       return result;
     }
-    async function pick_world_position(x: Coordinate, y: Coordinate): Promise<Vector3> {
-      const position = await pickWorldPosition(request, x, y);
+    async function pick_world_position(
+      viewerId: ViewerId,
+      x: Coordinate,
+      y: Coordinate,
+    ): Promise<Vector3> {
+      const position = await pickWorldPosition(request, viewerId, x, y);
       return position;
     }
-    async function set_picked_point(x: Coordinate, y: Coordinate): Promise<void> {
-      const [world_x, world_y, world_z] = await pick_world_position(x, y);
+    async function set_picked_point(
+      viewerId: ViewerId,
+      x: Coordinate,
+      y: Coordinate,
+    ): Promise<void> {
+      const [world_x, world_y, world_z] = await pick_world_position(viewerId, x, y);
+      picked_viewer_id.value = viewerId;
       picked_point.value = { x: world_x, y: world_y, z: world_z };
     }
     async function ws_connect(): Promise<void> {
@@ -119,13 +138,9 @@ export const useViewerStore = defineStore(
           connectImageStream(client.value.getConnection().getSession());
           // oxlint-disable-next-line no-unsafe-type-assertion -- endBusy is not part of the RpcClient type.
           (client.value as unknown as { endBusy: () => void }).endBusy();
-          const schema = opengeodeweb_viewer_schemas.opengeodeweb_viewer.viewer.reset_visualization;
-          const timeout = undefined;
-          await request({
-            schema,
-            timeout,
-          });
-          await afterViewerReset(request);
+          // The project starts from viewer_1 alone, whatever viewers the viewer still holds
+          const viewersStore = await loadViewersStore();
+          await viewersStore.resetViewers();
           status.value = Status.CONNECTED;
         } catch (error) {
           status.value = Status.NOT_CONNECTED;
@@ -153,8 +168,11 @@ export const useViewerStore = defineStore(
       config,
       picking_mode,
       picked_point,
-      view_size,
+      picked_viewer_id,
+      view_sizes,
       set_view_size,
+      view_size_of,
+      forget_view_size,
       request_counter,
       status,
       protocol,
@@ -176,7 +194,7 @@ export const useViewerStore = defineStore(
   },
   {
     share: {
-      omit: ["status", "client", "view_size"],
+      omit: ["status", "client", "view_sizes"],
     },
   },
 );

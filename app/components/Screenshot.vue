@@ -14,6 +14,7 @@ import fileDownload from "js-file-download";
 import { useClipboardItems } from "@vueuse/core";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { withViewerMarker } from "@ogw_front/composables/orientation_overlay";
 
@@ -48,8 +49,11 @@ const output_extension = ref<ViewerTakeScreenshotParams["output_extension"]>("pn
 const include_background = ref<boolean>(true);
 const include_ui = ref<boolean>(false);
 const screenshot_type = ref<string>("file");
-const { screenshot_size, displayed_size, resetSize, setWidth, setHeight } =
-  useScreenshotSize(include_ui);
+const viewerId = useViewerId();
+const { screenshot_size, displayed_size, resetSize, setWidth, setHeight } = useScreenshotSize(
+  viewerId,
+  include_ui,
+);
 
 const { copy } = useClipboardItems();
 
@@ -78,11 +82,12 @@ async function deliverScreenshot(
   }
 }
 
-async function takeSceneScreenshot(currentFilename: FileName): Promise<void> {
+async function takeViewerScreenshot(currentFilename: FileName): Promise<void> {
   const viewerStore = useViewerStore();
-  const dataStyleStore = useDataStyleStore();
+  const dataStyleStore = useDataStyleStore(viewerId);
   const schema = viewer_schemas.opengeodeweb_viewer.viewer.take_screenshot;
   const params = {
+    viewer_id: viewerId,
     filename: currentFilename,
     output_extension: output_extension.value,
     include_background: include_background.value,
@@ -90,6 +95,7 @@ async function takeSceneScreenshot(currentFilename: FileName): Promise<void> {
   };
   // The front orientation overlay is not part of the viewer image: the viewer draws its marker for the capture
   await withViewerMarker(
+    viewerId,
     dataStyleStore.sceneStyle.orientation_widget,
     (args) => viewerStore.request(args),
     async () => {
@@ -161,7 +167,7 @@ async function takeScreenshot(): Promise<void> {
     await nextTick();
     await takeUiScreenshot(currentFilename);
   } else {
-    await takeSceneScreenshot(currentFilename);
+    await takeViewerScreenshot(currentFilename);
     show.value = false;
   }
 }

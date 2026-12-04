@@ -8,15 +8,15 @@ import { useHybridViewerRuler } from "@ogw_internal/stores/hybrid_viewer/ruler";
 
 describe("ruler hover highlight", () => {
   beforeEach(() => {
-    const highlight = useHybridViewerHighlight();
+    const highlight = useHybridViewerHighlight("viewer_1");
     vi.spyOn(highlight, "clearHoverHighlight").mockReturnValue();
     highlight.is_hover_highlight.value = true;
     highlight.hover_highlight_field_type.value = "CELL";
   });
 
   test("leaves the user hover highlight untouched without snap", async () => {
-    const { is_hover_highlight, hover_highlight_field_type } = useHybridViewerHighlight();
-    const ruler = useHybridViewerRuler();
+    const { is_hover_highlight, hover_highlight_field_type } = useHybridViewerHighlight("viewer_1");
+    const ruler = useHybridViewerRuler("viewer_1");
 
     ruler.is_ruler_active.value = true;
     await nextTick();
@@ -26,8 +26,8 @@ describe("ruler hover highlight", () => {
   });
 
   test("snaps on points, then restores the user hover highlight", async () => {
-    const { is_hover_highlight, hover_highlight_field_type } = useHybridViewerHighlight();
-    const ruler = useHybridViewerRuler();
+    const { is_hover_highlight, hover_highlight_field_type } = useHybridViewerHighlight("viewer_1");
+    const ruler = useHybridViewerRuler("viewer_1");
 
     ruler.is_ruler_active.value = true;
     ruler.ruler_snap.value = true;

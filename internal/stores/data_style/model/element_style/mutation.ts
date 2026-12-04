@@ -4,11 +4,12 @@ import { useModelCommonStyle } from "@ogw_internal/stores/data_style/model/commo
 
 // The type style is updated too when every component of the type is targeted
 export function useElementStyleMutation({
+  viewerId,
   type,
   element,
 }: ElementStyleConfig): ElementStyleMutation {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelCommonStyle();
+  const modelCommonStyle = useModelCommonStyle(viewerId);
 
   return async (modelId, componentIds, values) => {
     const tasks = [

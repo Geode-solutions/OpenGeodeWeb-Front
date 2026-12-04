@@ -6,13 +6,6 @@ import type {
   AttributeRangeMinimum,
   ColorRGBA,
 } from "@geode/opengeodeweb-viewer/schema_types";
-import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
-import type { MeshId } from "@ogw_front/types/identifiers";
-import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
-// Third party imports
-import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import {
@@ -20,10 +13,18 @@ import {
   useMeshPolygonsPolygonAttributeConfigValues,
   useMeshPolygonsPolygonAttributeConfigWriter,
 } from "./polygon_config";
+import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
+import type { MeshId } from "@ogw_front/types/identifiers";
 import type { UseMeshPolygonsPolygonAttributeStyleReturn } from "./polygon_attribute";
+import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+// Third party imports
+import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
+import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
 import { useAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/time_step";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const attributeNamesSchema = back_schemas.opengeodeweb_back.polygon_attribute_names;
@@ -31,8 +32,11 @@ const meshPolygonsPolygonAttributeSchemas =
   viewer_schemas.opengeodeweb_viewer.mesh.polygons.attribute.polygon;
 
 // oxlint-disable-next-line max-lines-per-function
-function useMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAttributeStyleReturn {
-  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } = useAttributeTimeStepStyle();
+function useMeshPolygonsPolygonAttributeStyle(
+  viewerId: ViewerId,
+): UseMeshPolygonsPolygonAttributeStyleReturn {
+  const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
+    useAttributeTimeStepStyle(viewerId);
   const viewerStore = useViewerStore();
   const {
     meshPolygonsPolygonAttribute,
@@ -40,14 +44,14 @@ function useMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAttribute
     meshPolygonsPolygonAttributeLastItem,
     meshPolygonsPolygonAttributeItem,
     meshPolygonsPolygonAttributeStoredConfig,
-  } = useMeshPolygonsPolygonAttributeConfig();
+  } = useMeshPolygonsPolygonAttributeConfig(viewerId);
   const {
     meshPolygonsPolygonAttributeRange,
     meshPolygonsPolygonAttributeColorMap,
     meshPolygonsPolygonAttributeNoDataColor,
-  } = useMeshPolygonsPolygonAttributeConfigValues();
+  } = useMeshPolygonsPolygonAttributeConfigValues(viewerId);
   const { mutateMeshPolygonsPolygonStyle, setMeshPolygonsPolygonAttributeStoredConfig } =
-    useMeshPolygonsPolygonAttributeConfigWriter();
+    useMeshPolygonsPolygonAttributeConfigWriter(viewerId);
   function meshPolygonsPolygonAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
@@ -79,6 +83,7 @@ function useMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAttribute
     const points = [...getRGBPointsFromPreset(colorMap)];
     const schema = meshPolygonsPolygonAttributeSchemas.attribute;
     const params = {
+      viewer_id: viewerId,
       id: meshId,
       name: seriesArrayName(meshId, attributeNamesSchema.$id, name),
       item,

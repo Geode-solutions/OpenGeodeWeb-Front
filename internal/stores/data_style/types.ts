@@ -32,25 +32,26 @@ interface ModelComponentStyle extends StyleValues {
   id_component: ModelComponentId;
 }
 
-type SceneFontFamily = "arial" | "courier" | "times";
-type SceneOrientationWidget = "axes" | "compass";
+type ViewerFontFamily = "arial" | "courier" | "times";
+type ViewerOrientationWidget = "axes" | "compass";
 
-interface SceneStyle {
+interface ViewerStyle {
   id: "scene";
   background_color: ColorRGBA;
   text: {
     color: ColorRGBA;
-    font_family: SceneFontFamily;
+    font_family: ViewerFontFamily;
   };
-  orientation_widget: SceneOrientationWidget;
+  orientation_widget: ViewerOrientationWidget;
 }
 
 export type {
   ModelComponentStyle,
   ModelComponentTypeStyle,
   ObjectStyle,
-  SceneFontFamily,
-  SceneOrientationWidget,
-  SceneStyle,
+  ViewerFontFamily,
+  ViewerOrientationWidget,
+  ViewerStyle,
   StyleValues,
 };
+export type { ViewerId } from "@ogw_front/types/identifiers";

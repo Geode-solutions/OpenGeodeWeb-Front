@@ -14,6 +14,7 @@ import {
 } from "@ogw_internal/database/accessors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentType } from "@ogw_front/types/model";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import merge from "lodash/merge";
 
@@ -31,12 +32,12 @@ interface DataStyleStateApi extends SharedState {
 }
 
 // oxlint-disable-next-line max-lines-per-function
-export function useDataStyleState(): DataStyleStateApi {
+export function useDataStyleState(viewerId: ViewerId): DataStyleStateApi {
   const dataStyleTable = dataStyleDb();
   const modelComponentDataStyleTable = componentDataStyleDb();
   const modelComponentTypeDataStyleTable = componentTypeDataStyleDb();
 
-  const state = getSharedState();
+  const state = getSharedState(viewerId);
   const { styles, modelComponentTypeStyles, componentStyles } = state;
 
   const objectVisibility = computed(() => (objectId: DataId): boolean | undefined => {
@@ -69,10 +70,10 @@ export function useDataStyleState(): DataStyleStateApi {
     state.updateStyleCache(objectId, styleValues);
     const currentStyle = getStyle(objectId);
     merge(currentStyle, styleValues);
-    const savedId = await dataStyleTable.put(
-      structuredClone({ ...toRaw(currentStyle), data_id: objectId }),
+    await dataStyleTable.put(
+      structuredClone({ ...toRaw(currentStyle), data_id: objectId, viewer_id: viewerId }),
     );
-    return savedId;
+    return objectId;
   }
 
   function getComponentStyle(modelId: ModelId, componentId: ModelComponentId): ModelComponentStyle {
@@ -88,12 +89,13 @@ export function useDataStyleState(): DataStyleStateApi {
     return merge({ coloring: {} }, modelComponentTypeStyles.value[cacheKey]);
   }
 
+  // Deletes the styles of this viewer only: the other viewers keep theirs
   async function clear(): Promise<void> {
     await Promise.all([
-      dataStyleTable.clear(),
-      modelComponentDataStyleTable.clear(),
-      modelComponentTypeDataStyleTable.clear(),
-      sceneStyleDb().clear(),
+      dataStyleTable.where("viewer_id").equals(viewerId).delete(),
+      modelComponentDataStyleTable.where("viewer_id").equals(viewerId).delete(),
+      modelComponentTypeDataStyleTable.where("viewer_id").equals(viewerId).delete(),
+      sceneStyleDb().delete(viewerId),
     ]);
     modelComponentTypeStyles.value = {};
     componentStyles.value = {};

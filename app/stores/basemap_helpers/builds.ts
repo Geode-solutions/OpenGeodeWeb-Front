@@ -9,9 +9,9 @@ import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { Extent } from "./extent.js";
 import type { Ref } from "vue";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The grid of the basemap shown, and the height it lies at
 interface BasemapGrid extends Pick<BasemapBuildResponse, "bounds" | "columns" | "zoom"> {
@@ -40,7 +40,6 @@ function useBasemapBuilds(
   const { maps, hidden, built, layersParams, applyLayers, applyBasemap } = layers;
   const backStore = useBackStore();
   const crsStore = useCrsStore();
-  const hybridViewerStore = useHybridViewerStore();
   const { discardMap } = useBasemapViewer();
   const basemapId = ref<BasemapId | undefined>(undefined);
   // The detail store compares its resolution with the screen
@@ -79,7 +78,7 @@ function useBasemapBuilds(
       return;
     }
     await discardMap(id, true);
-    await hybridViewerStore.remoteRender();
+    await renderEveryViewer();
   }
 
   async function display(build: BasemapBuildNumber, extent: Extent, crs: CRS): Promise<void> {
@@ -130,7 +129,7 @@ function useBasemapBuilds(
       await applyLayers(response.id);
     }
     // Always render: the first build has no previous basemap whose removal would render
-    await hybridViewerStore.remoteRender();
+    await renderEveryViewer();
   }
 
   async function rebuild(): Promise<void> {

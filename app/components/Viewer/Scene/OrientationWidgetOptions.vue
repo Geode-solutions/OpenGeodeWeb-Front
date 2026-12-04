@@ -1,19 +1,21 @@
 <script setup lang="ts">
 import type { MenuItemIndex } from "@ogw_front/types/ui";
-import type { SceneOrientationWidget } from "@ogw_internal/stores/data_style/types";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
+import type { ViewerOrientationWidget } from "@ogw_internal/stores/data_style/types";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
   index: MenuItemIndex;
 }
 const { index } = defineProps<Props>();
 
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const viewerId = useViewerId();
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
 
-const orientationWidget = computed<SceneOrientationWidget>({
+const orientationWidget = computed<ViewerOrientationWidget>({
   get: () => dataStyleStore.sceneStyle.orientation_widget,
   set: async (marker) => {
     await dataStyleStore.setSceneOrientationWidget(marker);

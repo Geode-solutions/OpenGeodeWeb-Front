@@ -1,6 +1,3 @@
-// Third party imports
-import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-
 // Local imports
 import {
   SLEEP_MS,
@@ -9,6 +6,8 @@ import {
   model_corners_schemas,
   sleep,
 } from "@ogw_tests/integration/stores/data_style/model/corners_helpers";
+// Third party imports
+import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { Status } from "@ogw_front/utils/status";
 import { cleanupBackend } from "@ogw_server/utils/cleanup";
@@ -30,11 +29,11 @@ describe("model corners", () => {
 
   describe("corners visibility", () => {
     test("visibility false", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const corner_ids = await dataStore.getCornersGeodeIds(id);
-      const corner_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, corner_ids);
+      const corner_block_ids = await dataStore.getMeshComponentsBlockIds(id, corner_ids);
       const visibility = false;
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
@@ -45,7 +44,7 @@ describe("model corners", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_corners_schemas.visibility;
-      const params = { id, block_ids: corner_viewer_ids, visibility };
+      const params = { viewer_id: "viewer_1", id, block_ids: corner_block_ids, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -65,11 +64,11 @@ describe("model corners", () => {
 
   describe("corner color", () => {
     test("color red", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const corner_ids = await dataStore.getCornersGeodeIds(id);
-      const corner_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, corner_ids);
+      const corner_block_ids = await dataStore.getMeshComponentsBlockIds(id, corner_ids);
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
@@ -80,7 +79,13 @@ describe("model corners", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_corners_schemas.color;
-      const params = { id, block_ids: corner_viewer_ids, color, color_mode: "constant" };
+      const params = {
+        viewer_id: "viewer_1",
+        id,
+        block_ids: corner_block_ids,
+        color,
+        color_mode: "constant",
+      };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },

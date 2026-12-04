@@ -9,14 +9,18 @@ const basemapStore = useBasemapStore();
   <span
     v-if="basemapStore.attribution && basemapStore.maps.length > 0"
     data-testid="basemapAttribution"
-    class="basemap-attribution text-caption text-medium-emphasis px-1"
+    class="basemap-attribution text-medium-emphasis px-1"
   >
     {{ basemapStore.attribution }}
   </span>
 </template>
 
 <style scoped>
+/* The licences of the basemaps (ODbL, CC BY, Etalab) ask for a visible and legible credit, with no size: 10px
+   Stays legible, like the credits of web maps, on a background that keeps its contrast over the map */
 .basemap-attribution {
+  font-size: 10px;
+  line-height: 1.4;
   position: absolute;
   left: 8px;
   bottom: 4px;

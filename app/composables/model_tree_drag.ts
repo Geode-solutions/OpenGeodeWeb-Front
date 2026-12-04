@@ -1,6 +1,7 @@
 import type { TreeViewId } from "@ogw_front/types/identifiers";
 import type { TreeViewIndex } from "@ogw_front/types/tree";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // A drop target has to accept the drag over it
 function onDragOver(event: DragEvent): void {
@@ -17,7 +18,8 @@ export function useModelTreeDrag(): {
   onDrop: (targetId: TreeViewId) => void;
   dropSide: (targetId: TreeViewId) => string | undefined;
 } {
-  const treeviewStore = useTreeviewStore();
+  const viewerId = useViewerId();
+  const treeviewStore = useTreeviewStore(viewerId);
   const draggedId = ref<TreeViewId | undefined>(undefined);
   // Model button hovered while dragging another one: the line shows where the dragged one lands
   const dropTargetId = ref<TreeViewId | undefined>(undefined);

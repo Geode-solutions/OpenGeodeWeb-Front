@@ -10,6 +10,7 @@ import type {
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -40,8 +41,10 @@ interface UseMeshPolyhedraPolyhedronAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useMeshPolyhedraPolyhedronAttributeConfig(): UseMeshPolyhedraPolyhedronAttributeConfigReturn {
-  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle();
+function useMeshPolyhedraPolyhedronAttributeConfig(
+  viewerId: ViewerId,
+): UseMeshPolyhedraPolyhedronAttributeConfigReturn {
+  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle(viewerId);
   function meshPolyhedraPolyhedronAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.polyhedron shape is defined by the data style schema.
     return meshPolyhedraCommonStyle.meshPolyhedraColoring(meshId).polyhedron as AttributeState;
@@ -92,12 +95,14 @@ interface UseMeshPolyhedraPolyhedronAttributeConfigValuesReturn {
   meshPolyhedraPolyhedronAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useMeshPolyhedraPolyhedronAttributeConfigValues(): UseMeshPolyhedraPolyhedronAttributeConfigValuesReturn {
+function useMeshPolyhedraPolyhedronAttributeConfigValues(
+  viewerId: ViewerId,
+): UseMeshPolyhedraPolyhedronAttributeConfigValuesReturn {
   const {
     meshPolyhedraPolyhedronAttributeName,
     meshPolyhedraPolyhedronAttributeItem,
     meshPolyhedraPolyhedronAttributeStoredConfig,
-  } = useMeshPolyhedraPolyhedronAttributeConfig();
+  } = useMeshPolyhedraPolyhedronAttributeConfig(viewerId);
   function meshPolyhedraPolyhedronAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshPolyhedraPolyhedronAttributeName(meshId);
     const item = meshPolyhedraPolyhedronAttributeItem(meshId);
@@ -123,8 +128,10 @@ function useMeshPolyhedraPolyhedronAttributeConfigValues(): UseMeshPolyhedraPoly
   };
 }
 
-function useMeshPolyhedraPolyhedronAttributeConfigWriter(): UseMeshPolyhedraPolyhedronAttributeConfigWriterReturn {
-  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle();
+function useMeshPolyhedraPolyhedronAttributeConfigWriter(
+  viewerId: ViewerId,
+): UseMeshPolyhedraPolyhedronAttributeConfigWriterReturn {
+  const meshPolyhedraCommonStyle = useMeshPolyhedraCommonStyle(viewerId);
   async function mutateMeshPolyhedraPolyhedronStyle(
     meshId: MeshId,
     values: StyleValues,

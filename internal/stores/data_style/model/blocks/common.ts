@@ -1,10 +1,11 @@
 import type { BlockId, ModelId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import merge from "lodash/merge";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useModelCommonStyle } from "@ogw_internal/stores/data_style/model/common";
 
-export function useModelBlocksCommonStyle(): {
+export function useModelBlocksCommonStyle(viewerId: ViewerId): {
   modelBlocksStyle: (modelId: ModelId) => StyleValues;
   modelBlockStyle: (modelId: ModelId, block_id?: BlockId) => StyleValues;
   modelBlockColoring: (modelId: ModelId, block_id?: BlockId) => StyleValues;
@@ -15,8 +16,8 @@ export function useModelBlocksCommonStyle(): {
   ) => Promise<void>;
   mutateModelBlocksTypeColoring: (modelId: ModelId, values: StyleValues) => Promise<void>;
 } {
-  const dataStyleState = useDataStyleState();
-  const modelCommonStyle = useModelCommonStyle();
+  const dataStyleState = useDataStyleState(viewerId);
+  const modelCommonStyle = useModelCommonStyle(viewerId);
 
   function modelBlocksStyle(modelId: ModelId): StyleValues {
     return dataStyleState.getStyle(modelId).blocks ?? {};

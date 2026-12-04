@@ -5,7 +5,7 @@ import type { Opacity } from "@geode/opengeodeweb-viewer/schema_types";
 import type { Ref } from "vue";
 import { coalesced } from "./viewer.js";
 import { everyMap } from "./extent.js";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 
 interface BasemapSnapshot {
   maps?: MapStyle[];
@@ -27,14 +27,13 @@ function useBasemapSettings(
   basemapId: Ref<BasemapId | undefined>,
   rebuild: () => Promise<void>,
 ): BasemapSettings {
-  const hybridViewerStore = useHybridViewerStore();
   const { shown, hidden, maps, opacities, crop, built, applyLayers } = layers;
 
   const recompose = coalesced(async () => {
     const id = basemapId.value;
     if (id !== undefined) {
       await applyLayers(id);
-      await hybridViewerStore.remoteRender();
+      await renderEveryViewer();
     }
   });
 

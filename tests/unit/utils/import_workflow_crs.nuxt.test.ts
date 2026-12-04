@@ -12,12 +12,21 @@ import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import type { useProjectCrs } from "@ogw_front/composables/project_crs";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 interface ProjectCrsModule {
   useProjectCrs: typeof useProjectCrs;
 }
 
 vi.setConfig({ testTimeout: 10_000 });
+
+// Viewer 1 is shown, without asking the viewer
+function showViewer(): void {
+  useViewersStore().$patch((state) => {
+    state.viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }];
+    state.contents = { viewer_1: [] };
+  });
+}
 
 const harmonizeImportedCrs = vi.hoisted(() => vi.fn());
 vi.mock(import("@ogw_front/composables/project_crs"), () => ({
@@ -32,11 +41,12 @@ function setup(): {
   remoteRender: Mock;
   addHybridItem: Mock;
 } {
+  showViewer();
   const calls: string[] = [];
   const backStore = useBackStore();
   const dataStore = useDataStore();
-  const dataStyleStore = useDataStyleStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const dataStyleStore = useDataStyleStore("viewer_1");
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   const request = vi.fn().mockResolvedValue({ id: "brep_id", viewer_object_type: "model" });
   const applyDefaultStyle = vi.fn().mockImplementation(() => {
     calls.push("style");

@@ -8,8 +8,10 @@ import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataName } from "@ogw_front/types/data";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { dataDb } from "@ogw_internal/database/accessors.js";
 import { modelComponent } from "@ogw_internal/database/queries.js";
+import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { useHybridViewerCore } from "./core";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -37,8 +39,16 @@ async function lookupComponentInfo(
   };
 }
 
-// Shared via createSharedComposable (rather than merged into the parent hybridViewer store) so sibling slices, e.g. ruler.ts and viewport.ts, can read hover state/clearHoverHighlight/hoverHighlight directly without importing the parent store and creating a cycle. A Pinia store would work too but its $id/$patch/... properties would leak into the composed store's spread and collapse its inferred type.
-const useHybridViewerHighlight = createSharedComposable(() => {
+interface HybridViewerHighlight {
+  is_hover_highlight: Ref<boolean>;
+  hover_highlight_field_type: Ref<PickedFieldType>;
+  hoverData: Ref<HoverData | undefined>;
+  hoverPosition: Ref<{ x: number; y: number }>;
+  clearHoverHighlight: () => void;
+  hoverHighlight: (event: MouseEvent) => Promise<void>;
+}
+
+function createHybridViewerHighlight(viewerId: ViewerId): HybridViewerHighlight {
   const is_hover_highlight = ref(false);
   const hover_highlight_field_type = ref<PickedFieldType>("CELL");
   const hoverData = ref<HoverData | undefined>(undefined);
@@ -65,8 +75,8 @@ const useHybridViewerHighlight = createSharedComposable(() => {
     if (!is_hover_highlight.value) {
       return;
     }
-    const { genericRenderWindow } = useHybridViewerCore();
-    const { hybridDb } = useHybridViewerScene();
+    const { genericRenderWindow } = useHybridViewerCore(viewerId);
+    const { hybridDb } = useHybridViewerScene(viewerId);
     const container = genericRenderWindow.value?.getContainer();
     if (!container) {
       return;
@@ -75,6 +85,7 @@ const useHybridViewerHighlight = createSharedComposable(() => {
     const rect = container.getBoundingClientRect();
     const schema = viewer_schemas.opengeodeweb_viewer.viewer.highlight;
     const params = {
+      viewer_id: viewerId,
       x: Math.round(event.clientX - rect.left),
       y: Math.round(rect.height - (event.clientY - rect.top)),
       field_type: hover_highlight_field_type.value,
@@ -136,7 +147,7 @@ const useHybridViewerHighlight = createSharedComposable(() => {
   }
 
   const hoverHighlight = useDebounceFn((event: MouseEvent) => {
-    const { genericRenderWindow } = useHybridViewerCore();
+    const { genericRenderWindow } = useHybridViewerCore(viewerId);
     const containerElement = genericRenderWindow.value?.getContainer();
     let relativeMousePosition = {
       x: event.clientX,
@@ -154,10 +165,11 @@ const useHybridViewerHighlight = createSharedComposable(() => {
   }, HOVER_DEBOUNCE_MS);
 
   function requestClearHoverHighlight(): void {
-    const { hybridDb } = useHybridViewerScene();
+    const { hybridDb } = useHybridViewerScene(viewerId);
     const viewerStore = useViewerStore();
     const schema = viewer_schemas.opengeodeweb_viewer.viewer.highlight;
     const params = {
+      viewer_id: viewerId,
       x: -1,
       y: -1,
       field_type: hover_highlight_field_type.value,
@@ -185,6 +197,14 @@ const useHybridViewerHighlight = createSharedComposable(() => {
     clearHoverHighlight,
     hoverHighlight,
   };
-});
+}
+
+// One instance per viewer, see runInViewerScope
+function useHybridViewerHighlight(viewerId: ViewerId): HybridViewerHighlight {
+  return runInViewerScope(viewerId, "hybridViewerHighlight", () =>
+    createHybridViewerHighlight(viewerId),
+  );
+}
 
 export { useHybridViewerHighlight };
+export type { HybridViewerHighlight };

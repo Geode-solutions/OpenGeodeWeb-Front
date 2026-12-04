@@ -2,12 +2,12 @@
 
 // Third party imports
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import opengeodeweb_viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { beforeAllTimeout, runMicroservices } from "@ogw_tests/integration/setup";
 import { Status } from "@ogw_front/utils/status";
 import { cleanupBackend } from "@ogw_server/utils/cleanup";
+import opengeodeweb_viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -59,8 +59,9 @@ describe("viewer Store", () => {
           const schema = opengeodeweb_viewer_schemas.opengeodeweb_viewer.viewer.render;
           const viewerStore = useViewerStore();
           const timeout = 1;
+          const params = { viewer_id: "viewer_1" };
 
-          await expect(viewerStore.request({ schema, timeout })).rejects.toThrow(
+          await expect(viewerStore.request({ schema, params, timeout })).rejects.toThrow(
             `${schema.$id}: Timed out after ${timeout}ms`,
           );
         },

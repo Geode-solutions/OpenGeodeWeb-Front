@@ -1,6 +1,7 @@
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { LaunchArgs } from "@ogw_front/stores/infra";
 import type { Vector3 } from "@kitware/vtk.js/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { ViewerRequest } from "./request.js";
 import { consola } from "consola";
 import opengeodeweb_front_schemas from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";
@@ -10,6 +11,7 @@ import { useFeedbackStore } from "@ogw_front/stores/feedback";
 
 async function pickWorldPosition(
   request: ViewerRequest,
+  viewerId: ViewerId,
   x: Coordinate,
   y: Coordinate,
 ): Promise<Vector3> {
@@ -20,7 +22,7 @@ async function pickWorldPosition(
     z: world_z,
   } = await request({
     schema,
-    params: { x: Math.round(x), y: Math.round(y) },
+    params: { viewer_id: viewerId, x: Math.round(x), y: Math.round(y) },
   });
   return [world_x, world_y, world_z];
 }

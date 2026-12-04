@@ -10,8 +10,8 @@ const DATA_ID_LENGTH = 32;
 
 vi.setConfig({ testTimeout: 10_000 });
 
-function component(geode_id: string, type: string, viewer_id: number): ModelComponentInput {
-  return { geode_id, name: geode_id, type, viewer_id, is_active: true };
+function component(geode_id: string, type: string, block_id: number): ModelComponentInput {
+  return { geode_id, name: geode_id, type, block_id, is_active: true };
 }
 
 describe("useDataStore - collections", () => {
@@ -100,7 +100,7 @@ describe("useDataStore - collections", () => {
         geode_id: "corner",
         title: "corner",
         category: "Corner",
-        viewer_id: 4,
+        block_id: 4,
         is_active: true,
       },
     ]);

@@ -1,19 +1,16 @@
 <script setup lang="ts">
 import type { DisplayText, FilterFactor, Label, TestId, Title } from "@ogw_front/types/ui";
-import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type {
+  FactorFilterState,
+  FactorRange,
+} from "@ogw_internal/stores/hybrid_viewer/filters_state";
 import type { DatasetOption } from "@ogw_front/types/props/components_tools";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDebounceFn } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-
-// The bounds, default and neutral values of a factor
-interface FactorRange {
-  min: FilterFactor;
-  max: FilterFactor;
-  defaultValue: FilterFactor;
-  neutralValue: FilterFactor;
-}
+import { useViewerId } from "@ogw_front/composables/viewer_id";
+import { viewerItems } from "@ogw_front/composables/viewer_items";
 
 const DEBOUNCE_DELAY = 100;
 
@@ -21,7 +18,9 @@ interface Props {
   title: Title;
   label: Label;
   testIdPrefix: TestId;
-  setFactor: (ids: DataId[], factor: FilterFactor) => Promise<void>;
+  // The state of the tool in the viewer, and what sends it to the viewer
+  filter: FactorFilterState;
+  applyFactor: () => Promise<void>;
   factorRange: FactorRange;
   formatValue?: (value: FilterFactor) => DisplayText;
   escapeFunction: () => void;
@@ -30,7 +29,8 @@ const {
   title,
   label,
   testIdPrefix,
-  setFactor,
+  filter,
+  applyFactor,
   factorRange,
   formatValue = (value: FilterFactor): DisplayText => value.toFixed(2),
   escapeFunction,
@@ -41,37 +41,17 @@ const capitalizedPrefix = computed<TestId>(
 );
 const show = defineModel<boolean>("show", { default: false });
 const dataStore = useDataStore();
-const hybridViewerStore = useHybridViewerStore();
-const targetAllVisible = ref<boolean>(true);
-const selectedDatasetIds = ref<DataId[]>([]);
-const factor = ref<FilterFactor>(factorRange.defaultValue);
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
+const { targetAllVisible, selectedDatasetIds, factor } = toRefs(filter);
 
-const allItems = computed(() => dataStore.registeredItems);
+const allItems = computed(() => viewerItems(viewerId, dataStore.registeredItems));
 const availableDatasets = computed<DatasetOption[]>(() =>
   allItems.value.map((item) => ({
     title: item.name || item.data_id,
     value: item.data_id,
   })),
 );
-
-let appliedFactor: FilterFactor | undefined = undefined;
-
-async function applyFactor(): Promise<void> {
-  appliedFactor = factor.value;
-  const allIds = allItems.value.map((item) => item.data_id);
-  if (allIds.length === 0) {
-    return;
-  }
-  const targetIds = targetAllVisible.value ? allIds : selectedDatasetIds.value;
-  const untargetedIds = allIds.filter((dataId) => !targetIds.includes(dataId));
-
-  if (targetIds.length > 0) {
-    await setFactor(targetIds, Number(factor.value));
-  }
-  if (untargetedIds.length > 0) {
-    await setFactor(untargetedIds, factorRange.neutralValue);
-  }
-}
 
 const debouncedApply = useDebounceFn(() => applyFactor(), DEBOUNCE_DELAY);
 
@@ -86,7 +66,7 @@ async function removeFactor(): Promise<void> {
 }
 
 watch(factor, (value) => {
-  if (value !== appliedFactor) {
+  if (value !== filter.appliedFactor) {
     debouncedApply();
   }
 });
@@ -108,6 +88,8 @@ watch(
 );
 
 watch(allItems, () => {
+  const shown = new Set(allItems.value.map((item) => item.data_id));
+  selectedDatasetIds.value = selectedDatasetIds.value.filter((dataId) => shown.has(dataId));
   if (show.value) {
     applyFactor();
   }
