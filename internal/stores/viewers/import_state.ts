@@ -24,6 +24,7 @@ interface ImportState {
 
 // An import is not specific to a viewer: it is listed in the tree of every viewer, by the viewers store
 function useImportState(viewers: Ref<readonly ViewerRecord[]>): ImportState {
+  // One list serves every viewer: an import is applied to all of them, so each tree shows the same pending files
   const pendingImports = ref<PendingImport[]>([]);
   let lastPendingImport = 0;
 
