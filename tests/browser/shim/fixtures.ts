@@ -8,7 +8,9 @@ import { page as vitestPage } from "vitest/browser";
 
 // Local imports
 import { APP_TEST_ID, startViewerApp, stopViewerApp } from "@ogw_tests/browser/utils/app";
+import { LIGHT_TAG, showLightView, showRemoteView } from "@ogw_tests/browser/helpers/light_view";
 import { type Locator, Page } from "./playwright";
+import type { SuiteTestDetails } from "@ogw_tests/browser/helpers/suite_runtime";
 import { screenshotFileName } from "@ogw_tests/browser/helpers/screenshot_order";
 import { waitForActionSettled } from "@ogw_tests/browser/helpers/wait_for_action_settled";
 
@@ -64,7 +66,19 @@ function screenshotName(index: number, title: string): string {
   return screenshotFileName(index, name);
 }
 
-function test(title: string, body: (fixtures: Fixtures) => Promise<void>): void {
+type TestBody = (fixtures: Fixtures) => Promise<void>;
+
+// Test(title, body) or test(title, details, body), like Playwright's
+function test(
+  title: string,
+  detailsOrBody: SuiteTestDetails | TestBody,
+  maybeBody?: TestBody,
+): void {
+  const details = typeof detailsOrBody === "function" ? undefined : detailsOrBody;
+  const body = typeof detailsOrBody === "function" ? detailsOrBody : maybeBody;
+  if (!body) {
+    throw new TypeError(`${title}: no test body`);
+  }
   registerAppHooks();
   declaredTests += 1;
   const index = declaredTests;
@@ -83,17 +97,23 @@ function test(title: string, body: (fixtures: Fixtures) => Promise<void>): void 
       // Never capture while the microservices are still busy
       await waitForActionSettled(window);
 
+      const screenshotOptions = {
+        mask: screenshotMask.locators.flatMap((locator) =>
+          shimLocator(locator)
+            .elements()
+            .map((element) => vitestPage.elementLocator(element)),
+        ),
+      };
       await expect
         .element(vitestPage.getByTestId(APP_TEST_ID))
-        .toMatchScreenshot(screenshotName(index, title), {
-          screenshotOptions: {
-            mask: screenshotMask.locators.flatMap((locator) =>
-              shimLocator(locator)
-                .elements()
-                .map((element) => vitestPage.elementLocator(element)),
-            ),
-          },
-        });
+        .toMatchScreenshot(screenshotName(index, title), { screenshotOptions });
+      if (details?.tag === LIGHT_TAG) {
+        await showLightView(window);
+        await expect
+          .element(vitestPage.getByTestId(APP_TEST_ID))
+          .toMatchScreenshot(`${screenshotName(index, title)}-light`, { screenshotOptions });
+        await showRemoteView(window);
+      }
     },
     timeout,
   );

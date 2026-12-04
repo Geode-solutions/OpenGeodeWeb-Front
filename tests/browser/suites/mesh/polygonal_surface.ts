@@ -41,6 +41,8 @@ import {
 import { setQuickColorMap } from "#browser_helpers/data/helpers/attribute";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
+import { LIGHT_TAG } from "#browser_helpers/light_view";
+
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 // Constants
@@ -77,17 +79,17 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await toggleInfoCard(window);
   });
 
-  test("points visibility", async ({ window }) => {
+  test("points visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await toggleInfoCard(window);
     await setMeshPointsVisibility(window, true);
   });
 
-  test("polygon attribute", async ({ window }) => {
+  test("polygon attribute", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsVisibility(window, false);
     await setMeshPolygonsPolygonAttribute(window, polygonAttributeName);
   });
 
-  test("polygon attribute change colormap", async ({ window }) => {
+  test("polygon attribute change colormap", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolygonsColorMap(window, colorMapName);
   });
 
@@ -95,7 +97,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await openMeshPolygonsMenu(window);
   });
 
-  test("quick colormap picker change colormap", async ({ window }) => {
+  test("quick colormap picker change colormap", { tag: LIGHT_TAG }, async ({ window }) => {
     await window.keyboard.press("Escape");
     await closeObjectsTree(window);
     await waitForActionSettled(window);
@@ -105,7 +107,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("quick colormap picker change range", async ({ window }) => {
+  test("quick colormap picker change range", { tag: LIGHT_TAG }, async ({ window }) => {
     await window.keyboard.press("Escape");
     await closeObjectsTree(window);
     await waitForActionSettled(window);
@@ -121,7 +123,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("vertex attribute", async ({ window }) => {
+  test("vertex attribute", { tag: LIGHT_TAG }, async ({ window }) => {
     await closeAllMenus(window);
     await openObjectsTree(window);
     await moveMouseOutOfTheWay(window);
@@ -131,74 +133,78 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     });
   });
 
-  test("vertex attribute unmapped elements color", async ({ window }) => {
+  test("vertex attribute unmapped elements color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolygonsNoDataColor(window);
   });
 
-  test("vertex attribute change item to 1", async ({ window }) => {
+  test("vertex attribute change item to 1", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolygonsItem(window, 0);
   });
 
-  test("vertex attribute change item to 2", async ({ window }) => {
+  test("vertex attribute change item to 2", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolygonsItem(window, 1);
   });
 
-  test("vertex attribute change attribute name", async ({ window }) => {
+  test("vertex attribute change attribute name", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolygonsVertexAttribute(window, vertexAttributeName2);
   });
 
-  test("vertex attribute switch back to first attribute", async ({ window }) => {
-    await setMeshPolygonsVertexAttribute(window, vertexAttributeName);
-  });
+  test(
+    "vertex attribute switch back to first attribute",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await setMeshPolygonsVertexAttribute(window, vertexAttributeName);
+    },
+  );
 
   test("vertex attribute reopen menu", async ({ window }) => {
     await openMeshPolygonsMenu(window);
   });
 
-  test("polygons color", async ({ window }) => {
+  test("polygons color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolygonsColor(window);
   });
 
-  test("points color", async ({ window }) => {
+  test("points color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsColor(window);
   });
 
-  test("edges color", async ({ window }) => {
+  test("edges color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesColor(window);
   });
 
-  test("polygons opacity", async ({ window }) => {
+  test("polygons opacity", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolygonsOpacity(window, polygonsOpacity);
   });
 
-  test("points size", async ({ window }) => {
+  test("points size", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsSize(window, pointsSize);
   });
 
-  test("edges width", async ({ window }) => {
+  test("edges width", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesWidth(window, edgesWidth);
   });
 
-  test("edges visibility", async ({ window }) => {
+  test("edges visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesVisibility(window, false);
   });
 
-  test("polygons visibility", async ({ window }) => {
+  test("polygons visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesVisibility(window, true);
     await setMeshPolygonsVisibility(window, false);
   });
 
-  test("polygons textures", async ({ window }) => {
+  test("polygons textures", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolygonsVisibility(window, true);
     await setMeshPolygonsTextures(window);
     await closeFeedbackSnackbar(window);
   });
 
-  test("points vertex attribute", async ({ window }) => {
+  test("points vertex attribute", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsVertexAttribute(window, vertexAttributeName, { colorMap: colorMapName });
   });
 
-  test("edges vertex attribute", async ({ window }) => {
+  test("edges vertex attribute", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesVertexAttribute(window, vertexAttributeName, { colorMap: colorMapName });
   });
 }

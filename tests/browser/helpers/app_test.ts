@@ -13,8 +13,9 @@ import { test as base, expect } from "@playwright/test";
 import { consola } from "consola";
 
 // Local imports
+import { LIGHT_TAG, showLightView, showRemoteView } from "./light_view";
+import { lightScreenshotPath, screenshotPath } from "./screenshot_path";
 import { orderedTest } from "./screenshot_order";
-import { screenshotPath } from "./screenshot_path";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -202,9 +203,13 @@ const appTest = base.extend<AppTestFixtures, AppWorkerFixtures>({
       if (testInfo.status === testInfo.expectedStatus) {
         await beforeScreenshot(window);
         await waitForActionSettled(window);
-        await expect(window).toHaveScreenshot(screenshotPath(testInfo), {
-          mask: [...appScreenshotMask(window), ...screenshotMask.locators],
-        });
+        const mask = [...appScreenshotMask(window), ...screenshotMask.locators];
+        await expect(window).toHaveScreenshot(screenshotPath(testInfo), { mask });
+        if (testInfo.tags.includes(LIGHT_TAG)) {
+          await showLightView(window);
+          await expect(window).toHaveScreenshot(lightScreenshotPath(testInfo), { mask });
+          await showRemoteView(window);
+        }
       }
     },
     { auto: true },
