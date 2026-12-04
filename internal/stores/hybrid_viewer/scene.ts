@@ -66,7 +66,7 @@ function createHybridViewerScene(viewerId: ViewerId): HybridViewerScene {
   };
 }
 
-// One instance per viewer (runInViewerScope, rather than merged into the parent hybridViewer store) so sibling slices, e.g. camera.ts and ruler.ts, can read hybridDb/setZScaling directly without importing the parent store and creating a cycle. A Pinia store would work too but its $id/$patch/... properties would leak into the composed store's spread and collapse its inferred type.
+// One instance per viewer, see runInViewerScope
 function useHybridViewerScene(viewerId: ViewerId): HybridViewerScene {
   return runInViewerScope(viewerId, "hybridViewerScene", () => createHybridViewerScene(viewerId));
 }

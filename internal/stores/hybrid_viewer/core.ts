@@ -86,7 +86,8 @@ function createHybridViewerCore(viewerId: ViewerId): HybridViewerCore {
   };
 }
 
-// Render-window, status and drag/pick state shared across the hybrid viewer's slice composables (app/stores/hybrid_viewer.ts and internal/stores/hybrid_viewer/*), plus the debounced remote-render call they all trigger. One instance per viewer (runInViewerScope, not a Pinia store) so those slices can depend on it directly instead of on the composed hybridViewer store, which would create an import cycle; a real Pinia store here would also pull its own $id/$patch/... properties into the composed store's spread and collapse its inferred type.
+// Render-window, status and drag/pick state shared across the hybrid viewer's slice composables (app/stores/hybrid_viewer.ts and internal/stores/hybrid_viewer/*), plus the debounced remote-render call they all trigger.
+// One instance per viewer, see runInViewerScope
 function useHybridViewerCore(viewerId: ViewerId): HybridViewerCore {
   return runInViewerScope(viewerId, "hybridViewerCore", () => createHybridViewerCore(viewerId));
 }

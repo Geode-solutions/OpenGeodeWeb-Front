@@ -113,7 +113,6 @@ function syncGroupIndex(
   );
 }
 
-// Every viewer shares one camera: each pair is linked, so that every bridge between viewers shows it
 // The viewers side by side in the layout of ViewersLayout, by index: a bridge sits between each pair. With three
 // Viewers the bottom one neighbours both top ones; with four the diagonals are not neighbours
 const NEIGHBOUR_PAIRS: Record<number, [number, number][]> = {
@@ -135,7 +134,8 @@ function neighbourPairs(count: number): [number, number][] {
   return NEIGHBOUR_PAIRS[count] ?? [];
 }
 
-// Every viewer shares one camera through the links of neighbours only: each link has a bridge to cut it
+// Every viewer shares one camera, through the links of neighbours only: each pair of neighbours is linked, so that
+// Every bridge between two viewers shows it and can cut it
 function syncEveryViewer(
   links: readonly ViewerLink[],
   viewerIds: readonly ViewerId[],

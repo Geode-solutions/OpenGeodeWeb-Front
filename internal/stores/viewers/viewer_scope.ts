@@ -34,7 +34,11 @@ function isInstance<Instance>(_value: unknown, _factory: () => Instance): _value
 }
 
 // One instance per (viewerId, key), created inside the viewer's own effectScope.
-// Replaces createSharedComposable for per-viewer slices.
+// Replaces createSharedComposable for per-viewer slices. The slices of a store (such as the hybrid viewer ones) use
+// It rather than being merged into the parent store, or being stores of their own: sibling slices can then read each
+// Other directly without importing the parent store, which would create an import cycle. A Pinia store would work
+// Too, but its $id/$patch/... properties would leak into the spread of the composed store and collapse its
+// Inferred type.
 function runInViewerScope<Instance>(
   viewerId: ViewerId,
   key: string,
