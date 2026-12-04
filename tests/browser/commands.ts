@@ -3,7 +3,6 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 // Third party imports
-import { LogLevels, type consola } from "consola";
 import type { BrowserCommandContext } from "vitest/node";
 import type { Page } from "playwright";
 
@@ -40,11 +39,6 @@ interface PathUtils {
   generateProjectFolderPath: typeof generateProjectFolderPath;
 }
 
-// TEMPORARY: the consola instance of the server utils, see startMicroservices
-interface ConsolaModule {
-  consola: typeof consola;
-}
-
 interface CleanupUtils {
   cleanupBackend: typeof cleanupBackend;
 }
@@ -69,9 +63,6 @@ async function importServerUtils<Module>(
 
 // Each test file gets its own back and viewer, so that its tests start from an empty app
 async function startMicroservices(context: BrowserCommandContext): Promise<Microservices> {
-  // TEMPORARY: show the output and the exit code of the microservices, to find why the viewer dies on Windows
-  const serverConsola = await context.project.import<ConsolaModule>("consola");
-  serverConsola.consola.level = LogLevels.info;
   const microservices = await importServerUtils<MicroservicesUtils>(context, "microservices.ts");
   const paths = await importServerUtils<PathUtils>(context, "path.ts");
   const projectFolderPath = paths.generateProjectFolderPath(PROJECT);
