@@ -1,5 +1,6 @@
 // Third party imports
 import { beforeAll, describe, expect, test } from "vitest";
+import { nextTick } from "vue";
 
 // Local imports
 import {
@@ -10,14 +11,21 @@ import {
 } from "@ogw_tests/integration/helpers/data_style/model/common";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { assertDefined } from "@ogw_tests/utils";
+import { lightRgb } from "@ogw_tests/integration/helpers/data_style/light";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useLightModelTypeColor } from "@ogw_internal/stores/data_style/light/model/common_color";
 
 let id = "";
 
 describe("model", () => {
   beforeAll(async () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
+    // The light view draws the light viewable the back serves
+    useFakeRenderWindow();
+    await useHybridViewerStore().addItem(id);
   }, beforeAllTimeout);
 
   describe("model color inheritance", () => {
@@ -47,6 +55,11 @@ describe("model", () => {
       expect(dataStyleStore.getModelColor(id)).toStrictEqual(red);
       expect(dataStyleStore.modelComponentTypeColor(id, "Surface")).toStrictEqual(green);
       expect(dataStyleStore.modelSurfaceColor(id, surface_id)).toStrictEqual(blue);
+
+      await nextTick();
+      expect(useLightModelTypeColor().lightModelComponentColor(id, surface_id)).toStrictEqual(
+        lightRgb(blue),
+      );
     });
   });
 });

@@ -12,6 +12,9 @@ import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/
 import { Status } from "@ogw_front/utils/status";
 import { model_edges_schemas } from "@ogw_tests/integration/helpers/data_style/model/edges";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useLightModelEdgesVisibility } from "@ogw_internal/stores/data_style/light/model/edges/visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -19,6 +22,9 @@ let id = "";
 describe("model edges", () => {
   beforeAll(async () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
+    // The light view draws the light viewable the back serves
+    useFakeRenderWindow();
+    await useHybridViewerStore().addItem(id);
   }, beforeAllTimeout);
 
   describe("edges visibility", () => {
@@ -46,6 +52,17 @@ describe("model edges", () => {
       );
       expect(dataStyleStore.modelEdgesVisibility(id)).toBe(visibility);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+    });
+
+    test("edges visibility reaches the light view", async () => {
+      const visibility = true;
+      const lightSpy = vi.spyOn(useHybridViewerStore(), "setEdgesVisibility");
+
+      await useDataStyleStore().setModelEdgesVisibility(id, visibility);
+      await sleep(SLEEP_MS);
+
+      expect(lightSpy).toHaveBeenCalledWith(id, visibility);
+      expect(useLightModelEdgesVisibility().lightModelEdgesVisibility(id)).toBe(visibility);
     });
   });
 });

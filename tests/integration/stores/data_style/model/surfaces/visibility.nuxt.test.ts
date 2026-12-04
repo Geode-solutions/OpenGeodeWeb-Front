@@ -6,6 +6,7 @@ import {
   SLEEP_MS,
   TEST_TIMEOUT_MS,
   file_name,
+  firstElement,
   geode_object,
   sleep,
 } from "@ogw_tests/integration/helpers/data_style/model/common";
@@ -14,6 +15,9 @@ import { Status } from "@ogw_front/utils/status";
 import { model_surfaces_schemas } from "@ogw_tests/integration/helpers/data_style/model/surfaces";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useLightModelTypeVisibility } from "@ogw_internal/stores/data_style/light/model/common_visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -21,6 +25,9 @@ let id = "";
 describe("model surfaces", () => {
   beforeAll(async () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
+    // The light view draws the light viewable the back serves
+    useFakeRenderWindow();
+    await useHybridViewerStore().addItem(id);
   }, beforeAllTimeout);
 
   describe("surfaces visibility", () => {
@@ -60,5 +67,20 @@ describe("model surfaces", () => {
       },
       TEST_TIMEOUT_MS,
     );
+
+    test("surfaces visibility reaches the light view", async () => {
+      const surfaceIds = await useDataStore().getSurfacesGeodeIds(id);
+      const surfaceId = firstElement(surfaceIds);
+      const visibility = false;
+      const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsVisibility");
+
+      await useDataStyleStore().setModelSurfacesVisibility(id, surfaceIds, visibility);
+      await sleep(SLEEP_MS);
+
+      expect(lightSpy).toHaveBeenCalledWith(id, surfaceIds, visibility);
+      expect(useLightModelTypeVisibility().lightModelComponentVisibility(id, surfaceId)).toBe(
+        visibility,
+      );
+    });
   });
 });

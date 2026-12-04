@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, test, vi } from "vitest";
 import {
   SLEEP_MS,
   file_name,
+  firstElement,
   geode_object,
   sleep,
 } from "@ogw_tests/integration/helpers/data_style/model/common";
@@ -13,6 +14,9 @@ import { Status } from "@ogw_front/utils/status";
 import { model_blocks_schemas } from "@ogw_tests/integration/helpers/data_style/model/blocks";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useLightModelTypeColor } from "@ogw_internal/stores/data_style/light/model/common_color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -20,6 +24,9 @@ let id = "";
 describe("model blocks", () => {
   beforeAll(async () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
+    // The light view draws the light viewable the back serves
+    useFakeRenderWindow();
+    await useHybridViewerStore().addItem(id);
   }, beforeAllTimeout);
 
   describe("blocks color", () => {
@@ -49,6 +56,20 @@ describe("model blocks", () => {
       }
 
       expect(viewerStore.status).toBe(Status.CONNECTED);
+    });
+
+    // Blocks have no light part: the light view draws the surfaces bounding them
+    test("blocks color reaches the light view", async () => {
+      const blockIds = await useDataStore().getBlocksGeodeIds(id);
+      const blockId = firstElement(blockIds);
+      const color = { red: 0, green: 255, blue: 0, alpha: 1 };
+      const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsColors");
+
+      await useDataStyleStore().setModelBlocksColor(id, blockIds, color);
+      await sleep(SLEEP_MS);
+
+      expect(lightSpy).toHaveBeenCalledWith(id, expect.objectContaining({ [blockId]: color }));
+      expect(useLightModelTypeColor().lightModelComponentColor(id, blockId)).toBeUndefined();
     });
   });
 });

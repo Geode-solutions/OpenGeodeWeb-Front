@@ -12,6 +12,9 @@ import {
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useLightModelVisibility } from "@ogw_internal/stores/data_style/light/model/visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -22,6 +25,9 @@ let id = "";
 describe("model", () => {
   beforeAll(async () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
+    // The light view draws the light viewable the back serves
+    useFakeRenderWindow();
+    await useHybridViewerStore().addItem(id);
   }, beforeAllTimeout);
 
   describe("model visibility", () => {
@@ -49,6 +55,17 @@ describe("model", () => {
       );
       expect(dataStyleStore.modelVisibility(id)).toBe(visibility);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+    });
+
+    test("model visibility reaches the light view", async () => {
+      const visibility = false;
+      const lightSpy = vi.spyOn(useHybridViewerStore(), "setVisibility");
+
+      await useDataStyleStore().setModelVisibility(id, visibility);
+      await sleep(SLEEP_MS);
+
+      expect(lightSpy).toHaveBeenCalledWith(id, visibility);
+      expect(useLightModelVisibility().lightModelVisibility(id)).toBe(visibility);
     });
   });
 });

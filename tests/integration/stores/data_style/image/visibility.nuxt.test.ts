@@ -10,6 +10,9 @@ import {
 } from "@ogw_tests/integration/helpers/data_style/image";
 import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useLightImageVisibility } from "@ogw_internal/stores/data_style/light/image/visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -17,6 +20,9 @@ let id = "";
 describe("image", () => {
   beforeAll(async () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
+    // The light view draws the light viewable the back serves
+    useFakeRenderWindow();
+    await useHybridViewerStore().addItem(id);
   }, beforeAllTimeout);
 
   describe("image visibility", () => {
@@ -35,6 +41,16 @@ describe("image", () => {
       );
       expect(dataStyleStore.imageVisibility(id)).toBe(visibility);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+    });
+
+    test("visibility reaches the light view", async () => {
+      const visibility = false;
+      const lightSpy = vi.spyOn(useHybridViewerStore(), "setVisibility");
+
+      await useDataStyleStore().setVisibility(id, visibility);
+
+      expect(lightSpy).toHaveBeenCalledWith(id, visibility);
+      expect(useLightImageVisibility().lightImageVisibility(id)).toBe(visibility);
     });
   });
 });

@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, test, vi } from "vitest";
 import {
   SLEEP_MS,
   file_name,
+  firstElement,
   geode_object,
   sleep,
 } from "@ogw_tests/integration/helpers/data_style/model/common";
@@ -13,6 +14,9 @@ import { Status } from "@ogw_front/utils/status";
 import { model_lines_schemas } from "@ogw_tests/integration/helpers/data_style/model/lines";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useLightModelTypeVisibility } from "@ogw_internal/stores/data_style/light/model/common_visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -20,6 +24,9 @@ let id = "";
 describe("model lines", () => {
   beforeAll(async () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
+    // The light view draws the light viewable the back serves
+    useFakeRenderWindow();
+    await useHybridViewerStore().addItem(id);
   }, beforeAllTimeout);
 
   describe("lines visibility", () => {
@@ -54,6 +61,21 @@ describe("model lines", () => {
       }
 
       expect(viewerStore.status).toBe(Status.CONNECTED);
+    });
+
+    test("lines visibility reaches the light view", async () => {
+      const lineIds = await useDataStore().getLinesGeodeIds(id);
+      const lineId = firstElement(lineIds);
+      const visibility = false;
+      const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsVisibility");
+
+      await useDataStyleStore().setModelLinesVisibility(id, lineIds, visibility);
+      await sleep(SLEEP_MS);
+
+      expect(lightSpy).toHaveBeenCalledWith(id, lineIds, visibility);
+      expect(useLightModelTypeVisibility().lightModelComponentVisibility(id, lineId)).toBe(
+        visibility,
+      );
     });
   });
 });

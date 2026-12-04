@@ -6,14 +6,19 @@ import {
   SLEEP_MS,
   TEST_TIMEOUT_MS,
   file_name,
+  firstElement,
   geode_object,
   sleep,
 } from "@ogw_tests/integration/helpers/data_style/model/common";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { Status } from "@ogw_front/utils/status";
+import { lightRgb } from "@ogw_tests/integration/helpers/data_style/light";
 import { model_surfaces_schemas } from "@ogw_tests/integration/helpers/data_style/model/surfaces";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useLightModelTypeColor } from "@ogw_internal/stores/data_style/light/model/common_color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -21,6 +26,9 @@ let id = "";
 describe("model surfaces", () => {
   beforeAll(async () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
+    // The light view draws the light viewable the back serves
+    useFakeRenderWindow();
+    await useHybridViewerStore().addItem(id);
   }, beforeAllTimeout);
 
   describe("surfaces color", () => {
@@ -60,5 +68,20 @@ describe("model surfaces", () => {
       },
       TEST_TIMEOUT_MS,
     );
+
+    test("surfaces color reaches the light view", async () => {
+      const surfaceIds = await useDataStore().getSurfacesGeodeIds(id);
+      const surfaceId = firstElement(surfaceIds);
+      const color = { red: 0, green: 255, blue: 0, alpha: 1 };
+      const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsColors");
+
+      await useDataStyleStore().setModelSurfacesColor(id, surfaceIds, color);
+      await sleep(SLEEP_MS);
+
+      expect(lightSpy).toHaveBeenCalledWith(id, expect.objectContaining({ [surfaceId]: color }));
+      expect(useLightModelTypeColor().lightModelComponentColor(id, surfaceId)).toStrictEqual(
+        lightRgb(color),
+      );
+    });
   });
 });
