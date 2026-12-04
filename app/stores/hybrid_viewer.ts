@@ -21,31 +21,22 @@ import type {
 } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import {
   type HybridViewerScene,
-  createLocalRenderWindow,
   useHybridViewerScene,
 } from "@ogw_internal/stores/hybrid_viewer/scene";
 import {
   type HybridViewerViewport,
-  type ViewStreamLike,
   useHybridViewerViewport,
 } from "@ogw_internal/stores/hybrid_viewer/viewport";
 import {
   type HybridViewerZoomBox,
   useHybridViewerZoomBox,
 } from "@ogw_internal/stores/hybrid_viewer/zoom_box";
-import {
-  copiedCamera,
-  restoreViewer,
-  shownViewer,
-} from "@ogw_internal/stores/hybrid_viewer/restore";
-import { defineViewerStore, isViewerScopeAlive } from "@ogw_internal/stores/viewers/viewer_scope";
+import { defineViewerStore } from "@ogw_internal/stores/viewers/viewer_scope";
 
-import { Status } from "@ogw_front/utils/status";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
-import { trackLocalCamera } from "@ogw_internal/stores/hybrid_viewer/camera_follow";
+import { initViewer } from "@ogw_internal/stores/hybrid_viewer/init";
 import { useHybridViewerBrightness } from "@ogw_internal/stores/hybrid_viewer/brightness";
 import { useHybridViewerRuler } from "@ogw_internal/stores/hybrid_viewer/ruler";
-import { useViewerStore } from "@ogw_front/stores/viewer";
 
 interface HybridViewerStoreActions {
   initHybridViewer: () => Promise<void>;
@@ -66,10 +57,8 @@ type HybridViewerStoreSetup = HybridViewerStoreActions &
 
 // oxlint-disable max-lines-per-function, max-statements
 function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
-  const viewerStore = useViewerStore();
   const { genericRenderWindow, status, is_moving, is_picking, remoteRender } =
     useHybridViewerCore(viewerId);
-  let imageStyle: CSSStyleDeclaration | undefined = undefined;
 
   const brightnessStore = useHybridViewerBrightness(viewerId);
   const sceneStore = useHybridViewerScene(viewerId);
@@ -99,68 +88,10 @@ function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
   });
 
   async function initHybridViewer(): Promise<void> {
-    if (status.value !== Status.NOT_CREATED) {
-      return;
-    }
-    status.value = Status.CREATING;
-    // The local camera overwrites the camera options, which a duplicated viewer holds before it is shown
-    const camera_copy = copiedCamera(viewerId);
-    genericRenderWindow.value = createLocalRenderWindow();
-    const webGLRenderWindow =
-      // oxlint-disable-next-line no-unsafe-type-assertion -- trusted vtk.js OpenGL render window API boundary.
-      genericRenderWindow.value.getApiSpecificRenderWindow() as unknown as {
-        getReferenceByName: (name: string) => { style: CSSStyleDeclaration };
-        setBackgroundImage: (image: unknown) => void;
-      };
-    imageStyle = webGLRenderWindow.getReferenceByName("bgImage").style;
-    Object.assign(imageStyle, {
-      transition: "opacity 0.1s ease-in",
-      zIndex: 1,
+    await initViewer(viewerId, {
+      latestImage: brightnessStore.latestImage,
+      viewport: viewportStore,
     });
-    await viewerStore.ws_connect();
-    // The viewer may be closed while the awaits below run: its view must not be created for a viewer that is gone
-    if (!isViewerScopeAlive(viewerId)) {
-      return;
-    }
-    const { view_id, content } = shownViewer(viewerId);
-    // oxlint-disable-next-line no-unsafe-type-assertion -- trusted @kitware/vtk.js WebSocket client API boundary.
-    const clientApi = viewerStore.client as unknown as {
-      getImageStream: () => {
-        createViewStream: (id: string) => ViewStreamLike;
-      };
-    };
-    const imageStream = clientApi.getImageStream();
-    // All the views share one image topic: the view stream only takes the images of the viewer's own view
-    viewportStore.viewStream.value = imageStream.createViewStream(view_id);
-    viewportStore.viewStream.value?.onImageReady((event: { image: unknown }) => {
-      if (is_moving.value) {
-        return;
-      }
-      // oxlint-disable no-unsafe-type-assertion -- image payload shape is guaranteed by the viewer's onImageReady contract.
-      const latestImage = event.image as typeof brightnessStore.latestImage.value;
-      // oxlint-enable no-unsafe-type-assertion
-      brightnessStore.latestImage.value = latestImage;
-      webGLRenderWindow.setBackgroundImage(event.image);
-      if (imageStyle) {
-        imageStyle.opacity = "1";
-      }
-      if (latestImage) {
-        viewportStore.imageReceived(latestImage.width, latestImage.height);
-      }
-    });
-    const renderer = genericRenderWindow.value.getRenderer();
-    const camera = renderer.getActiveCamera();
-    trackLocalCamera(viewerId, camera);
-    await viewportStore.prepareWhile(async () => {
-      await restoreViewer(viewerId, content, camera_copy);
-    });
-    // The scope disposal that already ran could not delete a stream created after it
-    if (!isViewerScopeAlive(viewerId)) {
-      viewportStore.viewStream.value?.delete();
-      viewportStore.viewStream.value = undefined;
-      return;
-    }
-    status.value = Status.CREATED;
   }
 
   // The camera options follow the local camera, see trackLocalCamera

@@ -153,6 +153,7 @@ function useHybridViewerBrightness(viewerId: ViewerId): {
 }
 export {
   type BrightnessRange,
+  type DrawableImage,
   computeBrightnessRange,
   defaultBackgroundBrightness,
   useHybridViewerBrightness,
