@@ -1,5 +1,5 @@
 // Third party imports
-import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 
 // Local imports
 import {
@@ -14,23 +14,17 @@ import { assertDefined, assertNonEmpty } from "@ogw_tests/utils";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import { Status } from "@ogw_front/utils/status";
-import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { model_blocks_schemas } from "@ogw_tests/integration/helpers/data_style/model/blocks";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
-let projectFolderPath = "";
 
 describe("model blocks", () => {
   beforeAll(async () => {
-    ({ id, projectFolderPath } = await setupIntegrationTests(file_name, geode_object));
+    ({ id } = await setupIntegrationTests(file_name, geode_object));
   }, beforeAllTimeout);
-
-  afterAll(async () => {
-    await cleanupBackend(projectFolderPath);
-  });
 
   describe("blocks vertex attribute", () => {
     test("coloring vertex attribute — no request until range+colormap set", async () => {

@@ -1,28 +1,21 @@
 // Global imports
 
 // Third party imports
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test } from "vitest";
 import opengeodeweb_viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import { beforeAllTimeout, runMicroservices } from "@ogw_tests/integration/setup";
 import { Status } from "@ogw_front/utils/status";
-import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { setupActivePinia } from "@ogw_tests/utils";
+import { useIntegrationMicroservices } from "@ogw_tests/integration/setup";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 const CONNECT_TIMEOUT = 25_000;
 
-let projectFolderPath = "";
-
 describe("viewer Store", () => {
-  beforeAll(async () => {
+  beforeAll(() => {
     setupActivePinia();
-    ({ projectFolderPath } = await runMicroservices());
-  }, beforeAllTimeout);
-
-  afterAll(async () => {
-    await cleanupBackend(projectFolderPath);
+    useIntegrationMicroservices();
   });
 
   describe("actions", () => {

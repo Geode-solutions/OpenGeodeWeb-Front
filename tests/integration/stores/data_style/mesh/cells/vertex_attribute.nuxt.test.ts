@@ -1,5 +1,5 @@
 // Third party imports
-import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 
 // Local imports
 import {
@@ -12,7 +12,6 @@ import {
   requireDefined,
 } from "@ogw_tests/integration/helpers/data_style/mesh/cells";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
-import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -21,18 +20,12 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 const ALTERNATE_RANGE_MAX = 100;
 
 let id = "";
-let projectFolderPath = "";
 
 describe("mesh cells", () => {
   beforeAll(async () => {
     id = "";
-    projectFolderPath = "";
-    ({ id, projectFolderPath } = await setupIntegrationTests(file_name, geode_object));
+    ({ id } = await setupIntegrationTests(file_name, geode_object));
   }, beforeAllTimeout);
-
-  afterAll(async () => {
-    await cleanupBackend(projectFolderPath);
-  });
 
   describe("cells vertex attribute", () => {
     test("coloring vertex attribute - guard on missing parameters", () => {

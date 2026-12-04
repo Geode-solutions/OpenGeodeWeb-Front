@@ -1,5 +1,5 @@
 // Third party imports
-import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 
 // Local imports
 import {
@@ -10,7 +10,6 @@ import {
   sleep,
 } from "@ogw_tests/integration/helpers/data_style/model/common";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
-import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { model_edges_schemas } from "@ogw_tests/integration/helpers/data_style/model/edges";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
@@ -21,16 +20,11 @@ const COMPONENT_EDGES_WIDTH = 8;
 const MODEL_EDGES_WIDTH = 1;
 
 let id = "";
-let projectFolderPath = "";
 
 describe("model edges", () => {
   beforeAll(async () => {
-    ({ id, projectFolderPath } = await setupIntegrationTests(file_name, geode_object));
+    ({ id } = await setupIntegrationTests(file_name, geode_object));
   }, beforeAllTimeout);
-
-  afterAll(async () => {
-    await cleanupBackend(projectFolderPath);
-  });
 
   describe("edges width", () => {
     test("model edges width overrides components", async () => {

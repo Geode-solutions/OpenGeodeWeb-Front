@@ -1,12 +1,11 @@
 // Third party imports
-import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { file_name, geode_object } from "@ogw_tests/integration/helpers/data_style/mesh/index";
 import { Status } from "@ogw_front/utils/status";
-import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -14,16 +13,11 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 const mesh_schemas = viewer_schemas.opengeodeweb_viewer.mesh;
 
 let id = "";
-let projectFolderPath = "";
 
 describe("mesh", () => {
   beforeAll(async () => {
-    ({ id, projectFolderPath } = await setupIntegrationTests(file_name, geode_object));
+    ({ id } = await setupIntegrationTests(file_name, geode_object));
   }, beforeAllTimeout);
-
-  afterAll(async () => {
-    await cleanupBackend(projectFolderPath);
-  });
 
   describe("mesh visibility", () => {
     test("visibility true", async () => {

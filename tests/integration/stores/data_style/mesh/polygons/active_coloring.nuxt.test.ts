@@ -1,5 +1,5 @@
 // Third party imports
-import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
@@ -12,21 +12,15 @@ import {
   mesh_polygons_schemas,
 } from "@ogw_tests/integration/helpers/data_style/mesh/polygons";
 import { Status } from "@ogw_front/utils/status";
-import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
-let projectFolderPath = "";
 
 describe("mesh polygons", () => {
   beforeAll(async () => {
-    ({ id, projectFolderPath } = await setupIntegrationTests(file_name, geode_object));
+    ({ id } = await setupIntegrationTests(file_name, geode_object));
   }, beforeAllTimeout);
-
-  afterAll(async () => {
-    await cleanupBackend(projectFolderPath);
-  });
 
   describe("polygons active coloring", () => {
     test("coloring color", async () => {

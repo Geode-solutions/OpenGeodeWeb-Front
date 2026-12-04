@@ -1,5 +1,5 @@
 // Third party imports
-import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 
 // Local imports
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
@@ -9,23 +9,16 @@ import {
   mesh_cells_schemas,
 } from "@ogw_tests/integration/helpers/data_style/mesh/cells";
 import { Status } from "@ogw_front/utils/status";
-import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
-let projectFolderPath = "";
 
 describe("mesh cells", () => {
   beforeAll(async () => {
     id = "";
-    projectFolderPath = "";
-    ({ id, projectFolderPath } = await setupIntegrationTests(file_name, geode_object));
+    ({ id } = await setupIntegrationTests(file_name, geode_object));
   }, beforeAllTimeout);
-
-  afterAll(async () => {
-    await cleanupBackend(projectFolderPath);
-  });
 
   describe("cells color", () => {
     test("color red", async () => {

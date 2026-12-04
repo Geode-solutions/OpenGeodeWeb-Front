@@ -2,19 +2,15 @@
 
 // Node.js imports
 import { WebSocket } from "ws";
-import path from "node:path";
 
 // Third party imports
-import { afterAll, beforeAll, expect, vi } from "vitest";
+import { afterAll, beforeAll, expect, inject, vi } from "vitest";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import { consola } from "consola";
 
 // Local imports
-import { addMicroserviceMetadatas, runBack, runViewer } from "@ogw_server/utils/microservices";
-import { createPath, generateProjectFolderPath } from "@ogw_server/utils/path";
 import { Status } from "@ogw_front/utils/status";
 import { appMode } from "@ogw_shared/app_mode";
-import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { importFile } from "@ogw_front/utils/import_workflow";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useBackStore } from "@ogw_front/stores/back";
@@ -23,54 +19,25 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const beforeAllTimeout = 40_000;
-const data_folder = path.join("tests", "integration", "data", "uploads");
-// Cleaned up after each test file, even when its setup failed before returning the folder
-const startedProjectFolderPaths: string[] = [];
 
-async function runMicroservices(): Promise<{ projectFolderPath: string }> {
-  const backStore = useBackStore();
-  const infraStore = useInfraStore();
-  const viewerStore = useViewerStore();
-  infraStore.app_mode = appMode.BROWSER;
-  const { COMMAND_BACK, PROJECT, COMMAND_VIEWER, NUXT_ROOT_PATH } = useRuntimeConfig().public;
-  const projectFolderPath = generateProjectFolderPath(PROJECT);
-  createPath(projectFolderPath);
-  startedProjectFolderPaths.push(projectFolderPath);
-
-  // Each microservice is registered as soon as it runs, so it is killed even if the other fails
-  async function startBack(): Promise<number> {
-    const port = await runBack(COMMAND_BACK, NUXT_ROOT_PATH, {
-      projectFolderPath,
-      uploadFolderPath: data_folder,
-    });
-    addMicroserviceMetadatas(projectFolderPath, { type: "back", name: COMMAND_BACK, port });
-    return port;
+// The back and viewer started for this worker by global_setup.ts
+function useIntegrationMicroservices(): void {
+  const microservices = inject("integrationMicroservices")[Number(process.env.VITEST_POOL_ID) - 1];
+  if (!microservices) {
+    throw new Error(`No microservices started for worker ${process.env.VITEST_POOL_ID}`);
   }
-  async function startViewer(): Promise<number> {
-    const port = await runViewer(COMMAND_VIEWER, NUXT_ROOT_PATH, { projectFolderPath });
-    addMicroserviceMetadatas(projectFolderPath, { type: "viewer", name: COMMAND_VIEWER, port });
-    return port;
-  }
-  const [back_port, viewer_port] = await Promise.all([startBack(), startViewer()]);
-
-  consola.debug("back_port", back_port);
-  consola.debug("viewer_port", viewer_port);
-
-  backStore.default_local_port = String(back_port);
-  viewerStore.default_local_port = String(viewer_port);
-
-  return {
-    projectFolderPath,
-  };
+  useInfraStore().app_mode = appMode.BROWSER;
+  useBackStore().default_local_port = String(microservices.backPort);
+  useViewerStore().default_local_port = String(microservices.viewerPort);
 }
 
 async function setupIntegrationTests(
   file_name: string,
   geode_object: GeodeObjectType,
-): Promise<{ id: string; projectFolderPath: string }> {
+): Promise<{ id: string }> {
   setupActivePinia();
+  useIntegrationMicroservices();
   const viewerStore = useViewerStore();
-  const { projectFolderPath } = await runMicroservices();
   await viewerStore.ws_connect();
   const [id] = await importFile(file_name, geode_object);
   if (id === undefined) {
@@ -79,8 +46,8 @@ async function setupIntegrationTests(
 
   expect(viewerStore.status).toBe(Status.CONNECTED);
 
-  consola.debug("end of setupIntegrationTests", { id, projectFolderPath });
-  return { id, projectFolderPath };
+  consola.debug("end of setupIntegrationTests", { id });
+  return { id };
 }
 
 const mockLockRequest = vi
@@ -101,13 +68,8 @@ beforeAll(() => {
   globalThis.WebSocket = WebSocket as unknown as typeof globalThis.WebSocket;
 });
 
-afterAll(async () => {
+afterAll(() => {
   Reflect.deleteProperty(globalThis, "WebSocket");
-  await Promise.all(
-    startedProjectFolderPaths.splice(0).map(async (folderPath) => {
-      await cleanupBackend(folderPath);
-    }),
-  );
 });
 
-export { beforeAllTimeout, runMicroservices, setupIntegrationTests };
+export { beforeAllTimeout, setupIntegrationTests, useIntegrationMicroservices };

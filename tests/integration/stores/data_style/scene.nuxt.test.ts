@@ -1,10 +1,9 @@
 // Third party imports
-import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
-import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -17,16 +16,10 @@ const RED = 255;
 const BLUE = 255;
 const HALF = 0.5;
 
-let projectFolderPath = "";
-
 describe("scene style", () => {
   beforeAll(async () => {
-    ({ projectFolderPath } = await setupIntegrationTests(file_name, geode_object));
+    await setupIntegrationTests(file_name, geode_object);
   }, beforeAllTimeout);
-
-  afterAll(async () => {
-    await cleanupBackend(projectFolderPath);
-  });
 
   test("scene text color", async () => {
     const dataStyleStore = useDataStyleStore();
