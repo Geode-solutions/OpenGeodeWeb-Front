@@ -4,7 +4,7 @@ import {
   bridgesBetweenRows,
   cellStyle,
 } from "@ogw_front/utils/viewers_layout";
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 import CrsOverlays from "@ogw_front/components/Viewer/CrsOverlays.vue";
 import ViewerHostUi from "@ogw_front/components/Viewers/ViewerHostUi.vue";
 import ViewerSyncBridge from "@ogw_front/components/Viewers/ViewerSyncBridge.vue";
@@ -48,6 +48,9 @@ function clampFraction(value: number): number {
   return Math.min(Math.max(value, MIN_FRACTION), 1 - MIN_FRACTION);
 }
 
+// The end of the resize running, if any
+let stopResize: (() => void) | undefined = undefined;
+
 // The crossing of the two separators resizes both at once
 function startResize(axis: "column" | "row" | "both", event: PointerEvent): void {
   const element = grid.value;
@@ -65,13 +68,26 @@ function startResize(axis: "column" | "row" | "both", event: PointerEvent): void
       rowFraction.value = clampFraction((moveEvent.clientY - rect.top) / rect.height);
     }
   }
+  const ends = ["pointerup", "pointercancel", "lostpointercapture"] as const;
   function stop(): void {
     target.removeEventListener("pointermove", move);
-    target.removeEventListener("pointerup", stop);
+    for (const end of ends) {
+      target.removeEventListener(end, stop);
+    }
+    stopResize = undefined;
   }
+  stopResize?.();
+  stopResize = stop;
   target.addEventListener("pointermove", move);
-  target.addEventListener("pointerup", stop);
+  for (const end of ends) {
+    target.addEventListener(end, stop);
+  }
 }
+
+// A layout unmounted during a resize leaves no listener behind
+onBeforeUnmount(() => {
+  stopResize?.();
+});
 </script>
 
 <template>
