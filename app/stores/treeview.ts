@@ -26,10 +26,10 @@ import {
 import type { DataName } from "@ogw_front/types/data";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
+import { defineViewerStore } from "@ogw_internal/stores/viewers/viewer_scope";
 
 // Not auto-fixable (eslint's sort-imports core rule has no autofixer) and this file's import order doesn't match its syntax-kind-then-alphabetical requirement - left as-is rather than manually reordered across the codebase for a purely cosmetic rule.
 // oxlint-disable eslint/sort-imports, eslint/max-lines
-import { defineStore } from "pinia";
 import { treeviewConfigDb } from "@ogw_internal/database/accessors";
 
 const PANEL_WIDTH = 300;
@@ -542,20 +542,8 @@ function setupTreeviewStore(viewerId: ViewerId): TreeviewStoreSetup {
   };
 }
 
-type TreeviewStoreDefinition = ReturnType<typeof defineStore<string, TreeviewStoreSetup>>;
-
-// A viewer keeps the store definition it was given first
-const treeviewStoreDefinitions = new Map<ViewerId, TreeviewStoreDefinition>();
-
 // Each viewer has its own tree view: its items, opened views and selection
-function useTreeviewStore(viewerId: ViewerId): ReturnType<TreeviewStoreDefinition> {
-  let definition = treeviewStoreDefinitions.get(viewerId);
-  if (!definition) {
-    definition = defineStore(`treeview-${viewerId}`, () => setupTreeviewStore(viewerId));
-    treeviewStoreDefinitions.set(viewerId, definition);
-  }
-  return definition();
-}
+const { use: useTreeviewStore } = defineViewerStore("treeview", setupTreeviewStore);
 
 export { useTreeviewStore };
 export type { TreeviewSnapshot };

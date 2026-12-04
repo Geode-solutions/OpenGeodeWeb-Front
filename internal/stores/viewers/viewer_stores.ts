@@ -1,13 +1,12 @@
 // Local imports
 import type { ViewerId, ViewerRecord } from "./types";
-import { disposeViewerScope, disposeViewerStore } from "./viewer_scope";
+import { disposeViewerScope, disposeViewerStoresOf } from "./viewer_scope";
 // Third party imports
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_internal/database/tables/data";
 import { isImplicitModelType } from "@ogw_front/utils/implicit_model";
 import { toRaw } from "vue";
 import { treeviewConfigDb } from "@ogw_internal/database/accessors";
-import { useAppStore } from "@ogw_front/stores/app";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerPreparing } from "@ogw_internal/stores/hybrid_viewer/preparing";
@@ -112,15 +111,7 @@ async function disposeViewerStores(viewerId: ViewerId): Promise<void> {
   // A viewer opened again under the same id must not inherit its size. The other per-viewer state (such as the
   // Orientation marker) goes with the viewer scope
   useViewerStore().forget_view_size(viewerId);
-  const appStore = useAppStore();
-  for (const store of [
-    useDataStyleStore(viewerId),
-    useHybridViewerStore(viewerId),
-    useTreeviewStore(viewerId),
-  ]) {
-    disposeViewerStore(store);
-    appStore.unregisterStore(store.$id);
-  }
+  disposeViewerStoresOf(viewerId);
   disposeViewerScope(viewerId);
 }
 

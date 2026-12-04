@@ -3,7 +3,6 @@ import {
   type BlockIdResult,
   useOverlappingPicker,
 } from "@ogw_front/composables/use_overlapping_picker";
-import { disposeBasemapDetailStore, useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
 import BasemapAttribution from "@ogw_front/components/BasemapAttribution.vue";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import OverlappingObjectsPicker from "@ogw_front/components/Viewer/OverlappingObjectsPicker.vue";
@@ -12,6 +11,7 @@ import ToolActiveChip from "@ogw_front/components/Viewer/ToolActiveChip.vue";
 import type { TreeMenuPayload } from "@ogw_front/utils/treeview";
 import ViewerContextMenu from "@ogw_front/components/Viewer/ContextMenu/ContextMenu.vue";
 import ViewerObjectTreeLayout from "@ogw_front/components/Viewer/ObjectTree/Layout.vue";
+import { useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMenuStore } from "@ogw_front/stores/menu";
@@ -37,11 +37,8 @@ const crsStore = useCrsStore();
 const viewerStore = useViewerStore();
 const viewerId = useViewerId();
 const hybridViewerStore = useHybridViewerStore(viewerId);
-// The sharper map of the visible area follows the camera of this viewer
+// The sharper map of the visible area follows the camera of this viewer. It is disposed with the viewer
 useBasemapDetailStore(viewerId);
-onBeforeUnmount(() => {
-  disposeBasemapDetailStore(viewerId);
-});
 
 const hoverHighlightLabel = computed(
   () =>

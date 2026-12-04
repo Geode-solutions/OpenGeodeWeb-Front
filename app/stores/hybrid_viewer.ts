@@ -38,10 +38,10 @@ import {
   restoreViewer,
   shownViewer,
 } from "@ogw_internal/stores/hybrid_viewer/restore";
+import { defineViewerStore, isViewerScopeAlive } from "@ogw_internal/stores/viewers/viewer_scope";
 
 import { Status } from "@ogw_front/utils/status";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
-import { isViewerScopeAlive } from "@ogw_internal/stores/viewers/viewer_scope";
 import { trackLocalCamera } from "@ogw_internal/stores/hybrid_viewer/camera_follow";
 import { useHybridViewerBrightness } from "@ogw_internal/stores/hybrid_viewer/brightness";
 import { useHybridViewerRuler } from "@ogw_internal/stores/hybrid_viewer/ruler";
@@ -203,19 +203,7 @@ function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
   };
 }
 
-type HybridViewerStoreDefinition = ReturnType<typeof defineStore<string, HybridViewerStoreSetup>>;
-
-// A viewer keeps the store definition it was given first
-const hybridViewerStoreDefinitions = new Map<ViewerId, HybridViewerStoreDefinition>();
-
 // Each viewer has its own viewer: its own render window, view and camera
-function useHybridViewerStore(viewerId: ViewerId): ReturnType<HybridViewerStoreDefinition> {
-  let definition = hybridViewerStoreDefinitions.get(viewerId);
-  if (!definition) {
-    definition = defineStore(`hybridViewer-${viewerId}`, () => setupHybridViewerStore(viewerId));
-    hybridViewerStoreDefinitions.set(viewerId, definition);
-  }
-  return definition();
-}
+const { use: useHybridViewerStore } = defineViewerStore("hybridViewer", setupHybridViewerStore);
 
 export { useHybridViewerStore };

@@ -9,24 +9,15 @@ vi.setConfig({ testTimeout: 10_000 });
 
 vi.mock(import("@ogw_front/stores/data_style") as Promise<unknown>, async () => {
   const helpers = await import("@ogw_tests/unit/stores/viewers_helpers");
-  return {
-    useDataStyleStore: (viewerId: string): Record<string, unknown> =>
-      helpers.fakeViewerStore("dataStyle", viewerId),
-  };
+  return helpers.fakeViewerStoreModule("DataStyle", "dataStyle");
 });
 vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, async () => {
   const helpers = await import("@ogw_tests/unit/stores/viewers_helpers");
-  return {
-    useHybridViewerStore: (viewerId: string): Record<string, unknown> =>
-      helpers.fakeViewerStore("hybridViewer", viewerId),
-  };
+  return helpers.fakeViewerStoreModule("HybridViewer", "hybridViewer");
 });
 vi.mock(import("@ogw_front/stores/treeview") as Promise<unknown>, async () => {
   const helpers = await import("@ogw_tests/unit/stores/viewers_helpers");
-  return {
-    useTreeviewStore: (viewerId: string): Record<string, unknown> =>
-      helpers.fakeViewerStore("treeview", viewerId),
-  };
+  return helpers.fakeViewerStoreModule("Treeview", "treeview");
 });
 
 describe("viewers duplication", () => {

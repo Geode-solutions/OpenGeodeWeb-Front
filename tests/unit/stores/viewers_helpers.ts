@@ -2,7 +2,9 @@
 import { type Mock, vi } from "vitest";
 
 // Local imports
+import { getActivePinia } from "pinia";
 import { mockAs } from "@ogw_tests/utils";
+import { registerViewerStoreDisposer } from "@ogw_internal/stores/viewers/viewer_scope";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -119,5 +121,36 @@ function mockData(): { deleteItem: Mock<(dataId: string) => Promise<void>> } {
   return { deleteItem };
 }
 
-export { DATA_ID, DATA_ITEM, fakeViewerStore, fakeStores, mockData, mockViewer, sentTo };
+// Stands for the disposal of the per-viewer store of the same name
+function disposeFakeViewerStore(storeId: string, viewerId: string): void {
+  const store = fakeViewerStore(storeId, viewerId);
+  mockAs<() => void>(store.$dispose)();
+  const pinia = getActivePinia();
+  if (pinia) {
+    Reflect.deleteProperty(pinia.state.value, `${storeId}-${viewerId}`);
+  }
+}
+
+// The module of a per-viewer store (`useXxxStore`, disposed with the viewer) made of the fake stores
+function fakeViewerStoreModule(name: string, storeId: string): Record<string, unknown> {
+  registerViewerStoreDisposer((viewerId) => {
+    disposeFakeViewerStore(storeId, viewerId);
+  });
+  return {
+    [`use${name}Store`]: (viewerId: string): Record<string, unknown> =>
+      fakeViewerStore(storeId, viewerId),
+  };
+}
+
+export {
+  fakeViewerStoreModule,
+  DATA_ID,
+  DATA_ITEM,
+  disposeFakeViewerStore,
+  fakeViewerStore,
+  fakeStores,
+  mockData,
+  mockViewer,
+  sentTo,
+};
 export type { Request };

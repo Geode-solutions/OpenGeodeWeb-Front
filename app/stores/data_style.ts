@@ -16,6 +16,7 @@ import {
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
+import { defineViewerStore } from "@ogw_internal/stores/viewers/viewer_scope";
 import { forViewerType } from "@ogw_internal/stores/data_style/viewer_type";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
 import { useAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/time_step";
@@ -207,20 +208,8 @@ function setupDataStyleStore(viewerId: ViewerId): DataStyleStoreSetup {
   };
 }
 
-type DataStyleStoreDefinition = ReturnType<typeof defineStore<string, DataStyleStoreSetup>>;
-
-// A viewer keeps the store definition it was given first
-const dataStyleStoreDefinitions = new Map<ViewerId, DataStyleStoreDefinition>();
-
 // Each viewer has its own store: the same data can be styled differently in two viewers
-function useDataStyleStore(viewerId: ViewerId): ReturnType<DataStyleStoreDefinition> {
-  let definition = dataStyleStoreDefinitions.get(viewerId);
-  if (!definition) {
-    definition = defineStore(`dataStyle-${viewerId}`, () => setupDataStyleStore(viewerId));
-    dataStyleStoreDefinitions.set(viewerId, definition);
-  }
-  return definition();
-}
+const { use: useDataStyleStore } = defineViewerStore("dataStyle", setupDataStyleStore);
 
 export { useDataStyleStore };
 export type { DataStyleSnapshot };

@@ -1,6 +1,15 @@
 import { type EffectScope, effectScope } from "vue";
-import { type StoreGeneric, getActivePinia } from "pinia";
+import {
+  type StoreDefinition,
+  type StoreGeneric,
+  type _ExtractActionsFromSetupStore,
+  type _ExtractGettersFromSetupStore,
+  type _ExtractStateFromSetupStore,
+  defineStore,
+  getActivePinia,
+} from "pinia";
 import type { ViewerId } from "./types";
+import { useAppStore } from "@ogw_front/stores/app";
 
 interface ViewerScopeEntry {
   scope: EffectScope;
@@ -53,7 +62,7 @@ function disposeViewerScope(viewerId: ViewerId): void {
 
 // A store of a closed viewer goes with its state: a store opened again under the same id would be hydrated from
 // It, and a viewer opened again under the same id would show the view of the closed viewer
-function disposeViewerStore(store: StoreGeneric): void {
+function disposeViewerStore(store: Pick<StoreGeneric, "$id" | "$dispose">): void {
   store.$dispose();
   const pinia = getActivePinia();
   if (pinia) {
@@ -67,4 +76,77 @@ function isViewerScopeAlive(viewerId: ViewerId): boolean {
   return viewerScopes.has(viewerId);
 }
 
-export { disposeViewerScope, disposeViewerStore, isViewerScopeAlive, runInViewerScope };
+type ViewerStoreDefinition<Setup> = StoreDefinition<
+  string,
+  _ExtractStateFromSetupStore<Setup>,
+  _ExtractGettersFromSetupStore<Setup>,
+  _ExtractActionsFromSetupStore<Setup>
+>;
+
+interface ViewerStoreFactory<Setup> {
+  use: (viewerId: ViewerId) => ReturnType<ViewerStoreDefinition<Setup>>;
+  dispose: (viewerId: ViewerId) => void;
+}
+
+// The disposal of every per-viewer store, in the order the stores were defined. A store is defined after the
+// Stores it uses (its module imports them first), so disposing in reverse order disposes a store before what it
+// Uses. Registering here, rather than importing each store, keeps the viewers store out of an import cycle with
+// The per-viewer stores
+const viewerStoreDisposers = new Set<(viewerId: ViewerId) => void>();
+
+function registerViewerStoreDisposer(dispose: (viewerId: ViewerId) => void): void {
+  viewerStoreDisposers.add(dispose);
+}
+
+// Disposes the stores the viewer used, and none of the stores that were never defined
+function disposeViewerStoresOf(viewerId: ViewerId): void {
+  for (const dispose of [...viewerStoreDisposers].toReversed()) {
+    dispose(viewerId);
+  }
+}
+
+// One store per viewer, named `<prefix>-<viewerId>`. A viewer keeps the definition it was given first, and
+// Drops it with the store when the viewer closes: the definition closes over the viewer's setup, so keeping it
+// Would keep that viewer's state alive forever
+function defineViewerStore<Setup>(
+  prefix: string,
+  setup: (viewerId: ViewerId) => Setup,
+): ViewerStoreFactory<Setup> {
+  const definitions = new Map<ViewerId, ViewerStoreDefinition<Setup>>();
+
+  function use(viewerId: ViewerId): ReturnType<ViewerStoreDefinition<Setup>> {
+    let definition = definitions.get(viewerId);
+    if (!definition) {
+      definition = defineStore(`${prefix}-${viewerId}`, () => setup(viewerId));
+      definitions.set(viewerId, definition);
+    }
+    return definition();
+  }
+
+  // A viewer that never used the store has nothing to dispose: the store is not created just to be disposed
+  function dispose(viewerId: ViewerId): void {
+    const definition = definitions.get(viewerId);
+    if (!definition) {
+      return;
+    }
+    const store = definition();
+    disposeViewerStore(store);
+    useAppStore().unregisterStore(store.$id);
+    definitions.delete(viewerId);
+  }
+
+  registerViewerStoreDisposer(dispose);
+
+  return { use, dispose };
+}
+
+export {
+  defineViewerStore,
+  disposeViewerScope,
+  disposeViewerStore,
+  disposeViewerStoresOf,
+  isViewerScopeAlive,
+  registerViewerStoreDisposer,
+  runInViewerScope,
+};
+export type { ViewerStoreFactory };
