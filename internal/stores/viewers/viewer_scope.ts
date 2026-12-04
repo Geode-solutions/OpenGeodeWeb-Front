@@ -61,4 +61,10 @@ function disposeViewerStore(store: StoreGeneric): void {
   }
 }
 
-export { disposeViewerScope, disposeViewerStore, runInViewerScope };
+// A viewer scope exists from the first store of the viewer to its disposal: what awaits across a viewer close
+// Checks it to drop the work it was doing for a viewer that is gone
+function isViewerScopeAlive(viewerId: ViewerId): boolean {
+  return viewerScopes.has(viewerId);
+}
+
+export { disposeViewerScope, disposeViewerStore, isViewerScopeAlive, runInViewerScope };

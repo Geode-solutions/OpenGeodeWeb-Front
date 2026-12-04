@@ -41,6 +41,7 @@ import {
 
 import { Status } from "@ogw_front/utils/status";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { isViewerScopeAlive } from "@ogw_internal/stores/viewers/viewer_scope";
 import { trackLocalCamera } from "@ogw_internal/stores/hybrid_viewer/camera_follow";
 import { useHybridViewerBrightness } from "@ogw_internal/stores/hybrid_viewer/brightness";
 import { useHybridViewerRuler } from "@ogw_internal/stores/hybrid_viewer/ruler";
@@ -117,7 +118,14 @@ function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
       zIndex: 1,
     });
     await viewerStore.ws_connect();
+    // The viewer may be closed while the awaits below run: its view must not be created for a viewer that is gone
+    if (!isViewerScopeAlive(viewerId)) {
+      return;
+    }
     const { view_id, content } = await shownViewer(viewerId);
+    if (!isViewerScopeAlive(viewerId)) {
+      return;
+    }
     // oxlint-disable-next-line no-unsafe-type-assertion -- trusted @kitware/vtk.js WebSocket client API boundary.
     const clientApi = viewerStore.client as unknown as {
       getImageStream: () => {
@@ -149,6 +157,12 @@ function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
     await viewportStore.prepareWhile(async () => {
       await restoreViewer(viewerId, content, camera_copy);
     });
+    // The scope disposal that already ran could not delete a stream created after it
+    if (!isViewerScopeAlive(viewerId)) {
+      viewportStore.viewStream.value?.delete();
+      viewportStore.viewStream.value = undefined;
+      return;
+    }
     status.value = Status.CREATED;
   }
 
