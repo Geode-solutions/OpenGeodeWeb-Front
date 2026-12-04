@@ -20,6 +20,7 @@ import { useCameraPropagation } from "@ogw_internal/stores/viewers/camera_link";
 import { useImportState } from "@ogw_internal/stores/viewers/import_state";
 import { useViewersActions } from "@ogw_internal/stores/viewers/viewers_actions";
 import { useViewersLayout } from "@ogw_internal/stores/viewers/viewers_layout";
+import { viewerSyncColor } from "@ogw_internal/stores/viewers/sync_colors";
 
 // The only place that adds data to viewers: an imported data shows in every viewer
 export const useViewersStore = defineStore("viewers", () => {
@@ -47,6 +48,11 @@ export const useViewersStore = defineStore("viewers", () => {
   // The viewer keeps what it shows and diverges from its group
   function unlink(viewerId: ViewerId): void {
     links.value = leaveLinks(links.value, viewerId);
+  }
+
+  // Each sync group has its own color: the viewers of a group, and the bridge between two of them, wear it
+  function syncColorOf(viewerId: ViewerId): string | undefined {
+    return viewerSyncColor(links.value, viewerIdList.value, viewerId);
   }
 
   const { propagateCamera } = useCameraPropagation({ viewers, contents, links });
@@ -94,6 +100,7 @@ export const useViewersStore = defineStore("viewers", () => {
     closeViewer,
     addData,
     unlink,
+    syncColorOf,
     toggleSync,
     ...viewersLayout,
     propagateCamera,

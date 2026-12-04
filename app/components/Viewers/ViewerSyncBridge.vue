@@ -2,7 +2,6 @@
 import { type ViewerId, useViewersStore } from "@ogw_front/stores/viewers";
 import { computed } from "vue";
 import { isDirectlyLinked } from "@ogw_internal/stores/viewers/links";
-import { viewerSyncColor } from "@ogw_internal/stores/viewers/sync_colors";
 
 interface Props {
   viewerIds: [ViewerId, ViewerId];
@@ -18,7 +17,7 @@ const names = computed(() =>
 // The bridge shows the direct link between its two viewers
 const isSynced = computed(() => isDirectlyLinked(viewersStore.links, viewerIds[0], viewerIds[1]));
 const style = computed((): Record<string, string> => {
-  const color = viewerSyncColor(viewersStore.links, viewersStore.viewerIdList, viewerIds[0]);
+  const color = viewersStore.syncColorOf(viewerIds[0]);
   if (!isSynced.value || color === undefined) {
     return {};
   }

@@ -5,7 +5,6 @@ import ViewerOverlay from "@ogw_front/components/Viewers/ViewerOverlay.vue";
 import { computed } from "vue";
 import { provideViewerId } from "@ogw_front/composables/viewer_id";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { viewerSyncColor } from "@ogw_internal/stores/viewers/sync_colors";
 
 interface Props {
   viewerId: ViewerId;
@@ -16,10 +15,8 @@ const { viewerId } = defineProps<Props>();
 provideViewerId(viewerId);
 
 const viewersStore = useViewersStore();
-// Each sync group has its own color: the viewers of a group wear it around them
-const syncColor = computed(() =>
-  viewerSyncColor(viewersStore.links, viewersStore.viewerIdList, viewerId),
-);
+// The viewers of a sync group wear its color around them
+const syncColor = computed(() => viewersStore.syncColorOf(viewerId));
 // The view stays hidden until it shows its data with their styles, tools and camera, at its own size
 const hybridViewerStore = useHybridViewerStore(viewerId);
 const isSynced = computed(() => syncColor.value !== undefined);
