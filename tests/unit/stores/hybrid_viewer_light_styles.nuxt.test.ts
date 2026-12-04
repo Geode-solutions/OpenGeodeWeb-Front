@@ -27,6 +27,7 @@ const MESH_6 = "mesh-6";
 const MESH_7 = "mesh-7";
 const MESH_8 = "mesh-8";
 const MESH_9 = "mesh-9";
+const GRID_10 = "grid-10";
 const HALF = 0.5;
 const POINT_SIZE = 4;
 const LINE_WIDTH = 3;
@@ -89,7 +90,7 @@ describe("light view styles", () => {
     expect(modelBoxLightColor(MODEL_5)).toStrictEqual({ red: 0, green: 0, blue: RGB_MAX });
   });
 
-  test("the main element of a mesh is the first of polyhedra, polygons, cells, edges, points", async () => {
+  test("the main element of a mesh is the first of cells, polyhedra, polygons, edges, points", async () => {
     const dataStyleState = useDataStyleState();
     await dataStyleState.mutateStyle(MESH_6, { points: {}, edges: {}, polygons: {} });
 
@@ -98,6 +99,17 @@ describe("light view styles", () => {
     await dataStyleState.mutateStyle(MESH_6, { polyhedra: {} });
 
     expect(meshMainElement(MESH_6)).toBe("polyhedra");
+  });
+
+  test("a grid's main element is its cells, even with a polyhedra style", async () => {
+    await useDataStyleState().mutateStyle(GRID_10, {
+      points: {},
+      edges: {},
+      cells: {},
+      polyhedra: {},
+    });
+
+    expect(meshMainElement(GRID_10)).toBe("cells");
   });
 
   test("a point set's main element is its points", async () => {

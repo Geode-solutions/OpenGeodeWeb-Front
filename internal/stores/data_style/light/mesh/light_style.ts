@@ -12,8 +12,9 @@ import { lightColorOf } from "@ogw_internal/stores/data_style/light/attribute_no
 import { rgbOf } from "@ogw_internal/stores/data_style/light/model/light_colors";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
-// The elements whose color the viewer gives a mesh's main actor, the first one present gives the mesh its look
-const MAIN_ELEMENTS = ["polyhedra", "polygons", "cells", "edges", "points"] as const;
+// The elements whose color the viewer gives a mesh's main actor, the first one present gives the mesh its look.
+// Grids carry a polyhedra style too, but their look is their cells
+const MAIN_ELEMENTS = ["cells", "polyhedra", "polygons", "edges", "points"] as const;
 
 type MeshMainElement = (typeof MAIN_ELEMENTS)[number];
 
