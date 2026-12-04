@@ -40,7 +40,8 @@ async function commitPointerPosition(
   );
 }
 
-async function rotateCamera(
+// Presses on the viewer and drags without releasing: the camera moves in the light view only
+async function startCameraDrag(
   window: Page,
   deltaX: number,
   deltaY = 0,
@@ -56,8 +57,22 @@ async function rotateCamera(
   await window.mouse.down();
   await window.mouse.move(endX, endY, { steps: ROTATE_DRAG_STEPS });
   await commitPointerPosition(hybridViewerCanvas, endX, endY);
+}
+
+// Releasing sends the camera to the remote viewer
+async function endCameraDrag(window: Page): Promise<void> {
   await window.mouse.up();
   await waitForActionSettled(window);
+}
+
+async function rotateCamera(
+  window: Page,
+  deltaX: number,
+  deltaY = 0,
+  start: { x?: number; y?: number } = {},
+): Promise<void> {
+  await startCameraDrag(window, deltaX, deltaY, start);
+  await endCameraDrag(window);
 }
 
 async function toggleCenterOnClick(window: Page): Promise<void> {
@@ -137,8 +152,10 @@ async function ensureHighlightMenuOpen(window: Page, childButtonTestId: string):
 
 export {
   setZScaling,
+  endCameraDrag,
   resetCamera,
   rotateCamera,
+  startCameraDrag,
   toggleCenterOnClick,
   toggleGridScale,
   toggleCameraManager,
