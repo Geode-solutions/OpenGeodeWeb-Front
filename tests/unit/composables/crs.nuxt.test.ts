@@ -8,6 +8,7 @@ import {
 } from "@ogw_tests/unit/helpers/crs";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { reloadObject } from "@ogw_front/utils/reload_object";
+import { setLightViewable } from "@ogw_internal/stores/data/light_viewable";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useCrs } from "@ogw_front/composables/crs";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -25,6 +26,16 @@ vi.mock(import("@ogw_internal/stores/data/model/light_viewables"), () => ({
   }),
   getComponentLightViewables: vi.fn<() => Promise<Record<string, string>>>().mockResolvedValue({}),
   setComponentLightViewables: vi.fn<() => Promise<void>>().mockResolvedValue(),
+}));
+
+// The moved light viewable is stored before the actor is rebuilt from it
+vi.mock(import("@ogw_internal/stores/data/light_viewable"), () => ({
+  getLightViewable: vi.fn<() => Promise<undefined>>().mockResolvedValue(undefined),
+  setLightViewable: vi.fn<() => Promise<void>>().mockImplementation(async () => {
+    calls.push("light");
+    await Promise.resolve();
+  }),
+  allLightViewables: vi.fn<() => Promise<Map<string, string>>>().mockResolvedValue(new Map()),
 }));
 
 vi.mock(import("@ogw_front/utils/reload_object"), () => ({
@@ -54,14 +65,13 @@ describe("useCrs composable", () => {
     expect(calls).toStrictEqual([
       "request",
       "clear",
-      "update",
+      "light",
       "reload",
       "update",
       "focus",
       "refine",
     ]);
     expect(vi.mocked(useDataStore().updateItem).mock.calls).toStrictEqual([
-      ["item-1", { binary_light_viewable: "light" }],
       ["item-1", { crs: LAMBERT }],
     ]);
     expect(focusCameraOnObject).toHaveBeenCalledWith("item-1");
@@ -69,10 +79,16 @@ describe("useCrs composable", () => {
     expect(reloadObject).toHaveBeenCalledWith("item-1", { rebuildActor: true });
   });
 
+  test("convertCrs stores the moved light viewable", async () => {
+    await useCrs().convertCrs(item, LAMBERT);
+
+    expect(setLightViewable).toHaveBeenCalledWith("item-1", "light");
+  });
+
   test("convertCrs without focus does not move the camera", async () => {
     await useCrs().convertCrs(item, LAMBERT, { focus: false });
 
-    expect(calls).toStrictEqual(["request", "clear", "update", "reload", "update", "refine"]);
+    expect(calls).toStrictEqual(["request", "clear", "light", "reload", "update", "refine"]);
     expect(focusCameraOnObject).not.toHaveBeenCalled();
   });
 
@@ -106,7 +122,7 @@ describe("useCrs composable", () => {
     expect(calls).toStrictEqual([
       "request",
       "clear",
-      "update",
+      "light",
       "reload",
       "update",
       "focus",
@@ -133,20 +149,18 @@ describe("useCrs composable", () => {
     });
 
     expect(request.mock.calls[0]?.[0].params).toMatchObject({ linked_ids: ["item-2"] });
-    expect(useDataStore().updateItem).toHaveBeenCalledWith("item-2", {
-      binary_light_viewable: "wells light",
-    });
+    expect(setLightViewable).toHaveBeenCalledWith("item-2", "wells light");
     expect(useDataStore().updateItem).toHaveBeenCalledWith("item-2", { crs: LAMBERT });
     // The camera focuses on the aligned item only, once every item is reloaded
     expect(calls).toStrictEqual([
       "request",
       "clear",
-      "update",
+      "light",
       "reload",
       "update",
       "refine",
       "clear",
-      "update",
+      "light",
       "reload",
       "update",
       "focus",
@@ -169,19 +183,17 @@ describe("useCrs composable", () => {
     await useCrs().convertCrs(item, LAMBERT, { linkedItems: [wells] });
 
     expect(request.mock.calls[0]?.[0].params).toMatchObject({ linked_ids: ["item-2"] });
-    expect(useDataStore().updateItem).toHaveBeenCalledWith("item-2", {
-      binary_light_viewable: "wells light",
-    });
+    expect(setLightViewable).toHaveBeenCalledWith("item-2", "wells light");
     expect(useDataStore().updateItem).toHaveBeenCalledWith("item-2", { crs: LAMBERT });
     expect(calls).toStrictEqual([
       "request",
       "clear",
-      "update",
+      "light",
       "reload",
       "update",
       "refine",
       "clear",
-      "update",
+      "light",
       "reload",
       "update",
       "focus",

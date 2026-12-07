@@ -6,6 +6,10 @@ import type {
 } from "./types";
 import { type CameraPositionRecord, cameraPositionsTable } from "./tables/camera_positions";
 import { type DataItem, dataTable } from "./tables/data";
+import {
+  type DataLightViewableRecord,
+  dataLightViewablesTable,
+} from "./tables/data_light_viewables";
 import type {
   ModelComponentStyle,
   ModelComponentTypeStyle,
@@ -24,6 +28,10 @@ import { sceneStyleTable } from "./tables/scene_style";
 // One accessor per table: its row and key types are written once, here
 function dataDb(): Table<DataItem, DataId> {
   return liveTable(dataTable.name);
+}
+
+function dataLightViewablesDb(): Table<DataLightViewableRecord, DataId> {
+  return liveTable(dataLightViewablesTable.name);
 }
 
 function dataStyleDb(): Table<ObjectStyle, DataId> {
@@ -68,6 +76,7 @@ export {
   componentDataStyleDb,
   componentTypeDataStyleDb,
   dataDb,
+  dataLightViewablesDb,
   dataStyleDb,
   sceneStyleDb,
   treeviewConfigDb,

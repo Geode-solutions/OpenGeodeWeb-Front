@@ -3,6 +3,7 @@ import {
   getComponentTypes,
   setComponentLightViewables,
 } from "@ogw_internal/stores/data/model/light_viewables";
+import { getLightViewable, setLightViewable } from "@ogw_internal/stores/data/light_viewable";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { LightViewable } from "@ogw_front/types/data";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
@@ -42,10 +43,11 @@ async function lightViewablesOf(dataId: DataId): Promise<Record<PartId, LightVie
       return components;
     }
   }
-  if (item.binary_light_viewable === undefined) {
+  const binaryLightViewable = await getLightViewable(dataId);
+  if (binaryLightViewable === undefined) {
     return {};
   }
-  return { [dataId]: item.binary_light_viewable };
+  return { [dataId]: binaryLightViewable };
 }
 
 // A mesh has no components to type
@@ -104,9 +106,7 @@ async function refineSceneItem(
   if (response.mesh_components) {
     await setComponentLightViewables(dataId, response.mesh_components);
   } else if (response.binary_light_viewable !== undefined) {
-    await useDataStore().updateItem(dataId, {
-      binary_light_viewable: response.binary_light_viewable,
-    });
+    await setLightViewable(dataId, response.binary_light_viewable);
   }
   // Cancelled while stored, e.g. a CRS change started: its bounding box stays
   if (!isCurrent()) {

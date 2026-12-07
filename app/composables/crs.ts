@@ -8,6 +8,7 @@ import type { LightViewable } from "@ogw_front/types/data";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { clearComponentLightViewables } from "@ogw_internal/stores/data/model/light_viewables";
 import { reloadObject } from "@ogw_front/utils/reload_object";
+import { setLightViewable } from "@ogw_internal/stores/data/light_viewable";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
@@ -73,7 +74,7 @@ async function refresh(
   const hybridViewerStore = useHybridViewerStore();
   hybridViewerStore.cancelRefine(item.data_id);
   await clearComponentLightViewables(item.data_id);
-  await dataStore.updateItem(item.data_id, { binary_light_viewable });
+  await setLightViewable(item.data_id, binary_light_viewable);
   await reloadObject(item.data_id, { rebuildActor: true });
   // Only then the CRS: a basemap built for the new CRS reads the data bounds from the actors,
   // Which must no longer hold the previous coordinates

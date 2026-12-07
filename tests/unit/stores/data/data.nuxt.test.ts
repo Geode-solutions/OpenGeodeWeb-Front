@@ -163,18 +163,16 @@ describe("useDataStore - collections", () => {
       setupActivePinia();
     });
 
-    test("follows is_viewable, then the viewable file, then the object type", () => {
+    test("follows is_viewable, then the object type", () => {
       const dataStore = useDataStore();
       setDataItems([
         { data_id: "flagged", geode_object_type: "BRep", is_viewable: false },
         { data_id: "brep", geode_object_type: "BRep" },
-        { data_id: "no_file", geode_object_type: "BRep", binary_light_viewable: "not_viewable" },
         { data_id: "stack", geode_object_type: "HorizonStack3D" },
       ]);
 
       expect(dataStore.isViewable("flagged")).toBe(false);
       expect(dataStore.isViewable("brep")).toBe(true);
-      expect(dataStore.isViewable("no_file")).toBe(false);
       expect(dataStore.isViewable("stack")).toBe(false);
     });
 

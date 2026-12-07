@@ -13,7 +13,9 @@ import {
   lightViewablesOf,
   refineSceneItem,
 } from "@ogw_internal/stores/hybrid_viewer/detail";
+import { dataLightViewablesDb } from "@ogw_internal/database/accessors.js";
 import { getComponentLightViewables } from "@ogw_internal/stores/data/model/light_viewables";
+import { getLightViewable } from "@ogw_internal/stores/data/light_viewable";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -54,9 +56,7 @@ describe("detailed light viewables", () => {
 
     await refineSceneItem(MESH_ID, { isInScene: () => true, rebuild });
 
-    const refined = await useDataStore().item(MESH_ID);
-
-    expect(refined.binary_light_viewable).toBe("detail");
+    await expect(getLightViewable(MESH_ID)).resolves.toBe("detail");
     await expect(lightViewablesOf(MESH_ID)).resolves.toStrictEqual({ [MESH_ID]: "detail" });
     expect(rebuild).toHaveBeenCalledWith(MESH_ID);
   });
@@ -71,9 +71,7 @@ describe("detailed light viewables", () => {
 
     await refineSceneItem(MESH_ID, { isInScene: () => false, rebuild });
 
-    const untouched = await useDataStore().item(MESH_ID);
-
-    expect(untouched.binary_light_viewable).toBe("box");
+    await expect(getLightViewable(MESH_ID)).resolves.toBe("box");
     expect(rebuild).not.toHaveBeenCalled();
   });
 
@@ -89,9 +87,8 @@ describe("detailed light viewables", () => {
     await refineSceneItem(MESH_ID, options);
     firstAnswer.resolve({ binary_light_viewable: "first" });
     await first;
-    const refined = await useDataStore().item(MESH_ID);
 
-    expect(refined.binary_light_viewable).toBe("second");
+    await expect(getLightViewable(MESH_ID)).resolves.toBe("second");
     expect(rebuild.mock.calls).toStrictEqual([[MESH_ID]]);
   });
 
@@ -104,23 +101,22 @@ describe("detailed light viewables", () => {
     cancelRefine(MESH_ID);
     answer.resolve({ binary_light_viewable: "stale" });
     await pending;
-    const untouched = await useDataStore().item(MESH_ID);
 
-    expect(untouched.binary_light_viewable).toBe("box");
+    await expect(getLightViewable(MESH_ID)).resolves.toBe("box");
     expect(rebuild).not.toHaveBeenCalled();
   });
 
   test("an answer cancelled while it is stored does not rebuild", async () => {
     vi.spyOn(useBackStore(), "request").mockResolvedValue({ binary_light_viewable: "detail" });
-    const dataStore = useDataStore();
-    const updateItem = dataStore.updateItem.bind(dataStore);
-    vi.spyOn(dataStore, "updateItem").mockImplementation(async (...args) => {
+    // The mesh already holds its bounding box: storing the answer updates it
+    const cancelWhileStored = vi.fn<() => void>().mockImplementation(() => {
       cancelRefine(MESH_ID);
-      await updateItem(...args);
     });
+    dataLightViewablesDb().hook("updating", cancelWhileStored);
     const rebuild = vi.fn<(dataId: string) => Promise<void>>().mockResolvedValue();
 
     await refineSceneItem(MESH_ID, { isInScene: () => true, rebuild });
+    dataLightViewablesDb().hook("updating").unsubscribe(cancelWhileStored);
 
     expect(rebuild).not.toHaveBeenCalled();
   });
