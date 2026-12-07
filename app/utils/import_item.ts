@@ -61,6 +61,37 @@ async function importItem(imported: LegacyDataId<NewDataItem> | NewDataItem): Pr
   return dataId;
 }
 
+// The imports in progress, by the data they import
+const pendingImports = new Map<DataId, Promise<DataId>>();
+
+async function importIfMissing(item: NewDataItem): Promise<DataId> {
+  const stored = await useDataStore()
+    .item(item.data_id)
+    .catch(() => undefined);
+  if (stored !== undefined) {
+    return item.data_id;
+  }
+  const dataId = await importDataItem(item);
+  return dataId;
+}
+
+// The tool that asks for a data and the back event of its creation both receive it: the first one imports it, the
+// Other waits for that import
+async function importOnce(imported: LegacyDataId<NewDataItem> | NewDataItem): Promise<DataId> {
+  const item = fromLegacyDataId(imported);
+  const pending = pendingImports.get(item.data_id);
+  if (pending !== undefined) {
+    return pending;
+  }
+  const started = importIfMissing(item);
+  pendingImports.set(item.data_id, started);
+  try {
+    return await started;
+  } finally {
+    pendingImports.delete(item.data_id);
+  }
+}
+
 // Each data is registered once, then added to every viewer of the project
 // NewDataItem has mutable array fields (mesh_components, collection_components), so a readonly array of it can't satisfy prefer-readonly-parameter-types deeply; left unfixed (same pattern as app/plugins/auto_store_register.ts).
 async function importWorkflowFromSnapshot(
@@ -99,4 +130,4 @@ async function importWorkflowFromSnapshot(
   return ids;
 }
 
-export { importItem, importWorkflowFromSnapshot };
+export { importItem, importOnce, importWorkflowFromSnapshot };
