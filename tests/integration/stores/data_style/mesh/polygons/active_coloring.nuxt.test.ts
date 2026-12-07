@@ -42,7 +42,9 @@ describe("mesh polygons", () => {
 
       expect(dataStyleStore.meshPolygonsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+
       await nextTick();
+
       expect(dataStyleStore.meshPolygonsLightColor(id)).toStrictEqual(
         lightRgb(dataStyleStore.meshPolygonsRemoteColor(id)),
       );
@@ -64,7 +66,9 @@ describe("mesh polygons", () => {
 
       expect(dataStyleStore.meshPolygonsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+
       await nextTick();
+
       expect(dataStyleStore.meshPolygonsLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
 
@@ -84,7 +88,9 @@ describe("mesh polygons", () => {
         },
       );
       expect(viewerStore.status).toBe(Status.CONNECTED);
+
       await nextTick();
+
       expect(dataStyleStore.meshPolygonsLightOpacity(id)).toBe(
         dataStyleStore.meshPolygonsRemoteOpacity(id),
       );
@@ -106,7 +112,9 @@ describe("mesh polygons", () => {
 
       expect(dataStyleStore.meshPolygonsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+
       await nextTick();
+
       expect(dataStyleStore.meshPolygonsLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
 
@@ -129,7 +137,9 @@ describe("mesh polygons", () => {
       );
       expect(dataStyleStore.meshPolygonsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+
       await nextTick();
+
       expect(dataStyleStore.meshPolygonsLightColor(id)).toStrictEqual(
         lightRgb(dataStyleStore.meshPolygonsRemoteColor(id)),
       );

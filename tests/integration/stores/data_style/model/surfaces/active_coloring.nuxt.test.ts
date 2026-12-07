@@ -52,6 +52,7 @@ describe("model surfaces", () => {
         expect(viewerStore.status).toBe(Status.CONNECTED);
 
         await nextTick();
+
         expect(dataStyleStore.modelComponentLightColor(id, surface_id)).toStrictEqual(
           lightRgb(dataStyleStore.modelSurfaceRemoteColor(id, surface_id)),
         );
@@ -83,6 +84,7 @@ describe("model surfaces", () => {
         expect(viewerStore.status).toBe(Status.CONNECTED);
 
         await nextTick();
+
         expect(dataStyleStore.modelComponentLightColor(id, surface_id)).toStrictEqual(NO_DATA_RGB);
       },
       TEST_TIMEOUT_MS,
@@ -116,6 +118,7 @@ describe("model surfaces", () => {
         expect(viewerStore.status).toBe(Status.CONNECTED);
 
         await nextTick();
+
         expect(dataStyleStore.modelComponentLightColor(id, surface_id)).toStrictEqual(NO_DATA_RGB);
       },
       TEST_TIMEOUT_MS,

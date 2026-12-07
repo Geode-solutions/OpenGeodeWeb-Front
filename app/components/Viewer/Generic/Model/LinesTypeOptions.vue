@@ -1,23 +1,14 @@
 <script setup lang="ts">
-import type {
-  AttributeColorMap,
-  AttributeRange,
-  AttributeTimeStep,
-  ColoringType,
-} from "@ogw_front/types/attribute";
-import type {
-  AttributeItem,
-  AttributeName,
-  ColorRGBA,
-  Visibility,
-} from "@geode/opengeodeweb-viewer/schema_types";
+import type { ColorRGBA, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { LineId, ModelId } from "@ogw_front/types/identifiers";
 import { type NonEmptyArray, isNonEmpty } from "@ogw_front/utils/arrays";
 import type { CollectionComponent } from "@ogw_internal/stores/data/model/collections";
+import type { ColoringType } from "@ogw_front/types/attribute";
 import { MODEL_LINE_COLORING } from "@ogw_front/utils/model_component_coloring";
 import type { TabName } from "@ogw_front/types/ui";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
+import { useComponentsAttributeStyle } from "@ogw_front/composables/components_attribute_style";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
@@ -92,148 +83,38 @@ const linesActiveColoring = computed<ColoringType | undefined>({
 });
 
 // Group Attributes
-const linesVertexAttributeName = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.modelLinesRemoteVertexAttributeName(modelId, referenceLineId.value),
-  set: async (newValue) => {
-    if (newValue === undefined) {
-      return;
-    }
-    await dataStyleStore.setModelLinesRemoteVertexAttributeName(modelId, targetLineIds, newValue);
-    hybridViewerStore.remoteRender();
-  },
+const target = {
+  modelId: (): ModelId => modelId,
+  componentIds: (): NonEmptyArray<LineId> => targetLineIds,
+  referenceId: referenceLineId,
+};
+const linesVertexAttribute = useComponentsAttributeStyle(target, {
+  name: dataStyleStore.modelLinesRemoteVertexAttributeName,
+  setName: dataStyleStore.setModelLinesRemoteVertexAttributeName,
+  timeStep: dataStyleStore.modelLinesRemoteVertexAttributeTimeStep,
+  setTimeStep: dataStyleStore.setModelLinesRemoteVertexAttributeTimeStep,
+  item: dataStyleStore.modelLinesRemoteVertexAttributeItem,
+  setItem: dataStyleStore.setModelLinesRemoteVertexAttributeItem,
+  range: dataStyleStore.modelLinesRemoteVertexAttributeRange,
+  setRange: dataStyleStore.setModelLinesRemoteVertexAttributeRange,
+  colorMap: dataStyleStore.modelLinesRemoteVertexAttributeColorMap,
+  setColorMap: dataStyleStore.setModelLinesRemoteVertexAttributeColorMap,
+  noDataColor: dataStyleStore.modelLinesRemoteVertexAttributeNoDataColor,
+  setNoDataColor: dataStyleStore.setModelLinesRemoteVertexAttributeNoDataColor,
 });
-
-const linesVertexAttributeTimeStep = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.modelLinesRemoteVertexAttributeTimeStep(modelId, referenceLineId.value),
-  set: async (newValue) => {
-    if (newValue === undefined) {
-      return;
-    }
-    await dataStyleStore.setModelLinesRemoteVertexAttributeTimeStep(
-      modelId,
-      targetLineIds,
-      newValue,
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-
-const linesVertexAttributeItem = computed<AttributeItem>({
-  get: () => dataStyleStore.modelLinesRemoteVertexAttributeItem(modelId, referenceLineId.value),
-  set: async (newValue) => {
-    await dataStyleStore.setModelLinesRemoteVertexAttributeItem(modelId, targetLineIds, newValue);
-    hybridViewerStore.remoteRender();
-  },
-});
-
-const linesVertexAttributeRange = computed<AttributeRange>({
-  get: () => dataStyleStore.modelLinesRemoteVertexAttributeRange(modelId, referenceLineId.value),
-  set: async (newValue) => {
-    const [minimum, maximum] = newValue;
-    if (minimum === undefined || maximum === undefined) {
-      return;
-    }
-    await dataStyleStore.setModelLinesRemoteVertexAttributeRange(
-      modelId,
-      targetLineIds,
-      minimum,
-      maximum,
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-
-const linesVertexAttributeColorMap = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.modelLinesRemoteVertexAttributeColorMap(modelId, referenceLineId.value),
-  set: async (newValue) => {
-    await dataStyleStore.setModelLinesRemoteVertexAttributeColorMap(
-      modelId,
-      targetLineIds,
-      newValue,
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-
-const linesVertexAttributeNoDataColor = computed<ColorRGBA>({
-  get: () =>
-    dataStyleStore.modelLinesRemoteVertexAttributeNoDataColor(modelId, referenceLineId.value),
-  set: async (newValue) => {
-    await dataStyleStore.setModelLinesRemoteVertexAttributeNoDataColor(
-      modelId,
-      targetLineIds,
-      newValue,
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-
-const linesEdgeAttributeName = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.modelLinesRemoteEdgeAttributeName(modelId, referenceLineId.value),
-  set: async (newValue) => {
-    if (newValue === undefined) {
-      return;
-    }
-    await dataStyleStore.setModelLinesRemoteEdgeAttributeName(modelId, targetLineIds, newValue);
-    hybridViewerStore.remoteRender();
-  },
-});
-
-const linesEdgeAttributeTimeStep = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.modelLinesRemoteEdgeAttributeTimeStep(modelId, referenceLineId.value),
-  set: async (newValue) => {
-    if (newValue === undefined) {
-      return;
-    }
-    await dataStyleStore.setModelLinesRemoteEdgeAttributeTimeStep(modelId, targetLineIds, newValue);
-    hybridViewerStore.remoteRender();
-  },
-});
-
-const linesEdgeAttributeItem = computed<AttributeItem>({
-  get: () => dataStyleStore.modelLinesRemoteEdgeAttributeItem(modelId, referenceLineId.value),
-  set: async (newValue) => {
-    await dataStyleStore.setModelLinesRemoteEdgeAttributeItem(modelId, targetLineIds, newValue);
-    hybridViewerStore.remoteRender();
-  },
-});
-
-const linesEdgeAttributeRange = computed<AttributeRange>({
-  get: () => dataStyleStore.modelLinesRemoteEdgeAttributeRange(modelId, referenceLineId.value),
-  set: async (newValue) => {
-    const [minimum, maximum] = newValue;
-    if (minimum === undefined || maximum === undefined) {
-      return;
-    }
-    await dataStyleStore.setModelLinesRemoteEdgeAttributeRange(
-      modelId,
-      targetLineIds,
-      minimum,
-      maximum,
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-
-const linesEdgeAttributeColorMap = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.modelLinesRemoteEdgeAttributeColorMap(modelId, referenceLineId.value),
-  set: async (newValue) => {
-    await dataStyleStore.setModelLinesRemoteEdgeAttributeColorMap(modelId, targetLineIds, newValue);
-    hybridViewerStore.remoteRender();
-  },
-});
-
-const linesEdgeAttributeNoDataColor = computed<ColorRGBA>({
-  get: () =>
-    dataStyleStore.modelLinesRemoteEdgeAttributeNoDataColor(modelId, referenceLineId.value),
-  set: async (newValue) => {
-    await dataStyleStore.setModelLinesRemoteEdgeAttributeNoDataColor(
-      modelId,
-      targetLineIds,
-      newValue,
-    );
-    hybridViewerStore.remoteRender();
-  },
+const linesEdgeAttribute = useComponentsAttributeStyle(target, {
+  name: dataStyleStore.modelLinesRemoteEdgeAttributeName,
+  setName: dataStyleStore.setModelLinesRemoteEdgeAttributeName,
+  timeStep: dataStyleStore.modelLinesRemoteEdgeAttributeTimeStep,
+  setTimeStep: dataStyleStore.setModelLinesRemoteEdgeAttributeTimeStep,
+  item: dataStyleStore.modelLinesRemoteEdgeAttributeItem,
+  setItem: dataStyleStore.setModelLinesRemoteEdgeAttributeItem,
+  range: dataStyleStore.modelLinesRemoteEdgeAttributeRange,
+  setRange: dataStyleStore.setModelLinesRemoteEdgeAttributeRange,
+  colorMap: dataStyleStore.modelLinesRemoteEdgeAttributeColorMap,
+  setColorMap: dataStyleStore.setModelLinesRemoteEdgeAttributeColorMap,
+  noDataColor: dataStyleStore.modelLinesRemoteEdgeAttributeNoDataColor,
+  setNoDataColor: dataStyleStore.setModelLinesRemoteEdgeAttributeNoDataColor,
 });
 
 const { capabilities, schemas: attributeSchemas } = MODEL_LINE_COLORING;
@@ -247,18 +128,18 @@ const { capabilities, schemas: attributeSchemas } = MODEL_LINE_COLORING;
       :componentIds="targetLineIds"
       v-model:coloring_style_key="linesActiveColoring"
       v-model:color="linesColor"
-      v-model:vertex_attribute_name="linesVertexAttributeName"
-      v-model:vertex_attribute_item="linesVertexAttributeItem"
-      v-model:vertex_attribute_range="linesVertexAttributeRange"
-      v-model:vertex_attribute_color_map="linesVertexAttributeColorMap"
-      v-model:vertex_attribute_no_data_color="linesVertexAttributeNoDataColor"
-      v-model:vertex_attribute_time_step="linesVertexAttributeTimeStep"
-      v-model:edge_attribute_name="linesEdgeAttributeName"
-      v-model:edge_attribute_item="linesEdgeAttributeItem"
-      v-model:edge_attribute_range="linesEdgeAttributeRange"
-      v-model:edge_attribute_color_map="linesEdgeAttributeColorMap"
-      v-model:edge_attribute_no_data_color="linesEdgeAttributeNoDataColor"
-      v-model:edge_attribute_time_step="linesEdgeAttributeTimeStep"
+      v-model:vertex_attribute_name="linesVertexAttribute.name"
+      v-model:vertex_attribute_item="linesVertexAttribute.item"
+      v-model:vertex_attribute_range="linesVertexAttribute.range"
+      v-model:vertex_attribute_color_map="linesVertexAttribute.colorMap"
+      v-model:vertex_attribute_no_data_color="linesVertexAttribute.noDataColor"
+      v-model:vertex_attribute_time_step="linesVertexAttribute.timeStep"
+      v-model:edge_attribute_name="linesEdgeAttribute.name"
+      v-model:edge_attribute_item="linesEdgeAttribute.item"
+      v-model:edge_attribute_range="linesEdgeAttribute.range"
+      v-model:edge_attribute_color_map="linesEdgeAttribute.colorMap"
+      v-model:edge_attribute_no_data_color="linesEdgeAttribute.noDataColor"
+      v-model:edge_attribute_time_step="linesEdgeAttribute.timeStep"
       :capabilities="capabilities"
       :schemas="attributeSchemas"
       :allowRandom="true"

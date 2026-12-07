@@ -40,7 +40,9 @@ describe("mesh polyhedra", () => {
 
       expect(dataStyleStore.meshPolyhedraRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+
       await nextTick();
+
       expect(dataStyleStore.meshPolyhedraLightColor(id)).toStrictEqual(
         lightRgb(dataStyleStore.meshPolyhedraRemoteColor(id)),
       );
@@ -62,7 +64,9 @@ describe("mesh polyhedra", () => {
 
       expect(dataStyleStore.meshPolyhedraRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+
       await nextTick();
+
       expect(dataStyleStore.meshPolyhedraLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
 
@@ -82,7 +86,9 @@ describe("mesh polyhedra", () => {
 
       expect(dataStyleStore.meshPolyhedraRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+
       await nextTick();
+
       expect(dataStyleStore.meshPolyhedraLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
   });

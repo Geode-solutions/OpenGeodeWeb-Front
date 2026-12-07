@@ -46,6 +46,7 @@ describe("model lines", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
+
       expect(dataStyleStore.modelComponentLightColor(id, line_id)).toStrictEqual(
         lightRgb(dataStyleStore.modelLineRemoteColor(id, line_id)),
       );
@@ -73,6 +74,7 @@ describe("model lines", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
+
       expect(dataStyleStore.modelComponentLightColor(id, line_id)).toStrictEqual(NO_DATA_RGB);
     });
 
@@ -98,6 +100,7 @@ describe("model lines", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
+
       expect(dataStyleStore.modelComponentLightColor(id, line_id)).toStrictEqual(NO_DATA_RGB);
     });
   });

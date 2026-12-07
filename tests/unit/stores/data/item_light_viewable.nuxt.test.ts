@@ -23,6 +23,7 @@ describe("item light viewable", () => {
     await useDataStore().addItem(mesh);
 
     const row = await dataDb().get(MESH_ID);
+
     expect(row).not.toHaveProperty("binary_light_viewable");
     await expect(getLightViewable(MESH_ID)).resolves.toBe(mesh.binary_light_viewable);
   });

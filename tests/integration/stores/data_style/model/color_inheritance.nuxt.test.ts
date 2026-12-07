@@ -56,6 +56,7 @@ describe("model", () => {
       expect(dataStyleStore.modelSurfaceRemoteColor(id, surface_id)).toStrictEqual(blue);
 
       await nextTick();
+
       expect(dataStyleStore.modelComponentLightColor(id, surface_id)).toStrictEqual(lightRgb(blue));
     });
   });

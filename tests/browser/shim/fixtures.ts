@@ -8,8 +8,8 @@ import { page as vitestPage } from "vitest/browser";
 
 // Local imports
 import { APP_TEST_ID, startViewerApp, stopViewerApp } from "@ogw_tests/browser/utils/app";
-import { LIGHT_TAG, showLightView, showRemoteView } from "@ogw_tests/browser/helpers/light_view";
 import { type Locator, Page } from "./playwright";
+import { type ScreenshotOptions, capturesAfter } from "./light_capture";
 import type { SuiteTestDetails } from "@ogw_tests/browser/helpers/suite_runtime";
 import { screenshotFileName } from "@ogw_tests/browser/helpers/screenshot_order";
 import { waitForActionSettled } from "@ogw_tests/browser/helpers/wait_for_action_settled";
@@ -82,6 +82,7 @@ function test(
   registerAppHooks();
   declaredTests += 1;
   const index = declaredTests;
+  const afterCaptures = capturesAfter(details);
   // Test.slow() is called inside the body, once the timeout already runs: it is read from the source
   const timeout = body.toString().includes("test.slow(")
     ? TEST_TIMEOUT * SLOW_FACTOR
@@ -97,22 +98,21 @@ function test(
       // Never capture while the microservices are still busy
       await waitForActionSettled(window);
 
-      const screenshotOptions = {
+      const screenshotOptions: ScreenshotOptions = {
         mask: screenshotMask.locators.flatMap((locator) =>
           shimLocator(locator)
             .elements()
             .map((element) => vitestPage.elementLocator(element)),
         ),
       };
+
       await expect
         .element(vitestPage.getByTestId(APP_TEST_ID))
         .toMatchScreenshot(screenshotName(index, title), { screenshotOptions });
-      if (details?.tag === LIGHT_TAG) {
-        await showLightView(window);
-        await expect
-          .element(vitestPage.getByTestId(APP_TEST_ID))
-          .toMatchScreenshot(`${screenshotName(index, title)}-light`, { screenshotOptions });
-        await showRemoteView(window);
+
+      for (const capture of afterCaptures) {
+        // oxlint-disable-next-line no-await-in-loop -- one capture after another, on the same page
+        await capture(window, screenshotName(index, title), screenshotOptions);
       }
     },
     timeout,

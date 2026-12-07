@@ -39,7 +39,9 @@ describe("mesh points", () => {
 
       expect(dataStyleStore.meshPointsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+
       await nextTick();
+
       expect(dataStyleStore.meshPointsLightColor(id)).toStrictEqual(
         lightRgb(dataStyleStore.meshPointsRemoteColor(id)),
       );
@@ -61,7 +63,9 @@ describe("mesh points", () => {
 
       expect(dataStyleStore.meshPointsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+
       await nextTick();
+
       expect(dataStyleStore.meshPointsLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
   });

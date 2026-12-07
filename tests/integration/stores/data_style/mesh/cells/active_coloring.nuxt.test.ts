@@ -41,7 +41,9 @@ describe("mesh cells", () => {
 
       expect(dataStyleStore.meshCellsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+
       await nextTick();
+
       expect(dataStyleStore.meshCellsLightColor(id)).toStrictEqual(
         lightRgb(dataStyleStore.meshCellsRemoteColor(id)),
       );
@@ -66,7 +68,9 @@ describe("mesh cells", () => {
 
       expect(dataStyleStore.meshCellsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+
       await nextTick();
+
       expect(dataStyleStore.meshCellsLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
 
@@ -83,7 +87,9 @@ describe("mesh cells", () => {
 
       expect(dataStyleStore.meshCellsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
+
       await nextTick();
+
       expect(dataStyleStore.meshCellsLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
   });

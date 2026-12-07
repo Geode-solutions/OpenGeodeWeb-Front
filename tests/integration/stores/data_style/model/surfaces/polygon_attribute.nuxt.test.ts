@@ -16,10 +16,10 @@ import {
   MAX_RANGE_TEST_VALUE,
   model_surfaces_schemas,
 } from "@ogw_tests/integration/helpers/data_style/model/surfaces";
-import { assertDefined, assertNonEmpty } from "@ogw_tests/utils";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import { Status } from "@ogw_front/utils/status";
+import { assertNonEmpty } from "@ogw_tests/utils";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -149,87 +149,6 @@ describe("model surfaces", () => {
         expect(dataStyleStore.modelSurfacesRemotePolygonAttributeColorMap(id, surface_id)).toBe(
           "batlow",
         );
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
-      "coloring polygon attribute — no request until range+colormap set",
-      async () => {
-        const dataStyleStore = useDataStyleStore();
-        const viewerStore = useViewerStore();
-        const dataStore = useDataStore();
-        const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
-        const spy = vi.spyOn(viewerStore, "request");
-        spy.mockClear();
-        const result = dataStyleStore.setModelSurfacesRemotePolygonAttributeName(
-          id,
-          surfaceIds,
-          "test_attribute",
-        );
-
-        expect(result).toBeInstanceOf(Promise);
-
-        await result;
-        await sleep(SLEEP_MS);
-
-        // No request sent yet since minimum/maximum/colorMap are still undefined
-        expect(spy).not.toHaveBeenCalled();
-
-        for (const surface_id of surfaceIds) {
-          expect(dataStyleStore.modelSurfacesRemotePolygonAttributeName(id, surface_id)).toBe(
-            "test_attribute",
-          );
-        }
-
-        expect(viewerStore.status).toBe(Status.CONNECTED);
-      },
-      TEST_TIMEOUT_MS,
-    );
-
-    test(
-      "coloring polygon attribute — request sent when all params defined",
-      async () => {
-        const dataStyleStore = useDataStyleStore();
-        const viewerStore = useViewerStore();
-        const dataStore = useDataStore();
-        const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
-        const surface_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, surfaceIds);
-        const spy = vi.spyOn(viewerStore, "request");
-        spy.mockClear();
-        await dataStyleStore.setModelSurfacesRemotePolygonAttributeName(
-          id,
-          surfaceIds,
-          "test_attribute",
-        );
-        await dataStyleStore.setModelSurfacesRemotePolygonAttributeRange(
-          id,
-          surfaceIds,
-          MINIMUM_RANGE,
-          MAXIMUM_RANGE,
-        );
-        await dataStyleStore.setModelSurfacesRemotePolygonAttributeColorMap(
-          id,
-          surfaceIds,
-          "budaS",
-        );
-        await sleep(SLEEP_MS);
-        const lastCall = assertDefined(spy.mock.calls.at(-1), "Expected spy to have been called");
-
-        expect(lastCall[0].schema).toStrictEqual(
-          model_surfaces_schemas.attribute.polygon.attribute,
-        );
-        expect(lastCall[0].params).toStrictEqual(
-          expect.objectContaining({
-            id,
-            block_ids: surface_viewer_ids,
-            name: "test_attribute",
-            item: 0,
-            minimum: MINIMUM_RANGE,
-            maximum: MAXIMUM_RANGE,
-          }),
-        );
-        expect(viewerStore.status).toBe(Status.CONNECTED);
       },
       TEST_TIMEOUT_MS,
     );

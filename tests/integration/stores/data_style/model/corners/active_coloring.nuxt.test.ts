@@ -46,6 +46,7 @@ describe("model corners", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
+
       expect(dataStyleStore.modelComponentLightColor(id, corner_id)).toStrictEqual(
         lightRgb(dataStyleStore.modelCornerRemoteColor(id, corner_id)),
       );
@@ -73,6 +74,7 @@ describe("model corners", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
+
       expect(dataStyleStore.modelComponentLightColor(id, corner_id)).toStrictEqual(NO_DATA_RGB);
     });
   });
