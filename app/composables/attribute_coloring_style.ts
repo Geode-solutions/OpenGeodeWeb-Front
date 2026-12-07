@@ -46,7 +46,7 @@ interface AttributeColoringStyle {
 
 type StoreMethod = (...args: readonly unknown[]) => unknown;
 
-// The data style store methods are named after the element and attribute types, e.g. "meshPointsVertexAttributeRange"
+// The data style store methods are named after the element and attribute types, e.g. "meshPointsRemoteVertexAttributeRange"
 function storeMethod(store: object, name: string): StoreMethod {
   const method: unknown = Reflect.get(store, name);
   // oxlint-disable-next-line no-unsafe-type-assertion -- the style methods exist for every element type and attribute coloring

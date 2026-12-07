@@ -8,10 +8,10 @@ import { RGB_MAX, drawnCellColors, requireEntry } from "@ogw_tests/unit/helpers/
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { lightViewableAlongZ, useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerScene } from "@ogw_internal/stores/hybrid_viewer/scene";
-import { useModelComponentStyleMutations } from "@ogw_internal/stores/data_style/remote/model/common_mutations";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteModelComponentStyleMutations } from "@ogw_internal/stores/data_style/remote/model/common_mutations";
 
 vi.mock(import("@ogw_internal/stores/hybrid_viewer/detail"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -47,7 +47,7 @@ describe("hybrid scene styles", () => {
   });
 
   test("a model is drawn with the colors of its components", async () => {
-    await useModelComponentStyleMutations().mutateComponentStyle(MODEL_ID, SURFACE, {
+    await useRemoteModelComponentStyleMutations().mutateComponentStyle(MODEL_ID, SURFACE, {
       coloring: { constant: RED },
     });
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
@@ -67,7 +67,7 @@ describe("hybrid scene styles", () => {
     const scene = useHybridViewerScene();
 
     const adding = scene.addItem(MODEL_ID);
-    await useModelComponentStyleMutations().mutateComponentStyle(MODEL_ID, LINE, {
+    await useRemoteModelComponentStyleMutations().mutateComponentStyle(MODEL_ID, LINE, {
       coloring: { constant: RED },
     });
     sources.resolve(modelSources);
@@ -95,7 +95,7 @@ describe("hybrid scene styles", () => {
   });
 
   test("a model's stored points size is drawn", async () => {
-    await useDataStyleState().mutateStyle(SIZED_MODEL, { points: { size: POINT_SIZE } });
+    await useRemoteDataStyleState().mutateStyle(SIZED_MODEL, { points: { size: POINT_SIZE } });
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
     const scene = useHybridViewerScene();
 

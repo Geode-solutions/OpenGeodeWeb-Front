@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { RGB_MAX } from "@ogw_tests/unit/helpers/hybrid_parts";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useLightMeshEdgesOpacity } from "@ogw_internal/stores/data_style/light/mesh/edges/opacity";
@@ -9,6 +8,7 @@ import { useLightMeshEdgesVisibility } from "@ogw_internal/stores/data_style/lig
 import { useLightMeshPointsColor } from "@ogw_internal/stores/data_style/light/mesh/points/color";
 import { useLightMeshPointsOpacity } from "@ogw_internal/stores/data_style/light/mesh/points/opacity";
 import { useLightMeshPointsVisibility } from "@ogw_internal/stores/data_style/light/mesh/points/visibility";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -27,72 +27,72 @@ describe("light mesh getters routed by the main element", () => {
   });
 
   test("a curve's light edges visibility is the one of its light actor", async () => {
-    await useDataStyleState().mutateStyle(CURVE, { points: {}, edges: {} });
+    await useRemoteDataStyleState().mutateStyle(CURVE, { points: {}, edges: {} });
     vi.spyOn(useHybridViewerStore(), "visibility").mockReturnValue(false);
 
-    expect(useLightMeshEdgesVisibility().lightMeshEdgesVisibility(CURVE)).toBe(false);
+    expect(useLightMeshEdgesVisibility().meshEdgesLightVisibility(CURVE)).toBe(false);
   });
 
   test("a surface's light edges visibility is the one of the edges drawn over it", async () => {
-    await useDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
+    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
     vi.spyOn(useHybridViewerStore(), "edgesVisibility").mockReturnValue(true);
 
-    expect(useLightMeshEdgesVisibility().lightMeshEdgesVisibility(SURFACE_MESH)).toBe(true);
+    expect(useLightMeshEdgesVisibility().meshEdgesLightVisibility(SURFACE_MESH)).toBe(true);
   });
 
   test("a curve's light edges opacity is the one of its light actor", async () => {
-    await useDataStyleState().mutateStyle(CURVE, { points: {}, edges: {} });
+    await useRemoteDataStyleState().mutateStyle(CURVE, { points: {}, edges: {} });
     vi.spyOn(useHybridViewerStore(), "opacity").mockReturnValue(OPACITY);
 
-    expect(useLightMeshEdgesOpacity().lightMeshEdgesOpacity(CURVE)).toBe(OPACITY);
+    expect(useLightMeshEdgesOpacity().meshEdgesLightOpacity(CURVE)).toBe(OPACITY);
   });
 
   test("a surface's edges have no light opacity: the light view draws them opaque", async () => {
-    await useDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
+    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
     vi.spyOn(useHybridViewerStore(), "opacity").mockReturnValue(OPACITY);
 
-    expect(useLightMeshEdgesOpacity().lightMeshEdgesOpacity(SURFACE_MESH)).toBeUndefined();
+    expect(useLightMeshEdgesOpacity().meshEdgesLightOpacity(SURFACE_MESH)).toBeUndefined();
   });
 
   test("a point set's light points color is the one of its light actor", async () => {
-    await useDataStyleState().mutateStyle(POINT_SET, { points: {} });
+    await useRemoteDataStyleState().mutateStyle(POINT_SET, { points: {} });
     vi.spyOn(useHybridViewerStore(), "meshColor").mockReturnValue(RED_RGB);
 
-    expect(useLightMeshPointsColor().lightMeshPointsColor(POINT_SET)).toStrictEqual(RED_RGB);
+    expect(useLightMeshPointsColor().meshPointsLightColor(POINT_SET)).toStrictEqual(RED_RGB);
   });
 
   test("a surface's light points color is the one of the points drawn over it", async () => {
-    await useDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
+    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
     vi.spyOn(useHybridViewerStore(), "pointsColor").mockReturnValue(RED_RGB);
 
-    expect(useLightMeshPointsColor().lightMeshPointsColor(SURFACE_MESH)).toStrictEqual(RED_RGB);
+    expect(useLightMeshPointsColor().meshPointsLightColor(SURFACE_MESH)).toStrictEqual(RED_RGB);
   });
 
   test("a point set's light points opacity is the one of its light actor", async () => {
-    await useDataStyleState().mutateStyle(POINT_SET, { points: {} });
+    await useRemoteDataStyleState().mutateStyle(POINT_SET, { points: {} });
     vi.spyOn(useHybridViewerStore(), "opacity").mockReturnValue(OPACITY);
 
-    expect(useLightMeshPointsOpacity().lightMeshPointsOpacity(POINT_SET)).toBe(OPACITY);
+    expect(useLightMeshPointsOpacity().meshPointsLightOpacity(POINT_SET)).toBe(OPACITY);
   });
 
   test("a surface's light points opacity is the one of the points drawn over it", async () => {
-    await useDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
+    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
     vi.spyOn(useHybridViewerStore(), "pointsOpacity").mockReturnValue(OPACITY);
 
-    expect(useLightMeshPointsOpacity().lightMeshPointsOpacity(SURFACE_MESH)).toBe(OPACITY);
+    expect(useLightMeshPointsOpacity().meshPointsLightOpacity(SURFACE_MESH)).toBe(OPACITY);
   });
 
   test("a point set's light points visibility is the one of its light actor", async () => {
-    await useDataStyleState().mutateStyle(POINT_SET, { points: {} });
+    await useRemoteDataStyleState().mutateStyle(POINT_SET, { points: {} });
     vi.spyOn(useHybridViewerStore(), "visibility").mockReturnValue(false);
 
-    expect(useLightMeshPointsVisibility().lightMeshPointsVisibility(POINT_SET)).toBe(false);
+    expect(useLightMeshPointsVisibility().meshPointsLightVisibility(POINT_SET)).toBe(false);
   });
 
   test("a surface's light points visibility is the one of the points drawn over it", async () => {
-    await useDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
+    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
     vi.spyOn(useHybridViewerStore(), "pointsVisibility").mockReturnValue(false);
 
-    expect(useLightMeshPointsVisibility().lightMeshPointsVisibility(SURFACE_MESH)).toBe(false);
+    expect(useLightMeshPointsVisibility().meshPointsLightVisibility(SURFACE_MESH)).toBe(false);
   });
 });

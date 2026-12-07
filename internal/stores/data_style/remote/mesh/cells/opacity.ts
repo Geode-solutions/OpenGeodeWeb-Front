@@ -13,21 +13,21 @@ const schema = viewer_schemas.opengeodeweb_viewer.mesh.cells.opacity;
 
 // The opacity is the constant color alpha, the viewer applies it whatever the coloring
 export function useRemoteMeshCellsOpacityStyle(): {
-  meshCellsOpacity: (meshId: MeshId) => Opacity | undefined;
-  setMeshCellsOpacity: (meshId: MeshId, opacity: Opacity) => Promise<unknown>;
+  meshCellsRemoteOpacity: (meshId: MeshId) => Opacity | undefined;
+  setMeshCellsRemoteOpacity: (meshId: MeshId, opacity: Opacity) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshCellsOpacity = useLightMeshCellsOpacity();
+  const meshCellsLightOpacity = useLightMeshCellsOpacity();
   const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
 
-  function meshCellsConstantColor(meshId: MeshId): ColorRGBA | undefined {
+  function meshCellsRemoteConstantColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return meshCellsCommonStyle.meshCellsColoring(meshId).constant as ColorRGBA | undefined;
+    return meshCellsCommonStyle.meshCellsRemoteColoring(meshId).constant as ColorRGBA | undefined;
   }
-  function meshCellsOpacity(meshId: MeshId): Opacity | undefined {
-    return meshCellsConstantColor(meshId)?.alpha;
+  function meshCellsRemoteOpacity(meshId: MeshId): Opacity | undefined {
+    return meshCellsRemoteConstantColor(meshId)?.alpha;
   }
-  async function setMeshCellsOpacity(meshId: MeshId, opacity: Opacity): Promise<unknown> {
+  async function setMeshCellsRemoteOpacity(meshId: MeshId, opacity: Opacity): Promise<unknown> {
     const params = { id: meshId, opacity };
     const result = await viewerStore.request(
       {
@@ -36,12 +36,12 @@ export function useRemoteMeshCellsOpacityStyle(): {
       },
       {
         response_function: async () => {
-          lightMeshCellsOpacity.setLightMeshCellsOpacity(meshId, opacity);
-          const color = meshCellsConstantColor(meshId);
+          meshCellsLightOpacity.setMeshCellsLightOpacity(meshId, opacity);
+          const color = meshCellsRemoteConstantColor(meshId);
           if (color === undefined) {
             return undefined;
           }
-          const mutateResult = await meshCellsCommonStyle.mutateMeshCellsColoring(meshId, {
+          const mutateResult = await meshCellsCommonStyle.mutateMeshCellsRemoteColoring(meshId, {
             constant: { ...color, alpha: opacity },
           });
           return mutateResult;
@@ -52,7 +52,7 @@ export function useRemoteMeshCellsOpacityStyle(): {
   }
 
   return {
-    meshCellsOpacity,
-    setMeshCellsOpacity,
+    meshCellsRemoteOpacity,
+    setMeshCellsRemoteOpacity,
   };
 }

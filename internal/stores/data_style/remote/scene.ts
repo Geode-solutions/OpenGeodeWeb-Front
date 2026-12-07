@@ -12,8 +12,8 @@ import { consola } from "consola";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { sceneStyleDb } from "@ogw_internal/database/accessors";
 import { toViewerColor } from "@ogw_front/composables/viewer_reset";
-import { useDataStyleState } from "./state";
 import { useLightScene } from "@ogw_internal/stores/data_style/light/scene";
+import { useRemoteDataStyleState } from "./state";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -22,19 +22,19 @@ const orientation_widget_schema = viewer_schemas.opengeodeweb_viewer.viewer.set_
 
 // oxlint-disable-next-line max-lines-per-function
 export function useRemoteSceneStyle(): {
-  setSceneBackgroundColor: (color: ColorRGBA) => Promise<void>;
-  setSceneTextColor: (color: ColorRGBA) => Promise<unknown>;
-  setSceneFontFamily: (font_family: SceneFontFamily) => Promise<unknown>;
-  setSceneOrientationWidget: (marker: SceneOrientationWidget) => Promise<unknown>;
-  applySceneStyle: () => Promise<void>;
-  importSceneStyle: (snapshot: SceneStyle | undefined) => Promise<void>;
+  setSceneRemoteBackgroundColor: (color: ColorRGBA) => Promise<void>;
+  setSceneRemoteTextColor: (color: ColorRGBA) => Promise<unknown>;
+  setSceneRemoteFontFamily: (font_family: SceneFontFamily) => Promise<unknown>;
+  setSceneRemoteOrientationWidget: (marker: SceneOrientationWidget) => Promise<unknown>;
+  applySceneRemoteStyle: () => Promise<void>;
+  importSceneRemoteStyle: (snapshot: SceneStyle | undefined) => Promise<void>;
 } {
   const viewerStore = useViewerStore();
   const lightScene = useLightScene();
-  const { sceneStyle } = useDataStyleState();
+  const { sceneStyle } = useRemoteDataStyleState();
   const sceneStyleTable = sceneStyleDb();
 
-  async function saveSceneStyle(values: Partial<Omit<SceneStyle, "id">>): Promise<void> {
+  async function saveSceneRemoteStyle(values: Partial<Omit<SceneStyle, "id">>): Promise<void> {
     // Values may hold nested reactive proxies (e.g. an exported snapshot), which IndexedDB cannot clone
     // oxlint-disable-next-line unicorn/prefer-structured-clone, no-unsafe-type-assertion -- JSON round-trip of a known-shape style.
     const plainStyle = JSON.parse(JSON.stringify({ ...sceneStyle.value, ...values })) as SceneStyle;
@@ -54,7 +54,7 @@ export function useRemoteSceneStyle(): {
       { schema: text_style_schema, params },
       {
         response_function: async () => {
-          await saveSceneStyle({ text });
+          await saveSceneRemoteStyle({ text });
         },
       },
     );
@@ -69,7 +69,7 @@ export function useRemoteSceneStyle(): {
         { schema: orientation_widget_schema, params: { marker: viewerMarker } },
         {
           response_function: async () => {
-            await saveSceneStyle({ orientation_widget: marker });
+            await saveSceneRemoteStyle({ orientation_widget: marker });
           },
         },
       );
@@ -80,51 +80,51 @@ export function useRemoteSceneStyle(): {
       }
       // A viewer without the "none" marker keeps its own: the overlay still follows the user's choice
       consola.warn("[OrientationOverlay] The viewer kept its orientation marker:", error);
-      await saveSceneStyle({ orientation_widget: marker });
+      await saveSceneRemoteStyle({ orientation_widget: marker });
       return undefined;
     }
   }
 
-  async function setSceneBackgroundColor(color: ColorRGBA): Promise<void> {
-    await lightScene.setLightSceneBackgroundColor(color);
-    await saveSceneStyle({ background_color: color });
+  async function setSceneRemoteBackgroundColor(color: ColorRGBA): Promise<void> {
+    await lightScene.setSceneLightBackgroundColor(color);
+    await saveSceneRemoteStyle({ background_color: color });
   }
 
-  async function setSceneTextColor(color: ColorRGBA): Promise<unknown> {
+  async function setSceneRemoteTextColor(color: ColorRGBA): Promise<unknown> {
     const result = await requestTextStyle({ ...sceneStyle.value.text, color });
     return result;
   }
 
-  async function setSceneFontFamily(font_family: SceneFontFamily): Promise<unknown> {
+  async function setSceneRemoteFontFamily(font_family: SceneFontFamily): Promise<unknown> {
     const result = await requestTextStyle({ ...sceneStyle.value.text, font_family });
     return result;
   }
 
-  async function setSceneOrientationWidget(marker: SceneOrientationWidget): Promise<unknown> {
+  async function setSceneRemoteOrientationWidget(marker: SceneOrientationWidget): Promise<unknown> {
     const result = await requestOrientationWidget(marker);
     return result;
   }
 
-  async function applySceneStyle(): Promise<void> {
+  async function applySceneRemoteStyle(): Promise<void> {
     const { background_color, text, orientation_widget } = sceneStyle.value;
     await Promise.all([
-      setSceneBackgroundColor(background_color),
+      setSceneRemoteBackgroundColor(background_color),
       requestTextStyle(text),
       requestOrientationWidget(orientation_widget),
     ]);
   }
 
-  async function importSceneStyle(snapshot: SceneStyle | undefined): Promise<void> {
+  async function importSceneRemoteStyle(snapshot: SceneStyle | undefined): Promise<void> {
     const { background_color, text, orientation_widget } = snapshot ?? getDefaultSceneStyle();
-    await saveSceneStyle({ background_color, text, orientation_widget });
+    await saveSceneRemoteStyle({ background_color, text, orientation_widget });
   }
 
   return {
-    setSceneBackgroundColor,
-    setSceneTextColor,
-    setSceneFontFamily,
-    setSceneOrientationWidget,
-    applySceneStyle,
-    importSceneStyle,
+    setSceneRemoteBackgroundColor,
+    setSceneRemoteTextColor,
+    setSceneRemoteFontFamily,
+    setSceneRemoteOrientationWidget,
+    applySceneRemoteStyle,
+    importSceneRemoteStyle,
   };
 }

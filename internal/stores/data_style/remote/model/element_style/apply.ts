@@ -2,10 +2,10 @@ import type { ElementStyle, ElementStyleConfig, ElementStyleMutation } from "./t
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import { groupBy } from "@ogw_internal/stores/data_style/remote/model/component_style";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
-import type { useElementAttributeSetters } from "./attribute_setters";
-import type { useElementStyleGetters } from "./getters";
-import type { useElementStyleSetters } from "./setters";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import type { useRemoteElementAttributeSetters } from "./attribute_setters";
+import type { useRemoteElementStyleGetters } from "./getters";
+import type { useRemoteElementStyleSetters } from "./setters";
 
 interface ElementStyleApply {
   mutateStyled: (modelId: ModelId, values: ElementStyle) => Promise<void>;
@@ -13,23 +13,23 @@ interface ElementStyleApply {
 }
 
 interface ElementStyleApplySource {
-  getters: ReturnType<typeof useElementStyleGetters>;
+  getters: ReturnType<typeof useRemoteElementStyleGetters>;
   mutateElement: ElementStyleMutation;
-  setters: ReturnType<typeof useElementStyleSetters>;
-  attributeSetters: ReturnType<typeof useElementAttributeSetters>;
+  setters: ReturnType<typeof useRemoteElementStyleSetters>;
+  attributeSetters: ReturnType<typeof useRemoteElementAttributeSetters>;
 }
 
 // Only components with an explicit element style are styled, the others follow the model element style
-export function useElementStyleApply(
+export function useRemoteElementStyleApply(
   { type, element, sizeKey }: ElementStyleConfig,
   { getters, mutateElement, setters, attributeSetters }: ElementStyleApplySource,
 ): ElementStyleApply {
   const dataStore = useDataStore();
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useRemoteDataStyleState();
 
   async function styledComponentIds(modelId: ModelId): Promise<ModelComponentId[]> {
     const componentIds = await dataStore.getMeshComponentGeodeIds(modelId, type);
-    if (dataStyleState.getModelComponentTypeStyle(modelId, type)[element] !== undefined) {
+    if (dataStyleState.getModelComponentTypeRemoteStyle(modelId, type)[element] !== undefined) {
       return componentIds;
     }
     return componentIds.filter(

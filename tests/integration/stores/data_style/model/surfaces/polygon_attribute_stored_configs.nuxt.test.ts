@@ -32,17 +32,17 @@ describe("model surfaces", () => {
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
-        await dataStyleStore.setModelSurfacesPolygonAttributeName(
+        await dataStyleStore.setModelSurfacesRemotePolygonAttributeName(
           id,
           surfaceIds,
           "triangle_vertices",
         );
-        await dataStyleStore.setModelSurfacesPolygonAttributeItem(id, surfaceIds, 2);
+        await dataStyleStore.setModelSurfacesRemotePolygonAttributeItem(id, surfaceIds, 2);
 
-        expect(dataStyleStore.modelSurfacesPolygonAttributeName(id, surface_id)).toBe(
+        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeName(id, surface_id)).toBe(
           "triangle_vertices",
         );
-        expect(dataStyleStore.modelSurfacesPolygonAttributeItem(id, surface_id)).toBe(2);
+        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeItem(id, surface_id)).toBe(2);
       },
       TEST_TIMEOUT_MS,
     );
@@ -54,20 +54,20 @@ describe("model surfaces", () => {
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
-        await dataStyleStore.setModelSurfacesPolygonAttributeRange(
+        await dataStyleStore.setModelSurfacesRemotePolygonAttributeRange(
           id,
           surfaceIds,
           MINIMUM_RANGE,
           MAXIMUM_RANGE,
         );
-        await dataStyleStore.setModelSurfacesPolygonAttributeColorMap(id, surfaceIds, "budaS");
+        await dataStyleStore.setModelSurfacesRemotePolygonAttributeColorMap(id, surfaceIds, "budaS");
         await sleep(SLEEP_MS);
 
-        expect(dataStyleStore.modelSurfacesPolygonAttributeRange(id, surface_id)).toStrictEqual([
+        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeRange(id, surface_id)).toStrictEqual([
           MINIMUM_RANGE,
           MAXIMUM_RANGE,
         ]);
-        expect(dataStyleStore.modelSurfacesPolygonAttributeColorMap(id, surface_id)).toBe("budaS");
+        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeColorMap(id, surface_id)).toBe("budaS");
       },
       TEST_TIMEOUT_MS,
     );
@@ -79,17 +79,17 @@ describe("model surfaces", () => {
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
-        await dataStyleStore.setModelSurfacesPolygonAttributeName(
+        await dataStyleStore.setModelSurfacesRemotePolygonAttributeName(
           id,
           surfaceIds,
           "triangle_adjacents",
         );
-        await dataStyleStore.setModelSurfacesPolygonAttributeItem(id, surfaceIds, 0);
+        await dataStyleStore.setModelSurfacesRemotePolygonAttributeItem(id, surfaceIds, 0);
 
-        expect(dataStyleStore.modelSurfacesPolygonAttributeName(id, surface_id)).toBe(
+        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeName(id, surface_id)).toBe(
           "triangle_adjacents",
         );
-        expect(dataStyleStore.modelSurfacesPolygonAttributeItem(id, surface_id)).toBe(0);
+        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeItem(id, surface_id)).toBe(0);
       },
       TEST_TIMEOUT_MS,
     );
@@ -101,21 +101,21 @@ describe("model surfaces", () => {
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
-        await dataStyleStore.setModelSurfacesPolygonAttributeName(
+        await dataStyleStore.setModelSurfacesRemotePolygonAttributeName(
           id,
           surfaceIds,
           "triangle_vertices",
         );
 
-        expect(dataStyleStore.modelSurfacesPolygonAttributeName(id, surface_id)).toBe(
+        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeName(id, surface_id)).toBe(
           "triangle_vertices",
         );
-        expect(dataStyleStore.modelSurfacesPolygonAttributeItem(id, surface_id)).toBe(2);
-        expect(dataStyleStore.modelSurfacesPolygonAttributeRange(id, surface_id)).toStrictEqual([
+        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeItem(id, surface_id)).toBe(2);
+        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeRange(id, surface_id)).toStrictEqual([
           MINIMUM_RANGE,
           MAXIMUM_RANGE,
         ]);
-        expect(dataStyleStore.modelSurfacesPolygonAttributeColorMap(id, surface_id)).toBe("budaS");
+        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeColorMap(id, surface_id)).toBe("budaS");
       },
       TEST_TIMEOUT_MS,
     );

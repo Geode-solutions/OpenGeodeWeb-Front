@@ -16,14 +16,14 @@ import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/re
 import { useRemoteMeshPolyhedraCommonStyle } from "./common";
 
 interface UseMeshPolyhedraVertexAttributeConfigReturn {
-  meshPolyhedraVertexAttribute: (meshId: MeshId) => AttributeState;
-  meshPolyhedraVertexAttributeName: (meshId: MeshId) => AttributeName | undefined;
-  meshPolyhedraVertexAttributeLastItem: (
+  meshPolyhedraRemoteVertexAttribute: (meshId: MeshId) => AttributeState;
+  meshPolyhedraRemoteVertexAttributeName: (meshId: MeshId) => AttributeName | undefined;
+  meshPolyhedraRemoteVertexAttributeLastItem: (
     meshId: MeshId,
     name: AttributeName | undefined,
   ) => AttributeItem;
-  meshPolyhedraVertexAttributeItem: (meshId: MeshId) => AttributeItem;
-  meshPolyhedraVertexAttributeStoredConfig: (
+  meshPolyhedraRemoteVertexAttributeItem: (meshId: MeshId) => AttributeItem;
+  meshPolyhedraRemoteVertexAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
@@ -31,8 +31,8 @@ interface UseMeshPolyhedraVertexAttributeConfigReturn {
 }
 
 interface UseMeshPolyhedraVertexAttributeConfigWriterReturn {
-  mutateMeshPolyhedraVertexStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
-  setMeshPolyhedraVertexAttributeStoredConfig: (
+  mutateMeshPolyhedraRemoteVertexStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  setMeshPolyhedraRemoteVertexAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
@@ -40,18 +40,18 @@ interface UseMeshPolyhedraVertexAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useMeshPolyhedraVertexAttributeConfig(): UseMeshPolyhedraVertexAttributeConfigReturn {
+function useRemoteMeshPolyhedraVertexAttributeConfig(): UseMeshPolyhedraVertexAttributeConfigReturn {
   const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
-  function meshPolyhedraVertexAttribute(meshId: MeshId): AttributeState {
+  function meshPolyhedraRemoteVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
-    return meshPolyhedraCommonStyle.meshPolyhedraColoring(meshId).vertex as AttributeState;
+    return meshPolyhedraCommonStyle.meshPolyhedraRemoteColoring(meshId).vertex as AttributeState;
   }
-  function meshPolyhedraVertexAttributeStoredConfig(
+  function meshPolyhedraRemoteVertexAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
   ): AttributeStoredConfig {
-    const { storedConfigs } = meshPolyhedraVertexAttribute(meshId);
+    const { storedConfigs } = meshPolyhedraRemoteVertexAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
     const itemConfig = nameConfig?.[item];
     if (itemConfig !== undefined) {
@@ -59,90 +59,90 @@ function useMeshPolyhedraVertexAttributeConfig(): UseMeshPolyhedraVertexAttribut
     }
     return defaultAttributeStoredConfig();
   }
-  function meshPolyhedraVertexAttributeName(meshId: MeshId): AttributeName | undefined {
-    return meshPolyhedraVertexAttribute(meshId).name;
+  function meshPolyhedraRemoteVertexAttributeName(meshId: MeshId): AttributeName | undefined {
+    return meshPolyhedraRemoteVertexAttribute(meshId).name;
   }
-  function meshPolyhedraVertexAttributeLastItem(
+  function meshPolyhedraRemoteVertexAttributeLastItem(
     meshId: MeshId,
     name: AttributeName | undefined,
   ): AttributeItem {
-    const { storedConfigs } = meshPolyhedraVertexAttribute(meshId);
+    const { storedConfigs } = meshPolyhedraRemoteVertexAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
     if (nameConfig !== undefined) {
       return nameConfig.lastItem;
     }
     return 0;
   }
-  function meshPolyhedraVertexAttributeItem(meshId: MeshId): AttributeItem {
-    const { item, name } = meshPolyhedraVertexAttribute(meshId);
-    return item ?? meshPolyhedraVertexAttributeLastItem(meshId, name);
+  function meshPolyhedraRemoteVertexAttributeItem(meshId: MeshId): AttributeItem {
+    const { item, name } = meshPolyhedraRemoteVertexAttribute(meshId);
+    return item ?? meshPolyhedraRemoteVertexAttributeLastItem(meshId, name);
   }
   return {
-    meshPolyhedraVertexAttribute,
-    meshPolyhedraVertexAttributeName,
-    meshPolyhedraVertexAttributeLastItem,
-    meshPolyhedraVertexAttributeItem,
-    meshPolyhedraVertexAttributeStoredConfig,
+    meshPolyhedraRemoteVertexAttribute,
+    meshPolyhedraRemoteVertexAttributeName,
+    meshPolyhedraRemoteVertexAttributeLastItem,
+    meshPolyhedraRemoteVertexAttributeItem,
+    meshPolyhedraRemoteVertexAttributeStoredConfig,
   };
 }
 
 interface UseMeshPolyhedraVertexAttributeConfigValuesReturn {
-  meshPolyhedraVertexAttributeRange: (meshId: MeshId) => AttributeRange;
-  meshPolyhedraVertexAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
-  meshPolyhedraVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
+  meshPolyhedraRemoteVertexAttributeRange: (meshId: MeshId) => AttributeRange;
+  meshPolyhedraRemoteVertexAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
+  meshPolyhedraRemoteVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useMeshPolyhedraVertexAttributeConfigValues(): UseMeshPolyhedraVertexAttributeConfigValuesReturn {
+function useRemoteMeshPolyhedraVertexAttributeConfigValues(): UseMeshPolyhedraVertexAttributeConfigValuesReturn {
   const {
-    meshPolyhedraVertexAttributeName,
-    meshPolyhedraVertexAttributeItem,
-    meshPolyhedraVertexAttributeStoredConfig,
-  } = useMeshPolyhedraVertexAttributeConfig();
-  function meshPolyhedraVertexAttributeRange(meshId: MeshId): AttributeRange {
-    const name = meshPolyhedraVertexAttributeName(meshId);
-    const item = meshPolyhedraVertexAttributeItem(meshId);
-    const storedConfig = meshPolyhedraVertexAttributeStoredConfig(meshId, name, item);
+    meshPolyhedraRemoteVertexAttributeName,
+    meshPolyhedraRemoteVertexAttributeItem,
+    meshPolyhedraRemoteVertexAttributeStoredConfig,
+  } = useRemoteMeshPolyhedraVertexAttributeConfig();
+  function meshPolyhedraRemoteVertexAttributeRange(meshId: MeshId): AttributeRange {
+    const name = meshPolyhedraRemoteVertexAttributeName(meshId);
+    const item = meshPolyhedraRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshPolyhedraRemoteVertexAttributeStoredConfig(meshId, name, item);
     return [storedConfig.minimum, storedConfig.maximum];
   }
-  function meshPolyhedraVertexAttributeColorMap(meshId: MeshId): AttributeColorMap | undefined {
-    const name = meshPolyhedraVertexAttributeName(meshId);
-    const item = meshPolyhedraVertexAttributeItem(meshId);
-    const storedConfig = meshPolyhedraVertexAttributeStoredConfig(meshId, name, item);
+  function meshPolyhedraRemoteVertexAttributeColorMap(meshId: MeshId): AttributeColorMap | undefined {
+    const name = meshPolyhedraRemoteVertexAttributeName(meshId);
+    const item = meshPolyhedraRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshPolyhedraRemoteVertexAttributeStoredConfig(meshId, name, item);
     return storedConfig.colorMap;
   }
-  function meshPolyhedraVertexAttributeNoDataColor(meshId: MeshId): ColorRGBA {
-    const name = meshPolyhedraVertexAttributeName(meshId);
-    const item = meshPolyhedraVertexAttributeItem(meshId);
-    const storedConfig = meshPolyhedraVertexAttributeStoredConfig(meshId, name, item);
+  function meshPolyhedraRemoteVertexAttributeNoDataColor(meshId: MeshId): ColorRGBA {
+    const name = meshPolyhedraRemoteVertexAttributeName(meshId);
+    const item = meshPolyhedraRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshPolyhedraRemoteVertexAttributeStoredConfig(meshId, name, item);
     return storedConfig.no_data_color;
   }
   return {
-    meshPolyhedraVertexAttributeRange,
-    meshPolyhedraVertexAttributeColorMap,
-    meshPolyhedraVertexAttributeNoDataColor,
+    meshPolyhedraRemoteVertexAttributeRange,
+    meshPolyhedraRemoteVertexAttributeColorMap,
+    meshPolyhedraRemoteVertexAttributeNoDataColor,
   };
 }
 
-function useMeshPolyhedraVertexAttributeConfigWriter(): UseMeshPolyhedraVertexAttributeConfigWriterReturn {
+function useRemoteMeshPolyhedraVertexAttributeConfigWriter(): UseMeshPolyhedraVertexAttributeConfigWriterReturn {
   const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
-  async function mutateMeshPolyhedraVertexStyle(
+  async function mutateMeshPolyhedraRemoteVertexStyle(
     meshId: MeshId,
     values: StyleValues,
   ): Promise<MeshId> {
-    const result = await meshPolyhedraCommonStyle.mutateMeshPolyhedraStyle(meshId, {
+    const result = await meshPolyhedraCommonStyle.mutateMeshPolyhedraRemoteStyle(meshId, {
       coloring: {
         vertex: values,
       },
     });
     return result;
   }
-  async function setMeshPolyhedraVertexAttributeStoredConfig(
+  async function setMeshPolyhedraRemoteVertexAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
     config: Partial<AttributeStoredConfig>,
   ): Promise<MeshId> {
-    const result = await mutateMeshPolyhedraVertexStyle(meshId, {
+    const result = await mutateMeshPolyhedraRemoteVertexStyle(meshId, {
       storedConfigs: {
         [name ?? ""]: {
           lastItem: item,
@@ -153,12 +153,12 @@ function useMeshPolyhedraVertexAttributeConfigWriter(): UseMeshPolyhedraVertexAt
     return result;
   }
   return {
-    mutateMeshPolyhedraVertexStyle,
-    setMeshPolyhedraVertexAttributeStoredConfig,
+    mutateMeshPolyhedraRemoteVertexStyle,
+    setMeshPolyhedraRemoteVertexAttributeStoredConfig,
   };
 }
 export {
-  useMeshPolyhedraVertexAttributeConfig,
-  useMeshPolyhedraVertexAttributeConfigValues,
-  useMeshPolyhedraVertexAttributeConfigWriter,
+  useRemoteMeshPolyhedraVertexAttributeConfig,
+  useRemoteMeshPolyhedraVertexAttributeConfigValues,
+  useRemoteMeshPolyhedraVertexAttributeConfigWriter,
 };

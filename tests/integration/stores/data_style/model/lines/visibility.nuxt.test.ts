@@ -39,7 +39,7 @@ describe("model lines", () => {
       const visibility = false;
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      const result = dataStyleStore.setModelLinesVisibility(id, line_ids, visibility);
+      const result = dataStyleStore.setModelLinesRemoteVisibility(id, line_ids, visibility);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -57,7 +57,7 @@ describe("model lines", () => {
       );
 
       for (const line_id of line_ids) {
-        expect(dataStyleStore.modelLineVisibility(id, line_id)).toBe(visibility);
+        expect(dataStyleStore.modelLineRemoteVisibility(id, line_id)).toBe(visibility);
       }
 
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -69,11 +69,11 @@ describe("model lines", () => {
       const visibility = false;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsVisibility");
 
-      await useDataStyleStore().setModelLinesVisibility(id, lineIds, visibility);
+      await useDataStyleStore().setModelLinesRemoteVisibility(id, lineIds, visibility);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, lineIds, visibility);
-      expect(useLightModelTypeVisibility().lightModelComponentVisibility(id, lineId)).toBe(
+      expect(useLightModelTypeVisibility().modelComponentLightVisibility(id, lineId)).toBe(
         visibility,
       );
     });

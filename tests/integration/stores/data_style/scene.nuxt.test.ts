@@ -26,7 +26,7 @@ describe("scene style", () => {
     const viewerStore = useViewerStore();
     const color = { red: RED, green: 0, blue: 0, alpha: 1 };
     const spy = vi.spyOn(viewerStore, "request");
-    await dataStyleStore.setSceneTextColor(color);
+    await dataStyleStore.setSceneRemoteTextColor(color);
 
     expect(spy).toHaveBeenCalledWith(
       {
@@ -47,8 +47,8 @@ describe("scene style", () => {
     const color = { red: 0, green: 0, blue: BLUE, alpha: HALF };
     const spy = vi.spyOn(viewerStore, "request");
     await Promise.all([
-      dataStyleStore.setSceneTextColor(color),
-      dataStyleStore.setSceneFontFamily("courier"),
+      dataStyleStore.setSceneRemoteTextColor(color),
+      dataStyleStore.setSceneRemoteFontFamily("courier"),
     ]);
 
     expect(spy).toHaveBeenLastCalledWith(
@@ -68,7 +68,7 @@ describe("scene style", () => {
     const dataStyleStore = useDataStyleStore();
     const viewerStore = useViewerStore();
     const spy = vi.spyOn(viewerStore, "request");
-    await dataStyleStore.setSceneOrientationWidget("compass");
+    await dataStyleStore.setSceneRemoteOrientationWidget("compass");
 
     expect(spy).toHaveBeenCalledWith(
       { schema: viewer_viewer_schemas.set_orientation_widget, params: { marker: "compass" } },
@@ -82,7 +82,7 @@ describe("scene style", () => {
 
   test("export then import scene style", async () => {
     const dataStyleStore = useDataStyleStore();
-    await dataStyleStore.setSceneFontFamily("times");
+    await dataStyleStore.setSceneRemoteFontFamily("times");
     // A saved project goes through JSON, which strips the live reactive proxies
     // oxlint-disable-next-line unicorn/prefer-structured-clone, no-unsafe-type-assertion -- JSON round-trip of a known-shape snapshot.
     const snapshot = JSON.parse(JSON.stringify(dataStyleStore.exportStores())) as ReturnType<

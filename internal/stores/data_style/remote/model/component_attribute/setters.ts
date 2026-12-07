@@ -1,9 +1,9 @@
 import type { AttributeItem, AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ComponentAttribute, ComponentIds } from "./types";
 import type { ModelId } from "@ogw_front/types/identifiers";
-import type { useComponentAttributeApply } from "./apply";
-import type { useComponentAttributeGetters } from "./getters";
-import type { useComponentAttributeMutations } from "./mutations";
+import type { useRemoteComponentAttributeApply } from "./apply";
+import type { useRemoteComponentAttributeGetters } from "./getters";
+import type { useRemoteComponentAttributeMutations } from "./mutations";
 
 type ComponentAttributeSetters = Pick<
   ComponentAttribute,
@@ -11,14 +11,14 @@ type ComponentAttributeSetters = Pick<
 >;
 
 interface ComponentAttributeSettersSource {
-  getters: ReturnType<typeof useComponentAttributeGetters>;
-  mutations: ReturnType<typeof useComponentAttributeMutations>;
-  applyAttribute: ReturnType<typeof useComponentAttributeApply>;
+  getters: ReturnType<typeof useRemoteComponentAttributeGetters>;
+  mutations: ReturnType<typeof useRemoteComponentAttributeMutations>;
+  applyAttribute: ReturnType<typeof useRemoteComponentAttributeApply>;
 }
 
 // The attribute and item the first component shows
 function currentAttribute(
-  getters: ReturnType<typeof useComponentAttributeGetters>,
+  getters: ReturnType<typeof useRemoteComponentAttributeGetters>,
   modelId: ModelId,
   componentIds: ComponentIds,
 ): { name: AttributeName | undefined; item: AttributeItem } {
@@ -29,7 +29,7 @@ function currentAttribute(
 }
 
 // Each change is stored, then the attribute is sent again as the first component has it
-export function useComponentAttributeSetters({
+export function useRemoteComponentAttributeSetters({
   getters,
   mutations,
   applyAttribute,

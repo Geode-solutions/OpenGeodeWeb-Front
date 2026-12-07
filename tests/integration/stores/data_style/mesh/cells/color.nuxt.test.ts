@@ -33,7 +33,7 @@ describe("mesh cells", () => {
       const viewerStore = useViewerStore();
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
-      const result = dataStyleStore.setMeshCellsColor(id, color);
+      const result = dataStyleStore.setMeshCellsRemoteColor(id, color);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -48,7 +48,7 @@ describe("mesh cells", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.meshCellsColor(id)).toStrictEqual(color);
+      expect(dataStyleStore.meshCellsRemoteColor(id)).toStrictEqual(color);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -56,10 +56,10 @@ describe("mesh cells", () => {
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setMeshColor");
 
-      await useDataStyleStore().setMeshCellsColor(id, color);
+      await useDataStyleStore().setMeshCellsRemoteColor(id, color);
 
       expect(lightSpy).toHaveBeenCalledWith(id, color);
-      expect(useLightMeshCellsColor().lightMeshCellsColor(id)).toStrictEqual(lightRgb(color));
+      expect(useLightMeshCellsColor().meshCellsLightColor(id)).toStrictEqual(lightRgb(color));
     });
   });
 });

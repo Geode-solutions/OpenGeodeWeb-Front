@@ -6,12 +6,12 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // The points colour is the colour of a point set, whose main element they are; on other meshes it applies to
 // The points drawn over them
 export function useLightMeshPointsColor(): {
-  setLightMeshPointsColor: (meshId: MeshId, color: ColorRGBA) => void;
-  lightMeshPointsColor: (meshId: MeshId) => ColorRGB | undefined;
+  setMeshPointsLightColor: (meshId: MeshId, color: ColorRGBA) => void;
+  meshPointsLightColor: (meshId: MeshId) => ColorRGB | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
-  function setLightMeshPointsColor(meshId: MeshId, color: ColorRGBA): void {
+  function setMeshPointsLightColor(meshId: MeshId, color: ColorRGBA): void {
     if (meshMainElement(meshId) === "points") {
       hybridViewerStore.setMeshColor(meshId, color);
       return;
@@ -19,12 +19,12 @@ export function useLightMeshPointsColor(): {
     hybridViewerStore.setPointsColor(meshId, color);
   }
 
-  function lightMeshPointsColor(meshId: MeshId): ColorRGB | undefined {
+  function meshPointsLightColor(meshId: MeshId): ColorRGB | undefined {
     if (meshMainElement(meshId) === "points") {
       return hybridViewerStore.meshColor(meshId);
     }
     return hybridViewerStore.pointsColor(meshId);
   }
 
-  return { setLightMeshPointsColor, lightMeshPointsColor };
+  return { setMeshPointsLightColor, meshPointsLightColor };
 }

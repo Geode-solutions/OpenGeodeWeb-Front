@@ -39,7 +39,7 @@ describe("model corners", () => {
       const visibility = false;
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      const result = dataStyleStore.setModelCornersVisibility(id, corner_ids, visibility);
+      const result = dataStyleStore.setModelCornersRemoteVisibility(id, corner_ids, visibility);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -57,7 +57,7 @@ describe("model corners", () => {
       );
 
       for (const corner_id of corner_ids) {
-        expect(dataStyleStore.modelCornerVisibility(id, corner_id)).toBe(visibility);
+        expect(dataStyleStore.modelCornerRemoteVisibility(id, corner_id)).toBe(visibility);
       }
 
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -69,11 +69,11 @@ describe("model corners", () => {
       const visibility = false;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsVisibility");
 
-      await useDataStyleStore().setModelCornersVisibility(id, cornerIds, visibility);
+      await useDataStyleStore().setModelCornersRemoteVisibility(id, cornerIds, visibility);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, cornerIds, visibility);
-      expect(useLightModelTypeVisibility().lightModelComponentVisibility(id, cornerId)).toBe(
+      expect(useLightModelTypeVisibility().modelComponentLightVisibility(id, cornerId)).toBe(
         visibility,
       );
     });

@@ -17,34 +17,34 @@ import type {
 import type { MeshId } from "@ogw_front/types/identifiers";
 
 interface UseMeshPolyhedraVertexAttributeStyleReturn {
-  meshPolyhedraVertexAttributeName: (meshId: MeshId) => AttributeName | undefined;
-  meshPolyhedraVertexAttributeItem: (meshId: MeshId) => AttributeItem;
-  meshPolyhedraVertexAttributeRange: (meshId: MeshId) => AttributeRange;
-  meshPolyhedraVertexAttributeTimeStep: (meshId: MeshId) => AttributeTimeStep | undefined;
-  setMeshPolyhedraVertexAttributeTimeStep: (
+  meshPolyhedraRemoteVertexAttributeName: (meshId: MeshId) => AttributeName | undefined;
+  meshPolyhedraRemoteVertexAttributeItem: (meshId: MeshId) => AttributeItem;
+  meshPolyhedraRemoteVertexAttributeRange: (meshId: MeshId) => AttributeRange;
+  meshPolyhedraRemoteVertexAttributeTimeStep: (meshId: MeshId) => AttributeTimeStep | undefined;
+  setMeshPolyhedraRemoteVertexAttributeTimeStep: (
     meshId: MeshId,
     timeStep: AttributeTimeStep,
   ) => Promise<unknown>;
-  meshPolyhedraVertexAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
-  meshPolyhedraVertexAttributeStoredConfig: (
+  meshPolyhedraRemoteVertexAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
+  meshPolyhedraRemoteVertexAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
   ) => AttributeStoredConfig;
-  setMeshPolyhedraVertexAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
-  setMeshPolyhedraVertexAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
-  setMeshPolyhedraVertexAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
-  setMeshPolyhedraVertexAttributeRange: (
+  setMeshPolyhedraRemoteVertexAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
+  setMeshPolyhedraRemoteVertexAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
+  setMeshPolyhedraRemoteVertexAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
+  setMeshPolyhedraRemoteVertexAttributeRange: (
     meshId: MeshId,
     minimum: AttributeRangeMinimum,
     maximum: AttributeRangeMaximum,
   ) => Promise<unknown>;
-  setMeshPolyhedraVertexAttributeColorMap: (
+  setMeshPolyhedraRemoteVertexAttributeColorMap: (
     meshId: MeshId,
     colorMap: AttributeColorMap,
   ) => Promise<unknown>;
-  meshPolyhedraVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
-  setMeshPolyhedraVertexAttributeNoDataColor: (
+  meshPolyhedraRemoteVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
+  setMeshPolyhedraRemoteVertexAttributeNoDataColor: (
     meshId: MeshId,
     no_data_color: ColorRGBA,
   ) => Promise<unknown>;

@@ -1,36 +1,36 @@
 import type { ImageId } from "@ogw_front/types/identifiers";
 // Local imports
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useRemoteImageOpacityStyle } from "./opacity";
 import { useRemoteImageVisibilityStyle } from "./visibility";
 import { whenDefined } from "@ogw_internal/stores/data_style/remote/when_defined";
 
 type ImageStyleStore = ReturnType<typeof useRemoteImageVisibilityStyle> &
   ReturnType<typeof useRemoteImageOpacityStyle> & {
-    applyImageStyle: (imageId: ImageId) => Promise<unknown[]>;
+    applyImageRemoteStyle: (imageId: ImageId) => Promise<unknown[]>;
   };
 
 // An image shows its own colors: only its visibility and its opacity are styled
 export function useRemoteImageStyle(): ImageStyleStore {
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useRemoteDataStyleState();
   const visibilityStyle = useRemoteImageVisibilityStyle();
   const opacityStyle = useRemoteImageOpacityStyle();
 
-  async function applyImageStyle(imageId: ImageId): Promise<unknown[]> {
+  async function applyImageRemoteStyle(imageId: ImageId): Promise<unknown[]> {
     const style = dataStyleState.getStyle(imageId);
     const promiseArray: unknown[] = [];
     for (const key of Object.keys(style)) {
       if (key === "visibility") {
         promiseArray.push(
-          whenDefined(visibilityStyle.imageVisibility(imageId), async (visibility) => {
-            const applied = await visibilityStyle.setImageVisibility(imageId, visibility);
+          whenDefined(visibilityStyle.imageRemoteVisibility(imageId), async (visibility) => {
+            const applied = await visibilityStyle.setImageRemoteVisibility(imageId, visibility);
             return applied;
           }),
         );
       } else if (key === "opacity") {
         promiseArray.push(
-          whenDefined(opacityStyle.imageOpacity(imageId), async (opacity) => {
-            const applied = await opacityStyle.setImageOpacity(imageId, opacity);
+          whenDefined(opacityStyle.imageRemoteOpacity(imageId), async (opacity) => {
+            const applied = await opacityStyle.setImageRemoteOpacity(imageId, opacity);
             return applied;
           }),
         );
@@ -42,5 +42,5 @@ export function useRemoteImageStyle(): ImageStyleStore {
     return results;
   }
 
-  return { ...visibilityStyle, ...opacityStyle, applyImageStyle };
+  return { ...visibilityStyle, ...opacityStyle, applyImageRemoteStyle };
 }

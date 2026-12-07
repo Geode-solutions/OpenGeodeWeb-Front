@@ -129,17 +129,17 @@ describe("implicit model default attribute style on import", () => {
 
     await importItem(modelItemPayload(modelId, "ImplicitStructuralModel", true));
 
-    expect(dataStyleStore.modelBlockActiveColoring(modelId, BLOCK_ID)).toBe("vertex");
-    expect(dataStyleStore.modelBlocksVertexAttributeName(modelId, BLOCK_ID)).toBe(
+    expect(dataStyleStore.modelBlockRemoteActiveColoring(modelId, BLOCK_ID)).toBe("vertex");
+    expect(dataStyleStore.modelBlocksRemoteVertexAttributeName(modelId, BLOCK_ID)).toBe(
       IMPLICIT_ATTRIBUTE_NAME,
     );
-    expect(dataStyleStore.modelBlocksVertexAttributeColorMap(modelId, BLOCK_ID)).toBe("implicit");
-    expect(dataStyleStore.modelBlocksVertexAttributeRange(modelId, BLOCK_ID)).toStrictEqual([
+    expect(dataStyleStore.modelBlocksRemoteVertexAttributeColorMap(modelId, BLOCK_ID)).toBe("implicit");
+    expect(dataStyleStore.modelBlocksRemoteVertexAttributeRange(modelId, BLOCK_ID)).toStrictEqual([
       IMPLICIT_MIN,
       IMPLICIT_MAX,
     ]);
     // oxlint-disable-next-line vitest/max-expects -- verifying surface coloring and viewer payload alongside block style.
-    expect(dataStyleStore.modelSurfaceActiveColoring(modelId, SURFACE_ID)).toBe("constant");
+    expect(dataStyleStore.modelSurfaceRemoteActiveColoring(modelId, SURFACE_ID)).toBe("constant");
     // oxlint-disable-next-line vitest/max-expects -- verifying surface coloring and viewer payload alongside block style.
     expect(viewerRequest).toHaveBeenCalledWith({
       schema: viewerSchemas.model.blocks.attribute.vertex.attribute,
@@ -165,14 +165,14 @@ describe("implicit model default attribute style on import", () => {
 
     await importItem(modelItemPayload(modelId, "ImplicitCrossSection", false));
 
-    expect(dataStyleStore.modelSurfaceActiveColoring(modelId, SURFACE_ID)).toBe("vertex");
-    expect(dataStyleStore.modelSurfacesVertexAttributeName(modelId, SURFACE_ID)).toBe(
+    expect(dataStyleStore.modelSurfaceRemoteActiveColoring(modelId, SURFACE_ID)).toBe("vertex");
+    expect(dataStyleStore.modelSurfacesRemoteVertexAttributeName(modelId, SURFACE_ID)).toBe(
       IMPLICIT_ATTRIBUTE_NAME,
     );
-    expect(dataStyleStore.modelSurfacesVertexAttributeColorMap(modelId, SURFACE_ID)).toBe(
+    expect(dataStyleStore.modelSurfacesRemoteVertexAttributeColorMap(modelId, SURFACE_ID)).toBe(
       "implicit",
     );
-    expect(dataStyleStore.modelSurfacesVertexAttributeRange(modelId, SURFACE_ID)).toStrictEqual([
+    expect(dataStyleStore.modelSurfacesRemoteVertexAttributeRange(modelId, SURFACE_ID)).toStrictEqual([
       IMPLICIT_MIN,
       IMPLICIT_MAX,
     ]);
@@ -198,8 +198,8 @@ describe("implicit model default attribute style on import", () => {
 
     await importItem(modelItemPayload(modelId, "ImplicitCrossSection", false));
 
-    expect(dataStyleStore.modelSurfaceActiveColoring(modelId, SURFACE_ID)).toBe("constant");
-    expect(dataStyleStore.modelSurfacesVertexAttributeName(modelId, SURFACE_ID)).toBeUndefined();
+    expect(dataStyleStore.modelSurfaceRemoteActiveColoring(modelId, SURFACE_ID)).toBe("constant");
+    expect(dataStyleStore.modelSurfacesRemoteVertexAttributeName(modelId, SURFACE_ID)).toBeUndefined();
   });
 
   test("keeps constant coloring on non-implicit models even if they carry geode_implicit_attribute", async () => {
@@ -209,7 +209,7 @@ describe("implicit model default attribute style on import", () => {
 
     await importItem(modelItemPayload(modelId, "BRep", true));
 
-    expect(dataStyleStore.modelBlockActiveColoring(modelId, BLOCK_ID)).toBe("constant");
+    expect(dataStyleStore.modelBlockRemoteActiveColoring(modelId, BLOCK_ID)).toBe("constant");
     expect(backRequest).not.toHaveBeenCalled();
   });
 });

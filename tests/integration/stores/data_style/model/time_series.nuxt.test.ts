@@ -35,8 +35,8 @@ describe("model time series", () => {
     const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
     const surface_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, surfaceIds);
     const spy = vi.spyOn(viewerStore, "request");
-    await dataStyleStore.setModelSurfacesPolygonAttribute(id, surfaceIds, temperature);
-    await dataStyleStore.setModelSurfacesPolygonAttributeTimeStep(
+    await dataStyleStore.setModelSurfacesRemotePolygonAttribute(id, surfaceIds, temperature);
+    await dataStyleStore.setModelSurfacesRemotePolygonAttributeTimeStep(
       id,
       surfaceIds,
       SURFACES_TIME_STEP,
@@ -60,14 +60,14 @@ describe("model time series", () => {
     const dataStore = useDataStore();
     const surface_ids = await dataStore.getSurfacesGeodeIds(id);
     const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
-    await dataStyleStore.setModelLinesEdgeAttribute(id, lineIds, temperature);
+    await dataStyleStore.setModelLinesRemoteEdgeAttribute(id, lineIds, temperature);
 
-    expect(dataStyleStore.modelLinesEdgeAttributeTimeStep(id, lineIds[0])).toBeUndefined();
+    expect(dataStyleStore.modelLinesRemoteEdgeAttributeTimeStep(id, lineIds[0])).toBeUndefined();
 
-    await dataStyleStore.setModelLinesEdgeAttributeTimeStep(id, lineIds, LINES_TIME_STEP);
+    await dataStyleStore.setModelLinesRemoteEdgeAttributeTimeStep(id, lineIds, LINES_TIME_STEP);
 
-    expect(dataStyleStore.modelLinesEdgeAttributeTimeStep(id, lineIds[0])).toBe(LINES_TIME_STEP);
-    expect(dataStyleStore.modelSurfacesPolygonAttributeTimeStep(id, surface_ids[0])).toBe(
+    expect(dataStyleStore.modelLinesRemoteEdgeAttributeTimeStep(id, lineIds[0])).toBe(LINES_TIME_STEP);
+    expect(dataStyleStore.modelSurfacesRemotePolygonAttributeTimeStep(id, surface_ids[0])).toBe(
       SURFACES_TIME_STEP,
     );
   });

@@ -38,10 +38,10 @@ describe("model edges", () => {
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const surface_id = firstElement(await dataStore.getSurfacesGeodeIds(id));
-      await dataStyleStore.setModelSurfacesEdgesWidth(id, [surface_id], COMPONENT_EDGES_WIDTH);
+      await dataStyleStore.setModelSurfacesEdgesRemoteWidth(id, [surface_id], COMPONENT_EDGES_WIDTH);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelEdgesWidth(id, MODEL_EDGES_WIDTH);
+      await dataStyleStore.setModelEdgesRemoteWidth(id, MODEL_EDGES_WIDTH);
       await sleep(SLEEP_MS);
 
       expect(spy).toHaveBeenCalledWith(
@@ -51,18 +51,18 @@ describe("model edges", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.modelEdgesWidth(id)).toBe(MODEL_EDGES_WIDTH);
-      expect(dataStyleStore.modelSurfaceEdgesWidth(id, surface_id)).toBe(MODEL_EDGES_WIDTH);
+      expect(dataStyleStore.modelEdgesRemoteWidth(id)).toBe(MODEL_EDGES_WIDTH);
+      expect(dataStyleStore.modelSurfaceEdgesRemoteWidth(id, surface_id)).toBe(MODEL_EDGES_WIDTH);
     });
 
     test("edges width reaches the light view", async () => {
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setLineWidth");
 
-      await useDataStyleStore().setModelEdgesWidth(id, MODEL_EDGES_WIDTH);
+      await useDataStyleStore().setModelEdgesRemoteWidth(id, MODEL_EDGES_WIDTH);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, MODEL_EDGES_WIDTH);
-      expect(useLightModelEdgesWidth().lightModelEdgesWidth(id)).toBe(MODEL_EDGES_WIDTH);
+      expect(useLightModelEdgesWidth().modelEdgesLightWidth(id)).toBe(MODEL_EDGES_WIDTH);
     });
   });
 });

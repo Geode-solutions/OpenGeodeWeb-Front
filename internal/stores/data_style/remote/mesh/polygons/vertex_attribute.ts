@@ -17,34 +17,34 @@ import type {
 import type { MeshId } from "@ogw_front/types/identifiers";
 
 interface UseMeshPolygonsVertexAttributeStyleReturn {
-  meshPolygonsVertexAttributeName: (meshId: MeshId) => AttributeName | undefined;
-  meshPolygonsVertexAttributeItem: (meshId: MeshId) => AttributeItem;
-  meshPolygonsVertexAttributeRange: (meshId: MeshId) => AttributeRange;
-  meshPolygonsVertexAttributeTimeStep: (meshId: MeshId) => AttributeTimeStep | undefined;
-  setMeshPolygonsVertexAttributeTimeStep: (
+  meshPolygonsRemoteVertexAttributeName: (meshId: MeshId) => AttributeName | undefined;
+  meshPolygonsRemoteVertexAttributeItem: (meshId: MeshId) => AttributeItem;
+  meshPolygonsRemoteVertexAttributeRange: (meshId: MeshId) => AttributeRange;
+  meshPolygonsRemoteVertexAttributeTimeStep: (meshId: MeshId) => AttributeTimeStep | undefined;
+  setMeshPolygonsRemoteVertexAttributeTimeStep: (
     meshId: MeshId,
     timeStep: AttributeTimeStep,
   ) => Promise<unknown>;
-  meshPolygonsVertexAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
-  meshPolygonsVertexAttributeStoredConfig: (
+  meshPolygonsRemoteVertexAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
+  meshPolygonsRemoteVertexAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
   ) => AttributeStoredConfig;
-  setMeshPolygonsVertexAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
-  setMeshPolygonsVertexAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
-  setMeshPolygonsVertexAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
-  setMeshPolygonsVertexAttributeRange: (
+  setMeshPolygonsRemoteVertexAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
+  setMeshPolygonsRemoteVertexAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
+  setMeshPolygonsRemoteVertexAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
+  setMeshPolygonsRemoteVertexAttributeRange: (
     meshId: MeshId,
     minimum: AttributeRangeMinimum,
     maximum: AttributeRangeMaximum,
   ) => Promise<unknown>;
-  setMeshPolygonsVertexAttributeColorMap: (
+  setMeshPolygonsRemoteVertexAttributeColorMap: (
     meshId: MeshId,
     colorMap: AttributeColorMap,
   ) => Promise<unknown>;
-  meshPolygonsVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
-  setMeshPolygonsVertexAttributeNoDataColor: (
+  meshPolygonsRemoteVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
+  setMeshPolygonsRemoteVertexAttributeNoDataColor: (
     meshId: MeshId,
     no_data_color: ColorRGBA,
   ) => Promise<unknown>;

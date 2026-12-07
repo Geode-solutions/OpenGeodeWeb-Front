@@ -11,9 +11,9 @@ import {
 import { LINES_DEFAULT_COLOR } from "@ogw_front/utils/default_styles/constants";
 import { RGB_MAX } from "@ogw_tests/unit/helpers/hybrid_parts";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
-import { useModelComponentStyleMutations } from "@ogw_internal/stores/data_style/remote/model/common_mutations";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteModelComponentStyleMutations } from "@ogw_internal/stores/data_style/remote/model/common_mutations";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -44,7 +44,7 @@ describe("light view styles", () => {
   });
 
   test("a component takes its own color, without its alpha", async () => {
-    await useModelComponentStyleMutations().mutateComponentStyle(MODEL_1, SURFACE, {
+    await useRemoteModelComponentStyleMutations().mutateComponentStyle(MODEL_1, SURFACE, {
       coloring: { constant: SEE_THROUGH_RED },
     });
 
@@ -54,7 +54,7 @@ describe("light view styles", () => {
   });
 
   test("a component without its own color takes its type group's", async () => {
-    await useModelComponentStyleMutations().mutateModelComponentTypeStyle(MODEL_2, "Surface", {
+    await useRemoteModelComponentStyleMutations().mutateModelComponentTypeRemoteStyle(MODEL_2, "Surface", {
       coloring: { constant: GREEN },
     });
 
@@ -64,7 +64,7 @@ describe("light view styles", () => {
   });
 
   test("a component without group color takes the model's color of its type", async () => {
-    await useDataStyleState().mutateStyle(MODEL_3, { surfaces: { coloring: { constant: BLUE } } });
+    await useRemoteDataStyleState().mutateStyle(MODEL_3, { surfaces: { coloring: { constant: BLUE } } });
 
     expect(componentLightColors(MODEL_3, { [SURFACE]: "Surface" })).toStrictEqual({
       [SURFACE]: { red: 0, green: 0, blue: RGB_MAX },
@@ -85,13 +85,13 @@ describe("light view styles", () => {
       blue: RGB_MAX,
     });
 
-    await useDataStyleState().mutateStyle(MODEL_5, { surfaces: { coloring: { constant: BLUE } } });
+    await useRemoteDataStyleState().mutateStyle(MODEL_5, { surfaces: { coloring: { constant: BLUE } } });
 
     expect(modelBoxLightColor(MODEL_5)).toStrictEqual({ red: 0, green: 0, blue: RGB_MAX });
   });
 
   test("the main element of a mesh is the first of cells, polyhedra, polygons, edges, points", async () => {
-    const dataStyleState = useDataStyleState();
+    const dataStyleState = useRemoteDataStyleState();
     await dataStyleState.mutateStyle(MESH_6, { points: {}, edges: {}, polygons: {} });
 
     expect(meshMainElement(MESH_6)).toBe("polygons");
@@ -102,7 +102,7 @@ describe("light view styles", () => {
   });
 
   test("a grid's main element is its cells, even with a polyhedra style", async () => {
-    await useDataStyleState().mutateStyle(GRID_10, {
+    await useRemoteDataStyleState().mutateStyle(GRID_10, {
       points: {},
       edges: {},
       cells: {},
@@ -113,13 +113,13 @@ describe("light view styles", () => {
   });
 
   test("a point set's main element is its points", async () => {
-    await useDataStyleState().mutateStyle(MESH_7, { points: {} });
+    await useRemoteDataStyleState().mutateStyle(MESH_7, { points: {} });
 
     expect(meshMainElement(MESH_7)).toBe("points");
   });
 
   test("a mesh takes the color and opacity of its main element, its points size and edges width", async () => {
-    await useDataStyleState().mutateStyle(MESH_8, {
+    await useRemoteDataStyleState().mutateStyle(MESH_8, {
       points: { size: POINT_SIZE },
       edges: { width: LINE_WIDTH },
       polygons: { coloring: { constant: SEE_THROUGH_RED } },

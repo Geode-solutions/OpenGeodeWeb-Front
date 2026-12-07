@@ -4,48 +4,48 @@ import {
 } from "@ogw_internal/stores/data_style/remote/model/points/component";
 
 interface UseModelSurfacesPointsStyleReturn {
-  modelSurfacePointsVisibility: ModelComponentPointsStyle["visibility"];
-  modelSurfacePointsSize: ModelComponentPointsStyle["size"];
-  modelSurfacePointsColor: ModelComponentPointsStyle["color"];
-  modelSurfacePointsActiveColoring: ModelComponentPointsStyle["activeColoring"];
-  modelSurfacePointsVertexAttributeName: ModelComponentPointsStyle["vertexAttributeName"];
-  modelSurfacePointsVertexAttributeItem: ModelComponentPointsStyle["vertexAttributeItem"];
-  modelSurfacePointsVertexAttributeRange: ModelComponentPointsStyle["vertexAttributeRange"];
-  modelSurfacePointsVertexAttributeColorMap: ModelComponentPointsStyle["vertexAttributeColorMap"];
-  modelSurfacePointsVertexAttributeNoDataColor: ModelComponentPointsStyle["vertexAttributeNoDataColor"];
-  setModelSurfacesPointsVisibility: ModelComponentPointsStyle["setVisibility"];
-  setModelSurfacesPointsSize: ModelComponentPointsStyle["setSize"];
-  setModelSurfacesPointsColor: ModelComponentPointsStyle["setColor"];
-  setModelSurfacesPointsActiveColoring: ModelComponentPointsStyle["setActiveColoring"];
-  setModelSurfacesPointsVertexAttributeName: ModelComponentPointsStyle["setVertexAttributeName"];
-  setModelSurfacesPointsVertexAttributeItem: ModelComponentPointsStyle["setVertexAttributeItem"];
-  setModelSurfacesPointsVertexAttributeRange: ModelComponentPointsStyle["setVertexAttributeRange"];
-  setModelSurfacesPointsVertexAttributeColorMap: ModelComponentPointsStyle["setVertexAttributeColorMap"];
-  setModelSurfacesPointsVertexAttributeNoDataColor: ModelComponentPointsStyle["setVertexAttributeNoDataColor"];
-  applyModelSurfacesPointsStyle: ModelComponentPointsStyle["applyPointsStyle"];
+  modelSurfacePointsRemoteVisibility: ModelComponentPointsStyle["visibility"];
+  modelSurfacePointsRemoteSize: ModelComponentPointsStyle["size"];
+  modelSurfacePointsRemoteColor: ModelComponentPointsStyle["color"];
+  modelSurfacePointsRemoteActiveColoring: ModelComponentPointsStyle["activeColoring"];
+  modelSurfacePointsRemoteVertexAttributeName: ModelComponentPointsStyle["vertexAttributeName"];
+  modelSurfacePointsRemoteVertexAttributeItem: ModelComponentPointsStyle["vertexAttributeItem"];
+  modelSurfacePointsRemoteVertexAttributeRange: ModelComponentPointsStyle["vertexAttributeRange"];
+  modelSurfacePointsRemoteVertexAttributeColorMap: ModelComponentPointsStyle["vertexAttributeColorMap"];
+  modelSurfacePointsRemoteVertexAttributeNoDataColor: ModelComponentPointsStyle["vertexAttributeNoDataColor"];
+  setModelSurfacesPointsRemoteVisibility: ModelComponentPointsStyle["setVisibility"];
+  setModelSurfacesPointsRemoteSize: ModelComponentPointsStyle["setSize"];
+  setModelSurfacesPointsRemoteColor: ModelComponentPointsStyle["setColor"];
+  setModelSurfacesPointsRemoteActiveColoring: ModelComponentPointsStyle["setActiveColoring"];
+  setModelSurfacesPointsRemoteVertexAttributeName: ModelComponentPointsStyle["setVertexAttributeName"];
+  setModelSurfacesPointsRemoteVertexAttributeItem: ModelComponentPointsStyle["setVertexAttributeItem"];
+  setModelSurfacesPointsRemoteVertexAttributeRange: ModelComponentPointsStyle["setVertexAttributeRange"];
+  setModelSurfacesPointsRemoteVertexAttributeColorMap: ModelComponentPointsStyle["setVertexAttributeColorMap"];
+  setModelSurfacesPointsRemoteVertexAttributeNoDataColor: ModelComponentPointsStyle["setVertexAttributeNoDataColor"];
+  applyModelSurfacesPointsRemoteStyle: ModelComponentPointsStyle["applyPointsStyle"];
 }
 
 export function useRemoteModelSurfacesPointsStyle(): UseModelSurfacesPointsStyleReturn {
   const points = useRemoteModelComponentPointsStyle("Surface");
   return {
-    modelSurfacePointsVisibility: points.visibility,
-    modelSurfacePointsSize: points.size,
-    modelSurfacePointsColor: points.color,
-    modelSurfacePointsActiveColoring: points.activeColoring,
-    modelSurfacePointsVertexAttributeName: points.vertexAttributeName,
-    modelSurfacePointsVertexAttributeItem: points.vertexAttributeItem,
-    modelSurfacePointsVertexAttributeRange: points.vertexAttributeRange,
-    modelSurfacePointsVertexAttributeColorMap: points.vertexAttributeColorMap,
-    modelSurfacePointsVertexAttributeNoDataColor: points.vertexAttributeNoDataColor,
-    setModelSurfacesPointsVisibility: points.setVisibility,
-    setModelSurfacesPointsSize: points.setSize,
-    setModelSurfacesPointsColor: points.setColor,
-    setModelSurfacesPointsActiveColoring: points.setActiveColoring,
-    setModelSurfacesPointsVertexAttributeName: points.setVertexAttributeName,
-    setModelSurfacesPointsVertexAttributeItem: points.setVertexAttributeItem,
-    setModelSurfacesPointsVertexAttributeRange: points.setVertexAttributeRange,
-    setModelSurfacesPointsVertexAttributeColorMap: points.setVertexAttributeColorMap,
-    setModelSurfacesPointsVertexAttributeNoDataColor: points.setVertexAttributeNoDataColor,
-    applyModelSurfacesPointsStyle: points.applyPointsStyle,
+    modelSurfacePointsRemoteVisibility: points.visibility,
+    modelSurfacePointsRemoteSize: points.size,
+    modelSurfacePointsRemoteColor: points.color,
+    modelSurfacePointsRemoteActiveColoring: points.activeColoring,
+    modelSurfacePointsRemoteVertexAttributeName: points.vertexAttributeName,
+    modelSurfacePointsRemoteVertexAttributeItem: points.vertexAttributeItem,
+    modelSurfacePointsRemoteVertexAttributeRange: points.vertexAttributeRange,
+    modelSurfacePointsRemoteVertexAttributeColorMap: points.vertexAttributeColorMap,
+    modelSurfacePointsRemoteVertexAttributeNoDataColor: points.vertexAttributeNoDataColor,
+    setModelSurfacesPointsRemoteVisibility: points.setVisibility,
+    setModelSurfacesPointsRemoteSize: points.setSize,
+    setModelSurfacesPointsRemoteColor: points.setColor,
+    setModelSurfacesPointsRemoteActiveColoring: points.setActiveColoring,
+    setModelSurfacesPointsRemoteVertexAttributeName: points.setVertexAttributeName,
+    setModelSurfacesPointsRemoteVertexAttributeItem: points.setVertexAttributeItem,
+    setModelSurfacesPointsRemoteVertexAttributeRange: points.setVertexAttributeRange,
+    setModelSurfacesPointsRemoteVertexAttributeColorMap: points.setVertexAttributeColorMap,
+    setModelSurfacesPointsRemoteVertexAttributeNoDataColor: points.setVertexAttributeNoDataColor,
+    applyModelSurfacesPointsRemoteStyle: points.applyPointsStyle,
   };
 }

@@ -19,7 +19,7 @@ describe("model points", () => {
     test("points apply style", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      const result = dataStyleStore.applyModelPointsStyle(id);
+      const result = dataStyleStore.applyModelPointsRemoteStyle(id);
 
       expect(result).toBeInstanceOf(Promise);
 

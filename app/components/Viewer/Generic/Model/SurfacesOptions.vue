@@ -49,23 +49,23 @@ const surfaceComponentIds = computed<NonEmptyArray<SurfaceId> | undefined>(() =>
 const surfacesVisibility = computed<Visibility>({
   get: () => {
     if (collections) {
-      return targetSurfaceIds.every((id) => dataStyleStore.modelSurfaceVisibility(modelId, id));
+      return targetSurfaceIds.every((id) => dataStyleStore.modelSurfaceRemoteVisibility(modelId, id));
     }
-    return dataStyleStore.modelComponentTypeVisibility(modelId, "Surface");
+    return dataStyleStore.modelComponentTypeRemoteVisibility(modelId, "Surface");
   },
   set: async (newValue) => {
-    await dataStyleStore.setModelSurfacesVisibility(modelId, targetSurfaceIds, newValue);
+    await dataStyleStore.setModelSurfacesRemoteVisibility(modelId, targetSurfaceIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const surfaceVisibility = computed<Visibility>({
-  get: () => dataStyleStore.modelSurfaceVisibility(modelId, surfaceId) as boolean | undefined,
+  get: () => dataStyleStore.modelSurfaceRemoteVisibility(modelId, surfaceId) as boolean | undefined,
   set: async (newValue) => {
     if (surfaceId === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesVisibility(modelId, [surfaceId], newValue);
+    await dataStyleStore.setModelSurfacesRemoteVisibility(modelId, [surfaceId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
@@ -73,27 +73,27 @@ const surfaceVisibility = computed<Visibility>({
 // Color
 const surfacesColor = computed<ColorRGBA | undefined>({
   get: () =>
-    dataStyleStore.modelSurfaceColor(modelId, referenceSurfaceId.value) as ColorRGBA | undefined,
+    dataStyleStore.modelSurfaceRemoteColor(modelId, referenceSurfaceId.value) as ColorRGBA | undefined,
   set: async (color) => {
-    await dataStyleStore.setModelSurfacesColor(modelId, targetSurfaceIds, color);
+    await dataStyleStore.setModelSurfacesRemoteColor(modelId, targetSurfaceIds, color);
     hybridViewerStore.remoteRender();
   },
 });
 
 const surfaceColor = computed<ColorRGBA | undefined>({
-  get: () => dataStyleStore.modelSurfaceColor(modelId, surfaceId) as ColorRGBA | undefined,
+  get: () => dataStyleStore.modelSurfaceRemoteColor(modelId, surfaceId) as ColorRGBA | undefined,
   set: async (color) => {
     if (surfaceId === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesColor(modelId, [surfaceId], color);
+    await dataStyleStore.setModelSurfacesRemoteColor(modelId, [surfaceId], color);
     hybridViewerStore.remoteRender();
   },
 });
 
 const surfacesActiveColoring = computed<ColoringType | undefined>({
   get: () =>
-    dataStyleStore.modelSurfaceActiveColoring(modelId, referenceSurfaceId.value) as
+    dataStyleStore.modelSurfaceRemoteActiveColoring(modelId, referenceSurfaceId.value) as
       | ColoringType
       | undefined,
   set: async (coloringType) => {
@@ -107,7 +107,7 @@ const surfacesActiveColoring = computed<ColoringType | undefined>({
           if (!isNonEmpty(childIds)) {
             return undefined;
           }
-          return dataStyleStore.setModelSurfacesActiveColoring(
+          return dataStyleStore.setModelSurfacesRemoteActiveColoring(
             modelId,
             childIds,
             coloringType,
@@ -116,7 +116,7 @@ const surfacesActiveColoring = computed<ColoringType | undefined>({
         }),
       );
     } else {
-      await dataStyleStore.setModelSurfacesActiveColoring(modelId, targetSurfaceIds, coloringType);
+      await dataStyleStore.setModelSurfacesRemoteActiveColoring(modelId, targetSurfaceIds, coloringType);
     }
     hybridViewerStore.remoteRender();
   },
@@ -124,35 +124,35 @@ const surfacesActiveColoring = computed<ColoringType | undefined>({
 
 const surfaceActiveColoring = computed<ColoringType | undefined>({
   get: () =>
-    dataStyleStore.modelSurfaceActiveColoring(modelId, surfaceId) as ColoringType | undefined,
+    dataStyleStore.modelSurfaceRemoteActiveColoring(modelId, surfaceId) as ColoringType | undefined,
   set: async (coloringType) => {
     if (surfaceId === undefined || typeof coloringType !== "string") {
       return;
     }
-    await dataStyleStore.setModelSurfacesActiveColoring(modelId, [surfaceId], coloringType);
+    await dataStyleStore.setModelSurfacesRemoteActiveColoring(modelId, [surfaceId], coloringType);
     hybridViewerStore.remoteRender();
   },
 });
 
 // Group Attributes
 const surfacesVertexAttributeName = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.modelSurfacesVertexAttributeName(modelId, referenceSurfaceId.value),
+  get: () => dataStyleStore.modelSurfacesRemoteVertexAttributeName(modelId, referenceSurfaceId.value),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesVertexAttributeName(modelId, targetSurfaceIds, newValue);
+    await dataStyleStore.setModelSurfacesRemoteVertexAttributeName(modelId, targetSurfaceIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const surfacesVertexAttributeTimeStep = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.modelSurfacesVertexAttributeTimeStep(modelId, referenceSurfaceId.value),
+  get: () => dataStyleStore.modelSurfacesRemoteVertexAttributeTimeStep(modelId, referenceSurfaceId.value),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesVertexAttributeTimeStep(
+    await dataStyleStore.setModelSurfacesRemoteVertexAttributeTimeStep(
       modelId,
       targetSurfaceIds,
       newValue,
@@ -162,21 +162,21 @@ const surfacesVertexAttributeTimeStep = computed<AttributeTimeStep | undefined>(
 });
 
 const surfacesVertexAttributeItem = computed<AttributeItem>({
-  get: () => dataStyleStore.modelSurfacesVertexAttributeItem(modelId, referenceSurfaceId.value),
+  get: () => dataStyleStore.modelSurfacesRemoteVertexAttributeItem(modelId, referenceSurfaceId.value),
   set: async (newValue) => {
-    await dataStyleStore.setModelSurfacesVertexAttributeItem(modelId, targetSurfaceIds, newValue);
+    await dataStyleStore.setModelSurfacesRemoteVertexAttributeItem(modelId, targetSurfaceIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const surfacesVertexAttributeRange = computed<AttributeRange>({
-  get: () => dataStyleStore.modelSurfacesVertexAttributeRange(modelId, referenceSurfaceId.value),
+  get: () => dataStyleStore.modelSurfacesRemoteVertexAttributeRange(modelId, referenceSurfaceId.value),
   set: async (newValue) => {
     const [minimum, maximum] = newValue;
     if (minimum === undefined || maximum === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesVertexAttributeRange(
+    await dataStyleStore.setModelSurfacesRemoteVertexAttributeRange(
       modelId,
       targetSurfaceIds,
       minimum,
@@ -187,9 +187,9 @@ const surfacesVertexAttributeRange = computed<AttributeRange>({
 });
 
 const surfacesVertexAttributeColorMap = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.modelSurfacesVertexAttributeColorMap(modelId, referenceSurfaceId.value),
+  get: () => dataStyleStore.modelSurfacesRemoteVertexAttributeColorMap(modelId, referenceSurfaceId.value),
   set: async (newValue) => {
-    await dataStyleStore.setModelSurfacesVertexAttributeColorMap(
+    await dataStyleStore.setModelSurfacesRemoteVertexAttributeColorMap(
       modelId,
       targetSurfaceIds,
       newValue,
@@ -200,9 +200,9 @@ const surfacesVertexAttributeColorMap = computed<AttributeColorMap | undefined, 
 
 const surfacesVertexAttributeNoDataColor = computed<ColorRGBA>({
   get: () =>
-    dataStyleStore.modelSurfacesVertexAttributeNoDataColor(modelId, referenceSurfaceId.value),
+    dataStyleStore.modelSurfacesRemoteVertexAttributeNoDataColor(modelId, referenceSurfaceId.value),
   set: async (newValue) => {
-    await dataStyleStore.setModelSurfacesVertexAttributeNoDataColor(
+    await dataStyleStore.setModelSurfacesRemoteVertexAttributeNoDataColor(
       modelId,
       targetSurfaceIds,
       newValue,
@@ -212,24 +212,24 @@ const surfacesVertexAttributeNoDataColor = computed<ColorRGBA>({
 });
 
 const surfacesPolygonAttributeName = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.modelSurfacesPolygonAttributeName(modelId, referenceSurfaceId.value),
+  get: () => dataStyleStore.modelSurfacesRemotePolygonAttributeName(modelId, referenceSurfaceId.value),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesPolygonAttributeName(modelId, targetSurfaceIds, newValue);
+    await dataStyleStore.setModelSurfacesRemotePolygonAttributeName(modelId, targetSurfaceIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const surfacesPolygonAttributeTimeStep = computed<AttributeTimeStep | undefined>({
   get: () =>
-    dataStyleStore.modelSurfacesPolygonAttributeTimeStep(modelId, referenceSurfaceId.value),
+    dataStyleStore.modelSurfacesRemotePolygonAttributeTimeStep(modelId, referenceSurfaceId.value),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesPolygonAttributeTimeStep(
+    await dataStyleStore.setModelSurfacesRemotePolygonAttributeTimeStep(
       modelId,
       targetSurfaceIds,
       newValue,
@@ -239,21 +239,21 @@ const surfacesPolygonAttributeTimeStep = computed<AttributeTimeStep | undefined>
 });
 
 const surfacesPolygonAttributeItem = computed<AttributeItem>({
-  get: () => dataStyleStore.modelSurfacesPolygonAttributeItem(modelId, referenceSurfaceId.value),
+  get: () => dataStyleStore.modelSurfacesRemotePolygonAttributeItem(modelId, referenceSurfaceId.value),
   set: async (newValue) => {
-    await dataStyleStore.setModelSurfacesPolygonAttributeItem(modelId, targetSurfaceIds, newValue);
+    await dataStyleStore.setModelSurfacesRemotePolygonAttributeItem(modelId, targetSurfaceIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const surfacesPolygonAttributeRange = computed<AttributeRange>({
-  get: () => dataStyleStore.modelSurfacesPolygonAttributeRange(modelId, referenceSurfaceId.value),
+  get: () => dataStyleStore.modelSurfacesRemotePolygonAttributeRange(modelId, referenceSurfaceId.value),
   set: async (newValue) => {
     const [minimum, maximum] = newValue;
     if (minimum === undefined || maximum === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesPolygonAttributeRange(
+    await dataStyleStore.setModelSurfacesRemotePolygonAttributeRange(
       modelId,
       targetSurfaceIds,
       minimum,
@@ -266,9 +266,9 @@ const surfacesPolygonAttributeRange = computed<AttributeRange>({
 const surfacesPolygonAttributeColorMap = computed<AttributeColorMap | undefined, AttributeColorMap>(
   {
     get: () =>
-      dataStyleStore.modelSurfacesPolygonAttributeColorMap(modelId, referenceSurfaceId.value),
+      dataStyleStore.modelSurfacesRemotePolygonAttributeColorMap(modelId, referenceSurfaceId.value),
     set: async (newValue) => {
-      await dataStyleStore.setModelSurfacesPolygonAttributeColorMap(
+      await dataStyleStore.setModelSurfacesRemotePolygonAttributeColorMap(
         modelId,
         targetSurfaceIds,
         newValue,
@@ -280,9 +280,9 @@ const surfacesPolygonAttributeColorMap = computed<AttributeColorMap | undefined,
 
 const surfacesPolygonAttributeNoDataColor = computed<ColorRGBA>({
   get: () =>
-    dataStyleStore.modelSurfacesPolygonAttributeNoDataColor(modelId, referenceSurfaceId.value),
+    dataStyleStore.modelSurfacesRemotePolygonAttributeNoDataColor(modelId, referenceSurfaceId.value),
   set: async (newValue) => {
-    await dataStyleStore.setModelSurfacesPolygonAttributeNoDataColor(
+    await dataStyleStore.setModelSurfacesRemotePolygonAttributeNoDataColor(
       modelId,
       targetSurfaceIds,
       newValue,
@@ -293,46 +293,46 @@ const surfacesPolygonAttributeNoDataColor = computed<ColorRGBA>({
 
 // Individual Attributes
 const vertexAttributeName = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.modelSurfacesVertexAttributeName(modelId, surfaceId),
+  get: () => dataStyleStore.modelSurfacesRemoteVertexAttributeName(modelId, surfaceId),
   set: async (newValue) => {
     if (surfaceId === undefined || newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesVertexAttributeName(modelId, [surfaceId], newValue);
+    await dataStyleStore.setModelSurfacesRemoteVertexAttributeName(modelId, [surfaceId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const vertexAttributeTimeStep = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.modelSurfacesVertexAttributeTimeStep(modelId, surfaceId),
+  get: () => dataStyleStore.modelSurfacesRemoteVertexAttributeTimeStep(modelId, surfaceId),
   set: async (newValue) => {
     if (surfaceId === undefined || newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesVertexAttributeTimeStep(modelId, [surfaceId], newValue);
+    await dataStyleStore.setModelSurfacesRemoteVertexAttributeTimeStep(modelId, [surfaceId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const vertexAttributeItem = computed<AttributeItem>({
-  get: () => dataStyleStore.modelSurfacesVertexAttributeItem(modelId, surfaceId),
+  get: () => dataStyleStore.modelSurfacesRemoteVertexAttributeItem(modelId, surfaceId),
   set: async (newValue) => {
     if (surfaceId === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesVertexAttributeItem(modelId, [surfaceId], newValue);
+    await dataStyleStore.setModelSurfacesRemoteVertexAttributeItem(modelId, [surfaceId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const vertexAttributeRange = computed<AttributeRange>({
-  get: () => dataStyleStore.modelSurfacesVertexAttributeRange(modelId, surfaceId),
+  get: () => dataStyleStore.modelSurfacesRemoteVertexAttributeRange(modelId, surfaceId),
   set: async (newValue) => {
     const [minimum, maximum] = newValue;
     if (surfaceId === undefined || minimum === undefined || maximum === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesVertexAttributeRange(
+    await dataStyleStore.setModelSurfacesRemoteVertexAttributeRange(
       modelId,
       [surfaceId],
       minimum,
@@ -343,68 +343,68 @@ const vertexAttributeRange = computed<AttributeRange>({
 });
 
 const vertexAttributeColorMap = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.modelSurfacesVertexAttributeColorMap(modelId, surfaceId),
+  get: () => dataStyleStore.modelSurfacesRemoteVertexAttributeColorMap(modelId, surfaceId),
   set: async (newValue) => {
     if (surfaceId === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesVertexAttributeColorMap(modelId, [surfaceId], newValue);
+    await dataStyleStore.setModelSurfacesRemoteVertexAttributeColorMap(modelId, [surfaceId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const vertexAttributeNoDataColor = computed<ColorRGBA>({
-  get: () => dataStyleStore.modelSurfacesVertexAttributeNoDataColor(modelId, surfaceId),
+  get: () => dataStyleStore.modelSurfacesRemoteVertexAttributeNoDataColor(modelId, surfaceId),
   set: async (newValue) => {
     if (surfaceId === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesVertexAttributeNoDataColor(modelId, [surfaceId], newValue);
+    await dataStyleStore.setModelSurfacesRemoteVertexAttributeNoDataColor(modelId, [surfaceId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const polygonAttributeName = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.modelSurfacesPolygonAttributeName(modelId, surfaceId),
+  get: () => dataStyleStore.modelSurfacesRemotePolygonAttributeName(modelId, surfaceId),
   set: async (newValue) => {
     if (surfaceId === undefined || newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesPolygonAttributeName(modelId, [surfaceId], newValue);
+    await dataStyleStore.setModelSurfacesRemotePolygonAttributeName(modelId, [surfaceId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const polygonAttributeTimeStep = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.modelSurfacesPolygonAttributeTimeStep(modelId, surfaceId),
+  get: () => dataStyleStore.modelSurfacesRemotePolygonAttributeTimeStep(modelId, surfaceId),
   set: async (newValue) => {
     if (surfaceId === undefined || newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesPolygonAttributeTimeStep(modelId, [surfaceId], newValue);
+    await dataStyleStore.setModelSurfacesRemotePolygonAttributeTimeStep(modelId, [surfaceId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const polygonAttributeItem = computed<AttributeItem>({
-  get: () => dataStyleStore.modelSurfacesPolygonAttributeItem(modelId, surfaceId),
+  get: () => dataStyleStore.modelSurfacesRemotePolygonAttributeItem(modelId, surfaceId),
   set: async (newValue) => {
     if (surfaceId === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesPolygonAttributeItem(modelId, [surfaceId], newValue);
+    await dataStyleStore.setModelSurfacesRemotePolygonAttributeItem(modelId, [surfaceId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const polygonAttributeRange = computed<AttributeRange>({
-  get: () => dataStyleStore.modelSurfacesPolygonAttributeRange(modelId, surfaceId),
+  get: () => dataStyleStore.modelSurfacesRemotePolygonAttributeRange(modelId, surfaceId),
   set: async (newValue) => {
     const [minimum, maximum] = newValue;
     if (surfaceId === undefined || minimum === undefined || maximum === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesPolygonAttributeRange(
+    await dataStyleStore.setModelSurfacesRemotePolygonAttributeRange(
       modelId,
       [surfaceId],
       minimum,
@@ -415,23 +415,23 @@ const polygonAttributeRange = computed<AttributeRange>({
 });
 
 const polygonAttributeColorMap = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.modelSurfacesPolygonAttributeColorMap(modelId, surfaceId),
+  get: () => dataStyleStore.modelSurfacesRemotePolygonAttributeColorMap(modelId, surfaceId),
   set: async (newValue) => {
     if (surfaceId === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesPolygonAttributeColorMap(modelId, [surfaceId], newValue);
+    await dataStyleStore.setModelSurfacesRemotePolygonAttributeColorMap(modelId, [surfaceId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const polygonAttributeNoDataColor = computed<ColorRGBA>({
-  get: () => dataStyleStore.modelSurfacesPolygonAttributeNoDataColor(modelId, surfaceId),
+  get: () => dataStyleStore.modelSurfacesRemotePolygonAttributeNoDataColor(modelId, surfaceId),
   set: async (newValue) => {
     if (surfaceId === undefined) {
       return;
     }
-    await dataStyleStore.setModelSurfacesPolygonAttributeNoDataColor(
+    await dataStyleStore.setModelSurfacesRemotePolygonAttributeNoDataColor(
       modelId,
       [surfaceId],
       newValue,

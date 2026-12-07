@@ -16,9 +16,9 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 // Local imports
 import {
-  useMeshPointsVertexAttributeConfig,
-  useMeshPointsVertexAttributeConfigValues,
-  useMeshPointsVertexAttributeConfigWriter,
+  useRemoteMeshPointsVertexAttributeConfig,
+  useRemoteMeshPointsVertexAttributeConfigValues,
+  useRemoteMeshPointsVertexAttributeConfigWriter,
 } from "./vertex_config";
 import type { UseMeshPointsVertexAttributeStyleReturn } from "./vertex_attribute";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
@@ -36,27 +36,27 @@ function useRemoteMeshPointsVertexAttributeStyle(): UseMeshPointsVertexAttribute
     useRemoteAttributeTimeStepStyle();
   const viewerStore = useViewerStore();
   const {
-    meshPointsVertexAttribute,
-    meshPointsVertexAttributeName,
-    meshPointsVertexAttributeLastItem,
-    meshPointsVertexAttributeItem,
-    meshPointsVertexAttributeStoredConfig,
-  } = useMeshPointsVertexAttributeConfig();
+    meshPointsRemoteVertexAttribute,
+    meshPointsRemoteVertexAttributeName,
+    meshPointsRemoteVertexAttributeLastItem,
+    meshPointsRemoteVertexAttributeItem,
+    meshPointsRemoteVertexAttributeStoredConfig,
+  } = useRemoteMeshPointsVertexAttributeConfig();
   const {
-    meshPointsVertexAttributeRange,
-    meshPointsVertexAttributeColorMap,
-    meshPointsVertexAttributeNoDataColor,
-  } = useMeshPointsVertexAttributeConfigValues();
-  const { mutateMeshPointsVertexStyle, setMeshPointsVertexAttributeStoredConfig } =
-    useMeshPointsVertexAttributeConfigWriter();
-  function meshPointsVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
+    meshPointsRemoteVertexAttributeRange,
+    meshPointsRemoteVertexAttributeColorMap,
+    meshPointsRemoteVertexAttributeNoDataColor,
+  } = useRemoteMeshPointsVertexAttributeConfigValues();
+  const { mutateMeshPointsRemoteVertexStyle, setMeshPointsRemoteVertexAttributeStoredConfig } =
+    useRemoteMeshPointsVertexAttributeConfigWriter();
+  function meshPointsRemoteVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
       attributeNamesSchema.$id,
-      meshPointsVertexAttribute(meshId).name,
+      meshPointsRemoteVertexAttribute(meshId).name,
     );
   }
-  async function setMeshPointsVertexAttribute(
+  async function setMeshPointsRemoteVertexAttribute(
     meshId: MeshId,
     {
       name,
@@ -67,11 +67,11 @@ function useRemoteMeshPointsVertexAttributeStyle(): UseMeshPointsVertexAttribute
       no_data_color = DEFAULT_NO_DATA_COLOR,
     }: ValidAttributeInput,
   ): Promise<unknown> {
-    await mutateMeshPointsVertexStyle(meshId, {
+    await mutateMeshPointsRemoteVertexStyle(meshId, {
       name,
       item,
     });
-    await setMeshPointsVertexAttributeStoredConfig(meshId, name, item, {
+    await setMeshPointsRemoteVertexAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
       colorMap,
@@ -94,9 +94,9 @@ function useRemoteMeshPointsVertexAttributeStyle(): UseMeshPointsVertexAttribute
     });
   }
   async function applyVertexAttribute(meshId: MeshId): Promise<unknown> {
-    const name = meshPointsVertexAttributeName(meshId);
-    const item = meshPointsVertexAttributeItem(meshId);
-    const storedConfig = meshPointsVertexAttributeStoredConfig(meshId, name, item);
+    const name = meshPointsRemoteVertexAttributeName(meshId);
+    const item = meshPointsRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshPointsRemoteVertexAttributeStoredConfig(meshId, name, item);
     const attribute = {
       name,
       item,
@@ -106,94 +106,94 @@ function useRemoteMeshPointsVertexAttributeStyle(): UseMeshPointsVertexAttribute
       no_data_color: storedConfig.no_data_color,
     };
     if (isAttributeValid(attribute)) {
-      const result = await setMeshPointsVertexAttribute(meshId, attribute);
+      const result = await setMeshPointsRemoteVertexAttribute(meshId, attribute);
       return result;
     }
     return undefined;
   }
-  async function setMeshPointsVertexAttributeName(
+  async function setMeshPointsRemoteVertexAttributeName(
     meshId: MeshId,
     name: AttributeName,
   ): Promise<unknown> {
-    const item = meshPointsVertexAttributeLastItem(meshId, name);
-    await mutateMeshPointsVertexStyle(meshId, {
+    const item = meshPointsRemoteVertexAttributeLastItem(meshId, name);
+    await mutateMeshPointsRemoteVertexStyle(meshId, {
       name,
       item,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshPointsVertexAttributeItem(
+  async function setMeshPointsRemoteVertexAttributeItem(
     meshId: MeshId,
     item: AttributeItem,
   ): Promise<unknown> {
-    await mutateMeshPointsVertexStyle(meshId, {
+    await mutateMeshPointsRemoteVertexStyle(meshId, {
       item,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshPointsVertexAttributeTimeStep(
+  async function setMeshPointsRemoteVertexAttributeTimeStep(
     meshId: MeshId,
     timeStep: AttributeTimeStep,
   ): Promise<unknown> {
-    const name = meshPointsVertexAttributeName(meshId);
+    const name = meshPointsRemoteVertexAttributeName(meshId);
     if (name === undefined) {
       return undefined;
     }
     await setAttributeTimeStep(meshId, attributeNamesSchema.$id, name, timeStep);
     return applyVertexAttribute(meshId);
   }
-  async function setMeshPointsVertexAttributeRange(
+  async function setMeshPointsRemoteVertexAttributeRange(
     meshId: MeshId,
     minimum: AttributeRangeMinimum,
     maximum: AttributeRangeMaximum,
   ): Promise<unknown> {
-    const name = meshPointsVertexAttributeName(meshId);
-    const item = meshPointsVertexAttributeItem(meshId);
-    await setMeshPointsVertexAttributeStoredConfig(meshId, name, item, {
+    const name = meshPointsRemoteVertexAttributeName(meshId);
+    const item = meshPointsRemoteVertexAttributeItem(meshId);
+    await setMeshPointsRemoteVertexAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshPointsVertexAttributeColorMap(
+  async function setMeshPointsRemoteVertexAttributeColorMap(
     meshId: MeshId,
     colorMap: AttributeColorMap,
   ): Promise<unknown> {
-    const name = meshPointsVertexAttributeName(meshId);
-    const item = meshPointsVertexAttributeItem(meshId);
-    await setMeshPointsVertexAttributeStoredConfig(meshId, name, item, {
+    const name = meshPointsRemoteVertexAttributeName(meshId);
+    const item = meshPointsRemoteVertexAttributeItem(meshId);
+    await setMeshPointsRemoteVertexAttributeStoredConfig(meshId, name, item, {
       colorMap,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshPointsVertexAttributeNoDataColor(
+  async function setMeshPointsRemoteVertexAttributeNoDataColor(
     meshId: MeshId,
     no_data_color: ColorRGBA,
   ): Promise<unknown> {
-    const name = meshPointsVertexAttributeName(meshId);
-    const item = meshPointsVertexAttributeItem(meshId);
-    const storedConfig = meshPointsVertexAttributeStoredConfig(meshId, name, item);
-    await setMeshPointsVertexAttributeStoredConfig(meshId, name, item, {
+    const name = meshPointsRemoteVertexAttributeName(meshId);
+    const item = meshPointsRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshPointsRemoteVertexAttributeStoredConfig(meshId, name, item);
+    await setMeshPointsRemoteVertexAttributeStoredConfig(meshId, name, item, {
       ...storedConfig,
       no_data_color,
     });
     return applyVertexAttribute(meshId);
   }
   return {
-    meshPointsVertexAttributeName,
-    meshPointsVertexAttributeTimeStep,
-    setMeshPointsVertexAttributeTimeStep,
-    meshPointsVertexAttributeItem,
-    meshPointsVertexAttributeRange,
-    meshPointsVertexAttributeColorMap,
-    meshPointsVertexAttributeStoredConfig,
-    setMeshPointsVertexAttribute,
-    setMeshPointsVertexAttributeName,
-    setMeshPointsVertexAttributeItem,
-    setMeshPointsVertexAttributeRange,
-    setMeshPointsVertexAttributeColorMap,
-    meshPointsVertexAttributeNoDataColor,
-    setMeshPointsVertexAttributeNoDataColor,
+    meshPointsRemoteVertexAttributeName,
+    meshPointsRemoteVertexAttributeTimeStep,
+    setMeshPointsRemoteVertexAttributeTimeStep,
+    meshPointsRemoteVertexAttributeItem,
+    meshPointsRemoteVertexAttributeRange,
+    meshPointsRemoteVertexAttributeColorMap,
+    meshPointsRemoteVertexAttributeStoredConfig,
+    setMeshPointsRemoteVertexAttribute,
+    setMeshPointsRemoteVertexAttributeName,
+    setMeshPointsRemoteVertexAttributeItem,
+    setMeshPointsRemoteVertexAttributeRange,
+    setMeshPointsRemoteVertexAttributeColorMap,
+    meshPointsRemoteVertexAttributeNoDataColor,
+    setMeshPointsRemoteVertexAttributeNoDataColor,
   };
 }
 export { useRemoteMeshPointsVertexAttributeStyle };

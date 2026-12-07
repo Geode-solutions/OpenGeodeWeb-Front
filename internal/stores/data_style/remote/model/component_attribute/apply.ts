@@ -2,13 +2,13 @@ import type { ComponentAttribute, ComponentIds } from "./types";
 import type { AttributeInput } from "@ogw_internal/stores/data_style/remote/attribute_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
-import type { useComponentAttributeGetters } from "./getters";
+import type { useRemoteComponentAttributeGetters } from "./getters";
 
 type ApplyAttribute = (modelId: ModelId, componentIds: ComponentIds) => Promise<boolean>;
 
 // The components are colored as their first one: true when the attribute was sent to the viewer
-export function useComponentAttributeApply(
-  getters: ReturnType<typeof useComponentAttributeGetters>,
+export function useRemoteComponentAttributeApply(
+  getters: ReturnType<typeof useRemoteComponentAttributeGetters>,
   setAttribute: ComponentAttribute["setAttribute"],
 ): ApplyAttribute {
   return async (modelId, componentIds) => {

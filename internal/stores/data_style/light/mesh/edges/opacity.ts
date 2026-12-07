@@ -6,23 +6,23 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // The viewer gives the edges opacity to the mesh's main actor only when edges are its main element
 // (a curve); otherwise they style an overlay the light view does not draw
 export function useLightMeshEdgesOpacity(): {
-  setLightMeshEdgesOpacity: (meshId: MeshId, opacity: Opacity) => void;
-  lightMeshEdgesOpacity: (meshId: MeshId) => Opacity | undefined;
+  setMeshEdgesLightOpacity: (meshId: MeshId, opacity: Opacity) => void;
+  meshEdgesLightOpacity: (meshId: MeshId) => Opacity | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
-  function setLightMeshEdgesOpacity(meshId: MeshId, opacity: Opacity): void {
+  function setMeshEdgesLightOpacity(meshId: MeshId, opacity: Opacity): void {
     if (meshMainElement(meshId) === "edges") {
       hybridViewerStore.setOpacity(meshId, opacity);
     }
   }
 
-  function lightMeshEdgesOpacity(meshId: MeshId): Opacity | undefined {
+  function meshEdgesLightOpacity(meshId: MeshId): Opacity | undefined {
     if (meshMainElement(meshId) !== "edges") {
       return undefined;
     }
     return hybridViewerStore.opacity(meshId);
   }
 
-  return { setLightMeshEdgesOpacity, lightMeshEdgesOpacity };
+  return { setMeshEdgesLightOpacity, meshEdgesLightOpacity };
 }

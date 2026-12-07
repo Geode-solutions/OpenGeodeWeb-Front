@@ -6,9 +6,9 @@ import { MESH_ID } from "@ogw_tests/unit/helpers/hybrid_detail";
 import { Representation } from "@kitware/vtk.js/Rendering/Core/Property/Constants";
 import { setEntryExplodedBounds } from "@ogw_internal/stores/hybrid_viewer/parts";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerScene } from "@ogw_internal/stores/hybrid_viewer/scene";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 vi.mock(import("@ogw_internal/stores/hybrid_viewer/detail"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -114,7 +114,7 @@ describe("light points and edges overlays", () => {
   });
 
   test("points shown for the first time take their stored color and size", async () => {
-    await useDataStyleState().mutateStyle(STYLED_MESH, {
+    await useRemoteDataStyleState().mutateStyle(STYLED_MESH, {
       polygons: {},
       points: { visibility: false, size: POINT_SIZE, coloring: { constant: SEE_THROUGH_RED } },
     });

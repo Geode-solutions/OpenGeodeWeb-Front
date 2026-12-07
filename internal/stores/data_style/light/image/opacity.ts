@@ -4,18 +4,18 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The light actor of an image follows its opacity
 export function useLightImageOpacity(): {
-  setLightImageOpacity: (imageId: ImageId, opacity: Opacity) => void;
-  lightImageOpacity: (imageId: ImageId) => Opacity | undefined;
+  setImageLightOpacity: (imageId: ImageId, opacity: Opacity) => void;
+  imageLightOpacity: (imageId: ImageId) => Opacity | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
-  function setLightImageOpacity(imageId: ImageId, opacity: Opacity): void {
+  function setImageLightOpacity(imageId: ImageId, opacity: Opacity): void {
     hybridViewerStore.setOpacity(imageId, opacity);
   }
 
-  function lightImageOpacity(imageId: ImageId): Opacity | undefined {
+  function imageLightOpacity(imageId: ImageId): Opacity | undefined {
     return hybridViewerStore.opacity(imageId);
   }
 
-  return { setLightImageOpacity, lightImageOpacity };
+  return { setImageLightOpacity, imageLightOpacity };
 }

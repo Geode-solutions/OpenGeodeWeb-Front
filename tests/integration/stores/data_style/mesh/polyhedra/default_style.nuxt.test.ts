@@ -18,7 +18,7 @@ describe("mesh polyhedra", () => {
   test("polyhedra apply default style", async () => {
     const dataStyleStore = useDataStyleStore();
     const viewerStore = useViewerStore();
-    const result = dataStyleStore.applyMeshPolyhedraStyle(id);
+    const result = dataStyleStore.applyMeshPolyhedraRemoteStyle(id);
 
     expect(result).toBeInstanceOf(Promise);
 

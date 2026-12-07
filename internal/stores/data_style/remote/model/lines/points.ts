@@ -4,48 +4,48 @@ import {
 } from "@ogw_internal/stores/data_style/remote/model/points/component";
 
 interface UseModelLinesPointsStyleReturn {
-  modelLinePointsVisibility: ModelComponentPointsStyle["visibility"];
-  modelLinePointsSize: ModelComponentPointsStyle["size"];
-  modelLinePointsColor: ModelComponentPointsStyle["color"];
-  modelLinePointsActiveColoring: ModelComponentPointsStyle["activeColoring"];
-  modelLinePointsVertexAttributeName: ModelComponentPointsStyle["vertexAttributeName"];
-  modelLinePointsVertexAttributeItem: ModelComponentPointsStyle["vertexAttributeItem"];
-  modelLinePointsVertexAttributeRange: ModelComponentPointsStyle["vertexAttributeRange"];
-  modelLinePointsVertexAttributeColorMap: ModelComponentPointsStyle["vertexAttributeColorMap"];
-  modelLinePointsVertexAttributeNoDataColor: ModelComponentPointsStyle["vertexAttributeNoDataColor"];
-  setModelLinesPointsVisibility: ModelComponentPointsStyle["setVisibility"];
-  setModelLinesPointsSize: ModelComponentPointsStyle["setSize"];
-  setModelLinesPointsColor: ModelComponentPointsStyle["setColor"];
-  setModelLinesPointsActiveColoring: ModelComponentPointsStyle["setActiveColoring"];
-  setModelLinesPointsVertexAttributeName: ModelComponentPointsStyle["setVertexAttributeName"];
-  setModelLinesPointsVertexAttributeItem: ModelComponentPointsStyle["setVertexAttributeItem"];
-  setModelLinesPointsVertexAttributeRange: ModelComponentPointsStyle["setVertexAttributeRange"];
-  setModelLinesPointsVertexAttributeColorMap: ModelComponentPointsStyle["setVertexAttributeColorMap"];
-  setModelLinesPointsVertexAttributeNoDataColor: ModelComponentPointsStyle["setVertexAttributeNoDataColor"];
-  applyModelLinesPointsStyle: ModelComponentPointsStyle["applyPointsStyle"];
+  modelLinePointsRemoteVisibility: ModelComponentPointsStyle["visibility"];
+  modelLinePointsRemoteSize: ModelComponentPointsStyle["size"];
+  modelLinePointsRemoteColor: ModelComponentPointsStyle["color"];
+  modelLinePointsRemoteActiveColoring: ModelComponentPointsStyle["activeColoring"];
+  modelLinePointsRemoteVertexAttributeName: ModelComponentPointsStyle["vertexAttributeName"];
+  modelLinePointsRemoteVertexAttributeItem: ModelComponentPointsStyle["vertexAttributeItem"];
+  modelLinePointsRemoteVertexAttributeRange: ModelComponentPointsStyle["vertexAttributeRange"];
+  modelLinePointsRemoteVertexAttributeColorMap: ModelComponentPointsStyle["vertexAttributeColorMap"];
+  modelLinePointsRemoteVertexAttributeNoDataColor: ModelComponentPointsStyle["vertexAttributeNoDataColor"];
+  setModelLinesPointsRemoteVisibility: ModelComponentPointsStyle["setVisibility"];
+  setModelLinesPointsRemoteSize: ModelComponentPointsStyle["setSize"];
+  setModelLinesPointsRemoteColor: ModelComponentPointsStyle["setColor"];
+  setModelLinesPointsRemoteActiveColoring: ModelComponentPointsStyle["setActiveColoring"];
+  setModelLinesPointsRemoteVertexAttributeName: ModelComponentPointsStyle["setVertexAttributeName"];
+  setModelLinesPointsRemoteVertexAttributeItem: ModelComponentPointsStyle["setVertexAttributeItem"];
+  setModelLinesPointsRemoteVertexAttributeRange: ModelComponentPointsStyle["setVertexAttributeRange"];
+  setModelLinesPointsRemoteVertexAttributeColorMap: ModelComponentPointsStyle["setVertexAttributeColorMap"];
+  setModelLinesPointsRemoteVertexAttributeNoDataColor: ModelComponentPointsStyle["setVertexAttributeNoDataColor"];
+  applyModelLinesPointsRemoteStyle: ModelComponentPointsStyle["applyPointsStyle"];
 }
 
 export function useRemoteModelLinesPointsStyle(): UseModelLinesPointsStyleReturn {
   const points = useRemoteModelComponentPointsStyle("Line");
   return {
-    modelLinePointsVisibility: points.visibility,
-    modelLinePointsSize: points.size,
-    modelLinePointsColor: points.color,
-    modelLinePointsActiveColoring: points.activeColoring,
-    modelLinePointsVertexAttributeName: points.vertexAttributeName,
-    modelLinePointsVertexAttributeItem: points.vertexAttributeItem,
-    modelLinePointsVertexAttributeRange: points.vertexAttributeRange,
-    modelLinePointsVertexAttributeColorMap: points.vertexAttributeColorMap,
-    modelLinePointsVertexAttributeNoDataColor: points.vertexAttributeNoDataColor,
-    setModelLinesPointsVisibility: points.setVisibility,
-    setModelLinesPointsSize: points.setSize,
-    setModelLinesPointsColor: points.setColor,
-    setModelLinesPointsActiveColoring: points.setActiveColoring,
-    setModelLinesPointsVertexAttributeName: points.setVertexAttributeName,
-    setModelLinesPointsVertexAttributeItem: points.setVertexAttributeItem,
-    setModelLinesPointsVertexAttributeRange: points.setVertexAttributeRange,
-    setModelLinesPointsVertexAttributeColorMap: points.setVertexAttributeColorMap,
-    setModelLinesPointsVertexAttributeNoDataColor: points.setVertexAttributeNoDataColor,
-    applyModelLinesPointsStyle: points.applyPointsStyle,
+    modelLinePointsRemoteVisibility: points.visibility,
+    modelLinePointsRemoteSize: points.size,
+    modelLinePointsRemoteColor: points.color,
+    modelLinePointsRemoteActiveColoring: points.activeColoring,
+    modelLinePointsRemoteVertexAttributeName: points.vertexAttributeName,
+    modelLinePointsRemoteVertexAttributeItem: points.vertexAttributeItem,
+    modelLinePointsRemoteVertexAttributeRange: points.vertexAttributeRange,
+    modelLinePointsRemoteVertexAttributeColorMap: points.vertexAttributeColorMap,
+    modelLinePointsRemoteVertexAttributeNoDataColor: points.vertexAttributeNoDataColor,
+    setModelLinesPointsRemoteVisibility: points.setVisibility,
+    setModelLinesPointsRemoteSize: points.setSize,
+    setModelLinesPointsRemoteColor: points.setColor,
+    setModelLinesPointsRemoteActiveColoring: points.setActiveColoring,
+    setModelLinesPointsRemoteVertexAttributeName: points.setVertexAttributeName,
+    setModelLinesPointsRemoteVertexAttributeItem: points.setVertexAttributeItem,
+    setModelLinesPointsRemoteVertexAttributeRange: points.setVertexAttributeRange,
+    setModelLinesPointsRemoteVertexAttributeColorMap: points.setVertexAttributeColorMap,
+    setModelLinesPointsRemoteVertexAttributeNoDataColor: points.setVertexAttributeNoDataColor,
+    applyModelLinesPointsRemoteStyle: points.applyPointsStyle,
   };
 }

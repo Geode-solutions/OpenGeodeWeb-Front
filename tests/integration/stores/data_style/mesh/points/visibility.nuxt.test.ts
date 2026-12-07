@@ -31,7 +31,7 @@ describe("mesh points", () => {
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
-      const result = dataStyleStore.setMeshPointsVisibility(id, visibility);
+      const result = dataStyleStore.setMeshPointsRemoteVisibility(id, visibility);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -46,7 +46,7 @@ describe("mesh points", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.meshPointsVisibility(id)).toBe(visibility);
+      expect(dataStyleStore.meshPointsRemoteVisibility(id)).toBe(visibility);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -55,10 +55,10 @@ describe("mesh points", () => {
       const visibility = true;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setPointsVisibility");
 
-      await useDataStyleStore().setMeshPointsVisibility(id, visibility);
+      await useDataStyleStore().setMeshPointsRemoteVisibility(id, visibility);
 
       expect(lightSpy).toHaveBeenCalledWith(id, visibility);
-      expect(useLightMeshPointsVisibility().lightMeshPointsVisibility(id)).toBe(visibility);
+      expect(useLightMeshPointsVisibility().meshPointsLightVisibility(id)).toBe(visibility);
     });
   });
 });

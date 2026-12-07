@@ -12,18 +12,18 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.polyhedra.visibility;
 
 export function useRemoteMeshPolyhedraVisibilityStyle(): {
-  meshPolyhedraVisibility: (meshId: MeshId) => Visibility | undefined;
-  setMeshPolyhedraVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
+  meshPolyhedraRemoteVisibility: (meshId: MeshId) => Visibility | undefined;
+  setMeshPolyhedraRemoteVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshPolyhedraVisibility = useLightMeshPolyhedraVisibility();
+  const meshPolyhedraLightVisibility = useLightMeshPolyhedraVisibility();
   const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
 
-  function meshPolyhedraVisibility(meshId: MeshId): Visibility | undefined {
+  function meshPolyhedraRemoteVisibility(meshId: MeshId): Visibility | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- visibility is defined as boolean in the data style schema.
-    return meshPolyhedraCommonStyle.meshPolyhedraStyle(meshId).visibility as Visibility | undefined;
+    return meshPolyhedraCommonStyle.meshPolyhedraRemoteStyle(meshId).visibility as Visibility | undefined;
   }
-  async function setMeshPolyhedraVisibility(
+  async function setMeshPolyhedraRemoteVisibility(
     meshId: MeshId,
     visibility: Visibility,
   ): Promise<unknown> {
@@ -35,8 +35,8 @@ export function useRemoteMeshPolyhedraVisibilityStyle(): {
       },
       {
         response_function: async () => {
-          lightMeshPolyhedraVisibility.setLightMeshPolyhedraVisibility(meshId, visibility);
-          const mutation_result = await meshPolyhedraCommonStyle.mutateMeshPolyhedraStyle(meshId, {
+          meshPolyhedraLightVisibility.setMeshPolyhedraLightVisibility(meshId, visibility);
+          const mutation_result = await meshPolyhedraCommonStyle.mutateMeshPolyhedraRemoteStyle(meshId, {
             visibility,
           });
           return mutation_result;
@@ -47,7 +47,7 @@ export function useRemoteMeshPolyhedraVisibilityStyle(): {
   }
 
   return {
-    meshPolyhedraVisibility,
-    setMeshPolyhedraVisibility,
+    meshPolyhedraRemoteVisibility,
+    setMeshPolyhedraRemoteVisibility,
   };
 }

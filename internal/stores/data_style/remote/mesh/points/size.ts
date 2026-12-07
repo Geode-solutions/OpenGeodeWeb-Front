@@ -12,18 +12,18 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.points.size;
 
 export function useRemoteMeshPointsSizeStyle(): {
-  meshPointsSize: (meshId: MeshId) => PointSize | undefined;
-  setMeshPointsSize: (meshId: MeshId, size: PointSize) => Promise<unknown>;
+  meshPointsRemoteSize: (meshId: MeshId) => PointSize | undefined;
+  setMeshPointsRemoteSize: (meshId: MeshId, size: PointSize) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshPointsSize = useLightMeshPointsSize();
+  const meshPointsLightSize = useLightMeshPointsSize();
   const meshPointsCommonStyle = useRemoteMeshPointsCommonStyle();
 
-  function meshPointsSize(meshId: MeshId): PointSize | undefined {
+  function meshPointsRemoteSize(meshId: MeshId): PointSize | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- size is defined as number in the data style schema.
-    return meshPointsCommonStyle.meshPointsStyle(meshId).size as PointSize | undefined;
+    return meshPointsCommonStyle.meshPointsRemoteStyle(meshId).size as PointSize | undefined;
   }
-  async function setMeshPointsSize(meshId: MeshId, size: PointSize): Promise<unknown> {
+  async function setMeshPointsRemoteSize(meshId: MeshId, size: PointSize): Promise<unknown> {
     const params = { id: meshId, size };
     const result = await viewerStore.request(
       {
@@ -32,8 +32,8 @@ export function useRemoteMeshPointsSizeStyle(): {
       },
       {
         response_function: async () => {
-          lightMeshPointsSize.setLightMeshPointsSize(meshId, size);
-          const mutateResult = await meshPointsCommonStyle.mutateMeshPointsStyle(meshId, { size });
+          meshPointsLightSize.setMeshPointsLightSize(meshId, size);
+          const mutateResult = await meshPointsCommonStyle.mutateMeshPointsRemoteStyle(meshId, { size });
           return mutateResult;
         },
       },
@@ -42,7 +42,7 @@ export function useRemoteMeshPointsSizeStyle(): {
   }
 
   return {
-    meshPointsSize,
-    setMeshPointsSize,
+    meshPointsRemoteSize,
+    setMeshPointsRemoteSize,
   };
 }

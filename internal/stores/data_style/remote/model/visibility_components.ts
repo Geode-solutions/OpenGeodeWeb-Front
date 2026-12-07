@@ -7,17 +7,17 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 
 interface ModelComponentsVisibilitySetters {
-  setModelComponentsVisibility: (
+  setModelComponentsRemoteVisibility: (
     modelId: ModelId,
     componentIds: ModelComponentId[],
     visibility: Visibility,
   ) => Promise<unknown[]>;
-  setModelComponentTypeVisibility: (
+  setModelComponentTypeRemoteVisibility: (
     modelId: ModelId,
     componentType: ModelComponentType,
     visibility: Visibility,
   ) => Promise<void>;
-  setModelAllComponentsVisibility: (modelId: ModelId, visibility: Visibility) => Promise<unknown[]>;
+  setModelRemoteAllComponentsVisibility: (modelId: ModelId, visibility: Visibility) => Promise<unknown[]>;
 }
 
 async function dispatchVisibility(
@@ -37,25 +37,25 @@ async function dispatchVisibility(
 }
 
 // The ids of the model tree are components, or component types standing for all their components
-export function useModelComponentsVisibilitySetters(
+export function useRemoteModelComponentsVisibilitySetters(
   componentStyleFunctions: ComponentStyleFunctions,
 ): ModelComponentsVisibilitySetters {
   const dataStore = useDataStore();
   const modelCommonStyle = useRemoteModelCommonStyle();
 
-  async function setModelComponentTypeVisibility(
+  async function setModelComponentTypeRemoteVisibility(
     modelId: ModelId,
     componentType: ModelComponentType,
     visibility: Visibility,
   ): Promise<void> {
-    await modelCommonStyle.mutateModelComponentTypeStyle(modelId, componentType, { visibility });
+    await modelCommonStyle.mutateModelComponentTypeRemoteStyle(modelId, componentType, { visibility });
     const idsForType = await dataStore.getMeshComponentGeodeIds(modelId, componentType);
     if (idsForType.length > 0) {
       await dispatchVisibility(componentStyleFunctions, modelId, idsForType, visibility);
     }
   }
 
-  async function setModelComponentsVisibility(
+  async function setModelComponentsRemoteVisibility(
     modelId: ModelId,
     componentIds: ModelComponentId[],
     visibility: Visibility,
@@ -63,7 +63,7 @@ export function useModelComponentsVisibilitySetters(
     const typeIds = componentIds.filter((id) => MESH_COMPONENT_TYPES.includes(id));
     const individualIds = componentIds.filter((id) => !MESH_COMPONENT_TYPES.includes(id));
     const promises: Promise<unknown>[] = typeIds.map(async (typeId) => {
-      await setModelComponentTypeVisibility(modelId, typeId, visibility);
+      await setModelComponentTypeRemoteVisibility(modelId, typeId, visibility);
     });
     if (individualIds.length > 0) {
       promises.push(
@@ -75,10 +75,10 @@ export function useModelComponentsVisibilitySetters(
   }
 
   return {
-    setModelComponentsVisibility,
-    setModelComponentTypeVisibility,
-    setModelAllComponentsVisibility: async (modelId, visibility): Promise<unknown[]> => {
-      const results = await setModelComponentsVisibility(modelId, MESH_COMPONENT_TYPES, visibility);
+    setModelComponentsRemoteVisibility,
+    setModelComponentTypeRemoteVisibility,
+    setModelRemoteAllComponentsVisibility: async (modelId, visibility): Promise<unknown[]> => {
+      const results = await setModelComponentsRemoteVisibility(modelId, MESH_COMPONENT_TYPES, visibility);
       return results;
     },
   };

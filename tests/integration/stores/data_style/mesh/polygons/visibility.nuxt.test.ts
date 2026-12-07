@@ -31,7 +31,7 @@ describe("mesh polygons", () => {
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
-      const result = dataStyleStore.setMeshPolygonsVisibility(id, visibility);
+      const result = dataStyleStore.setMeshPolygonsRemoteVisibility(id, visibility);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -46,7 +46,7 @@ describe("mesh polygons", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.meshPolygonsVisibility(id)).toBe(visibility);
+      expect(dataStyleStore.meshPolygonsRemoteVisibility(id)).toBe(visibility);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -54,10 +54,10 @@ describe("mesh polygons", () => {
       const visibility = false;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setVisibility");
 
-      await useDataStyleStore().setMeshPolygonsVisibility(id, visibility);
+      await useDataStyleStore().setMeshPolygonsRemoteVisibility(id, visibility);
 
       expect(lightSpy).toHaveBeenCalledWith(id, visibility);
-      expect(useLightMeshPolygonsVisibility().lightMeshPolygonsVisibility(id)).toBe(visibility);
+      expect(useLightMeshPolygonsVisibility().meshPolygonsLightVisibility(id)).toBe(visibility);
     });
   });
 });

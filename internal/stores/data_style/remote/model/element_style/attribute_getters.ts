@@ -27,7 +27,7 @@ interface ElementAttributeGetters {
 }
 
 // The vertex attribute coloring of an element, read from its attribute state
-export function useElementAttributeGetters(
+export function useRemoteElementAttributeGetters(
   vertexAttribute: ElementStyleGetter<AttributeState>,
 ): ElementAttributeGetters {
   function lastItem(

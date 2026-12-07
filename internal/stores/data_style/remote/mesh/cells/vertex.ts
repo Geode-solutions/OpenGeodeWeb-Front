@@ -16,9 +16,9 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 // Local imports
 import {
-  useMeshCellsVertexAttributeConfig,
-  useMeshCellsVertexAttributeConfigValues,
-  useMeshCellsVertexAttributeConfigWriter,
+  useRemoteMeshCellsVertexAttributeConfig,
+  useRemoteMeshCellsVertexAttributeConfigValues,
+  useRemoteMeshCellsVertexAttributeConfigWriter,
 } from "./vertex_config";
 import type { UseMeshCellsVertexAttributeStyleReturn } from "./vertex_attribute";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
@@ -36,27 +36,27 @@ function useRemoteMeshCellsVertexAttributeStyle(): UseMeshCellsVertexAttributeSt
     useRemoteAttributeTimeStepStyle();
   const viewerStore = useViewerStore();
   const {
-    meshCellsVertexAttribute,
-    meshCellsVertexAttributeName,
-    meshCellsVertexAttributeLastItem,
-    meshCellsVertexAttributeItem,
-    meshCellsVertexAttributeStoredConfig,
-  } = useMeshCellsVertexAttributeConfig();
+    meshCellsRemoteVertexAttribute,
+    meshCellsRemoteVertexAttributeName,
+    meshCellsRemoteVertexAttributeLastItem,
+    meshCellsRemoteVertexAttributeItem,
+    meshCellsRemoteVertexAttributeStoredConfig,
+  } = useRemoteMeshCellsVertexAttributeConfig();
   const {
-    meshCellsVertexAttributeRange,
-    meshCellsVertexAttributeColorMap,
-    meshCellsVertexAttributeNoDataColor,
-  } = useMeshCellsVertexAttributeConfigValues();
-  const { mutateMeshCellsVertexStyle, setMeshCellsVertexAttributeStoredConfig } =
-    useMeshCellsVertexAttributeConfigWriter();
-  function meshCellsVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
+    meshCellsRemoteVertexAttributeRange,
+    meshCellsRemoteVertexAttributeColorMap,
+    meshCellsRemoteVertexAttributeNoDataColor,
+  } = useRemoteMeshCellsVertexAttributeConfigValues();
+  const { mutateMeshCellsRemoteVertexStyle, setMeshCellsRemoteVertexAttributeStoredConfig } =
+    useRemoteMeshCellsVertexAttributeConfigWriter();
+  function meshCellsRemoteVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
       attributeNamesSchema.$id,
-      meshCellsVertexAttribute(meshId).name,
+      meshCellsRemoteVertexAttribute(meshId).name,
     );
   }
-  async function setMeshCellsVertexAttribute(
+  async function setMeshCellsRemoteVertexAttribute(
     meshId: MeshId,
     {
       name,
@@ -67,11 +67,11 @@ function useRemoteMeshCellsVertexAttributeStyle(): UseMeshCellsVertexAttributeSt
       no_data_color = DEFAULT_NO_DATA_COLOR,
     }: ValidAttributeInput,
   ): Promise<unknown> {
-    await mutateMeshCellsVertexStyle(meshId, {
+    await mutateMeshCellsRemoteVertexStyle(meshId, {
       name,
       item,
     });
-    await setMeshCellsVertexAttributeStoredConfig(meshId, name, item, {
+    await setMeshCellsRemoteVertexAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
       colorMap,
@@ -94,9 +94,9 @@ function useRemoteMeshCellsVertexAttributeStyle(): UseMeshCellsVertexAttributeSt
     });
   }
   async function applyVertexAttribute(meshId: MeshId): Promise<unknown> {
-    const name = meshCellsVertexAttributeName(meshId);
-    const item = meshCellsVertexAttributeItem(meshId);
-    const storedConfig = meshCellsVertexAttributeStoredConfig(meshId, name, item);
+    const name = meshCellsRemoteVertexAttributeName(meshId);
+    const item = meshCellsRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshCellsRemoteVertexAttributeStoredConfig(meshId, name, item);
     const attribute = {
       name,
       item,
@@ -106,94 +106,94 @@ function useRemoteMeshCellsVertexAttributeStyle(): UseMeshCellsVertexAttributeSt
       no_data_color: storedConfig.no_data_color,
     };
     if (isAttributeValid(attribute)) {
-      const result = await setMeshCellsVertexAttribute(meshId, attribute);
+      const result = await setMeshCellsRemoteVertexAttribute(meshId, attribute);
       return result;
     }
     return undefined;
   }
-  async function setMeshCellsVertexAttributeName(
+  async function setMeshCellsRemoteVertexAttributeName(
     meshId: MeshId,
     name: AttributeName,
   ): Promise<unknown> {
-    const item = meshCellsVertexAttributeLastItem(meshId, name);
-    await mutateMeshCellsVertexStyle(meshId, {
+    const item = meshCellsRemoteVertexAttributeLastItem(meshId, name);
+    await mutateMeshCellsRemoteVertexStyle(meshId, {
       name,
       item,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshCellsVertexAttributeItem(
+  async function setMeshCellsRemoteVertexAttributeItem(
     meshId: MeshId,
     item: AttributeItem,
   ): Promise<unknown> {
-    await mutateMeshCellsVertexStyle(meshId, {
+    await mutateMeshCellsRemoteVertexStyle(meshId, {
       item,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshCellsVertexAttributeTimeStep(
+  async function setMeshCellsRemoteVertexAttributeTimeStep(
     meshId: MeshId,
     timeStep: AttributeTimeStep,
   ): Promise<unknown> {
-    const name = meshCellsVertexAttributeName(meshId);
+    const name = meshCellsRemoteVertexAttributeName(meshId);
     if (name === undefined) {
       return undefined;
     }
     await setAttributeTimeStep(meshId, attributeNamesSchema.$id, name, timeStep);
     return applyVertexAttribute(meshId);
   }
-  async function setMeshCellsVertexAttributeRange(
+  async function setMeshCellsRemoteVertexAttributeRange(
     meshId: MeshId,
     minimum: AttributeRangeMinimum,
     maximum: AttributeRangeMaximum,
   ): Promise<unknown> {
-    const name = meshCellsVertexAttributeName(meshId);
-    const item = meshCellsVertexAttributeItem(meshId);
-    await setMeshCellsVertexAttributeStoredConfig(meshId, name, item, {
+    const name = meshCellsRemoteVertexAttributeName(meshId);
+    const item = meshCellsRemoteVertexAttributeItem(meshId);
+    await setMeshCellsRemoteVertexAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshCellsVertexAttributeColorMap(
+  async function setMeshCellsRemoteVertexAttributeColorMap(
     meshId: MeshId,
     colorMap: AttributeColorMap,
   ): Promise<unknown> {
-    const name = meshCellsVertexAttributeName(meshId);
-    const item = meshCellsVertexAttributeItem(meshId);
-    await setMeshCellsVertexAttributeStoredConfig(meshId, name, item, {
+    const name = meshCellsRemoteVertexAttributeName(meshId);
+    const item = meshCellsRemoteVertexAttributeItem(meshId);
+    await setMeshCellsRemoteVertexAttributeStoredConfig(meshId, name, item, {
       colorMap,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshCellsVertexAttributeNoDataColor(
+  async function setMeshCellsRemoteVertexAttributeNoDataColor(
     meshId: MeshId,
     no_data_color: ColorRGBA,
   ): Promise<unknown> {
-    const name = meshCellsVertexAttributeName(meshId);
-    const item = meshCellsVertexAttributeItem(meshId);
-    const storedConfig = meshCellsVertexAttributeStoredConfig(meshId, name, item);
-    await setMeshCellsVertexAttributeStoredConfig(meshId, name, item, {
+    const name = meshCellsRemoteVertexAttributeName(meshId);
+    const item = meshCellsRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshCellsRemoteVertexAttributeStoredConfig(meshId, name, item);
+    await setMeshCellsRemoteVertexAttributeStoredConfig(meshId, name, item, {
       ...storedConfig,
       no_data_color,
     });
     return applyVertexAttribute(meshId);
   }
   return {
-    meshCellsVertexAttributeName,
-    meshCellsVertexAttributeTimeStep,
-    setMeshCellsVertexAttributeTimeStep,
-    meshCellsVertexAttributeItem,
-    meshCellsVertexAttributeRange,
-    meshCellsVertexAttributeColorMap,
-    meshCellsVertexAttributeStoredConfig,
-    setMeshCellsVertexAttribute,
-    setMeshCellsVertexAttributeName,
-    setMeshCellsVertexAttributeItem,
-    setMeshCellsVertexAttributeRange,
-    setMeshCellsVertexAttributeColorMap,
-    meshCellsVertexAttributeNoDataColor,
-    setMeshCellsVertexAttributeNoDataColor,
+    meshCellsRemoteVertexAttributeName,
+    meshCellsRemoteVertexAttributeTimeStep,
+    setMeshCellsRemoteVertexAttributeTimeStep,
+    meshCellsRemoteVertexAttributeItem,
+    meshCellsRemoteVertexAttributeRange,
+    meshCellsRemoteVertexAttributeColorMap,
+    meshCellsRemoteVertexAttributeStoredConfig,
+    setMeshCellsRemoteVertexAttribute,
+    setMeshCellsRemoteVertexAttributeName,
+    setMeshCellsRemoteVertexAttributeItem,
+    setMeshCellsRemoteVertexAttributeRange,
+    setMeshCellsRemoteVertexAttributeColorMap,
+    meshCellsRemoteVertexAttributeNoDataColor,
+    setMeshCellsRemoteVertexAttributeNoDataColor,
   };
 }
 export { useRemoteMeshCellsVertexAttributeStyle };

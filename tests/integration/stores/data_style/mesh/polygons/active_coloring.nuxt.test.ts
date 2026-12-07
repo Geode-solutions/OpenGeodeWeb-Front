@@ -36,44 +36,44 @@ describe("mesh polygons", () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
       const coloringName = "constant";
-      const result = dataStyleStore.setMeshPolygonsActiveColoring(id, coloringName);
+      const result = dataStyleStore.setMeshPolygonsRemoteActiveColoring(id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.meshPolygonsActiveColoring(id)).toBe(coloringName);
+      expect(dataStyleStore.meshPolygonsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolygonsColor().lightMeshPolygonsColor(id)).toStrictEqual(
-        lightRgb(dataStyleStore.meshPolygonsColor(id)),
+      expect(useLightMeshPolygonsColor().meshPolygonsLightColor(id)).toStrictEqual(
+        lightRgb(dataStyleStore.meshPolygonsRemoteColor(id)),
       );
     });
 
     test("coloring vertex", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      await dataStyleStore.setMeshPolygonsVertexAttributeName(id, default_vertex_attribute.name);
+      await dataStyleStore.setMeshPolygonsRemoteVertexAttributeName(id, default_vertex_attribute.name);
       const coloringName = "vertex";
-      const result = dataStyleStore.setMeshPolygonsActiveColoring(id, coloringName);
+      const result = dataStyleStore.setMeshPolygonsRemoteActiveColoring(id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.meshPolygonsActiveColoring(id)).toBe(coloringName);
+      expect(dataStyleStore.meshPolygonsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolygonsColor().lightMeshPolygonsColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(useLightMeshPolygonsColor().meshPolygonsLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
 
     test("coloring vertex restores the opacity", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
-      await dataStyleStore.setMeshPolygonsActiveColoring(id, "vertex");
+      await dataStyleStore.setMeshPolygonsRemoteActiveColoring(id, "vertex");
       const schema = mesh_polygons_schemas.opacity;
-      const params = { id, opacity: dataStyleStore.meshPolygonsOpacity(id) };
+      const params = { id, opacity: dataStyleStore.meshPolygonsRemoteOpacity(id) };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -84,26 +84,26 @@ describe("mesh polygons", () => {
       );
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolygonsOpacity().lightMeshPolygonsOpacity(id)).toBe(
-        dataStyleStore.meshPolygonsOpacity(id),
+      expect(useLightMeshPolygonsOpacity().meshPolygonsLightOpacity(id)).toBe(
+        dataStyleStore.meshPolygonsRemoteOpacity(id),
       );
     });
 
     test("coloring polygon", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      await dataStyleStore.setMeshPolygonsPolygonAttributeName(id, default_polygon_attribute.name);
+      await dataStyleStore.setMeshPolygonsRemotePolygonAttributeName(id, default_polygon_attribute.name);
       const coloringName = "polygon";
-      const result = dataStyleStore.setMeshPolygonsActiveColoring(id, coloringName);
+      const result = dataStyleStore.setMeshPolygonsRemoteActiveColoring(id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.meshPolygonsActiveColoring(id)).toBe(coloringName);
+      expect(dataStyleStore.meshPolygonsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolygonsColor().lightMeshPolygonsColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(useLightMeshPolygonsColor().meshPolygonsLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
 
     test("coloring textures without textures", async () => {
@@ -111,7 +111,7 @@ describe("mesh polygons", () => {
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const coloringName = "textures";
-      const result = dataStyleStore.setMeshPolygonsActiveColoring(id, coloringName);
+      const result = dataStyleStore.setMeshPolygonsRemoteActiveColoring(id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -123,11 +123,11 @@ describe("mesh polygons", () => {
         // oxlint-disable-next-line no-unsafe-assignment -- expect.anything is untyped by design, this is a vitest matcher.
         expect.anything(),
       );
-      expect(dataStyleStore.meshPolygonsActiveColoring(id)).toBe(coloringName);
+      expect(dataStyleStore.meshPolygonsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolygonsColor().lightMeshPolygonsColor(id)).toStrictEqual(
-        lightRgb(dataStyleStore.meshPolygonsColor(id)),
+      expect(useLightMeshPolygonsColor().meshPolygonsLightColor(id)).toStrictEqual(
+        lightRgb(dataStyleStore.meshPolygonsRemoteColor(id)),
       );
     });
   });

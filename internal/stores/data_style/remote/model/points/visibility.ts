@@ -16,22 +16,22 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 const schema = viewer_schemas.opengeodeweb_viewer.model.points.visibility;
 
 export function useRemoteModelPointsVisibilityStyle(): {
-  modelPointsVisibility: (modelId: ModelId) => Visibility | undefined;
-  setModelPointsVisibility: (modelId: ModelId, visibility: Visibility) => Promise<unknown>;
+  modelPointsRemoteVisibility: (modelId: ModelId) => Visibility | undefined;
+  setModelPointsRemoteVisibility: (modelId: ModelId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightModelPointsVisibility = useLightModelPointsVisibility();
+  const modelPointsLightVisibility = useLightModelPointsVisibility();
   const modelPointsCommonStyle = useRemoteModelPointsCommonStyle();
   const componentsPointsStyles = POINTS_COMPONENT_TYPES.map((type) =>
     useRemoteModelComponentPointsStyle(type),
   );
 
-  function modelPointsVisibility(modelId: ModelId): Visibility | undefined {
+  function modelPointsRemoteVisibility(modelId: ModelId): Visibility | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- points style values are dynamically typed at runtime.
-    return modelPointsCommonStyle.modelPointsStyle(modelId).visibility as Visibility | undefined;
+    return modelPointsCommonStyle.modelPointsRemoteStyle(modelId).visibility as Visibility | undefined;
   }
 
-  async function setModelPointsVisibility(
+  async function setModelPointsRemoteVisibility(
     modelId: ModelId,
     visibility: Visibility,
   ): Promise<unknown> {
@@ -40,9 +40,9 @@ export function useRemoteModelPointsVisibilityStyle(): {
       { schema, params },
       {
         response_function: async () => {
-          lightModelPointsVisibility.setLightModelPointsVisibility(modelId, visibility);
+          modelPointsLightVisibility.setModelPointsLightVisibility(modelId, visibility);
           const [mutateResult] = await Promise.all([
-            modelPointsCommonStyle.mutateModelPointsStyle(modelId, { visibility }),
+            modelPointsCommonStyle.mutateModelPointsRemoteStyle(modelId, { visibility }),
             ...componentsPointsStyles.map(async (pointsStyle) => {
               await pointsStyle.mutateStyledPoints(modelId, { visibility });
             }),
@@ -55,7 +55,7 @@ export function useRemoteModelPointsVisibilityStyle(): {
   }
 
   return {
-    modelPointsVisibility,
-    setModelPointsVisibility,
+    modelPointsRemoteVisibility,
+    setModelPointsRemoteVisibility,
   };
 }

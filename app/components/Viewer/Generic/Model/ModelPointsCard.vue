@@ -46,10 +46,10 @@ const { modelId, componentId, componentType, collections, targetComponentIds } =
   useModelMenuContext(() => dataId);
 
 const modelPointsVisibility = computed<Visibility>({
-  get: () => dataStyleStore.modelPointsVisibility(modelId.value),
+  get: () => dataStyleStore.modelPointsRemoteVisibility(modelId.value),
   set: async (newValue) => {
     await applyBatchStyle(modelId.value, (targetId: ModelId) =>
-      dataStyleStore.setModelPointsVisibility(targetId, newValue),
+      dataStyleStore.setModelPointsRemoteVisibility(targetId, newValue),
     );
     hybridViewerStore.remoteRender();
   },
@@ -108,7 +108,7 @@ const { tabs, activeTab } = useModelTabs({
     <ModelCardTabs v-model="activeTab" :tabs="tabs" />
 
     <div v-show="activeTab === 'model'">
-      <VisibilitySwitch data-testid="modelPointsVisibilitySwitch" v-model="modelPointsVisibility" />
+      <VisibilitySwitch data-testid="modelPointsVisibilitySwitch" v-model="modelPointsRemoteVisibility" />
     </div>
 
     <div

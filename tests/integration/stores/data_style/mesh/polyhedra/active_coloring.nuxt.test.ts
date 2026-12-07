@@ -33,55 +33,55 @@ describe("mesh polyhedra", () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
       const coloringName = "constant";
-      const result = dataStyleStore.setMeshPolyhedraActiveColoring(id, coloringName);
+      const result = dataStyleStore.setMeshPolyhedraRemoteActiveColoring(id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.meshPolyhedraActiveColoring(id)).toBe(coloringName);
+      expect(dataStyleStore.meshPolyhedraRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolyhedraColor().lightMeshPolyhedraColor(id)).toStrictEqual(
-        lightRgb(dataStyleStore.meshPolyhedraColor(id)),
+      expect(useLightMeshPolyhedraColor().meshPolyhedraLightColor(id)).toStrictEqual(
+        lightRgb(dataStyleStore.meshPolyhedraRemoteColor(id)),
       );
     });
 
     test("coloring vertex", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      await dataStyleStore.setMeshPolyhedraVertexAttributeName(id, default_vertex_attribute.name);
+      await dataStyleStore.setMeshPolyhedraRemoteVertexAttributeName(id, default_vertex_attribute.name);
       const coloringName = "vertex";
-      const result = dataStyleStore.setMeshPolyhedraActiveColoring(id, coloringName);
+      const result = dataStyleStore.setMeshPolyhedraRemoteActiveColoring(id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.meshPolyhedraActiveColoring(id)).toBe(coloringName);
+      expect(dataStyleStore.meshPolyhedraRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolyhedraColor().lightMeshPolyhedraColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(useLightMeshPolyhedraColor().meshPolyhedraLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
 
     test("coloring polyhedron", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      await dataStyleStore.setMeshPolyhedraPolyhedronAttributeName(
+      await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeName(
         id,
         default_polyhedron_attribute.name,
       );
       const coloringName = "polyhedron";
-      const result = dataStyleStore.setMeshPolyhedraActiveColoring(id, coloringName);
+      const result = dataStyleStore.setMeshPolyhedraRemoteActiveColoring(id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.meshPolyhedraActiveColoring(id)).toBe(coloringName);
+      expect(dataStyleStore.meshPolyhedraRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolyhedraColor().lightMeshPolyhedraColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(useLightMeshPolyhedraColor().meshPolyhedraLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
   });
 });

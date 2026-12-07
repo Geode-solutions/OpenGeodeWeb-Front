@@ -7,7 +7,7 @@ import { useRemoteModelPointsVisibilityStyle } from "./visibility";
 import { whenDefined } from "@ogw_internal/stores/data_style/remote/when_defined";
 
 export function useRemoteModelPointsStyle(): {
-  applyModelPointsStyle: (modelId: ModelId) => Promise<unknown[]>;
+  applyModelPointsRemoteStyle: (modelId: ModelId) => Promise<unknown[]>;
 } & ReturnType<typeof useRemoteModelPointsCommonStyle> &
   ReturnType<typeof useRemoteModelPointsVisibilityStyle> &
   ReturnType<typeof useRemoteModelPointsSizeStyle> {
@@ -15,14 +15,14 @@ export function useRemoteModelPointsStyle(): {
   const modelPointsVisibilityStyle = useRemoteModelPointsVisibilityStyle();
   const modelPointsSizeStyle = useRemoteModelPointsSizeStyle();
 
-  async function applyModelPointsStyle(modelId: ModelId): Promise<unknown[]> {
-    const style = modelPointsCommonStyle.modelPointsStyle(modelId);
+  async function applyModelPointsRemoteStyle(modelId: ModelId): Promise<unknown[]> {
+    const style = modelPointsCommonStyle.modelPointsRemoteStyle(modelId);
     const result = await Promise.all([
       whenDefined(
         // oxlint-disable-next-line no-unsafe-type-assertion -- points style values are dynamically typed at runtime.
         style.visibility as Visibility | undefined,
         async (visibility) => {
-          const applied = await modelPointsVisibilityStyle.setModelPointsVisibility(
+          const applied = await modelPointsVisibilityStyle.setModelPointsRemoteVisibility(
             modelId,
             visibility,
           );
@@ -33,7 +33,7 @@ export function useRemoteModelPointsStyle(): {
         // oxlint-disable-next-line no-unsafe-type-assertion -- points style values are dynamically typed at runtime.
         style.size as PointSize | undefined,
         async (size) => {
-          const applied = await modelPointsSizeStyle.setModelPointsSize(modelId, size);
+          const applied = await modelPointsSizeStyle.setModelPointsRemoteSize(modelId, size);
           return applied;
         },
       ),
@@ -42,7 +42,7 @@ export function useRemoteModelPointsStyle(): {
   }
 
   return {
-    applyModelPointsStyle,
+    applyModelPointsRemoteStyle,
     ...modelPointsCommonStyle,
     ...modelPointsVisibilityStyle,
     ...modelPointsSizeStyle,

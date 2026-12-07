@@ -1,17 +1,17 @@
 import type { ComponentAttribute, ComponentAttributeConfig } from "./types";
-import { useComponentAttributeApply } from "./apply";
-import { useComponentAttributeGetters } from "./getters";
-import { useComponentAttributeMutations } from "./mutations";
-import { useComponentAttributeSend } from "./send";
-import { useComponentAttributeSetters } from "./setters";
-import { useComponentAttributeTimeStep } from "./time_step";
+import { useRemoteComponentAttributeApply } from "./apply";
+import { useRemoteComponentAttributeGetters } from "./getters";
+import { useRemoteComponentAttributeMutations } from "./mutations";
+import { useRemoteComponentAttributeSend } from "./send";
+import { useRemoteComponentAttributeSetters } from "./setters";
+import { useRemoteComponentAttributeTimeStep } from "./time_step";
 
 // The coloring of the components of one type by an attribute of one of their elements
-function useComponentAttribute(config: ComponentAttributeConfig): ComponentAttribute {
-  const getters = useComponentAttributeGetters(config);
-  const mutations = useComponentAttributeMutations(config);
-  const setAttribute = useComponentAttributeSend(config, mutations);
-  const applyAttribute = useComponentAttributeApply(getters, setAttribute);
+function useRemoteComponentAttribute(config: ComponentAttributeConfig): ComponentAttribute {
+  const getters = useRemoteComponentAttributeGetters(config);
+  const mutations = useRemoteComponentAttributeMutations(config);
+  const setAttribute = useRemoteComponentAttributeSend(config, mutations);
+  const applyAttribute = useRemoteComponentAttributeApply(getters, setAttribute);
   return {
     name: getters.name,
     item: getters.item,
@@ -21,10 +21,10 @@ function useComponentAttribute(config: ComponentAttributeConfig): ComponentAttri
     timeStep: getters.timeStep,
     storedConfig: getters.storedConfig,
     setAttribute,
-    setTimeStep: useComponentAttributeTimeStep(config, getters, applyAttribute),
-    ...useComponentAttributeSetters({ getters, mutations, applyAttribute }),
+    setTimeStep: useRemoteComponentAttributeTimeStep(config, getters, applyAttribute),
+    ...useRemoteComponentAttributeSetters({ getters, mutations, applyAttribute }),
   };
 }
 
-export { useComponentAttribute };
+export { useRemoteComponentAttribute };
 export type { ComponentAttribute, ComponentAttributeConfig } from "./types";

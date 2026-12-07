@@ -19,12 +19,12 @@ const MENU_ITEM_STUB = { template: "<div><slot name='options' /></div>" };
 async function mountOptions(visibility: boolean): Promise<VueWrapper> {
   const pinia = setupActivePinia();
   const dataStyleStore = useDataStyleStore();
-  dataStyleStore.imageVisibility = mockAs<typeof dataStyleStore.imageVisibility>(() => visibility);
-  dataStyleStore.imageOpacity = mockAs<typeof dataStyleStore.imageOpacity>(() => OPACITY);
-  dataStyleStore.setImageVisibility = mockAs<typeof dataStyleStore.setImageVisibility>(
+  dataStyleStore.imageRemoteVisibility = mockAs<typeof dataStyleStore.imageRemoteVisibility>(() => visibility);
+  dataStyleStore.imageRemoteOpacity = mockAs<typeof dataStyleStore.imageRemoteOpacity>(() => OPACITY);
+  dataStyleStore.setImageRemoteVisibility = mockAs<typeof dataStyleStore.setImageRemoteVisibility>(
     vi.fn().mockResolvedValue(undefined),
   );
-  dataStyleStore.setImageOpacity = mockAs<typeof dataStyleStore.setImageOpacity>(
+  dataStyleStore.setImageRemoteOpacity = mockAs<typeof dataStyleStore.setImageRemoteOpacity>(
     vi.fn().mockResolvedValue(undefined),
   );
   const hybridViewerStore = useHybridViewerStore();
@@ -57,7 +57,7 @@ describe("image options", () => {
     await wrapper.getComponent({ name: "VSwitch" }).setValue(false);
     await flushPromises();
 
-    expect(useDataStyleStore().setImageVisibility).toHaveBeenCalledWith(IMAGE_ID, false);
+    expect(useDataStyleStore().setImageRemoteVisibility).toHaveBeenCalledWith(IMAGE_ID, false);
     expect(useHybridViewerStore().remoteRender).toHaveBeenCalledWith();
   });
 
@@ -66,7 +66,7 @@ describe("image options", () => {
     await wrapper.getComponent({ name: "VSlider" }).setValue(NEW_OPACITY);
     await flushPromises();
 
-    expect(useDataStyleStore().setImageOpacity).toHaveBeenCalledWith(IMAGE_ID, NEW_OPACITY);
+    expect(useDataStyleStore().setImageRemoteOpacity).toHaveBeenCalledWith(IMAGE_ID, NEW_OPACITY);
     expect(useHybridViewerStore().remoteRender).toHaveBeenCalledWith();
   });
 });

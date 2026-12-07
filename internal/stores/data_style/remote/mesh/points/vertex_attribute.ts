@@ -17,34 +17,34 @@ import type {
 import type { MeshId } from "@ogw_front/types/identifiers";
 
 interface UseMeshPointsVertexAttributeStyleReturn {
-  meshPointsVertexAttributeName: (meshId: MeshId) => AttributeName | undefined;
-  meshPointsVertexAttributeItem: (meshId: MeshId) => AttributeItem;
-  meshPointsVertexAttributeRange: (meshId: MeshId) => AttributeRange;
-  meshPointsVertexAttributeTimeStep: (meshId: MeshId) => AttributeTimeStep | undefined;
-  setMeshPointsVertexAttributeTimeStep: (
+  meshPointsRemoteVertexAttributeName: (meshId: MeshId) => AttributeName | undefined;
+  meshPointsRemoteVertexAttributeItem: (meshId: MeshId) => AttributeItem;
+  meshPointsRemoteVertexAttributeRange: (meshId: MeshId) => AttributeRange;
+  meshPointsRemoteVertexAttributeTimeStep: (meshId: MeshId) => AttributeTimeStep | undefined;
+  setMeshPointsRemoteVertexAttributeTimeStep: (
     meshId: MeshId,
     timeStep: AttributeTimeStep,
   ) => Promise<unknown>;
-  meshPointsVertexAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
-  meshPointsVertexAttributeStoredConfig: (
+  meshPointsRemoteVertexAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
+  meshPointsRemoteVertexAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
   ) => AttributeStoredConfig;
-  setMeshPointsVertexAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
-  setMeshPointsVertexAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
-  setMeshPointsVertexAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
-  setMeshPointsVertexAttributeRange: (
+  setMeshPointsRemoteVertexAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
+  setMeshPointsRemoteVertexAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
+  setMeshPointsRemoteVertexAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
+  setMeshPointsRemoteVertexAttributeRange: (
     meshId: MeshId,
     minimum: AttributeRangeMinimum,
     maximum: AttributeRangeMaximum,
   ) => Promise<unknown>;
-  setMeshPointsVertexAttributeColorMap: (
+  setMeshPointsRemoteVertexAttributeColorMap: (
     meshId: MeshId,
     colorMap: AttributeColorMap,
   ) => Promise<unknown>;
-  meshPointsVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
-  setMeshPointsVertexAttributeNoDataColor: (
+  meshPointsRemoteVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
+  setMeshPointsRemoteVertexAttributeNoDataColor: (
     meshId: MeshId,
     no_data_color: ColorRGBA,
   ) => Promise<unknown>;

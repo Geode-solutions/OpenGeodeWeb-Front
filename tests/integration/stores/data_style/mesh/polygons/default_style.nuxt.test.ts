@@ -18,7 +18,7 @@ describe("mesh polygons", () => {
   test("polygons apply default style", async () => {
     const dataStyleStore = useDataStyleStore();
     const viewerStore = useViewerStore();
-    const result = dataStyleStore.applyMeshPolygonsStyle(id);
+    const result = dataStyleStore.applyMeshPolygonsRemoteStyle(id);
 
     expect(result).toBeInstanceOf(Promise);
 

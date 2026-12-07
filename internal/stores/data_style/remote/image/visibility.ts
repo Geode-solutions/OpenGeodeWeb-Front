@@ -4,32 +4,32 @@ import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useLightImageVisibility } from "@ogw_internal/stores/data_style/light/image/visibility";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.image.visibility;
 
 export function useRemoteImageVisibilityStyle(): {
-  imageVisibility: (imageId: ImageId) => Visibility | undefined;
-  setImageVisibility: (imageId: ImageId, visibility: Visibility) => Promise<unknown>;
+  imageRemoteVisibility: (imageId: ImageId) => Visibility | undefined;
+  setImageRemoteVisibility: (imageId: ImageId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightImageVisibility = useLightImageVisibility();
-  const dataStyleState = useDataStyleState();
+  const imageLightVisibility = useLightImageVisibility();
+  const dataStyleState = useRemoteDataStyleState();
 
-  function imageVisibility(imageId: ImageId): Visibility | undefined {
+  function imageRemoteVisibility(imageId: ImageId): Visibility | undefined {
     return dataStyleState.getStyle(imageId).visibility;
   }
 
-  async function setImageVisibility(imageId: ImageId, visibility: Visibility): Promise<unknown> {
+  async function setImageRemoteVisibility(imageId: ImageId, visibility: Visibility): Promise<unknown> {
     const params = { id: imageId, visibility };
     const result = await viewerStore.request(
       { schema, params },
       {
         response_function: async () => {
-          lightImageVisibility.setLightImageVisibility(imageId, visibility);
+          imageLightVisibility.setImageLightVisibility(imageId, visibility);
           const mutatedId = await dataStyleState.mutateStyle(imageId, { visibility });
           return mutatedId;
         },
@@ -38,5 +38,5 @@ export function useRemoteImageVisibilityStyle(): {
     return result;
   }
 
-  return { imageVisibility, setImageVisibility };
+  return { imageRemoteVisibility, setImageRemoteVisibility };
 }

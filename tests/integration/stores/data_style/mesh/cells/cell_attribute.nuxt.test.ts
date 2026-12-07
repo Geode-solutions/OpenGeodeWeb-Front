@@ -36,7 +36,7 @@ describe("mesh cells", () => {
         maximum: range[1],
         colorMap: "batlow",
       };
-      const result = dataStyleStore.setMeshCellsCellAttribute(id, cell_attribute);
+      const result = dataStyleStore.setMeshCellsRemoteCellAttribute(id, cell_attribute);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -54,47 +54,47 @@ describe("mesh cells", () => {
       };
 
       expect(spy).toHaveBeenCalledWith({ schema, params });
-      expect(dataStyleStore.meshCellsCellAttributeName(id)).toBe(cell_attribute.name);
+      expect(dataStyleStore.meshCellsRemoteCellAttributeName(id)).toBe(cell_attribute.name);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
     test("stored configs 1 - select attribute RGB_data and item 2", async () => {
       const dataStyleStore = useDataStyleStore();
       const cell_attribute = { name: "RGB_data", item: 2 };
-      await dataStyleStore.setMeshCellsCellAttributeName(id, cell_attribute.name);
-      await dataStyleStore.setMeshCellsCellAttributeItem(id, cell_attribute.item);
+      await dataStyleStore.setMeshCellsRemoteCellAttributeName(id, cell_attribute.name);
+      await dataStyleStore.setMeshCellsRemoteCellAttributeItem(id, cell_attribute.item);
 
-      expect(dataStyleStore.meshCellsCellAttributeName(id)).toBe(cell_attribute.name);
-      expect(dataStyleStore.meshCellsCellAttributeItem(id)).toBe(cell_attribute.item);
+      expect(dataStyleStore.meshCellsRemoteCellAttributeName(id)).toBe(cell_attribute.name);
+      expect(dataStyleStore.meshCellsRemoteCellAttributeItem(id)).toBe(cell_attribute.item);
     });
 
     test("stored configs 2 - set range and colormap", async () => {
       const dataStyleStore = useDataStyleStore();
-      await dataStyleStore.setMeshCellsCellAttributeRange(id, range[0], range[1]);
-      await dataStyleStore.setMeshCellsCellAttributeColorMap(id, "budaS");
+      await dataStyleStore.setMeshCellsRemoteCellAttributeRange(id, range[0], range[1]);
+      await dataStyleStore.setMeshCellsRemoteCellAttributeColorMap(id, "budaS");
 
-      expect(dataStyleStore.meshCellsCellAttributeRange(id)).toStrictEqual(range);
-      expect(dataStyleStore.meshCellsCellAttributeColorMap(id)).toBe("budaS");
+      expect(dataStyleStore.meshCellsRemoteCellAttributeRange(id)).toStrictEqual(range);
+      expect(dataStyleStore.meshCellsRemoteCellAttributeColorMap(id)).toBe("budaS");
     });
 
     test("stored configs 3 - select dummy_attribute", async () => {
       const dataStyleStore = useDataStyleStore();
-      await dataStyleStore.setMeshCellsCellAttributeName(id, "dummy_attribute");
-      await dataStyleStore.setMeshCellsCellAttributeItem(id, 0);
+      await dataStyleStore.setMeshCellsRemoteCellAttributeName(id, "dummy_attribute");
+      await dataStyleStore.setMeshCellsRemoteCellAttributeItem(id, 0);
 
-      expect(dataStyleStore.meshCellsCellAttributeName(id)).toBe("dummy_attribute");
-      expect(dataStyleStore.meshCellsCellAttributeItem(id)).toBe(0);
+      expect(dataStyleStore.meshCellsRemoteCellAttributeName(id)).toBe("dummy_attribute");
+      expect(dataStyleStore.meshCellsRemoteCellAttributeItem(id)).toBe(0);
     });
 
     test("stored configs 4 - switch back to RGB_data and verify restoration", async () => {
       const dataStyleStore = useDataStyleStore();
       const cell_attribute = { name: "RGB_data", item: 2 };
-      await dataStyleStore.setMeshCellsCellAttributeName(id, cell_attribute.name);
+      await dataStyleStore.setMeshCellsRemoteCellAttributeName(id, cell_attribute.name);
 
-      expect(dataStyleStore.meshCellsCellAttributeName(id)).toBe(cell_attribute.name);
-      expect(dataStyleStore.meshCellsCellAttributeItem(id)).toBe(cell_attribute.item);
-      expect(dataStyleStore.meshCellsCellAttributeRange(id)).toStrictEqual(range);
-      expect(dataStyleStore.meshCellsCellAttributeColorMap(id)).toBe("budaS");
+      expect(dataStyleStore.meshCellsRemoteCellAttributeName(id)).toBe(cell_attribute.name);
+      expect(dataStyleStore.meshCellsRemoteCellAttributeItem(id)).toBe(cell_attribute.item);
+      expect(dataStyleStore.meshCellsRemoteCellAttributeRange(id)).toStrictEqual(range);
+      expect(dataStyleStore.meshCellsRemoteCellAttributeColorMap(id)).toBe("budaS");
     });
   });
 });

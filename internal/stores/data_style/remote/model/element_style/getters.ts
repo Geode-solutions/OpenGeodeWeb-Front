@@ -3,10 +3,10 @@ import type { ElementSize, ElementStyle, ElementStyleConfig, ElementStyleGetter 
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { AttributeState } from "@ogw_internal/stores/data_style/remote/attribute_types";
 import type { ColoringType } from "@ogw_front/types/attribute";
-import { useElementAttributeGetters } from "./attribute_getters";
+import { useRemoteElementAttributeGetters } from "./attribute_getters";
 import { useRemoteElementStyle } from "./style";
 
-interface ElementStyleGetters extends ReturnType<typeof useElementAttributeGetters> {
+interface ElementStyleGetters extends ReturnType<typeof useRemoteElementAttributeGetters> {
   style: ElementStyleGetter<ElementStyle>;
   visibility: ElementStyleGetter<Visibility>;
   size: ElementStyleGetter<ElementSize>;
@@ -15,7 +15,7 @@ interface ElementStyleGetters extends ReturnType<typeof useElementAttributeGette
 }
 
 // The style of an element of a model, falling back to its defaults
-export function useElementStyleGetters(config: ElementStyleConfig): ElementStyleGetters {
+export function useRemoteElementStyleGetters(config: ElementStyleConfig): ElementStyleGetters {
   const { sizeKey, defaults } = config;
   const style = useRemoteElementStyle(config);
   function vertexAttribute(modelId: ModelId, componentId?: ModelComponentId): AttributeState {
@@ -31,6 +31,6 @@ export function useElementStyleGetters(config: ElementStyleConfig): ElementStyle
       style(modelId, componentId).coloring?.constant ?? defaults.color,
     activeColoring: (modelId, componentId) =>
       style(modelId, componentId).coloring?.active ?? "constant",
-    ...useElementAttributeGetters(vertexAttribute),
+    ...useRemoteElementAttributeGetters(vertexAttribute),
   };
 }

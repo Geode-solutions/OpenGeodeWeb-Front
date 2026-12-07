@@ -47,7 +47,7 @@ describe("model corners", () => {
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      const result = dataStyleStore.setModelCornersVertexAttributeName(id, cornerIds, "points");
+      const result = dataStyleStore.setModelCornersRemoteVertexAttributeName(id, cornerIds, "points");
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -58,7 +58,7 @@ describe("model corners", () => {
       expect(spy).not.toHaveBeenCalled();
 
       for (const corner_id of cornerIds) {
-        expect(dataStyleStore.modelCornersVertexAttributeName(id, corner_id)).toBe("points");
+        expect(dataStyleStore.modelCornersRemoteVertexAttributeName(id, corner_id)).toBe("points");
       }
 
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -72,14 +72,14 @@ describe("model corners", () => {
       const corner_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, cornerIds);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelCornersVertexAttributeName(id, cornerIds, "points");
-      await dataStyleStore.setModelCornersVertexAttributeRange(
+      await dataStyleStore.setModelCornersRemoteVertexAttributeName(id, cornerIds, "points");
+      await dataStyleStore.setModelCornersRemoteVertexAttributeRange(
         id,
         cornerIds,
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       );
-      await dataStyleStore.setModelCornersVertexAttributeColorMap(id, cornerIds, "budaS");
+      await dataStyleStore.setModelCornersRemoteVertexAttributeColorMap(id, cornerIds, "budaS");
       await sleep(SLEEP_MS);
       const lastCall = assertDefined(spy.mock.calls.at(-1));
 
@@ -103,11 +103,11 @@ describe("model corners", () => {
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const corner_id = assertDefined(cornerIds[0]);
-      await dataStyleStore.setModelCornersVertexAttributeName(id, cornerIds, "points");
-      await dataStyleStore.setModelCornersVertexAttributeItem(id, cornerIds, 2);
+      await dataStyleStore.setModelCornersRemoteVertexAttributeName(id, cornerIds, "points");
+      await dataStyleStore.setModelCornersRemoteVertexAttributeItem(id, cornerIds, 2);
 
-      expect(dataStyleStore.modelCornersVertexAttributeName(id, corner_id)).toBe("points");
-      expect(dataStyleStore.modelCornersVertexAttributeItem(id, corner_id)).toBe(2);
+      expect(dataStyleStore.modelCornersRemoteVertexAttributeName(id, corner_id)).toBe("points");
+      expect(dataStyleStore.modelCornersRemoteVertexAttributeItem(id, corner_id)).toBe(2);
     });
 
     test("stored configs 2 - set range and colormap", async () => {
@@ -115,20 +115,20 @@ describe("model corners", () => {
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const corner_id = assertDefined(cornerIds[0]);
-      await dataStyleStore.setModelCornersVertexAttributeRange(
+      await dataStyleStore.setModelCornersRemoteVertexAttributeRange(
         id,
         cornerIds,
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       );
-      await dataStyleStore.setModelCornersVertexAttributeColorMap(id, cornerIds, "budaS");
+      await dataStyleStore.setModelCornersRemoteVertexAttributeColorMap(id, cornerIds, "budaS");
       await sleep(SLEEP_MS);
 
-      expect(dataStyleStore.modelCornersVertexAttributeRange(id, corner_id)).toStrictEqual([
+      expect(dataStyleStore.modelCornersRemoteVertexAttributeRange(id, corner_id)).toStrictEqual([
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       ]);
-      expect(dataStyleStore.modelCornersVertexAttributeColorMap(id, corner_id)).toBe("budaS");
+      expect(dataStyleStore.modelCornersRemoteVertexAttributeColorMap(id, corner_id)).toBe("budaS");
     });
 
     test("stored configs 3 - select unique_vertices", async () => {
@@ -136,11 +136,11 @@ describe("model corners", () => {
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const corner_id = assertDefined(cornerIds[0]);
-      await dataStyleStore.setModelCornersVertexAttributeName(id, cornerIds, "unique_vertices");
-      await dataStyleStore.setModelCornersVertexAttributeItem(id, cornerIds, 0);
+      await dataStyleStore.setModelCornersRemoteVertexAttributeName(id, cornerIds, "unique_vertices");
+      await dataStyleStore.setModelCornersRemoteVertexAttributeItem(id, cornerIds, 0);
 
-      expect(dataStyleStore.modelCornersVertexAttributeName(id, corner_id)).toBe("unique_vertices");
-      expect(dataStyleStore.modelCornersVertexAttributeItem(id, corner_id)).toBe(0);
+      expect(dataStyleStore.modelCornersRemoteVertexAttributeName(id, corner_id)).toBe("unique_vertices");
+      expect(dataStyleStore.modelCornersRemoteVertexAttributeItem(id, corner_id)).toBe(0);
     });
 
     test("stored configs 4 - switch back to points and verify restoration", async () => {
@@ -148,15 +148,15 @@ describe("model corners", () => {
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const corner_id = assertDefined(cornerIds[0]);
-      await dataStyleStore.setModelCornersVertexAttributeName(id, cornerIds, "points");
+      await dataStyleStore.setModelCornersRemoteVertexAttributeName(id, cornerIds, "points");
 
-      expect(dataStyleStore.modelCornersVertexAttributeName(id, corner_id)).toBe("points");
-      expect(dataStyleStore.modelCornersVertexAttributeItem(id, corner_id)).toBe(2);
-      expect(dataStyleStore.modelCornersVertexAttributeRange(id, corner_id)).toStrictEqual([
+      expect(dataStyleStore.modelCornersRemoteVertexAttributeName(id, corner_id)).toBe("points");
+      expect(dataStyleStore.modelCornersRemoteVertexAttributeItem(id, corner_id)).toBe(2);
+      expect(dataStyleStore.modelCornersRemoteVertexAttributeRange(id, corner_id)).toStrictEqual([
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       ]);
-      expect(dataStyleStore.modelCornersVertexAttributeColorMap(id, corner_id)).toBe("budaS");
+      expect(dataStyleStore.modelCornersRemoteVertexAttributeColorMap(id, corner_id)).toBe("budaS");
     });
   });
 });

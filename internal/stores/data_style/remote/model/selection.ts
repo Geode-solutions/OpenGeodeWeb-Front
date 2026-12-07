@@ -4,9 +4,9 @@ import type { ModelComponentRecord } from "@ogw_internal/stores/data/model/mesh_
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { modelComponentsOf } from "@ogw_internal/database/queries";
-import type { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import type { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
-type DataStyleState = ReturnType<typeof useDataStyleState>;
+type DataStyleState = ReturnType<typeof useRemoteDataStyleState>;
 
 function groupComponentsByType(
   components: readonly ModelComponentRecord[],
@@ -90,7 +90,7 @@ function buildSelection(
 const componentsCache = new Map<ModelId, Ref<ModelComponentRecord[]>>();
 
 // The mesh components of a model, loaded once from the database and shared by its computeds
-function useModelComponentRecords(modelId: ModelId): Ref<ModelComponentRecord[]> {
+function useRemoteModelComponentRecords(modelId: ModelId): Ref<ModelComponentRecord[]> {
   const cachedComponents = componentsCache.get(modelId);
   if (cachedComponents !== undefined) {
     return cachedComponents;
@@ -112,7 +112,7 @@ function useModelComponentRecords(modelId: ModelId): Ref<ModelComponentRecord[]>
 
 const selectionCache = new Map<ModelId, ComputedRef<TreeNodeId[]>>();
 
-function useModelSelection(
+function useRemoteModelSelection(
   modelId: ModelId | undefined,
   dataStyleState: DataStyleState,
 ): ComputedRef<TreeNodeId[]> {
@@ -126,7 +126,7 @@ function useModelSelection(
     return cachedSelection;
   }
 
-  const allComponents = useModelComponentRecords(modelId);
+  const allComponents = useRemoteModelComponentRecords(modelId);
 
   const computedSelection = computed(() => {
     if (allComponents.value.length === 0) {
@@ -142,7 +142,7 @@ function useModelSelection(
 const componentTypesCache = new Map<ModelId, ComputedRef<ModelComponentType[]>>();
 
 // The mesh component types the model has at least one component of
-function useModelComponentTypes(modelId: ModelId | undefined): ComputedRef<ModelComponentType[]> {
+function useRemoteModelComponentTypes(modelId: ModelId | undefined): ComputedRef<ModelComponentType[]> {
   if (modelId === undefined || modelId === "") {
     return computed<ModelComponentType[]>(() => []);
   }
@@ -152,7 +152,7 @@ function useModelComponentTypes(modelId: ModelId | undefined): ComputedRef<Model
     return cachedTypes;
   }
 
-  const allComponents = useModelComponentRecords(modelId);
+  const allComponents = useRemoteModelComponentRecords(modelId);
   const computedTypes = computed(() => {
     const componentsByType = groupComponentsByType(allComponents.value);
     return MESH_COMPONENT_TYPES.filter(
@@ -164,4 +164,4 @@ function useModelComponentTypes(modelId: ModelId | undefined): ComputedRef<Model
   return computedTypes;
 }
 
-export { buildSelection, useModelComponentTypes, useModelSelection };
+export { buildSelection, useRemoteModelComponentTypes, useRemoteModelSelection };

@@ -33,7 +33,7 @@ describe("mesh polygons", () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
-      const result = dataStyleStore.setMeshPolygonsOpacity(id, HALF_OPACITY);
+      const result = dataStyleStore.setMeshPolygonsRemoteOpacity(id, HALF_OPACITY);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -48,18 +48,18 @@ describe("mesh polygons", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.meshPolygonsOpacity(id)).toBe(HALF_OPACITY);
-      expect(dataStyleStore.meshPolygonsColor(id)?.alpha).toBe(HALF_OPACITY);
+      expect(dataStyleStore.meshPolygonsRemoteOpacity(id)).toBe(HALF_OPACITY);
+      expect(dataStyleStore.meshPolygonsRemoteColor(id)?.alpha).toBe(HALF_OPACITY);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
     test("polygons opacity reaches the light view", async () => {
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setOpacity");
 
-      await useDataStyleStore().setMeshPolygonsOpacity(id, HALF_OPACITY);
+      await useDataStyleStore().setMeshPolygonsRemoteOpacity(id, HALF_OPACITY);
 
       expect(lightSpy).toHaveBeenCalledWith(id, HALF_OPACITY);
-      expect(useLightMeshPolygonsOpacity().lightMeshPolygonsOpacity(id)).toBe(HALF_OPACITY);
+      expect(useLightMeshPolygonsOpacity().meshPolygonsLightOpacity(id)).toBe(HALF_OPACITY);
     });
   });
 });

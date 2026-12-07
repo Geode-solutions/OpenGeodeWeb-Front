@@ -19,7 +19,7 @@ describe("mesh cells", () => {
   test("cells apply default style", async () => {
     const dataStyleStore = useDataStyleStore();
     const viewerStore = useViewerStore();
-    const result = dataStyleStore.applyMeshCellsStyle(id);
+    const result = dataStyleStore.applyMeshCellsRemoteStyle(id);
 
     expect(result).toBeInstanceOf(Promise);
 

@@ -17,43 +17,43 @@ import type {
 import type { MeshId } from "@ogw_front/types/identifiers";
 
 interface UseMeshPolyhedraPolyhedronAttributeStyleReturn {
-  meshPolyhedraPolyhedronAttributeName: (meshId: MeshId) => AttributeName | undefined;
-  meshPolyhedraPolyhedronAttributeItem: (meshId: MeshId) => AttributeItem;
-  meshPolyhedraPolyhedronAttributeRange: (meshId: MeshId) => AttributeRange;
-  meshPolyhedraPolyhedronAttributeTimeStep: (meshId: MeshId) => AttributeTimeStep | undefined;
-  setMeshPolyhedraPolyhedronAttributeTimeStep: (
+  meshPolyhedraRemotePolyhedronAttributeName: (meshId: MeshId) => AttributeName | undefined;
+  meshPolyhedraRemotePolyhedronAttributeItem: (meshId: MeshId) => AttributeItem;
+  meshPolyhedraRemotePolyhedronAttributeRange: (meshId: MeshId) => AttributeRange;
+  meshPolyhedraRemotePolyhedronAttributeTimeStep: (meshId: MeshId) => AttributeTimeStep | undefined;
+  setMeshPolyhedraRemotePolyhedronAttributeTimeStep: (
     meshId: MeshId,
     timeStep: AttributeTimeStep,
   ) => Promise<unknown>;
-  meshPolyhedraPolyhedronAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
-  meshPolyhedraPolyhedronAttributeStoredConfig: (
+  meshPolyhedraRemotePolyhedronAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
+  meshPolyhedraRemotePolyhedronAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
   ) => AttributeStoredConfig;
-  setMeshPolyhedraPolyhedronAttribute: (
+  setMeshPolyhedraRemotePolyhedronAttribute: (
     meshId: MeshId,
     input: ValidAttributeInput,
   ) => Promise<unknown>;
-  setMeshPolyhedraPolyhedronAttributeName: (
+  setMeshPolyhedraRemotePolyhedronAttributeName: (
     meshId: MeshId,
     name: AttributeName,
   ) => Promise<unknown>;
-  setMeshPolyhedraPolyhedronAttributeItem: (
+  setMeshPolyhedraRemotePolyhedronAttributeItem: (
     meshId: MeshId,
     item: AttributeItem,
   ) => Promise<unknown>;
-  setMeshPolyhedraPolyhedronAttributeRange: (
+  setMeshPolyhedraRemotePolyhedronAttributeRange: (
     meshId: MeshId,
     minimum: AttributeRangeMinimum,
     maximum: AttributeRangeMaximum,
   ) => Promise<unknown>;
-  setMeshPolyhedraPolyhedronAttributeColorMap: (
+  setMeshPolyhedraRemotePolyhedronAttributeColorMap: (
     meshId: MeshId,
     colorMap: AttributeColorMap,
   ) => Promise<unknown>;
-  meshPolyhedraPolyhedronAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
-  setMeshPolyhedraPolyhedronAttributeNoDataColor: (
+  meshPolyhedraRemotePolyhedronAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
+  setMeshPolyhedraRemotePolyhedronAttributeNoDataColor: (
     meshId: MeshId,
     no_data_color: ColorRGBA,
   ) => Promise<unknown>;

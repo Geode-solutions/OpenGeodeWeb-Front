@@ -13,21 +13,21 @@ const schema = viewer_schemas.opengeodeweb_viewer.mesh.edges.opacity;
 
 // The opacity is the constant color alpha, the viewer applies it whatever the coloring
 export function useRemoteMeshEdgesOpacityStyle(): {
-  meshEdgesOpacity: (meshId: MeshId) => Opacity | undefined;
-  setMeshEdgesOpacity: (meshId: MeshId, opacity: Opacity) => Promise<unknown>;
+  meshEdgesRemoteOpacity: (meshId: MeshId) => Opacity | undefined;
+  setMeshEdgesRemoteOpacity: (meshId: MeshId, opacity: Opacity) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshEdgesOpacity = useLightMeshEdgesOpacity();
+  const meshEdgesLightOpacity = useLightMeshEdgesOpacity();
   const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
 
-  function meshEdgesConstantColor(meshId: MeshId): ColorRGBA | undefined {
+  function meshEdgesRemoteConstantColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return meshEdgesCommonStyle.meshEdgesColoring(meshId).constant as ColorRGBA | undefined;
+    return meshEdgesCommonStyle.meshEdgesRemoteColoring(meshId).constant as ColorRGBA | undefined;
   }
-  function meshEdgesOpacity(meshId: MeshId): Opacity | undefined {
-    return meshEdgesConstantColor(meshId)?.alpha;
+  function meshEdgesRemoteOpacity(meshId: MeshId): Opacity | undefined {
+    return meshEdgesRemoteConstantColor(meshId)?.alpha;
   }
-  async function setMeshEdgesOpacity(meshId: MeshId, opacity: Opacity): Promise<unknown> {
+  async function setMeshEdgesRemoteOpacity(meshId: MeshId, opacity: Opacity): Promise<unknown> {
     const params = { id: meshId, opacity };
     const result = await viewerStore.request(
       {
@@ -36,12 +36,12 @@ export function useRemoteMeshEdgesOpacityStyle(): {
       },
       {
         response_function: async () => {
-          lightMeshEdgesOpacity.setLightMeshEdgesOpacity(meshId, opacity);
-          const color = meshEdgesConstantColor(meshId);
+          meshEdgesLightOpacity.setMeshEdgesLightOpacity(meshId, opacity);
+          const color = meshEdgesRemoteConstantColor(meshId);
           if (color === undefined) {
             return undefined;
           }
-          const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesColoring(meshId, {
+          const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesRemoteColoring(meshId, {
             constant: { ...color, alpha: opacity },
           });
           return mutateResult;
@@ -52,7 +52,7 @@ export function useRemoteMeshEdgesOpacityStyle(): {
   }
 
   return {
-    meshEdgesOpacity,
-    setMeshEdgesOpacity,
+    meshEdgesRemoteOpacity,
+    setMeshEdgesRemoteOpacity,
   };
 }

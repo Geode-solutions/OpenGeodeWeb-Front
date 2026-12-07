@@ -6,8 +6,8 @@ import {
 } from "@ogw_internal/stores/data_style/remote/time_step";
 import type { AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
 import type { AttributeTimeStep } from "@ogw_front/types/attribute";
-import type { useComponentAttributeApply } from "./apply";
-import type { useComponentAttributeGetters } from "./getters";
+import type { useRemoteComponentAttributeApply } from "./apply";
+import type { useRemoteComponentAttributeGetters } from "./getters";
 
 type SetTimeStep = (
   modelId: ModelId,
@@ -16,10 +16,10 @@ type SetTimeStep = (
 ) => Promise<boolean>;
 
 // The time step of an attribute is shared: the other components showing the same series follow it
-export function useComponentAttributeTimeStep(
+export function useRemoteComponentAttributeTimeStep(
   { schema, element, coloring, typeComponentIds }: ComponentAttributeConfig,
-  getters: ReturnType<typeof useComponentAttributeGetters>,
-  applyAttribute: ReturnType<typeof useComponentAttributeApply>,
+  getters: ReturnType<typeof useRemoteComponentAttributeGetters>,
+  applyAttribute: ReturnType<typeof useRemoteComponentAttributeApply>,
 ): SetTimeStep {
   const { setAttributeTimeStep } = useRemoteAttributeTimeStepStyle();
 

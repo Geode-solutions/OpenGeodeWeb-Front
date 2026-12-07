@@ -32,7 +32,7 @@ describe("mesh polyhedra", () => {
       const viewerStore = useViewerStore();
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
-      const result = dataStyleStore.setMeshPolyhedraColor(id, color);
+      const result = dataStyleStore.setMeshPolyhedraRemoteColor(id, color);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -47,7 +47,7 @@ describe("mesh polyhedra", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.meshPolyhedraColor(id)).toStrictEqual(color);
+      expect(dataStyleStore.meshPolyhedraRemoteColor(id)).toStrictEqual(color);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -55,10 +55,10 @@ describe("mesh polyhedra", () => {
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setMeshColor");
 
-      await useDataStyleStore().setMeshPolyhedraColor(id, color);
+      await useDataStyleStore().setMeshPolyhedraRemoteColor(id, color);
 
       expect(lightSpy).toHaveBeenCalledWith(id, color);
-      expect(useLightMeshPolyhedraColor().lightMeshPolyhedraColor(id)).toStrictEqual(
+      expect(useLightMeshPolyhedraColor().meshPolyhedraLightColor(id)).toStrictEqual(
         lightRgb(color),
       );
     });

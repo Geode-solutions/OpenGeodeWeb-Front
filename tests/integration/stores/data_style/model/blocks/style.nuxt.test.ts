@@ -19,7 +19,7 @@ describe("model blocks", () => {
     test("blocks apply style", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      const result = dataStyleStore.applyModelBlocksStyle(id);
+      const result = dataStyleStore.applyModelBlocksRemoteStyle(id);
 
       expect(result).toBeInstanceOf(Promise);
 

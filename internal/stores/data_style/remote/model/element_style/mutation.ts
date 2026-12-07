@@ -3,7 +3,7 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 
 // The type style is updated too when every component of the type is targeted
-export function useElementStyleMutation({
+export function useRemoteElementStyleMutation({
   type,
   element,
 }: ElementStyleConfig): ElementStyleMutation {
@@ -17,7 +17,7 @@ export function useElementStyleMutation({
     const totalIds = await dataStore.getMeshComponentGeodeIds(modelId, type);
     if (componentIds.length === totalIds.length) {
       tasks.push(
-        modelCommonStyle.mutateModelComponentTypeStyle(modelId, type, { [element]: values }),
+        modelCommonStyle.mutateModelComponentTypeRemoteStyle(modelId, type, { [element]: values }),
       );
     }
     await Promise.all(tasks);

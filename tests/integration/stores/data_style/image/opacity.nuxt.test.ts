@@ -31,7 +31,7 @@ describe("image", () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
-      await dataStyleStore.setImageOpacity(id, OPACITY);
+      await dataStyleStore.setImageRemoteOpacity(id, OPACITY);
 
       expect(spy).toHaveBeenCalledWith(
         { schema: image_schemas.opacity, params: { id, opacity: OPACITY } },
@@ -40,7 +40,7 @@ describe("image", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.imageOpacity(id)).toBe(OPACITY);
+      expect(dataStyleStore.imageRemoteOpacity(id)).toBe(OPACITY);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -48,10 +48,10 @@ describe("image", () => {
       const opacity = 0.5;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setOpacity");
 
-      await useDataStyleStore().setImageOpacity(id, opacity);
+      await useDataStyleStore().setImageRemoteOpacity(id, opacity);
 
       expect(lightSpy).toHaveBeenCalledWith(id, opacity);
-      expect(useLightImageOpacity().lightImageOpacity(id)).toBe(opacity);
+      expect(useLightImageOpacity().imageLightOpacity(id)).toBe(opacity);
     });
   });
 });

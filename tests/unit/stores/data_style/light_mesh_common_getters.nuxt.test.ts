@@ -23,24 +23,24 @@ describe("light mesh getters", () => {
   test("the light edges width is the one of the mesh's light actor", () => {
     vi.spyOn(useHybridViewerStore(), "lineWidth").mockReturnValue(SIZE);
 
-    expect(useLightMeshEdgesWidth().lightMeshEdgesWidth(MESH)).toBe(SIZE);
+    expect(useLightMeshEdgesWidth().meshEdgesLightWidth(MESH)).toBe(SIZE);
   });
 
   test("the light points size is the one of the mesh's light actor", () => {
     vi.spyOn(useHybridViewerStore(), "pointSize").mockReturnValue(SIZE);
 
-    expect(useLightMeshPointsSize().lightMeshPointsSize(MESH)).toBe(SIZE);
+    expect(useLightMeshPointsSize().meshPointsLightSize(MESH)).toBe(SIZE);
   });
 
   test("the light mesh visibility is the one of its light actor", () => {
     vi.spyOn(useHybridViewerStore(), "visibility").mockReturnValue(false);
 
-    expect(useLightMeshBase().lightMeshVisibility(MESH)).toBe(false);
+    expect(useLightMeshBase().meshLightVisibility(MESH)).toBe(false);
   });
 
   test("the light mesh color is the one of its light actor", () => {
     vi.spyOn(useHybridViewerStore(), "meshColor").mockReturnValue(RED_RGB);
 
-    expect(useLightMeshBase().lightMeshColor(MESH)).toStrictEqual(RED_RGB);
+    expect(useLightMeshBase().meshLightColor(MESH)).toStrictEqual(RED_RGB);
   });
 });

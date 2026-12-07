@@ -34,7 +34,7 @@ describe("model points", () => {
       const size = 20;
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      const result = dataStyleStore.setModelPointsSize(id, size);
+      const result = dataStyleStore.setModelPointsRemoteSize(id, size);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -50,7 +50,7 @@ describe("model points", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.modelPointsSize(id)).toBe(size);
+      expect(dataStyleStore.modelPointsRemoteSize(id)).toBe(size);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -58,11 +58,11 @@ describe("model points", () => {
       const size = 20;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setPointSize");
 
-      await useDataStyleStore().setModelPointsSize(id, size);
+      await useDataStyleStore().setModelPointsRemoteSize(id, size);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, size);
-      expect(useLightModelPointsSize().lightModelPointsSize(id)).toBe(size);
+      expect(useLightModelPointsSize().modelPointsLightSize(id)).toBe(size);
     });
   });
 });

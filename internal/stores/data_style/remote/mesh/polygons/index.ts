@@ -27,27 +27,27 @@ function handleMeshPolygonsVertexColoring(
   meshId: MeshId,
   vertexAttributeStyle: ReturnType<typeof useRemoteMeshPolygonsVertexAttributeStyle>,
 ): Promise<unknown> | undefined {
-  const name = vertexAttributeStyle.meshPolygonsVertexAttributeName(meshId);
-  const item = vertexAttributeStyle.meshPolygonsVertexAttributeItem(meshId);
-  const [minimum, maximum] = vertexAttributeStyle.meshPolygonsVertexAttributeRange(meshId);
-  const colorMap = vertexAttributeStyle.meshPolygonsVertexAttributeColorMap(meshId);
-  const no_data_color = vertexAttributeStyle.meshPolygonsVertexAttributeNoDataColor(meshId);
+  const name = vertexAttributeStyle.meshPolygonsRemoteVertexAttributeName(meshId);
+  const item = vertexAttributeStyle.meshPolygonsRemoteVertexAttributeItem(meshId);
+  const [minimum, maximum] = vertexAttributeStyle.meshPolygonsRemoteVertexAttributeRange(meshId);
+  const colorMap = vertexAttributeStyle.meshPolygonsRemoteVertexAttributeColorMap(meshId);
+  const no_data_color = vertexAttributeStyle.meshPolygonsRemoteVertexAttributeNoDataColor(meshId);
   const vertex_attribute = { name, item, minimum, maximum, colorMap, no_data_color };
   if (!isAttributeValid(vertex_attribute)) {
     return undefined;
   }
-  return vertexAttributeStyle.setMeshPolygonsVertexAttribute(meshId, vertex_attribute);
+  return vertexAttributeStyle.setMeshPolygonsRemoteVertexAttribute(meshId, vertex_attribute);
 }
 
 function handleMeshPolygonsPolygonColoring(
   meshId: MeshId,
   polygonAttributeStyle: ReturnType<typeof useRemoteMeshPolygonsPolygonAttributeStyle>,
 ): Promise<unknown> | undefined {
-  const name = polygonAttributeStyle.meshPolygonsPolygonAttributeName(meshId);
-  const item = polygonAttributeStyle.meshPolygonsPolygonAttributeItem(meshId);
-  const [minimum, maximum] = polygonAttributeStyle.meshPolygonsPolygonAttributeRange(meshId);
-  const colorMap = polygonAttributeStyle.meshPolygonsPolygonAttributeColorMap(meshId);
-  const no_data_color = polygonAttributeStyle.meshPolygonsPolygonAttributeNoDataColor(meshId);
+  const name = polygonAttributeStyle.meshPolygonsRemotePolygonAttributeName(meshId);
+  const item = polygonAttributeStyle.meshPolygonsRemotePolygonAttributeItem(meshId);
+  const [minimum, maximum] = polygonAttributeStyle.meshPolygonsRemotePolygonAttributeRange(meshId);
+  const colorMap = polygonAttributeStyle.meshPolygonsRemotePolygonAttributeColorMap(meshId);
+  const no_data_color = polygonAttributeStyle.meshPolygonsRemotePolygonAttributeNoDataColor(meshId);
   const polygon_attribute = {
     name,
     item,
@@ -59,31 +59,31 @@ function handleMeshPolygonsPolygonColoring(
   if (!isAttributeValid(polygon_attribute)) {
     return undefined;
   }
-  return polygonAttributeStyle.setMeshPolygonsPolygonAttribute(meshId, polygon_attribute);
+  return polygonAttributeStyle.setMeshPolygonsRemotePolygonAttribute(meshId, polygon_attribute);
 }
 
-async function applyMeshPolygonsActiveColoring(
+async function applyMeshPolygonsRemoteActiveColoring(
   meshId: MeshId,
   type: ColoringType | undefined,
   deps: MeshPolygonsActiveColoringDeps,
 ): Promise<unknown> {
-  await deps.commonStyle.mutateMeshPolygonsStyle(meshId, {
+  await deps.commonStyle.mutateMeshPolygonsRemoteStyle(meshId, {
     coloring: { active: type },
   });
   if (type === "constant") {
-    const result = await whenDefined(deps.colorStyle.meshPolygonsColor(meshId), async (value) => {
-      const applied = await deps.colorStyle.setMeshPolygonsColor(meshId, value);
+    const result = await whenDefined(deps.colorStyle.meshPolygonsRemoteColor(meshId), async (value) => {
+      const applied = await deps.colorStyle.setMeshPolygonsRemoteColor(meshId, value);
       return applied;
     });
     return result;
   }
   if (type === "textures") {
-    const textures = deps.texturesStyle.meshPolygonsTextures(meshId);
+    const textures = deps.texturesStyle.meshPolygonsRemoteTextures(meshId);
     // The viewer requires at least one texture: nothing to apply until one is picked.
     if (textures === undefined || textures.length === 0) {
       return undefined;
     }
-    const result = await deps.texturesStyle.setMeshPolygonsTextures(meshId, textures);
+    const result = await deps.texturesStyle.setMeshPolygonsRemoteTextures(meshId, textures);
     return result;
   }
   if (type === "vertex") {
@@ -97,46 +97,46 @@ async function applyMeshPolygonsActiveColoring(
   throw new Error(`Unknown mesh polygons coloring type: ${type}`);
 }
 
-async function setMeshPolygonsActiveColoring(
+async function setMeshPolygonsRemoteActiveColoring(
   meshId: MeshId,
   type: ColoringType | undefined,
   deps: MeshPolygonsActiveColoringDeps,
 ): Promise<unknown> {
-  const result = await applyMeshPolygonsActiveColoring(meshId, type, deps);
+  const result = await applyMeshPolygonsRemoteActiveColoring(meshId, type, deps);
   if (type !== "constant") {
     // Attribute and textures colorings keep the actor opacity: restore the stored one
-    await whenDefined(deps.colorStyle.meshPolygonsOpacity(meshId), async (value) => {
-      const applied = await deps.colorStyle.setMeshPolygonsOpacity(meshId, value);
+    await whenDefined(deps.colorStyle.meshPolygonsRemoteOpacity(meshId), async (value) => {
+      const applied = await deps.colorStyle.setMeshPolygonsRemoteOpacity(meshId, value);
       return applied;
     });
   }
   return result;
 }
 
-async function applyMeshPolygonsStyle(
+async function applyMeshPolygonsRemoteStyle(
   meshId: MeshId,
   visibilityStyle: ReturnType<typeof useRemoteMeshPolygonsVisibilityStyle>,
   activeColoringType: ColoringType | undefined,
   deps: MeshPolygonsActiveColoringDeps,
 ): Promise<unknown[]> {
   const result = await Promise.all([
-    whenDefined(visibilityStyle.meshPolygonsVisibility(meshId), async (value) => {
-      const applied = await visibilityStyle.setMeshPolygonsVisibility(meshId, value);
+    whenDefined(visibilityStyle.meshPolygonsRemoteVisibility(meshId), async (value) => {
+      const applied = await visibilityStyle.setMeshPolygonsRemoteVisibility(meshId, value);
       return applied;
     }),
-    setMeshPolygonsActiveColoring(meshId, activeColoringType, deps),
+    setMeshPolygonsRemoteActiveColoring(meshId, activeColoringType, deps),
   ]);
   return result;
 }
 
 type UseMeshPolygonsStyleReturn = ReturnType<typeof useRemoteMeshPolygonsCommonStyle> & {
-  meshPolygonsColoring: (meshId: MeshId) => StyleValues;
-  meshPolygonsActiveColoring: (meshId: MeshId) => ColoringType | undefined;
-  setMeshPolygonsActiveColoring: (
+  meshPolygonsRemoteColoring: (meshId: MeshId) => StyleValues;
+  meshPolygonsRemoteActiveColoring: (meshId: MeshId) => ColoringType | undefined;
+  setMeshPolygonsRemoteActiveColoring: (
     meshId: MeshId,
     type: ColoringType | undefined,
   ) => Promise<unknown>;
-  applyMeshPolygonsStyle: (meshId: MeshId) => Promise<unknown[]>;
+  applyMeshPolygonsRemoteStyle: (meshId: MeshId) => Promise<unknown[]>;
 } & ReturnType<typeof useRemoteMeshPolygonsVisibilityStyle> &
   ReturnType<typeof useRemoteMeshPolygonsColorStyle> &
   ReturnType<typeof useRemoteMeshPolygonsTexturesStyle> &
@@ -145,7 +145,7 @@ type UseMeshPolygonsStyleReturn = ReturnType<typeof useRemoteMeshPolygonsCommonS
 
 export function useRemoteMeshPolygonsStyle(): UseMeshPolygonsStyleReturn {
   const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle();
-  const meshPolygonsVisibility = useRemoteMeshPolygonsVisibilityStyle();
+  const meshPolygonsRemoteVisibility = useRemoteMeshPolygonsVisibilityStyle();
   const meshPolygonsColorStyle = useRemoteMeshPolygonsColorStyle();
   const meshPolygonsTexturesStore = useRemoteMeshPolygonsTexturesStyle();
   const meshPolygonsVertexAttributeStyle = useRemoteMeshPolygonsVertexAttributeStyle();
@@ -159,28 +159,28 @@ export function useRemoteMeshPolygonsStyle(): UseMeshPolygonsStyleReturn {
     polygonAttributeStyle: meshPolygonsPolygonAttributeStyle,
   };
 
-  function meshPolygonsColoring(meshId: MeshId): StyleValues {
-    return meshPolygonsCommonStyle.meshPolygonsColoring(meshId);
+  function meshPolygonsRemoteColoring(meshId: MeshId): StyleValues {
+    return meshPolygonsCommonStyle.meshPolygonsRemoteColoring(meshId);
   }
 
-  function meshPolygonsActiveColoring(meshId: MeshId): ColoringType | undefined {
+  function meshPolygonsRemoteActiveColoring(meshId: MeshId): ColoringType | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.active is defined as string in the data style schema.
-    return meshPolygonsColoring(meshId).active as ColoringType | undefined;
+    return meshPolygonsRemoteColoring(meshId).active as ColoringType | undefined;
   }
 
-  async function boundSetMeshPolygonsActiveColoring(
+  async function boundSetMeshPolygonsRemoteActiveColoring(
     meshId: MeshId,
     type: ColoringType | undefined,
   ): Promise<unknown> {
-    const result = await setMeshPolygonsActiveColoring(meshId, type, activeColoringDeps);
+    const result = await setMeshPolygonsRemoteActiveColoring(meshId, type, activeColoringDeps);
     return result;
   }
 
-  async function boundApplyMeshPolygonsStyle(meshId: MeshId): Promise<unknown[]> {
-    const result = await applyMeshPolygonsStyle(
+  async function boundApplyMeshPolygonsRemoteStyle(meshId: MeshId): Promise<unknown[]> {
+    const result = await applyMeshPolygonsRemoteStyle(
       meshId,
-      meshPolygonsVisibility,
-      meshPolygonsActiveColoring(meshId),
+      meshPolygonsRemoteVisibility,
+      meshPolygonsRemoteActiveColoring(meshId),
       activeColoringDeps,
     );
     return result;
@@ -188,11 +188,11 @@ export function useRemoteMeshPolygonsStyle(): UseMeshPolygonsStyleReturn {
 
   return {
     ...meshPolygonsCommonStyle,
-    meshPolygonsColoring,
-    meshPolygonsActiveColoring,
-    setMeshPolygonsActiveColoring: boundSetMeshPolygonsActiveColoring,
-    applyMeshPolygonsStyle: boundApplyMeshPolygonsStyle,
-    ...meshPolygonsVisibility,
+    meshPolygonsRemoteColoring,
+    meshPolygonsRemoteActiveColoring,
+    setMeshPolygonsRemoteActiveColoring: boundSetMeshPolygonsRemoteActiveColoring,
+    applyMeshPolygonsRemoteStyle: boundApplyMeshPolygonsRemoteStyle,
+    ...meshPolygonsRemoteVisibility,
     ...meshPolygonsColorStyle,
     ...meshPolygonsTexturesStore,
     ...meshPolygonsVertexAttributeStyle,

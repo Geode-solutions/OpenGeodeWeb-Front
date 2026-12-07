@@ -4,10 +4,10 @@ import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/remote/attribute_types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useModelCornersColor } from "./color";
-import { useModelCornersVertexAttribute } from "./vertex";
-import { useModelCornersVisibility } from "./visibility";
+import { useRemoteModelCornersColor } from "./color";
 import { useRemoteModelCornersCommonStyle } from "./common";
+import { useRemoteModelCornersVertexAttribute } from "./vertex";
+import { useRemoteModelCornersVisibility } from "./visibility";
 
 interface ColorGroup {
   color: ColorRGBA | undefined;
@@ -18,39 +18,39 @@ interface AttributeGroup extends ValidAttributeInput {
   cornerIds: NonEmptyArray<CornerId>;
 }
 
-async function setModelCornersDefaultStyle(_id: ModelId): Promise<void> {
+async function setModelCornersRemoteDefaultStyle(_id: ModelId): Promise<void> {
   // Placeholder
 }
 
 type ModelCornersStyleApi = ReturnType<typeof useRemoteModelCornersCommonStyle> &
-  ReturnType<typeof useModelCornersVisibility> &
-  ReturnType<typeof useModelCornersColor> &
-  ReturnType<typeof useModelCornersVertexAttribute> & {
-    applyModelCornersStyle: (modelId: ModelId) => Promise<void>;
-    setModelCornersDefaultStyle: (modelId: ModelId) => Promise<void>;
+  ReturnType<typeof useRemoteModelCornersVisibility> &
+  ReturnType<typeof useRemoteModelCornersColor> &
+  ReturnType<typeof useRemoteModelCornersVertexAttribute> & {
+    applyModelCornersRemoteStyle: (modelId: ModelId) => Promise<void>;
+    setModelCornersRemoteDefaultStyle: (modelId: ModelId) => Promise<void>;
   };
 
 export function useRemoteModelCornersStyle(): ModelCornersStyleApi {
   const dataStore = useDataStore();
   const modelCommonStyle = useRemoteModelCornersCommonStyle();
-  const modelVisibilityStyle = useModelCornersVisibility();
-  const modelColorStyle = useModelCornersColor();
-  const modelCornersVertexAttribute = useModelCornersVertexAttribute();
+  const modelVisibilityStyle = useRemoteModelCornersVisibility();
+  const modelColorStyle = useRemoteModelCornersColor();
+  const modelCornersVertexAttribute = useRemoteModelCornersVertexAttribute();
 
-  async function applyModelCornersVisibilityStyle(
+  async function applyModelCornersRemoteVisibilityStyle(
     modelId: ModelId,
     cornerIds: CornerId[],
   ): Promise<unknown[]> {
     const visibilityGroups: Record<string, CornerId[]> = {};
     for (const cornerId of cornerIds) {
-      const style = modelCommonStyle.modelCornerStyle(modelId, cornerId);
+      const style = modelCommonStyle.modelCornerRemoteStyle(modelId, cornerId);
       const visibility = String(style.visibility);
       visibilityGroups[visibility] ??= [];
       visibilityGroups[visibility].push(cornerId);
     }
     const results = await Promise.all(
       Object.entries(visibilityGroups).map(async ([visibility, ids]) => {
-        const result = await modelVisibilityStyle.setModelCornersVisibility(
+        const result = await modelVisibilityStyle.setModelCornersRemoteVisibility(
           modelId,
           ids,
           visibility === "true",
@@ -67,7 +67,7 @@ export function useRemoteModelCornersStyle(): ModelCornersStyleApi {
   ): Record<string, CornerId[]> {
     const activeColoringGroups: Record<string, CornerId[]> = {};
     for (const cornerId of cornerIds) {
-      const activeColoring = String(modelColorStyle.modelCornerActiveColoring(modelId, cornerId));
+      const activeColoring = String(modelColorStyle.modelCornerRemoteActiveColoring(modelId, cornerId));
       activeColoringGroups[activeColoring] ??= [];
       activeColoringGroups[activeColoring].push(cornerId);
     }
@@ -77,13 +77,13 @@ export function useRemoteModelCornersStyle(): ModelCornersStyleApi {
   function applyConstantColoring(modelId: ModelId, typeCornerIds: CornerId[]): Promise<unknown>[] {
     const colorGroups: Record<string, ColorGroup> = {};
     for (const cornerId of typeCornerIds) {
-      const color = modelColorStyle.modelCornerColor(modelId, cornerId);
+      const color = modelColorStyle.modelCornerRemoteColor(modelId, cornerId);
       const color_key = JSON.stringify(color);
       colorGroups[color_key] ??= { color, cornerIds: [] };
       colorGroups[color_key].cornerIds.push(cornerId);
     }
     return Object.values(colorGroups).map(async ({ color, cornerIds }) => {
-      const result = await modelColorStyle.setModelCornersColor(
+      const result = await modelColorStyle.setModelCornersRemoteColor(
         modelId,
         cornerIds,
         color,
@@ -99,17 +99,17 @@ export function useRemoteModelCornersStyle(): ModelCornersStyleApi {
   ): Record<string, AttributeGroup> {
     const vertexGroups: Record<string, AttributeGroup> = {};
     for (const cornerId of cornerIds) {
-      const name = modelCornersVertexAttribute.modelCornersVertexAttributeName(modelId, cornerId);
-      const item = modelCornersVertexAttribute.modelCornersVertexAttributeItem(modelId, cornerId);
-      const [minimum, maximum] = modelCornersVertexAttribute.modelCornersVertexAttributeRange(
+      const name = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeName(modelId, cornerId);
+      const item = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeItem(modelId, cornerId);
+      const [minimum, maximum] = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeRange(
         modelId,
         cornerId,
       );
-      const colorMap = modelCornersVertexAttribute.modelCornersVertexAttributeColorMap(
+      const colorMap = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeColorMap(
         modelId,
         cornerId,
       );
-      const no_data_color = modelCornersVertexAttribute.modelCornersVertexAttributeNoDataColor(
+      const no_data_color = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeNoDataColor(
         modelId,
         cornerId,
       );
@@ -139,7 +139,7 @@ export function useRemoteModelCornersStyle(): ModelCornersStyleApi {
     const vertexGroups = groupCornersByVertexAttribute(modelId, typeCornerIds);
     return Object.values(vertexGroups).map(
       async ({ name, item, minimum, maximum, colorMap, no_data_color, cornerIds }) => {
-        const result = await modelCornersVertexAttribute.setModelCornersVertexAttribute(
+        const result = await modelCornersVertexAttribute.setModelCornersRemoteVertexAttribute(
           modelId,
           cornerIds,
           {
@@ -156,7 +156,7 @@ export function useRemoteModelCornersStyle(): ModelCornersStyleApi {
     );
   }
 
-  async function applyModelCornersColoringStyle(
+  async function applyModelCornersRemoteColoringStyle(
     modelId: ModelId,
     cornerIds: CornerId[],
   ): Promise<unknown[]> {
@@ -169,7 +169,7 @@ export function useRemoteModelCornersStyle(): ModelCornersStyleApi {
         coloringPromises.push(...applyConstantColoring(modelId, typeCornerIds));
       } else if (type === "random") {
         coloringPromises.push(
-          modelColorStyle.setModelCornersColor(modelId, typeCornerIds, undefined, "random"),
+          modelColorStyle.setModelCornersRemoteColor(modelId, typeCornerIds, undefined, "random"),
         );
       } else if (type === "vertex") {
         coloringPromises.push(...applyVertexColoring(modelId, typeCornerIds));
@@ -180,21 +180,21 @@ export function useRemoteModelCornersStyle(): ModelCornersStyleApi {
     return results;
   }
 
-  async function applyModelCornersStyle(modelId: ModelId): Promise<void> {
+  async function applyModelCornersRemoteStyle(modelId: ModelId): Promise<void> {
     const cornerIds = await dataStore.getCornersGeodeIds(modelId);
     if (cornerIds.length === 0) {
       return;
     }
 
     await Promise.all([
-      applyModelCornersVisibilityStyle(modelId, cornerIds),
-      applyModelCornersColoringStyle(modelId, cornerIds),
+      applyModelCornersRemoteVisibilityStyle(modelId, cornerIds),
+      applyModelCornersRemoteColoringStyle(modelId, cornerIds),
     ]);
   }
 
   return {
-    applyModelCornersStyle,
-    setModelCornersDefaultStyle,
+    applyModelCornersRemoteStyle,
+    setModelCornersRemoteDefaultStyle,
     ...modelCommonStyle,
     ...modelVisibilityStyle,
     ...modelColorStyle,

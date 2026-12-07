@@ -29,54 +29,54 @@ describe("light mesh element getters", () => {
   test("the light cells color is the one of the mesh's light actor", () => {
     vi.spyOn(useHybridViewerStore(), "meshColor").mockReturnValue(RED_RGB);
 
-    expect(useLightMeshCellsColor().lightMeshCellsColor(MESH)).toStrictEqual(RED_RGB);
+    expect(useLightMeshCellsColor().meshCellsLightColor(MESH)).toStrictEqual(RED_RGB);
   });
 
   test("the light cells opacity is the one of the mesh's light actor", () => {
     vi.spyOn(useHybridViewerStore(), "opacity").mockReturnValue(OPACITY);
 
-    expect(useLightMeshCellsOpacity().lightMeshCellsOpacity(MESH)).toBe(OPACITY);
+    expect(useLightMeshCellsOpacity().meshCellsLightOpacity(MESH)).toBe(OPACITY);
   });
 
   test("the light cells visibility is the one of the mesh's light actor", () => {
     vi.spyOn(useHybridViewerStore(), "visibility").mockReturnValue(false);
 
-    expect(useLightMeshCellsVisibility().lightMeshCellsVisibility(MESH)).toBe(false);
+    expect(useLightMeshCellsVisibility().meshCellsLightVisibility(MESH)).toBe(false);
   });
 
   test("the light polygons color is the one of the mesh's light actor", () => {
     vi.spyOn(useHybridViewerStore(), "meshColor").mockReturnValue(RED_RGB);
 
-    expect(useLightMeshPolygonsColor().lightMeshPolygonsColor(MESH)).toStrictEqual(RED_RGB);
+    expect(useLightMeshPolygonsColor().meshPolygonsLightColor(MESH)).toStrictEqual(RED_RGB);
   });
 
   test("the light polygons opacity is the one of the mesh's light actor", () => {
     vi.spyOn(useHybridViewerStore(), "opacity").mockReturnValue(OPACITY);
 
-    expect(useLightMeshPolygonsOpacity().lightMeshPolygonsOpacity(MESH)).toBe(OPACITY);
+    expect(useLightMeshPolygonsOpacity().meshPolygonsLightOpacity(MESH)).toBe(OPACITY);
   });
 
   test("the light polygons visibility is the one of the mesh's light actor", () => {
     vi.spyOn(useHybridViewerStore(), "visibility").mockReturnValue(false);
 
-    expect(useLightMeshPolygonsVisibility().lightMeshPolygonsVisibility(MESH)).toBe(false);
+    expect(useLightMeshPolygonsVisibility().meshPolygonsLightVisibility(MESH)).toBe(false);
   });
 
   test("the light polyhedra color is the one of the mesh's light actor", () => {
     vi.spyOn(useHybridViewerStore(), "meshColor").mockReturnValue(RED_RGB);
 
-    expect(useLightMeshPolyhedraColor().lightMeshPolyhedraColor(MESH)).toStrictEqual(RED_RGB);
+    expect(useLightMeshPolyhedraColor().meshPolyhedraLightColor(MESH)).toStrictEqual(RED_RGB);
   });
 
   test("the light polyhedra opacity is the one of the mesh's light actor", () => {
     vi.spyOn(useHybridViewerStore(), "opacity").mockReturnValue(OPACITY);
 
-    expect(useLightMeshPolyhedraOpacity().lightMeshPolyhedraOpacity(MESH)).toBe(OPACITY);
+    expect(useLightMeshPolyhedraOpacity().meshPolyhedraLightOpacity(MESH)).toBe(OPACITY);
   });
 
   test("the light polyhedra visibility is the one of the mesh's light actor", () => {
     vi.spyOn(useHybridViewerStore(), "visibility").mockReturnValue(false);
 
-    expect(useLightMeshPolyhedraVisibility().lightMeshPolyhedraVisibility(MESH)).toBe(false);
+    expect(useLightMeshPolyhedraVisibility().meshPolyhedraLightVisibility(MESH)).toBe(false);
   });
 });

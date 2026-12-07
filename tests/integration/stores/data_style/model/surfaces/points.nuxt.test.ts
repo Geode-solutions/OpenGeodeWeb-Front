@@ -43,8 +43,8 @@ describe("model surfaces points", () => {
       const block_ids = await dataStore.getMeshComponentsViewerIds(id, surface_ids);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelSurfacesPointsVisibility(id, surface_ids, true);
-      await dataStyleStore.setModelSurfacesPointsSize(id, surface_ids, POINTS_SIZE);
+      await dataStyleStore.setModelSurfacesPointsRemoteVisibility(id, surface_ids, true);
+      await dataStyleStore.setModelSurfacesPointsRemoteSize(id, surface_ids, POINTS_SIZE);
       await sleep(SLEEP_MS);
 
       expect(spy).toHaveBeenCalledWith(
@@ -69,8 +69,8 @@ describe("model surfaces points", () => {
       );
 
       for (const surface_id of surface_ids) {
-        expect(dataStyleStore.modelSurfacePointsVisibility(id, surface_id)).toBe(true);
-        expect(dataStyleStore.modelSurfacePointsSize(id, surface_id)).toBe(POINTS_SIZE);
+        expect(dataStyleStore.modelSurfacePointsRemoteVisibility(id, surface_id)).toBe(true);
+        expect(dataStyleStore.modelSurfacePointsRemoteSize(id, surface_id)).toBe(POINTS_SIZE);
       }
 
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -89,7 +89,7 @@ describe("model surfaces points", () => {
       const color = { red: 255, green: 0, blue: 0, alpha: 0.5 };
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelSurfacesPointsColor(id, [surface_id], color);
+      await dataStyleStore.setModelSurfacesPointsRemoteColor(id, [surface_id], color);
       await sleep(SLEEP_MS);
 
       expect(spy).toHaveBeenCalledWith(
@@ -99,8 +99,8 @@ describe("model surfaces points", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.modelSurfacePointsColor(id, surface_id)).toStrictEqual(color);
-      expect(dataStyleStore.modelSurfacePointsActiveColoring(id, surface_id)).toBe("constant");
+      expect(dataStyleStore.modelSurfacePointsRemoteColor(id, surface_id)).toStrictEqual(color);
+      expect(dataStyleStore.modelSurfacePointsRemoteActiveColoring(id, surface_id)).toBe("constant");
     },
     TEST_TIMEOUT_MS,
   );
@@ -115,11 +115,11 @@ describe("model surfaces points", () => {
       const block_ids = await dataStore.getMeshComponentsViewerIds(id, surfaceIds);
       const name = "points";
       const colorMap = "batlow";
-      await dataStyleStore.setModelSurfacesPointsVertexAttributeName(id, surfaceIds, name);
-      await dataStyleStore.setModelSurfacesPointsVertexAttributeColorMap(id, surfaceIds, colorMap);
+      await dataStyleStore.setModelSurfacesPointsRemoteVertexAttributeName(id, surfaceIds, name);
+      await dataStyleStore.setModelSurfacesPointsRemoteVertexAttributeColorMap(id, surfaceIds, colorMap);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelSurfacesPointsVertexAttributeRange(
+      await dataStyleStore.setModelSurfacesPointsRemoteVertexAttributeRange(
         id,
         surfaceIds,
         MINIMUM_RANGE,
@@ -147,8 +147,8 @@ describe("model surfaces points", () => {
 
       const surface_id = firstElement(surfaceIds);
 
-      expect(dataStyleStore.modelSurfacePointsActiveColoring(id, surface_id)).toBe("vertex");
-      expect(dataStyleStore.modelSurfacePointsVertexAttributeName(id, surface_id)).toBe(name);
+      expect(dataStyleStore.modelSurfacePointsRemoteActiveColoring(id, surface_id)).toBe("vertex");
+      expect(dataStyleStore.modelSurfacePointsRemoteVertexAttributeName(id, surface_id)).toBe(name);
     },
     TEST_TIMEOUT_MS,
   );
@@ -159,10 +159,10 @@ describe("model surfaces points", () => {
       const dataStyleStore = useDataStyleStore();
       const dataStore = useDataStore();
       const surface_id = firstElement(await dataStore.getSurfacesGeodeIds(id));
-      await dataStyleStore.setModelPointsVisibility(id, false);
+      await dataStyleStore.setModelPointsRemoteVisibility(id, false);
       await sleep(SLEEP_MS);
 
-      expect(dataStyleStore.modelSurfacePointsVisibility(id, surface_id)).toBe(false);
+      expect(dataStyleStore.modelSurfacePointsRemoteVisibility(id, surface_id)).toBe(false);
     },
     TEST_TIMEOUT_MS,
   );

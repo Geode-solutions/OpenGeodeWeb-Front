@@ -11,7 +11,7 @@ import {
 } from "@ogw_tests/unit/helpers/image_style";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useRemoteImageStyle } from "@ogw_internal/stores/data_style/remote/image/index";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -39,17 +39,17 @@ describe("image style", () => {
 
   test("applying a style holding only its data_id applies nothing", async () => {
     const request = mockViewer();
-    await useDataStyleState().mutateStyle(imageId, {});
+    await useRemoteDataStyleState().mutateStyle(imageId, {});
 
-    await expect(useRemoteImageStyle().applyImageStyle(imageId)).resolves.toStrictEqual([]);
+    await expect(useRemoteImageStyle().applyImageRemoteStyle(imageId)).resolves.toStrictEqual([]);
     expect(request).not.toHaveBeenCalled();
   });
 
   test("an unknown style key is refused", async () => {
     mockViewer();
-    await useDataStyleState().mutateStyle(imageId, { points: {} });
+    await useRemoteDataStyleState().mutateStyle(imageId, { points: {} });
 
-    await expect(useRemoteImageStyle().applyImageStyle(imageId)).rejects.toThrow(
+    await expect(useRemoteImageStyle().applyImageRemoteStyle(imageId)).rejects.toThrow(
       "Unknown image key: points",
     );
   });
@@ -59,25 +59,25 @@ describe("image style", () => {
     const setVisibility = mockHybridVisibility();
     const imageStyle = useRemoteImageStyle();
 
-    await imageStyle.setImageVisibility(imageId, visibility);
+    await imageStyle.setImageRemoteVisibility(imageId, visibility);
 
     expect(sentRequests(request)).toStrictEqual([
       { schema: image_schemas.visibility, params: { id: imageId, visibility } },
     ]);
     expect(setVisibility).toHaveBeenCalledWith(imageId, visibility);
-    expect(imageStyle.imageVisibility(imageId)).toBe(visibility);
+    expect(imageStyle.imageRemoteVisibility(imageId)).toBe(visibility);
   });
 
   test.each([0, HALF_OPACITY, 1])("opacity %s is sent and stored", async (opacity) => {
     const request = mockViewer();
     const imageStyle = useRemoteImageStyle();
 
-    await imageStyle.setImageOpacity(imageId, opacity);
+    await imageStyle.setImageRemoteOpacity(imageId, opacity);
 
     expect(sentRequests(request)).toStrictEqual([
       { schema: image_schemas.opacity, params: { id: imageId, opacity } },
     ]);
-    expect(imageStyle.imageOpacity(imageId)).toBe(opacity);
+    expect(imageStyle.imageRemoteOpacity(imageId)).toBe(opacity);
   });
 
   test("a failed request leaves the style unchanged", async () => {
@@ -85,21 +85,21 @@ describe("image style", () => {
     viewerStore.request = mockAs<typeof viewerStore.request>(
       vi.fn<() => Promise<never>>().mockRejectedValue(new Error("viewer down")),
     );
-    await useDataStyleState().mutateStyle(imageId, { visibility: true, opacity: 1 });
+    await useRemoteDataStyleState().mutateStyle(imageId, { visibility: true, opacity: 1 });
     const imageStyle = useRemoteImageStyle();
 
-    await expect(imageStyle.setImageOpacity(imageId, LOW_OPACITY)).rejects.toThrow("viewer down");
-    await expect(imageStyle.setImageVisibility(imageId, false)).rejects.toThrow("viewer down");
-    expect(imageStyle.imageOpacity(imageId)).toBe(1);
-    expect(imageStyle.imageVisibility(imageId)).toBe(true);
+    await expect(imageStyle.setImageRemoteOpacity(imageId, LOW_OPACITY)).rejects.toThrow("viewer down");
+    await expect(imageStyle.setImageRemoteVisibility(imageId, false)).rejects.toThrow("viewer down");
+    expect(imageStyle.imageRemoteOpacity(imageId)).toBe(1);
+    expect(imageStyle.imageRemoteVisibility(imageId)).toBe(true);
   });
 
   test("applying the stored style sends its visibility and opacity", async () => {
     const request = mockViewer();
     mockHybridVisibility();
-    await useDataStyleState().mutateStyle(imageId, { visibility: false, opacity: STORED_OPACITY });
+    await useRemoteDataStyleState().mutateStyle(imageId, { visibility: false, opacity: STORED_OPACITY });
 
-    await useRemoteImageStyle().applyImageStyle(imageId);
+    await useRemoteImageStyle().applyImageRemoteStyle(imageId);
 
     const sent = sentRequests(request);
 

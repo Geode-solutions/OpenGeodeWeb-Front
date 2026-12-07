@@ -31,8 +31,8 @@ describe("mesh polygons vertex time series", () => {
     const dataStyleStore = useDataStyleStore();
     const viewerStore = useViewerStore();
     const spy = vi.spyOn(viewerStore, "request");
-    await dataStyleStore.setMeshPolygonsVertexAttribute(id, vertex_attribute);
-    await dataStyleStore.setMeshPolygonsVertexAttributeTimeStep(id, LAST_TIME_STEP);
+    await dataStyleStore.setMeshPolygonsRemoteVertexAttribute(id, vertex_attribute);
+    await dataStyleStore.setMeshPolygonsRemoteVertexAttributeTimeStep(id, LAST_TIME_STEP);
     const params = {
       id,
       name: `${vertex_attribute.name}@${LAST_TIME_STEP}`,
@@ -44,15 +44,15 @@ describe("mesh polygons vertex time series", () => {
     };
 
     expect(spy).toHaveBeenCalledWith({ schema, params });
-    expect(dataStyleStore.meshPolygonsVertexAttributeTimeStep(id)).toBe(LAST_TIME_STEP);
+    expect(dataStyleStore.meshPolygonsRemoteVertexAttributeTimeStep(id)).toBe(LAST_TIME_STEP);
   });
 
   test("keeps the range when the time step changes", async () => {
     const dataStyleStore = useDataStyleStore();
-    await dataStyleStore.setMeshPolygonsVertexAttributeRange(id, MINIMUM_RANGE, MAXIMUM_RANGE);
-    await dataStyleStore.setMeshPolygonsVertexAttributeTimeStep(id, 1);
+    await dataStyleStore.setMeshPolygonsRemoteVertexAttributeRange(id, MINIMUM_RANGE, MAXIMUM_RANGE);
+    await dataStyleStore.setMeshPolygonsRemoteVertexAttributeTimeStep(id, 1);
 
-    expect(dataStyleStore.meshPolygonsVertexAttributeRange(id)).toStrictEqual([
+    expect(dataStyleStore.meshPolygonsRemoteVertexAttributeRange(id)).toStrictEqual([
       MINIMUM_RANGE,
       MAXIMUM_RANGE,
     ]);
@@ -61,9 +61,9 @@ describe("mesh polygons vertex time series", () => {
   test("keeps the time step when styles are re-applied", async () => {
     const dataStyleStore = useDataStyleStore();
     const viewerStore = useViewerStore();
-    await dataStyleStore.setMeshPolygonsActiveColoring(id, "vertex");
+    await dataStyleStore.setMeshPolygonsRemoteActiveColoring(id, "vertex");
     const spy = vi.spyOn(viewerStore, "request");
-    await dataStyleStore.applyMeshPolygonsStyle(id);
+    await dataStyleStore.applyMeshPolygonsRemoteStyle(id);
     const params = {
       id,
       name: `${vertex_attribute.name}@1`,
@@ -80,10 +80,10 @@ describe("mesh polygons vertex time series", () => {
   test("shares the time step between cards showing the same series", async () => {
     const dataStyleStore = useDataStyleStore();
     const viewerStore = useViewerStore();
-    await dataStyleStore.setMeshPointsVertexAttribute(id, { ...vertex_attribute });
-    await dataStyleStore.setMeshPointsActiveColoring(id, "vertex");
+    await dataStyleStore.setMeshPointsRemoteVertexAttribute(id, { ...vertex_attribute });
+    await dataStyleStore.setMeshPointsRemoteActiveColoring(id, "vertex");
     const spy = vi.spyOn(viewerStore, "request");
-    await dataStyleStore.setMeshPolygonsVertexAttributeTimeStep(id, LAST_TIME_STEP);
+    await dataStyleStore.setMeshPolygonsRemoteVertexAttributeTimeStep(id, LAST_TIME_STEP);
     const pointsSchema = viewer_schemas.opengeodeweb_viewer.mesh.points.attribute.vertex.attribute;
     const params = {
       id,
@@ -96,14 +96,14 @@ describe("mesh polygons vertex time series", () => {
     };
 
     expect(spy).toHaveBeenCalledWith({ schema: pointsSchema, params });
-    expect(dataStyleStore.meshPointsVertexAttributeTimeStep(id)).toBe(LAST_TIME_STEP);
+    expect(dataStyleStore.meshPointsRemoteVertexAttributeTimeStep(id)).toBe(LAST_TIME_STEP);
   });
 
   test("sends the plain name for a non temporal attribute", async () => {
     const dataStyleStore = useDataStyleStore();
     const viewerStore = useViewerStore();
     const spy = vi.spyOn(viewerStore, "request");
-    await dataStyleStore.setMeshPolygonsVertexAttribute(id, {
+    await dataStyleStore.setMeshPolygonsRemoteVertexAttribute(id, {
       ...vertex_attribute,
       name: "points",
     });
@@ -118,6 +118,6 @@ describe("mesh polygons vertex time series", () => {
     };
 
     expect(spy).toHaveBeenCalledWith({ schema, params });
-    expect(dataStyleStore.meshPolygonsVertexAttributeTimeStep(id)).toBeUndefined();
+    expect(dataStyleStore.meshPolygonsRemoteVertexAttributeTimeStep(id)).toBeUndefined();
   });
 });

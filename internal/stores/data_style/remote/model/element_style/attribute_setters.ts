@@ -9,10 +9,10 @@ import type {
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { ElementStyleMutation } from "./types";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
-import type { useElementAttributeApply } from "./attribute_apply";
-import type { useElementAttributeMutations } from "./attribute_mutations";
-import type { useElementStyleGetters } from "./getters";
-import type { useElementStyleSetters } from "./setters";
+import type { useRemoteElementAttributeApply } from "./attribute_apply";
+import type { useRemoteElementAttributeMutations } from "./attribute_mutations";
+import type { useRemoteElementStyleGetters } from "./getters";
+import type { useRemoteElementStyleSetters } from "./setters";
 
 type ComponentIds = NonEmptyArray<ModelComponentId>;
 type AttributeSetter<Value> = (
@@ -36,15 +36,15 @@ interface ElementAttributeSetters {
 }
 
 interface ElementAttributeSettersSource {
-  getters: ReturnType<typeof useElementStyleGetters>;
+  getters: ReturnType<typeof useRemoteElementStyleGetters>;
   mutateElement: ElementStyleMutation;
-  setters: ReturnType<typeof useElementStyleSetters>;
-  applyVertexAttribute: ReturnType<typeof useElementAttributeApply>;
-  mutations: ReturnType<typeof useElementAttributeMutations>;
+  setters: ReturnType<typeof useRemoteElementStyleSetters>;
+  applyVertexAttribute: ReturnType<typeof useRemoteElementAttributeApply>;
+  mutations: ReturnType<typeof useRemoteElementAttributeMutations>;
 }
 
 // The coloring of components: constant, or by a vertex attribute
-export function useElementAttributeSetters({
+export function useRemoteElementAttributeSetters({
   getters,
   mutateElement,
   setters,

@@ -38,13 +38,13 @@ const {
     <ModelCardTabs v-model="activeTab" :tabs="tabs" />
 
     <div v-show="activeTab === 'model'">
-      <VisibilitySwitch data-testid="modelStyleVisibilitySwitch" v-model="modelVisibility" />
+      <VisibilitySwitch data-testid="modelStyleVisibilitySwitch" v-model="modelRemoteVisibility" />
     </div>
 
     <div v-if="!componentType && !componentId" v-show="activeTab === 'components'">
       <VisibilitySwitch
         data-testid="modelComponentsVisibilitySwitch"
-        v-model="modelComponentsVisibility"
+        v-model="modelComponentsRemoteVisibility"
       />
       <ViewerOptionsColoringTypeSelector
         :data-id="modelId"

@@ -32,7 +32,7 @@ describe("mesh points", () => {
       const viewerStore = useViewerStore();
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
-      const result = dataStyleStore.setMeshPointsColor(id, color);
+      const result = dataStyleStore.setMeshPointsRemoteColor(id, color);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -47,7 +47,7 @@ describe("mesh points", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.meshPointsColor(id)).toStrictEqual(color);
+      expect(dataStyleStore.meshPointsRemoteColor(id)).toStrictEqual(color);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -56,10 +56,10 @@ describe("mesh points", () => {
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setPointsColor");
 
-      await useDataStyleStore().setMeshPointsColor(id, color);
+      await useDataStyleStore().setMeshPointsRemoteColor(id, color);
 
       expect(lightSpy).toHaveBeenCalledWith(id, color);
-      expect(useLightMeshPointsColor().lightMeshPointsColor(id)).toStrictEqual(lightRgb(color));
+      expect(useLightMeshPointsColor().meshPointsLightColor(id)).toStrictEqual(lightRgb(color));
     });
   });
 });

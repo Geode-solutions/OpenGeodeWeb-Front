@@ -1,8 +1,8 @@
 import type { ElementStyleConfig, ElementStyleRequest } from "./types";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
-import type { useElementStyleGetters } from "./getters";
 import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
+import type { useRemoteElementStyleGetters } from "./getters";
 
 type ElementAttributeApply = (
   modelId: ModelId,
@@ -10,9 +10,9 @@ type ElementAttributeApply = (
 ) => Promise<unknown>;
 
 // Sends the vertex attribute coloring of components, as their first one has it, to the viewer
-export function useElementAttributeApply(
+export function useRemoteElementAttributeApply(
   { schemas }: ElementStyleConfig,
-  getters: ReturnType<typeof useElementStyleGetters>,
+  getters: ReturnType<typeof useRemoteElementStyleGetters>,
   requestElement: ElementStyleRequest,
 ): ElementAttributeApply {
   const { seriesArrayName } = useRemoteAttributeTimeStepStyle();

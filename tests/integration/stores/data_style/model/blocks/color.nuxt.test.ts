@@ -38,7 +38,7 @@ describe("model blocks", () => {
       const block_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, block_ids);
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
-      await dataStyleStore.setModelBlocksColor(id, block_ids, color);
+      await dataStyleStore.setModelBlocksRemoteColor(id, block_ids, color);
       await sleep(SLEEP_MS);
       const schema = model_blocks_schemas.color;
       const params = { id, block_ids: block_viewer_ids, color, color_mode: "constant" };
@@ -52,7 +52,7 @@ describe("model blocks", () => {
       );
 
       for (const block_id of block_ids) {
-        expect(dataStyleStore.modelBlockColor(id, block_id)).toStrictEqual(color);
+        expect(dataStyleStore.modelBlockRemoteColor(id, block_id)).toStrictEqual(color);
       }
 
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -65,11 +65,11 @@ describe("model blocks", () => {
       const color = { red: 0, green: 255, blue: 0, alpha: 1 };
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsColors");
 
-      await useDataStyleStore().setModelBlocksColor(id, blockIds, color);
+      await useDataStyleStore().setModelBlocksRemoteColor(id, blockIds, color);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, expect.objectContaining({ [blockId]: color }));
-      expect(useLightModelTypeColor().lightModelComponentColor(id, blockId)).toBeUndefined();
+      expect(useLightModelTypeColor().modelComponentLightColor(id, blockId)).toBeUndefined();
     });
   });
 });

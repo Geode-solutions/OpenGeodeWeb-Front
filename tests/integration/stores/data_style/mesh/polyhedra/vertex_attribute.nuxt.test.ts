@@ -36,7 +36,7 @@ describe("mesh polyhedra", () => {
         maximum: range[1],
         colorMap: "batlow",
       };
-      await dataStyleStore.setMeshPolyhedraVertexAttribute(id, vertex_attribute);
+      await dataStyleStore.setMeshPolyhedraRemoteVertexAttribute(id, vertex_attribute);
       const schema = mesh_polyhedra_schemas.attribute.vertex.attribute;
       const points = getRGBPointsFromPreset(vertex_attribute.colorMap);
       const params = {
@@ -50,47 +50,47 @@ describe("mesh polyhedra", () => {
       };
 
       expect(spy).toHaveBeenCalledWith({ schema, params });
-      expect(dataStyleStore.meshPolyhedraVertexAttributeName(id)).toBe(vertex_attribute.name);
+      expect(dataStyleStore.meshPolyhedraRemoteVertexAttributeName(id)).toBe(vertex_attribute.name);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
     test("stored configs 1 - select attribute points and item 2", async () => {
       const dataStyleStore = useDataStyleStore();
       const vertex_attribute = { name: "points", item: 2 };
-      await dataStyleStore.setMeshPolyhedraVertexAttributeName(id, vertex_attribute.name);
-      await dataStyleStore.setMeshPolyhedraVertexAttributeItem(id, vertex_attribute.item);
+      await dataStyleStore.setMeshPolyhedraRemoteVertexAttributeName(id, vertex_attribute.name);
+      await dataStyleStore.setMeshPolyhedraRemoteVertexAttributeItem(id, vertex_attribute.item);
 
-      expect(dataStyleStore.meshPolyhedraVertexAttributeName(id)).toBe(vertex_attribute.name);
-      expect(dataStyleStore.meshPolyhedraVertexAttributeItem(id)).toBe(vertex_attribute.item);
+      expect(dataStyleStore.meshPolyhedraRemoteVertexAttributeName(id)).toBe(vertex_attribute.name);
+      expect(dataStyleStore.meshPolyhedraRemoteVertexAttributeItem(id)).toBe(vertex_attribute.item);
     });
 
     test("stored configs 2 - set range and colormap", async () => {
       const dataStyleStore = useDataStyleStore();
-      await dataStyleStore.setMeshPolyhedraVertexAttributeRange(id, range[0], range[1]);
-      await dataStyleStore.setMeshPolyhedraVertexAttributeColorMap(id, "budaS");
+      await dataStyleStore.setMeshPolyhedraRemoteVertexAttributeRange(id, range[0], range[1]);
+      await dataStyleStore.setMeshPolyhedraRemoteVertexAttributeColorMap(id, "budaS");
 
-      expect(dataStyleStore.meshPolyhedraVertexAttributeRange(id)).toStrictEqual(range);
-      expect(dataStyleStore.meshPolyhedraVertexAttributeColorMap(id)).toBe("budaS");
+      expect(dataStyleStore.meshPolyhedraRemoteVertexAttributeRange(id)).toStrictEqual(range);
+      expect(dataStyleStore.meshPolyhedraRemoteVertexAttributeColorMap(id)).toBe("budaS");
     });
 
     test("stored configs 3 - select polyhedra_around_vertex", async () => {
       const dataStyleStore = useDataStyleStore();
-      await dataStyleStore.setMeshPolyhedraVertexAttributeName(id, "polyhedra_around_vertex");
-      await dataStyleStore.setMeshPolyhedraVertexAttributeItem(id, 0);
+      await dataStyleStore.setMeshPolyhedraRemoteVertexAttributeName(id, "polyhedra_around_vertex");
+      await dataStyleStore.setMeshPolyhedraRemoteVertexAttributeItem(id, 0);
 
-      expect(dataStyleStore.meshPolyhedraVertexAttributeName(id)).toBe("polyhedra_around_vertex");
-      expect(dataStyleStore.meshPolyhedraVertexAttributeItem(id)).toBe(0);
+      expect(dataStyleStore.meshPolyhedraRemoteVertexAttributeName(id)).toBe("polyhedra_around_vertex");
+      expect(dataStyleStore.meshPolyhedraRemoteVertexAttributeItem(id)).toBe(0);
     });
 
     test("stored configs 4 - switch back to points and verify restoration", async () => {
       const dataStyleStore = useDataStyleStore();
       const vertex_attribute = { name: "points", item: 2 };
-      await dataStyleStore.setMeshPolyhedraVertexAttributeName(id, vertex_attribute.name);
+      await dataStyleStore.setMeshPolyhedraRemoteVertexAttributeName(id, vertex_attribute.name);
 
-      expect(dataStyleStore.meshPolyhedraVertexAttributeName(id)).toBe(vertex_attribute.name);
-      expect(dataStyleStore.meshPolyhedraVertexAttributeItem(id)).toBe(vertex_attribute.item);
-      expect(dataStyleStore.meshPolyhedraVertexAttributeRange(id)).toStrictEqual(range);
-      expect(dataStyleStore.meshPolyhedraVertexAttributeColorMap(id)).toBe("budaS");
+      expect(dataStyleStore.meshPolyhedraRemoteVertexAttributeName(id)).toBe(vertex_attribute.name);
+      expect(dataStyleStore.meshPolyhedraRemoteVertexAttributeItem(id)).toBe(vertex_attribute.item);
+      expect(dataStyleStore.meshPolyhedraRemoteVertexAttributeRange(id)).toStrictEqual(range);
+      expect(dataStyleStore.meshPolyhedraRemoteVertexAttributeColorMap(id)).toBe("budaS");
     });
   });
 });

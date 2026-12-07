@@ -6,25 +6,25 @@ import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useModelCornersVertexAttribute } from "./vertex";
 import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 import { useRemoteModelCornersCommonStyle } from "./common";
+import { useRemoteModelCornersVertexAttribute } from "./vertex";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.corners.color;
 
 interface ModelCornersColorApi {
-  setModelCornersColor: (
+  setModelCornersRemoteColor: (
     modelId: ModelId,
     cornerIds: CornerId[],
     color: ColorRGBA | undefined,
     activeColoring?: ColoringType,
     collectionId?: GeodeId,
   ) => Promise<unknown>;
-  modelCornerColoring: (modelId: ModelId, corner_id?: CornerId) => StyleValues;
-  modelCornerColor: (modelId: ModelId, corner_id?: CornerId) => ColorRGBA | undefined;
-  modelCornerActiveColoring: (modelId: ModelId, corner_id?: CornerId) => unknown;
-  setModelCornersActiveColoring: (
+  modelCornerRemoteColoring: (modelId: ModelId, corner_id?: CornerId) => StyleValues;
+  modelCornerRemoteColor: (modelId: ModelId, corner_id?: CornerId) => ColorRGBA | undefined;
+  modelCornerRemoteActiveColoring: (modelId: ModelId, corner_id?: CornerId) => unknown;
+  setModelCornersRemoteActiveColoring: (
     modelId: ModelId,
     cornerIds: NonEmptyArray<CornerId>,
     activeColoring: ColoringType,
@@ -32,30 +32,30 @@ interface ModelCornersColorApi {
   ) => Promise<unknown>;
 }
 
-export function useModelCornersColor(): ModelCornersColorApi {
+export function useRemoteModelCornersColor(): ModelCornersColorApi {
   const dataStore = useDataStore();
   const modelCommonStyle = useRemoteModelCommonStyle();
   const modelCornersCommonStyle = useRemoteModelCornersCommonStyle();
-  const modelCornersVertexAttribute = useModelCornersVertexAttribute();
+  const modelCornersVertexAttribute = useRemoteModelCornersVertexAttribute();
 
-  function modelCornerColoring(modelId: ModelId, corner_id?: CornerId): StyleValues {
+  function modelCornerRemoteColoring(modelId: ModelId, corner_id?: CornerId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring is a StyleValues sub-object stored under a StyleValues index signature.
-    return modelCornersCommonStyle.modelCornerStyle(modelId, corner_id).coloring as StyleValues;
+    return modelCornersCommonStyle.modelCornerRemoteStyle(modelId, corner_id).coloring as StyleValues;
   }
 
-  function modelCornerColor(modelId: ModelId, corner_id?: CornerId): ColorRGBA | undefined {
+  function modelCornerRemoteColor(modelId: ModelId, corner_id?: CornerId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return modelCornerColoring(modelId, corner_id).constant as ColorRGBA | undefined;
+    return modelCornerRemoteColoring(modelId, corner_id).constant as ColorRGBA | undefined;
   }
 
-  async function setModelCornersColor(
+  async function setModelCornersRemoteColor(
     modelId: ModelId,
     cornerIds: CornerId[],
     color: ColorRGBA | undefined,
     activeColoring = "constant",
     collectionId?: GeodeId,
   ): Promise<unknown> {
-    const result = await modelCommonStyle.setModelTypeColor(
+    const result = await modelCommonStyle.setModelTypeRemoteColor(
       modelId,
       cornerIds,
       color,
@@ -66,11 +66,11 @@ export function useModelCornersColor(): ModelCornersColorApi {
     return result;
   }
 
-  function modelCornerActiveColoring(modelId: ModelId, corner_id?: CornerId): unknown {
-    return modelCornerColoring(modelId, corner_id).active;
+  function modelCornerRemoteActiveColoring(modelId: ModelId, corner_id?: CornerId): unknown {
+    return modelCornerRemoteColoring(modelId, corner_id).active;
   }
 
-  async function setModelCornersActiveColoring(
+  async function setModelCornersRemoteActiveColoring(
     modelId: ModelId,
     cornerIds: NonEmptyArray<CornerId>,
     activeColoring: ColoringType,
@@ -78,7 +78,7 @@ export function useModelCornersColor(): ModelCornersColorApi {
   ): Promise<unknown> {
     const totalCornerIds = await dataStore.getCornersGeodeIds(modelId);
     if (cornerIds.length === totalCornerIds.length) {
-      await modelCornersCommonStyle.mutateModelCornersTypeColoring(modelId, {
+      await modelCornersCommonStyle.mutateModelCornersRemoteTypeColoring(modelId, {
         active: activeColoring,
       });
     }
@@ -86,34 +86,34 @@ export function useModelCornersColor(): ModelCornersColorApi {
       coloring: { active: activeColoring },
     });
     if (activeColoring === "constant" || activeColoring === "random") {
-      const color = modelCornerColor(modelId, cornerIds[0]);
-      return setModelCornersColor(modelId, cornerIds, color, activeColoring, collectionId);
+      const color = modelCornerRemoteColor(modelId, cornerIds[0]);
+      return setModelCornersRemoteColor(modelId, cornerIds, color, activeColoring, collectionId);
     }
 
     if (activeColoring === "vertex") {
-      const name = modelCornersVertexAttribute.modelCornersVertexAttributeName(
+      const name = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeName(
         modelId,
         cornerIds[0],
       );
-      const item = modelCornersVertexAttribute.modelCornersVertexAttributeItem(
+      const item = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeItem(
         modelId,
         cornerIds[0],
       );
-      const [minimum, maximum] = modelCornersVertexAttribute.modelCornersVertexAttributeRange(
+      const [minimum, maximum] = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeRange(
         modelId,
         cornerIds[0],
       );
-      const colorMap = modelCornersVertexAttribute.modelCornersVertexAttributeColorMap(
+      const colorMap = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeColorMap(
         modelId,
         cornerIds[0],
       );
-      const no_data_color = modelCornersVertexAttribute.modelCornersVertexAttributeNoDataColor(
+      const no_data_color = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeNoDataColor(
         modelId,
         cornerIds[0],
       );
       const attribute = { name, item, minimum, maximum, colorMap, no_data_color };
       if (isAttributeValid(attribute)) {
-        return modelCornersVertexAttribute.setModelCornersVertexAttribute(
+        return modelCornersVertexAttribute.setModelCornersRemoteVertexAttribute(
           modelId,
           cornerIds,
           attribute,
@@ -124,10 +124,10 @@ export function useModelCornersColor(): ModelCornersColorApi {
   }
 
   return {
-    setModelCornersColor,
-    modelCornerColoring,
-    modelCornerColor,
-    modelCornerActiveColoring,
-    setModelCornersActiveColoring,
+    setModelCornersRemoteColor,
+    modelCornerRemoteColoring,
+    modelCornerRemoteColor,
+    modelCornerRemoteActiveColoring,
+    setModelCornersRemoteActiveColoring,
   };
 }

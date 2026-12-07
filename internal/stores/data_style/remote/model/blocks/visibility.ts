@@ -6,27 +6,27 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.blocks.visibility;
 
-export function useModelBlocksVisibility(): {
-  setModelBlocksVisibility: (
+export function useRemoteModelBlocksVisibility(): {
+  setModelBlocksRemoteVisibility: (
     modelId: ModelId,
     blocks_ids: BlockId[],
     visibility: Visibility,
   ) => Promise<unknown>;
-  modelBlockVisibility: (modelId: ModelId, block_id?: BlockId) => unknown;
+  modelBlockRemoteVisibility: (modelId: ModelId, block_id?: BlockId) => unknown;
 } {
   const modelCommonStyle = useRemoteModelCommonStyle();
   const modelBlocksCommonStyle = useRemoteModelBlocksCommonStyle();
 
-  function modelBlockVisibility(modelId: ModelId, block_id?: BlockId): unknown {
-    return modelBlocksCommonStyle.modelBlockStyle(modelId, block_id).visibility;
+  function modelBlockRemoteVisibility(modelId: ModelId, block_id?: BlockId): unknown {
+    return modelBlocksCommonStyle.modelBlockRemoteStyle(modelId, block_id).visibility;
   }
 
-  async function setModelBlocksVisibility(
+  async function setModelBlocksRemoteVisibility(
     modelId: ModelId,
     blocks_ids: BlockId[],
     visibility: Visibility,
   ): Promise<unknown> {
-    const result = await modelCommonStyle.setModelTypeVisibility(
+    const result = await modelCommonStyle.setModelTypeRemoteVisibility(
       modelId,
       blocks_ids,
       visibility,
@@ -35,5 +35,5 @@ export function useModelBlocksVisibility(): {
     return result;
   }
 
-  return { setModelBlocksVisibility, modelBlockVisibility };
+  return { setModelBlocksRemoteVisibility, modelBlockRemoteVisibility };
 }

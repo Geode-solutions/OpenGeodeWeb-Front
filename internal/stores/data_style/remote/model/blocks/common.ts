@@ -1,48 +1,48 @@
 import type { BlockId, ModelId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import merge from "lodash/merge";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 
 export function useRemoteModelBlocksCommonStyle(): {
-  modelBlocksStyle: (modelId: ModelId) => StyleValues;
-  modelBlockStyle: (modelId: ModelId, block_id?: BlockId) => StyleValues;
-  modelBlockColoring: (modelId: ModelId, block_id?: BlockId) => StyleValues;
-  mutateModelBlocksColoring: (
+  modelBlocksRemoteStyle: (modelId: ModelId) => StyleValues;
+  modelBlockRemoteStyle: (modelId: ModelId, block_id?: BlockId) => StyleValues;
+  modelBlockRemoteColoring: (modelId: ModelId, block_id?: BlockId) => StyleValues;
+  mutateModelBlocksRemoteColoring: (
     modelId: ModelId,
     blocks_ids: BlockId[],
     values: StyleValues,
   ) => Promise<void>;
-  mutateModelBlocksTypeColoring: (modelId: ModelId, values: StyleValues) => Promise<void>;
+  mutateModelBlocksRemoteTypeColoring: (modelId: ModelId, values: StyleValues) => Promise<void>;
 } {
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useRemoteDataStyleState();
   const modelCommonStyle = useRemoteModelCommonStyle();
 
-  function modelBlocksStyle(modelId: ModelId): StyleValues {
+  function modelBlocksRemoteStyle(modelId: ModelId): StyleValues {
     return dataStyleState.getStyle(modelId).blocks ?? {};
   }
 
-  function modelComponentTypeBlocksStyle(modelId: ModelId): StyleValues {
-    const defaultStyle = modelBlocksStyle(modelId);
-    const typeStyle = dataStyleState.getModelComponentTypeStyle(modelId, "Block");
+  function modelComponentTypeBlocksRemoteStyle(modelId: ModelId): StyleValues {
+    const defaultStyle = modelBlocksRemoteStyle(modelId);
+    const typeStyle = dataStyleState.getModelComponentTypeRemoteStyle(modelId, "Block");
     return merge({}, defaultStyle, typeStyle);
   }
 
-  function modelBlockStyle(modelId: ModelId, block_id?: BlockId): StyleValues {
+  function modelBlockRemoteStyle(modelId: ModelId, block_id?: BlockId): StyleValues {
     if (block_id === undefined) {
-      return modelComponentTypeBlocksStyle(modelId);
+      return modelComponentTypeBlocksRemoteStyle(modelId);
     }
-    const typeStyle = modelComponentTypeBlocksStyle(modelId);
+    const typeStyle = modelComponentTypeBlocksRemoteStyle(modelId);
     const individualStyle = dataStyleState.getComponentStyle(modelId, block_id);
     return merge({}, typeStyle, individualStyle);
   }
 
-  function modelBlockColoring(modelId: ModelId, block_id?: BlockId): StyleValues {
+  function modelBlockRemoteColoring(modelId: ModelId, block_id?: BlockId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
-    return modelBlockStyle(modelId, block_id).coloring as StyleValues;
+    return modelBlockRemoteStyle(modelId, block_id).coloring as StyleValues;
   }
 
-  async function mutateModelBlocksColoring(
+  async function mutateModelBlocksRemoteColoring(
     modelId: ModelId,
     blocks_ids: BlockId[],
     values: StyleValues,
@@ -52,20 +52,20 @@ export function useRemoteModelBlocksCommonStyle(): {
     });
   }
 
-  async function mutateModelBlocksTypeColoring(
+  async function mutateModelBlocksRemoteTypeColoring(
     modelId: ModelId,
     values: StyleValues,
   ): Promise<void> {
-    await modelCommonStyle.mutateModelComponentTypeStyle(modelId, "Block", {
+    await modelCommonStyle.mutateModelComponentTypeRemoteStyle(modelId, "Block", {
       coloring: values,
     });
   }
 
   return {
-    modelBlocksStyle,
-    modelBlockStyle,
-    modelBlockColoring,
-    mutateModelBlocksColoring,
-    mutateModelBlocksTypeColoring,
+    modelBlocksRemoteStyle,
+    modelBlockRemoteStyle,
+    modelBlockRemoteColoring,
+    mutateModelBlocksRemoteColoring,
+    mutateModelBlocksRemoteTypeColoring,
   };
 }

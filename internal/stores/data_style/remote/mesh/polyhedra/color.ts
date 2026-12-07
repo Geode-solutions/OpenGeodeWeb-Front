@@ -15,18 +15,18 @@ const schema = viewer_schemas.opengeodeweb_viewer.mesh.polyhedra.color;
 export function useRemoteMeshPolyhedraColorStyle(): ReturnType<
   typeof useRemoteMeshPolyhedraOpacityStyle
 > & {
-  meshPolyhedraColor: (meshId: MeshId) => ColorRGBA | undefined;
-  setMeshPolyhedraColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
+  meshPolyhedraRemoteColor: (meshId: MeshId) => ColorRGBA | undefined;
+  setMeshPolyhedraRemoteColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshPolyhedraColor = useLightMeshPolyhedraColor();
+  const meshPolyhedraLightColor = useLightMeshPolyhedraColor();
   const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
 
-  function meshPolyhedraColor(meshId: MeshId): ColorRGBA | undefined {
+  function meshPolyhedraRemoteColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return meshPolyhedraCommonStyle.meshPolyhedraColoring(meshId).constant as ColorRGBA | undefined;
+    return meshPolyhedraCommonStyle.meshPolyhedraRemoteColoring(meshId).constant as ColorRGBA | undefined;
   }
-  async function setMeshPolyhedraColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
+  async function setMeshPolyhedraRemoteColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
     const params = { id: meshId, color };
     const result = await viewerStore.request(
       {
@@ -35,8 +35,8 @@ export function useRemoteMeshPolyhedraColorStyle(): ReturnType<
       },
       {
         response_function: async () => {
-          lightMeshPolyhedraColor.setLightMeshPolyhedraColor(meshId, color);
-          const mutation_result = await meshPolyhedraCommonStyle.mutateMeshPolyhedraColoring(
+          meshPolyhedraLightColor.setMeshPolyhedraLightColor(meshId, color);
+          const mutation_result = await meshPolyhedraCommonStyle.mutateMeshPolyhedraRemoteColoring(
             meshId,
             {
               constant: color,
@@ -50,8 +50,8 @@ export function useRemoteMeshPolyhedraColorStyle(): ReturnType<
   }
 
   return {
-    meshPolyhedraColor,
-    setMeshPolyhedraColor,
+    meshPolyhedraRemoteColor,
+    setMeshPolyhedraRemoteColor,
     ...useRemoteMeshPolyhedraOpacityStyle(),
   };
 }

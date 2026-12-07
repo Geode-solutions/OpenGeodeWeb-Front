@@ -19,7 +19,7 @@ describe("model lines", () => {
     test("lines apply style", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      const result = dataStyleStore.applyModelLinesStyle(id);
+      const result = dataStyleStore.applyModelLinesRemoteStyle(id);
 
       expect(result).toBeInstanceOf(Promise);
 

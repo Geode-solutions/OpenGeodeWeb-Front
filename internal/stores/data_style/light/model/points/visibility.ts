@@ -4,18 +4,18 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The viewer draws the points of every component of a model: the light view draws the points of its light actor
 export function useLightModelPointsVisibility(): {
-  setLightModelPointsVisibility: (modelId: ModelId, visibility: Visibility) => void;
-  lightModelPointsVisibility: (modelId: ModelId) => Visibility | undefined;
+  setModelPointsLightVisibility: (modelId: ModelId, visibility: Visibility) => void;
+  modelPointsLightVisibility: (modelId: ModelId) => Visibility | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
-  function setLightModelPointsVisibility(modelId: ModelId, visibility: Visibility): void {
+  function setModelPointsLightVisibility(modelId: ModelId, visibility: Visibility): void {
     hybridViewerStore.setPointsVisibility(modelId, visibility);
   }
 
-  function lightModelPointsVisibility(modelId: ModelId): Visibility | undefined {
+  function modelPointsLightVisibility(modelId: ModelId): Visibility | undefined {
     return hybridViewerStore.pointsVisibility(modelId);
   }
 
-  return { setLightModelPointsVisibility, lightModelPointsVisibility };
+  return { setModelPointsLightVisibility, modelPointsLightVisibility };
 }

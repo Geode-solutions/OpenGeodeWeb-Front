@@ -12,8 +12,8 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.apply_textures;
 
 export function useRemoteMeshPolygonsTexturesStyle(): {
-  meshPolygonsTextures: (meshId: MeshId) => MeshApplyTexturesParams["textures"] | undefined;
-  setMeshPolygonsTextures: (
+  meshPolygonsRemoteTextures: (meshId: MeshId) => MeshApplyTexturesParams["textures"] | undefined;
+  setMeshPolygonsRemoteTextures: (
     meshId: MeshId,
     textures: MeshApplyTexturesParams["textures"],
   ) => Promise<unknown>;
@@ -21,13 +21,13 @@ export function useRemoteMeshPolygonsTexturesStyle(): {
   const viewerStore = useViewerStore();
   const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle();
 
-  function meshPolygonsTextures(meshId: MeshId): MeshApplyTexturesParams["textures"] | undefined {
+  function meshPolygonsRemoteTextures(meshId: MeshId): MeshApplyTexturesParams["textures"] | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- textures shape is defined by the data style schema.
-    return meshPolygonsCommonStyle.meshPolygonsColoring(meshId).textures as
+    return meshPolygonsCommonStyle.meshPolygonsRemoteColoring(meshId).textures as
       | MeshApplyTexturesParams["textures"]
       | undefined;
   }
-  async function setMeshPolygonsTextures(
+  async function setMeshPolygonsRemoteTextures(
     meshId: MeshId,
     textures: MeshApplyTexturesParams["textures"],
   ): Promise<unknown> {
@@ -39,7 +39,7 @@ export function useRemoteMeshPolygonsTexturesStyle(): {
       },
       {
         response_function: async () => {
-          const mutateResult = await meshPolygonsCommonStyle.mutateMeshPolygonsStyle(meshId, {
+          const mutateResult = await meshPolygonsCommonStyle.mutateMeshPolygonsRemoteStyle(meshId, {
             coloring: { textures },
           });
           return mutateResult;
@@ -50,7 +50,7 @@ export function useRemoteMeshPolygonsTexturesStyle(): {
   }
 
   return {
-    meshPolygonsTextures,
-    setMeshPolygonsTextures,
+    meshPolygonsRemoteTextures,
+    setMeshPolygonsRemoteTextures,
   };
 }

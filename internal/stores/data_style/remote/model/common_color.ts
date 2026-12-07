@@ -1,8 +1,8 @@
 import type { ModelColorMode, ModelColorSchema } from "./common_schemas";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import {
-  useModelComponentsPerComponentStyleMutation,
-  useModelComponentsStyleMutation,
+  useRemoteModelComponentsPerComponentStyleMutation,
+  useRemoteModelComponentsStyleMutation,
 } from "./common_mutations";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ColoringType } from "@ogw_front/types/attribute";
@@ -18,7 +18,7 @@ function isModelColorMode(value: ColoringType): value is ModelColorMode {
 }
 
 interface UseModelTypeColorReturn {
-  setModelTypeColor: (
+  setModelTypeRemoteColor: (
     modelId: ModelId,
     componentIds: ModelComponentId[],
     color: ColorRGBA | undefined,
@@ -30,10 +30,10 @@ interface UseModelTypeColorReturn {
 
 interface ColorMutations {
   mutateComponentStyles: ReturnType<
-    typeof useModelComponentsStyleMutation
+    typeof useRemoteModelComponentsStyleMutation
   >["mutateComponentStyles"];
   bulkMutateComponentStylesPerComponent: ReturnType<
-    typeof useModelComponentsPerComponentStyleMutation
+    typeof useRemoteModelComponentsPerComponentStyleMutation
   >["bulkMutateComponentStylesPerComponent"];
 }
 
@@ -57,7 +57,7 @@ function colorResponseFunction(
   return async ({ colors }) => {
     if (activeColoring === "constant") {
       if (color) {
-        lightModelTypeColor.setLightModelComponentsColor(modelId, componentIds, color);
+        lightModelTypeColor.setModelComponentsLightColor(modelId, componentIds, color);
       }
       await mutations.mutateComponentStyles(modelId, componentIds, constantColoring(color));
       return;
@@ -65,7 +65,7 @@ function colorResponseFunction(
     if (colors.length === 0) {
       return;
     }
-    lightModelTypeColor.setLightModelComponentsColors(modelId, colors);
+    lightModelTypeColor.setModelComponentsLightColors(modelId, colors);
     await mutations.bulkMutateComponentStylesPerComponent(
       modelId,
       colors.map((componentColor) => ({
@@ -81,10 +81,10 @@ function useRemoteModelTypeColor(): UseModelTypeColorReturn {
   const viewerStore = useViewerStore();
   const lightModelTypeColor = useLightModelTypeColor();
   const mutations: ColorMutations = {
-    ...useModelComponentsStyleMutation(),
-    ...useModelComponentsPerComponentStyleMutation(),
+    ...useRemoteModelComponentsStyleMutation(),
+    ...useRemoteModelComponentsPerComponentStyleMutation(),
   };
-  async function setModelTypeColor(
+  async function setModelTypeRemoteColor(
     modelId: ModelId,
     componentIds: ModelComponentId[],
     color: ColorRGBA | undefined,
@@ -125,7 +125,7 @@ function useRemoteModelTypeColor(): UseModelTypeColorReturn {
     );
   }
 
-  return { setModelTypeColor };
+  return { setModelTypeRemoteColor };
 }
 
 export { useRemoteModelTypeColor };

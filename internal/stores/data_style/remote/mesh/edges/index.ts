@@ -26,45 +26,45 @@ function handleMeshEdgesVertexColoring(
   meshId: MeshId,
   vertexAttributeStyle: ReturnType<typeof useRemoteMeshEdgesVertexAttributeStyle>,
 ): Promise<unknown> | undefined {
-  const name = vertexAttributeStyle.meshEdgesVertexAttributeName(meshId);
-  const item = vertexAttributeStyle.meshEdgesVertexAttributeItem(meshId);
-  const [minimum, maximum] = vertexAttributeStyle.meshEdgesVertexAttributeRange(meshId);
-  const colorMap = vertexAttributeStyle.meshEdgesVertexAttributeColorMap(meshId);
-  const no_data_color = vertexAttributeStyle.meshEdgesVertexAttributeNoDataColor(meshId);
+  const name = vertexAttributeStyle.meshEdgesRemoteVertexAttributeName(meshId);
+  const item = vertexAttributeStyle.meshEdgesRemoteVertexAttributeItem(meshId);
+  const [minimum, maximum] = vertexAttributeStyle.meshEdgesRemoteVertexAttributeRange(meshId);
+  const colorMap = vertexAttributeStyle.meshEdgesRemoteVertexAttributeColorMap(meshId);
+  const no_data_color = vertexAttributeStyle.meshEdgesRemoteVertexAttributeNoDataColor(meshId);
   const vertex_attribute = { name, item, minimum, maximum, colorMap, no_data_color };
   if (!isAttributeValid(vertex_attribute)) {
     return undefined;
   }
-  return vertexAttributeStyle.setMeshEdgesVertexAttribute(meshId, vertex_attribute);
+  return vertexAttributeStyle.setMeshEdgesRemoteVertexAttribute(meshId, vertex_attribute);
 }
 
 function handleMeshEdgesEdgeColoring(
   meshId: MeshId,
   edgeAttributeStyle: ReturnType<typeof useRemoteMeshEdgesEdgeAttributeStyle>,
 ): Promise<unknown> | undefined {
-  const name = edgeAttributeStyle.meshEdgesEdgeAttributeName(meshId);
-  const item = edgeAttributeStyle.meshEdgesEdgeAttributeItem(meshId);
-  const [minimum, maximum] = edgeAttributeStyle.meshEdgesEdgeAttributeRange(meshId);
-  const colorMap = edgeAttributeStyle.meshEdgesEdgeAttributeColorMap(meshId);
-  const no_data_color = edgeAttributeStyle.meshEdgesEdgeAttributeNoDataColor(meshId);
+  const name = edgeAttributeStyle.meshEdgesRemoteEdgeAttributeName(meshId);
+  const item = edgeAttributeStyle.meshEdgesRemoteEdgeAttributeItem(meshId);
+  const [minimum, maximum] = edgeAttributeStyle.meshEdgesRemoteEdgeAttributeRange(meshId);
+  const colorMap = edgeAttributeStyle.meshEdgesRemoteEdgeAttributeColorMap(meshId);
+  const no_data_color = edgeAttributeStyle.meshEdgesRemoteEdgeAttributeNoDataColor(meshId);
   const edge_attribute = { name, item, minimum, maximum, colorMap, no_data_color };
   if (!isAttributeValid(edge_attribute)) {
     return undefined;
   }
-  return edgeAttributeStyle.setMeshEdgesEdgeAttribute(meshId, edge_attribute);
+  return edgeAttributeStyle.setMeshEdgesRemoteEdgeAttribute(meshId, edge_attribute);
 }
 
-async function applyMeshEdgesActiveColoring(
+async function applyMeshEdgesRemoteActiveColoring(
   meshId: MeshId,
   type: ColoringType | undefined,
   deps: MeshEdgesActiveColoringDeps,
 ): Promise<unknown> {
-  await deps.commonStyle.mutateMeshEdgesStyle(meshId, {
+  await deps.commonStyle.mutateMeshEdgesRemoteStyle(meshId, {
     coloring: { active: type },
   });
   if (type === "constant") {
-    const result = await whenDefined(deps.colorStyle.meshEdgesColor(meshId), async (value) => {
-      const applied = await deps.colorStyle.setMeshEdgesColor(meshId, value);
+    const result = await whenDefined(deps.colorStyle.meshEdgesRemoteColor(meshId), async (value) => {
+      const applied = await deps.colorStyle.setMeshEdgesRemoteColor(meshId, value);
       return applied;
     });
     return result;
@@ -80,23 +80,23 @@ async function applyMeshEdgesActiveColoring(
   throw new Error(`Unknown mesh edges coloring type: ${type}`);
 }
 
-async function setMeshEdgesActiveColoring(
+async function setMeshEdgesRemoteActiveColoring(
   meshId: MeshId,
   type: ColoringType | undefined,
   deps: MeshEdgesActiveColoringDeps,
 ): Promise<unknown> {
-  const result = await applyMeshEdgesActiveColoring(meshId, type, deps);
+  const result = await applyMeshEdgesRemoteActiveColoring(meshId, type, deps);
   if (type !== "constant") {
     // Attribute and textures colorings keep the actor opacity: restore the stored one
-    await whenDefined(deps.colorStyle.meshEdgesOpacity(meshId), async (value) => {
-      const applied = await deps.colorStyle.setMeshEdgesOpacity(meshId, value);
+    await whenDefined(deps.colorStyle.meshEdgesRemoteOpacity(meshId), async (value) => {
+      const applied = await deps.colorStyle.setMeshEdgesRemoteOpacity(meshId, value);
       return applied;
     });
   }
   return result;
 }
 
-async function applyMeshEdgesStyle(
+async function applyMeshEdgesRemoteStyle(
   meshId: MeshId,
   visibilityStyle: ReturnType<typeof useRemoteMeshEdgesVisibilityStyle>,
   widthStyle: ReturnType<typeof useRemoteMeshEdgesWidthStyle>,
@@ -104,24 +104,24 @@ async function applyMeshEdgesStyle(
   deps: MeshEdgesActiveColoringDeps,
 ): Promise<unknown[]> {
   const result = await Promise.all([
-    whenDefined(visibilityStyle.meshEdgesVisibility(meshId), async (value) => {
-      const applied = await visibilityStyle.setMeshEdgesVisibility(meshId, value);
+    whenDefined(visibilityStyle.meshEdgesRemoteVisibility(meshId), async (value) => {
+      const applied = await visibilityStyle.setMeshEdgesRemoteVisibility(meshId, value);
       return applied;
     }),
-    whenDefined(widthStyle.meshEdgesWidth(meshId), async (value) => {
-      const applied = await widthStyle.setMeshEdgesWidth(meshId, value);
+    whenDefined(widthStyle.meshEdgesRemoteWidth(meshId), async (value) => {
+      const applied = await widthStyle.setMeshEdgesRemoteWidth(meshId, value);
       return applied;
     }),
-    setMeshEdgesActiveColoring(meshId, activeColoringType, deps),
+    setMeshEdgesRemoteActiveColoring(meshId, activeColoringType, deps),
   ]);
   return result;
 }
 
 type UseMeshEdgesStyleReturn = ReturnType<typeof useRemoteMeshEdgesCommonStyle> & {
-  meshEdgesColoring: (meshId: MeshId) => StyleValues;
-  meshEdgesActiveColoring: (meshId: MeshId) => ColoringType | undefined;
-  setMeshEdgesActiveColoring: (meshId: MeshId, type: ColoringType | undefined) => Promise<unknown>;
-  applyMeshEdgesStyle: (meshId: MeshId) => Promise<unknown[]>;
+  meshEdgesRemoteColoring: (meshId: MeshId) => StyleValues;
+  meshEdgesRemoteActiveColoring: (meshId: MeshId) => ColoringType | undefined;
+  setMeshEdgesRemoteActiveColoring: (meshId: MeshId, type: ColoringType | undefined) => Promise<unknown>;
+  applyMeshEdgesRemoteStyle: (meshId: MeshId) => Promise<unknown[]>;
 } & ReturnType<typeof useRemoteMeshEdgesVisibilityStyle> &
   ReturnType<typeof useRemoteMeshEdgesColorStyle> &
   ReturnType<typeof useRemoteMeshEdgesWidthStyle> &
@@ -130,7 +130,7 @@ type UseMeshEdgesStyleReturn = ReturnType<typeof useRemoteMeshEdgesCommonStyle> 
 
 export function useRemoteMeshEdgesStyle(): UseMeshEdgesStyleReturn {
   const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
-  const meshEdgesVisibility = useRemoteMeshEdgesVisibilityStyle();
+  const meshEdgesRemoteVisibility = useRemoteMeshEdgesVisibilityStyle();
   const meshEdgesColorStyle = useRemoteMeshEdgesColorStyle();
   const meshEdgesWidthStyle = useRemoteMeshEdgesWidthStyle();
   const meshEdgesVertexAttributeStyle = useRemoteMeshEdgesVertexAttributeStyle();
@@ -143,29 +143,29 @@ export function useRemoteMeshEdgesStyle(): UseMeshEdgesStyleReturn {
     edgeAttributeStyle: meshEdgesEdgeAttributeStyle,
   };
 
-  function meshEdgesColoring(meshId: MeshId): StyleValues {
-    return meshEdgesCommonStyle.meshEdgesColoring(meshId);
+  function meshEdgesRemoteColoring(meshId: MeshId): StyleValues {
+    return meshEdgesCommonStyle.meshEdgesRemoteColoring(meshId);
   }
 
-  function meshEdgesActiveColoring(meshId: MeshId): ColoringType | undefined {
+  function meshEdgesRemoteActiveColoring(meshId: MeshId): ColoringType | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.active is defined as string in the data style schema.
-    return meshEdgesColoring(meshId).active as ColoringType | undefined;
+    return meshEdgesRemoteColoring(meshId).active as ColoringType | undefined;
   }
 
-  async function boundSetMeshEdgesActiveColoring(
+  async function boundSetMeshEdgesRemoteActiveColoring(
     meshId: MeshId,
     type: ColoringType | undefined,
   ): Promise<unknown> {
-    const result = await setMeshEdgesActiveColoring(meshId, type, activeColoringDeps);
+    const result = await setMeshEdgesRemoteActiveColoring(meshId, type, activeColoringDeps);
     return result;
   }
 
-  async function boundApplyMeshEdgesStyle(meshId: MeshId): Promise<unknown[]> {
-    const result = await applyMeshEdgesStyle(
+  async function boundApplyMeshEdgesRemoteStyle(meshId: MeshId): Promise<unknown[]> {
+    const result = await applyMeshEdgesRemoteStyle(
       meshId,
-      meshEdgesVisibility,
+      meshEdgesRemoteVisibility,
       meshEdgesWidthStyle,
-      meshEdgesActiveColoring(meshId),
+      meshEdgesRemoteActiveColoring(meshId),
       activeColoringDeps,
     );
     return result;
@@ -173,11 +173,11 @@ export function useRemoteMeshEdgesStyle(): UseMeshEdgesStyleReturn {
 
   return {
     ...meshEdgesCommonStyle,
-    meshEdgesColoring,
-    meshEdgesActiveColoring,
-    setMeshEdgesActiveColoring: boundSetMeshEdgesActiveColoring,
-    applyMeshEdgesStyle: boundApplyMeshEdgesStyle,
-    ...meshEdgesVisibility,
+    meshEdgesRemoteColoring,
+    meshEdgesRemoteActiveColoring,
+    setMeshEdgesRemoteActiveColoring: boundSetMeshEdgesRemoteActiveColoring,
+    applyMeshEdgesRemoteStyle: boundApplyMeshEdgesRemoteStyle,
+    ...meshEdgesRemoteVisibility,
     ...meshEdgesColorStyle,
     ...meshEdgesWidthStyle,
     ...meshEdgesVertexAttributeStyle,

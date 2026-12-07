@@ -4,18 +4,18 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The model visibility shows or hides every light part of the model
 export function useLightModelVisibility(): {
-  setLightModelVisibility: (modelId: ModelId, visibility: Visibility) => void;
-  lightModelVisibility: (modelId: ModelId) => Visibility | undefined;
+  setModelLightVisibility: (modelId: ModelId, visibility: Visibility) => void;
+  modelLightVisibility: (modelId: ModelId) => Visibility | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
-  function setLightModelVisibility(modelId: ModelId, visibility: Visibility): void {
+  function setModelLightVisibility(modelId: ModelId, visibility: Visibility): void {
     hybridViewerStore.setVisibility(modelId, visibility);
   }
 
-  function lightModelVisibility(modelId: ModelId): Visibility | undefined {
+  function modelLightVisibility(modelId: ModelId): Visibility | undefined {
     return hybridViewerStore.visibility(modelId);
   }
 
-  return { setLightModelVisibility, lightModelVisibility };
+  return { setModelLightVisibility, modelLightVisibility };
 }

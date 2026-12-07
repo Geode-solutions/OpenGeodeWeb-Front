@@ -29,7 +29,7 @@ describe("model component visibility in the light view", () => {
       .spyOn(useHybridViewerStore(), "setComponentsVisibility")
       .mockReturnValue();
 
-    await useRemoteModelCommonStyle().setModelTypeVisibility(
+    await useRemoteModelCommonStyle().setModelTypeRemoteVisibility(
       MODEL_ID,
       [SURFACE],
       false,
@@ -42,7 +42,7 @@ describe("model component visibility in the light view", () => {
   test("the hidden components are read from their stored style", async () => {
     vi.spyOn(useHybridViewerStore(), "setComponentsVisibility").mockReturnValue();
 
-    await useRemoteModelCommonStyle().setModelTypeVisibility(
+    await useRemoteModelCommonStyle().setModelTypeRemoteVisibility(
       MODEL_ID,
       [SURFACE],
       false,

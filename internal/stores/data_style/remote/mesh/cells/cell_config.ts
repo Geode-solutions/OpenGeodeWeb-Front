@@ -16,14 +16,14 @@ import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/re
 import { useRemoteMeshCellsCommonStyle } from "./common";
 
 interface UseMeshCellsCellAttributeConfigReturn {
-  meshCellsCellAttribute: (meshId: MeshId) => AttributeState;
-  meshCellsCellAttributeName: (meshId: MeshId) => AttributeName | undefined;
-  meshCellsCellAttributeLastItem: (
+  meshCellsRemoteCellAttribute: (meshId: MeshId) => AttributeState;
+  meshCellsRemoteCellAttributeName: (meshId: MeshId) => AttributeName | undefined;
+  meshCellsRemoteCellAttributeLastItem: (
     meshId: MeshId,
     name: AttributeName | undefined,
   ) => AttributeItem;
-  meshCellsCellAttributeItem: (meshId: MeshId) => AttributeItem;
-  meshCellsCellAttributeStoredConfig: (
+  meshCellsRemoteCellAttributeItem: (meshId: MeshId) => AttributeItem;
+  meshCellsRemoteCellAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
@@ -31,8 +31,8 @@ interface UseMeshCellsCellAttributeConfigReturn {
 }
 
 interface UseMeshCellsCellAttributeConfigWriterReturn {
-  mutateMeshCellsCellStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
-  setMeshCellsCellAttributeStoredConfig: (
+  mutateMeshCellsRemoteCellStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  setMeshCellsRemoteCellAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
@@ -40,18 +40,18 @@ interface UseMeshCellsCellAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useMeshCellsCellAttributeConfig(): UseMeshCellsCellAttributeConfigReturn {
+function useRemoteMeshCellsCellAttributeConfig(): UseMeshCellsCellAttributeConfigReturn {
   const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
-  function meshCellsCellAttribute(meshId: MeshId): AttributeState {
+  function meshCellsRemoteCellAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.cell shape is defined by the data style schema.
-    return meshCellsCommonStyle.meshCellsColoring(meshId).cell as AttributeState;
+    return meshCellsCommonStyle.meshCellsRemoteColoring(meshId).cell as AttributeState;
   }
-  function meshCellsCellAttributeStoredConfig(
+  function meshCellsRemoteCellAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
   ): AttributeStoredConfig {
-    const { storedConfigs } = meshCellsCellAttribute(meshId);
+    const { storedConfigs } = meshCellsRemoteCellAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
     const itemConfig = nameConfig?.[item];
     if (itemConfig !== undefined) {
@@ -59,87 +59,87 @@ function useMeshCellsCellAttributeConfig(): UseMeshCellsCellAttributeConfigRetur
     }
     return defaultAttributeStoredConfig();
   }
-  function meshCellsCellAttributeName(meshId: MeshId): AttributeName | undefined {
-    return meshCellsCellAttribute(meshId).name;
+  function meshCellsRemoteCellAttributeName(meshId: MeshId): AttributeName | undefined {
+    return meshCellsRemoteCellAttribute(meshId).name;
   }
-  function meshCellsCellAttributeLastItem(
+  function meshCellsRemoteCellAttributeLastItem(
     meshId: MeshId,
     name: AttributeName | undefined,
   ): AttributeItem {
-    const { storedConfigs } = meshCellsCellAttribute(meshId);
+    const { storedConfigs } = meshCellsRemoteCellAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
     if (nameConfig !== undefined) {
       return nameConfig.lastItem;
     }
     return 0;
   }
-  function meshCellsCellAttributeItem(meshId: MeshId): AttributeItem {
-    const { item, name } = meshCellsCellAttribute(meshId);
-    return item ?? meshCellsCellAttributeLastItem(meshId, name);
+  function meshCellsRemoteCellAttributeItem(meshId: MeshId): AttributeItem {
+    const { item, name } = meshCellsRemoteCellAttribute(meshId);
+    return item ?? meshCellsRemoteCellAttributeLastItem(meshId, name);
   }
   return {
-    meshCellsCellAttribute,
-    meshCellsCellAttributeName,
-    meshCellsCellAttributeLastItem,
-    meshCellsCellAttributeItem,
-    meshCellsCellAttributeStoredConfig,
+    meshCellsRemoteCellAttribute,
+    meshCellsRemoteCellAttributeName,
+    meshCellsRemoteCellAttributeLastItem,
+    meshCellsRemoteCellAttributeItem,
+    meshCellsRemoteCellAttributeStoredConfig,
   };
 }
 
 interface UseMeshCellsCellAttributeConfigValuesReturn {
-  meshCellsCellAttributeRange: (meshId: MeshId) => AttributeRange;
-  meshCellsCellAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
-  meshCellsCellAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
+  meshCellsRemoteCellAttributeRange: (meshId: MeshId) => AttributeRange;
+  meshCellsRemoteCellAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
+  meshCellsRemoteCellAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useMeshCellsCellAttributeConfigValues(): UseMeshCellsCellAttributeConfigValuesReturn {
+function useRemoteMeshCellsCellAttributeConfigValues(): UseMeshCellsCellAttributeConfigValuesReturn {
   const {
-    meshCellsCellAttributeName,
-    meshCellsCellAttributeItem,
-    meshCellsCellAttributeStoredConfig,
-  } = useMeshCellsCellAttributeConfig();
-  function meshCellsCellAttributeRange(meshId: MeshId): AttributeRange {
-    const name = meshCellsCellAttributeName(meshId);
-    const item = meshCellsCellAttributeItem(meshId);
-    const storedConfig = meshCellsCellAttributeStoredConfig(meshId, name, item);
+    meshCellsRemoteCellAttributeName,
+    meshCellsRemoteCellAttributeItem,
+    meshCellsRemoteCellAttributeStoredConfig,
+  } = useRemoteMeshCellsCellAttributeConfig();
+  function meshCellsRemoteCellAttributeRange(meshId: MeshId): AttributeRange {
+    const name = meshCellsRemoteCellAttributeName(meshId);
+    const item = meshCellsRemoteCellAttributeItem(meshId);
+    const storedConfig = meshCellsRemoteCellAttributeStoredConfig(meshId, name, item);
     return [storedConfig.minimum, storedConfig.maximum];
   }
-  function meshCellsCellAttributeColorMap(meshId: MeshId): AttributeColorMap | undefined {
-    const name = meshCellsCellAttributeName(meshId);
-    const item = meshCellsCellAttributeItem(meshId);
-    const storedConfig = meshCellsCellAttributeStoredConfig(meshId, name, item);
+  function meshCellsRemoteCellAttributeColorMap(meshId: MeshId): AttributeColorMap | undefined {
+    const name = meshCellsRemoteCellAttributeName(meshId);
+    const item = meshCellsRemoteCellAttributeItem(meshId);
+    const storedConfig = meshCellsRemoteCellAttributeStoredConfig(meshId, name, item);
     return storedConfig.colorMap;
   }
-  function meshCellsCellAttributeNoDataColor(meshId: MeshId): ColorRGBA {
-    const name = meshCellsCellAttributeName(meshId);
-    const item = meshCellsCellAttributeItem(meshId);
-    const storedConfig = meshCellsCellAttributeStoredConfig(meshId, name, item);
+  function meshCellsRemoteCellAttributeNoDataColor(meshId: MeshId): ColorRGBA {
+    const name = meshCellsRemoteCellAttributeName(meshId);
+    const item = meshCellsRemoteCellAttributeItem(meshId);
+    const storedConfig = meshCellsRemoteCellAttributeStoredConfig(meshId, name, item);
     return storedConfig.no_data_color;
   }
   return {
-    meshCellsCellAttributeRange,
-    meshCellsCellAttributeColorMap,
-    meshCellsCellAttributeNoDataColor,
+    meshCellsRemoteCellAttributeRange,
+    meshCellsRemoteCellAttributeColorMap,
+    meshCellsRemoteCellAttributeNoDataColor,
   };
 }
 
-function useMeshCellsCellAttributeConfigWriter(): UseMeshCellsCellAttributeConfigWriterReturn {
+function useRemoteMeshCellsCellAttributeConfigWriter(): UseMeshCellsCellAttributeConfigWriterReturn {
   const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
-  async function mutateMeshCellsCellStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
-    const result = await meshCellsCommonStyle.mutateMeshCellsStyle(meshId, {
+  async function mutateMeshCellsRemoteCellStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+    const result = await meshCellsCommonStyle.mutateMeshCellsRemoteStyle(meshId, {
       coloring: {
         cell: values,
       },
     });
     return result;
   }
-  async function setMeshCellsCellAttributeStoredConfig(
+  async function setMeshCellsRemoteCellAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
     config: Partial<AttributeStoredConfig>,
   ): Promise<MeshId> {
-    const result = await mutateMeshCellsCellStyle(meshId, {
+    const result = await mutateMeshCellsRemoteCellStyle(meshId, {
       storedConfigs: {
         [name ?? ""]: {
           lastItem: item,
@@ -150,12 +150,12 @@ function useMeshCellsCellAttributeConfigWriter(): UseMeshCellsCellAttributeConfi
     return result;
   }
   return {
-    mutateMeshCellsCellStyle,
-    setMeshCellsCellAttributeStoredConfig,
+    mutateMeshCellsRemoteCellStyle,
+    setMeshCellsRemoteCellAttributeStoredConfig,
   };
 }
 export {
-  useMeshCellsCellAttributeConfig,
-  useMeshCellsCellAttributeConfigValues,
-  useMeshCellsCellAttributeConfigWriter,
+  useRemoteMeshCellsCellAttributeConfig,
+  useRemoteMeshCellsCellAttributeConfigValues,
+  useRemoteMeshCellsCellAttributeConfigWriter,
 };

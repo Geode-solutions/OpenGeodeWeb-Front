@@ -16,14 +16,14 @@ import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/re
 import { useRemoteMeshCellsCommonStyle } from "./common";
 
 interface UseMeshCellsVertexAttributeConfigReturn {
-  meshCellsVertexAttribute: (meshId: MeshId) => AttributeState;
-  meshCellsVertexAttributeName: (meshId: MeshId) => AttributeName | undefined;
-  meshCellsVertexAttributeLastItem: (
+  meshCellsRemoteVertexAttribute: (meshId: MeshId) => AttributeState;
+  meshCellsRemoteVertexAttributeName: (meshId: MeshId) => AttributeName | undefined;
+  meshCellsRemoteVertexAttributeLastItem: (
     meshId: MeshId,
     name: AttributeName | undefined,
   ) => AttributeItem;
-  meshCellsVertexAttributeItem: (meshId: MeshId) => AttributeItem;
-  meshCellsVertexAttributeStoredConfig: (
+  meshCellsRemoteVertexAttributeItem: (meshId: MeshId) => AttributeItem;
+  meshCellsRemoteVertexAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
@@ -31,8 +31,8 @@ interface UseMeshCellsVertexAttributeConfigReturn {
 }
 
 interface UseMeshCellsVertexAttributeConfigWriterReturn {
-  mutateMeshCellsVertexStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
-  setMeshCellsVertexAttributeStoredConfig: (
+  mutateMeshCellsRemoteVertexStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  setMeshCellsRemoteVertexAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
@@ -40,18 +40,18 @@ interface UseMeshCellsVertexAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useMeshCellsVertexAttributeConfig(): UseMeshCellsVertexAttributeConfigReturn {
+function useRemoteMeshCellsVertexAttributeConfig(): UseMeshCellsVertexAttributeConfigReturn {
   const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
-  function meshCellsVertexAttribute(meshId: MeshId): AttributeState {
+  function meshCellsRemoteVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
-    return meshCellsCommonStyle.meshCellsColoring(meshId).vertex as AttributeState;
+    return meshCellsCommonStyle.meshCellsRemoteColoring(meshId).vertex as AttributeState;
   }
-  function meshCellsVertexAttributeStoredConfig(
+  function meshCellsRemoteVertexAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
   ): AttributeStoredConfig {
-    const { storedConfigs } = meshCellsVertexAttribute(meshId);
+    const { storedConfigs } = meshCellsRemoteVertexAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
     const itemConfig = nameConfig?.[item];
     if (itemConfig !== undefined) {
@@ -59,87 +59,87 @@ function useMeshCellsVertexAttributeConfig(): UseMeshCellsVertexAttributeConfigR
     }
     return defaultAttributeStoredConfig();
   }
-  function meshCellsVertexAttributeName(meshId: MeshId): AttributeName | undefined {
-    return meshCellsVertexAttribute(meshId).name;
+  function meshCellsRemoteVertexAttributeName(meshId: MeshId): AttributeName | undefined {
+    return meshCellsRemoteVertexAttribute(meshId).name;
   }
-  function meshCellsVertexAttributeLastItem(
+  function meshCellsRemoteVertexAttributeLastItem(
     meshId: MeshId,
     name: AttributeName | undefined,
   ): AttributeItem {
-    const { storedConfigs } = meshCellsVertexAttribute(meshId);
+    const { storedConfigs } = meshCellsRemoteVertexAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
     if (nameConfig !== undefined) {
       return nameConfig.lastItem;
     }
     return 0;
   }
-  function meshCellsVertexAttributeItem(meshId: MeshId): AttributeItem {
-    const { item, name } = meshCellsVertexAttribute(meshId);
-    return item ?? meshCellsVertexAttributeLastItem(meshId, name);
+  function meshCellsRemoteVertexAttributeItem(meshId: MeshId): AttributeItem {
+    const { item, name } = meshCellsRemoteVertexAttribute(meshId);
+    return item ?? meshCellsRemoteVertexAttributeLastItem(meshId, name);
   }
   return {
-    meshCellsVertexAttribute,
-    meshCellsVertexAttributeName,
-    meshCellsVertexAttributeLastItem,
-    meshCellsVertexAttributeItem,
-    meshCellsVertexAttributeStoredConfig,
+    meshCellsRemoteVertexAttribute,
+    meshCellsRemoteVertexAttributeName,
+    meshCellsRemoteVertexAttributeLastItem,
+    meshCellsRemoteVertexAttributeItem,
+    meshCellsRemoteVertexAttributeStoredConfig,
   };
 }
 
 interface UseMeshCellsVertexAttributeConfigValuesReturn {
-  meshCellsVertexAttributeRange: (meshId: MeshId) => AttributeRange;
-  meshCellsVertexAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
-  meshCellsVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
+  meshCellsRemoteVertexAttributeRange: (meshId: MeshId) => AttributeRange;
+  meshCellsRemoteVertexAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
+  meshCellsRemoteVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useMeshCellsVertexAttributeConfigValues(): UseMeshCellsVertexAttributeConfigValuesReturn {
+function useRemoteMeshCellsVertexAttributeConfigValues(): UseMeshCellsVertexAttributeConfigValuesReturn {
   const {
-    meshCellsVertexAttributeName,
-    meshCellsVertexAttributeItem,
-    meshCellsVertexAttributeStoredConfig,
-  } = useMeshCellsVertexAttributeConfig();
-  function meshCellsVertexAttributeRange(meshId: MeshId): AttributeRange {
-    const name = meshCellsVertexAttributeName(meshId);
-    const item = meshCellsVertexAttributeItem(meshId);
-    const storedConfig = meshCellsVertexAttributeStoredConfig(meshId, name, item);
+    meshCellsRemoteVertexAttributeName,
+    meshCellsRemoteVertexAttributeItem,
+    meshCellsRemoteVertexAttributeStoredConfig,
+  } = useRemoteMeshCellsVertexAttributeConfig();
+  function meshCellsRemoteVertexAttributeRange(meshId: MeshId): AttributeRange {
+    const name = meshCellsRemoteVertexAttributeName(meshId);
+    const item = meshCellsRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshCellsRemoteVertexAttributeStoredConfig(meshId, name, item);
     return [storedConfig.minimum, storedConfig.maximum];
   }
-  function meshCellsVertexAttributeColorMap(meshId: MeshId): AttributeColorMap | undefined {
-    const name = meshCellsVertexAttributeName(meshId);
-    const item = meshCellsVertexAttributeItem(meshId);
-    const storedConfig = meshCellsVertexAttributeStoredConfig(meshId, name, item);
+  function meshCellsRemoteVertexAttributeColorMap(meshId: MeshId): AttributeColorMap | undefined {
+    const name = meshCellsRemoteVertexAttributeName(meshId);
+    const item = meshCellsRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshCellsRemoteVertexAttributeStoredConfig(meshId, name, item);
     return storedConfig.colorMap;
   }
-  function meshCellsVertexAttributeNoDataColor(meshId: MeshId): ColorRGBA {
-    const name = meshCellsVertexAttributeName(meshId);
-    const item = meshCellsVertexAttributeItem(meshId);
-    const storedConfig = meshCellsVertexAttributeStoredConfig(meshId, name, item);
+  function meshCellsRemoteVertexAttributeNoDataColor(meshId: MeshId): ColorRGBA {
+    const name = meshCellsRemoteVertexAttributeName(meshId);
+    const item = meshCellsRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshCellsRemoteVertexAttributeStoredConfig(meshId, name, item);
     return storedConfig.no_data_color;
   }
   return {
-    meshCellsVertexAttributeRange,
-    meshCellsVertexAttributeColorMap,
-    meshCellsVertexAttributeNoDataColor,
+    meshCellsRemoteVertexAttributeRange,
+    meshCellsRemoteVertexAttributeColorMap,
+    meshCellsRemoteVertexAttributeNoDataColor,
   };
 }
 
-function useMeshCellsVertexAttributeConfigWriter(): UseMeshCellsVertexAttributeConfigWriterReturn {
+function useRemoteMeshCellsVertexAttributeConfigWriter(): UseMeshCellsVertexAttributeConfigWriterReturn {
   const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
-  async function mutateMeshCellsVertexStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
-    const result = await meshCellsCommonStyle.mutateMeshCellsStyle(meshId, {
+  async function mutateMeshCellsRemoteVertexStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+    const result = await meshCellsCommonStyle.mutateMeshCellsRemoteStyle(meshId, {
       coloring: {
         vertex: values,
       },
     });
     return result;
   }
-  async function setMeshCellsVertexAttributeStoredConfig(
+  async function setMeshCellsRemoteVertexAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
     config: Partial<AttributeStoredConfig>,
   ): Promise<MeshId> {
-    const result = await mutateMeshCellsVertexStyle(meshId, {
+    const result = await mutateMeshCellsRemoteVertexStyle(meshId, {
       storedConfigs: {
         [name ?? ""]: {
           lastItem: item,
@@ -150,12 +150,12 @@ function useMeshCellsVertexAttributeConfigWriter(): UseMeshCellsVertexAttributeC
     return result;
   }
   return {
-    mutateMeshCellsVertexStyle,
-    setMeshCellsVertexAttributeStoredConfig,
+    mutateMeshCellsRemoteVertexStyle,
+    setMeshCellsRemoteVertexAttributeStoredConfig,
   };
 }
 export {
-  useMeshCellsVertexAttributeConfig,
-  useMeshCellsVertexAttributeConfigValues,
-  useMeshCellsVertexAttributeConfigWriter,
+  useRemoteMeshCellsVertexAttributeConfig,
+  useRemoteMeshCellsVertexAttributeConfigValues,
+  useRemoteMeshCellsVertexAttributeConfigWriter,
 };

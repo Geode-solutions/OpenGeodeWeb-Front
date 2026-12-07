@@ -33,52 +33,52 @@ describe("mesh edges", () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
       const coloringName = "constant";
-      const result = dataStyleStore.setMeshEdgesActiveColoring(id, coloringName);
+      const result = dataStyleStore.setMeshEdgesRemoteActiveColoring(id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.meshEdgesActiveColoring(id)).toBe(coloringName);
+      expect(dataStyleStore.meshEdgesRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshEdgesColor().lightMeshEdgesColor(id)).toStrictEqual(
-        lightRgb(dataStyleStore.meshEdgesColor(id)),
+      expect(useLightMeshEdgesColor().meshEdgesLightColor(id)).toStrictEqual(
+        lightRgb(dataStyleStore.meshEdgesRemoteColor(id)),
       );
     });
 
     test("coloring vertex", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      await dataStyleStore.setMeshEdgesVertexAttributeName(id, default_vertex_attribute.name);
+      await dataStyleStore.setMeshEdgesRemoteVertexAttributeName(id, default_vertex_attribute.name);
       const coloringName = "vertex";
-      const result = dataStyleStore.setMeshEdgesActiveColoring(id, coloringName);
+      const result = dataStyleStore.setMeshEdgesRemoteActiveColoring(id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.meshEdgesActiveColoring(id)).toBe(coloringName);
+      expect(dataStyleStore.meshEdgesRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshEdgesColor().lightMeshEdgesColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(useLightMeshEdgesColor().meshEdgesLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
 
     test("coloring edge", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      await dataStyleStore.setMeshEdgesEdgeAttributeName(id, default_edge_attribute.name);
+      await dataStyleStore.setMeshEdgesRemoteEdgeAttributeName(id, default_edge_attribute.name);
       const coloringName = "edge";
-      const result = dataStyleStore.setMeshEdgesActiveColoring(id, coloringName);
+      const result = dataStyleStore.setMeshEdgesRemoteActiveColoring(id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.meshEdgesActiveColoring(id)).toBe(coloringName);
+      expect(dataStyleStore.meshEdgesRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshEdgesColor().lightMeshEdgesColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(useLightMeshEdgesColor().meshEdgesLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
   });
 });

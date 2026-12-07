@@ -15,18 +15,18 @@ const schema = viewer_schemas.opengeodeweb_viewer.mesh.cells.color;
 export function useRemoteMeshCellsColorStyle(): ReturnType<
   typeof useRemoteMeshCellsOpacityStyle
 > & {
-  meshCellsColor: (meshId: MeshId) => ColorRGBA | undefined;
-  setMeshCellsColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
+  meshCellsRemoteColor: (meshId: MeshId) => ColorRGBA | undefined;
+  setMeshCellsRemoteColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshCellsColor = useLightMeshCellsColor();
+  const meshCellsLightColor = useLightMeshCellsColor();
   const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
 
-  function meshCellsColor(meshId: MeshId): ColorRGBA | undefined {
+  function meshCellsRemoteColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return meshCellsCommonStyle.meshCellsColoring(meshId).constant as ColorRGBA | undefined;
+    return meshCellsCommonStyle.meshCellsRemoteColoring(meshId).constant as ColorRGBA | undefined;
   }
-  async function setMeshCellsColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
+  async function setMeshCellsRemoteColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
     const params = { id: meshId, color };
     const result = await viewerStore.request(
       {
@@ -35,8 +35,8 @@ export function useRemoteMeshCellsColorStyle(): ReturnType<
       },
       {
         response_function: async () => {
-          lightMeshCellsColor.setLightMeshCellsColor(meshId, color);
-          const mutateResult = await meshCellsCommonStyle.mutateMeshCellsColoring(meshId, {
+          meshCellsLightColor.setMeshCellsLightColor(meshId, color);
+          const mutateResult = await meshCellsCommonStyle.mutateMeshCellsRemoteColoring(meshId, {
             constant: color,
           });
           return mutateResult;
@@ -47,8 +47,8 @@ export function useRemoteMeshCellsColorStyle(): ReturnType<
   }
 
   return {
-    meshCellsColor,
-    setMeshCellsColor,
+    meshCellsRemoteColor,
+    setMeshCellsRemoteColor,
     ...useRemoteMeshCellsOpacityStyle(),
   };
 }

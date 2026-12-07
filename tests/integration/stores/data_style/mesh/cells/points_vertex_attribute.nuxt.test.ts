@@ -36,7 +36,7 @@ describe("mesh cells", () => {
         maximum: range[1],
         colorMap: "batlow",
       };
-      await dataStyleStore.setMeshPointsVertexAttribute(id, vertex_attribute);
+      await dataStyleStore.setMeshPointsRemoteVertexAttribute(id, vertex_attribute);
       const params = {
         id,
         name: vertex_attribute.name,
@@ -51,7 +51,7 @@ describe("mesh cells", () => {
         schema: mesh_points_schemas.attribute.vertex.attribute,
         params,
       });
-      expect(dataStyleStore.meshPointsVertexAttributeName(id)).toBe(vertex_attribute.name);
+      expect(dataStyleStore.meshPointsRemoteVertexAttributeName(id)).toBe(vertex_attribute.name);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });

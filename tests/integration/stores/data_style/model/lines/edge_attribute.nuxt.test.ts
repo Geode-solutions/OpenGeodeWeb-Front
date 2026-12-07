@@ -34,7 +34,7 @@ describe("model lines", () => {
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      const result = dataStyleStore.setModelLinesEdgeAttributeName(id, lineIds, "test_attribute");
+      const result = dataStyleStore.setModelLinesRemoteEdgeAttributeName(id, lineIds, "test_attribute");
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -45,7 +45,7 @@ describe("model lines", () => {
       expect(spy).not.toHaveBeenCalled();
 
       for (const line_id of lineIds) {
-        expect(dataStyleStore.modelLinesEdgeAttributeName(id, line_id)).toBe("test_attribute");
+        expect(dataStyleStore.modelLinesRemoteEdgeAttributeName(id, line_id)).toBe("test_attribute");
       }
 
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -59,14 +59,14 @@ describe("model lines", () => {
       const lines_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, lineIds);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelLinesEdgeAttributeName(id, lineIds, "test_attribute");
-      await dataStyleStore.setModelLinesEdgeAttributeRange(
+      await dataStyleStore.setModelLinesRemoteEdgeAttributeName(id, lineIds, "test_attribute");
+      await dataStyleStore.setModelLinesRemoteEdgeAttributeRange(
         id,
         lineIds,
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       );
-      await dataStyleStore.setModelLinesEdgeAttributeColorMap(id, lineIds, "budaS");
+      await dataStyleStore.setModelLinesRemoteEdgeAttributeColorMap(id, lineIds, "budaS");
       await sleep(SLEEP_MS);
       const lastCall = assertDefined(spy.mock.calls.at(-1));
 
@@ -90,11 +90,11 @@ describe("model lines", () => {
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
-      await dataStyleStore.setModelLinesEdgeAttributeName(id, lineIds, "edges");
-      await dataStyleStore.setModelLinesEdgeAttributeItem(id, lineIds, 2);
+      await dataStyleStore.setModelLinesRemoteEdgeAttributeName(id, lineIds, "edges");
+      await dataStyleStore.setModelLinesRemoteEdgeAttributeItem(id, lineIds, 2);
 
-      expect(dataStyleStore.modelLinesEdgeAttributeName(id, line_id)).toBe("edges");
-      expect(dataStyleStore.modelLinesEdgeAttributeItem(id, line_id)).toBe(2);
+      expect(dataStyleStore.modelLinesRemoteEdgeAttributeName(id, line_id)).toBe("edges");
+      expect(dataStyleStore.modelLinesRemoteEdgeAttributeItem(id, line_id)).toBe(2);
     });
 
     test("stored configs 2 - set range and colormap", async () => {
@@ -102,20 +102,20 @@ describe("model lines", () => {
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
-      await dataStyleStore.setModelLinesEdgeAttributeRange(
+      await dataStyleStore.setModelLinesRemoteEdgeAttributeRange(
         id,
         lineIds,
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       );
-      await dataStyleStore.setModelLinesEdgeAttributeColorMap(id, lineIds, "budaS");
+      await dataStyleStore.setModelLinesRemoteEdgeAttributeColorMap(id, lineIds, "budaS");
       await sleep(SLEEP_MS);
 
-      expect(dataStyleStore.modelLinesEdgeAttributeRange(id, line_id)).toStrictEqual([
+      expect(dataStyleStore.modelLinesRemoteEdgeAttributeRange(id, line_id)).toStrictEqual([
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       ]);
-      expect(dataStyleStore.modelLinesEdgeAttributeColorMap(id, line_id)).toBe("budaS");
+      expect(dataStyleStore.modelLinesRemoteEdgeAttributeColorMap(id, line_id)).toBe("budaS");
     });
 
     test("stored configs 3 - select dummy_attribute", async () => {
@@ -123,11 +123,11 @@ describe("model lines", () => {
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
-      await dataStyleStore.setModelLinesEdgeAttributeName(id, lineIds, "dummy_attribute");
-      await dataStyleStore.setModelLinesEdgeAttributeItem(id, lineIds, 0);
+      await dataStyleStore.setModelLinesRemoteEdgeAttributeName(id, lineIds, "dummy_attribute");
+      await dataStyleStore.setModelLinesRemoteEdgeAttributeItem(id, lineIds, 0);
 
-      expect(dataStyleStore.modelLinesEdgeAttributeName(id, line_id)).toBe("dummy_attribute");
-      expect(dataStyleStore.modelLinesEdgeAttributeItem(id, line_id)).toBe(0);
+      expect(dataStyleStore.modelLinesRemoteEdgeAttributeName(id, line_id)).toBe("dummy_attribute");
+      expect(dataStyleStore.modelLinesRemoteEdgeAttributeItem(id, line_id)).toBe(0);
     });
 
     test("stored configs 4 - switch back to edges and verify restoration", async () => {
@@ -135,15 +135,15 @@ describe("model lines", () => {
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
-      await dataStyleStore.setModelLinesEdgeAttributeName(id, lineIds, "edges");
+      await dataStyleStore.setModelLinesRemoteEdgeAttributeName(id, lineIds, "edges");
 
-      expect(dataStyleStore.modelLinesEdgeAttributeName(id, line_id)).toBe("edges");
-      expect(dataStyleStore.modelLinesEdgeAttributeItem(id, line_id)).toBe(2);
-      expect(dataStyleStore.modelLinesEdgeAttributeRange(id, line_id)).toStrictEqual([
+      expect(dataStyleStore.modelLinesRemoteEdgeAttributeName(id, line_id)).toBe("edges");
+      expect(dataStyleStore.modelLinesRemoteEdgeAttributeItem(id, line_id)).toBe(2);
+      expect(dataStyleStore.modelLinesRemoteEdgeAttributeRange(id, line_id)).toStrictEqual([
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       ]);
-      expect(dataStyleStore.modelLinesEdgeAttributeColorMap(id, line_id)).toBe("budaS");
+      expect(dataStyleStore.modelLinesRemoteEdgeAttributeColorMap(id, line_id)).toBe("budaS");
     });
   });
 });

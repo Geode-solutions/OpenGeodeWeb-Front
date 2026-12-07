@@ -39,18 +39,18 @@ describe("model surfaces", () => {
         const surface_ids = await dataStore.getSurfacesGeodeIds(id);
         const surface_id = firstElement(surface_ids);
         const coloringName = "constant";
-        const result = dataStyleStore.setModelComponentActiveColoring(id, surface_id, coloringName);
+        const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, surface_id, coloringName);
 
         expect(result).toBeInstanceOf(Promise);
 
         await result;
 
-        expect(dataStyleStore.modelSurfaceActiveColoring(id, surface_id)).toBe(coloringName);
+        expect(dataStyleStore.modelSurfaceRemoteActiveColoring(id, surface_id)).toBe(coloringName);
         expect(viewerStore.status).toBe(Status.CONNECTED);
 
         await nextTick();
-        expect(useLightModelTypeColor().lightModelComponentColor(id, surface_id)).toStrictEqual(
-          lightRgb(dataStyleStore.modelSurfaceColor(id, surface_id)),
+        expect(useLightModelTypeColor().modelComponentLightColor(id, surface_id)).toStrictEqual(
+          lightRgb(dataStyleStore.modelSurfaceRemoteColor(id, surface_id)),
         );
       },
       TEST_TIMEOUT_MS,
@@ -64,19 +64,19 @@ describe("model surfaces", () => {
         const dataStore = useDataStore();
         const surface_ids = await dataStore.getSurfacesGeodeIds(id);
         const surface_id = firstElement(surface_ids);
-        await dataStyleStore.setModelSurfacesVertexAttributeName(id, [surface_id], "points");
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeName(id, [surface_id], "points");
         const coloringName = "vertex";
-        const result = dataStyleStore.setModelComponentActiveColoring(id, surface_id, coloringName);
+        const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, surface_id, coloringName);
 
         expect(result).toBeInstanceOf(Promise);
 
         await result;
 
-        expect(dataStyleStore.modelSurfaceActiveColoring(id, surface_id)).toBe(coloringName);
+        expect(dataStyleStore.modelSurfaceRemoteActiveColoring(id, surface_id)).toBe(coloringName);
         expect(viewerStore.status).toBe(Status.CONNECTED);
 
         await nextTick();
-        expect(useLightModelTypeColor().lightModelComponentColor(id, surface_id)).toStrictEqual(
+        expect(useLightModelTypeColor().modelComponentLightColor(id, surface_id)).toStrictEqual(
           NO_DATA_RGB,
         );
       },
@@ -91,23 +91,23 @@ describe("model surfaces", () => {
         const dataStore = useDataStore();
         const surface_ids = await dataStore.getSurfacesGeodeIds(id);
         const surface_id = firstElement(surface_ids);
-        await dataStyleStore.setModelSurfacesPolygonAttributeName(
+        await dataStyleStore.setModelSurfacesRemotePolygonAttributeName(
           id,
           [surface_id],
           "test_attribute",
         );
         const coloringName = "polygon";
-        const result = dataStyleStore.setModelComponentActiveColoring(id, surface_id, coloringName);
+        const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, surface_id, coloringName);
 
         expect(result).toBeInstanceOf(Promise);
 
         await result;
 
-        expect(dataStyleStore.modelSurfaceActiveColoring(id, surface_id)).toBe(coloringName);
+        expect(dataStyleStore.modelSurfaceRemoteActiveColoring(id, surface_id)).toBe(coloringName);
         expect(viewerStore.status).toBe(Status.CONNECTED);
 
         await nextTick();
-        expect(useLightModelTypeColor().lightModelComponentColor(id, surface_id)).toStrictEqual(
+        expect(useLightModelTypeColor().modelComponentLightColor(id, surface_id)).toStrictEqual(
           NO_DATA_RGB,
         );
       },

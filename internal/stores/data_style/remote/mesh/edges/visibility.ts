@@ -11,18 +11,18 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.edges.visibility;
 
 export function useRemoteMeshEdgesVisibilityStyle(): {
-  meshEdgesVisibility: (meshId: MeshId) => Visibility | undefined;
-  setMeshEdgesVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
+  meshEdgesRemoteVisibility: (meshId: MeshId) => Visibility | undefined;
+  setMeshEdgesRemoteVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshEdgesVisibility = useLightMeshEdgesVisibility();
+  const meshEdgesLightVisibility = useLightMeshEdgesVisibility();
   const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
 
-  function meshEdgesVisibility(meshId: MeshId): Visibility | undefined {
+  function meshEdgesRemoteVisibility(meshId: MeshId): Visibility | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- visibility is defined as boolean in the data style schema.
-    return meshEdgesCommonStyle.meshEdgesStyle(meshId).visibility as Visibility | undefined;
+    return meshEdgesCommonStyle.meshEdgesRemoteStyle(meshId).visibility as Visibility | undefined;
   }
-  async function setMeshEdgesVisibility(meshId: MeshId, visibility: Visibility): Promise<unknown> {
+  async function setMeshEdgesRemoteVisibility(meshId: MeshId, visibility: Visibility): Promise<unknown> {
     const params = { id: meshId, visibility };
     const result = await viewerStore.request(
       {
@@ -31,8 +31,8 @@ export function useRemoteMeshEdgesVisibilityStyle(): {
       },
       {
         response_function: async () => {
-          lightMeshEdgesVisibility.setLightMeshEdgesVisibility(meshId, visibility);
-          const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesStyle(meshId, {
+          meshEdgesLightVisibility.setMeshEdgesLightVisibility(meshId, visibility);
+          const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesRemoteStyle(meshId, {
             visibility,
           });
           return mutateResult;
@@ -43,7 +43,7 @@ export function useRemoteMeshEdgesVisibilityStyle(): {
   }
 
   return {
-    meshEdgesVisibility,
-    setMeshEdgesVisibility,
+    meshEdgesRemoteVisibility,
+    setMeshEdgesRemoteVisibility,
   };
 }

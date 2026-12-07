@@ -16,9 +16,9 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 // Local imports
 import {
-  useMeshCellsCellAttributeConfig,
-  useMeshCellsCellAttributeConfigValues,
-  useMeshCellsCellAttributeConfigWriter,
+  useRemoteMeshCellsCellAttributeConfig,
+  useRemoteMeshCellsCellAttributeConfigValues,
+  useRemoteMeshCellsCellAttributeConfigWriter,
 } from "./cell_config";
 import type { UseMeshCellsCellAttributeStyleReturn } from "./cell_attribute";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
@@ -35,23 +35,23 @@ function useRemoteMeshCellsCellAttributeStyle(): UseMeshCellsCellAttributeStyleR
     useRemoteAttributeTimeStepStyle();
   const viewerStore = useViewerStore();
   const {
-    meshCellsCellAttribute,
-    meshCellsCellAttributeName,
-    meshCellsCellAttributeLastItem,
-    meshCellsCellAttributeItem,
-    meshCellsCellAttributeStoredConfig,
-  } = useMeshCellsCellAttributeConfig();
+    meshCellsRemoteCellAttribute,
+    meshCellsRemoteCellAttributeName,
+    meshCellsRemoteCellAttributeLastItem,
+    meshCellsRemoteCellAttributeItem,
+    meshCellsRemoteCellAttributeStoredConfig,
+  } = useRemoteMeshCellsCellAttributeConfig();
   const {
-    meshCellsCellAttributeRange,
-    meshCellsCellAttributeColorMap,
-    meshCellsCellAttributeNoDataColor,
-  } = useMeshCellsCellAttributeConfigValues();
-  const { mutateMeshCellsCellStyle, setMeshCellsCellAttributeStoredConfig } =
-    useMeshCellsCellAttributeConfigWriter();
-  function meshCellsCellAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
-    return attributeTimeStep(meshId, attributeNamesSchema.$id, meshCellsCellAttribute(meshId).name);
+    meshCellsRemoteCellAttributeRange,
+    meshCellsRemoteCellAttributeColorMap,
+    meshCellsRemoteCellAttributeNoDataColor,
+  } = useRemoteMeshCellsCellAttributeConfigValues();
+  const { mutateMeshCellsRemoteCellStyle, setMeshCellsRemoteCellAttributeStoredConfig } =
+    useRemoteMeshCellsCellAttributeConfigWriter();
+  function meshCellsRemoteCellAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
+    return attributeTimeStep(meshId, attributeNamesSchema.$id, meshCellsRemoteCellAttribute(meshId).name);
   }
-  async function setMeshCellsCellAttribute(
+  async function setMeshCellsRemoteCellAttribute(
     meshId: MeshId,
     {
       name,
@@ -62,11 +62,11 @@ function useRemoteMeshCellsCellAttributeStyle(): UseMeshCellsCellAttributeStyleR
       no_data_color = DEFAULT_NO_DATA_COLOR,
     }: ValidAttributeInput,
   ): Promise<unknown> {
-    await mutateMeshCellsCellStyle(meshId, {
+    await mutateMeshCellsRemoteCellStyle(meshId, {
       name,
       item,
     });
-    await setMeshCellsCellAttributeStoredConfig(meshId, name, item, {
+    await setMeshCellsRemoteCellAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
       colorMap,
@@ -89,9 +89,9 @@ function useRemoteMeshCellsCellAttributeStyle(): UseMeshCellsCellAttributeStyleR
     });
   }
   async function applyCellAttribute(meshId: MeshId): Promise<unknown> {
-    const name = meshCellsCellAttributeName(meshId);
-    const item = meshCellsCellAttributeItem(meshId);
-    const storedConfig = meshCellsCellAttributeStoredConfig(meshId, name, item);
+    const name = meshCellsRemoteCellAttributeName(meshId);
+    const item = meshCellsRemoteCellAttributeItem(meshId);
+    const storedConfig = meshCellsRemoteCellAttributeStoredConfig(meshId, name, item);
     const attribute = {
       name,
       item,
@@ -101,94 +101,94 @@ function useRemoteMeshCellsCellAttributeStyle(): UseMeshCellsCellAttributeStyleR
       no_data_color: storedConfig.no_data_color,
     };
     if (isAttributeValid(attribute)) {
-      const result = await setMeshCellsCellAttribute(meshId, attribute);
+      const result = await setMeshCellsRemoteCellAttribute(meshId, attribute);
       return result;
     }
     return undefined;
   }
-  async function setMeshCellsCellAttributeName(
+  async function setMeshCellsRemoteCellAttributeName(
     meshId: MeshId,
     name: AttributeName,
   ): Promise<unknown> {
-    const item = meshCellsCellAttributeLastItem(meshId, name);
-    await mutateMeshCellsCellStyle(meshId, {
+    const item = meshCellsRemoteCellAttributeLastItem(meshId, name);
+    await mutateMeshCellsRemoteCellStyle(meshId, {
       name,
       item,
     });
     return applyCellAttribute(meshId);
   }
-  async function setMeshCellsCellAttributeItem(
+  async function setMeshCellsRemoteCellAttributeItem(
     meshId: MeshId,
     item: AttributeItem,
   ): Promise<unknown> {
-    await mutateMeshCellsCellStyle(meshId, {
+    await mutateMeshCellsRemoteCellStyle(meshId, {
       item,
     });
     return applyCellAttribute(meshId);
   }
-  async function setMeshCellsCellAttributeTimeStep(
+  async function setMeshCellsRemoteCellAttributeTimeStep(
     meshId: MeshId,
     timeStep: AttributeTimeStep,
   ): Promise<unknown> {
-    const name = meshCellsCellAttributeName(meshId);
+    const name = meshCellsRemoteCellAttributeName(meshId);
     if (name === undefined) {
       return undefined;
     }
     await setAttributeTimeStep(meshId, attributeNamesSchema.$id, name, timeStep);
     return applyCellAttribute(meshId);
   }
-  async function setMeshCellsCellAttributeRange(
+  async function setMeshCellsRemoteCellAttributeRange(
     meshId: MeshId,
     minimum: AttributeRangeMinimum,
     maximum: AttributeRangeMaximum,
   ): Promise<unknown> {
-    const name = meshCellsCellAttributeName(meshId);
-    const item = meshCellsCellAttributeItem(meshId);
-    await setMeshCellsCellAttributeStoredConfig(meshId, name, item, {
+    const name = meshCellsRemoteCellAttributeName(meshId);
+    const item = meshCellsRemoteCellAttributeItem(meshId);
+    await setMeshCellsRemoteCellAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
     });
     return applyCellAttribute(meshId);
   }
-  async function setMeshCellsCellAttributeColorMap(
+  async function setMeshCellsRemoteCellAttributeColorMap(
     meshId: MeshId,
     colorMap: AttributeColorMap,
   ): Promise<unknown> {
-    const name = meshCellsCellAttributeName(meshId);
-    const item = meshCellsCellAttributeItem(meshId);
-    await setMeshCellsCellAttributeStoredConfig(meshId, name, item, {
+    const name = meshCellsRemoteCellAttributeName(meshId);
+    const item = meshCellsRemoteCellAttributeItem(meshId);
+    await setMeshCellsRemoteCellAttributeStoredConfig(meshId, name, item, {
       colorMap,
     });
     return applyCellAttribute(meshId);
   }
-  async function setMeshCellsCellAttributeNoDataColor(
+  async function setMeshCellsRemoteCellAttributeNoDataColor(
     meshId: MeshId,
     no_data_color: ColorRGBA,
   ): Promise<unknown> {
-    const name = meshCellsCellAttributeName(meshId);
-    const item = meshCellsCellAttributeItem(meshId);
-    const storedConfig = meshCellsCellAttributeStoredConfig(meshId, name, item);
-    await setMeshCellsCellAttributeStoredConfig(meshId, name, item, {
+    const name = meshCellsRemoteCellAttributeName(meshId);
+    const item = meshCellsRemoteCellAttributeItem(meshId);
+    const storedConfig = meshCellsRemoteCellAttributeStoredConfig(meshId, name, item);
+    await setMeshCellsRemoteCellAttributeStoredConfig(meshId, name, item, {
       ...storedConfig,
       no_data_color,
     });
     return applyCellAttribute(meshId);
   }
   return {
-    meshCellsCellAttributeName,
-    meshCellsCellAttributeTimeStep,
-    setMeshCellsCellAttributeTimeStep,
-    meshCellsCellAttributeItem,
-    meshCellsCellAttributeRange,
-    meshCellsCellAttributeColorMap,
-    meshCellsCellAttributeStoredConfig,
-    setMeshCellsCellAttribute,
-    setMeshCellsCellAttributeName,
-    setMeshCellsCellAttributeItem,
-    setMeshCellsCellAttributeRange,
-    setMeshCellsCellAttributeColorMap,
-    meshCellsCellAttributeNoDataColor,
-    setMeshCellsCellAttributeNoDataColor,
+    meshCellsRemoteCellAttributeName,
+    meshCellsRemoteCellAttributeTimeStep,
+    setMeshCellsRemoteCellAttributeTimeStep,
+    meshCellsRemoteCellAttributeItem,
+    meshCellsRemoteCellAttributeRange,
+    meshCellsRemoteCellAttributeColorMap,
+    meshCellsRemoteCellAttributeStoredConfig,
+    setMeshCellsRemoteCellAttribute,
+    setMeshCellsRemoteCellAttributeName,
+    setMeshCellsRemoteCellAttributeItem,
+    setMeshCellsRemoteCellAttributeRange,
+    setMeshCellsRemoteCellAttributeColorMap,
+    meshCellsRemoteCellAttributeNoDataColor,
+    setMeshCellsRemoteCellAttributeNoDataColor,
   };
 }
 export { useRemoteMeshCellsCellAttributeStyle };

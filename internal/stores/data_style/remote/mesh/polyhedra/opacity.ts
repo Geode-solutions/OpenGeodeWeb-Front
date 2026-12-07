@@ -13,21 +13,21 @@ const schema = viewer_schemas.opengeodeweb_viewer.mesh.polyhedra.opacity;
 
 // The opacity is the constant color alpha, the viewer applies it whatever the coloring
 export function useRemoteMeshPolyhedraOpacityStyle(): {
-  meshPolyhedraOpacity: (meshId: MeshId) => Opacity | undefined;
-  setMeshPolyhedraOpacity: (meshId: MeshId, opacity: Opacity) => Promise<unknown>;
+  meshPolyhedraRemoteOpacity: (meshId: MeshId) => Opacity | undefined;
+  setMeshPolyhedraRemoteOpacity: (meshId: MeshId, opacity: Opacity) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshPolyhedraOpacity = useLightMeshPolyhedraOpacity();
+  const meshPolyhedraLightOpacity = useLightMeshPolyhedraOpacity();
   const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
 
-  function meshPolyhedraConstantColor(meshId: MeshId): ColorRGBA | undefined {
+  function meshPolyhedraRemoteConstantColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return meshPolyhedraCommonStyle.meshPolyhedraColoring(meshId).constant as ColorRGBA | undefined;
+    return meshPolyhedraCommonStyle.meshPolyhedraRemoteColoring(meshId).constant as ColorRGBA | undefined;
   }
-  function meshPolyhedraOpacity(meshId: MeshId): Opacity | undefined {
-    return meshPolyhedraConstantColor(meshId)?.alpha;
+  function meshPolyhedraRemoteOpacity(meshId: MeshId): Opacity | undefined {
+    return meshPolyhedraRemoteConstantColor(meshId)?.alpha;
   }
-  async function setMeshPolyhedraOpacity(meshId: MeshId, opacity: Opacity): Promise<unknown> {
+  async function setMeshPolyhedraRemoteOpacity(meshId: MeshId, opacity: Opacity): Promise<unknown> {
     const params = { id: meshId, opacity };
     const result = await viewerStore.request(
       {
@@ -36,12 +36,12 @@ export function useRemoteMeshPolyhedraOpacityStyle(): {
       },
       {
         response_function: async () => {
-          lightMeshPolyhedraOpacity.setLightMeshPolyhedraOpacity(meshId, opacity);
-          const color = meshPolyhedraConstantColor(meshId);
+          meshPolyhedraLightOpacity.setMeshPolyhedraLightOpacity(meshId, opacity);
+          const color = meshPolyhedraRemoteConstantColor(meshId);
           if (color === undefined) {
             return undefined;
           }
-          const mutateResult = await meshPolyhedraCommonStyle.mutateMeshPolyhedraColoring(meshId, {
+          const mutateResult = await meshPolyhedraCommonStyle.mutateMeshPolyhedraRemoteColoring(meshId, {
             constant: { ...color, alpha: opacity },
           });
           return mutateResult;
@@ -52,7 +52,7 @@ export function useRemoteMeshPolyhedraOpacityStyle(): {
   }
 
   return {
-    meshPolyhedraOpacity,
-    setMeshPolyhedraOpacity,
+    meshPolyhedraRemoteOpacity,
+    setMeshPolyhedraRemoteOpacity,
   };
 }

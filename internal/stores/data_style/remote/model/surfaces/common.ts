@@ -1,50 +1,50 @@
 import type { ModelId, SurfaceId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import merge from "lodash/merge";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 
 interface UseModelSurfacesCommonStyleReturn {
-  modelSurfacesStyle: (modelId: ModelId) => StyleValues;
-  modelSurfaceStyle: (modelId: ModelId, surface_id?: SurfaceId) => StyleValues;
-  modelSurfaceColoring: (modelId: ModelId, surface_id?: SurfaceId) => StyleValues;
-  mutateModelSurfacesColoring: (
+  modelSurfacesRemoteStyle: (modelId: ModelId) => StyleValues;
+  modelSurfaceRemoteStyle: (modelId: ModelId, surface_id?: SurfaceId) => StyleValues;
+  modelSurfaceRemoteColoring: (modelId: ModelId, surface_id?: SurfaceId) => StyleValues;
+  mutateModelSurfacesRemoteColoring: (
     modelId: ModelId,
     surfaces_ids: readonly SurfaceId[],
     values: StyleValues,
   ) => Promise<void>;
-  mutateModelSurfacesTypeColoring: (modelId: ModelId, values: StyleValues) => Promise<void>;
+  mutateModelSurfacesRemoteTypeColoring: (modelId: ModelId, values: StyleValues) => Promise<void>;
 }
 
 export function useRemoteModelSurfacesCommonStyle(): UseModelSurfacesCommonStyleReturn {
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useRemoteDataStyleState();
   const modelCommonStyle = useRemoteModelCommonStyle();
 
-  function modelSurfacesStyle(modelId: ModelId): StyleValues {
+  function modelSurfacesRemoteStyle(modelId: ModelId): StyleValues {
     return dataStyleState.getStyle(modelId).surfaces ?? {};
   }
 
-  function modelComponentTypeSurfacesStyle(modelId: ModelId): StyleValues {
-    const defaultStyle = modelSurfacesStyle(modelId);
-    const typeStyle = dataStyleState.getModelComponentTypeStyle(modelId, "Surface");
+  function modelComponentTypeSurfacesRemoteStyle(modelId: ModelId): StyleValues {
+    const defaultStyle = modelSurfacesRemoteStyle(modelId);
+    const typeStyle = dataStyleState.getModelComponentTypeRemoteStyle(modelId, "Surface");
     return merge({}, defaultStyle, typeStyle);
   }
 
-  function modelSurfaceStyle(modelId: ModelId, surface_id?: SurfaceId): StyleValues {
+  function modelSurfaceRemoteStyle(modelId: ModelId, surface_id?: SurfaceId): StyleValues {
     if (surface_id === undefined) {
-      return modelComponentTypeSurfacesStyle(modelId);
+      return modelComponentTypeSurfacesRemoteStyle(modelId);
     }
-    const typeStyle = modelComponentTypeSurfacesStyle(modelId);
+    const typeStyle = modelComponentTypeSurfacesRemoteStyle(modelId);
     const individualStyle = dataStyleState.getComponentStyle(modelId, surface_id);
     return merge({}, typeStyle, individualStyle);
   }
 
-  function modelSurfaceColoring(modelId: ModelId, surface_id?: SurfaceId): StyleValues {
+  function modelSurfaceRemoteColoring(modelId: ModelId, surface_id?: SurfaceId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
-    return modelSurfaceStyle(modelId, surface_id).coloring as StyleValues;
+    return modelSurfaceRemoteStyle(modelId, surface_id).coloring as StyleValues;
   }
 
-  async function mutateModelSurfacesColoring(
+  async function mutateModelSurfacesRemoteColoring(
     modelId: ModelId,
     surfaces_ids: readonly SurfaceId[],
     values: StyleValues,
@@ -54,20 +54,20 @@ export function useRemoteModelSurfacesCommonStyle(): UseModelSurfacesCommonStyle
     });
   }
 
-  async function mutateModelSurfacesTypeColoring(
+  async function mutateModelSurfacesRemoteTypeColoring(
     modelId: ModelId,
     values: StyleValues,
   ): Promise<void> {
-    await modelCommonStyle.mutateModelComponentTypeStyle(modelId, "Surface", {
+    await modelCommonStyle.mutateModelComponentTypeRemoteStyle(modelId, "Surface", {
       coloring: values,
     });
   }
 
   return {
-    modelSurfacesStyle,
-    modelSurfaceStyle,
-    modelSurfaceColoring,
-    mutateModelSurfacesColoring,
-    mutateModelSurfacesTypeColoring,
+    modelSurfacesRemoteStyle,
+    modelSurfaceRemoteStyle,
+    modelSurfaceRemoteColoring,
+    mutateModelSurfacesRemoteColoring,
+    mutateModelSurfacesRemoteTypeColoring,
   };
 }

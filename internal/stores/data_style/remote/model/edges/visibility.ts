@@ -17,29 +17,29 @@ import { whenDefined } from "@ogw_internal/stores/data_style/remote/when_defined
 const schema = viewer_schemas.opengeodeweb_viewer.model.edges.visibility;
 
 interface ModelEdgesVisibilityStyleApi {
-  modelEdgesVisibility: (modelId: ModelId) => Visibility | undefined;
-  setModelEdgesVisibility: (modelId: ModelId, visibility: Visibility) => Promise<unknown>;
-  applyModelEdgesStyle: (modelId: ModelId) => Promise<unknown[]>;
+  modelEdgesRemoteVisibility: (modelId: ModelId) => Visibility | undefined;
+  setModelEdgesRemoteVisibility: (modelId: ModelId, visibility: Visibility) => Promise<unknown>;
+  applyModelEdgesRemoteStyle: (modelId: ModelId) => Promise<unknown[]>;
 }
 
 export function useRemoteModelEdgesVisibilityStyle(): ModelEdgesVisibilityStyleApi {
   const viewerStore = useViewerStore();
-  const lightModelEdgesVisibility = useLightModelEdgesVisibility();
+  const modelEdgesLightVisibility = useLightModelEdgesVisibility();
   const modelEdgesCommonStyle = useRemoteModelEdgesCommonStyle();
   const modelEdgesWidthStyle = useRemoteModelEdgesWidthStyle();
   const componentsEdgesStyles = EDGES_COMPONENT_TYPES.map((type) =>
     useRemoteModelComponentEdgesStyle(type),
   );
 
-  function modelEdgesVisibility(modelId: ModelId): Visibility | undefined {
-    const { visibility } = modelEdgesCommonStyle.modelEdgesStyle(modelId);
+  function modelEdgesRemoteVisibility(modelId: ModelId): Visibility | undefined {
+    const { visibility } = modelEdgesCommonStyle.modelEdgesRemoteStyle(modelId);
     if (typeof visibility === "boolean") {
       return visibility;
     }
     return undefined;
   }
 
-  async function setModelEdgesVisibility(
+  async function setModelEdgesRemoteVisibility(
     modelId: ModelId,
     visibility: Visibility,
   ): Promise<unknown> {
@@ -48,9 +48,9 @@ export function useRemoteModelEdgesVisibilityStyle(): ModelEdgesVisibilityStyleA
       { schema, params },
       {
         response_function: async () => {
-          lightModelEdgesVisibility.setLightModelEdgesVisibility(modelId, visibility);
+          modelEdgesLightVisibility.setModelEdgesLightVisibility(modelId, visibility);
           await Promise.all([
-            modelEdgesCommonStyle.mutateModelEdgesStyle(modelId, { visibility }),
+            modelEdgesCommonStyle.mutateModelEdgesRemoteStyle(modelId, { visibility }),
             ...componentsEdgesStyles.map(async (edgesStyle) => {
               await edgesStyle.mutateStyledEdges(modelId, { visibility });
             }),
@@ -61,18 +61,18 @@ export function useRemoteModelEdgesVisibilityStyle(): ModelEdgesVisibilityStyleA
     return result;
   }
 
-  async function applyModelEdgesStyle(modelId: ModelId): Promise<unknown[]> {
+  async function applyModelEdgesRemoteStyle(modelId: ModelId): Promise<unknown[]> {
     const visibilityResult = await whenDefined(
-      modelEdgesVisibility(modelId),
+      modelEdgesRemoteVisibility(modelId),
       async (visibility) => {
-        const applied = await setModelEdgesVisibility(modelId, visibility);
+        const applied = await setModelEdgesRemoteVisibility(modelId, visibility);
         return applied;
       },
     );
     const widthResult = await whenDefined(
-      modelEdgesWidthStyle.modelEdgesWidth(modelId),
+      modelEdgesWidthStyle.modelEdgesRemoteWidth(modelId),
       async (width) => {
-        const applied = await modelEdgesWidthStyle.setModelEdgesWidth(modelId, width);
+        const applied = await modelEdgesWidthStyle.setModelEdgesRemoteWidth(modelId, width);
         return applied;
       },
     );
@@ -80,8 +80,8 @@ export function useRemoteModelEdgesVisibilityStyle(): ModelEdgesVisibilityStyleA
   }
 
   return {
-    modelEdgesVisibility,
-    setModelEdgesVisibility,
-    applyModelEdgesStyle,
+    modelEdgesRemoteVisibility,
+    setModelEdgesRemoteVisibility,
+    applyModelEdgesRemoteStyle,
   };
 }

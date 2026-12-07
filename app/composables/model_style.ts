@@ -21,29 +21,29 @@ export function useRemoteModelStyle(modelId: MaybeRefOrGetter<ModelId>): ModelSt
   }
 
   function activeColoring(targetId: ModelId): ColoringType | undefined {
-    const coloring = dataStyleStore.getModelActiveColoring(targetId);
+    const coloring = dataStyleStore.getModelRemoteActiveColoring(targetId);
     return typeof coloring === "string" ? coloring : undefined;
   }
 
   const modelVisibility = useBatchStyleModel<Visibility>(
     modelId,
-    dataStyleStore.modelVisibility,
-    dataStyleStore.setModelVisibility,
+    dataStyleStore.modelRemoteVisibility,
+    dataStyleStore.setModelRemoteVisibility,
   );
 
   // Visible when every component of the model is
   const modelComponentsVisibility = useBatchStyleModel<Visibility>(
     modelId,
-    dataStyleStore.modelComponentsVisibility,
-    dataStyleStore.setModelAllComponentsVisibility,
+    dataStyleStore.modelComponentsRemoteVisibility,
+    dataStyleStore.setModelRemoteAllComponentsVisibility,
   );
 
   const modelComponentsColor = useBatchStyleModel<ColorRGBA>(
     modelId,
-    dataStyleStore.getModelColor,
+    dataStyleStore.getModelRemoteColor,
     async (targetId, color) => {
       await dataStyleStore.mutateStyle(targetId, { coloring: { constant: color } });
-      await dataStyleStore.setModelComponentsColor(
+      await dataStyleStore.setModelComponentsRemoteColor(
         targetId,
         visibleComponents(targetId),
         color,
@@ -57,10 +57,10 @@ export function useRemoteModelStyle(modelId: MaybeRefOrGetter<ModelId>): ModelSt
     activeColoring,
     async (targetId, coloringType) => {
       await dataStyleStore.mutateStyle(targetId, { coloring: { active: coloringType } });
-      await dataStyleStore.setModelComponentsColor(
+      await dataStyleStore.setModelComponentsRemoteColor(
         targetId,
         visibleComponents(targetId),
-        dataStyleStore.getModelColor(targetId),
+        dataStyleStore.getModelRemoteColor(targetId),
         coloringType,
       );
     },

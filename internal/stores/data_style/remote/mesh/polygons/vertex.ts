@@ -16,9 +16,9 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 // Local imports
 import {
-  useMeshPolygonsVertexAttributeConfig,
-  useMeshPolygonsVertexAttributeConfigValues,
-  useMeshPolygonsVertexAttributeConfigWriter,
+  useRemoteMeshPolygonsVertexAttributeConfig,
+  useRemoteMeshPolygonsVertexAttributeConfigValues,
+  useRemoteMeshPolygonsVertexAttributeConfigWriter,
 } from "./vertex_config";
 import type { UseMeshPolygonsVertexAttributeStyleReturn } from "./vertex_attribute";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
@@ -36,27 +36,27 @@ function useRemoteMeshPolygonsVertexAttributeStyle(): UseMeshPolygonsVertexAttri
     useRemoteAttributeTimeStepStyle();
   const viewerStore = useViewerStore();
   const {
-    meshPolygonsVertexAttribute,
-    meshPolygonsVertexAttributeName,
-    meshPolygonsVertexAttributeLastItem,
-    meshPolygonsVertexAttributeItem,
-    meshPolygonsVertexAttributeStoredConfig,
-  } = useMeshPolygonsVertexAttributeConfig();
+    meshPolygonsRemoteVertexAttribute,
+    meshPolygonsRemoteVertexAttributeName,
+    meshPolygonsRemoteVertexAttributeLastItem,
+    meshPolygonsRemoteVertexAttributeItem,
+    meshPolygonsRemoteVertexAttributeStoredConfig,
+  } = useRemoteMeshPolygonsVertexAttributeConfig();
   const {
-    meshPolygonsVertexAttributeRange,
-    meshPolygonsVertexAttributeColorMap,
-    meshPolygonsVertexAttributeNoDataColor,
-  } = useMeshPolygonsVertexAttributeConfigValues();
-  const { mutateMeshPolygonsVertexStyle, setMeshPolygonsVertexAttributeStoredConfig } =
-    useMeshPolygonsVertexAttributeConfigWriter();
-  function meshPolygonsVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
+    meshPolygonsRemoteVertexAttributeRange,
+    meshPolygonsRemoteVertexAttributeColorMap,
+    meshPolygonsRemoteVertexAttributeNoDataColor,
+  } = useRemoteMeshPolygonsVertexAttributeConfigValues();
+  const { mutateMeshPolygonsRemoteVertexStyle, setMeshPolygonsRemoteVertexAttributeStoredConfig } =
+    useRemoteMeshPolygonsVertexAttributeConfigWriter();
+  function meshPolygonsRemoteVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
       attributeNamesSchema.$id,
-      meshPolygonsVertexAttribute(meshId).name,
+      meshPolygonsRemoteVertexAttribute(meshId).name,
     );
   }
-  async function setMeshPolygonsVertexAttribute(
+  async function setMeshPolygonsRemoteVertexAttribute(
     meshId: MeshId,
     {
       name,
@@ -67,11 +67,11 @@ function useRemoteMeshPolygonsVertexAttributeStyle(): UseMeshPolygonsVertexAttri
       no_data_color = DEFAULT_NO_DATA_COLOR,
     }: ValidAttributeInput,
   ): Promise<unknown> {
-    await mutateMeshPolygonsVertexStyle(meshId, {
+    await mutateMeshPolygonsRemoteVertexStyle(meshId, {
       name,
       item,
     });
-    await setMeshPolygonsVertexAttributeStoredConfig(meshId, name, item, {
+    await setMeshPolygonsRemoteVertexAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
       colorMap,
@@ -94,9 +94,9 @@ function useRemoteMeshPolygonsVertexAttributeStyle(): UseMeshPolygonsVertexAttri
     });
   }
   async function applyVertexAttribute(meshId: MeshId): Promise<unknown> {
-    const name = meshPolygonsVertexAttributeName(meshId);
-    const item = meshPolygonsVertexAttributeItem(meshId);
-    const storedConfig = meshPolygonsVertexAttributeStoredConfig(meshId, name, item);
+    const name = meshPolygonsRemoteVertexAttributeName(meshId);
+    const item = meshPolygonsRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshPolygonsRemoteVertexAttributeStoredConfig(meshId, name, item);
     const attribute = {
       name,
       item,
@@ -106,94 +106,94 @@ function useRemoteMeshPolygonsVertexAttributeStyle(): UseMeshPolygonsVertexAttri
       no_data_color: storedConfig.no_data_color,
     };
     if (isAttributeValid(attribute)) {
-      const result = await setMeshPolygonsVertexAttribute(meshId, attribute);
+      const result = await setMeshPolygonsRemoteVertexAttribute(meshId, attribute);
       return result;
     }
     return undefined;
   }
-  async function setMeshPolygonsVertexAttributeName(
+  async function setMeshPolygonsRemoteVertexAttributeName(
     meshId: MeshId,
     name: AttributeName,
   ): Promise<unknown> {
-    const item = meshPolygonsVertexAttributeLastItem(meshId, name);
-    await mutateMeshPolygonsVertexStyle(meshId, {
+    const item = meshPolygonsRemoteVertexAttributeLastItem(meshId, name);
+    await mutateMeshPolygonsRemoteVertexStyle(meshId, {
       name,
       item,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshPolygonsVertexAttributeItem(
+  async function setMeshPolygonsRemoteVertexAttributeItem(
     meshId: MeshId,
     item: AttributeItem,
   ): Promise<unknown> {
-    await mutateMeshPolygonsVertexStyle(meshId, {
+    await mutateMeshPolygonsRemoteVertexStyle(meshId, {
       item,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshPolygonsVertexAttributeTimeStep(
+  async function setMeshPolygonsRemoteVertexAttributeTimeStep(
     meshId: MeshId,
     timeStep: AttributeTimeStep,
   ): Promise<unknown> {
-    const name = meshPolygonsVertexAttributeName(meshId);
+    const name = meshPolygonsRemoteVertexAttributeName(meshId);
     if (name === undefined) {
       return undefined;
     }
     await setAttributeTimeStep(meshId, attributeNamesSchema.$id, name, timeStep);
     return applyVertexAttribute(meshId);
   }
-  async function setMeshPolygonsVertexAttributeRange(
+  async function setMeshPolygonsRemoteVertexAttributeRange(
     meshId: MeshId,
     minimum: AttributeRangeMinimum,
     maximum: AttributeRangeMaximum,
   ): Promise<unknown> {
-    const name = meshPolygonsVertexAttributeName(meshId);
-    const item = meshPolygonsVertexAttributeItem(meshId);
-    await setMeshPolygonsVertexAttributeStoredConfig(meshId, name, item, {
+    const name = meshPolygonsRemoteVertexAttributeName(meshId);
+    const item = meshPolygonsRemoteVertexAttributeItem(meshId);
+    await setMeshPolygonsRemoteVertexAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshPolygonsVertexAttributeColorMap(
+  async function setMeshPolygonsRemoteVertexAttributeColorMap(
     meshId: MeshId,
     colorMap: AttributeColorMap,
   ): Promise<unknown> {
-    const name = meshPolygonsVertexAttributeName(meshId);
-    const item = meshPolygonsVertexAttributeItem(meshId);
-    await setMeshPolygonsVertexAttributeStoredConfig(meshId, name, item, {
+    const name = meshPolygonsRemoteVertexAttributeName(meshId);
+    const item = meshPolygonsRemoteVertexAttributeItem(meshId);
+    await setMeshPolygonsRemoteVertexAttributeStoredConfig(meshId, name, item, {
       colorMap,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshPolygonsVertexAttributeNoDataColor(
+  async function setMeshPolygonsRemoteVertexAttributeNoDataColor(
     meshId: MeshId,
     no_data_color: ColorRGBA,
   ): Promise<unknown> {
-    const name = meshPolygonsVertexAttributeName(meshId);
-    const item = meshPolygonsVertexAttributeItem(meshId);
-    const storedConfig = meshPolygonsVertexAttributeStoredConfig(meshId, name, item);
-    await setMeshPolygonsVertexAttributeStoredConfig(meshId, name, item, {
+    const name = meshPolygonsRemoteVertexAttributeName(meshId);
+    const item = meshPolygonsRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshPolygonsRemoteVertexAttributeStoredConfig(meshId, name, item);
+    await setMeshPolygonsRemoteVertexAttributeStoredConfig(meshId, name, item, {
       ...storedConfig,
       no_data_color,
     });
     return applyVertexAttribute(meshId);
   }
   return {
-    meshPolygonsVertexAttributeName,
-    meshPolygonsVertexAttributeTimeStep,
-    setMeshPolygonsVertexAttributeTimeStep,
-    meshPolygonsVertexAttributeItem,
-    meshPolygonsVertexAttributeRange,
-    meshPolygonsVertexAttributeColorMap,
-    meshPolygonsVertexAttributeStoredConfig,
-    setMeshPolygonsVertexAttribute,
-    setMeshPolygonsVertexAttributeName,
-    setMeshPolygonsVertexAttributeItem,
-    setMeshPolygonsVertexAttributeRange,
-    setMeshPolygonsVertexAttributeColorMap,
-    meshPolygonsVertexAttributeNoDataColor,
-    setMeshPolygonsVertexAttributeNoDataColor,
+    meshPolygonsRemoteVertexAttributeName,
+    meshPolygonsRemoteVertexAttributeTimeStep,
+    setMeshPolygonsRemoteVertexAttributeTimeStep,
+    meshPolygonsRemoteVertexAttributeItem,
+    meshPolygonsRemoteVertexAttributeRange,
+    meshPolygonsRemoteVertexAttributeColorMap,
+    meshPolygonsRemoteVertexAttributeStoredConfig,
+    setMeshPolygonsRemoteVertexAttribute,
+    setMeshPolygonsRemoteVertexAttributeName,
+    setMeshPolygonsRemoteVertexAttributeItem,
+    setMeshPolygonsRemoteVertexAttributeRange,
+    setMeshPolygonsRemoteVertexAttributeColorMap,
+    meshPolygonsRemoteVertexAttributeNoDataColor,
+    setMeshPolygonsRemoteVertexAttributeNoDataColor,
   };
 }
 export { useRemoteMeshPolygonsVertexAttributeStyle };

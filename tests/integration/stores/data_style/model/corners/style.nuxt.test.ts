@@ -19,7 +19,7 @@ describe("model corners", () => {
     test("corners apply style", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      const result = dataStyleStore.applyModelCornersStyle(id);
+      const result = dataStyleStore.applyModelCornersRemoteStyle(id);
 
       expect(result).toBeInstanceOf(Promise);
 

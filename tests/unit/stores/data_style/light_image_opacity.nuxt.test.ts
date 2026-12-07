@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { meshLightStyle } from "@ogw_internal/stores/data_style/light/mesh/light_style";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useLightImageOpacity } from "@ogw_internal/stores/data_style/light/image/opacity";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useRemoteImageOpacityStyle } from "@ogw_internal/stores/data_style/remote/image/opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -25,7 +25,7 @@ describe("light image opacity", () => {
   test("the image opacity is the opacity of its light actor", () => {
     const setOpacity = vi.spyOn(useHybridViewerStore(), "setOpacity").mockReturnValue();
 
-    useLightImageOpacity().setLightImageOpacity(IMAGE, OPACITY);
+    useLightImageOpacity().setImageLightOpacity(IMAGE, OPACITY);
 
     expect(setOpacity.mock.calls).toStrictEqual([[IMAGE, OPACITY]]);
   });
@@ -33,7 +33,7 @@ describe("light image opacity", () => {
   test("the light image opacity is the one of its light actor", () => {
     vi.spyOn(useHybridViewerStore(), "opacity").mockReturnValue(OPACITY);
 
-    expect(useLightImageOpacity().lightImageOpacity(IMAGE)).toBe(OPACITY);
+    expect(useLightImageOpacity().imageLightOpacity(IMAGE)).toBe(OPACITY);
   });
 
   test("the image opacity set in the viewer reaches the light view", async () => {
@@ -42,13 +42,13 @@ describe("light image opacity", () => {
     });
     const setOpacity = vi.spyOn(useHybridViewerStore(), "setOpacity").mockReturnValue();
 
-    await useRemoteImageOpacityStyle().setImageOpacity(IMAGE, OPACITY);
+    await useRemoteImageOpacityStyle().setImageRemoteOpacity(IMAGE, OPACITY);
 
     expect(setOpacity.mock.calls).toStrictEqual([[IMAGE, OPACITY]]);
   });
 
   test("a restyled image keeps its stored opacity", async () => {
-    await useDataStyleState().mutateStyle(STYLED_IMAGE, { visibility: true, opacity: OPACITY });
+    await useRemoteDataStyleState().mutateStyle(STYLED_IMAGE, { visibility: true, opacity: OPACITY });
 
     expect(meshLightStyle(STYLED_IMAGE).opacity).toBe(OPACITY);
   });

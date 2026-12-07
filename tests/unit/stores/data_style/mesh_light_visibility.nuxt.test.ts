@@ -2,9 +2,9 @@ import { MESH_ID, mesh } from "@ogw_tests/unit/helpers/hybrid_detail";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useRemoteMeshPointsVisibilityStyle } from "@ogw_internal/stores/data_style/remote/mesh/points/visibility";
 import { useRemoteMeshPolygonsVisibilityStyle } from "@ogw_internal/stores/data_style/remote/mesh/polygons/visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -33,27 +33,27 @@ describe("mesh visibility changes reach the light view", () => {
   test("hiding the polygons of a surface hides its light actor", async () => {
     const setVisibility = vi.spyOn(useHybridViewerStore(), "setVisibility").mockReturnValue();
 
-    await useRemoteMeshPolygonsVisibilityStyle().setMeshPolygonsVisibility(MESH_ID, false);
+    await useRemoteMeshPolygonsVisibilityStyle().setMeshPolygonsRemoteVisibility(MESH_ID, false);
 
     expect(setVisibility.mock.calls).toStrictEqual([[MESH_ID, false]]);
   });
 
   test("hiding the points of a surface leaves its light actor alone", async () => {
-    await useDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
+    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
     const setVisibility = vi.spyOn(useHybridViewerStore(), "setVisibility").mockReturnValue();
     viewerResponse = { id: SURFACE_MESH, visibility: false };
 
-    await useRemoteMeshPointsVisibilityStyle().setMeshPointsVisibility(SURFACE_MESH, false);
+    await useRemoteMeshPointsVisibilityStyle().setMeshPointsRemoteVisibility(SURFACE_MESH, false);
 
     expect(setVisibility).not.toHaveBeenCalled();
   });
 
   test("hiding the points of a point set hides its light actor", async () => {
-    await useDataStyleState().mutateStyle(POINT_SET, { points: {} });
+    await useRemoteDataStyleState().mutateStyle(POINT_SET, { points: {} });
     const setVisibility = vi.spyOn(useHybridViewerStore(), "setVisibility").mockReturnValue();
     viewerResponse = { id: POINT_SET, visibility: false };
 
-    await useRemoteMeshPointsVisibilityStyle().setMeshPointsVisibility(POINT_SET, false);
+    await useRemoteMeshPointsVisibilityStyle().setMeshPointsRemoteVisibility(POINT_SET, false);
 
     expect(setVisibility.mock.calls).toStrictEqual([[POINT_SET, false]]);
   });

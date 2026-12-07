@@ -18,8 +18,8 @@ import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_type
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useRemoteImageStyle } from "@ogw_internal/stores/data_style/remote/image/index";
 import { useRemoteMeshStyle } from "@ogw_internal/stores/data_style/remote/mesh/index";
 import { useRemoteModelStyle } from "@ogw_internal/stores/data_style/remote/model/index";
@@ -40,7 +40,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 // oxlint-disable-next-line max-lines-per-function
 export const useDataStyleStore = defineStore("dataStyle", () => {
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useRemoteDataStyleState();
   const imageStyleStore = useRemoteImageStyle();
   const meshStyleStore = useRemoteMeshStyle();
   const modelStyleStore = useRemoteModelStyle();
@@ -98,15 +98,15 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
   async function setVisibility(dataId: DataId, visibility: Visibility): Promise<unknown> {
     const result = await forViewerType<unknown>(dataId, {
       image: async (id) => {
-        const image_result = await imageStyleStore.setImageVisibility(id, visibility);
+        const image_result = await imageStyleStore.setImageRemoteVisibility(id, visibility);
         return image_result;
       },
       mesh: async (id) => {
-        const mesh_result = await meshStyleStore.setMeshVisibility(id, visibility);
+        const mesh_result = await meshStyleStore.setMeshRemoteVisibility(id, visibility);
         return mesh_result;
       },
       model: async (id) => {
-        const model_result = await modelStyleStore.setModelVisibility(id, visibility);
+        const model_result = await modelStyleStore.setModelRemoteVisibility(id, visibility);
         return model_result;
       },
       notViewable: async (id) => {
@@ -119,9 +119,9 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
 
   async function applyDefaultStyle(dataId: DataId): Promise<unknown[]> {
     const result = await forViewerType(dataId, {
-      image: imageStyleStore.applyImageStyle,
-      mesh: meshStyleStore.applyMeshStyle,
-      model: modelStyleStore.applyModelStyle,
+      image: imageStyleStore.applyImageRemoteStyle,
+      mesh: meshStyleStore.applyMeshRemoteStyle,
+      model: modelStyleStore.applyModelRemoteStyle,
       notViewable: () => {
         throw new Error(`applyDefaultStyle called for non-viewable item: ${dataId}`);
       },
@@ -165,7 +165,7 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
       },
     );
     await dataStyleState.loadFromDatabase();
-    await sceneStyleStore.importSceneStyle(snapshot.sceneStyle);
+    await sceneStyleStore.importSceneRemoteStyle(snapshot.sceneStyle);
   }
 
   async function applyAllStylesFromState(): Promise<void> {
@@ -173,15 +173,15 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
     // Restores what can be shown: a non viewable data or an unknown type is skipped
     const promises = ids.map(async (dataId) => {
       await forViewerType<unknown>(dataId, {
-        image: imageStyleStore.applyImageStyle,
-        mesh: meshStyleStore.applyMeshStyle,
-        model: modelStyleStore.applyModelStyle,
+        image: imageStyleStore.applyImageRemoteStyle,
+        mesh: meshStyleStore.applyMeshRemoteStyle,
+        model: modelStyleStore.applyModelRemoteStyle,
         notViewable: () => undefined,
         unknownType: () => undefined,
       });
     });
     await Promise.all(promises);
-    await sceneStyleStore.applySceneStyle();
+    await sceneStyleStore.applySceneRemoteStyle();
   }
 
   return {

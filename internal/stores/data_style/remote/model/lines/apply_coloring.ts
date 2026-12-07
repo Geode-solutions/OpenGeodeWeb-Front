@@ -1,28 +1,28 @@
 import type { AttributeGroup, ColorGroup } from "./coloring_groups";
 import type { LineId, ModelId } from "@ogw_front/types/identifiers";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
-import type { useModelLinesColor } from "./color";
-import type { useModelLinesEdgeAttribute } from "./edge";
-import type { useModelLinesVertexAttribute } from "./vertex";
+import type { useRemoteModelLinesColor } from "./color";
+import type { useRemoteModelLinesEdgeAttribute } from "./edge";
+import type { useRemoteModelLinesVertexAttribute } from "./vertex";
 
-type ColorStyle = ReturnType<typeof useModelLinesColor>;
-type VertexAttributeStyle = ReturnType<typeof useModelLinesVertexAttribute>;
-type EdgeAttributeStyle = ReturnType<typeof useModelLinesEdgeAttribute>;
+type ColorStyle = ReturnType<typeof useRemoteModelLinesColor>;
+type VertexAttributeStyle = ReturnType<typeof useRemoteModelLinesVertexAttribute>;
+type EdgeAttributeStyle = ReturnType<typeof useRemoteModelLinesEdgeAttribute>;
 
-function applyModelLinesConstantColoring(
+function applyModelLinesRemoteConstantColoring(
   modelId: ModelId,
   typeLinesIds: LineId[],
   modelColorStyle: ColorStyle,
 ): Promise<unknown>[] {
   const colorGroups: Record<string, ColorGroup> = {};
   for (const lineId of typeLinesIds) {
-    const color = modelColorStyle.modelLineColor(modelId, lineId);
+    const color = modelColorStyle.modelLineRemoteColor(modelId, lineId);
     const color_key = JSON.stringify(color);
     colorGroups[color_key] ??= { color, lineIds: [] };
     colorGroups[color_key].lineIds.push(lineId);
   }
   return Object.values(colorGroups).map(async ({ color, lineIds }) => {
-    const result = await modelColorStyle.setModelLinesColor(modelId, lineIds, color, "constant");
+    const result = await modelColorStyle.setModelLinesRemoteColor(modelId, lineIds, color, "constant");
     return result;
   });
 }
@@ -34,14 +34,14 @@ function groupModelLinesVertexAttributes(
 ): Record<string, AttributeGroup> {
   const vertexGroups: Record<string, AttributeGroup> = {};
   for (const lineId of typeLinesIds) {
-    const name = modelLinesVertexAttribute.modelLinesVertexAttributeName(modelId, lineId);
-    const item = modelLinesVertexAttribute.modelLinesVertexAttributeItem(modelId, lineId);
-    const [minimum, maximum] = modelLinesVertexAttribute.modelLinesVertexAttributeRange(
+    const name = modelLinesVertexAttribute.modelLinesRemoteVertexAttributeName(modelId, lineId);
+    const item = modelLinesVertexAttribute.modelLinesRemoteVertexAttributeItem(modelId, lineId);
+    const [minimum, maximum] = modelLinesVertexAttribute.modelLinesRemoteVertexAttributeRange(
       modelId,
       lineId,
     );
-    const colorMap = modelLinesVertexAttribute.modelLinesVertexAttributeColorMap(modelId, lineId);
-    const no_data_color = modelLinesVertexAttribute.modelLinesVertexAttributeNoDataColor(
+    const colorMap = modelLinesVertexAttribute.modelLinesRemoteVertexAttributeColorMap(modelId, lineId);
+    const no_data_color = modelLinesVertexAttribute.modelLinesRemoteVertexAttributeNoDataColor(
       modelId,
       lineId,
     );
@@ -67,7 +67,7 @@ function groupModelLinesVertexAttributes(
   return vertexGroups;
 }
 
-function applyModelLinesVertexColoring(
+function applyModelLinesRemoteVertexColoring(
   modelId: ModelId,
   typeLinesIds: LineId[],
   modelLinesVertexAttribute: VertexAttributeStyle,
@@ -79,7 +79,7 @@ function applyModelLinesVertexColoring(
   );
   return Object.values(vertexGroups).map(
     async ({ name, item, minimum, maximum, colorMap, no_data_color, lineIds }) => {
-      const result = await modelLinesVertexAttribute.setModelLinesVertexAttribute(
+      const result = await modelLinesVertexAttribute.setModelLinesRemoteVertexAttribute(
         modelId,
         lineIds,
         {
@@ -103,14 +103,14 @@ function groupModelLinesEdgeAttributes(
 ): Record<string, AttributeGroup> {
   const edgeGroups: Record<string, AttributeGroup> = {};
   for (const lineId of typeLinesIds) {
-    const name = modelLinesEdgeAttribute.modelLinesEdgeAttributeName(modelId, lineId);
-    const item = modelLinesEdgeAttribute.modelLinesEdgeAttributeItem(modelId, lineId);
-    const [minimum, maximum] = modelLinesEdgeAttribute.modelLinesEdgeAttributeRange(
+    const name = modelLinesEdgeAttribute.modelLinesRemoteEdgeAttributeName(modelId, lineId);
+    const item = modelLinesEdgeAttribute.modelLinesRemoteEdgeAttributeItem(modelId, lineId);
+    const [minimum, maximum] = modelLinesEdgeAttribute.modelLinesRemoteEdgeAttributeRange(
       modelId,
       lineId,
     );
-    const colorMap = modelLinesEdgeAttribute.modelLinesEdgeAttributeColorMap(modelId, lineId);
-    const no_data_color = modelLinesEdgeAttribute.modelLinesEdgeAttributeNoDataColor(
+    const colorMap = modelLinesEdgeAttribute.modelLinesRemoteEdgeAttributeColorMap(modelId, lineId);
+    const no_data_color = modelLinesEdgeAttribute.modelLinesRemoteEdgeAttributeNoDataColor(
       modelId,
       lineId,
     );
@@ -136,7 +136,7 @@ function groupModelLinesEdgeAttributes(
   return edgeGroups;
 }
 
-function applyModelLinesEdgeColoring(
+function applyModelLinesRemoteEdgeColoring(
   modelId: ModelId,
   typeLinesIds: LineId[],
   modelLinesEdgeAttribute: EdgeAttributeStyle,
@@ -144,7 +144,7 @@ function applyModelLinesEdgeColoring(
   const edgeGroups = groupModelLinesEdgeAttributes(modelId, typeLinesIds, modelLinesEdgeAttribute);
   return Object.values(edgeGroups).map(
     async ({ name, item, minimum, maximum, colorMap, no_data_color, lineIds }) => {
-      const result = await modelLinesEdgeAttribute.setModelLinesEdgeAttribute(modelId, lineIds, {
+      const result = await modelLinesEdgeAttribute.setModelLinesRemoteEdgeAttribute(modelId, lineIds, {
         name,
         item,
         minimum,
@@ -158,7 +158,7 @@ function applyModelLinesEdgeColoring(
 }
 
 export {
-  applyModelLinesConstantColoring,
-  applyModelLinesVertexColoring,
-  applyModelLinesEdgeColoring,
+  applyModelLinesRemoteConstantColoring,
+  applyModelLinesRemoteVertexColoring,
+  applyModelLinesRemoteEdgeColoring,
 };

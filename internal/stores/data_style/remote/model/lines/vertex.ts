@@ -1,56 +1,56 @@
 import {
   type ComponentAttribute,
-  useComponentAttribute,
+  useRemoteComponentAttribute,
 } from "@ogw_internal/stores/data_style/remote/model/component_attribute";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useRemoteModelLinesCommonStyle } from "./common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 interface UseModelLinesVertexAttributeReturn {
-  modelLinesVertexAttributeName: ComponentAttribute["name"];
-  modelLinesVertexAttributeTimeStep: ComponentAttribute["timeStep"];
-  setModelLinesVertexAttributeTimeStep: ComponentAttribute["setTimeStep"];
-  modelLinesVertexAttributeItem: ComponentAttribute["item"];
-  modelLinesVertexAttributeRange: ComponentAttribute["range"];
-  modelLinesVertexAttributeColorMap: ComponentAttribute["colorMap"];
-  modelLinesVertexAttributeStoredConfig: ComponentAttribute["storedConfig"];
-  setModelLinesVertexAttribute: ComponentAttribute["setAttribute"];
-  setModelLinesVertexAttributeName: ComponentAttribute["setName"];
-  setModelLinesVertexAttributeItem: ComponentAttribute["setItem"];
-  setModelLinesVertexAttributeRange: ComponentAttribute["setRange"];
-  setModelLinesVertexAttributeColorMap: ComponentAttribute["setColorMap"];
-  modelLinesVertexAttributeNoDataColor: ComponentAttribute["noDataColor"];
-  setModelLinesVertexAttributeNoDataColor: ComponentAttribute["setNoDataColor"];
+  modelLinesRemoteVertexAttributeName: ComponentAttribute["name"];
+  modelLinesRemoteVertexAttributeTimeStep: ComponentAttribute["timeStep"];
+  setModelLinesRemoteVertexAttributeTimeStep: ComponentAttribute["setTimeStep"];
+  modelLinesRemoteVertexAttributeItem: ComponentAttribute["item"];
+  modelLinesRemoteVertexAttributeRange: ComponentAttribute["range"];
+  modelLinesRemoteVertexAttributeColorMap: ComponentAttribute["colorMap"];
+  modelLinesRemoteVertexAttributeStoredConfig: ComponentAttribute["storedConfig"];
+  setModelLinesRemoteVertexAttribute: ComponentAttribute["setAttribute"];
+  setModelLinesRemoteVertexAttributeName: ComponentAttribute["setName"];
+  setModelLinesRemoteVertexAttributeItem: ComponentAttribute["setItem"];
+  setModelLinesRemoteVertexAttributeRange: ComponentAttribute["setRange"];
+  setModelLinesRemoteVertexAttributeColorMap: ComponentAttribute["setColorMap"];
+  modelLinesRemoteVertexAttributeNoDataColor: ComponentAttribute["noDataColor"];
+  setModelLinesRemoteVertexAttributeNoDataColor: ComponentAttribute["setNoDataColor"];
 }
 
 // The coloring of the lines by an attribute of their vertexs
-function useModelLinesVertexAttribute(): UseModelLinesVertexAttributeReturn {
+function useRemoteModelLinesVertexAttribute(): UseModelLinesVertexAttributeReturn {
   const dataStore = useDataStore();
   const modelLinesCommonStyle = useRemoteModelLinesCommonStyle();
-  const attribute = useComponentAttribute({
+  const attribute = useRemoteComponentAttribute({
     schema: viewer_schemas.opengeodeweb_viewer.model.lines.attribute.vertex.attribute,
     element: "vertex",
-    coloring: modelLinesCommonStyle.modelLineColoring,
-    mutateColoring: modelLinesCommonStyle.mutateModelLinesColoring,
-    mutateTypeColoring: modelLinesCommonStyle.mutateModelLinesTypeColoring,
+    coloring: modelLinesCommonStyle.modelLineRemoteColoring,
+    mutateColoring: modelLinesCommonStyle.mutateModelLinesRemoteColoring,
+    mutateTypeColoring: modelLinesCommonStyle.mutateModelLinesRemoteTypeColoring,
     typeComponentIds: dataStore.getLinesGeodeIds,
   });
   return {
-    modelLinesVertexAttributeName: attribute.name,
-    modelLinesVertexAttributeTimeStep: attribute.timeStep,
-    setModelLinesVertexAttributeTimeStep: attribute.setTimeStep,
-    modelLinesVertexAttributeItem: attribute.item,
-    modelLinesVertexAttributeRange: attribute.range,
-    modelLinesVertexAttributeColorMap: attribute.colorMap,
-    modelLinesVertexAttributeStoredConfig: attribute.storedConfig,
-    setModelLinesVertexAttribute: attribute.setAttribute,
-    setModelLinesVertexAttributeName: attribute.setName,
-    setModelLinesVertexAttributeItem: attribute.setItem,
-    setModelLinesVertexAttributeRange: attribute.setRange,
-    setModelLinesVertexAttributeColorMap: attribute.setColorMap,
-    modelLinesVertexAttributeNoDataColor: attribute.noDataColor,
-    setModelLinesVertexAttributeNoDataColor: attribute.setNoDataColor,
+    modelLinesRemoteVertexAttributeName: attribute.name,
+    modelLinesRemoteVertexAttributeTimeStep: attribute.timeStep,
+    setModelLinesRemoteVertexAttributeTimeStep: attribute.setTimeStep,
+    modelLinesRemoteVertexAttributeItem: attribute.item,
+    modelLinesRemoteVertexAttributeRange: attribute.range,
+    modelLinesRemoteVertexAttributeColorMap: attribute.colorMap,
+    modelLinesRemoteVertexAttributeStoredConfig: attribute.storedConfig,
+    setModelLinesRemoteVertexAttribute: attribute.setAttribute,
+    setModelLinesRemoteVertexAttributeName: attribute.setName,
+    setModelLinesRemoteVertexAttributeItem: attribute.setItem,
+    setModelLinesRemoteVertexAttributeRange: attribute.setRange,
+    setModelLinesRemoteVertexAttributeColorMap: attribute.setColorMap,
+    modelLinesRemoteVertexAttributeNoDataColor: attribute.noDataColor,
+    setModelLinesRemoteVertexAttributeNoDataColor: attribute.setNoDataColor,
   };
 }
 
-export { useModelLinesVertexAttribute };
+export { useRemoteModelLinesVertexAttribute };

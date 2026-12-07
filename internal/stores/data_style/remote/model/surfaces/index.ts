@@ -1,58 +1,58 @@
 import type { ModelId, SurfaceId } from "@ogw_front/types/identifiers";
 import {
-  applyModelSurfacesConstantColoring,
-  applyModelSurfacesPolygonColoring,
-  applyModelSurfacesVertexColoring,
+  applyModelSurfacesRemoteConstantColoring,
+  applyModelSurfacesRemotePolygonColoring,
+  applyModelSurfacesRemoteVertexColoring,
 } from "./apply_coloring";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useModelSurfacesColor } from "./color";
-import { useModelSurfacesPolygonAttribute } from "./polygon";
-import { useModelSurfacesVertexAttribute } from "./vertex";
-import { useModelSurfacesVisibility } from "./visibility";
+import { useRemoteModelSurfacesColor } from "./color";
 import { useRemoteModelSurfacesCommonStyle } from "./common";
 import { useRemoteModelSurfacesEdgesStyle } from "./edges";
 import { useRemoteModelSurfacesPointsStyle } from "./points";
+import { useRemoteModelSurfacesPolygonAttribute } from "./polygon";
+import { useRemoteModelSurfacesVertexAttribute } from "./vertex";
+import { useRemoteModelSurfacesVisibility } from "./visibility";
 
-async function setModelSurfacesDefaultStyle(_id: ModelId): Promise<void> {
+async function setModelSurfacesRemoteDefaultStyle(_id: ModelId): Promise<void> {
   // Placeholder
 }
 
 type UseModelSurfacesStyleReturn = ReturnType<typeof useRemoteModelSurfacesCommonStyle> &
-  ReturnType<typeof useModelSurfacesVisibility> &
-  ReturnType<typeof useModelSurfacesColor> &
+  ReturnType<typeof useRemoteModelSurfacesVisibility> &
+  ReturnType<typeof useRemoteModelSurfacesColor> &
   ReturnType<typeof useRemoteModelSurfacesPointsStyle> &
   ReturnType<typeof useRemoteModelSurfacesEdgesStyle> &
-  ReturnType<typeof useModelSurfacesVertexAttribute> &
-  ReturnType<typeof useModelSurfacesPolygonAttribute> & {
-    applyModelSurfacesStyle: (modelId: ModelId) => Promise<void>;
-    setModelSurfacesDefaultStyle: (modelId: ModelId) => Promise<void>;
+  ReturnType<typeof useRemoteModelSurfacesVertexAttribute> &
+  ReturnType<typeof useRemoteModelSurfacesPolygonAttribute> & {
+    applyModelSurfacesRemoteStyle: (modelId: ModelId) => Promise<void>;
+    setModelSurfacesRemoteDefaultStyle: (modelId: ModelId) => Promise<void>;
   };
 
 // oxlint-disable-next-line max-lines-per-function
 export function useRemoteModelSurfacesStyle(): UseModelSurfacesStyleReturn {
   const dataStore = useDataStore();
   const modelCommonStyle = useRemoteModelSurfacesCommonStyle();
-  const modelVisibilityStyle = useModelSurfacesVisibility();
-  const modelColorStyle = useModelSurfacesColor();
-  const modelSurfacesVertexAttribute = useModelSurfacesVertexAttribute();
-  const modelSurfacesPolygonAttribute = useModelSurfacesPolygonAttribute();
+  const modelVisibilityStyle = useRemoteModelSurfacesVisibility();
+  const modelColorStyle = useRemoteModelSurfacesColor();
+  const modelSurfacesVertexAttribute = useRemoteModelSurfacesVertexAttribute();
+  const modelSurfacesPolygonAttribute = useRemoteModelSurfacesPolygonAttribute();
   const modelSurfacesPointsStyle = useRemoteModelSurfacesPointsStyle();
   const modelSurfacesEdgesStyle = useRemoteModelSurfacesEdgesStyle();
 
-  async function applyModelSurfacesVisibilityStyle(
+  async function applyModelSurfacesRemoteVisibilityStyle(
     modelId: ModelId,
     surfaces_ids: SurfaceId[],
   ): Promise<void> {
     const visibilityGroups: Record<string, SurfaceId[]> = {};
     for (const surfaces_id of surfaces_ids) {
-      const style = modelCommonStyle.modelSurfaceStyle(modelId, surfaces_id);
+      const style = modelCommonStyle.modelSurfaceRemoteStyle(modelId, surfaces_id);
       const visibility = String(style.visibility);
       visibilityGroups[visibility] ??= [];
       visibilityGroups[visibility].push(surfaces_id);
     }
     await Promise.all(
       Object.entries(visibilityGroups).map(async ([visibility, ids]) => {
-        const result = await modelVisibilityStyle.setModelSurfacesVisibility(
+        const result = await modelVisibilityStyle.setModelSurfacesRemoteVisibility(
           modelId,
           ids,
           visibility === "true",
@@ -62,14 +62,14 @@ export function useRemoteModelSurfacesStyle(): UseModelSurfacesStyleReturn {
     );
   }
 
-  async function applyModelSurfacesColoringStyle(
+  async function applyModelSurfacesRemoteColoringStyle(
     modelId: ModelId,
     surfaces_ids: SurfaceId[],
   ): Promise<unknown[]> {
     const activeColoringGroups: Record<string, SurfaceId[]> = {};
     for (const surfaces_id of surfaces_ids) {
       const activeColoring = String(
-        modelColorStyle.modelSurfaceActiveColoring(modelId, surfaces_id),
+        modelColorStyle.modelSurfaceRemoteActiveColoring(modelId, surfaces_id),
       );
       activeColoringGroups[activeColoring] ??= [];
       activeColoringGroups[activeColoring].push(surfaces_id);
@@ -80,15 +80,15 @@ export function useRemoteModelSurfacesStyle(): UseModelSurfacesStyleReturn {
     for (const [type, type_surfaces_ids] of Object.entries(activeColoringGroups)) {
       if (type === "constant") {
         coloringPromises.push(
-          ...applyModelSurfacesConstantColoring(modelId, type_surfaces_ids, modelColorStyle),
+          ...applyModelSurfacesRemoteConstantColoring(modelId, type_surfaces_ids, modelColorStyle),
         );
       } else if (type === "random") {
         coloringPromises.push(
-          modelColorStyle.setModelSurfacesColor(modelId, type_surfaces_ids, undefined, "random"),
+          modelColorStyle.setModelSurfacesRemoteColor(modelId, type_surfaces_ids, undefined, "random"),
         );
       } else if (type === "vertex") {
         coloringPromises.push(
-          ...applyModelSurfacesVertexColoring(
+          ...applyModelSurfacesRemoteVertexColoring(
             modelId,
             type_surfaces_ids,
             modelSurfacesVertexAttribute,
@@ -96,7 +96,7 @@ export function useRemoteModelSurfacesStyle(): UseModelSurfacesStyleReturn {
         );
       } else if (type === "polygon") {
         coloringPromises.push(
-          ...applyModelSurfacesPolygonColoring(
+          ...applyModelSurfacesRemotePolygonColoring(
             modelId,
             type_surfaces_ids,
             modelSurfacesPolygonAttribute,
@@ -108,20 +108,20 @@ export function useRemoteModelSurfacesStyle(): UseModelSurfacesStyleReturn {
     return results;
   }
 
-  async function applyModelSurfacesStyle(modelId: ModelId): Promise<void> {
+  async function applyModelSurfacesRemoteStyle(modelId: ModelId): Promise<void> {
     const surfaces_ids = await dataStore.getSurfacesGeodeIds(modelId);
     if (surfaces_ids.length === 0) {
       return;
     }
     await Promise.all([
-      applyModelSurfacesVisibilityStyle(modelId, surfaces_ids),
-      applyModelSurfacesColoringStyle(modelId, surfaces_ids),
+      applyModelSurfacesRemoteVisibilityStyle(modelId, surfaces_ids),
+      applyModelSurfacesRemoteColoringStyle(modelId, surfaces_ids),
     ]);
   }
 
   return {
-    applyModelSurfacesStyle,
-    setModelSurfacesDefaultStyle,
+    applyModelSurfacesRemoteStyle,
+    setModelSurfacesRemoteDefaultStyle,
     ...modelCommonStyle,
     ...modelVisibilityStyle,
     ...modelColorStyle,

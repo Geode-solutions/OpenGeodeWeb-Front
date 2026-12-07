@@ -49,23 +49,23 @@ const blockComponentIds = computed<NonEmptyArray<BlockId> | undefined>(() => {
 const blocksVisibility = computed<Visibility>({
   get: () => {
     if (collections) {
-      return targetBlockIds.every((id) => dataStyleStore.modelBlockVisibility(modelId, id));
+      return targetBlockIds.every((id) => dataStyleStore.modelBlockRemoteVisibility(modelId, id));
     }
-    return dataStyleStore.modelComponentTypeVisibility(modelId, "Block");
+    return dataStyleStore.modelComponentTypeRemoteVisibility(modelId, "Block");
   },
   set: async (newValue) => {
-    await dataStyleStore.setModelBlocksVisibility(modelId, targetBlockIds, newValue);
+    await dataStyleStore.setModelBlocksRemoteVisibility(modelId, targetBlockIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const blockVisibility = computed<Visibility | undefined>({
-  get: () => dataStyleStore.modelBlockVisibility(modelId, blockId) as boolean | undefined,
+  get: () => dataStyleStore.modelBlockRemoteVisibility(modelId, blockId) as boolean | undefined,
   set: async (newValue) => {
     if (newValue === undefined || blockId === undefined) {
       return;
     }
-    await dataStyleStore.setModelBlocksVisibility(modelId, [blockId], newValue);
+    await dataStyleStore.setModelBlocksRemoteVisibility(modelId, [blockId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
@@ -73,27 +73,27 @@ const blockVisibility = computed<Visibility | undefined>({
 // Color
 const blocksColor = computed<ColorRGBA | undefined>({
   get: () =>
-    dataStyleStore.modelBlockColor(modelId, referenceBlockId.value) as ColorRGBA | undefined,
+    dataStyleStore.modelBlockRemoteColor(modelId, referenceBlockId.value) as ColorRGBA | undefined,
   set: async (color) => {
-    await dataStyleStore.setModelBlocksColor(modelId, targetBlockIds, color);
+    await dataStyleStore.setModelBlocksRemoteColor(modelId, targetBlockIds, color);
     hybridViewerStore.remoteRender();
   },
 });
 
 const blockColor = computed<ColorRGBA | undefined>({
-  get: () => dataStyleStore.modelBlockColor(modelId, blockId) as ColorRGBA | undefined,
+  get: () => dataStyleStore.modelBlockRemoteColor(modelId, blockId) as ColorRGBA | undefined,
   set: async (color) => {
     if (blockId === undefined) {
       return;
     }
-    await dataStyleStore.setModelBlocksColor(modelId, [blockId], color);
+    await dataStyleStore.setModelBlocksRemoteColor(modelId, [blockId], color);
     hybridViewerStore.remoteRender();
   },
 });
 
 const blocksActiveColoring = computed<ColoringType | undefined>({
   get: () =>
-    dataStyleStore.modelBlockActiveColoring(modelId, referenceBlockId.value) as
+    dataStyleStore.modelBlockRemoteActiveColoring(modelId, referenceBlockId.value) as
       | ColoringType
       | undefined,
   set: async (coloringType) => {
@@ -107,7 +107,7 @@ const blocksActiveColoring = computed<ColoringType | undefined>({
           if (!isNonEmpty(childIds)) {
             return undefined;
           }
-          return dataStyleStore.setModelBlocksActiveColoring(
+          return dataStyleStore.setModelBlocksRemoteActiveColoring(
             modelId,
             childIds,
             coloringType,
@@ -116,62 +116,62 @@ const blocksActiveColoring = computed<ColoringType | undefined>({
         }),
       );
     } else {
-      await dataStyleStore.setModelBlocksActiveColoring(modelId, targetBlockIds, coloringType);
+      await dataStyleStore.setModelBlocksRemoteActiveColoring(modelId, targetBlockIds, coloringType);
     }
     hybridViewerStore.remoteRender();
   },
 });
 
 const blockActiveColoring = computed<ColoringType | undefined>({
-  get: () => dataStyleStore.modelBlockActiveColoring(modelId, blockId) as ColoringType | undefined,
+  get: () => dataStyleStore.modelBlockRemoteActiveColoring(modelId, blockId) as ColoringType | undefined,
   set: async (coloringType) => {
     if (blockId === undefined || typeof coloringType !== "string") {
       return;
     }
-    await dataStyleStore.setModelBlocksActiveColoring(modelId, [blockId], coloringType);
+    await dataStyleStore.setModelBlocksRemoteActiveColoring(modelId, [blockId], coloringType);
     hybridViewerStore.remoteRender();
   },
 });
 
 // Group Attributes
 const blocksVertexAttributeName = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.modelBlocksVertexAttributeName(modelId, referenceBlockId.value),
+  get: () => dataStyleStore.modelBlocksRemoteVertexAttributeName(modelId, referenceBlockId.value),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelBlocksVertexAttributeName(modelId, targetBlockIds, newValue);
+    await dataStyleStore.setModelBlocksRemoteVertexAttributeName(modelId, targetBlockIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const blocksVertexAttributeTimeStep = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.modelBlocksVertexAttributeTimeStep(modelId, referenceBlockId.value),
+  get: () => dataStyleStore.modelBlocksRemoteVertexAttributeTimeStep(modelId, referenceBlockId.value),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelBlocksVertexAttributeTimeStep(modelId, targetBlockIds, newValue);
+    await dataStyleStore.setModelBlocksRemoteVertexAttributeTimeStep(modelId, targetBlockIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const blocksVertexAttributeItem = computed<AttributeItem>({
-  get: () => dataStyleStore.modelBlocksVertexAttributeItem(modelId, referenceBlockId.value),
+  get: () => dataStyleStore.modelBlocksRemoteVertexAttributeItem(modelId, referenceBlockId.value),
   set: async (newValue) => {
-    await dataStyleStore.setModelBlocksVertexAttributeItem(modelId, targetBlockIds, newValue);
+    await dataStyleStore.setModelBlocksRemoteVertexAttributeItem(modelId, targetBlockIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const blocksVertexAttributeRange = computed<AttributeRange>({
-  get: () => dataStyleStore.modelBlocksVertexAttributeRange(modelId, referenceBlockId.value),
+  get: () => dataStyleStore.modelBlocksRemoteVertexAttributeRange(modelId, referenceBlockId.value),
   set: async (newValue) => {
     const [minimum, maximum] = newValue;
     if (minimum === undefined || maximum === undefined) {
       return;
     }
-    await dataStyleStore.setModelBlocksVertexAttributeRange(
+    await dataStyleStore.setModelBlocksRemoteVertexAttributeRange(
       modelId,
       targetBlockIds,
       minimum,
@@ -182,17 +182,17 @@ const blocksVertexAttributeRange = computed<AttributeRange>({
 });
 
 const blocksVertexAttributeColorMap = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.modelBlocksVertexAttributeColorMap(modelId, referenceBlockId.value),
+  get: () => dataStyleStore.modelBlocksRemoteVertexAttributeColorMap(modelId, referenceBlockId.value),
   set: async (newValue) => {
-    await dataStyleStore.setModelBlocksVertexAttributeColorMap(modelId, targetBlockIds, newValue);
+    await dataStyleStore.setModelBlocksRemoteVertexAttributeColorMap(modelId, targetBlockIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const blocksVertexAttributeNoDataColor = computed<ColorRGBA>({
-  get: () => dataStyleStore.modelBlocksVertexAttributeNoDataColor(modelId, referenceBlockId.value),
+  get: () => dataStyleStore.modelBlocksRemoteVertexAttributeNoDataColor(modelId, referenceBlockId.value),
   set: async (newValue) => {
-    await dataStyleStore.setModelBlocksVertexAttributeNoDataColor(
+    await dataStyleStore.setModelBlocksRemoteVertexAttributeNoDataColor(
       modelId,
       targetBlockIds,
       newValue,
@@ -202,12 +202,12 @@ const blocksVertexAttributeNoDataColor = computed<ColorRGBA>({
 });
 
 const blocksPolyhedronAttributeName = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.modelBlocksPolyhedronAttributeName(modelId, referenceBlockId.value),
+  get: () => dataStyleStore.modelBlocksRemotePolyhedronAttributeName(modelId, referenceBlockId.value),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
-    const applied = await dataStyleStore.setModelBlocksPolyhedronAttributeName(
+    const applied = await dataStyleStore.setModelBlocksRemotePolyhedronAttributeName(
       modelId,
       targetBlockIds,
       newValue,
@@ -219,12 +219,12 @@ const blocksPolyhedronAttributeName = computed<AttributeName | undefined>({
 });
 
 const blocksPolyhedronAttributeTimeStep = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.modelBlocksPolyhedronAttributeTimeStep(modelId, referenceBlockId.value),
+  get: () => dataStyleStore.modelBlocksRemotePolyhedronAttributeTimeStep(modelId, referenceBlockId.value),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
-    const applied = await dataStyleStore.setModelBlocksPolyhedronAttributeTimeStep(
+    const applied = await dataStyleStore.setModelBlocksRemotePolyhedronAttributeTimeStep(
       modelId,
       targetBlockIds,
       newValue,
@@ -236,9 +236,9 @@ const blocksPolyhedronAttributeTimeStep = computed<AttributeTimeStep | undefined
 });
 
 const blocksPolyhedronAttributeItem = computed<AttributeItem>({
-  get: () => dataStyleStore.modelBlocksPolyhedronAttributeItem(modelId, referenceBlockId.value),
+  get: () => dataStyleStore.modelBlocksRemotePolyhedronAttributeItem(modelId, referenceBlockId.value),
   set: async (newValue) => {
-    const applied = await dataStyleStore.setModelBlocksPolyhedronAttributeItem(
+    const applied = await dataStyleStore.setModelBlocksRemotePolyhedronAttributeItem(
       modelId,
       targetBlockIds,
       newValue,
@@ -250,13 +250,13 @@ const blocksPolyhedronAttributeItem = computed<AttributeItem>({
 });
 
 const blocksPolyhedronAttributeRange = computed<AttributeRange>({
-  get: () => dataStyleStore.modelBlocksPolyhedronAttributeRange(modelId, referenceBlockId.value),
+  get: () => dataStyleStore.modelBlocksRemotePolyhedronAttributeRange(modelId, referenceBlockId.value),
   set: async (newValue) => {
     const [minimum, maximum] = newValue;
     if (minimum === undefined || maximum === undefined) {
       return;
     }
-    const applied = await dataStyleStore.setModelBlocksPolyhedronAttributeRange(
+    const applied = await dataStyleStore.setModelBlocksRemotePolyhedronAttributeRange(
       modelId,
       targetBlockIds,
       minimum,
@@ -272,9 +272,9 @@ const blocksPolyhedronAttributeColorMap = computed<
   AttributeColorMap | undefined,
   AttributeColorMap
 >({
-  get: () => dataStyleStore.modelBlocksPolyhedronAttributeColorMap(modelId, referenceBlockId.value),
+  get: () => dataStyleStore.modelBlocksRemotePolyhedronAttributeColorMap(modelId, referenceBlockId.value),
   set: async (newValue) => {
-    const applied = await dataStyleStore.setModelBlocksPolyhedronAttributeColorMap(
+    const applied = await dataStyleStore.setModelBlocksRemotePolyhedronAttributeColorMap(
       modelId,
       targetBlockIds,
       newValue,
@@ -287,9 +287,9 @@ const blocksPolyhedronAttributeColorMap = computed<
 
 const blocksPolyhedronAttributeNoDataColor = computed<ColorRGBA>({
   get: () =>
-    dataStyleStore.modelBlocksPolyhedronAttributeNoDataColor(modelId, referenceBlockId.value),
+    dataStyleStore.modelBlocksRemotePolyhedronAttributeNoDataColor(modelId, referenceBlockId.value),
   set: async (newValue) => {
-    const applied = await dataStyleStore.setModelBlocksPolyhedronAttributeNoDataColor(
+    const applied = await dataStyleStore.setModelBlocksRemotePolyhedronAttributeNoDataColor(
       modelId,
       targetBlockIds,
       newValue,
@@ -302,79 +302,79 @@ const blocksPolyhedronAttributeNoDataColor = computed<ColorRGBA>({
 
 // Individual Attributes
 const vertexAttributeName = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.modelBlocksVertexAttributeName(modelId, blockId),
+  get: () => dataStyleStore.modelBlocksRemoteVertexAttributeName(modelId, blockId),
   set: async (newValue) => {
     if (blockId === undefined || newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelBlocksVertexAttributeName(modelId, [blockId], newValue);
+    await dataStyleStore.setModelBlocksRemoteVertexAttributeName(modelId, [blockId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const vertexAttributeTimeStep = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.modelBlocksVertexAttributeTimeStep(modelId, blockId),
+  get: () => dataStyleStore.modelBlocksRemoteVertexAttributeTimeStep(modelId, blockId),
   set: async (newValue) => {
     if (blockId === undefined || newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelBlocksVertexAttributeTimeStep(modelId, [blockId], newValue);
+    await dataStyleStore.setModelBlocksRemoteVertexAttributeTimeStep(modelId, [blockId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const vertexAttributeItem = computed<AttributeItem>({
-  get: () => dataStyleStore.modelBlocksVertexAttributeItem(modelId, blockId),
+  get: () => dataStyleStore.modelBlocksRemoteVertexAttributeItem(modelId, blockId),
   set: async (newValue) => {
     if (blockId === undefined) {
       return;
     }
-    await dataStyleStore.setModelBlocksVertexAttributeItem(modelId, [blockId], newValue);
+    await dataStyleStore.setModelBlocksRemoteVertexAttributeItem(modelId, [blockId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const vertexAttributeRange = computed<AttributeRange>({
-  get: () => dataStyleStore.modelBlocksVertexAttributeRange(modelId, blockId),
+  get: () => dataStyleStore.modelBlocksRemoteVertexAttributeRange(modelId, blockId),
   set: async (newValue) => {
     const [minimum, maximum] = newValue;
     if (blockId === undefined || minimum === undefined || maximum === undefined) {
       return;
     }
-    await dataStyleStore.setModelBlocksVertexAttributeRange(modelId, [blockId], minimum, maximum);
+    await dataStyleStore.setModelBlocksRemoteVertexAttributeRange(modelId, [blockId], minimum, maximum);
     hybridViewerStore.remoteRender();
   },
 });
 
 const vertexAttributeColorMap = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.modelBlocksVertexAttributeColorMap(modelId, blockId),
+  get: () => dataStyleStore.modelBlocksRemoteVertexAttributeColorMap(modelId, blockId),
   set: async (newValue) => {
     if (blockId === undefined) {
       return;
     }
-    await dataStyleStore.setModelBlocksVertexAttributeColorMap(modelId, [blockId], newValue);
+    await dataStyleStore.setModelBlocksRemoteVertexAttributeColorMap(modelId, [blockId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const vertexAttributeNoDataColor = computed<ColorRGBA>({
-  get: () => dataStyleStore.modelBlocksVertexAttributeNoDataColor(modelId, blockId),
+  get: () => dataStyleStore.modelBlocksRemoteVertexAttributeNoDataColor(modelId, blockId),
   set: async (newValue) => {
     if (blockId === undefined) {
       return;
     }
-    await dataStyleStore.setModelBlocksVertexAttributeNoDataColor(modelId, [blockId], newValue);
+    await dataStyleStore.setModelBlocksRemoteVertexAttributeNoDataColor(modelId, [blockId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const polyhedronAttributeName = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.modelBlocksPolyhedronAttributeName(modelId, blockId),
+  get: () => dataStyleStore.modelBlocksRemotePolyhedronAttributeName(modelId, blockId),
   set: async (newValue) => {
     if (blockId === undefined || newValue === undefined) {
       return;
     }
-    const applied = await dataStyleStore.setModelBlocksPolyhedronAttributeName(
+    const applied = await dataStyleStore.setModelBlocksRemotePolyhedronAttributeName(
       modelId,
       [blockId],
       newValue,
@@ -386,12 +386,12 @@ const polyhedronAttributeName = computed<AttributeName | undefined>({
 });
 
 const polyhedronAttributeTimeStep = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.modelBlocksPolyhedronAttributeTimeStep(modelId, blockId),
+  get: () => dataStyleStore.modelBlocksRemotePolyhedronAttributeTimeStep(modelId, blockId),
   set: async (newValue) => {
     if (blockId === undefined || newValue === undefined) {
       return;
     }
-    const applied = await dataStyleStore.setModelBlocksPolyhedronAttributeTimeStep(
+    const applied = await dataStyleStore.setModelBlocksRemotePolyhedronAttributeTimeStep(
       modelId,
       [blockId],
       newValue,
@@ -403,12 +403,12 @@ const polyhedronAttributeTimeStep = computed<AttributeTimeStep | undefined>({
 });
 
 const polyhedronAttributeItem = computed<AttributeItem>({
-  get: () => dataStyleStore.modelBlocksPolyhedronAttributeItem(modelId, blockId),
+  get: () => dataStyleStore.modelBlocksRemotePolyhedronAttributeItem(modelId, blockId),
   set: async (newValue) => {
     if (blockId === undefined) {
       return;
     }
-    const applied = await dataStyleStore.setModelBlocksPolyhedronAttributeItem(
+    const applied = await dataStyleStore.setModelBlocksRemotePolyhedronAttributeItem(
       modelId,
       [blockId],
       newValue,
@@ -420,13 +420,13 @@ const polyhedronAttributeItem = computed<AttributeItem>({
 });
 
 const polyhedronAttributeRange = computed<AttributeRange>({
-  get: () => dataStyleStore.modelBlocksPolyhedronAttributeRange(modelId, blockId),
+  get: () => dataStyleStore.modelBlocksRemotePolyhedronAttributeRange(modelId, blockId),
   set: async (newValue) => {
     const [minimum, maximum] = newValue;
     if (blockId === undefined || minimum === undefined || maximum === undefined) {
       return;
     }
-    const applied = await dataStyleStore.setModelBlocksPolyhedronAttributeRange(
+    const applied = await dataStyleStore.setModelBlocksRemotePolyhedronAttributeRange(
       modelId,
       [blockId],
       minimum,
@@ -439,12 +439,12 @@ const polyhedronAttributeRange = computed<AttributeRange>({
 });
 
 const polyhedronAttributeColorMap = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.modelBlocksPolyhedronAttributeColorMap(modelId, blockId),
+  get: () => dataStyleStore.modelBlocksRemotePolyhedronAttributeColorMap(modelId, blockId),
   set: async (newValue) => {
     if (blockId === undefined) {
       return;
     }
-    const applied = await dataStyleStore.setModelBlocksPolyhedronAttributeColorMap(
+    const applied = await dataStyleStore.setModelBlocksRemotePolyhedronAttributeColorMap(
       modelId,
       [blockId],
       newValue,
@@ -456,12 +456,12 @@ const polyhedronAttributeColorMap = computed<AttributeColorMap | undefined, Attr
 });
 
 const polyhedronAttributeNoDataColor = computed<ColorRGBA>({
-  get: () => dataStyleStore.modelBlocksPolyhedronAttributeNoDataColor(modelId, blockId),
+  get: () => dataStyleStore.modelBlocksRemotePolyhedronAttributeNoDataColor(modelId, blockId),
   set: async (newValue) => {
     if (blockId === undefined) {
       return;
     }
-    const applied = await dataStyleStore.setModelBlocksPolyhedronAttributeNoDataColor(
+    const applied = await dataStyleStore.setModelBlocksRemotePolyhedronAttributeNoDataColor(
       modelId,
       [blockId],
       newValue,

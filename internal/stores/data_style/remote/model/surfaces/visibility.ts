@@ -6,27 +6,27 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.surfaces.visibility;
 
-export function useModelSurfacesVisibility(): {
-  setModelSurfacesVisibility: (
+export function useRemoteModelSurfacesVisibility(): {
+  setModelSurfacesRemoteVisibility: (
     modelId: ModelId,
     surfaces_ids: readonly SurfaceId[],
     visibility: Visibility,
   ) => Promise<unknown>;
-  modelSurfaceVisibility: (modelId: ModelId, surface_id?: SurfaceId) => unknown;
+  modelSurfaceRemoteVisibility: (modelId: ModelId, surface_id?: SurfaceId) => unknown;
 } {
   const modelCommonStyle = useRemoteModelCommonStyle();
   const modelSurfacesCommonStyle = useRemoteModelSurfacesCommonStyle();
 
-  function modelSurfaceVisibility(modelId: ModelId, surface_id?: SurfaceId): unknown {
-    return modelSurfacesCommonStyle.modelSurfaceStyle(modelId, surface_id).visibility;
+  function modelSurfaceRemoteVisibility(modelId: ModelId, surface_id?: SurfaceId): unknown {
+    return modelSurfacesCommonStyle.modelSurfaceRemoteStyle(modelId, surface_id).visibility;
   }
 
-  async function setModelSurfacesVisibility(
+  async function setModelSurfacesRemoteVisibility(
     modelId: ModelId,
     surfaces_ids: readonly SurfaceId[],
     visibility: Visibility,
   ): Promise<unknown> {
-    const result = await modelCommonStyle.setModelTypeVisibility(
+    const result = await modelCommonStyle.setModelTypeRemoteVisibility(
       modelId,
       [...surfaces_ids],
       visibility,
@@ -35,5 +35,5 @@ export function useModelSurfacesVisibility(): {
     return result;
   }
 
-  return { setModelSurfacesVisibility, modelSurfaceVisibility };
+  return { setModelSurfacesRemoteVisibility, modelSurfaceRemoteVisibility };
 }

@@ -3,11 +3,11 @@ import { LINE, MODEL_ID, SURFACE } from "@ogw_tests/unit/helpers/hybrid_detail";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { lightViewableAlongZ, useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerScene } from "@ogw_internal/stores/hybrid_viewer/scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useLightModelPointsVisibility } from "@ogw_internal/stores/data_style/light/model/points/visibility";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 vi.mock(import("@ogw_internal/stores/hybrid_viewer/detail"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -40,7 +40,7 @@ describe("light model points visibility", () => {
   test("the model points visibility shows the points drawn over the light actor", () => {
     const setPointsVisibility = vi.spyOn(useHybridViewerStore(), "setPointsVisibility");
 
-    useLightModelPointsVisibility().setLightModelPointsVisibility(MODEL_ID, true);
+    useLightModelPointsVisibility().setModelPointsLightVisibility(MODEL_ID, true);
 
     expect(setPointsVisibility.mock.calls).toStrictEqual([[MODEL_ID, true]]);
   });
@@ -48,16 +48,16 @@ describe("light model points visibility", () => {
   test("the light model points visibility is the one of the points drawn over it", async () => {
     await useHybridViewerScene().addItem(MODEL_ID);
 
-    useLightModelPointsVisibility().setLightModelPointsVisibility(MODEL_ID, true);
+    useLightModelPointsVisibility().setModelPointsLightVisibility(MODEL_ID, true);
 
-    expect(useLightModelPointsVisibility().lightModelPointsVisibility(MODEL_ID)).toBe(true);
+    expect(useLightModelPointsVisibility().modelPointsLightVisibility(MODEL_ID)).toBe(true);
   });
 
   test("a model enters the light view with its stored points visibility", async () => {
-    await useDataStyleState().mutateStyle(POINTED_MODEL, { points: { visibility: true } });
+    await useRemoteDataStyleState().mutateStyle(POINTED_MODEL, { points: { visibility: true } });
 
     await useHybridViewerScene().addItem(POINTED_MODEL);
 
-    expect(useLightModelPointsVisibility().lightModelPointsVisibility(POINTED_MODEL)).toBe(true);
+    expect(useLightModelPointsVisibility().modelPointsLightVisibility(POINTED_MODEL)).toBe(true);
   });
 });

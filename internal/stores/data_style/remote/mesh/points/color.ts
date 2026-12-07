@@ -15,18 +15,18 @@ const schema = viewer_schemas.opengeodeweb_viewer.mesh.points.color;
 export function useRemoteMeshPointsColorStyle(): ReturnType<
   typeof useRemoteMeshPointsOpacityStyle
 > & {
-  meshPointsColor: (meshId: MeshId) => ColorRGBA | undefined;
-  setMeshPointsColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
+  meshPointsRemoteColor: (meshId: MeshId) => ColorRGBA | undefined;
+  setMeshPointsRemoteColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshPointsColor = useLightMeshPointsColor();
+  const meshPointsLightColor = useLightMeshPointsColor();
   const meshPointsCommonStyle = useRemoteMeshPointsCommonStyle();
 
-  function meshPointsColor(meshId: MeshId): ColorRGBA | undefined {
+  function meshPointsRemoteColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return meshPointsCommonStyle.meshPointsColoring(meshId).constant as ColorRGBA | undefined;
+    return meshPointsCommonStyle.meshPointsRemoteColoring(meshId).constant as ColorRGBA | undefined;
   }
-  async function setMeshPointsColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
+  async function setMeshPointsRemoteColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
     const params = { id: meshId, color };
     const result = await viewerStore.request(
       {
@@ -35,8 +35,8 @@ export function useRemoteMeshPointsColorStyle(): ReturnType<
       },
       {
         response_function: async () => {
-          lightMeshPointsColor.setLightMeshPointsColor(meshId, color);
-          const mutateResult = await meshPointsCommonStyle.mutateMeshPointsColoring(meshId, {
+          meshPointsLightColor.setMeshPointsLightColor(meshId, color);
+          const mutateResult = await meshPointsCommonStyle.mutateMeshPointsRemoteColoring(meshId, {
             constant: color,
           });
           return mutateResult;
@@ -47,8 +47,8 @@ export function useRemoteMeshPointsColorStyle(): ReturnType<
   }
 
   return {
-    meshPointsColor,
-    setMeshPointsColor,
+    meshPointsRemoteColor,
+    setMeshPointsRemoteColor,
     ...useRemoteMeshPointsOpacityStyle(),
   };
 }

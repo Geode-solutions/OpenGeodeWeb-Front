@@ -16,9 +16,9 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 // Local imports
 import {
-  useMeshPolyhedraVertexAttributeConfig,
-  useMeshPolyhedraVertexAttributeConfigValues,
-  useMeshPolyhedraVertexAttributeConfigWriter,
+  useRemoteMeshPolyhedraVertexAttributeConfig,
+  useRemoteMeshPolyhedraVertexAttributeConfigValues,
+  useRemoteMeshPolyhedraVertexAttributeConfigWriter,
 } from "./vertex_config";
 import type { UseMeshPolyhedraVertexAttributeStyleReturn } from "./vertex_attribute";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
@@ -36,27 +36,27 @@ function useRemoteMeshPolyhedraVertexAttributeStyle(): UseMeshPolyhedraVertexAtt
     useRemoteAttributeTimeStepStyle();
   const viewerStore = useViewerStore();
   const {
-    meshPolyhedraVertexAttribute,
-    meshPolyhedraVertexAttributeName,
-    meshPolyhedraVertexAttributeLastItem,
-    meshPolyhedraVertexAttributeItem,
-    meshPolyhedraVertexAttributeStoredConfig,
-  } = useMeshPolyhedraVertexAttributeConfig();
+    meshPolyhedraRemoteVertexAttribute,
+    meshPolyhedraRemoteVertexAttributeName,
+    meshPolyhedraRemoteVertexAttributeLastItem,
+    meshPolyhedraRemoteVertexAttributeItem,
+    meshPolyhedraRemoteVertexAttributeStoredConfig,
+  } = useRemoteMeshPolyhedraVertexAttributeConfig();
   const {
-    meshPolyhedraVertexAttributeRange,
-    meshPolyhedraVertexAttributeColorMap,
-    meshPolyhedraVertexAttributeNoDataColor,
-  } = useMeshPolyhedraVertexAttributeConfigValues();
-  const { mutateMeshPolyhedraVertexStyle, setMeshPolyhedraVertexAttributeStoredConfig } =
-    useMeshPolyhedraVertexAttributeConfigWriter();
-  function meshPolyhedraVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
+    meshPolyhedraRemoteVertexAttributeRange,
+    meshPolyhedraRemoteVertexAttributeColorMap,
+    meshPolyhedraRemoteVertexAttributeNoDataColor,
+  } = useRemoteMeshPolyhedraVertexAttributeConfigValues();
+  const { mutateMeshPolyhedraRemoteVertexStyle, setMeshPolyhedraRemoteVertexAttributeStoredConfig } =
+    useRemoteMeshPolyhedraVertexAttributeConfigWriter();
+  function meshPolyhedraRemoteVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
       attributeNamesSchema.$id,
-      meshPolyhedraVertexAttribute(meshId).name,
+      meshPolyhedraRemoteVertexAttribute(meshId).name,
     );
   }
-  async function setMeshPolyhedraVertexAttribute(
+  async function setMeshPolyhedraRemoteVertexAttribute(
     meshId: MeshId,
     {
       name,
@@ -67,11 +67,11 @@ function useRemoteMeshPolyhedraVertexAttributeStyle(): UseMeshPolyhedraVertexAtt
       no_data_color = DEFAULT_NO_DATA_COLOR,
     }: ValidAttributeInput,
   ): Promise<unknown> {
-    await mutateMeshPolyhedraVertexStyle(meshId, {
+    await mutateMeshPolyhedraRemoteVertexStyle(meshId, {
       name,
       item,
     });
-    await setMeshPolyhedraVertexAttributeStoredConfig(meshId, name, item, {
+    await setMeshPolyhedraRemoteVertexAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
       colorMap,
@@ -94,9 +94,9 @@ function useRemoteMeshPolyhedraVertexAttributeStyle(): UseMeshPolyhedraVertexAtt
     });
   }
   async function applyVertexAttribute(meshId: MeshId): Promise<unknown> {
-    const name = meshPolyhedraVertexAttributeName(meshId);
-    const item = meshPolyhedraVertexAttributeItem(meshId);
-    const storedConfig = meshPolyhedraVertexAttributeStoredConfig(meshId, name, item);
+    const name = meshPolyhedraRemoteVertexAttributeName(meshId);
+    const item = meshPolyhedraRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshPolyhedraRemoteVertexAttributeStoredConfig(meshId, name, item);
     const attribute = {
       name,
       item,
@@ -106,94 +106,94 @@ function useRemoteMeshPolyhedraVertexAttributeStyle(): UseMeshPolyhedraVertexAtt
       no_data_color: storedConfig.no_data_color,
     };
     if (isAttributeValid(attribute)) {
-      const result = await setMeshPolyhedraVertexAttribute(meshId, attribute);
+      const result = await setMeshPolyhedraRemoteVertexAttribute(meshId, attribute);
       return result;
     }
     return undefined;
   }
-  async function setMeshPolyhedraVertexAttributeName(
+  async function setMeshPolyhedraRemoteVertexAttributeName(
     meshId: MeshId,
     name: AttributeName,
   ): Promise<unknown> {
-    const item = meshPolyhedraVertexAttributeLastItem(meshId, name);
-    await mutateMeshPolyhedraVertexStyle(meshId, {
+    const item = meshPolyhedraRemoteVertexAttributeLastItem(meshId, name);
+    await mutateMeshPolyhedraRemoteVertexStyle(meshId, {
       name,
       item,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshPolyhedraVertexAttributeItem(
+  async function setMeshPolyhedraRemoteVertexAttributeItem(
     meshId: MeshId,
     item: AttributeItem,
   ): Promise<unknown> {
-    await mutateMeshPolyhedraVertexStyle(meshId, {
+    await mutateMeshPolyhedraRemoteVertexStyle(meshId, {
       item,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshPolyhedraVertexAttributeTimeStep(
+  async function setMeshPolyhedraRemoteVertexAttributeTimeStep(
     meshId: MeshId,
     timeStep: AttributeTimeStep,
   ): Promise<unknown> {
-    const name = meshPolyhedraVertexAttributeName(meshId);
+    const name = meshPolyhedraRemoteVertexAttributeName(meshId);
     if (name === undefined) {
       return undefined;
     }
     await setAttributeTimeStep(meshId, attributeNamesSchema.$id, name, timeStep);
     return applyVertexAttribute(meshId);
   }
-  async function setMeshPolyhedraVertexAttributeRange(
+  async function setMeshPolyhedraRemoteVertexAttributeRange(
     meshId: MeshId,
     minimum: AttributeRangeMinimum,
     maximum: AttributeRangeMaximum,
   ): Promise<unknown> {
-    const name = meshPolyhedraVertexAttributeName(meshId);
-    const item = meshPolyhedraVertexAttributeItem(meshId);
-    await setMeshPolyhedraVertexAttributeStoredConfig(meshId, name, item, {
+    const name = meshPolyhedraRemoteVertexAttributeName(meshId);
+    const item = meshPolyhedraRemoteVertexAttributeItem(meshId);
+    await setMeshPolyhedraRemoteVertexAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshPolyhedraVertexAttributeColorMap(
+  async function setMeshPolyhedraRemoteVertexAttributeColorMap(
     meshId: MeshId,
     colorMap: AttributeColorMap,
   ): Promise<unknown> {
-    const name = meshPolyhedraVertexAttributeName(meshId);
-    const item = meshPolyhedraVertexAttributeItem(meshId);
-    await setMeshPolyhedraVertexAttributeStoredConfig(meshId, name, item, {
+    const name = meshPolyhedraRemoteVertexAttributeName(meshId);
+    const item = meshPolyhedraRemoteVertexAttributeItem(meshId);
+    await setMeshPolyhedraRemoteVertexAttributeStoredConfig(meshId, name, item, {
       colorMap,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshPolyhedraVertexAttributeNoDataColor(
+  async function setMeshPolyhedraRemoteVertexAttributeNoDataColor(
     meshId: MeshId,
     no_data_color: ColorRGBA,
   ): Promise<unknown> {
-    const name = meshPolyhedraVertexAttributeName(meshId);
-    const item = meshPolyhedraVertexAttributeItem(meshId);
-    const storedConfig = meshPolyhedraVertexAttributeStoredConfig(meshId, name, item);
-    await setMeshPolyhedraVertexAttributeStoredConfig(meshId, name, item, {
+    const name = meshPolyhedraRemoteVertexAttributeName(meshId);
+    const item = meshPolyhedraRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshPolyhedraRemoteVertexAttributeStoredConfig(meshId, name, item);
+    await setMeshPolyhedraRemoteVertexAttributeStoredConfig(meshId, name, item, {
       ...storedConfig,
       no_data_color,
     });
     return applyVertexAttribute(meshId);
   }
   return {
-    meshPolyhedraVertexAttributeName,
-    meshPolyhedraVertexAttributeTimeStep,
-    setMeshPolyhedraVertexAttributeTimeStep,
-    meshPolyhedraVertexAttributeItem,
-    meshPolyhedraVertexAttributeRange,
-    meshPolyhedraVertexAttributeColorMap,
-    meshPolyhedraVertexAttributeStoredConfig,
-    setMeshPolyhedraVertexAttribute,
-    setMeshPolyhedraVertexAttributeName,
-    setMeshPolyhedraVertexAttributeItem,
-    setMeshPolyhedraVertexAttributeRange,
-    setMeshPolyhedraVertexAttributeColorMap,
-    meshPolyhedraVertexAttributeNoDataColor,
-    setMeshPolyhedraVertexAttributeNoDataColor,
+    meshPolyhedraRemoteVertexAttributeName,
+    meshPolyhedraRemoteVertexAttributeTimeStep,
+    setMeshPolyhedraRemoteVertexAttributeTimeStep,
+    meshPolyhedraRemoteVertexAttributeItem,
+    meshPolyhedraRemoteVertexAttributeRange,
+    meshPolyhedraRemoteVertexAttributeColorMap,
+    meshPolyhedraRemoteVertexAttributeStoredConfig,
+    setMeshPolyhedraRemoteVertexAttribute,
+    setMeshPolyhedraRemoteVertexAttributeName,
+    setMeshPolyhedraRemoteVertexAttributeItem,
+    setMeshPolyhedraRemoteVertexAttributeRange,
+    setMeshPolyhedraRemoteVertexAttributeColorMap,
+    meshPolyhedraRemoteVertexAttributeNoDataColor,
+    setMeshPolyhedraRemoteVertexAttributeNoDataColor,
   };
 }
 export { useRemoteMeshPolyhedraVertexAttributeStyle };

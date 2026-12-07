@@ -43,7 +43,7 @@ describe("model surfaces", () => {
         const color = { red: 255, green: 0, blue: 0, alpha: 1 };
         const spy = vi.spyOn(viewerStore, "request");
         spy.mockClear();
-        const result = dataStyleStore.setModelSurfacesColor(id, surface_ids, color);
+        const result = dataStyleStore.setModelSurfacesRemoteColor(id, surface_ids, color);
 
         expect(result).toBeInstanceOf(Promise);
 
@@ -61,7 +61,7 @@ describe("model surfaces", () => {
         );
 
         for (const surface_id of surface_ids) {
-          expect(dataStyleStore.modelSurfaceColor(id, surface_id)).toStrictEqual(color);
+          expect(dataStyleStore.modelSurfaceRemoteColor(id, surface_id)).toStrictEqual(color);
         }
 
         expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -75,11 +75,11 @@ describe("model surfaces", () => {
       const color = { red: 0, green: 255, blue: 0, alpha: 1 };
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsColors");
 
-      await useDataStyleStore().setModelSurfacesColor(id, surfaceIds, color);
+      await useDataStyleStore().setModelSurfacesRemoteColor(id, surfaceIds, color);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, expect.objectContaining({ [surfaceId]: color }));
-      expect(useLightModelTypeColor().lightModelComponentColor(id, surfaceId)).toStrictEqual(
+      expect(useLightModelTypeColor().modelComponentLightColor(id, surfaceId)).toStrictEqual(
         lightRgb(color),
       );
     });

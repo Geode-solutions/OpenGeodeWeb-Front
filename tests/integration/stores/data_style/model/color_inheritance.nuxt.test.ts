@@ -43,21 +43,21 @@ describe("model", () => {
       await dataStyleStore.mutateStyle(id, {
         coloring: { constant: red, active: "constant" },
       });
-      await dataStyleStore.setModelComponentsColor(id, surface_ids, red);
+      await dataStyleStore.setModelComponentsRemoteColor(id, surface_ids, red);
       await sleep(SLEEP_MS);
 
-      await dataStyleStore.setModelComponentTypeColor(id, "Surface", green);
+      await dataStyleStore.setModelComponentTypeRemoteColor(id, "Surface", green);
       await sleep(SLEEP_MS);
 
-      await dataStyleStore.setModelSurfacesColor(id, [surface_id], blue);
+      await dataStyleStore.setModelSurfacesRemoteColor(id, [surface_id], blue);
       await sleep(SLEEP_MS);
 
-      expect(dataStyleStore.getModelColor(id)).toStrictEqual(red);
-      expect(dataStyleStore.modelComponentTypeColor(id, "Surface")).toStrictEqual(green);
-      expect(dataStyleStore.modelSurfaceColor(id, surface_id)).toStrictEqual(blue);
+      expect(dataStyleStore.getModelRemoteColor(id)).toStrictEqual(red);
+      expect(dataStyleStore.modelComponentTypeRemoteColor(id, "Surface")).toStrictEqual(green);
+      expect(dataStyleStore.modelSurfaceRemoteColor(id, surface_id)).toStrictEqual(blue);
 
       await nextTick();
-      expect(useLightModelTypeColor().lightModelComponentColor(id, surface_id)).toStrictEqual(
+      expect(useLightModelTypeColor().modelComponentLightColor(id, surface_id)).toStrictEqual(
         lightRgb(blue),
       );
     });

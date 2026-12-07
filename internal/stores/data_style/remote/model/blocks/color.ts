@@ -6,26 +6,26 @@ import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useModelBlocksPolyhedronAttribute } from "./polyhedron";
-import { useModelBlocksVertexAttribute } from "./vertex";
 import { useRemoteModelBlocksCommonStyle } from "./common";
+import { useRemoteModelBlocksPolyhedronAttribute } from "./polyhedron";
+import { useRemoteModelBlocksVertexAttribute } from "./vertex";
 import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.blocks.color;
 
-export function useModelBlocksColor(): {
-  modelBlockColoring: (modelId: ModelId, block_id?: BlockId) => StyleValues;
-  modelBlockColor: (modelId: ModelId, block_id?: BlockId) => ColorRGBA | undefined;
-  setModelBlocksColor: (
+export function useRemoteModelBlocksColor(): {
+  modelBlockRemoteColoring: (modelId: ModelId, block_id?: BlockId) => StyleValues;
+  modelBlockRemoteColor: (modelId: ModelId, block_id?: BlockId) => ColorRGBA | undefined;
+  setModelBlocksRemoteColor: (
     modelId: ModelId,
     blockIds: BlockId[],
     color: ColorRGBA | undefined,
     activeColoring?: ColoringType,
     collectionId?: GeodeId,
   ) => Promise<unknown>;
-  modelBlockActiveColoring: (modelId: ModelId, block_id?: BlockId) => unknown;
-  setModelBlocksActiveColoring: (
+  modelBlockRemoteActiveColoring: (modelId: ModelId, block_id?: BlockId) => unknown;
+  setModelBlocksRemoteActiveColoring: (
     modelId: ModelId,
     blockIds: NonEmptyArray<BlockId>,
     activeColoring: ColoringType,
@@ -35,27 +35,27 @@ export function useModelBlocksColor(): {
   const dataStore = useDataStore();
   const modelCommonStyle = useRemoteModelCommonStyle();
   const modelBlocksCommonStyle = useRemoteModelBlocksCommonStyle();
-  const modelBlocksVertexAttribute = useModelBlocksVertexAttribute();
-  const modelBlocksPolyhedronAttribute = useModelBlocksPolyhedronAttribute();
+  const modelBlocksVertexAttribute = useRemoteModelBlocksVertexAttribute();
+  const modelBlocksPolyhedronAttribute = useRemoteModelBlocksPolyhedronAttribute();
 
-  function modelBlockColoring(modelId: ModelId, block_id?: BlockId): StyleValues {
+  function modelBlockRemoteColoring(modelId: ModelId, block_id?: BlockId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
-    return modelBlocksCommonStyle.modelBlockStyle(modelId, block_id).coloring as StyleValues;
+    return modelBlocksCommonStyle.modelBlockRemoteStyle(modelId, block_id).coloring as StyleValues;
   }
 
-  function modelBlockColor(modelId: ModelId, block_id?: BlockId): ColorRGBA | undefined {
+  function modelBlockRemoteColor(modelId: ModelId, block_id?: BlockId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return modelBlockColoring(modelId, block_id).constant as ColorRGBA | undefined;
+    return modelBlockRemoteColoring(modelId, block_id).constant as ColorRGBA | undefined;
   }
 
-  async function setModelBlocksColor(
+  async function setModelBlocksRemoteColor(
     modelId: ModelId,
     blockIds: BlockId[],
     color: ColorRGBA | undefined,
     activeColoring = "constant",
     collectionId?: GeodeId,
   ): Promise<unknown> {
-    const result = await modelCommonStyle.setModelTypeColor(
+    const result = await modelCommonStyle.setModelTypeRemoteColor(
       modelId,
       blockIds,
       color,
@@ -66,31 +66,31 @@ export function useModelBlocksColor(): {
     return result;
   }
 
-  function modelBlockActiveColoring(modelId: ModelId, block_id?: BlockId): unknown {
-    return modelBlockColoring(modelId, block_id).active;
+  function modelBlockRemoteActiveColoring(modelId: ModelId, block_id?: BlockId): unknown {
+    return modelBlockRemoteColoring(modelId, block_id).active;
   }
 
   async function applyVertexColoring(
     modelId: ModelId,
     blockIds: NonEmptyArray<BlockId>,
   ): Promise<void> {
-    const name = modelBlocksVertexAttribute.modelBlocksVertexAttributeName(modelId, blockIds[0]);
-    const item = modelBlocksVertexAttribute.modelBlocksVertexAttributeItem(modelId, blockIds[0]);
-    const [minimum, maximum] = modelBlocksVertexAttribute.modelBlocksVertexAttributeRange(
+    const name = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeName(modelId, blockIds[0]);
+    const item = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeItem(modelId, blockIds[0]);
+    const [minimum, maximum] = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeRange(
       modelId,
       blockIds[0],
     );
-    const colorMap = modelBlocksVertexAttribute.modelBlocksVertexAttributeColorMap(
+    const colorMap = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeColorMap(
       modelId,
       blockIds[0],
     );
-    const no_data_color = modelBlocksVertexAttribute.modelBlocksVertexAttributeNoDataColor(
+    const no_data_color = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeNoDataColor(
       modelId,
       blockIds[0],
     );
     const attribute = { name, item, minimum, maximum, colorMap, no_data_color };
     if (isAttributeValid(attribute)) {
-      await modelBlocksVertexAttribute.setModelBlocksVertexAttribute(modelId, blockIds, attribute);
+      await modelBlocksVertexAttribute.setModelBlocksRemoteVertexAttribute(modelId, blockIds, attribute);
     }
   }
 
@@ -98,29 +98,29 @@ export function useModelBlocksColor(): {
     modelId: ModelId,
     blockIds: NonEmptyArray<BlockId>,
   ): Promise<void> {
-    const name = modelBlocksPolyhedronAttribute.modelBlocksPolyhedronAttributeName(
+    const name = modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeName(
       modelId,
       blockIds[0],
     );
-    const item = modelBlocksPolyhedronAttribute.modelBlocksPolyhedronAttributeItem(
+    const item = modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeItem(
       modelId,
       blockIds[0],
     );
-    const [minimum, maximum] = modelBlocksPolyhedronAttribute.modelBlocksPolyhedronAttributeRange(
+    const [minimum, maximum] = modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeRange(
       modelId,
       blockIds[0],
     );
-    const colorMap = modelBlocksPolyhedronAttribute.modelBlocksPolyhedronAttributeColorMap(
+    const colorMap = modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeColorMap(
       modelId,
       blockIds[0],
     );
-    const no_data_color = modelBlocksPolyhedronAttribute.modelBlocksPolyhedronAttributeNoDataColor(
+    const no_data_color = modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeNoDataColor(
       modelId,
       blockIds[0],
     );
     const attribute = { name, item, minimum, maximum, colorMap, no_data_color };
     if (isAttributeValid(attribute)) {
-      await modelBlocksPolyhedronAttribute.setModelBlocksPolyhedronAttribute(
+      await modelBlocksPolyhedronAttribute.setModelBlocksRemotePolyhedronAttribute(
         modelId,
         blockIds,
         attribute,
@@ -128,7 +128,7 @@ export function useModelBlocksColor(): {
     }
   }
 
-  async function setModelBlocksActiveColoring(
+  async function setModelBlocksRemoteActiveColoring(
     modelId: ModelId,
     blockIds: NonEmptyArray<BlockId>,
     activeColoring: ColoringType,
@@ -136,7 +136,7 @@ export function useModelBlocksColor(): {
   ): Promise<void> {
     const totalBlockIds = await dataStore.getBlocksGeodeIds(modelId);
     if (blockIds.length === totalBlockIds.length) {
-      await modelBlocksCommonStyle.mutateModelBlocksTypeColoring(modelId, {
+      await modelBlocksCommonStyle.mutateModelBlocksRemoteTypeColoring(modelId, {
         active: activeColoring,
       });
     }
@@ -144,8 +144,8 @@ export function useModelBlocksColor(): {
       coloring: { active: activeColoring },
     });
     if (activeColoring === "constant" || activeColoring === "random") {
-      const color = modelBlockColor(modelId, blockIds[0]);
-      await setModelBlocksColor(modelId, blockIds, color, activeColoring, collectionId);
+      const color = modelBlockRemoteColor(modelId, blockIds[0]);
+      await setModelBlocksRemoteColor(modelId, blockIds, color, activeColoring, collectionId);
       return;
     }
 
@@ -157,10 +157,10 @@ export function useModelBlocksColor(): {
   }
 
   return {
-    setModelBlocksColor,
-    modelBlockColoring,
-    modelBlockColor,
-    modelBlockActiveColoring,
-    setModelBlocksActiveColoring,
+    setModelBlocksRemoteColor,
+    modelBlockRemoteColoring,
+    modelBlockRemoteColor,
+    modelBlockRemoteActiveColoring,
+    setModelBlocksRemoteActiveColoring,
   };
 }

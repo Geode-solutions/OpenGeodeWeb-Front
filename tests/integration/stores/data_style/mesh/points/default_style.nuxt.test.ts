@@ -18,7 +18,7 @@ describe("mesh points", () => {
   test("points apply default style", async () => {
     const dataStyleStore = useDataStyleStore();
     const viewerStore = useViewerStore();
-    const result = dataStyleStore.applyMeshPointsStyle(id);
+    const result = dataStyleStore.applyMeshPointsRemoteStyle(id);
 
     expect(result).toBeInstanceOf(Promise);
 

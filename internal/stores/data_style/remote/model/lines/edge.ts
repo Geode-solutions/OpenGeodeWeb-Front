@@ -1,56 +1,56 @@
 import {
   type ComponentAttribute,
-  useComponentAttribute,
+  useRemoteComponentAttribute,
 } from "@ogw_internal/stores/data_style/remote/model/component_attribute";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useRemoteModelLinesCommonStyle } from "./common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 interface UseModelLinesEdgeAttributeReturn {
-  modelLinesEdgeAttributeName: ComponentAttribute["name"];
-  modelLinesEdgeAttributeTimeStep: ComponentAttribute["timeStep"];
-  setModelLinesEdgeAttributeTimeStep: ComponentAttribute["setTimeStep"];
-  modelLinesEdgeAttributeItem: ComponentAttribute["item"];
-  modelLinesEdgeAttributeRange: ComponentAttribute["range"];
-  modelLinesEdgeAttributeColorMap: ComponentAttribute["colorMap"];
-  modelLinesEdgeAttributeStoredConfig: ComponentAttribute["storedConfig"];
-  setModelLinesEdgeAttribute: ComponentAttribute["setAttribute"];
-  setModelLinesEdgeAttributeName: ComponentAttribute["setName"];
-  setModelLinesEdgeAttributeItem: ComponentAttribute["setItem"];
-  setModelLinesEdgeAttributeRange: ComponentAttribute["setRange"];
-  setModelLinesEdgeAttributeColorMap: ComponentAttribute["setColorMap"];
-  modelLinesEdgeAttributeNoDataColor: ComponentAttribute["noDataColor"];
-  setModelLinesEdgeAttributeNoDataColor: ComponentAttribute["setNoDataColor"];
+  modelLinesRemoteEdgeAttributeName: ComponentAttribute["name"];
+  modelLinesRemoteEdgeAttributeTimeStep: ComponentAttribute["timeStep"];
+  setModelLinesRemoteEdgeAttributeTimeStep: ComponentAttribute["setTimeStep"];
+  modelLinesRemoteEdgeAttributeItem: ComponentAttribute["item"];
+  modelLinesRemoteEdgeAttributeRange: ComponentAttribute["range"];
+  modelLinesRemoteEdgeAttributeColorMap: ComponentAttribute["colorMap"];
+  modelLinesRemoteEdgeAttributeStoredConfig: ComponentAttribute["storedConfig"];
+  setModelLinesRemoteEdgeAttribute: ComponentAttribute["setAttribute"];
+  setModelLinesRemoteEdgeAttributeName: ComponentAttribute["setName"];
+  setModelLinesRemoteEdgeAttributeItem: ComponentAttribute["setItem"];
+  setModelLinesRemoteEdgeAttributeRange: ComponentAttribute["setRange"];
+  setModelLinesRemoteEdgeAttributeColorMap: ComponentAttribute["setColorMap"];
+  modelLinesRemoteEdgeAttributeNoDataColor: ComponentAttribute["noDataColor"];
+  setModelLinesRemoteEdgeAttributeNoDataColor: ComponentAttribute["setNoDataColor"];
 }
 
 // The coloring of the lines by an attribute of their edges
-function useModelLinesEdgeAttribute(): UseModelLinesEdgeAttributeReturn {
+function useRemoteModelLinesEdgeAttribute(): UseModelLinesEdgeAttributeReturn {
   const dataStore = useDataStore();
   const modelLinesCommonStyle = useRemoteModelLinesCommonStyle();
-  const attribute = useComponentAttribute({
+  const attribute = useRemoteComponentAttribute({
     schema: viewer_schemas.opengeodeweb_viewer.model.lines.attribute.edge.attribute,
     element: "edge",
-    coloring: modelLinesCommonStyle.modelLineColoring,
-    mutateColoring: modelLinesCommonStyle.mutateModelLinesColoring,
-    mutateTypeColoring: modelLinesCommonStyle.mutateModelLinesTypeColoring,
+    coloring: modelLinesCommonStyle.modelLineRemoteColoring,
+    mutateColoring: modelLinesCommonStyle.mutateModelLinesRemoteColoring,
+    mutateTypeColoring: modelLinesCommonStyle.mutateModelLinesRemoteTypeColoring,
     typeComponentIds: dataStore.getLinesGeodeIds,
   });
   return {
-    modelLinesEdgeAttributeName: attribute.name,
-    modelLinesEdgeAttributeTimeStep: attribute.timeStep,
-    setModelLinesEdgeAttributeTimeStep: attribute.setTimeStep,
-    modelLinesEdgeAttributeItem: attribute.item,
-    modelLinesEdgeAttributeRange: attribute.range,
-    modelLinesEdgeAttributeColorMap: attribute.colorMap,
-    modelLinesEdgeAttributeStoredConfig: attribute.storedConfig,
-    setModelLinesEdgeAttribute: attribute.setAttribute,
-    setModelLinesEdgeAttributeName: attribute.setName,
-    setModelLinesEdgeAttributeItem: attribute.setItem,
-    setModelLinesEdgeAttributeRange: attribute.setRange,
-    setModelLinesEdgeAttributeColorMap: attribute.setColorMap,
-    modelLinesEdgeAttributeNoDataColor: attribute.noDataColor,
-    setModelLinesEdgeAttributeNoDataColor: attribute.setNoDataColor,
+    modelLinesRemoteEdgeAttributeName: attribute.name,
+    modelLinesRemoteEdgeAttributeTimeStep: attribute.timeStep,
+    setModelLinesRemoteEdgeAttributeTimeStep: attribute.setTimeStep,
+    modelLinesRemoteEdgeAttributeItem: attribute.item,
+    modelLinesRemoteEdgeAttributeRange: attribute.range,
+    modelLinesRemoteEdgeAttributeColorMap: attribute.colorMap,
+    modelLinesRemoteEdgeAttributeStoredConfig: attribute.storedConfig,
+    setModelLinesRemoteEdgeAttribute: attribute.setAttribute,
+    setModelLinesRemoteEdgeAttributeName: attribute.setName,
+    setModelLinesRemoteEdgeAttributeItem: attribute.setItem,
+    setModelLinesRemoteEdgeAttributeRange: attribute.setRange,
+    setModelLinesRemoteEdgeAttributeColorMap: attribute.setColorMap,
+    modelLinesRemoteEdgeAttributeNoDataColor: attribute.noDataColor,
+    setModelLinesRemoteEdgeAttributeNoDataColor: attribute.setNoDataColor,
   };
 }
 
-export { useModelLinesEdgeAttribute };
+export { useRemoteModelLinesEdgeAttribute };

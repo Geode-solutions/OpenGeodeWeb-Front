@@ -36,7 +36,7 @@ describe("mesh points", () => {
         maximum: range[1],
         colorMap: "batlow",
       };
-      await dataStyleStore.setMeshPointsVertexAttribute(id, vertex_attribute);
+      await dataStyleStore.setMeshPointsRemoteVertexAttribute(id, vertex_attribute);
       const schema = mesh_points_schemas.attribute.vertex.attribute;
       const points = getRGBPointsFromPreset(vertex_attribute.colorMap);
       const params = {
@@ -50,47 +50,47 @@ describe("mesh points", () => {
       };
 
       expect(spy).toHaveBeenCalledWith({ schema, params });
-      expect(dataStyleStore.meshPointsVertexAttributeName(id)).toBe(vertex_attribute.name);
+      expect(dataStyleStore.meshPointsRemoteVertexAttributeName(id)).toBe(vertex_attribute.name);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
     test("stored configs 1 - select attribute points and item 2", async () => {
       const dataStyleStore = useDataStyleStore();
       const vertex_attribute = { name: "points", item: 2 };
-      await dataStyleStore.setMeshPointsVertexAttributeName(id, vertex_attribute.name);
-      await dataStyleStore.setMeshPointsVertexAttributeItem(id, vertex_attribute.item);
+      await dataStyleStore.setMeshPointsRemoteVertexAttributeName(id, vertex_attribute.name);
+      await dataStyleStore.setMeshPointsRemoteVertexAttributeItem(id, vertex_attribute.item);
 
-      expect(dataStyleStore.meshPointsVertexAttributeName(id)).toBe(vertex_attribute.name);
-      expect(dataStyleStore.meshPointsVertexAttributeItem(id)).toBe(vertex_attribute.item);
+      expect(dataStyleStore.meshPointsRemoteVertexAttributeName(id)).toBe(vertex_attribute.name);
+      expect(dataStyleStore.meshPointsRemoteVertexAttributeItem(id)).toBe(vertex_attribute.item);
     });
 
     test("stored configs 2 - set range and colormap", async () => {
       const dataStyleStore = useDataStyleStore();
-      await dataStyleStore.setMeshPointsVertexAttributeRange(id, range[0], range[1]);
-      await dataStyleStore.setMeshPointsVertexAttributeColorMap(id, "budaS");
+      await dataStyleStore.setMeshPointsRemoteVertexAttributeRange(id, range[0], range[1]);
+      await dataStyleStore.setMeshPointsRemoteVertexAttributeColorMap(id, "budaS");
 
-      expect(dataStyleStore.meshPointsVertexAttributeRange(id)).toStrictEqual(range);
-      expect(dataStyleStore.meshPointsVertexAttributeColorMap(id)).toBe("budaS");
+      expect(dataStyleStore.meshPointsRemoteVertexAttributeRange(id)).toStrictEqual(range);
+      expect(dataStyleStore.meshPointsRemoteVertexAttributeColorMap(id)).toBe("budaS");
     });
 
     test("stored configs 3 - select unique_vertices", async () => {
       const dataStyleStore = useDataStyleStore();
-      await dataStyleStore.setMeshPointsVertexAttributeName(id, "unique_vertices");
-      await dataStyleStore.setMeshPointsVertexAttributeItem(id, 0);
+      await dataStyleStore.setMeshPointsRemoteVertexAttributeName(id, "unique_vertices");
+      await dataStyleStore.setMeshPointsRemoteVertexAttributeItem(id, 0);
 
-      expect(dataStyleStore.meshPointsVertexAttributeName(id)).toBe("unique_vertices");
-      expect(dataStyleStore.meshPointsVertexAttributeItem(id)).toBe(0);
+      expect(dataStyleStore.meshPointsRemoteVertexAttributeName(id)).toBe("unique_vertices");
+      expect(dataStyleStore.meshPointsRemoteVertexAttributeItem(id)).toBe(0);
     });
 
     test("stored configs 4 - switch back to points and verify restoration", async () => {
       const dataStyleStore = useDataStyleStore();
       const vertex_attribute = { name: "points", item: 2 };
-      await dataStyleStore.setMeshPointsVertexAttributeName(id, vertex_attribute.name);
+      await dataStyleStore.setMeshPointsRemoteVertexAttributeName(id, vertex_attribute.name);
 
-      expect(dataStyleStore.meshPointsVertexAttributeName(id)).toBe(vertex_attribute.name);
-      expect(dataStyleStore.meshPointsVertexAttributeItem(id)).toBe(vertex_attribute.item);
-      expect(dataStyleStore.meshPointsVertexAttributeRange(id)).toStrictEqual(range);
-      expect(dataStyleStore.meshPointsVertexAttributeColorMap(id)).toBe("budaS");
+      expect(dataStyleStore.meshPointsRemoteVertexAttributeName(id)).toBe(vertex_attribute.name);
+      expect(dataStyleStore.meshPointsRemoteVertexAttributeItem(id)).toBe(vertex_attribute.item);
+      expect(dataStyleStore.meshPointsRemoteVertexAttributeRange(id)).toStrictEqual(range);
+      expect(dataStyleStore.meshPointsRemoteVertexAttributeColorMap(id)).toBe("budaS");
     });
   });
 });

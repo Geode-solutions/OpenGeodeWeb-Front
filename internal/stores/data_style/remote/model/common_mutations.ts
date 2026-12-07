@@ -11,7 +11,7 @@ import {
 } from "@ogw_internal/database/accessors";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import merge from "lodash/merge";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 interface ComponentStyleUpdate {
   id_component: ModelComponentId;
@@ -24,7 +24,7 @@ interface UseModelComponentStyleMutationsReturn {
     componentId: ModelComponentId,
     values: StyleValues,
   ) => Promise<unknown>;
-  mutateModelComponentTypeStyle: (
+  mutateModelComponentTypeRemoteStyle: (
     modelId: ModelId,
     type: ModelComponentType,
     values: StyleValues,
@@ -46,8 +46,8 @@ interface UseModelComponentsPerComponentStyleMutationReturn {
   ) => Promise<void>;
 }
 
-function useModelComponentStyleMutations(): UseModelComponentStyleMutationsReturn {
-  const dataStyleState = useDataStyleState();
+function useRemoteModelComponentStyleMutations(): UseModelComponentStyleMutationsReturn {
+  const dataStyleState = useRemoteDataStyleState();
   const componentDataStyleTable = componentDataStyleDb();
   const componentTypeDataStyleTable = componentTypeDataStyleDb();
 
@@ -66,12 +66,12 @@ function useModelComponentStyleMutations(): UseModelComponentStyleMutationsRetur
     return componentDataStyleTable.put(structuredClone(toRaw(entry)));
   }
 
-  async function mutateModelComponentTypeStyle(
+  async function mutateModelComponentTypeRemoteStyle(
     modelId: ModelId,
     type: ModelComponentType,
     values: StyleValues,
   ): Promise<void> {
-    dataStyleState.updateModelComponentTypeStyleCache(modelId, type, values);
+    dataStyleState.updateModelComponentTypeRemoteStyleCache(modelId, type, values);
     await writeTransaction([componentTypeDataStyleTable], async () => {
       const key: [ModelId, ModelComponentType] = [modelId, type];
       const entry: ModelComponentTypeStyle = (await componentTypeDataStyleTable.get(key)) ?? {
@@ -85,12 +85,12 @@ function useModelComponentStyleMutations(): UseModelComponentStyleMutationsRetur
 
   return {
     mutateComponentStyle,
-    mutateModelComponentTypeStyle,
+    mutateModelComponentTypeRemoteStyle,
   };
 }
 
-function useModelComponentsStyleMutation(): UseModelComponentsStyleMutationReturn {
-  const dataStyleState = useDataStyleState();
+function useRemoteModelComponentsStyleMutation(): UseModelComponentsStyleMutationReturn {
+  const dataStyleState = useRemoteDataStyleState();
   const componentDataStyleTable = componentDataStyleDb();
 
   async function mutateComponentStyles(
@@ -123,8 +123,8 @@ function useModelComponentsStyleMutation(): UseModelComponentsStyleMutationRetur
   };
 }
 
-function useModelComponentsPerComponentStyleMutation(): UseModelComponentsPerComponentStyleMutationReturn {
-  const dataStyleState = useDataStyleState();
+function useRemoteModelComponentsPerComponentStyleMutation(): UseModelComponentsPerComponentStyleMutationReturn {
+  const dataStyleState = useRemoteDataStyleState();
   const componentDataStyleTable = componentDataStyleDb();
 
   async function bulkMutateComponentStylesPerComponent(
@@ -152,8 +152,8 @@ function useModelComponentsPerComponentStyleMutation(): UseModelComponentsPerCom
   };
 }
 export {
-  useModelComponentStyleMutations,
-  useModelComponentsStyleMutation,
-  useModelComponentsPerComponentStyleMutation,
+  useRemoteModelComponentStyleMutations,
+  useRemoteModelComponentsStyleMutation,
+  useRemoteModelComponentsPerComponentStyleMutation,
 };
 export type { ComponentStyleUpdate };

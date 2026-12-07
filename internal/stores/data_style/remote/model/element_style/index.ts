@@ -1,34 +1,34 @@
 import type { ElementStyleConfig } from "./types";
-import { useElementAttributeApply } from "./attribute_apply";
-import { useElementAttributeMutations } from "./attribute_mutations";
-import { useElementAttributeSetters } from "./attribute_setters";
-import { useElementStyleApply } from "./apply";
-import { useElementStyleGetters } from "./getters";
-import { useElementStyleMutation } from "./mutation";
-import { useElementStyleRequest } from "./requests";
-import { useElementStyleSetters } from "./setters";
+import { useRemoteElementAttributeApply } from "./attribute_apply";
+import { useRemoteElementAttributeMutations } from "./attribute_mutations";
+import { useRemoteElementAttributeSetters } from "./attribute_setters";
+import { useRemoteElementStyleApply } from "./apply";
+import { useRemoteElementStyleGetters } from "./getters";
+import { useRemoteElementStyleMutation } from "./mutation";
+import { useRemoteElementStyleRequest } from "./requests";
+import { useRemoteElementStyleSetters } from "./setters";
 
-type ElementStyleGetters = ReturnType<typeof useElementStyleGetters>;
+type ElementStyleGetters = ReturnType<typeof useRemoteElementStyleGetters>;
 
 type ModelComponentElementStyle = Omit<ElementStyleGetters, "style" | "lastItem" | "storedConfig"> &
-  ReturnType<typeof useElementStyleSetters> &
-  ReturnType<typeof useElementAttributeSetters> &
-  ReturnType<typeof useElementStyleApply>;
+  ReturnType<typeof useRemoteElementStyleSetters> &
+  ReturnType<typeof useRemoteElementAttributeSetters> &
+  ReturnType<typeof useRemoteElementStyleApply>;
 
 // The style of the points or the edges of the components of one type
 function useRemoteModelComponentElementStyle(
   config: ElementStyleConfig,
 ): ModelComponentElementStyle {
-  const getters = useElementStyleGetters(config);
-  const mutateElement = useElementStyleMutation(config);
-  const requestElement = useElementStyleRequest(mutateElement);
-  const setters = useElementStyleSetters(config, requestElement);
-  const attributeSetters = useElementAttributeSetters({
+  const getters = useRemoteElementStyleGetters(config);
+  const mutateElement = useRemoteElementStyleMutation(config);
+  const requestElement = useRemoteElementStyleRequest(mutateElement);
+  const setters = useRemoteElementStyleSetters(config, requestElement);
+  const attributeSetters = useRemoteElementAttributeSetters({
     getters,
     mutateElement,
     setters,
-    applyVertexAttribute: useElementAttributeApply(config, getters, requestElement),
-    mutations: useElementAttributeMutations(getters, mutateElement),
+    applyVertexAttribute: useRemoteElementAttributeApply(config, getters, requestElement),
+    mutations: useRemoteElementAttributeMutations(getters, mutateElement),
   });
   return {
     visibility: getters.visibility,
@@ -42,7 +42,7 @@ function useRemoteModelComponentElementStyle(
     vertexAttributeNoDataColor: getters.vertexAttributeNoDataColor,
     ...setters,
     ...attributeSetters,
-    ...useElementStyleApply(config, { getters, mutateElement, setters, attributeSetters }),
+    ...useRemoteElementStyleApply(config, { getters, mutateElement, setters, attributeSetters }),
   };
 }
 

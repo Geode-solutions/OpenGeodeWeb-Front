@@ -31,7 +31,7 @@ describe("mesh polyhedra", () => {
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
-      const result = dataStyleStore.setMeshPolyhedraVisibility(id, visibility);
+      const result = dataStyleStore.setMeshPolyhedraRemoteVisibility(id, visibility);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -46,7 +46,7 @@ describe("mesh polyhedra", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.meshPolyhedraVisibility(id)).toBe(visibility);
+      expect(dataStyleStore.meshPolyhedraRemoteVisibility(id)).toBe(visibility);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -54,10 +54,10 @@ describe("mesh polyhedra", () => {
       const visibility = false;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setVisibility");
 
-      await useDataStyleStore().setMeshPolyhedraVisibility(id, visibility);
+      await useDataStyleStore().setMeshPolyhedraRemoteVisibility(id, visibility);
 
       expect(lightSpy).toHaveBeenCalledWith(id, visibility);
-      expect(useLightMeshPolyhedraVisibility().lightMeshPolyhedraVisibility(id)).toBe(visibility);
+      expect(useLightMeshPolyhedraVisibility().meshPolyhedraLightVisibility(id)).toBe(visibility);
     });
   });
 });

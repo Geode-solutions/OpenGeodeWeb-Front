@@ -12,7 +12,7 @@ import type { ModelComponentType } from "@ogw_front/types/model";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { dispatchToComponentTypes } from "./visibility";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 
 // The four per-component-type style composables (Surface/Line/Block/Corner) each expose a different, large set of methods (color, visibility, per-attribute-kind getters/setters...). This module only cares about looking a handful of them up dynamically by name (built into ATTRIBUTE_FUNCTIONS below), so a precise structural type for componentStyleFunctions isn't worth modelling here; `any` keeps the dynamic dispatch table honest about that.
@@ -93,33 +93,33 @@ async function applyAttributeAccessors(
 
 // oxlint-disable-next-line max-lines-per-function
 function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctions): {
-  getModelColor: (modelId: ModelId) => ColorRGBA | undefined;
-  getModelActiveColoring: (modelId: ModelId) => unknown;
-  getModelComponentColor: (modelId: ModelId, componentId: ModelComponentId) => unknown;
-  getModelComponentEffectiveColor: (
+  getModelRemoteColor: (modelId: ModelId) => ColorRGBA | undefined;
+  getModelRemoteActiveColoring: (modelId: ModelId) => unknown;
+  getModelComponentRemoteColor: (modelId: ModelId, componentId: ModelComponentId) => unknown;
+  getModelComponentRemoteEffectiveColor: (
     modelId: ModelId,
     componentId: ModelComponentId,
     type: ModelComponentType,
   ) => unknown;
-  getModelComponentActiveColoring: (modelId: ModelId, componentId: ModelComponentId) => unknown;
-  modelComponentTypeColor: (modelId: ModelId, type: ModelComponentType) => unknown;
-  getModelComponentTypeActiveColoring: (modelId: ModelId, type: ModelComponentType) => unknown;
-  setModelComponentTypeColor: (
+  getModelComponentRemoteActiveColoring: (modelId: ModelId, componentId: ModelComponentId) => unknown;
+  modelComponentTypeRemoteColor: (modelId: ModelId, type: ModelComponentType) => unknown;
+  getModelComponentTypeRemoteActiveColoring: (modelId: ModelId, type: ModelComponentType) => unknown;
+  setModelComponentTypeRemoteColor: (
     modelId: ModelId,
     type: ModelComponentType,
     color: ColorRGBA,
   ) => Promise<void>;
-  setModelComponentTypeActiveColoring: (
+  setModelComponentTypeRemoteActiveColoring: (
     modelId: ModelId,
     type: ModelComponentType,
     activeColoring: ColoringType,
   ) => Promise<void>;
-  setModelComponentActiveColoring: (
+  setModelComponentRemoteActiveColoring: (
     modelId: ModelId,
     componentId: ModelComponentId,
     activeColoring: ColoringType,
   ) => Promise<void>;
-  setModelComponentsColor: (
+  setModelComponentsRemoteColor: (
     modelId: ModelId,
     componentIds: ModelComponentId[],
     color: ColorRGBA | undefined,
@@ -127,7 +127,7 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
   ) => Promise<unknown[]>;
 } {
   const dataStore = useDataStore();
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useRemoteDataStyleState();
   const modelCommonStyle = useRemoteModelCommonStyle();
   // oxlint-disable-next-line no-unsafe-type-assertion -- componentStyleFunctions is a dynamic dispatch table typed any by design; see ComponentStyleFunctions comment above.
   const Surface = componentStyleFunctions.Surface as DynamicStyleFunctions;
@@ -143,88 +143,88 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
   > = {
     Surface: {
       vertex: {
-        getName: attributeFn<AttributeNameFn>(Surface.modelSurfacesVertexAttributeName),
-        setName: attributeFn<SetAttributeNameFn>(Surface.setModelSurfacesVertexAttributeName),
-        getRange: attributeFn<AttributeRangeFn>(Surface.modelSurfacesVertexAttributeRange),
-        setRange: attributeFn<SetAttributeRangeFn>(Surface.setModelSurfacesVertexAttributeRange),
-        getColorMap: attributeFn<AttributeColorMapFn>(Surface.modelSurfacesVertexAttributeColorMap),
+        getName: attributeFn<AttributeNameFn>(Surface.modelSurfacesRemoteVertexAttributeName),
+        setName: attributeFn<SetAttributeNameFn>(Surface.setModelSurfacesRemoteVertexAttributeName),
+        getRange: attributeFn<AttributeRangeFn>(Surface.modelSurfacesRemoteVertexAttributeRange),
+        setRange: attributeFn<SetAttributeRangeFn>(Surface.setModelSurfacesRemoteVertexAttributeRange),
+        getColorMap: attributeFn<AttributeColorMapFn>(Surface.modelSurfacesRemoteVertexAttributeColorMap),
         setColorMap: attributeFn<SetAttributeColorMapFn>(
-          Surface.setModelSurfacesVertexAttributeColorMap,
+          Surface.setModelSurfacesRemoteVertexAttributeColorMap,
         ),
       },
       polygon: {
-        getName: attributeFn<AttributeNameFn>(Surface.modelSurfacesPolygonAttributeName),
-        setName: attributeFn<SetAttributeNameFn>(Surface.setModelSurfacesPolygonAttributeName),
-        getRange: attributeFn<AttributeRangeFn>(Surface.modelSurfacesPolygonAttributeRange),
-        setRange: attributeFn<SetAttributeRangeFn>(Surface.setModelSurfacesPolygonAttributeRange),
+        getName: attributeFn<AttributeNameFn>(Surface.modelSurfacesRemotePolygonAttributeName),
+        setName: attributeFn<SetAttributeNameFn>(Surface.setModelSurfacesRemotePolygonAttributeName),
+        getRange: attributeFn<AttributeRangeFn>(Surface.modelSurfacesRemotePolygonAttributeRange),
+        setRange: attributeFn<SetAttributeRangeFn>(Surface.setModelSurfacesRemotePolygonAttributeRange),
         getColorMap: attributeFn<AttributeColorMapFn>(
-          Surface.modelSurfacesPolygonAttributeColorMap,
+          Surface.modelSurfacesRemotePolygonAttributeColorMap,
         ),
         setColorMap: attributeFn<SetAttributeColorMapFn>(
-          Surface.setModelSurfacesPolygonAttributeColorMap,
+          Surface.setModelSurfacesRemotePolygonAttributeColorMap,
         ),
       },
     },
     Line: {
       vertex: {
-        getName: attributeFn<AttributeNameFn>(Line.modelLinesVertexAttributeName),
-        setName: attributeFn<SetAttributeNameFn>(Line.setModelLinesVertexAttributeName),
-        getRange: attributeFn<AttributeRangeFn>(Line.modelLinesVertexAttributeRange),
-        setRange: attributeFn<SetAttributeRangeFn>(Line.setModelLinesVertexAttributeRange),
-        getColorMap: attributeFn<AttributeColorMapFn>(Line.modelLinesVertexAttributeColorMap),
-        setColorMap: attributeFn<SetAttributeColorMapFn>(Line.setModelLinesVertexAttributeColorMap),
+        getName: attributeFn<AttributeNameFn>(Line.modelLinesRemoteVertexAttributeName),
+        setName: attributeFn<SetAttributeNameFn>(Line.setModelLinesRemoteVertexAttributeName),
+        getRange: attributeFn<AttributeRangeFn>(Line.modelLinesRemoteVertexAttributeRange),
+        setRange: attributeFn<SetAttributeRangeFn>(Line.setModelLinesRemoteVertexAttributeRange),
+        getColorMap: attributeFn<AttributeColorMapFn>(Line.modelLinesRemoteVertexAttributeColorMap),
+        setColorMap: attributeFn<SetAttributeColorMapFn>(Line.setModelLinesRemoteVertexAttributeColorMap),
       },
       edge: {
-        getName: attributeFn<AttributeNameFn>(Line.modelLinesEdgeAttributeName),
-        setName: attributeFn<SetAttributeNameFn>(Line.setModelLinesEdgeAttributeName),
-        getRange: attributeFn<AttributeRangeFn>(Line.modelLinesEdgeAttributeRange),
-        setRange: attributeFn<SetAttributeRangeFn>(Line.setModelLinesEdgeAttributeRange),
-        getColorMap: attributeFn<AttributeColorMapFn>(Line.modelLinesEdgeAttributeColorMap),
-        setColorMap: attributeFn<SetAttributeColorMapFn>(Line.setModelLinesEdgeAttributeColorMap),
+        getName: attributeFn<AttributeNameFn>(Line.modelLinesRemoteEdgeAttributeName),
+        setName: attributeFn<SetAttributeNameFn>(Line.setModelLinesRemoteEdgeAttributeName),
+        getRange: attributeFn<AttributeRangeFn>(Line.modelLinesRemoteEdgeAttributeRange),
+        setRange: attributeFn<SetAttributeRangeFn>(Line.setModelLinesRemoteEdgeAttributeRange),
+        getColorMap: attributeFn<AttributeColorMapFn>(Line.modelLinesRemoteEdgeAttributeColorMap),
+        setColorMap: attributeFn<SetAttributeColorMapFn>(Line.setModelLinesRemoteEdgeAttributeColorMap),
       },
     },
     Block: {
       vertex: {
-        getName: attributeFn<AttributeNameFn>(Block.modelBlocksVertexAttributeName),
-        setName: attributeFn<SetAttributeNameFn>(Block.setModelBlocksVertexAttributeName),
-        getRange: attributeFn<AttributeRangeFn>(Block.modelBlocksVertexAttributeRange),
-        setRange: attributeFn<SetAttributeRangeFn>(Block.setModelBlocksVertexAttributeRange),
-        getColorMap: attributeFn<AttributeColorMapFn>(Block.modelBlocksVertexAttributeColorMap),
+        getName: attributeFn<AttributeNameFn>(Block.modelBlocksRemoteVertexAttributeName),
+        setName: attributeFn<SetAttributeNameFn>(Block.setModelBlocksRemoteVertexAttributeName),
+        getRange: attributeFn<AttributeRangeFn>(Block.modelBlocksRemoteVertexAttributeRange),
+        setRange: attributeFn<SetAttributeRangeFn>(Block.setModelBlocksRemoteVertexAttributeRange),
+        getColorMap: attributeFn<AttributeColorMapFn>(Block.modelBlocksRemoteVertexAttributeColorMap),
         setColorMap: attributeFn<SetAttributeColorMapFn>(
-          Block.setModelBlocksVertexAttributeColorMap,
+          Block.setModelBlocksRemoteVertexAttributeColorMap,
         ),
       },
       polyhedron: {
-        getName: attributeFn<AttributeNameFn>(Block.modelBlocksPolyhedronAttributeName),
-        setName: attributeFn<SetAttributeNameFn>(Block.setModelBlocksPolyhedronAttributeName),
-        getRange: attributeFn<AttributeRangeFn>(Block.modelBlocksPolyhedronAttributeRange),
-        setRange: attributeFn<SetAttributeRangeFn>(Block.setModelBlocksPolyhedronAttributeRange),
-        getColorMap: attributeFn<AttributeColorMapFn>(Block.modelBlocksPolyhedronAttributeColorMap),
+        getName: attributeFn<AttributeNameFn>(Block.modelBlocksRemotePolyhedronAttributeName),
+        setName: attributeFn<SetAttributeNameFn>(Block.setModelBlocksRemotePolyhedronAttributeName),
+        getRange: attributeFn<AttributeRangeFn>(Block.modelBlocksRemotePolyhedronAttributeRange),
+        setRange: attributeFn<SetAttributeRangeFn>(Block.setModelBlocksRemotePolyhedronAttributeRange),
+        getColorMap: attributeFn<AttributeColorMapFn>(Block.modelBlocksRemotePolyhedronAttributeColorMap),
         setColorMap: attributeFn<SetAttributeColorMapFn>(
-          Block.setModelBlocksPolyhedronAttributeColorMap,
+          Block.setModelBlocksRemotePolyhedronAttributeColorMap,
         ),
       },
     },
     Corner: {
       vertex: {
-        getName: attributeFn<AttributeNameFn>(Corner.modelCornersVertexAttributeName),
-        setName: attributeFn<SetAttributeNameFn>(Corner.setModelCornersVertexAttributeName),
-        getRange: attributeFn<AttributeRangeFn>(Corner.modelCornersVertexAttributeRange),
-        setRange: attributeFn<SetAttributeRangeFn>(Corner.setModelCornersVertexAttributeRange),
-        getColorMap: attributeFn<AttributeColorMapFn>(Corner.modelCornersVertexAttributeColorMap),
+        getName: attributeFn<AttributeNameFn>(Corner.modelCornersRemoteVertexAttributeName),
+        setName: attributeFn<SetAttributeNameFn>(Corner.setModelCornersRemoteVertexAttributeName),
+        getRange: attributeFn<AttributeRangeFn>(Corner.modelCornersRemoteVertexAttributeRange),
+        setRange: attributeFn<SetAttributeRangeFn>(Corner.setModelCornersRemoteVertexAttributeRange),
+        getColorMap: attributeFn<AttributeColorMapFn>(Corner.modelCornersRemoteVertexAttributeColorMap),
         setColorMap: attributeFn<SetAttributeColorMapFn>(
-          Corner.setModelCornersVertexAttributeColorMap,
+          Corner.setModelCornersRemoteVertexAttributeColorMap,
         ),
       },
     },
   };
-  function getModelComponentColor(modelId: ModelId, componentId: ModelComponentId): unknown {
+  function getModelComponentRemoteColor(modelId: ModelId, componentId: ModelComponentId): unknown {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
     const coloring = dataStyleState.getComponentStyle(modelId, componentId).coloring as StyleValues;
     return coloring.constant;
   }
-  function modelComponentTypeColor(modelId: ModelId, type: ModelComponentType): unknown {
-    const groupStyle = dataStyleState.getModelComponentTypeStyle(modelId, type);
+  function modelComponentTypeRemoteColor(modelId: ModelId, type: ModelComponentType): unknown {
+    const groupStyle = dataStyleState.getModelComponentTypeRemoteStyle(modelId, type);
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
     const groupColoring = groupStyle.coloring as StyleValues;
     // oxlint-disable-next-line no-unsafe-type-assertion -- style values are stored as loosely-typed StyleValues records; see StyleValues definition.
@@ -233,18 +233,18 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
     const typeColoring = typeStyle.coloring as StyleValues;
     return groupColoring.constant ?? typeColoring.constant;
   }
-  function getModelComponentEffectiveColor(
+  function getModelComponentRemoteEffectiveColor(
     modelId: ModelId,
     componentId: ModelComponentId,
     type: ModelComponentType,
   ): unknown {
-    const individualColor = getModelComponentColor(modelId, componentId);
+    const individualColor = getModelComponentRemoteColor(modelId, componentId);
     if (individualColor !== undefined) {
       return individualColor;
     }
-    return modelComponentTypeColor(modelId, type);
+    return modelComponentTypeRemoteColor(modelId, type);
   }
-  function getModelComponentActiveColoring(
+  function getModelComponentRemoteActiveColoring(
     modelId: ModelId,
     componentId: ModelComponentId,
   ): unknown {
@@ -252,11 +252,11 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
     const coloring = dataStyleState.getComponentStyle(modelId, componentId).coloring as StyleValues;
     return coloring.active;
   }
-  function getModelComponentTypeActiveColoring(
+  function getModelComponentTypeRemoteActiveColoring(
     modelId: ModelId,
     type: ModelComponentType,
   ): unknown {
-    const groupStyle = dataStyleState.getModelComponentTypeStyle(modelId, type);
+    const groupStyle = dataStyleState.getModelComponentTypeRemoteStyle(modelId, type);
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
     const groupColoring = groupStyle.coloring as StyleValues;
     // oxlint-disable-next-line no-unsafe-type-assertion -- style values are stored as loosely-typed StyleValues records; see StyleValues definition.
@@ -265,7 +265,7 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
     const typeColoring = typeStyle.coloring as StyleValues;
     return groupColoring.active ?? typeColoring.active;
   }
-  async function setModelComponentsColor(
+  async function setModelComponentsRemoteColor(
     modelId: ModelId,
     componentIds: ModelComponentId[],
     color: ColorRGBA | undefined,
@@ -288,12 +288,12 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
       activeColoring,
     );
   }
-  async function setModelComponentTypeColor(
+  async function setModelComponentTypeRemoteColor(
     modelId: ModelId,
     type: ModelComponentType,
     color: ColorRGBA,
   ): Promise<void> {
-    await modelCommonStyle.mutateModelComponentTypeStyle(modelId, type, {
+    await modelCommonStyle.mutateModelComponentTypeRemoteStyle(modelId, type, {
       coloring: {
         constant: color,
         active: "constant",
@@ -303,14 +303,14 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
     if (idsForType.length === 0) {
       return;
     }
-    await setModelComponentsColor(modelId, idsForType, color);
+    await setModelComponentsRemoteColor(modelId, idsForType, color);
   }
-  async function setModelComponentTypeActiveColoring(
+  async function setModelComponentTypeRemoteActiveColoring(
     modelId: ModelId,
     type: ModelComponentType,
     activeColoring: ColoringType,
   ): Promise<void> {
-    await modelCommonStyle.mutateModelComponentTypeStyle(modelId, type, {
+    await modelCommonStyle.mutateModelComponentTypeRemoteStyle(modelId, type, {
       coloring: {
         active: activeColoring,
       },
@@ -320,7 +320,7 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
       return;
     }
     if (activeColoring === "random" || activeColoring === "constant") {
-      await setModelComponentsColor(modelId, idsForType, undefined, activeColoring);
+      await setModelComponentsRemoteColor(modelId, idsForType, undefined, activeColoring);
       return;
     }
     await modelCommonStyle.mutateComponentStyles(modelId, idsForType, {
@@ -338,7 +338,7 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
     }
     await applyAttributeAccessors(modelId, idsForType, firstId, attributeFunctions);
   }
-  async function setModelComponentActiveColoring(
+  async function setModelComponentRemoteActiveColoring(
     modelId: ModelId,
     componentId: ModelComponentId,
     activeColoring: ColoringType,
@@ -349,7 +349,7 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
       },
     });
     if (activeColoring === "random" || activeColoring === "constant") {
-      await setModelComponentsColor(modelId, [componentId], undefined, activeColoring);
+      await setModelComponentsRemoteColor(modelId, [componentId], undefined, activeColoring);
       return;
     }
     const type = await dataStore.meshComponentType(modelId, componentId);
@@ -362,28 +362,28 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
     }
     await applyAttributeAccessors(modelId, [componentId], componentId, attributeFunctions);
   }
-  function getModelColor(modelId: ModelId): ColorRGBA | undefined {
+  function getModelRemoteColor(modelId: ModelId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
     return (dataStyleState.getStyle(modelId).coloring as StyleValues).constant as
       | ColorRGBA
       | undefined;
   }
-  function getModelActiveColoring(modelId: ModelId): unknown {
+  function getModelRemoteActiveColoring(modelId: ModelId): unknown {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
     return (dataStyleState.getStyle(modelId).coloring as StyleValues).active;
   }
   return {
-    getModelColor,
-    getModelActiveColoring,
-    getModelComponentColor,
-    getModelComponentEffectiveColor,
-    getModelComponentActiveColoring,
-    modelComponentTypeColor,
-    getModelComponentTypeActiveColoring,
-    setModelComponentTypeColor,
-    setModelComponentTypeActiveColoring,
-    setModelComponentActiveColoring,
-    setModelComponentsColor,
+    getModelRemoteColor,
+    getModelRemoteActiveColoring,
+    getModelComponentRemoteColor,
+    getModelComponentRemoteEffectiveColor,
+    getModelComponentRemoteActiveColoring,
+    modelComponentTypeRemoteColor,
+    getModelComponentTypeRemoteActiveColoring,
+    setModelComponentTypeRemoteColor,
+    setModelComponentTypeRemoteActiveColoring,
+    setModelComponentRemoteActiveColoring,
+    setModelComponentsRemoteColor,
   };
 }
 export { useRemoteModelColorStyle };

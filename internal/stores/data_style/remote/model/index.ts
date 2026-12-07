@@ -2,8 +2,7 @@ import type { ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { ComputedRef } from "vue";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
-import { useModelSelection } from "./selection";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useRemoteImplicitModelDefaultStyle } from "./implicit";
 import { useRemoteModelBlocksStyle } from "./blocks";
 import { useRemoteModelColorStyle } from "./color";
@@ -11,6 +10,7 @@ import { useRemoteModelCornersStyle } from "./corners";
 import { useRemoteModelEdgesStyle } from "./edges";
 import { useRemoteModelLinesStyle } from "./lines";
 import { useRemoteModelPointsStyle } from "./points";
+import { useRemoteModelSelection } from "./selection";
 import { useRemoteModelSurfacesStyle } from "./surfaces";
 import { useRemoteModelVisibilityStyle } from "./visibility";
 
@@ -23,8 +23,8 @@ type UseModelStyleReturn = ReturnType<typeof useRemoteModelColorStyle> &
   ReturnType<typeof useRemoteModelPointsStyle> &
   ReturnType<typeof useRemoteModelSurfacesStyle> & {
     visibleMeshComponents: (modelId: ModelId) => ComputedRef<TreeNodeId[]>;
-    applyModelStyle: (modelId: ModelId) => Promise<unknown[]>;
-    setModelMeshComponentsDefaultStyle: (modelId: ModelId) => Promise<unknown[]>;
+    applyModelRemoteStyle: (modelId: ModelId) => Promise<unknown[]>;
+    setModelRemoteMeshComponentsDefaultStyle: (modelId: ModelId) => Promise<unknown[]>;
     applyImplicitDefaultStyle: (
       modelId: ModelId,
       geodeObjectType: GeodeObjectType,
@@ -34,79 +34,79 @@ type UseModelStyleReturn = ReturnType<typeof useRemoteModelColorStyle> &
 // oxlint-disable-next-line max-lines-per-function, max-statements
 function useRemoteModelStyle(): UseModelStyleReturn {
   const dataStore = useDataStore();
-  const dataStyleState = useDataStyleState();
-  const modelCornersStyle = useRemoteModelCornersStyle();
-  const modelBlocksStyle = useRemoteModelBlocksStyle();
-  const modelEdgesStyle = useRemoteModelEdgesStyle();
-  const modelLinesStyle = useRemoteModelLinesStyle();
-  const modelPointsStyle = useRemoteModelPointsStyle();
-  const modelSurfacesStyle = useRemoteModelSurfacesStyle();
+  const dataStyleState = useRemoteDataStyleState();
+  const modelCornersRemoteStyle = useRemoteModelCornersStyle();
+  const modelBlocksRemoteStyle = useRemoteModelBlocksStyle();
+  const modelEdgesRemoteStyle = useRemoteModelEdgesStyle();
+  const modelLinesRemoteStyle = useRemoteModelLinesStyle();
+  const modelPointsRemoteStyle = useRemoteModelPointsStyle();
+  const modelSurfacesRemoteStyle = useRemoteModelSurfacesStyle();
   const applyImplicitDefaultStyle = useRemoteImplicitModelDefaultStyle(
-    modelBlocksStyle,
-    modelSurfacesStyle,
+    modelBlocksRemoteStyle,
+    modelSurfacesRemoteStyle,
   );
 
   const componentStyleFunctions = {
-    Corner: modelCornersStyle,
-    Line: modelLinesStyle,
-    Surface: modelSurfacesStyle,
-    Block: modelBlocksStyle,
+    Corner: modelCornersRemoteStyle,
+    Line: modelLinesRemoteStyle,
+    Surface: modelSurfacesRemoteStyle,
+    Block: modelBlocksRemoteStyle,
   };
 
   const modelColorStyle = useRemoteModelColorStyle(componentStyleFunctions);
   const modelVisibilityStyle = useRemoteModelVisibilityStyle(componentStyleFunctions);
 
   function visibleMeshComponents(modelId: ModelId): ComputedRef<TreeNodeId[]> {
-    return useModelSelection(modelId, dataStyleState);
+    return useRemoteModelSelection(modelId, dataStyleState);
   }
 
-  async function applyModelStyle(modelId: ModelId): Promise<unknown[]> {
+  async function applyModelRemoteStyle(modelId: ModelId): Promise<unknown[]> {
     const style = dataStyleState.getStyle(modelId);
 
     const results = await Promise.all([
-      modelVisibilityStyle.setModelVisibility(modelId, style.visibility ?? false),
-      modelBlocksStyle.applyModelBlocksStyle(modelId),
-      modelSurfacesStyle.applyModelSurfacesStyle(modelId),
-      modelLinesStyle.applyModelLinesStyle(modelId),
-      modelCornersStyle.applyModelCornersStyle(modelId),
-      modelPointsStyle.applyModelPointsStyle(modelId),
-      modelEdgesStyle.applyModelEdgesStyle(modelId),
+      modelVisibilityStyle.setModelRemoteVisibility(modelId, style.visibility ?? false),
+      modelBlocksRemoteStyle.applyModelBlocksRemoteStyle(modelId),
+      modelSurfacesRemoteStyle.applyModelSurfacesRemoteStyle(modelId),
+      modelLinesRemoteStyle.applyModelLinesRemoteStyle(modelId),
+      modelCornersRemoteStyle.applyModelCornersRemoteStyle(modelId),
+      modelPointsRemoteStyle.applyModelPointsRemoteStyle(modelId),
+      modelEdgesRemoteStyle.applyModelEdgesRemoteStyle(modelId),
     ]);
     // Components points and edges come after the model ones, which override every component
     await Promise.all([
-      modelSurfacesStyle.applyModelSurfacesPointsStyle(modelId),
-      modelLinesStyle.applyModelLinesPointsStyle(modelId),
-      modelBlocksStyle.applyModelBlocksPointsStyle(modelId),
-      modelSurfacesStyle.applyModelSurfacesEdgesStyle(modelId),
-      modelBlocksStyle.applyModelBlocksEdgesStyle(modelId),
+      modelSurfacesRemoteStyle.applyModelSurfacesPointsRemoteStyle(modelId),
+      modelLinesRemoteStyle.applyModelLinesPointsRemoteStyle(modelId),
+      modelBlocksRemoteStyle.applyModelBlocksPointsRemoteStyle(modelId),
+      modelSurfacesRemoteStyle.applyModelSurfacesEdgesRemoteStyle(modelId),
+      modelBlocksRemoteStyle.applyModelBlocksEdgesRemoteStyle(modelId),
     ]);
     return results;
   }
 
-  async function setModelMeshComponentsDefaultStyle(modelId: ModelId): Promise<unknown[]> {
+  async function setModelRemoteMeshComponentsDefaultStyle(modelId: ModelId): Promise<unknown[]> {
     await dataStore.item(modelId);
     const results = await Promise.all([
-      modelBlocksStyle.setModelBlocksDefaultStyle(modelId),
-      modelSurfacesStyle.setModelSurfacesDefaultStyle(modelId),
-      modelLinesStyle.setModelLinesDefaultStyle(modelId),
-      modelCornersStyle.setModelCornersDefaultStyle(modelId),
+      modelBlocksRemoteStyle.setModelBlocksRemoteDefaultStyle(modelId),
+      modelSurfacesRemoteStyle.setModelSurfacesRemoteDefaultStyle(modelId),
+      modelLinesRemoteStyle.setModelLinesRemoteDefaultStyle(modelId),
+      modelCornersRemoteStyle.setModelCornersRemoteDefaultStyle(modelId),
     ]);
     return results;
   }
 
   return {
     visibleMeshComponents,
-    applyModelStyle,
-    setModelMeshComponentsDefaultStyle,
+    applyModelRemoteStyle,
+    setModelRemoteMeshComponentsDefaultStyle,
     applyImplicitDefaultStyle,
     ...modelColorStyle,
     ...modelVisibilityStyle,
-    ...modelBlocksStyle,
-    ...modelCornersStyle,
-    ...modelEdgesStyle,
-    ...modelLinesStyle,
-    ...modelPointsStyle,
-    ...modelSurfacesStyle,
+    ...modelBlocksRemoteStyle,
+    ...modelCornersRemoteStyle,
+    ...modelEdgesRemoteStyle,
+    ...modelLinesRemoteStyle,
+    ...modelPointsRemoteStyle,
+    ...modelSurfacesRemoteStyle,
   };
 }
 

@@ -32,11 +32,11 @@ describe("model surfaces", () => {
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
-        await dataStyleStore.setModelSurfacesVertexAttributeName(id, surfaceIds, "points");
-        await dataStyleStore.setModelSurfacesVertexAttributeItem(id, surfaceIds, 2);
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeName(id, surfaceIds, "points");
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeItem(id, surfaceIds, 2);
 
-        expect(dataStyleStore.modelSurfacesVertexAttributeName(id, surface_id)).toBe("points");
-        expect(dataStyleStore.modelSurfacesVertexAttributeItem(id, surface_id)).toBe(2);
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeName(id, surface_id)).toBe("points");
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeItem(id, surface_id)).toBe(2);
       },
       TEST_TIMEOUT_MS,
     );
@@ -48,20 +48,20 @@ describe("model surfaces", () => {
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
-        await dataStyleStore.setModelSurfacesVertexAttributeRange(
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeRange(
           id,
           surfaceIds,
           MINIMUM_RANGE,
           MAXIMUM_RANGE,
         );
-        await dataStyleStore.setModelSurfacesVertexAttributeColorMap(id, surfaceIds, "budaS");
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeColorMap(id, surfaceIds, "budaS");
         await sleep(SLEEP_MS);
 
-        expect(dataStyleStore.modelSurfacesVertexAttributeRange(id, surface_id)).toStrictEqual([
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeRange(id, surface_id)).toStrictEqual([
           MINIMUM_RANGE,
           MAXIMUM_RANGE,
         ]);
-        expect(dataStyleStore.modelSurfacesVertexAttributeColorMap(id, surface_id)).toBe("budaS");
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeColorMap(id, surface_id)).toBe("budaS");
       },
       TEST_TIMEOUT_MS,
     );
@@ -73,13 +73,13 @@ describe("model surfaces", () => {
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
-        await dataStyleStore.setModelSurfacesVertexAttributeName(id, surfaceIds, "unique_vertices");
-        await dataStyleStore.setModelSurfacesVertexAttributeItem(id, surfaceIds, 0);
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeName(id, surfaceIds, "unique_vertices");
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeItem(id, surfaceIds, 0);
 
-        expect(dataStyleStore.modelSurfacesVertexAttributeName(id, surface_id)).toBe(
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeName(id, surface_id)).toBe(
           "unique_vertices",
         );
-        expect(dataStyleStore.modelSurfacesVertexAttributeItem(id, surface_id)).toBe(0);
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeItem(id, surface_id)).toBe(0);
       },
       TEST_TIMEOUT_MS,
     );
@@ -91,15 +91,15 @@ describe("model surfaces", () => {
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
-        await dataStyleStore.setModelSurfacesVertexAttributeName(id, surfaceIds, "points");
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeName(id, surfaceIds, "points");
 
-        expect(dataStyleStore.modelSurfacesVertexAttributeName(id, surface_id)).toBe("points");
-        expect(dataStyleStore.modelSurfacesVertexAttributeItem(id, surface_id)).toBe(2);
-        expect(dataStyleStore.modelSurfacesVertexAttributeRange(id, surface_id)).toStrictEqual([
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeName(id, surface_id)).toBe("points");
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeItem(id, surface_id)).toBe(2);
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeRange(id, surface_id)).toStrictEqual([
           MINIMUM_RANGE,
           MAXIMUM_RANGE,
         ]);
-        expect(dataStyleStore.modelSurfacesVertexAttributeColorMap(id, surface_id)).toBe("budaS");
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeColorMap(id, surface_id)).toBe("budaS");
       },
       TEST_TIMEOUT_MS,
     );

@@ -40,28 +40,28 @@ const referenceLineId = computed<LineId | undefined>(() =>
 const linesVisibility = computed<Visibility>({
   get: () => {
     if (collections) {
-      return targetLineIds.every((id) => dataStyleStore.modelLineVisibility(modelId, id));
+      return targetLineIds.every((id) => dataStyleStore.modelLineRemoteVisibility(modelId, id));
     }
-    return dataStyleStore.modelComponentTypeVisibility(modelId, "Line");
+    return dataStyleStore.modelComponentTypeRemoteVisibility(modelId, "Line");
   },
   set: async (newValue) => {
-    await dataStyleStore.setModelLinesVisibility(modelId, targetLineIds, newValue);
+    await dataStyleStore.setModelLinesRemoteVisibility(modelId, targetLineIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 // Color
 const linesColor = computed<ColorRGBA | undefined>({
-  get: () => dataStyleStore.modelLineColor(modelId, referenceLineId.value) as ColorRGBA | undefined,
+  get: () => dataStyleStore.modelLineRemoteColor(modelId, referenceLineId.value) as ColorRGBA | undefined,
   set: async (color) => {
-    await dataStyleStore.setModelLinesColor(modelId, targetLineIds, color);
+    await dataStyleStore.setModelLinesRemoteColor(modelId, targetLineIds, color);
     hybridViewerStore.remoteRender();
   },
 });
 
 const linesActiveColoring = computed<ColoringType | undefined>({
   get: () =>
-    dataStyleStore.modelLineActiveColoring(modelId, referenceLineId.value) as
+    dataStyleStore.modelLineRemoteActiveColoring(modelId, referenceLineId.value) as
       | ColoringType
       | undefined,
   set: async (coloringType) => {
@@ -75,7 +75,7 @@ const linesActiveColoring = computed<ColoringType | undefined>({
           if (!isNonEmpty(childIds)) {
             return undefined;
           }
-          return dataStyleStore.setModelLinesActiveColoring(
+          return dataStyleStore.setModelLinesRemoteActiveColoring(
             modelId,
             childIds,
             coloringType,
@@ -84,7 +84,7 @@ const linesActiveColoring = computed<ColoringType | undefined>({
         }),
       );
     } else {
-      await dataStyleStore.setModelLinesActiveColoring(modelId, targetLineIds, coloringType);
+      await dataStyleStore.setModelLinesRemoteActiveColoring(modelId, targetLineIds, coloringType);
     }
     hybridViewerStore.remoteRender();
   },
@@ -92,43 +92,43 @@ const linesActiveColoring = computed<ColoringType | undefined>({
 
 // Group Attributes
 const linesVertexAttributeName = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.modelLinesVertexAttributeName(modelId, referenceLineId.value),
+  get: () => dataStyleStore.modelLinesRemoteVertexAttributeName(modelId, referenceLineId.value),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelLinesVertexAttributeName(modelId, targetLineIds, newValue);
+    await dataStyleStore.setModelLinesRemoteVertexAttributeName(modelId, targetLineIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const linesVertexAttributeTimeStep = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.modelLinesVertexAttributeTimeStep(modelId, referenceLineId.value),
+  get: () => dataStyleStore.modelLinesRemoteVertexAttributeTimeStep(modelId, referenceLineId.value),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelLinesVertexAttributeTimeStep(modelId, targetLineIds, newValue);
+    await dataStyleStore.setModelLinesRemoteVertexAttributeTimeStep(modelId, targetLineIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const linesVertexAttributeItem = computed<AttributeItem>({
-  get: () => dataStyleStore.modelLinesVertexAttributeItem(modelId, referenceLineId.value),
+  get: () => dataStyleStore.modelLinesRemoteVertexAttributeItem(modelId, referenceLineId.value),
   set: async (newValue) => {
-    await dataStyleStore.setModelLinesVertexAttributeItem(modelId, targetLineIds, newValue);
+    await dataStyleStore.setModelLinesRemoteVertexAttributeItem(modelId, targetLineIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const linesVertexAttributeRange = computed<AttributeRange>({
-  get: () => dataStyleStore.modelLinesVertexAttributeRange(modelId, referenceLineId.value),
+  get: () => dataStyleStore.modelLinesRemoteVertexAttributeRange(modelId, referenceLineId.value),
   set: async (newValue) => {
     const [minimum, maximum] = newValue;
     if (minimum === undefined || maximum === undefined) {
       return;
     }
-    await dataStyleStore.setModelLinesVertexAttributeRange(
+    await dataStyleStore.setModelLinesRemoteVertexAttributeRange(
       modelId,
       targetLineIds,
       minimum,
@@ -139,75 +139,75 @@ const linesVertexAttributeRange = computed<AttributeRange>({
 });
 
 const linesVertexAttributeColorMap = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.modelLinesVertexAttributeColorMap(modelId, referenceLineId.value),
+  get: () => dataStyleStore.modelLinesRemoteVertexAttributeColorMap(modelId, referenceLineId.value),
   set: async (newValue) => {
-    await dataStyleStore.setModelLinesVertexAttributeColorMap(modelId, targetLineIds, newValue);
+    await dataStyleStore.setModelLinesRemoteVertexAttributeColorMap(modelId, targetLineIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const linesVertexAttributeNoDataColor = computed<ColorRGBA>({
-  get: () => dataStyleStore.modelLinesVertexAttributeNoDataColor(modelId, referenceLineId.value),
+  get: () => dataStyleStore.modelLinesRemoteVertexAttributeNoDataColor(modelId, referenceLineId.value),
   set: async (newValue) => {
-    await dataStyleStore.setModelLinesVertexAttributeNoDataColor(modelId, targetLineIds, newValue);
+    await dataStyleStore.setModelLinesRemoteVertexAttributeNoDataColor(modelId, targetLineIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const linesEdgeAttributeName = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.modelLinesEdgeAttributeName(modelId, referenceLineId.value),
+  get: () => dataStyleStore.modelLinesRemoteEdgeAttributeName(modelId, referenceLineId.value),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelLinesEdgeAttributeName(modelId, targetLineIds, newValue);
+    await dataStyleStore.setModelLinesRemoteEdgeAttributeName(modelId, targetLineIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const linesEdgeAttributeTimeStep = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.modelLinesEdgeAttributeTimeStep(modelId, referenceLineId.value),
+  get: () => dataStyleStore.modelLinesRemoteEdgeAttributeTimeStep(modelId, referenceLineId.value),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelLinesEdgeAttributeTimeStep(modelId, targetLineIds, newValue);
+    await dataStyleStore.setModelLinesRemoteEdgeAttributeTimeStep(modelId, targetLineIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const linesEdgeAttributeItem = computed<AttributeItem>({
-  get: () => dataStyleStore.modelLinesEdgeAttributeItem(modelId, referenceLineId.value),
+  get: () => dataStyleStore.modelLinesRemoteEdgeAttributeItem(modelId, referenceLineId.value),
   set: async (newValue) => {
-    await dataStyleStore.setModelLinesEdgeAttributeItem(modelId, targetLineIds, newValue);
+    await dataStyleStore.setModelLinesRemoteEdgeAttributeItem(modelId, targetLineIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const linesEdgeAttributeRange = computed<AttributeRange>({
-  get: () => dataStyleStore.modelLinesEdgeAttributeRange(modelId, referenceLineId.value),
+  get: () => dataStyleStore.modelLinesRemoteEdgeAttributeRange(modelId, referenceLineId.value),
   set: async (newValue) => {
     const [minimum, maximum] = newValue;
     if (minimum === undefined || maximum === undefined) {
       return;
     }
-    await dataStyleStore.setModelLinesEdgeAttributeRange(modelId, targetLineIds, minimum, maximum);
+    await dataStyleStore.setModelLinesRemoteEdgeAttributeRange(modelId, targetLineIds, minimum, maximum);
     hybridViewerStore.remoteRender();
   },
 });
 
 const linesEdgeAttributeColorMap = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.modelLinesEdgeAttributeColorMap(modelId, referenceLineId.value),
+  get: () => dataStyleStore.modelLinesRemoteEdgeAttributeColorMap(modelId, referenceLineId.value),
   set: async (newValue) => {
-    await dataStyleStore.setModelLinesEdgeAttributeColorMap(modelId, targetLineIds, newValue);
+    await dataStyleStore.setModelLinesRemoteEdgeAttributeColorMap(modelId, targetLineIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const linesEdgeAttributeNoDataColor = computed<ColorRGBA>({
-  get: () => dataStyleStore.modelLinesEdgeAttributeNoDataColor(modelId, referenceLineId.value),
+  get: () => dataStyleStore.modelLinesRemoteEdgeAttributeNoDataColor(modelId, referenceLineId.value),
   set: async (newValue) => {
-    await dataStyleStore.setModelLinesEdgeAttributeNoDataColor(modelId, targetLineIds, newValue);
+    await dataStyleStore.setModelLinesRemoteEdgeAttributeNoDataColor(modelId, targetLineIds, newValue);
     hybridViewerStore.remoteRender();
   },
 });

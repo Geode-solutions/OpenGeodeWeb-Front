@@ -34,24 +34,24 @@ describe("mesh cells", () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
       const coloringName = "constant";
-      const result = dataStyleStore.setMeshCellsActiveColoring(id, coloringName);
+      const result = dataStyleStore.setMeshCellsRemoteActiveColoring(id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.meshCellsActiveColoring(id)).toBe(coloringName);
+      expect(dataStyleStore.meshCellsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshCellsColor().lightMeshCellsColor(id)).toStrictEqual(
-        lightRgb(dataStyleStore.meshCellsColor(id)),
+      expect(useLightMeshCellsColor().meshCellsLightColor(id)).toStrictEqual(
+        lightRgb(dataStyleStore.meshCellsRemoteColor(id)),
       );
     });
 
     test("coloring vertex", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      await dataStyleStore.setMeshCellsVertexAttribute(id, {
+      await dataStyleStore.setMeshCellsRemoteVertexAttribute(id, {
         name: default_vertex_attribute.name,
         item: default_vertex_attribute.item,
         minimum: default_vertex_attribute.range[0],
@@ -59,33 +59,33 @@ describe("mesh cells", () => {
         colorMap: "batlow",
       });
       const coloringName = "vertex";
-      const result = dataStyleStore.setMeshCellsActiveColoring(id, coloringName);
+      const result = dataStyleStore.setMeshCellsRemoteActiveColoring(id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.meshCellsActiveColoring(id)).toBe(coloringName);
+      expect(dataStyleStore.meshCellsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshCellsColor().lightMeshCellsColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(useLightMeshCellsColor().meshCellsLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
 
     test("coloring cell", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      await dataStyleStore.setMeshCellsCellAttributeName(id, default_cell_attribute.name);
+      await dataStyleStore.setMeshCellsRemoteCellAttributeName(id, default_cell_attribute.name);
       const coloringName = "cell";
-      const result = dataStyleStore.setMeshCellsActiveColoring(id, coloringName);
+      const result = dataStyleStore.setMeshCellsRemoteActiveColoring(id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.meshCellsActiveColoring(id)).toBe(coloringName);
+      expect(dataStyleStore.meshCellsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshCellsColor().lightMeshCellsColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(useLightMeshCellsColor().meshCellsLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
   });
 });

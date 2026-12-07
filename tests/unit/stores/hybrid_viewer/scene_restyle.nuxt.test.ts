@@ -6,10 +6,10 @@ import { lightViewableAlongZ, useFakeRenderWindow } from "@ogw_tests/unit/helper
 import { attributeColoring } from "@ogw_tests/unit/helpers/attribute_coloring";
 import { nextTick } from "vue";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerScene } from "@ogw_internal/stores/hybrid_viewer/scene";
-import { useModelComponentStyleMutations } from "@ogw_internal/stores/data_style/remote/model/common_mutations";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteModelComponentStyleMutations } from "@ogw_internal/stores/data_style/remote/model/common_mutations";
 
 vi.mock(import("@ogw_internal/stores/hybrid_viewer/detail"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -56,7 +56,7 @@ describe("light view restyled from the data style store", () => {
     const scene = useHybridViewerScene();
     await scene.addItem(ATTRIBUTE_MESH);
 
-    await useDataStyleState().mutateStyle(ATTRIBUTE_MESH, {
+    await useRemoteDataStyleState().mutateStyle(ATTRIBUTE_MESH, {
       polygons: { coloring: attributeColoring("polygon", BLUE) },
     });
     await nextTick();
@@ -71,7 +71,7 @@ describe("light view restyled from the data style store", () => {
     const scene = useHybridViewerScene();
     await scene.addItem(ATTRIBUTE_MODEL);
 
-    await useModelComponentStyleMutations().mutateComponentStyle(ATTRIBUTE_MODEL, SURFACE, {
+    await useRemoteModelComponentStyleMutations().mutateComponentStyle(ATTRIBUTE_MODEL, SURFACE, {
       coloring: attributeColoring("vertex", BLUE),
     });
     await nextTick();
@@ -85,7 +85,7 @@ describe("light view restyled from the data style store", () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
     const scene = useHybridViewerScene();
     await scene.addItem(RECOLORED_MODEL);
-    const mutations = useModelComponentStyleMutations();
+    const mutations = useRemoteModelComponentStyleMutations();
     await mutations.mutateComponentStyle(RECOLORED_MODEL, SURFACE, {
       coloring: attributeColoring("vertex", BLUE),
     });

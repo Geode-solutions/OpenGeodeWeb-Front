@@ -4,28 +4,28 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The mesh-wide visibility and colour style the whole mesh in the viewer: the light actor follows
 export function useLightMeshBase(): {
-  setLightMeshVisibility: (meshId: MeshId, visibility: Visibility) => void;
-  lightMeshVisibility: (meshId: MeshId) => Visibility | undefined;
-  setLightMeshColor: (meshId: MeshId, color: ColorRGBA) => void;
-  lightMeshColor: (meshId: MeshId) => ColorRGB | undefined;
+  setMeshLightVisibility: (meshId: MeshId, visibility: Visibility) => void;
+  meshLightVisibility: (meshId: MeshId) => Visibility | undefined;
+  setMeshLightColor: (meshId: MeshId, color: ColorRGBA) => void;
+  meshLightColor: (meshId: MeshId) => ColorRGB | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
-  function setLightMeshVisibility(meshId: MeshId, visibility: Visibility): void {
+  function setMeshLightVisibility(meshId: MeshId, visibility: Visibility): void {
     hybridViewerStore.setVisibility(meshId, visibility);
   }
 
-  function setLightMeshColor(meshId: MeshId, color: ColorRGBA): void {
+  function setMeshLightColor(meshId: MeshId, color: ColorRGBA): void {
     hybridViewerStore.setMeshColor(meshId, color);
   }
 
-  function lightMeshVisibility(meshId: MeshId): Visibility | undefined {
+  function meshLightVisibility(meshId: MeshId): Visibility | undefined {
     return hybridViewerStore.visibility(meshId);
   }
 
-  function lightMeshColor(meshId: MeshId): ColorRGB | undefined {
+  function meshLightColor(meshId: MeshId): ColorRGB | undefined {
     return hybridViewerStore.meshColor(meshId);
   }
 
-  return { setLightMeshVisibility, setLightMeshColor, lightMeshVisibility, lightMeshColor };
+  return { setMeshLightVisibility, setMeshLightColor, meshLightVisibility, meshLightColor };
 }

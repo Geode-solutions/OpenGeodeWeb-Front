@@ -1,42 +1,42 @@
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 export function useRemoteMeshEdgesCommonStyle(): {
-  meshEdgesStyle: (meshId: MeshId) => StyleValues;
-  meshEdgesColoring: (meshId: MeshId) => StyleValues;
-  mutateMeshEdgesStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
-  mutateMeshEdgesColoring: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  meshEdgesRemoteStyle: (meshId: MeshId) => StyleValues;
+  meshEdgesRemoteColoring: (meshId: MeshId) => StyleValues;
+  mutateMeshEdgesRemoteStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  mutateMeshEdgesRemoteColoring: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
 } {
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useRemoteDataStyleState();
 
-  async function mutateMeshEdgesStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+  async function mutateMeshEdgesRemoteStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await dataStyleState.mutateStyle(meshId, {
       edges: values,
     });
     return result;
   }
 
-  function meshEdgesStyle(meshId: MeshId): StyleValues {
+  function meshEdgesRemoteStyle(meshId: MeshId): StyleValues {
     return dataStyleState.getStyle(meshId).edges ?? {};
   }
 
-  function meshEdgesColoring(meshId: MeshId): StyleValues {
+  function meshEdgesRemoteColoring(meshId: MeshId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
-    return meshEdgesStyle(meshId).coloring as StyleValues;
+    return meshEdgesRemoteStyle(meshId).coloring as StyleValues;
   }
 
-  async function mutateMeshEdgesColoring(meshId: MeshId, values: StyleValues): Promise<MeshId> {
-    const result = await mutateMeshEdgesStyle(meshId, {
+  async function mutateMeshEdgesRemoteColoring(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+    const result = await mutateMeshEdgesRemoteStyle(meshId, {
       coloring: values,
     });
     return result;
   }
 
   return {
-    meshEdgesStyle,
-    meshEdgesColoring,
-    mutateMeshEdgesStyle,
-    mutateMeshEdgesColoring,
+    meshEdgesRemoteStyle,
+    meshEdgesRemoteColoring,
+    mutateMeshEdgesRemoteStyle,
+    mutateMeshEdgesRemoteColoring,
   };
 }

@@ -28,19 +28,19 @@ describe("light model, image and scene getters", () => {
   test("the light model visibility is the one of its light actor", () => {
     vi.spyOn(useHybridViewerStore(), "visibility").mockReturnValue(false);
 
-    expect(useLightModelVisibility().lightModelVisibility(MODEL)).toBe(false);
+    expect(useLightModelVisibility().modelLightVisibility(MODEL)).toBe(false);
   });
 
   test("the light model points size is the one of its light actor", () => {
     vi.spyOn(useHybridViewerStore(), "pointSize").mockReturnValue(SIZE);
 
-    expect(useLightModelPointsSize().lightModelPointsSize(MODEL)).toBe(SIZE);
+    expect(useLightModelPointsSize().modelPointsLightSize(MODEL)).toBe(SIZE);
   });
 
   test("a component's light color is the one of its light part", () => {
     vi.spyOn(useHybridViewerStore(), "componentColor").mockReturnValue(RED_RGB);
 
-    expect(useLightModelTypeColor().lightModelComponentColor(MODEL, COMPONENT)).toStrictEqual(
+    expect(useLightModelTypeColor().modelComponentLightColor(MODEL, COMPONENT)).toStrictEqual(
       RED_RGB,
     );
   });
@@ -48,7 +48,7 @@ describe("light model, image and scene getters", () => {
   test("a component's light visibility is the one of its light part", () => {
     vi.spyOn(useHybridViewerStore(), "componentVisibility").mockReturnValue(false);
 
-    expect(useLightModelTypeVisibility().lightModelComponentVisibility(MODEL, COMPONENT)).toBe(
+    expect(useLightModelTypeVisibility().modelComponentLightVisibility(MODEL, COMPONENT)).toBe(
       false,
     );
   });
@@ -56,12 +56,12 @@ describe("light model, image and scene getters", () => {
   test("the light image visibility is the one of its light actor", () => {
     vi.spyOn(useHybridViewerStore(), "visibility").mockReturnValue(false);
 
-    expect(useLightImageVisibility().lightImageVisibility(IMAGE)).toBe(false);
+    expect(useLightImageVisibility().imageLightVisibility(IMAGE)).toBe(false);
   });
 
   test("the light background color is the one of the light renderer", () => {
     vi.spyOn(useHybridViewerStore(), "backgroundColor").mockReturnValue(RED_RGB);
 
-    expect(useLightScene().lightSceneBackgroundColor()).toStrictEqual(RED_RGB);
+    expect(useLightScene().sceneLightBackgroundColor()).toStrictEqual(RED_RGB);
   });
 });

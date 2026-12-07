@@ -1,56 +1,56 @@
 import {
   type ComponentAttribute,
-  useComponentAttribute,
+  useRemoteComponentAttribute,
 } from "@ogw_internal/stores/data_style/remote/model/component_attribute";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useRemoteModelSurfacesCommonStyle } from "./common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 interface UseModelSurfacesPolygonAttributeReturn {
-  modelSurfacesPolygonAttributeName: ComponentAttribute["name"];
-  modelSurfacesPolygonAttributeTimeStep: ComponentAttribute["timeStep"];
-  setModelSurfacesPolygonAttributeTimeStep: ComponentAttribute["setTimeStep"];
-  modelSurfacesPolygonAttributeItem: ComponentAttribute["item"];
-  modelSurfacesPolygonAttributeRange: ComponentAttribute["range"];
-  modelSurfacesPolygonAttributeColorMap: ComponentAttribute["colorMap"];
-  modelSurfacesPolygonAttributeStoredConfig: ComponentAttribute["storedConfig"];
-  setModelSurfacesPolygonAttribute: ComponentAttribute["setAttribute"];
-  setModelSurfacesPolygonAttributeName: ComponentAttribute["setName"];
-  setModelSurfacesPolygonAttributeItem: ComponentAttribute["setItem"];
-  setModelSurfacesPolygonAttributeRange: ComponentAttribute["setRange"];
-  setModelSurfacesPolygonAttributeColorMap: ComponentAttribute["setColorMap"];
-  modelSurfacesPolygonAttributeNoDataColor: ComponentAttribute["noDataColor"];
-  setModelSurfacesPolygonAttributeNoDataColor: ComponentAttribute["setNoDataColor"];
+  modelSurfacesRemotePolygonAttributeName: ComponentAttribute["name"];
+  modelSurfacesRemotePolygonAttributeTimeStep: ComponentAttribute["timeStep"];
+  setModelSurfacesRemotePolygonAttributeTimeStep: ComponentAttribute["setTimeStep"];
+  modelSurfacesRemotePolygonAttributeItem: ComponentAttribute["item"];
+  modelSurfacesRemotePolygonAttributeRange: ComponentAttribute["range"];
+  modelSurfacesRemotePolygonAttributeColorMap: ComponentAttribute["colorMap"];
+  modelSurfacesRemotePolygonAttributeStoredConfig: ComponentAttribute["storedConfig"];
+  setModelSurfacesRemotePolygonAttribute: ComponentAttribute["setAttribute"];
+  setModelSurfacesRemotePolygonAttributeName: ComponentAttribute["setName"];
+  setModelSurfacesRemotePolygonAttributeItem: ComponentAttribute["setItem"];
+  setModelSurfacesRemotePolygonAttributeRange: ComponentAttribute["setRange"];
+  setModelSurfacesRemotePolygonAttributeColorMap: ComponentAttribute["setColorMap"];
+  modelSurfacesRemotePolygonAttributeNoDataColor: ComponentAttribute["noDataColor"];
+  setModelSurfacesRemotePolygonAttributeNoDataColor: ComponentAttribute["setNoDataColor"];
 }
 
 // The coloring of the surfaces by an attribute of their polygons
-function useModelSurfacesPolygonAttribute(): UseModelSurfacesPolygonAttributeReturn {
+function useRemoteModelSurfacesPolygonAttribute(): UseModelSurfacesPolygonAttributeReturn {
   const dataStore = useDataStore();
   const modelSurfacesCommonStyle = useRemoteModelSurfacesCommonStyle();
-  const attribute = useComponentAttribute({
+  const attribute = useRemoteComponentAttribute({
     schema: viewer_schemas.opengeodeweb_viewer.model.surfaces.attribute.polygon.attribute,
     element: "polygon",
-    coloring: modelSurfacesCommonStyle.modelSurfaceColoring,
-    mutateColoring: modelSurfacesCommonStyle.mutateModelSurfacesColoring,
-    mutateTypeColoring: modelSurfacesCommonStyle.mutateModelSurfacesTypeColoring,
+    coloring: modelSurfacesCommonStyle.modelSurfaceRemoteColoring,
+    mutateColoring: modelSurfacesCommonStyle.mutateModelSurfacesRemoteColoring,
+    mutateTypeColoring: modelSurfacesCommonStyle.mutateModelSurfacesRemoteTypeColoring,
     typeComponentIds: dataStore.getSurfacesGeodeIds,
   });
   return {
-    modelSurfacesPolygonAttributeName: attribute.name,
-    modelSurfacesPolygonAttributeTimeStep: attribute.timeStep,
-    setModelSurfacesPolygonAttributeTimeStep: attribute.setTimeStep,
-    modelSurfacesPolygonAttributeItem: attribute.item,
-    modelSurfacesPolygonAttributeRange: attribute.range,
-    modelSurfacesPolygonAttributeColorMap: attribute.colorMap,
-    modelSurfacesPolygonAttributeStoredConfig: attribute.storedConfig,
-    setModelSurfacesPolygonAttribute: attribute.setAttribute,
-    setModelSurfacesPolygonAttributeName: attribute.setName,
-    setModelSurfacesPolygonAttributeItem: attribute.setItem,
-    setModelSurfacesPolygonAttributeRange: attribute.setRange,
-    setModelSurfacesPolygonAttributeColorMap: attribute.setColorMap,
-    modelSurfacesPolygonAttributeNoDataColor: attribute.noDataColor,
-    setModelSurfacesPolygonAttributeNoDataColor: attribute.setNoDataColor,
+    modelSurfacesRemotePolygonAttributeName: attribute.name,
+    modelSurfacesRemotePolygonAttributeTimeStep: attribute.timeStep,
+    setModelSurfacesRemotePolygonAttributeTimeStep: attribute.setTimeStep,
+    modelSurfacesRemotePolygonAttributeItem: attribute.item,
+    modelSurfacesRemotePolygonAttributeRange: attribute.range,
+    modelSurfacesRemotePolygonAttributeColorMap: attribute.colorMap,
+    modelSurfacesRemotePolygonAttributeStoredConfig: attribute.storedConfig,
+    setModelSurfacesRemotePolygonAttribute: attribute.setAttribute,
+    setModelSurfacesRemotePolygonAttributeName: attribute.setName,
+    setModelSurfacesRemotePolygonAttributeItem: attribute.setItem,
+    setModelSurfacesRemotePolygonAttributeRange: attribute.setRange,
+    setModelSurfacesRemotePolygonAttributeColorMap: attribute.setColorMap,
+    modelSurfacesRemotePolygonAttributeNoDataColor: attribute.noDataColor,
+    setModelSurfacesRemotePolygonAttributeNoDataColor: attribute.setNoDataColor,
   };
 }
 
-export { useModelSurfacesPolygonAttribute };
+export { useRemoteModelSurfacesPolygonAttribute };

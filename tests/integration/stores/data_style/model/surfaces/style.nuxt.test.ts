@@ -25,7 +25,7 @@ describe("model surfaces", () => {
       async () => {
         const dataStyleStore = useDataStyleStore();
         const viewerStore = useViewerStore();
-        const result = dataStyleStore.applyModelSurfacesStyle(id);
+        const result = dataStyleStore.applyModelSurfacesRemoteStyle(id);
 
         expect(result).toBeInstanceOf(Promise);
 

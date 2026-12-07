@@ -43,8 +43,8 @@ describe("model lines points", () => {
       const block_ids = await dataStore.getMeshComponentsViewerIds(id, line_ids);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelLinesPointsVisibility(id, line_ids, true);
-      await dataStyleStore.setModelLinesPointsSize(id, line_ids, POINTS_SIZE);
+      await dataStyleStore.setModelLinesPointsRemoteVisibility(id, line_ids, true);
+      await dataStyleStore.setModelLinesPointsRemoteSize(id, line_ids, POINTS_SIZE);
       await sleep(SLEEP_MS);
 
       expect(spy).toHaveBeenCalledWith(
@@ -69,8 +69,8 @@ describe("model lines points", () => {
       );
 
       for (const line_id of line_ids) {
-        expect(dataStyleStore.modelLinePointsVisibility(id, line_id)).toBe(true);
-        expect(dataStyleStore.modelLinePointsSize(id, line_id)).toBe(POINTS_SIZE);
+        expect(dataStyleStore.modelLinePointsRemoteVisibility(id, line_id)).toBe(true);
+        expect(dataStyleStore.modelLinePointsRemoteSize(id, line_id)).toBe(POINTS_SIZE);
       }
 
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -89,7 +89,7 @@ describe("model lines points", () => {
       const color = { red: 255, green: 0, blue: 0, alpha: 0.5 };
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelLinesPointsColor(id, [line_id], color);
+      await dataStyleStore.setModelLinesPointsRemoteColor(id, [line_id], color);
       await sleep(SLEEP_MS);
 
       expect(spy).toHaveBeenCalledWith(
@@ -99,8 +99,8 @@ describe("model lines points", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.modelLinePointsColor(id, line_id)).toStrictEqual(color);
-      expect(dataStyleStore.modelLinePointsActiveColoring(id, line_id)).toBe("constant");
+      expect(dataStyleStore.modelLinePointsRemoteColor(id, line_id)).toStrictEqual(color);
+      expect(dataStyleStore.modelLinePointsRemoteActiveColoring(id, line_id)).toBe("constant");
     },
     TEST_TIMEOUT_MS,
   );
@@ -115,11 +115,11 @@ describe("model lines points", () => {
       const block_ids = await dataStore.getMeshComponentsViewerIds(id, lineIds);
       const name = "points";
       const colorMap = "batlow";
-      await dataStyleStore.setModelLinesPointsVertexAttributeName(id, lineIds, name);
-      await dataStyleStore.setModelLinesPointsVertexAttributeColorMap(id, lineIds, colorMap);
+      await dataStyleStore.setModelLinesPointsRemoteVertexAttributeName(id, lineIds, name);
+      await dataStyleStore.setModelLinesPointsRemoteVertexAttributeColorMap(id, lineIds, colorMap);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelLinesPointsVertexAttributeRange(
+      await dataStyleStore.setModelLinesPointsRemoteVertexAttributeRange(
         id,
         lineIds,
         MINIMUM_RANGE,
@@ -147,8 +147,8 @@ describe("model lines points", () => {
 
       const line_id = firstElement(lineIds);
 
-      expect(dataStyleStore.modelLinePointsActiveColoring(id, line_id)).toBe("vertex");
-      expect(dataStyleStore.modelLinePointsVertexAttributeName(id, line_id)).toBe(name);
+      expect(dataStyleStore.modelLinePointsRemoteActiveColoring(id, line_id)).toBe("vertex");
+      expect(dataStyleStore.modelLinePointsRemoteVertexAttributeName(id, line_id)).toBe(name);
     },
     TEST_TIMEOUT_MS,
   );

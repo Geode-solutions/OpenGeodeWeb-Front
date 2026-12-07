@@ -40,7 +40,7 @@ describe("model lines", () => {
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      const result = dataStyleStore.setModelLinesColor(id, line_ids, color);
+      const result = dataStyleStore.setModelLinesRemoteColor(id, line_ids, color);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -58,7 +58,7 @@ describe("model lines", () => {
       );
 
       for (const line_id of line_ids) {
-        expect(dataStyleStore.modelLineColor(id, line_id)).toStrictEqual(color);
+        expect(dataStyleStore.modelLineRemoteColor(id, line_id)).toStrictEqual(color);
       }
 
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -70,11 +70,11 @@ describe("model lines", () => {
       const color = { red: 0, green: 255, blue: 0, alpha: 1 };
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsColors");
 
-      await useDataStyleStore().setModelLinesColor(id, lineIds, color);
+      await useDataStyleStore().setModelLinesRemoteColor(id, lineIds, color);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, expect.objectContaining({ [lineId]: color }));
-      expect(useLightModelTypeColor().lightModelComponentColor(id, lineId)).toStrictEqual(
+      expect(useLightModelTypeColor().modelComponentLightColor(id, lineId)).toStrictEqual(
         lightRgb(color),
       );
     });

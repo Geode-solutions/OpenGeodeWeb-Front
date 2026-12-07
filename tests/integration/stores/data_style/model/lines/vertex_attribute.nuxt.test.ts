@@ -34,7 +34,7 @@ describe("model lines", () => {
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      const result = dataStyleStore.setModelLinesVertexAttributeName(id, lineIds, "points");
+      const result = dataStyleStore.setModelLinesRemoteVertexAttributeName(id, lineIds, "points");
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -45,7 +45,7 @@ describe("model lines", () => {
       expect(spy).not.toHaveBeenCalled();
 
       for (const line_id of lineIds) {
-        expect(dataStyleStore.modelLinesVertexAttributeName(id, line_id)).toBe("points");
+        expect(dataStyleStore.modelLinesRemoteVertexAttributeName(id, line_id)).toBe("points");
       }
 
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -59,14 +59,14 @@ describe("model lines", () => {
       const lines_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, lineIds);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelLinesVertexAttributeName(id, lineIds, "points");
-      await dataStyleStore.setModelLinesVertexAttributeRange(
+      await dataStyleStore.setModelLinesRemoteVertexAttributeName(id, lineIds, "points");
+      await dataStyleStore.setModelLinesRemoteVertexAttributeRange(
         id,
         lineIds,
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       );
-      await dataStyleStore.setModelLinesVertexAttributeColorMap(id, lineIds, "budaS");
+      await dataStyleStore.setModelLinesRemoteVertexAttributeColorMap(id, lineIds, "budaS");
       await sleep(SLEEP_MS);
       const lastCall = assertDefined(spy.mock.calls.at(-1));
 
@@ -90,11 +90,11 @@ describe("model lines", () => {
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
-      await dataStyleStore.setModelLinesVertexAttributeName(id, lineIds, "points");
-      await dataStyleStore.setModelLinesVertexAttributeItem(id, lineIds, 2);
+      await dataStyleStore.setModelLinesRemoteVertexAttributeName(id, lineIds, "points");
+      await dataStyleStore.setModelLinesRemoteVertexAttributeItem(id, lineIds, 2);
 
-      expect(dataStyleStore.modelLinesVertexAttributeName(id, line_id)).toBe("points");
-      expect(dataStyleStore.modelLinesVertexAttributeItem(id, line_id)).toBe(2);
+      expect(dataStyleStore.modelLinesRemoteVertexAttributeName(id, line_id)).toBe("points");
+      expect(dataStyleStore.modelLinesRemoteVertexAttributeItem(id, line_id)).toBe(2);
     });
 
     test("stored configs 2 - set range and colormap", async () => {
@@ -102,20 +102,20 @@ describe("model lines", () => {
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
-      await dataStyleStore.setModelLinesVertexAttributeRange(
+      await dataStyleStore.setModelLinesRemoteVertexAttributeRange(
         id,
         lineIds,
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       );
-      await dataStyleStore.setModelLinesVertexAttributeColorMap(id, lineIds, "budaS");
+      await dataStyleStore.setModelLinesRemoteVertexAttributeColorMap(id, lineIds, "budaS");
       await sleep(SLEEP_MS);
 
-      expect(dataStyleStore.modelLinesVertexAttributeRange(id, line_id)).toStrictEqual([
+      expect(dataStyleStore.modelLinesRemoteVertexAttributeRange(id, line_id)).toStrictEqual([
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       ]);
-      expect(dataStyleStore.modelLinesVertexAttributeColorMap(id, line_id)).toBe("budaS");
+      expect(dataStyleStore.modelLinesRemoteVertexAttributeColorMap(id, line_id)).toBe("budaS");
     });
 
     test("stored configs 3 - select unique_vertices", async () => {
@@ -123,11 +123,11 @@ describe("model lines", () => {
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
-      await dataStyleStore.setModelLinesVertexAttributeName(id, lineIds, "unique_vertices");
-      await dataStyleStore.setModelLinesVertexAttributeItem(id, lineIds, 0);
+      await dataStyleStore.setModelLinesRemoteVertexAttributeName(id, lineIds, "unique_vertices");
+      await dataStyleStore.setModelLinesRemoteVertexAttributeItem(id, lineIds, 0);
 
-      expect(dataStyleStore.modelLinesVertexAttributeName(id, line_id)).toBe("unique_vertices");
-      expect(dataStyleStore.modelLinesVertexAttributeItem(id, line_id)).toBe(0);
+      expect(dataStyleStore.modelLinesRemoteVertexAttributeName(id, line_id)).toBe("unique_vertices");
+      expect(dataStyleStore.modelLinesRemoteVertexAttributeItem(id, line_id)).toBe(0);
     });
 
     test("stored configs 4 - switch back to points and verify restoration", async () => {
@@ -135,15 +135,15 @@ describe("model lines", () => {
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const line_id = assertDefined(lineIds[0]);
-      await dataStyleStore.setModelLinesVertexAttributeName(id, lineIds, "points");
+      await dataStyleStore.setModelLinesRemoteVertexAttributeName(id, lineIds, "points");
 
-      expect(dataStyleStore.modelLinesVertexAttributeName(id, line_id)).toBe("points");
-      expect(dataStyleStore.modelLinesVertexAttributeItem(id, line_id)).toBe(2);
-      expect(dataStyleStore.modelLinesVertexAttributeRange(id, line_id)).toStrictEqual([
+      expect(dataStyleStore.modelLinesRemoteVertexAttributeName(id, line_id)).toBe("points");
+      expect(dataStyleStore.modelLinesRemoteVertexAttributeItem(id, line_id)).toBe(2);
+      expect(dataStyleStore.modelLinesRemoteVertexAttributeRange(id, line_id)).toStrictEqual([
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       ]);
-      expect(dataStyleStore.modelLinesVertexAttributeColorMap(id, line_id)).toBe("budaS");
+      expect(dataStyleStore.modelLinesRemoteVertexAttributeColorMap(id, line_id)).toBe("budaS");
     });
   });
 });

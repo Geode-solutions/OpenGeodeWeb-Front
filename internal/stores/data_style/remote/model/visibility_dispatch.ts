@@ -22,7 +22,7 @@ async function callComponentStyleFunction(
   return result;
 }
 
-async function getModelComponentsMap(modelId: ModelId): Promise<{
+async function getModelComponentsRemoteMap(modelId: ModelId): Promise<{
   allComponents: ModelComponent[];
   componentsMap: Record<ModelComponentId, ModelComponent>;
 }> {
@@ -52,16 +52,16 @@ type ComponentTypeName = (typeof COMPONENT_TYPE_NAMES)[number];
 
 const DISPATCH_METHODS: Partial<Record<string, Record<ComponentTypeName, string>>> = {
   Visibility: {
-    Block: "setModelBlocksVisibility",
-    Surface: "setModelSurfacesVisibility",
-    Line: "setModelLinesVisibility",
-    Corner: "setModelCornersVisibility",
+    Block: "setModelBlocksRemoteVisibility",
+    Surface: "setModelSurfacesRemoteVisibility",
+    Line: "setModelLinesRemoteVisibility",
+    Corner: "setModelCornersRemoteVisibility",
   },
   Color: {
-    Block: "setModelBlocksColor",
-    Surface: "setModelSurfacesColor",
-    Line: "setModelLinesColor",
-    Corner: "setModelCornersColor",
+    Block: "setModelBlocksRemoteColor",
+    Surface: "setModelSurfacesRemoteColor",
+    Line: "setModelLinesRemoteColor",
+    Corner: "setModelCornersRemoteColor",
   },
 };
 
@@ -91,7 +91,7 @@ async function dispatchToComponentTypes(
   { componentStyleFunctions }: { componentStyleFunctions: ComponentStyleFunctions },
   ...args: unknown[]
 ): Promise<unknown[]> {
-  const { componentsMap } = await getModelComponentsMap(modelId);
+  const { componentsMap } = await getModelComponentsRemoteMap(modelId);
   const idsByComponent = groupIdsByComponentType(componentIds, componentsMap);
   const methods = DISPATCH_METHODS[action];
   if (methods === undefined) {
@@ -111,5 +111,5 @@ async function dispatchToComponentTypes(
   );
   return Promise.all(promises);
 }
-export { getModelComponentsMap, dispatchToComponentTypes };
+export { getModelComponentsRemoteMap, dispatchToComponentTypes };
 export type { ComponentStyleFunctions };

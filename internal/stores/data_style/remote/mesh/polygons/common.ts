@@ -1,54 +1,54 @@
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 export function useRemoteMeshPolygonsCommonStyle(): {
-  meshPolygonsStyle: (meshId: MeshId) => StyleValues;
-  meshPolygonsColoring: (meshId: MeshId) => StyleValues;
-  mutateMeshPolygonsStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
-  mutateMeshPolygonsColoring: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
-  mutateMeshPolygonsPolygonStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  meshPolygonsRemoteStyle: (meshId: MeshId) => StyleValues;
+  meshPolygonsRemoteColoring: (meshId: MeshId) => StyleValues;
+  mutateMeshPolygonsRemoteStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  mutateMeshPolygonsRemoteColoring: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  mutateMeshPolygonsRemotePolygonStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
 } {
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useRemoteDataStyleState();
 
-  async function mutateMeshPolygonsStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+  async function mutateMeshPolygonsRemoteStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await dataStyleState.mutateStyle(meshId, {
       polygons: values,
     });
     return result;
   }
 
-  function meshPolygonsStyle(meshId: MeshId): StyleValues {
+  function meshPolygonsRemoteStyle(meshId: MeshId): StyleValues {
     return dataStyleState.getStyle(meshId).polygons ?? {};
   }
 
-  function meshPolygonsColoring(meshId: MeshId): StyleValues {
+  function meshPolygonsRemoteColoring(meshId: MeshId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
-    return meshPolygonsStyle(meshId).coloring as StyleValues;
+    return meshPolygonsRemoteStyle(meshId).coloring as StyleValues;
   }
 
-  async function mutateMeshPolygonsColoring(meshId: MeshId, values: StyleValues): Promise<MeshId> {
-    const result = await mutateMeshPolygonsStyle(meshId, {
+  async function mutateMeshPolygonsRemoteColoring(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+    const result = await mutateMeshPolygonsRemoteStyle(meshId, {
       coloring: values,
     });
     return result;
   }
 
-  async function mutateMeshPolygonsPolygonStyle(
+  async function mutateMeshPolygonsRemotePolygonStyle(
     meshId: MeshId,
     values: StyleValues,
   ): Promise<MeshId> {
-    const result = await mutateMeshPolygonsColoring(meshId, {
+    const result = await mutateMeshPolygonsRemoteColoring(meshId, {
       polygon: values,
     });
     return result;
   }
 
   return {
-    meshPolygonsStyle,
-    meshPolygonsColoring,
-    mutateMeshPolygonsStyle,
-    mutateMeshPolygonsColoring,
-    mutateMeshPolygonsPolygonStyle,
+    meshPolygonsRemoteStyle,
+    meshPolygonsRemoteColoring,
+    mutateMeshPolygonsRemoteStyle,
+    mutateMeshPolygonsRemoteColoring,
+    mutateMeshPolygonsRemotePolygonStyle,
   };
 }

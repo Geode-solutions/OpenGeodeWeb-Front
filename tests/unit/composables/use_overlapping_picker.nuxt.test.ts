@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useOverlappingPicker } from "@ogw_front/composables/use_overlapping_picker";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -51,7 +51,7 @@ describe("overlapping picker", () => {
         is_viewable: true,
       },
     ]);
-    const dataStyleState = useDataStyleState();
+    const dataStyleState = useRemoteDataStyleState();
     await Promise.all(
       [meshId, modelId, image2dId, image3dId].map(async (id) => {
         await dataStyleState.mutateStyle(id, { visibility: true });

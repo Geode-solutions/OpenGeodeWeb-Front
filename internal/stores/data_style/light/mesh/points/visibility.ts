@@ -6,12 +6,12 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // The points visibility is the visibility of a point set, whose main element they are; on other meshes it applies to
 // The points drawn over them
 export function useLightMeshPointsVisibility(): {
-  setLightMeshPointsVisibility: (meshId: MeshId, visibility: Visibility) => void;
-  lightMeshPointsVisibility: (meshId: MeshId) => Visibility | undefined;
+  setMeshPointsLightVisibility: (meshId: MeshId, visibility: Visibility) => void;
+  meshPointsLightVisibility: (meshId: MeshId) => Visibility | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
-  function setLightMeshPointsVisibility(meshId: MeshId, visibility: Visibility): void {
+  function setMeshPointsLightVisibility(meshId: MeshId, visibility: Visibility): void {
     if (meshMainElement(meshId) === "points") {
       hybridViewerStore.setVisibility(meshId, visibility);
       return;
@@ -19,12 +19,12 @@ export function useLightMeshPointsVisibility(): {
     hybridViewerStore.setPointsVisibility(meshId, visibility);
   }
 
-  function lightMeshPointsVisibility(meshId: MeshId): Visibility | undefined {
+  function meshPointsLightVisibility(meshId: MeshId): Visibility | undefined {
     if (meshMainElement(meshId) === "points") {
       return hybridViewerStore.visibility(meshId);
     }
     return hybridViewerStore.pointsVisibility(meshId);
   }
 
-  return { setLightMeshPointsVisibility, lightMeshPointsVisibility };
+  return { setMeshPointsLightVisibility, meshPointsLightVisibility };
 }

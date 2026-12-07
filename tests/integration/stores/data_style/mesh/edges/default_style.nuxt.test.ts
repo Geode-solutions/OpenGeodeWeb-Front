@@ -19,7 +19,7 @@ describe("mesh edges", () => {
     test("edges apply style", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      const result = dataStyleStore.applyMeshEdgesStyle(id);
+      const result = dataStyleStore.applyMeshEdgesRemoteStyle(id);
 
       expect(result).toBeInstanceOf(Promise);
 

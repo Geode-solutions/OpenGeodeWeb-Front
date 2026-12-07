@@ -31,7 +31,7 @@ describe("mesh", () => {
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
-      const result = dataStyleStore.setMeshVisibility(id, visibility);
+      const result = dataStyleStore.setMeshRemoteVisibility(id, visibility);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -46,7 +46,7 @@ describe("mesh", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.meshVisibility(id)).toBe(visibility);
+      expect(dataStyleStore.meshRemoteVisibility(id)).toBe(visibility);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -54,10 +54,10 @@ describe("mesh", () => {
       const visibility = false;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setVisibility");
 
-      await useDataStyleStore().setMeshVisibility(id, visibility);
+      await useDataStyleStore().setMeshRemoteVisibility(id, visibility);
 
       expect(lightSpy).toHaveBeenCalledWith(id, visibility);
-      expect(useLightMeshBase().lightMeshVisibility(id)).toBe(visibility);
+      expect(useLightMeshBase().meshLightVisibility(id)).toBe(visibility);
     });
   });
 });

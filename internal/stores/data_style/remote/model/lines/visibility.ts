@@ -6,27 +6,27 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.lines.visibility;
 
-export function useModelLinesVisibility(): {
-  setModelLinesVisibility: (
+export function useRemoteModelLinesVisibility(): {
+  setModelLinesRemoteVisibility: (
     modelId: ModelId,
     lines_ids: LineId[],
     visibility: Visibility,
   ) => Promise<unknown>;
-  modelLineVisibility: (modelId: ModelId, line_id?: LineId) => unknown;
+  modelLineRemoteVisibility: (modelId: ModelId, line_id?: LineId) => unknown;
 } {
   const modelCommonStyle = useRemoteModelCommonStyle();
   const modelLinesCommonStyle = useRemoteModelLinesCommonStyle();
 
-  function modelLineVisibility(modelId: ModelId, line_id?: LineId): unknown {
-    return modelLinesCommonStyle.modelLineStyle(modelId, line_id).visibility;
+  function modelLineRemoteVisibility(modelId: ModelId, line_id?: LineId): unknown {
+    return modelLinesCommonStyle.modelLineRemoteStyle(modelId, line_id).visibility;
   }
 
-  async function setModelLinesVisibility(
+  async function setModelLinesRemoteVisibility(
     modelId: ModelId,
     lines_ids: LineId[],
     visibility: Visibility,
   ): Promise<unknown> {
-    const result = await modelCommonStyle.setModelTypeVisibility(
+    const result = await modelCommonStyle.setModelTypeRemoteVisibility(
       modelId,
       lines_ids,
       visibility,
@@ -35,5 +35,5 @@ export function useModelLinesVisibility(): {
     return result;
   }
 
-  return { setModelLinesVisibility, modelLineVisibility };
+  return { setModelLinesRemoteVisibility, modelLineRemoteVisibility };
 }

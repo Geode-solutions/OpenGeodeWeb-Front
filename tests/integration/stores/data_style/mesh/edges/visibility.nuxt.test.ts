@@ -31,7 +31,7 @@ describe("mesh edges", () => {
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
-      const result = dataStyleStore.setMeshEdgesVisibility(id, visibility);
+      const result = dataStyleStore.setMeshEdgesRemoteVisibility(id, visibility);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -46,7 +46,7 @@ describe("mesh edges", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.meshEdgesVisibility(id)).toBe(visibility);
+      expect(dataStyleStore.meshEdgesRemoteVisibility(id)).toBe(visibility);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -55,10 +55,10 @@ describe("mesh edges", () => {
       const visibility = false;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setVisibility");
 
-      await useDataStyleStore().setMeshEdgesVisibility(id, visibility);
+      await useDataStyleStore().setMeshEdgesRemoteVisibility(id, visibility);
 
       expect(lightSpy).toHaveBeenCalledWith(id, visibility);
-      expect(useLightMeshEdgesVisibility().lightMeshEdgesVisibility(id)).toBe(visibility);
+      expect(useLightMeshEdgesVisibility().meshEdgesLightVisibility(id)).toBe(visibility);
     });
   });
 });

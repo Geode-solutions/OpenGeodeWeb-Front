@@ -33,18 +33,18 @@ describe("model corners", () => {
       const corner_ids = await dataStore.getCornersGeodeIds(id);
       const corner_id = assertDefined(corner_ids[0]);
       const coloringName = "constant";
-      const result = dataStyleStore.setModelComponentActiveColoring(id, corner_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, corner_id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.modelCornerActiveColoring(id, corner_id)).toBe(coloringName);
+      expect(dataStyleStore.modelCornerRemoteActiveColoring(id, corner_id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
-      expect(useLightModelTypeColor().lightModelComponentColor(id, corner_id)).toStrictEqual(
-        lightRgb(dataStyleStore.modelCornerColor(id, corner_id)),
+      expect(useLightModelTypeColor().modelComponentLightColor(id, corner_id)).toStrictEqual(
+        lightRgb(dataStyleStore.modelCornerRemoteColor(id, corner_id)),
       );
     });
 
@@ -54,19 +54,19 @@ describe("model corners", () => {
       const dataStore = useDataStore();
       const corner_ids = await dataStore.getCornersGeodeIds(id);
       const corner_id = assertDefined(corner_ids[0]);
-      await dataStyleStore.setModelCornersVertexAttributeName(id, [corner_id], "points");
+      await dataStyleStore.setModelCornersRemoteVertexAttributeName(id, [corner_id], "points");
       const coloringName = "vertex";
-      const result = dataStyleStore.setModelComponentActiveColoring(id, corner_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, corner_id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.modelCornerActiveColoring(id, corner_id)).toBe(coloringName);
+      expect(dataStyleStore.modelCornerRemoteActiveColoring(id, corner_id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
-      expect(useLightModelTypeColor().lightModelComponentColor(id, corner_id)).toStrictEqual(
+      expect(useLightModelTypeColor().modelComponentLightColor(id, corner_id)).toStrictEqual(
         NO_DATA_RGB,
       );
     });

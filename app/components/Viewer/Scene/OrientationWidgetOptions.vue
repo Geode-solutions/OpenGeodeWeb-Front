@@ -16,7 +16,7 @@ const hybridViewerStore = useHybridViewerStore();
 const orientationWidget = computed<SceneOrientationWidget>({
   get: () => dataStyleStore.sceneStyle.orientation_widget,
   set: async (marker) => {
-    await dataStyleStore.setSceneOrientationWidget(marker);
+    await dataStyleStore.setSceneRemoteOrientationWidget(marker);
     hybridViewerStore.remoteRender();
   },
 });

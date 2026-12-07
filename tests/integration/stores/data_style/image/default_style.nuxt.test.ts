@@ -21,15 +21,15 @@ describe("image", () => {
     const item = await useDataStore().item(id);
 
     expect(item.viewer_object_type).toBe("image");
-    expect(dataStyleStore.imageVisibility(id)).toBe(true);
-    expect(dataStyleStore.imageOpacity(id)).toBe(1);
+    expect(dataStyleStore.imageRemoteVisibility(id)).toBe(true);
+    expect(dataStyleStore.imageRemoteOpacity(id)).toBe(1);
   });
 
   describe("apply image default style", () => {
     test("apply image default style", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      await dataStyleStore.applyImageStyle(id);
+      await dataStyleStore.applyImageRemoteStyle(id);
 
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });

@@ -11,9 +11,9 @@ import {
   sentRequests,
 } from "@ogw_tests/unit/helpers/image_style";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -46,8 +46,8 @@ describe("data style store with images", () => {
     expect(schemas).toHaveLength(2);
     expect(schemas).toContain(image_schemas.visibility);
     expect(schemas).toContain(image_schemas.opacity);
-    expect(dataStyleStore.imageVisibility(imageId)).toBe(true);
-    expect(dataStyleStore.imageOpacity(imageId)).toBe(1);
+    expect(dataStyleStore.imageRemoteVisibility(imageId)).toBe(true);
+    expect(dataStyleStore.imageRemoteOpacity(imageId)).toBe(1);
   });
 
   test.each(IMAGE_TYPES)("sets the visibility of a %s through the image schema", async (type) => {
@@ -73,7 +73,7 @@ describe("data style store with images", () => {
     hybridViewerStore.setBackgroundColor = mockAs<typeof hybridViewerStore.setBackgroundColor>(
       vi.fn<() => Promise<void>>().mockResolvedValue(),
     );
-    await useDataStyleState().mutateStyle(imageId, { visibility: true, opacity: STORED_OPACITY });
+    await useRemoteDataStyleState().mutateStyle(imageId, { visibility: true, opacity: STORED_OPACITY });
 
     await useDataStyleStore().applyAllStylesFromState();
 

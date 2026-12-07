@@ -17,34 +17,34 @@ import type {
 import type { MeshId } from "@ogw_front/types/identifiers";
 
 interface UseMeshEdgesVertexAttributeStyleReturn {
-  meshEdgesVertexAttributeName: (meshId: MeshId) => AttributeName | undefined;
-  meshEdgesVertexAttributeItem: (meshId: MeshId) => AttributeItem;
-  meshEdgesVertexAttributeRange: (meshId: MeshId) => AttributeRange;
-  meshEdgesVertexAttributeTimeStep: (meshId: MeshId) => AttributeTimeStep | undefined;
-  setMeshEdgesVertexAttributeTimeStep: (
+  meshEdgesRemoteVertexAttributeName: (meshId: MeshId) => AttributeName | undefined;
+  meshEdgesRemoteVertexAttributeItem: (meshId: MeshId) => AttributeItem;
+  meshEdgesRemoteVertexAttributeRange: (meshId: MeshId) => AttributeRange;
+  meshEdgesRemoteVertexAttributeTimeStep: (meshId: MeshId) => AttributeTimeStep | undefined;
+  setMeshEdgesRemoteVertexAttributeTimeStep: (
     meshId: MeshId,
     timeStep: AttributeTimeStep,
   ) => Promise<unknown>;
-  meshEdgesVertexAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
-  meshEdgesVertexAttributeStoredConfig: (
+  meshEdgesRemoteVertexAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
+  meshEdgesRemoteVertexAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
   ) => AttributeStoredConfig;
-  setMeshEdgesVertexAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
-  setMeshEdgesVertexAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
-  setMeshEdgesVertexAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
-  setMeshEdgesVertexAttributeRange: (
+  setMeshEdgesRemoteVertexAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
+  setMeshEdgesRemoteVertexAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
+  setMeshEdgesRemoteVertexAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
+  setMeshEdgesRemoteVertexAttributeRange: (
     meshId: MeshId,
     minimum: AttributeRangeMinimum,
     maximum: AttributeRangeMaximum,
   ) => Promise<unknown>;
-  setMeshEdgesVertexAttributeColorMap: (
+  setMeshEdgesRemoteVertexAttributeColorMap: (
     meshId: MeshId,
     colorMap: AttributeColorMap,
   ) => Promise<unknown>;
-  meshEdgesVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
-  setMeshEdgesVertexAttributeNoDataColor: (
+  meshEdgesRemoteVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
+  setMeshEdgesRemoteVertexAttributeNoDataColor: (
     meshId: MeshId,
     no_data_color: ColorRGBA,
   ) => Promise<unknown>;

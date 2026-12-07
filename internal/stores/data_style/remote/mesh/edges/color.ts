@@ -15,18 +15,18 @@ const schema = viewer_schemas.opengeodeweb_viewer.mesh.edges.color;
 export function useRemoteMeshEdgesColorStyle(): ReturnType<
   typeof useRemoteMeshEdgesOpacityStyle
 > & {
-  meshEdgesColor: (meshId: MeshId) => ColorRGBA | undefined;
-  setMeshEdgesColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
+  meshEdgesRemoteColor: (meshId: MeshId) => ColorRGBA | undefined;
+  setMeshEdgesRemoteColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshEdgesColor = useLightMeshEdgesColor();
+  const meshEdgesLightColor = useLightMeshEdgesColor();
   const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
 
-  function meshEdgesColor(meshId: MeshId): ColorRGBA | undefined {
+  function meshEdgesRemoteColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return meshEdgesCommonStyle.meshEdgesColoring(meshId).constant as ColorRGBA | undefined;
+    return meshEdgesCommonStyle.meshEdgesRemoteColoring(meshId).constant as ColorRGBA | undefined;
   }
-  async function setMeshEdgesColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
+  async function setMeshEdgesRemoteColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
     const params = { id: meshId, color };
     const result = await viewerStore.request(
       {
@@ -35,8 +35,8 @@ export function useRemoteMeshEdgesColorStyle(): ReturnType<
       },
       {
         response_function: async () => {
-          lightMeshEdgesColor.setLightMeshEdgesColor(meshId, color);
-          const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesColoring(meshId, {
+          meshEdgesLightColor.setMeshEdgesLightColor(meshId, color);
+          const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesRemoteColoring(meshId, {
             constant: color,
           });
           return mutateResult;
@@ -47,8 +47,8 @@ export function useRemoteMeshEdgesColorStyle(): ReturnType<
   }
 
   return {
-    meshEdgesColor,
-    setMeshEdgesColor,
+    meshEdgesRemoteColor,
+    setMeshEdgesRemoteColor,
     ...useRemoteMeshEdgesOpacityStyle(),
   };
 }

@@ -46,19 +46,19 @@ function buildImplicitColoring(minimum: number, maximum: number): StyleValues {
 
 function candidateTargetsFor(
   geodeObjectType: GeodeObjectType,
-  modelBlocksStyle: ReturnType<typeof useRemoteModelBlocksStyle>,
-  modelSurfacesStyle: ReturnType<typeof useRemoteModelSurfacesStyle>,
+  modelBlocksRemoteStyle: ReturnType<typeof useRemoteModelBlocksStyle>,
+  modelSurfacesRemoteStyle: ReturnType<typeof useRemoteModelSurfacesStyle>,
 ): ImplicitComponentTarget[] {
   const dataStore = useDataStore();
   const blockTarget: ImplicitComponentTarget = {
     getIds: dataStore.getBlocksGeodeIds,
-    mutateTypeColoring: modelBlocksStyle.mutateModelBlocksTypeColoring,
-    mutateColoring: modelBlocksStyle.mutateModelBlocksColoring,
+    mutateTypeColoring: modelBlocksRemoteStyle.mutateModelBlocksRemoteTypeColoring,
+    mutateColoring: modelBlocksRemoteStyle.mutateModelBlocksRemoteColoring,
   };
   const surfaceTarget: ImplicitComponentTarget = {
     getIds: dataStore.getSurfacesGeodeIds,
-    mutateTypeColoring: modelSurfacesStyle.mutateModelSurfacesTypeColoring,
-    mutateColoring: modelSurfacesStyle.mutateModelSurfacesColoring,
+    mutateTypeColoring: modelSurfacesRemoteStyle.mutateModelSurfacesRemoteTypeColoring,
+    mutateColoring: modelSurfacesRemoteStyle.mutateModelSurfacesRemoteColoring,
   };
   if (geodeObjectType === "ImplicitStructuralModel") {
     return [blockTarget, surfaceTarget];
@@ -114,14 +114,14 @@ async function applyImplicitTarget(
 
 // Activates geode_implicit_attribute with the implicit colormap on the implicit model's components
 function useRemoteImplicitModelDefaultStyle(
-  modelBlocksStyle: ReturnType<typeof useRemoteModelBlocksStyle>,
-  modelSurfacesStyle: ReturnType<typeof useRemoteModelSurfacesStyle>,
+  modelBlocksRemoteStyle: ReturnType<typeof useRemoteModelBlocksStyle>,
+  modelSurfacesRemoteStyle: ReturnType<typeof useRemoteModelSurfacesStyle>,
 ): (modelId: ModelId, geodeObjectType: GeodeObjectType) => Promise<void> {
   const backStore = useBackStore();
 
   return async (modelId: ModelId, geodeObjectType: GeodeObjectType): Promise<void> => {
     try {
-      const targets = candidateTargetsFor(geodeObjectType, modelBlocksStyle, modelSurfacesStyle);
+      const targets = candidateTargetsFor(geodeObjectType, modelBlocksRemoteStyle, modelSurfacesRemoteStyle);
       for (const target of targets) {
         // oxlint-disable-next-line no-await-in-loop -- stop at the primary component type carrying the implicit attribute.
         if (await applyImplicitTarget(backStore, modelId, target)) {

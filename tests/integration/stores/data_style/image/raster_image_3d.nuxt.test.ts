@@ -26,11 +26,11 @@ describe("image", () => {
 
       expect(item.viewer_object_type).toBe("image");
 
-      await dataStyleStore.setImageOpacity(id3d, OPACITY);
+      await dataStyleStore.setImageRemoteOpacity(id3d, OPACITY);
       await dataStyleStore.setVisibility(id3d, false);
 
-      expect(dataStyleStore.imageOpacity(id3d)).toBe(OPACITY);
-      expect(dataStyleStore.imageVisibility(id3d)).toBe(false);
+      expect(dataStyleStore.imageRemoteOpacity(id3d)).toBe(OPACITY);
+      expect(dataStyleStore.imageRemoteVisibility(id3d)).toBe(false);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });

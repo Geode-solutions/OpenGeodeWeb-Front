@@ -15,7 +15,7 @@ interface ComponentAttributeMutations {
 }
 
 // Stores the attribute coloring of components
-export function useComponentAttributeMutations({
+export function useRemoteComponentAttributeMutations({
   element,
   mutateColoring,
   mutateTypeColoring,

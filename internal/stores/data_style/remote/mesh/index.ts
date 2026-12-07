@@ -3,7 +3,7 @@ import type { AttributeTimeStep } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 
 // Local imports
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useRemoteMeshBaseStyle } from "./base_style";
 import { useRemoteMeshCellsStyle } from "./cells";
 import { useRemoteMeshEdgesStyle } from "./edges";
@@ -14,58 +14,58 @@ import { whenDefined } from "@ogw_internal/stores/data_style/remote/when_defined
 
 // oxlint-disable-next-line max-lines-per-function
 export function useRemoteMeshStyle(): {
-  meshVisibility: (meshId: MeshId) => Visibility | undefined;
-  setMeshVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
-  meshColor: (meshId: MeshId) => ColorRGBA | undefined;
-  setMeshColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
-  applyMeshStyle: (meshId: MeshId) => Promise<unknown[]>;
+  meshRemoteVisibility: (meshId: MeshId) => Visibility | undefined;
+  setMeshRemoteVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
+  meshRemoteColor: (meshId: MeshId) => ColorRGBA | undefined;
+  setMeshRemoteColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
+  applyMeshRemoteStyle: (meshId: MeshId) => Promise<unknown[]>;
 } & ReturnType<typeof useRemoteMeshPointsStyle> &
   ReturnType<typeof useRemoteMeshEdgesStyle> &
   ReturnType<typeof useRemoteMeshCellsStyle> &
   ReturnType<typeof useRemoteMeshPolygonsStyle> &
   ReturnType<typeof useRemoteMeshPolyhedraStyle> {
-  const dataStyleState = useDataStyleState();
-  const { meshVisibility, setMeshVisibility, meshColor, setMeshColor } = useRemoteMeshBaseStyle();
-  const meshPointsStyle = useRemoteMeshPointsStyle();
-  const meshEdgesStyle = useRemoteMeshEdgesStyle();
-  const meshCellsStyle = useRemoteMeshCellsStyle();
-  const meshPolygonsStyle = useRemoteMeshPolygonsStyle();
-  const meshPolyhedraStyle = useRemoteMeshPolyhedraStyle();
+  const dataStyleState = useRemoteDataStyleState();
+  const { meshRemoteVisibility, setMeshRemoteVisibility, meshRemoteColor, setMeshRemoteColor } = useRemoteMeshBaseStyle();
+  const meshPointsRemoteStyle = useRemoteMeshPointsStyle();
+  const meshEdgesRemoteStyle = useRemoteMeshEdgesStyle();
+  const meshCellsRemoteStyle = useRemoteMeshCellsStyle();
+  const meshPolygonsRemoteStyle = useRemoteMeshPolygonsStyle();
+  const meshPolyhedraRemoteStyle = useRemoteMeshPolyhedraStyle();
 
   const pointsCard = {
     key: "points",
-    name: meshPointsStyle.meshPointsVertexAttributeName,
-    active: meshPointsStyle.meshPointsActiveColoring,
-    setActive: meshPointsStyle.setMeshPointsActiveColoring,
-    setTimeStep: meshPointsStyle.setMeshPointsVertexAttributeTimeStep,
+    name: meshPointsRemoteStyle.meshPointsRemoteVertexAttributeName,
+    active: meshPointsRemoteStyle.meshPointsRemoteActiveColoring,
+    setActive: meshPointsRemoteStyle.setMeshPointsRemoteActiveColoring,
+    setTimeStep: meshPointsRemoteStyle.setMeshPointsRemoteVertexAttributeTimeStep,
   };
   const edgesCard = {
     key: "edges",
-    name: meshEdgesStyle.meshEdgesVertexAttributeName,
-    active: meshEdgesStyle.meshEdgesActiveColoring,
-    setActive: meshEdgesStyle.setMeshEdgesActiveColoring,
-    setTimeStep: meshEdgesStyle.setMeshEdgesVertexAttributeTimeStep,
+    name: meshEdgesRemoteStyle.meshEdgesRemoteVertexAttributeName,
+    active: meshEdgesRemoteStyle.meshEdgesRemoteActiveColoring,
+    setActive: meshEdgesRemoteStyle.setMeshEdgesRemoteActiveColoring,
+    setTimeStep: meshEdgesRemoteStyle.setMeshEdgesRemoteVertexAttributeTimeStep,
   };
   const cellsCard = {
     key: "cells",
-    name: meshCellsStyle.meshCellsVertexAttributeName,
-    active: meshCellsStyle.meshCellsActiveColoring,
-    setActive: meshCellsStyle.setMeshCellsActiveColoring,
-    setTimeStep: meshCellsStyle.setMeshCellsVertexAttributeTimeStep,
+    name: meshCellsRemoteStyle.meshCellsRemoteVertexAttributeName,
+    active: meshCellsRemoteStyle.meshCellsRemoteActiveColoring,
+    setActive: meshCellsRemoteStyle.setMeshCellsRemoteActiveColoring,
+    setTimeStep: meshCellsRemoteStyle.setMeshCellsRemoteVertexAttributeTimeStep,
   };
   const polygonsCard = {
     key: "polygons",
-    name: meshPolygonsStyle.meshPolygonsVertexAttributeName,
-    active: meshPolygonsStyle.meshPolygonsActiveColoring,
-    setActive: meshPolygonsStyle.setMeshPolygonsActiveColoring,
-    setTimeStep: meshPolygonsStyle.setMeshPolygonsVertexAttributeTimeStep,
+    name: meshPolygonsRemoteStyle.meshPolygonsRemoteVertexAttributeName,
+    active: meshPolygonsRemoteStyle.meshPolygonsRemoteActiveColoring,
+    setActive: meshPolygonsRemoteStyle.setMeshPolygonsRemoteActiveColoring,
+    setTimeStep: meshPolygonsRemoteStyle.setMeshPolygonsRemoteVertexAttributeTimeStep,
   };
   const polyhedraCard = {
     key: "polyhedra",
-    name: meshPolyhedraStyle.meshPolyhedraVertexAttributeName,
-    active: meshPolyhedraStyle.meshPolyhedraActiveColoring,
-    setActive: meshPolyhedraStyle.setMeshPolyhedraActiveColoring,
-    setTimeStep: meshPolyhedraStyle.setMeshPolyhedraVertexAttributeTimeStep,
+    name: meshPolyhedraRemoteStyle.meshPolyhedraRemoteVertexAttributeName,
+    active: meshPolyhedraRemoteStyle.meshPolyhedraRemoteActiveColoring,
+    setActive: meshPolyhedraRemoteStyle.setMeshPolyhedraRemoteActiveColoring,
+    setTimeStep: meshPolyhedraRemoteStyle.setMeshPolyhedraRemoteVertexAttributeTimeStep,
   };
   const vertexCards = [pointsCard, edgesCard, cellsCard, polygonsCard, polyhedraCard];
 
@@ -95,34 +95,34 @@ export function useRemoteMeshStyle(): {
     };
   }
 
-  async function applyMeshStyle(meshId: MeshId): Promise<unknown[]> {
+  async function applyMeshRemoteStyle(meshId: MeshId): Promise<unknown[]> {
     const style = dataStyleState.getStyle(meshId);
     const promise_array: unknown[] = [];
     for (const key of Object.keys(style)) {
       if (key === "visibility") {
         promise_array.push(
           whenDefined(style.visibility, async (visibility) => {
-            const applied = await setMeshVisibility(meshId, visibility);
+            const applied = await setMeshRemoteVisibility(meshId, visibility);
             return applied;
           }),
         );
       } else if (key === "color") {
         promise_array.push(
-          whenDefined(meshColor(meshId), async (color) => {
-            const applied = await setMeshColor(meshId, color);
+          whenDefined(meshRemoteColor(meshId), async (color) => {
+            const applied = await setMeshRemoteColor(meshId, color);
             return applied;
           }),
         );
       } else if (key === "points") {
-        promise_array.push(meshPointsStyle.applyMeshPointsStyle(meshId));
+        promise_array.push(meshPointsRemoteStyle.applyMeshPointsRemoteStyle(meshId));
       } else if (key === "edges") {
-        promise_array.push(meshEdgesStyle.applyMeshEdgesStyle(meshId));
+        promise_array.push(meshEdgesRemoteStyle.applyMeshEdgesRemoteStyle(meshId));
       } else if (key === "cells") {
-        promise_array.push(meshCellsStyle.applyMeshCellsStyle(meshId));
+        promise_array.push(meshCellsRemoteStyle.applyMeshCellsRemoteStyle(meshId));
       } else if (key === "polygons") {
-        promise_array.push(meshPolygonsStyle.applyMeshPolygonsStyle(meshId));
+        promise_array.push(meshPolygonsRemoteStyle.applyMeshPolygonsRemoteStyle(meshId));
       } else if (key === "polyhedra") {
-        promise_array.push(meshPolyhedraStyle.applyMeshPolyhedraStyle(meshId));
+        promise_array.push(meshPolyhedraRemoteStyle.applyMeshPolyhedraRemoteStyle(meshId));
       } else if (
         key === "corners" ||
         key === "lines" ||
@@ -142,20 +142,20 @@ export function useRemoteMeshStyle(): {
   }
 
   return {
-    meshVisibility,
-    setMeshVisibility,
-    meshColor,
-    setMeshColor,
-    applyMeshStyle,
-    ...meshPointsStyle,
-    ...meshEdgesStyle,
-    ...meshCellsStyle,
-    ...meshPolygonsStyle,
-    ...meshPolyhedraStyle,
-    setMeshPointsVertexAttributeTimeStep: sharedVertexTimeStep(pointsCard),
-    setMeshEdgesVertexAttributeTimeStep: sharedVertexTimeStep(edgesCard),
-    setMeshCellsVertexAttributeTimeStep: sharedVertexTimeStep(cellsCard),
-    setMeshPolygonsVertexAttributeTimeStep: sharedVertexTimeStep(polygonsCard),
-    setMeshPolyhedraVertexAttributeTimeStep: sharedVertexTimeStep(polyhedraCard),
+    meshRemoteVisibility,
+    setMeshRemoteVisibility,
+    meshRemoteColor,
+    setMeshRemoteColor,
+    applyMeshRemoteStyle,
+    ...meshPointsRemoteStyle,
+    ...meshEdgesRemoteStyle,
+    ...meshCellsRemoteStyle,
+    ...meshPolygonsRemoteStyle,
+    ...meshPolyhedraRemoteStyle,
+    setMeshPointsRemoteVertexAttributeTimeStep: sharedVertexTimeStep(pointsCard),
+    setMeshEdgesRemoteVertexAttributeTimeStep: sharedVertexTimeStep(edgesCard),
+    setMeshCellsRemoteVertexAttributeTimeStep: sharedVertexTimeStep(cellsCard),
+    setMeshPolygonsRemoteVertexAttributeTimeStep: sharedVertexTimeStep(polygonsCard),
+    setMeshPolyhedraRemoteVertexAttributeTimeStep: sharedVertexTimeStep(polyhedraCard),
   };
 }

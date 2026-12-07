@@ -16,14 +16,14 @@ import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/re
 import { useRemoteMeshPolyhedraCommonStyle } from "./common";
 
 interface UseMeshPolyhedraPolyhedronAttributeConfigReturn {
-  meshPolyhedraPolyhedronAttribute: (meshId: MeshId) => AttributeState;
-  meshPolyhedraPolyhedronAttributeName: (meshId: MeshId) => AttributeName | undefined;
-  meshPolyhedraPolyhedronAttributeLastItem: (
+  meshPolyhedraRemotePolyhedronAttribute: (meshId: MeshId) => AttributeState;
+  meshPolyhedraRemotePolyhedronAttributeName: (meshId: MeshId) => AttributeName | undefined;
+  meshPolyhedraRemotePolyhedronAttributeLastItem: (
     meshId: MeshId,
     name: AttributeName | undefined,
   ) => AttributeItem;
-  meshPolyhedraPolyhedronAttributeItem: (meshId: MeshId) => AttributeItem;
-  meshPolyhedraPolyhedronAttributeStoredConfig: (
+  meshPolyhedraRemotePolyhedronAttributeItem: (meshId: MeshId) => AttributeItem;
+  meshPolyhedraRemotePolyhedronAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
@@ -31,8 +31,8 @@ interface UseMeshPolyhedraPolyhedronAttributeConfigReturn {
 }
 
 interface UseMeshPolyhedraPolyhedronAttributeConfigWriterReturn {
-  mutateMeshPolyhedraPolyhedronStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
-  setMeshPolyhedraPolyhedronAttributeStoredConfig: (
+  mutateMeshPolyhedraRemotePolyhedronStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  setMeshPolyhedraRemotePolyhedronAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
@@ -40,18 +40,18 @@ interface UseMeshPolyhedraPolyhedronAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useMeshPolyhedraPolyhedronAttributeConfig(): UseMeshPolyhedraPolyhedronAttributeConfigReturn {
+function useRemoteMeshPolyhedraPolyhedronAttributeConfig(): UseMeshPolyhedraPolyhedronAttributeConfigReturn {
   const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
-  function meshPolyhedraPolyhedronAttribute(meshId: MeshId): AttributeState {
+  function meshPolyhedraRemotePolyhedronAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.polyhedron shape is defined by the data style schema.
-    return meshPolyhedraCommonStyle.meshPolyhedraColoring(meshId).polyhedron as AttributeState;
+    return meshPolyhedraCommonStyle.meshPolyhedraRemoteColoring(meshId).polyhedron as AttributeState;
   }
-  function meshPolyhedraPolyhedronAttributeStoredConfig(
+  function meshPolyhedraRemotePolyhedronAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
   ): AttributeStoredConfig {
-    const { storedConfigs } = meshPolyhedraPolyhedronAttribute(meshId);
+    const { storedConfigs } = meshPolyhedraRemotePolyhedronAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
     const itemConfig = nameConfig?.[item];
     if (itemConfig !== undefined) {
@@ -59,90 +59,90 @@ function useMeshPolyhedraPolyhedronAttributeConfig(): UseMeshPolyhedraPolyhedron
     }
     return defaultAttributeStoredConfig();
   }
-  function meshPolyhedraPolyhedronAttributeName(meshId: MeshId): AttributeName | undefined {
-    return meshPolyhedraPolyhedronAttribute(meshId).name;
+  function meshPolyhedraRemotePolyhedronAttributeName(meshId: MeshId): AttributeName | undefined {
+    return meshPolyhedraRemotePolyhedronAttribute(meshId).name;
   }
-  function meshPolyhedraPolyhedronAttributeLastItem(
+  function meshPolyhedraRemotePolyhedronAttributeLastItem(
     meshId: MeshId,
     name: AttributeName | undefined,
   ): AttributeItem {
-    const { storedConfigs } = meshPolyhedraPolyhedronAttribute(meshId);
+    const { storedConfigs } = meshPolyhedraRemotePolyhedronAttribute(meshId);
     const nameConfig = name === undefined ? undefined : storedConfigs?.[name];
     if (nameConfig !== undefined) {
       return nameConfig.lastItem;
     }
     return 0;
   }
-  function meshPolyhedraPolyhedronAttributeItem(meshId: MeshId): AttributeItem {
-    const { item, name } = meshPolyhedraPolyhedronAttribute(meshId);
-    return item ?? meshPolyhedraPolyhedronAttributeLastItem(meshId, name);
+  function meshPolyhedraRemotePolyhedronAttributeItem(meshId: MeshId): AttributeItem {
+    const { item, name } = meshPolyhedraRemotePolyhedronAttribute(meshId);
+    return item ?? meshPolyhedraRemotePolyhedronAttributeLastItem(meshId, name);
   }
   return {
-    meshPolyhedraPolyhedronAttribute,
-    meshPolyhedraPolyhedronAttributeName,
-    meshPolyhedraPolyhedronAttributeLastItem,
-    meshPolyhedraPolyhedronAttributeItem,
-    meshPolyhedraPolyhedronAttributeStoredConfig,
+    meshPolyhedraRemotePolyhedronAttribute,
+    meshPolyhedraRemotePolyhedronAttributeName,
+    meshPolyhedraRemotePolyhedronAttributeLastItem,
+    meshPolyhedraRemotePolyhedronAttributeItem,
+    meshPolyhedraRemotePolyhedronAttributeStoredConfig,
   };
 }
 
 interface UseMeshPolyhedraPolyhedronAttributeConfigValuesReturn {
-  meshPolyhedraPolyhedronAttributeRange: (meshId: MeshId) => AttributeRange;
-  meshPolyhedraPolyhedronAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
-  meshPolyhedraPolyhedronAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
+  meshPolyhedraRemotePolyhedronAttributeRange: (meshId: MeshId) => AttributeRange;
+  meshPolyhedraRemotePolyhedronAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
+  meshPolyhedraRemotePolyhedronAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useMeshPolyhedraPolyhedronAttributeConfigValues(): UseMeshPolyhedraPolyhedronAttributeConfigValuesReturn {
+function useRemoteMeshPolyhedraPolyhedronAttributeConfigValues(): UseMeshPolyhedraPolyhedronAttributeConfigValuesReturn {
   const {
-    meshPolyhedraPolyhedronAttributeName,
-    meshPolyhedraPolyhedronAttributeItem,
-    meshPolyhedraPolyhedronAttributeStoredConfig,
-  } = useMeshPolyhedraPolyhedronAttributeConfig();
-  function meshPolyhedraPolyhedronAttributeRange(meshId: MeshId): AttributeRange {
-    const name = meshPolyhedraPolyhedronAttributeName(meshId);
-    const item = meshPolyhedraPolyhedronAttributeItem(meshId);
-    const storedConfig = meshPolyhedraPolyhedronAttributeStoredConfig(meshId, name, item);
+    meshPolyhedraRemotePolyhedronAttributeName,
+    meshPolyhedraRemotePolyhedronAttributeItem,
+    meshPolyhedraRemotePolyhedronAttributeStoredConfig,
+  } = useRemoteMeshPolyhedraPolyhedronAttributeConfig();
+  function meshPolyhedraRemotePolyhedronAttributeRange(meshId: MeshId): AttributeRange {
+    const name = meshPolyhedraRemotePolyhedronAttributeName(meshId);
+    const item = meshPolyhedraRemotePolyhedronAttributeItem(meshId);
+    const storedConfig = meshPolyhedraRemotePolyhedronAttributeStoredConfig(meshId, name, item);
     return [storedConfig.minimum, storedConfig.maximum];
   }
-  function meshPolyhedraPolyhedronAttributeColorMap(meshId: MeshId): AttributeColorMap | undefined {
-    const name = meshPolyhedraPolyhedronAttributeName(meshId);
-    const item = meshPolyhedraPolyhedronAttributeItem(meshId);
-    const storedConfig = meshPolyhedraPolyhedronAttributeStoredConfig(meshId, name, item);
+  function meshPolyhedraRemotePolyhedronAttributeColorMap(meshId: MeshId): AttributeColorMap | undefined {
+    const name = meshPolyhedraRemotePolyhedronAttributeName(meshId);
+    const item = meshPolyhedraRemotePolyhedronAttributeItem(meshId);
+    const storedConfig = meshPolyhedraRemotePolyhedronAttributeStoredConfig(meshId, name, item);
     return storedConfig.colorMap;
   }
-  function meshPolyhedraPolyhedronAttributeNoDataColor(meshId: MeshId): ColorRGBA {
-    const name = meshPolyhedraPolyhedronAttributeName(meshId);
-    const item = meshPolyhedraPolyhedronAttributeItem(meshId);
-    const storedConfig = meshPolyhedraPolyhedronAttributeStoredConfig(meshId, name, item);
+  function meshPolyhedraRemotePolyhedronAttributeNoDataColor(meshId: MeshId): ColorRGBA {
+    const name = meshPolyhedraRemotePolyhedronAttributeName(meshId);
+    const item = meshPolyhedraRemotePolyhedronAttributeItem(meshId);
+    const storedConfig = meshPolyhedraRemotePolyhedronAttributeStoredConfig(meshId, name, item);
     return storedConfig.no_data_color;
   }
   return {
-    meshPolyhedraPolyhedronAttributeRange,
-    meshPolyhedraPolyhedronAttributeColorMap,
-    meshPolyhedraPolyhedronAttributeNoDataColor,
+    meshPolyhedraRemotePolyhedronAttributeRange,
+    meshPolyhedraRemotePolyhedronAttributeColorMap,
+    meshPolyhedraRemotePolyhedronAttributeNoDataColor,
   };
 }
 
-function useMeshPolyhedraPolyhedronAttributeConfigWriter(): UseMeshPolyhedraPolyhedronAttributeConfigWriterReturn {
+function useRemoteMeshPolyhedraPolyhedronAttributeConfigWriter(): UseMeshPolyhedraPolyhedronAttributeConfigWriterReturn {
   const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
-  async function mutateMeshPolyhedraPolyhedronStyle(
+  async function mutateMeshPolyhedraRemotePolyhedronStyle(
     meshId: MeshId,
     values: StyleValues,
   ): Promise<MeshId> {
-    const result = await meshPolyhedraCommonStyle.mutateMeshPolyhedraStyle(meshId, {
+    const result = await meshPolyhedraCommonStyle.mutateMeshPolyhedraRemoteStyle(meshId, {
       coloring: {
         polyhedron: values,
       },
     });
     return result;
   }
-  async function setMeshPolyhedraPolyhedronAttributeStoredConfig(
+  async function setMeshPolyhedraRemotePolyhedronAttributeStoredConfig(
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
     config: Partial<AttributeStoredConfig>,
   ): Promise<MeshId> {
-    const result = await mutateMeshPolyhedraPolyhedronStyle(meshId, {
+    const result = await mutateMeshPolyhedraRemotePolyhedronStyle(meshId, {
       storedConfigs: {
         [name ?? ""]: {
           lastItem: item,
@@ -153,12 +153,12 @@ function useMeshPolyhedraPolyhedronAttributeConfigWriter(): UseMeshPolyhedraPoly
     return result;
   }
   return {
-    mutateMeshPolyhedraPolyhedronStyle,
-    setMeshPolyhedraPolyhedronAttributeStoredConfig,
+    mutateMeshPolyhedraRemotePolyhedronStyle,
+    setMeshPolyhedraRemotePolyhedronAttributeStoredConfig,
   };
 }
 export {
-  useMeshPolyhedraPolyhedronAttributeConfig,
-  useMeshPolyhedraPolyhedronAttributeConfigValues,
-  useMeshPolyhedraPolyhedronAttributeConfigWriter,
+  useRemoteMeshPolyhedraPolyhedronAttributeConfig,
+  useRemoteMeshPolyhedraPolyhedronAttributeConfigValues,
+  useRemoteMeshPolyhedraPolyhedronAttributeConfigWriter,
 };

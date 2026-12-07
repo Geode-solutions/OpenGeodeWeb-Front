@@ -25,13 +25,13 @@ describe("model blocks", () => {
       const block_ids = await dataStore.getBlocksGeodeIds(id);
       const block_id = assertDefined(block_ids[0]);
       const coloringName = "constant";
-      const result = dataStyleStore.setModelComponentActiveColoring(id, block_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, block_id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.modelBlockActiveColoring(id, block_id)).toBe(coloringName);
+      expect(dataStyleStore.modelBlockRemoteActiveColoring(id, block_id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -41,15 +41,15 @@ describe("model blocks", () => {
       const dataStore = useDataStore();
       const block_ids = await dataStore.getBlocksGeodeIds(id);
       const block_id = assertDefined(block_ids[0]);
-      await dataStyleStore.setModelBlocksVertexAttributeName(id, [block_id], "points");
+      await dataStyleStore.setModelBlocksRemoteVertexAttributeName(id, [block_id], "points");
       const coloringName = "vertex";
-      const result = dataStyleStore.setModelComponentActiveColoring(id, block_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, block_id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.modelBlockActiveColoring(id, block_id)).toBe(coloringName);
+      expect(dataStyleStore.modelBlockRemoteActiveColoring(id, block_id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -59,15 +59,15 @@ describe("model blocks", () => {
       const dataStore = useDataStore();
       const block_ids = await dataStore.getBlocksGeodeIds(id);
       const block_id = assertDefined(block_ids[0]);
-      await dataStyleStore.setModelBlocksPolyhedronAttributeName(id, [block_id], "test_attribute");
+      await dataStyleStore.setModelBlocksRemotePolyhedronAttributeName(id, [block_id], "test_attribute");
       const coloringName = "polyhedron";
-      const result = dataStyleStore.setModelComponentActiveColoring(id, block_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, block_id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.modelBlockActiveColoring(id, block_id)).toBe(coloringName);
+      expect(dataStyleStore.modelBlockRemoteActiveColoring(id, block_id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
   });

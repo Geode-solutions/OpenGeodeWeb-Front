@@ -1,58 +1,58 @@
 import type { BlockId, ModelId } from "@ogw_front/types/identifiers";
 import {
-  applyModelBlocksConstantColoring,
-  applyModelBlocksPolyhedronColoring,
-  applyModelBlocksVertexColoring,
+  applyModelBlocksRemoteConstantColoring,
+  applyModelBlocksRemotePolyhedronColoring,
+  applyModelBlocksRemoteVertexColoring,
 } from "./apply_coloring";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useModelBlocksColor } from "./color";
-import { useModelBlocksPolyhedronAttribute } from "./polyhedron";
-import { useModelBlocksVertexAttribute } from "./vertex";
-import { useModelBlocksVisibility } from "./visibility";
+import { useRemoteModelBlocksColor } from "./color";
 import { useRemoteModelBlocksCommonStyle } from "./common";
 import { useRemoteModelBlocksEdgesStyle } from "./edges";
 import { useRemoteModelBlocksPointsStyle } from "./points";
+import { useRemoteModelBlocksPolyhedronAttribute } from "./polyhedron";
+import { useRemoteModelBlocksVertexAttribute } from "./vertex";
+import { useRemoteModelBlocksVisibility } from "./visibility";
 
-async function setModelBlocksDefaultStyle(_id: ModelId): Promise<void> {
+async function setModelBlocksRemoteDefaultStyle(_id: ModelId): Promise<void> {
   // Placeholder
 }
 
 type UseModelBlocksStyleReturn = {
-  applyModelBlocksStyle: (modelId: ModelId) => Promise<void>;
-  setModelBlocksDefaultStyle: (modelId: ModelId) => Promise<void>;
+  applyModelBlocksRemoteStyle: (modelId: ModelId) => Promise<void>;
+  setModelBlocksRemoteDefaultStyle: (modelId: ModelId) => Promise<void>;
 } & ReturnType<typeof useRemoteModelBlocksCommonStyle> &
-  ReturnType<typeof useModelBlocksVisibility> &
-  ReturnType<typeof useModelBlocksColor> &
+  ReturnType<typeof useRemoteModelBlocksVisibility> &
+  ReturnType<typeof useRemoteModelBlocksColor> &
   ReturnType<typeof useRemoteModelBlocksPointsStyle> &
   ReturnType<typeof useRemoteModelBlocksEdgesStyle> &
-  ReturnType<typeof useModelBlocksVertexAttribute> &
-  ReturnType<typeof useModelBlocksPolyhedronAttribute>;
+  ReturnType<typeof useRemoteModelBlocksVertexAttribute> &
+  ReturnType<typeof useRemoteModelBlocksPolyhedronAttribute>;
 
 // oxlint-disable-next-line max-lines-per-function
 export function useRemoteModelBlocksStyle(): UseModelBlocksStyleReturn {
   const dataStore = useDataStore();
   const modelCommonStyle = useRemoteModelBlocksCommonStyle();
-  const modelVisibilityStyle = useModelBlocksVisibility();
-  const modelColorStyle = useModelBlocksColor();
-  const modelBlocksVertexAttribute = useModelBlocksVertexAttribute();
-  const modelBlocksPolyhedronAttribute = useModelBlocksPolyhedronAttribute();
+  const modelVisibilityStyle = useRemoteModelBlocksVisibility();
+  const modelColorStyle = useRemoteModelBlocksColor();
+  const modelBlocksVertexAttribute = useRemoteModelBlocksVertexAttribute();
+  const modelBlocksPolyhedronAttribute = useRemoteModelBlocksPolyhedronAttribute();
   const modelBlocksPointsStyle = useRemoteModelBlocksPointsStyle();
   const modelBlocksEdgesStyle = useRemoteModelBlocksEdgesStyle();
 
-  async function applyModelBlocksVisibilityStyle(
+  async function applyModelBlocksRemoteVisibilityStyle(
     modelId: ModelId,
     blocks_ids: BlockId[],
   ): Promise<unknown[]> {
     const visibilityGroups: Record<string, BlockId[]> = {};
     for (const block_id of blocks_ids) {
-      const style = modelCommonStyle.modelBlockStyle(modelId, block_id);
+      const style = modelCommonStyle.modelBlockRemoteStyle(modelId, block_id);
       const visibility = String(style.visibility);
       visibilityGroups[visibility] ??= [];
       visibilityGroups[visibility].push(block_id);
     }
     const result = await Promise.all(
       Object.entries(visibilityGroups).map(async ([visibility, ids]) => {
-        const visibilityResult = await modelVisibilityStyle.setModelBlocksVisibility(
+        const visibilityResult = await modelVisibilityStyle.setModelBlocksRemoteVisibility(
           modelId,
           ids,
           visibility === "true",
@@ -63,13 +63,13 @@ export function useRemoteModelBlocksStyle(): UseModelBlocksStyleReturn {
     return result;
   }
 
-  async function applyModelBlocksColoringStyle(
+  async function applyModelBlocksRemoteColoringStyle(
     modelId: ModelId,
     blocks_ids: BlockId[],
   ): Promise<unknown[]> {
     const activeColoringGroups: Record<string, BlockId[]> = {};
     for (const block_id of blocks_ids) {
-      const activeColoring = String(modelColorStyle.modelBlockActiveColoring(modelId, block_id));
+      const activeColoring = String(modelColorStyle.modelBlockRemoteActiveColoring(modelId, block_id));
       activeColoringGroups[activeColoring] ??= [];
       activeColoringGroups[activeColoring].push(block_id);
     }
@@ -79,19 +79,19 @@ export function useRemoteModelBlocksStyle(): UseModelBlocksStyleReturn {
     for (const [type, type_blocks_ids] of Object.entries(activeColoringGroups)) {
       if (type === "constant") {
         coloringPromises.push(
-          ...applyModelBlocksConstantColoring(modelId, type_blocks_ids, modelColorStyle),
+          ...applyModelBlocksRemoteConstantColoring(modelId, type_blocks_ids, modelColorStyle),
         );
       } else if (type === "random") {
         coloringPromises.push(
-          modelColorStyle.setModelBlocksColor(modelId, type_blocks_ids, undefined, "random"),
+          modelColorStyle.setModelBlocksRemoteColor(modelId, type_blocks_ids, undefined, "random"),
         );
       } else if (type === "vertex") {
         coloringPromises.push(
-          ...applyModelBlocksVertexColoring(modelId, type_blocks_ids, modelBlocksVertexAttribute),
+          ...applyModelBlocksRemoteVertexColoring(modelId, type_blocks_ids, modelBlocksVertexAttribute),
         );
       } else if (type === "polyhedron") {
         coloringPromises.push(
-          ...applyModelBlocksPolyhedronColoring(
+          ...applyModelBlocksRemotePolyhedronColoring(
             modelId,
             type_blocks_ids,
             modelBlocksPolyhedronAttribute,
@@ -104,21 +104,21 @@ export function useRemoteModelBlocksStyle(): UseModelBlocksStyleReturn {
     return result;
   }
 
-  async function applyModelBlocksStyle(modelId: ModelId): Promise<void> {
+  async function applyModelBlocksRemoteStyle(modelId: ModelId): Promise<void> {
     const blocks_ids = await dataStore.getBlocksGeodeIds(modelId);
     if (blocks_ids.length === 0) {
       return;
     }
 
     await Promise.all([
-      applyModelBlocksVisibilityStyle(modelId, blocks_ids),
-      applyModelBlocksColoringStyle(modelId, blocks_ids),
+      applyModelBlocksRemoteVisibilityStyle(modelId, blocks_ids),
+      applyModelBlocksRemoteColoringStyle(modelId, blocks_ids),
     ]);
   }
 
   return {
-    applyModelBlocksStyle,
-    setModelBlocksDefaultStyle,
+    applyModelBlocksRemoteStyle,
+    setModelBlocksRemoteDefaultStyle,
     ...modelCommonStyle,
     ...modelVisibilityStyle,
     ...modelColorStyle,

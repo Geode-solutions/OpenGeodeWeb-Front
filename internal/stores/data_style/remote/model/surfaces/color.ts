@@ -6,26 +6,26 @@ import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useModelSurfacesPolygonAttribute } from "./polygon";
-import { useModelSurfacesVertexAttribute } from "./vertex";
 import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 import { useRemoteModelSurfacesCommonStyle } from "./common";
+import { useRemoteModelSurfacesPolygonAttribute } from "./polygon";
+import { useRemoteModelSurfacesVertexAttribute } from "./vertex";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.surfaces.color;
 
-export function useModelSurfacesColor(): {
-  setModelSurfacesColor: (
+export function useRemoteModelSurfacesColor(): {
+  setModelSurfacesRemoteColor: (
     modelId: ModelId,
     surfaceIds: SurfaceId[],
     color: ColorRGBA | undefined,
     activeColoring?: ColoringType,
     collectionId?: GeodeId,
   ) => Promise<unknown>;
-  modelSurfaceColoring: (modelId: ModelId, surface_id?: SurfaceId) => StyleValues;
-  modelSurfaceColor: (modelId: ModelId, surface_id?: SurfaceId) => ColorRGBA | undefined;
-  modelSurfaceActiveColoring: (modelId: ModelId, surface_id?: SurfaceId) => unknown;
-  setModelSurfacesActiveColoring: (
+  modelSurfaceRemoteColoring: (modelId: ModelId, surface_id?: SurfaceId) => StyleValues;
+  modelSurfaceRemoteColor: (modelId: ModelId, surface_id?: SurfaceId) => ColorRGBA | undefined;
+  modelSurfaceRemoteActiveColoring: (modelId: ModelId, surface_id?: SurfaceId) => unknown;
+  setModelSurfacesRemoteActiveColoring: (
     modelId: ModelId,
     surfaceIds: NonEmptyArray<SurfaceId>,
     activeColoring: ColoringType,
@@ -35,27 +35,27 @@ export function useModelSurfacesColor(): {
   const dataStore = useDataStore();
   const modelCommonStyle = useRemoteModelCommonStyle();
   const modelSurfacesCommonStyle = useRemoteModelSurfacesCommonStyle();
-  const modelSurfacesVertexAttribute = useModelSurfacesVertexAttribute();
-  const modelSurfacesPolygonAttribute = useModelSurfacesPolygonAttribute();
+  const modelSurfacesVertexAttribute = useRemoteModelSurfacesVertexAttribute();
+  const modelSurfacesPolygonAttribute = useRemoteModelSurfacesPolygonAttribute();
 
-  function modelSurfaceColoring(modelId: ModelId, surface_id?: SurfaceId): StyleValues {
+  function modelSurfaceRemoteColoring(modelId: ModelId, surface_id?: SurfaceId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
-    return modelSurfacesCommonStyle.modelSurfaceStyle(modelId, surface_id).coloring as StyleValues;
+    return modelSurfacesCommonStyle.modelSurfaceRemoteStyle(modelId, surface_id).coloring as StyleValues;
   }
 
-  function modelSurfaceColor(modelId: ModelId, surface_id?: SurfaceId): ColorRGBA | undefined {
+  function modelSurfaceRemoteColor(modelId: ModelId, surface_id?: SurfaceId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return modelSurfaceColoring(modelId, surface_id).constant as ColorRGBA | undefined;
+    return modelSurfaceRemoteColoring(modelId, surface_id).constant as ColorRGBA | undefined;
   }
 
-  async function setModelSurfacesColor(
+  async function setModelSurfacesRemoteColor(
     modelId: ModelId,
     surfaceIds: SurfaceId[],
     color: ColorRGBA | undefined,
     activeColoring = "constant",
     collectionId?: GeodeId,
   ): Promise<unknown> {
-    const result = await modelCommonStyle.setModelTypeColor(
+    const result = await modelCommonStyle.setModelTypeRemoteColor(
       modelId,
       surfaceIds,
       color,
@@ -66,37 +66,37 @@ export function useModelSurfacesColor(): {
     return result;
   }
 
-  function modelSurfaceActiveColoring(modelId: ModelId, surface_id?: SurfaceId): unknown {
-    return modelSurfaceColoring(modelId, surface_id).active;
+  function modelSurfaceRemoteActiveColoring(modelId: ModelId, surface_id?: SurfaceId): unknown {
+    return modelSurfaceRemoteColoring(modelId, surface_id).active;
   }
 
   async function applyVertexColoring(
     modelId: ModelId,
     surfaceIds: NonEmptyArray<SurfaceId>,
   ): Promise<unknown> {
-    const name = modelSurfacesVertexAttribute.modelSurfacesVertexAttributeName(
+    const name = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeName(
       modelId,
       surfaceIds[0],
     );
-    const item = modelSurfacesVertexAttribute.modelSurfacesVertexAttributeItem(
+    const item = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeItem(
       modelId,
       surfaceIds[0],
     );
-    const [minimum, maximum] = modelSurfacesVertexAttribute.modelSurfacesVertexAttributeRange(
+    const [minimum, maximum] = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeRange(
       modelId,
       surfaceIds[0],
     );
-    const colorMap = modelSurfacesVertexAttribute.modelSurfacesVertexAttributeColorMap(
+    const colorMap = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeColorMap(
       modelId,
       surfaceIds[0],
     );
-    const no_data_color = modelSurfacesVertexAttribute.modelSurfacesVertexAttributeNoDataColor(
+    const no_data_color = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeNoDataColor(
       modelId,
       surfaceIds[0],
     );
     const attribute = { name, item, minimum, maximum, colorMap, no_data_color };
     if (isAttributeValid(attribute)) {
-      const result = await modelSurfacesVertexAttribute.setModelSurfacesVertexAttribute(
+      const result = await modelSurfacesVertexAttribute.setModelSurfacesRemoteVertexAttribute(
         modelId,
         surfaceIds,
         attribute,
@@ -110,29 +110,29 @@ export function useModelSurfacesColor(): {
     modelId: ModelId,
     surfaceIds: NonEmptyArray<SurfaceId>,
   ): Promise<unknown> {
-    const name = modelSurfacesPolygonAttribute.modelSurfacesPolygonAttributeName(
+    const name = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeName(
       modelId,
       surfaceIds[0],
     );
-    const item = modelSurfacesPolygonAttribute.modelSurfacesPolygonAttributeItem(
+    const item = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeItem(
       modelId,
       surfaceIds[0],
     );
-    const [minimum, maximum] = modelSurfacesPolygonAttribute.modelSurfacesPolygonAttributeRange(
+    const [minimum, maximum] = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeRange(
       modelId,
       surfaceIds[0],
     );
-    const colorMap = modelSurfacesPolygonAttribute.modelSurfacesPolygonAttributeColorMap(
+    const colorMap = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeColorMap(
       modelId,
       surfaceIds[0],
     );
-    const no_data_color = modelSurfacesPolygonAttribute.modelSurfacesPolygonAttributeNoDataColor(
+    const no_data_color = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeNoDataColor(
       modelId,
       surfaceIds[0],
     );
     const attribute = { name, item, minimum, maximum, colorMap, no_data_color };
     if (isAttributeValid(attribute)) {
-      const result = await modelSurfacesPolygonAttribute.setModelSurfacesPolygonAttribute(
+      const result = await modelSurfacesPolygonAttribute.setModelSurfacesRemotePolygonAttribute(
         modelId,
         surfaceIds,
         attribute,
@@ -142,7 +142,7 @@ export function useModelSurfacesColor(): {
     return undefined;
   }
 
-  async function setModelSurfacesActiveColoring(
+  async function setModelSurfacesRemoteActiveColoring(
     modelId: ModelId,
     surfaceIds: NonEmptyArray<SurfaceId>,
     activeColoring: ColoringType,
@@ -150,7 +150,7 @@ export function useModelSurfacesColor(): {
   ): Promise<unknown> {
     const totalSurfaceIds = await dataStore.getSurfacesGeodeIds(modelId);
     if (surfaceIds.length === totalSurfaceIds.length) {
-      await modelSurfacesCommonStyle.mutateModelSurfacesTypeColoring(modelId, {
+      await modelSurfacesCommonStyle.mutateModelSurfacesRemoteTypeColoring(modelId, {
         active: activeColoring,
       });
     }
@@ -158,8 +158,8 @@ export function useModelSurfacesColor(): {
       coloring: { active: activeColoring },
     });
     if (activeColoring === "constant" || activeColoring === "random") {
-      const color = modelSurfaceColor(modelId, surfaceIds[0]);
-      return setModelSurfacesColor(modelId, surfaceIds, color, activeColoring, collectionId);
+      const color = modelSurfaceRemoteColor(modelId, surfaceIds[0]);
+      return setModelSurfacesRemoteColor(modelId, surfaceIds, color, activeColoring, collectionId);
     }
 
     if (activeColoring === "vertex") {
@@ -171,10 +171,10 @@ export function useModelSurfacesColor(): {
   }
 
   return {
-    setModelSurfacesColor,
-    modelSurfaceColoring,
-    modelSurfaceColor,
-    modelSurfaceActiveColoring,
-    setModelSurfacesActiveColoring,
+    setModelSurfacesRemoteColor,
+    modelSurfaceRemoteColoring,
+    modelSurfaceRemoteColor,
+    modelSurfaceRemoteActiveColoring,
+    setModelSurfacesRemoteActiveColoring,
   };
 }

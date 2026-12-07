@@ -16,9 +16,9 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 // Local imports
 import {
-  useMeshPolygonsPolygonAttributeConfig,
-  useMeshPolygonsPolygonAttributeConfigValues,
-  useMeshPolygonsPolygonAttributeConfigWriter,
+  useRemoteMeshPolygonsPolygonAttributeConfig,
+  useRemoteMeshPolygonsPolygonAttributeConfigValues,
+  useRemoteMeshPolygonsPolygonAttributeConfigWriter,
 } from "./polygon_config";
 import type { UseMeshPolygonsPolygonAttributeStyleReturn } from "./polygon_attribute";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
@@ -36,27 +36,27 @@ function useRemoteMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAtt
     useRemoteAttributeTimeStepStyle();
   const viewerStore = useViewerStore();
   const {
-    meshPolygonsPolygonAttribute,
-    meshPolygonsPolygonAttributeName,
-    meshPolygonsPolygonAttributeLastItem,
-    meshPolygonsPolygonAttributeItem,
-    meshPolygonsPolygonAttributeStoredConfig,
-  } = useMeshPolygonsPolygonAttributeConfig();
+    meshPolygonsRemotePolygonAttribute,
+    meshPolygonsRemotePolygonAttributeName,
+    meshPolygonsRemotePolygonAttributeLastItem,
+    meshPolygonsRemotePolygonAttributeItem,
+    meshPolygonsRemotePolygonAttributeStoredConfig,
+  } = useRemoteMeshPolygonsPolygonAttributeConfig();
   const {
-    meshPolygonsPolygonAttributeRange,
-    meshPolygonsPolygonAttributeColorMap,
-    meshPolygonsPolygonAttributeNoDataColor,
-  } = useMeshPolygonsPolygonAttributeConfigValues();
-  const { mutateMeshPolygonsPolygonStyle, setMeshPolygonsPolygonAttributeStoredConfig } =
-    useMeshPolygonsPolygonAttributeConfigWriter();
-  function meshPolygonsPolygonAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
+    meshPolygonsRemotePolygonAttributeRange,
+    meshPolygonsRemotePolygonAttributeColorMap,
+    meshPolygonsRemotePolygonAttributeNoDataColor,
+  } = useRemoteMeshPolygonsPolygonAttributeConfigValues();
+  const { mutateMeshPolygonsRemotePolygonStyle, setMeshPolygonsRemotePolygonAttributeStoredConfig } =
+    useRemoteMeshPolygonsPolygonAttributeConfigWriter();
+  function meshPolygonsRemotePolygonAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
       attributeNamesSchema.$id,
-      meshPolygonsPolygonAttribute(meshId).name,
+      meshPolygonsRemotePolygonAttribute(meshId).name,
     );
   }
-  async function setMeshPolygonsPolygonAttribute(
+  async function setMeshPolygonsRemotePolygonAttribute(
     meshId: MeshId,
     {
       name,
@@ -67,11 +67,11 @@ function useRemoteMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAtt
       no_data_color = DEFAULT_NO_DATA_COLOR,
     }: ValidAttributeInput,
   ): Promise<unknown> {
-    await mutateMeshPolygonsPolygonStyle(meshId, {
+    await mutateMeshPolygonsRemotePolygonStyle(meshId, {
       name,
       item,
     });
-    await setMeshPolygonsPolygonAttributeStoredConfig(meshId, name, item, {
+    await setMeshPolygonsRemotePolygonAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
       colorMap,
@@ -94,9 +94,9 @@ function useRemoteMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAtt
     });
   }
   async function applyPolygonAttribute(meshId: MeshId): Promise<unknown> {
-    const name = meshPolygonsPolygonAttributeName(meshId);
-    const item = meshPolygonsPolygonAttributeItem(meshId);
-    const storedConfig = meshPolygonsPolygonAttributeStoredConfig(meshId, name, item);
+    const name = meshPolygonsRemotePolygonAttributeName(meshId);
+    const item = meshPolygonsRemotePolygonAttributeItem(meshId);
+    const storedConfig = meshPolygonsRemotePolygonAttributeStoredConfig(meshId, name, item);
     const attribute = {
       name,
       item,
@@ -106,94 +106,94 @@ function useRemoteMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAtt
       no_data_color: storedConfig.no_data_color,
     };
     if (isAttributeValid(attribute)) {
-      const result = await setMeshPolygonsPolygonAttribute(meshId, attribute);
+      const result = await setMeshPolygonsRemotePolygonAttribute(meshId, attribute);
       return result;
     }
     return undefined;
   }
-  async function setMeshPolygonsPolygonAttributeName(
+  async function setMeshPolygonsRemotePolygonAttributeName(
     meshId: MeshId,
     name: AttributeName,
   ): Promise<unknown> {
-    const item = meshPolygonsPolygonAttributeLastItem(meshId, name);
-    await mutateMeshPolygonsPolygonStyle(meshId, {
+    const item = meshPolygonsRemotePolygonAttributeLastItem(meshId, name);
+    await mutateMeshPolygonsRemotePolygonStyle(meshId, {
       name,
       item,
     });
     return applyPolygonAttribute(meshId);
   }
-  async function setMeshPolygonsPolygonAttributeItem(
+  async function setMeshPolygonsRemotePolygonAttributeItem(
     meshId: MeshId,
     item: AttributeItem,
   ): Promise<unknown> {
-    await mutateMeshPolygonsPolygonStyle(meshId, {
+    await mutateMeshPolygonsRemotePolygonStyle(meshId, {
       item,
     });
     return applyPolygonAttribute(meshId);
   }
-  async function setMeshPolygonsPolygonAttributeTimeStep(
+  async function setMeshPolygonsRemotePolygonAttributeTimeStep(
     meshId: MeshId,
     timeStep: AttributeTimeStep,
   ): Promise<unknown> {
-    const name = meshPolygonsPolygonAttributeName(meshId);
+    const name = meshPolygonsRemotePolygonAttributeName(meshId);
     if (name === undefined) {
       return undefined;
     }
     await setAttributeTimeStep(meshId, attributeNamesSchema.$id, name, timeStep);
     return applyPolygonAttribute(meshId);
   }
-  async function setMeshPolygonsPolygonAttributeRange(
+  async function setMeshPolygonsRemotePolygonAttributeRange(
     meshId: MeshId,
     minimum: AttributeRangeMinimum,
     maximum: AttributeRangeMaximum,
   ): Promise<unknown> {
-    const name = meshPolygonsPolygonAttributeName(meshId);
-    const item = meshPolygonsPolygonAttributeItem(meshId);
-    await setMeshPolygonsPolygonAttributeStoredConfig(meshId, name, item, {
+    const name = meshPolygonsRemotePolygonAttributeName(meshId);
+    const item = meshPolygonsRemotePolygonAttributeItem(meshId);
+    await setMeshPolygonsRemotePolygonAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
     });
     return applyPolygonAttribute(meshId);
   }
-  async function setMeshPolygonsPolygonAttributeColorMap(
+  async function setMeshPolygonsRemotePolygonAttributeColorMap(
     meshId: MeshId,
     colorMap: AttributeColorMap,
   ): Promise<unknown> {
-    const name = meshPolygonsPolygonAttributeName(meshId);
-    const item = meshPolygonsPolygonAttributeItem(meshId);
-    await setMeshPolygonsPolygonAttributeStoredConfig(meshId, name, item, {
+    const name = meshPolygonsRemotePolygonAttributeName(meshId);
+    const item = meshPolygonsRemotePolygonAttributeItem(meshId);
+    await setMeshPolygonsRemotePolygonAttributeStoredConfig(meshId, name, item, {
       colorMap,
     });
     return applyPolygonAttribute(meshId);
   }
-  async function setMeshPolygonsPolygonAttributeNoDataColor(
+  async function setMeshPolygonsRemotePolygonAttributeNoDataColor(
     meshId: MeshId,
     no_data_color: ColorRGBA,
   ): Promise<unknown> {
-    const name = meshPolygonsPolygonAttributeName(meshId);
-    const item = meshPolygonsPolygonAttributeItem(meshId);
-    const storedConfig = meshPolygonsPolygonAttributeStoredConfig(meshId, name, item);
-    await setMeshPolygonsPolygonAttributeStoredConfig(meshId, name, item, {
+    const name = meshPolygonsRemotePolygonAttributeName(meshId);
+    const item = meshPolygonsRemotePolygonAttributeItem(meshId);
+    const storedConfig = meshPolygonsRemotePolygonAttributeStoredConfig(meshId, name, item);
+    await setMeshPolygonsRemotePolygonAttributeStoredConfig(meshId, name, item, {
       ...storedConfig,
       no_data_color,
     });
     return applyPolygonAttribute(meshId);
   }
   return {
-    meshPolygonsPolygonAttributeName,
-    meshPolygonsPolygonAttributeTimeStep,
-    setMeshPolygonsPolygonAttributeTimeStep,
-    meshPolygonsPolygonAttributeItem,
-    meshPolygonsPolygonAttributeRange,
-    meshPolygonsPolygonAttributeColorMap,
-    meshPolygonsPolygonAttributeStoredConfig,
-    setMeshPolygonsPolygonAttribute,
-    setMeshPolygonsPolygonAttributeName,
-    setMeshPolygonsPolygonAttributeItem,
-    setMeshPolygonsPolygonAttributeRange,
-    setMeshPolygonsPolygonAttributeColorMap,
-    meshPolygonsPolygonAttributeNoDataColor,
-    setMeshPolygonsPolygonAttributeNoDataColor,
+    meshPolygonsRemotePolygonAttributeName,
+    meshPolygonsRemotePolygonAttributeTimeStep,
+    setMeshPolygonsRemotePolygonAttributeTimeStep,
+    meshPolygonsRemotePolygonAttributeItem,
+    meshPolygonsRemotePolygonAttributeRange,
+    meshPolygonsRemotePolygonAttributeColorMap,
+    meshPolygonsRemotePolygonAttributeStoredConfig,
+    setMeshPolygonsRemotePolygonAttribute,
+    setMeshPolygonsRemotePolygonAttributeName,
+    setMeshPolygonsRemotePolygonAttributeItem,
+    setMeshPolygonsRemotePolygonAttributeRange,
+    setMeshPolygonsRemotePolygonAttributeColorMap,
+    meshPolygonsRemotePolygonAttributeNoDataColor,
+    setMeshPolygonsRemotePolygonAttributeNoDataColor,
   };
 }
 export { useRemoteMeshPolygonsPolygonAttributeStyle };

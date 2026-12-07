@@ -11,18 +11,18 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.edges.width;
 
 export function useRemoteMeshEdgesWidthStyle(): {
-  meshEdgesWidth: (meshId: MeshId) => EdgeWidth | undefined;
-  setMeshEdgesWidth: (meshId: MeshId, width: EdgeWidth) => Promise<unknown>;
+  meshEdgesRemoteWidth: (meshId: MeshId) => EdgeWidth | undefined;
+  setMeshEdgesRemoteWidth: (meshId: MeshId, width: EdgeWidth) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshEdgesWidth = useLightMeshEdgesWidth();
+  const meshEdgesLightWidth = useLightMeshEdgesWidth();
   const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
 
-  function meshEdgesWidth(meshId: MeshId): EdgeWidth | undefined {
+  function meshEdgesRemoteWidth(meshId: MeshId): EdgeWidth | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- width is defined as number in the data style schema.
-    return meshEdgesCommonStyle.meshEdgesStyle(meshId).width as EdgeWidth | undefined;
+    return meshEdgesCommonStyle.meshEdgesRemoteStyle(meshId).width as EdgeWidth | undefined;
   }
-  async function setMeshEdgesWidth(meshId: MeshId, width: EdgeWidth): Promise<unknown> {
+  async function setMeshEdgesRemoteWidth(meshId: MeshId, width: EdgeWidth): Promise<unknown> {
     const params = { id: meshId, width };
     const result = await viewerStore.request(
       {
@@ -31,8 +31,8 @@ export function useRemoteMeshEdgesWidthStyle(): {
       },
       {
         response_function: async () => {
-          lightMeshEdgesWidth.setLightMeshEdgesWidth(meshId, width);
-          const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesStyle(meshId, { width });
+          meshEdgesLightWidth.setMeshEdgesLightWidth(meshId, width);
+          const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesRemoteStyle(meshId, { width });
           return mutateResult;
         },
       },
@@ -41,7 +41,7 @@ export function useRemoteMeshEdgesWidthStyle(): {
   }
 
   return {
-    meshEdgesWidth,
-    setMeshEdgesWidth,
+    meshEdgesRemoteWidth,
+    setMeshEdgesRemoteWidth,
   };
 }

@@ -67,7 +67,7 @@ describe("model surfaces", () => {
           maximum: MAXIMUM_RANGE,
           colorMap: "batlow",
         };
-        const result = dataStyleStore.setModelSurfacesVertexAttribute(
+        const result = dataStyleStore.setModelSurfacesRemoteVertexAttribute(
           id,
           surfaceIds,
           vertex_attribute,
@@ -94,7 +94,7 @@ describe("model surfaces", () => {
 
         const surface_id = firstElement(surfaceIds);
 
-        expect(dataStyleStore.modelSurfacesVertexAttributeName(id, surface_id)).toBe(
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeName(id, surface_id)).toBe(
           vertex_attribute.name,
         );
         expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -110,7 +110,7 @@ describe("model surfaces", () => {
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
 
-        await dataStyleStore.setModelSurfacesVertexAttribute(id, surfaceIds, {
+        await dataStyleStore.setModelSurfacesRemoteVertexAttribute(id, surfaceIds, {
           name: "points",
           item: 0,
           minimum: MINIMUM_RANGE,
@@ -118,31 +118,31 @@ describe("model surfaces", () => {
           colorMap: "batlow",
         });
 
-        await dataStyleStore.setModelSurfacesVertexAttributeItem(id, surfaceIds, 1);
-        await dataStyleStore.setModelSurfacesVertexAttributeRange(
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeItem(id, surfaceIds, 1);
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeRange(
           id,
           surfaceIds,
           0,
           MAX_RANGE_TEST_VALUE,
         );
-        await dataStyleStore.setModelSurfacesVertexAttributeColorMap(id, surfaceIds, "berlin");
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeColorMap(id, surfaceIds, "berlin");
 
-        expect(dataStyleStore.modelSurfacesVertexAttributeItem(id, surface_id)).toBe(1);
-        expect(dataStyleStore.modelSurfacesVertexAttributeRange(id, surface_id)).toStrictEqual([
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeItem(id, surface_id)).toBe(1);
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeRange(id, surface_id)).toStrictEqual([
           0,
           MAX_RANGE_TEST_VALUE,
         ]);
-        expect(dataStyleStore.modelSurfacesVertexAttributeColorMap(id, surface_id)).toBe("berlin");
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeColorMap(id, surface_id)).toBe("berlin");
 
-        await dataStyleStore.setModelSurfacesVertexAttributeItem(id, surfaceIds, 0);
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeItem(id, surfaceIds, 0);
 
-        expect(dataStyleStore.modelSurfacesVertexAttributeItem(id, surface_id)).toBe(0);
-        expect(dataStyleStore.modelSurfacesVertexAttributeRange(id, surface_id)).toStrictEqual([
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeItem(id, surface_id)).toBe(0);
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeRange(id, surface_id)).toStrictEqual([
           MINIMUM_RANGE,
           MAXIMUM_RANGE,
         ]);
         // oxlint-disable-next-line max-expects
-        expect(dataStyleStore.modelSurfacesVertexAttributeColorMap(id, surface_id)).toBe("batlow");
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeColorMap(id, surface_id)).toBe("batlow");
       },
       TEST_TIMEOUT_MS,
     );
@@ -157,14 +157,14 @@ describe("model surfaces", () => {
         const surface_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, surfaceIds);
         const spy = vi.spyOn(viewerStore, "request");
         spy.mockClear();
-        await dataStyleStore.setModelSurfacesVertexAttributeName(id, surfaceIds, "points");
-        await dataStyleStore.setModelSurfacesVertexAttributeRange(
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeName(id, surfaceIds, "points");
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeRange(
           id,
           surfaceIds,
           MINIMUM_RANGE,
           MAXIMUM_RANGE,
         );
-        await dataStyleStore.setModelSurfacesVertexAttributeColorMap(id, surfaceIds, "budaS");
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeColorMap(id, surfaceIds, "budaS");
         await sleep(SLEEP_MS);
         const lastCall = assertDefined(spy.mock.calls.at(-1), "Expected spy to have been called");
 

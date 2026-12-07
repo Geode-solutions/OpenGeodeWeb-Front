@@ -3,11 +3,11 @@ import type { ModelVisibilitySchema } from "./common_schemas";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useLightModelTypeVisibility } from "@ogw_internal/stores/data_style/light/model/common_visibility";
-import { useModelComponentsStyleMutation } from "./common_mutations";
+import { useRemoteModelComponentsStyleMutation } from "./common_mutations";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 interface UseModelTypeVisibilityReturn {
-  setModelTypeVisibility: (
+  setModelTypeRemoteVisibility: (
     modelId: ModelId,
     componentIds: ModelComponentId[],
     visibility: Visibility,
@@ -19,9 +19,9 @@ function useRemoteModelTypeVisibility(): UseModelTypeVisibilityReturn {
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
   const lightModelTypeVisibility = useLightModelTypeVisibility();
-  const { mutateComponentStyles } = useModelComponentsStyleMutation();
+  const { mutateComponentStyles } = useRemoteModelComponentsStyleMutation();
 
-  async function setModelTypeVisibility(
+  async function setModelTypeRemoteVisibility(
     modelId: ModelId,
     componentIds: ModelComponentId[],
     visibility: Visibility,
@@ -42,7 +42,7 @@ function useRemoteModelTypeVisibility(): UseModelTypeVisibilityReturn {
         response_function: async () => {
           await mutateComponentStyles(modelId, componentIds, { visibility });
           // The light view shown while the camera moves follows the components too
-          lightModelTypeVisibility.setLightModelComponentsVisibility(
+          lightModelTypeVisibility.setModelComponentsLightVisibility(
             modelId,
             componentIds,
             visibility,
@@ -53,7 +53,7 @@ function useRemoteModelTypeVisibility(): UseModelTypeVisibilityReturn {
     return result;
   }
 
-  return { setModelTypeVisibility };
+  return { setModelTypeRemoteVisibility };
 }
 
 export { useRemoteModelTypeVisibility };

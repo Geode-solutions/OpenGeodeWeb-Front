@@ -54,7 +54,7 @@ describe("model surfaces edges", () => {
       });
 
       for (const surface_id of surface_ids) {
-        expect(dataStyleStore.modelSurfaceEdgesColor(id, surface_id)).toStrictEqual(
+        expect(dataStyleStore.modelSurfaceEdgesRemoteColor(id, surface_id)).toStrictEqual(
           EDGES_DEFAULT_COLOR,
         );
       }
@@ -74,8 +74,8 @@ describe("model surfaces edges", () => {
       const block_ids = await dataStore.getMeshComponentsViewerIds(id, surface_ids);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelSurfacesEdgesVisibility(id, surface_ids, true);
-      await dataStyleStore.setModelSurfacesEdgesWidth(id, surface_ids, EDGES_WIDTH);
+      await dataStyleStore.setModelSurfacesEdgesRemoteVisibility(id, surface_ids, true);
+      await dataStyleStore.setModelSurfacesEdgesRemoteWidth(id, surface_ids, EDGES_WIDTH);
       await sleep(SLEEP_MS);
 
       expect(spy).toHaveBeenCalledWith(
@@ -100,8 +100,8 @@ describe("model surfaces edges", () => {
       );
 
       for (const surface_id of surface_ids) {
-        expect(dataStyleStore.modelSurfaceEdgesVisibility(id, surface_id)).toBe(true);
-        expect(dataStyleStore.modelSurfaceEdgesWidth(id, surface_id)).toBe(EDGES_WIDTH);
+        expect(dataStyleStore.modelSurfaceEdgesRemoteVisibility(id, surface_id)).toBe(true);
+        expect(dataStyleStore.modelSurfaceEdgesRemoteWidth(id, surface_id)).toBe(EDGES_WIDTH);
       }
 
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -120,7 +120,7 @@ describe("model surfaces edges", () => {
       const color = { red: 255, green: 0, blue: 0, alpha: 0.5 };
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelSurfacesEdgesColor(id, [surface_id], color);
+      await dataStyleStore.setModelSurfacesEdgesRemoteColor(id, [surface_id], color);
       await sleep(SLEEP_MS);
 
       expect(spy).toHaveBeenCalledWith(
@@ -130,8 +130,8 @@ describe("model surfaces edges", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.modelSurfaceEdgesColor(id, surface_id)).toStrictEqual(color);
-      expect(dataStyleStore.modelSurfaceEdgesActiveColoring(id, surface_id)).toBe("constant");
+      expect(dataStyleStore.modelSurfaceEdgesRemoteColor(id, surface_id)).toStrictEqual(color);
+      expect(dataStyleStore.modelSurfaceEdgesRemoteActiveColoring(id, surface_id)).toBe("constant");
     },
     TEST_TIMEOUT_MS,
   );
@@ -146,11 +146,11 @@ describe("model surfaces edges", () => {
       const block_ids = await dataStore.getMeshComponentsViewerIds(id, surfaceIds);
       const name = "points";
       const colorMap = "batlow";
-      await dataStyleStore.setModelSurfacesEdgesVertexAttributeName(id, surfaceIds, name);
-      await dataStyleStore.setModelSurfacesEdgesVertexAttributeColorMap(id, surfaceIds, colorMap);
+      await dataStyleStore.setModelSurfacesEdgesRemoteVertexAttributeName(id, surfaceIds, name);
+      await dataStyleStore.setModelSurfacesEdgesRemoteVertexAttributeColorMap(id, surfaceIds, colorMap);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelSurfacesEdgesVertexAttributeRange(
+      await dataStyleStore.setModelSurfacesEdgesRemoteVertexAttributeRange(
         id,
         surfaceIds,
         MINIMUM_RANGE,
@@ -178,8 +178,8 @@ describe("model surfaces edges", () => {
 
       const surface_id = firstElement(surfaceIds);
 
-      expect(dataStyleStore.modelSurfaceEdgesActiveColoring(id, surface_id)).toBe("vertex");
-      expect(dataStyleStore.modelSurfaceEdgesVertexAttributeName(id, surface_id)).toBe(name);
+      expect(dataStyleStore.modelSurfaceEdgesRemoteActiveColoring(id, surface_id)).toBe("vertex");
+      expect(dataStyleStore.modelSurfaceEdgesRemoteVertexAttributeName(id, surface_id)).toBe(name);
     },
     TEST_TIMEOUT_MS,
   );
@@ -190,10 +190,10 @@ describe("model surfaces edges", () => {
       const dataStyleStore = useDataStyleStore();
       const dataStore = useDataStore();
       const surface_id = firstElement(await dataStore.getSurfacesGeodeIds(id));
-      await dataStyleStore.setModelEdgesVisibility(id, false);
+      await dataStyleStore.setModelEdgesRemoteVisibility(id, false);
       await sleep(SLEEP_MS);
 
-      expect(dataStyleStore.modelSurfaceEdgesVisibility(id, surface_id)).toBe(false);
+      expect(dataStyleStore.modelSurfaceEdgesRemoteVisibility(id, surface_id)).toBe(false);
     },
     TEST_TIMEOUT_MS,
   );

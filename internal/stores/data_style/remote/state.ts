@@ -20,7 +20,7 @@ import merge from "lodash/merge";
 interface DataStyleStateApi extends SharedState {
   getStyle: (objectId: DataId) => ObjectStyle;
   getComponentStyle: (modelId: ModelId, componentId: ModelComponentId) => ModelComponentStyle;
-  getModelComponentTypeStyle: (
+  getModelComponentTypeRemoteStyle: (
     modelId: ModelId,
     componentType: ModelComponentType,
   ) => ModelComponentTypeStyle;
@@ -31,7 +31,7 @@ interface DataStyleStateApi extends SharedState {
 }
 
 // oxlint-disable-next-line max-lines-per-function
-export function useDataStyleState(): DataStyleStateApi {
+export function useRemoteDataStyleState(): DataStyleStateApi {
   const dataStyleTable = dataStyleDb();
   const modelComponentDataStyleTable = componentDataStyleDb();
   const modelComponentTypeDataStyleTable = componentTypeDataStyleDb();
@@ -80,7 +80,7 @@ export function useDataStyleState(): DataStyleStateApi {
     return merge({ coloring: {} }, componentStyles.value[cacheKey]);
   }
 
-  function getModelComponentTypeStyle(
+  function getModelComponentTypeRemoteStyle(
     modelId: ModelId,
     componentType: ModelComponentType,
   ): ModelComponentTypeStyle {
@@ -104,7 +104,7 @@ export function useDataStyleState(): DataStyleStateApi {
     ...state,
     getStyle,
     getComponentStyle,
-    getModelComponentTypeStyle,
+    getModelComponentTypeRemoteStyle,
     mutateStyle,
     objectVisibility,
     selectedObjects,

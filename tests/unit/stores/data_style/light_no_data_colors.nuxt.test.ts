@@ -6,9 +6,9 @@ import { attributeColoring } from "@ogw_tests/unit/helpers/attribute_coloring";
 import { componentLightColors } from "@ogw_internal/stores/data_style/light/model/light_colors";
 import { meshLightStyle } from "@ogw_internal/stores/data_style/light/mesh/light_style";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
-import { useModelComponentStyleMutations } from "@ogw_internal/stores/data_style/remote/model/common_mutations";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteModelComponentStyleMutations } from "@ogw_internal/stores/data_style/remote/model/common_mutations";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -38,7 +38,7 @@ describe("light no-data colors", () => {
   });
 
   test("a component colored by an attribute takes its no-data color, without alpha", async () => {
-    await useModelComponentStyleMutations().mutateComponentStyle(MODEL_1, SURFACE, {
+    await useRemoteModelComponentStyleMutations().mutateComponentStyle(MODEL_1, SURFACE, {
       coloring: attributeColoring("vertex", SEE_THROUGH_BLUE),
     });
 
@@ -48,7 +48,7 @@ describe("light no-data colors", () => {
   });
 
   test("an attribute without stored no-data color gives the default one", async () => {
-    await useModelComponentStyleMutations().mutateComponentStyle(MODEL_2, SURFACE, {
+    await useRemoteModelComponentStyleMutations().mutateComponentStyle(MODEL_2, SURFACE, {
       coloring: attributeColoring("polygon"),
     });
 
@@ -58,7 +58,7 @@ describe("light no-data colors", () => {
   });
 
   test("a component of a type group colored by an attribute takes its no-data color", async () => {
-    await useModelComponentStyleMutations().mutateModelComponentTypeStyle(MODEL_3, "Surface", {
+    await useRemoteModelComponentStyleMutations().mutateModelComponentTypeRemoteStyle(MODEL_3, "Surface", {
       coloring: attributeColoring("vertex", SEE_THROUGH_BLUE),
     });
 
@@ -68,7 +68,7 @@ describe("light no-data colors", () => {
   });
 
   test("random colors keep the component's own color", async () => {
-    await useModelComponentStyleMutations().mutateComponentStyle(MODEL_4, SURFACE, {
+    await useRemoteModelComponentStyleMutations().mutateComponentStyle(MODEL_4, SURFACE, {
       coloring: { active: "random", constant: GREEN },
     });
 
@@ -78,7 +78,7 @@ describe("light no-data colors", () => {
   });
 
   test("a mesh colored by an attribute takes its no-data color and keeps its opacity", async () => {
-    await useDataStyleState().mutateStyle(MESH_5, {
+    await useRemoteDataStyleState().mutateStyle(MESH_5, {
       polygons: {
         coloring: { ...attributeColoring("polygon", BLUE), constant: SEE_THROUGH_GREEN },
       },
@@ -90,7 +90,7 @@ describe("light no-data colors", () => {
   });
 
   test("a textured mesh keeps its constant color", async () => {
-    await useDataStyleState().mutateStyle(MESH_6, {
+    await useRemoteDataStyleState().mutateStyle(MESH_6, {
       polygons: { coloring: { active: "textures", constant: GREEN, textures: {} } },
     });
 

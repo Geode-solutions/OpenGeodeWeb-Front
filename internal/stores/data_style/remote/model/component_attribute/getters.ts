@@ -19,7 +19,7 @@ type ComponentAttributeGetters = Pick<
 };
 
 // The attribute coloring of components, read from their style
-export function useComponentAttributeGetters({
+export function useRemoteComponentAttributeGetters({
   schema,
   element,
   coloring,

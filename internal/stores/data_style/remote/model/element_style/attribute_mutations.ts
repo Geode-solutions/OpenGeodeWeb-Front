@@ -5,7 +5,7 @@ import type {
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { ElementStyleMutation } from "./types";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
-import type { useElementStyleGetters } from "./getters";
+import type { useRemoteElementStyleGetters } from "./getters";
 
 interface ElementAttributeMutations {
   mutateVertexAttribute: (
@@ -21,8 +21,8 @@ interface ElementAttributeMutations {
 }
 
 // Stores the vertex attribute coloring of components
-export function useElementAttributeMutations(
-  getters: ReturnType<typeof useElementStyleGetters>,
+export function useRemoteElementAttributeMutations(
+  getters: ReturnType<typeof useRemoteElementStyleGetters>,
   mutateElement: ElementStyleMutation,
 ): ElementAttributeMutations {
   async function mutateVertexAttribute(

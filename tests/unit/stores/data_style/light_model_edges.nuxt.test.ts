@@ -3,12 +3,12 @@ import { LINE, MODEL_ID, SURFACE } from "@ogw_tests/unit/helpers/hybrid_detail";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { lightViewableAlongZ, useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerScene } from "@ogw_internal/stores/hybrid_viewer/scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useLightModelEdgesVisibility } from "@ogw_internal/stores/data_style/light/model/edges/visibility";
 import { useLightModelEdgesWidth } from "@ogw_internal/stores/data_style/light/model/edges/width";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 vi.mock(import("@ogw_internal/stores/hybrid_viewer/detail"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -42,7 +42,7 @@ describe("light model edges", () => {
   test("the model edges visibility shows the edges of the light actor", () => {
     const setEdgesVisibility = vi.spyOn(useHybridViewerStore(), "setEdgesVisibility");
 
-    useLightModelEdgesVisibility().setLightModelEdgesVisibility(MODEL_ID, true);
+    useLightModelEdgesVisibility().setModelEdgesLightVisibility(MODEL_ID, true);
 
     expect(setEdgesVisibility.mock.calls).toStrictEqual([[MODEL_ID, true]]);
   });
@@ -50,7 +50,7 @@ describe("light model edges", () => {
   test("the model edges width is the line width of the light actor", () => {
     const setLineWidth = vi.spyOn(useHybridViewerStore(), "setLineWidth");
 
-    useLightModelEdgesWidth().setLightModelEdgesWidth(MODEL_ID, WIDTH);
+    useLightModelEdgesWidth().setModelEdgesLightWidth(MODEL_ID, WIDTH);
 
     expect(setLineWidth.mock.calls).toStrictEqual([[MODEL_ID, WIDTH]]);
   });
@@ -58,25 +58,25 @@ describe("light model edges", () => {
   test("the light model edges visibility and width are the ones of the light actor", async () => {
     await useHybridViewerScene().addItem(MODEL_ID);
 
-    useLightModelEdgesVisibility().setLightModelEdgesVisibility(MODEL_ID, true);
-    useLightModelEdgesWidth().setLightModelEdgesWidth(MODEL_ID, WIDTH);
+    useLightModelEdgesVisibility().setModelEdgesLightVisibility(MODEL_ID, true);
+    useLightModelEdgesWidth().setModelEdgesLightWidth(MODEL_ID, WIDTH);
 
     expect([
-      useLightModelEdgesVisibility().lightModelEdgesVisibility(MODEL_ID),
-      useLightModelEdgesWidth().lightModelEdgesWidth(MODEL_ID),
+      useLightModelEdgesVisibility().modelEdgesLightVisibility(MODEL_ID),
+      useLightModelEdgesWidth().modelEdgesLightWidth(MODEL_ID),
     ]).toStrictEqual([true, WIDTH]);
   });
 
   test("a model enters the light view with its stored edges style", async () => {
-    await useDataStyleState().mutateStyle(EDGED_MODEL, {
+    await useRemoteDataStyleState().mutateStyle(EDGED_MODEL, {
       edges: { visibility: true, width: WIDTH },
     });
 
     await useHybridViewerScene().addItem(EDGED_MODEL);
 
     expect([
-      useLightModelEdgesVisibility().lightModelEdgesVisibility(EDGED_MODEL),
-      useLightModelEdgesWidth().lightModelEdgesWidth(EDGED_MODEL),
+      useLightModelEdgesVisibility().modelEdgesLightVisibility(EDGED_MODEL),
+      useLightModelEdgesWidth().modelEdgesLightWidth(EDGED_MODEL),
     ]).toStrictEqual([true, WIDTH]);
   });
 });

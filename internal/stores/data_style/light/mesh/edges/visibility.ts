@@ -6,12 +6,12 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 // The edges visibility is the visibility of a curve, whose main element they are; on other meshes it applies to
 // The edges drawn over them
 export function useLightMeshEdgesVisibility(): {
-  setLightMeshEdgesVisibility: (meshId: MeshId, visibility: Visibility) => void;
-  lightMeshEdgesVisibility: (meshId: MeshId) => Visibility | undefined;
+  setMeshEdgesLightVisibility: (meshId: MeshId, visibility: Visibility) => void;
+  meshEdgesLightVisibility: (meshId: MeshId) => Visibility | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
-  function setLightMeshEdgesVisibility(meshId: MeshId, visibility: Visibility): void {
+  function setMeshEdgesLightVisibility(meshId: MeshId, visibility: Visibility): void {
     if (meshMainElement(meshId) === "edges") {
       hybridViewerStore.setVisibility(meshId, visibility);
       return;
@@ -19,12 +19,12 @@ export function useLightMeshEdgesVisibility(): {
     hybridViewerStore.setEdgesVisibility(meshId, visibility);
   }
 
-  function lightMeshEdgesVisibility(meshId: MeshId): Visibility | undefined {
+  function meshEdgesLightVisibility(meshId: MeshId): Visibility | undefined {
     if (meshMainElement(meshId) === "edges") {
       return hybridViewerStore.visibility(meshId);
     }
     return hybridViewerStore.edgesVisibility(meshId);
   }
 
-  return { setLightMeshEdgesVisibility, lightMeshEdgesVisibility };
+  return { setMeshEdgesLightVisibility, meshEdgesLightVisibility };
 }

@@ -32,35 +32,35 @@ describe("mesh points", () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
       const coloringName = "constant";
-      const result = dataStyleStore.setMeshPointsActiveColoring(id, coloringName);
+      const result = dataStyleStore.setMeshPointsRemoteActiveColoring(id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.meshPointsActiveColoring(id)).toBe(coloringName);
+      expect(dataStyleStore.meshPointsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPointsColor().lightMeshPointsColor(id)).toStrictEqual(
-        lightRgb(dataStyleStore.meshPointsColor(id)),
+      expect(useLightMeshPointsColor().meshPointsLightColor(id)).toStrictEqual(
+        lightRgb(dataStyleStore.meshPointsRemoteColor(id)),
       );
     });
 
     test("coloring vertex", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      await dataStyleStore.setMeshPointsVertexAttributeName(id, default_vertex_attribute.name);
+      await dataStyleStore.setMeshPointsRemoteVertexAttributeName(id, default_vertex_attribute.name);
       const coloringName = "vertex";
-      const result = dataStyleStore.setMeshPointsActiveColoring(id, coloringName);
+      const result = dataStyleStore.setMeshPointsRemoteActiveColoring(id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.meshPointsActiveColoring(id)).toBe(coloringName);
+      expect(dataStyleStore.meshPointsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPointsColor().lightMeshPointsColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(useLightMeshPointsColor().meshPointsLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
   });
 });

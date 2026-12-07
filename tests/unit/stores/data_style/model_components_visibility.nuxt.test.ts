@@ -36,7 +36,7 @@ async function addModel(modelId: string, componentTypes: string[]): Promise<void
   });
 }
 
-describe("modelComponentsVisibility", () => {
+describe("modelComponentsRemoteVisibility", () => {
   setupActivePinia();
 
   beforeEach(async () => {
@@ -50,7 +50,7 @@ describe("modelComponentsVisibility", () => {
     const dataStyleStore = useDataStyleStore();
 
     await vi.waitFor(() => {
-      expect(dataStyleStore.modelComponentsVisibility(modelId)).toBe(true);
+      expect(dataStyleStore.modelComponentsRemoteVisibility(modelId)).toBe(true);
     });
   });
 
@@ -59,12 +59,12 @@ describe("modelComponentsVisibility", () => {
     await addModel(modelId, ["Corner", "Surface", "Surface"]);
     const dataStyleStore = useDataStyleStore();
     await vi.waitFor(() => {
-      expect(dataStyleStore.modelComponentsVisibility(modelId)).toBe(true);
+      expect(dataStyleStore.modelComponentsRemoteVisibility(modelId)).toBe(true);
     });
 
     getSharedState().updateComponentStyleCache(modelId, "Surface_2", { visibility: false });
 
-    expect(dataStyleStore.modelComponentsVisibility(modelId)).toBe(false);
+    expect(dataStyleStore.modelComponentsRemoteVisibility(modelId)).toBe(false);
   });
 
   test("hidden when the model has no component", async () => {
@@ -72,6 +72,6 @@ describe("modelComponentsVisibility", () => {
     await addModel(modelId, []);
     const dataStyleStore = useDataStyleStore();
 
-    expect(dataStyleStore.modelComponentsVisibility(modelId)).toBe(false);
+    expect(dataStyleStore.modelComponentsRemoteVisibility(modelId)).toBe(false);
   });
 });

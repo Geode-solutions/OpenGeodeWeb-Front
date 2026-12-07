@@ -16,22 +16,22 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 const schema = viewer_schemas.opengeodeweb_viewer.model.edges.width;
 
 export function useRemoteModelEdgesWidthStyle(): {
-  modelEdgesWidth: (modelId: ModelId) => EdgeWidth | undefined;
-  setModelEdgesWidth: (modelId: ModelId, width: EdgeWidth) => Promise<unknown>;
+  modelEdgesRemoteWidth: (modelId: ModelId) => EdgeWidth | undefined;
+  setModelEdgesRemoteWidth: (modelId: ModelId, width: EdgeWidth) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightModelEdgesWidth = useLightModelEdgesWidth();
+  const modelEdgesLightWidth = useLightModelEdgesWidth();
   const modelEdgesCommonStyle = useRemoteModelEdgesCommonStyle();
   const componentsEdgesStyles = EDGES_COMPONENT_TYPES.map((type) =>
     useRemoteModelComponentEdgesStyle(type),
   );
 
-  function modelEdgesWidth(modelId: ModelId): EdgeWidth | undefined {
+  function modelEdgesRemoteWidth(modelId: ModelId): EdgeWidth | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- edges style values are dynamically typed at runtime.
-    return modelEdgesCommonStyle.modelEdgesStyle(modelId).width as EdgeWidth | undefined;
+    return modelEdgesCommonStyle.modelEdgesRemoteStyle(modelId).width as EdgeWidth | undefined;
   }
 
-  async function setModelEdgesWidth(modelId: ModelId, width: EdgeWidth): Promise<unknown> {
+  async function setModelEdgesRemoteWidth(modelId: ModelId, width: EdgeWidth): Promise<unknown> {
     const params = { id: modelId, width };
     const result = await viewerStore.request(
       {
@@ -40,9 +40,9 @@ export function useRemoteModelEdgesWidthStyle(): {
       },
       {
         response_function: async () => {
-          lightModelEdgesWidth.setLightModelEdgesWidth(modelId, width);
+          modelEdgesLightWidth.setModelEdgesLightWidth(modelId, width);
           const [mutateResult] = await Promise.all([
-            modelEdgesCommonStyle.mutateModelEdgesStyle(modelId, { width }),
+            modelEdgesCommonStyle.mutateModelEdgesRemoteStyle(modelId, { width }),
             ...componentsEdgesStyles.map(async (edgesStyle) => {
               await edgesStyle.mutateStyledEdges(modelId, { width });
             }),
@@ -55,7 +55,7 @@ export function useRemoteModelEdgesWidthStyle(): {
   }
 
   return {
-    modelEdgesWidth,
-    setModelEdgesWidth,
+    modelEdgesRemoteWidth,
+    setModelEdgesRemoteWidth,
   };
 }

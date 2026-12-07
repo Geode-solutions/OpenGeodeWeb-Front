@@ -30,10 +30,10 @@ const {
 } = defineProps<Props>();
 
 const visibility = computed<Visibility>({
-  get: () => dataStyleStore.meshPolygonsVisibility(dataId),
+  get: () => dataStyleStore.meshPolygonsRemoteVisibility(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      dataStyleStore.setMeshPolygonsVisibility(meshId, newValue),
+      dataStyleStore.setMeshPolygonsRemoteVisibility(meshId, newValue),
     );
     hybridViewerStore.remoteRender();
   },

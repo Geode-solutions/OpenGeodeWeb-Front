@@ -32,60 +32,60 @@ interface Props {
 const { dataId } = defineProps<Props>();
 
 const coloringStyleKey = computed<ColoringType>({
-  get: () => dataStyleStore.meshPolyhedraActiveColoring(dataId),
+  get: () => dataStyleStore.meshPolyhedraRemoteActiveColoring(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      dataStyleStore.setMeshPolyhedraActiveColoring(meshId, newValue),
+      dataStyleStore.setMeshPolyhedraRemoteActiveColoring(meshId, newValue),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const color = useBatchStyleModel<ColorRGBA>(
   () => dataId,
-  (meshId) => dataStyleStore.meshPolyhedraColor(meshId) as ColorRGBA | undefined,
-  (meshId, value) => dataStyleStore.setMeshPolyhedraColor(meshId, value),
+  (meshId) => dataStyleStore.meshPolyhedraRemoteColor(meshId) as ColorRGBA | undefined,
+  (meshId, value) => dataStyleStore.setMeshPolyhedraRemoteColor(meshId, value),
 );
 const opacity = useBatchStyleModel<Opacity>(
   () => dataId,
-  (meshId) => dataStyleStore.meshPolyhedraOpacity(meshId),
-  (meshId, value) => dataStyleStore.setMeshPolyhedraOpacity(meshId, value),
+  (meshId) => dataStyleStore.meshPolyhedraRemoteOpacity(meshId),
+  (meshId, value) => dataStyleStore.setMeshPolyhedraRemoteOpacity(meshId, value),
 );
 const vertex_attribute_name = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.meshPolyhedraVertexAttributeName(dataId),
+  get: () => dataStyleStore.meshPolyhedraRemoteVertexAttributeName(dataId),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolyhedraVertexAttributeName(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshPolyhedraRemoteVertexAttributeName(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 
 const vertex_attribute_time_step = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.meshPolyhedraVertexAttributeTimeStep(dataId),
+  get: () => dataStyleStore.meshPolyhedraRemoteVertexAttributeTimeStep(dataId),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolyhedraVertexAttributeTimeStep(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshPolyhedraRemoteVertexAttributeTimeStep(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const vertex_attribute_item = computed<AttributeItem>({
-  get: () => dataStyleStore.meshPolyhedraVertexAttributeItem(dataId),
+  get: () => dataStyleStore.meshPolyhedraRemoteVertexAttributeItem(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolyhedraVertexAttributeItem(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshPolyhedraRemoteVertexAttributeItem(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const vertex_attribute_range = computed<AttributeRange>({
-  get: () => dataStyleStore.meshPolyhedraVertexAttributeRange(dataId),
+  get: () => dataStyleStore.meshPolyhedraRemoteVertexAttributeRange(dataId),
   set: async (newValue) => {
     const [minimum, maximum] = newValue;
     if (minimum === undefined || maximum === undefined) {
@@ -93,66 +93,66 @@ const vertex_attribute_range = computed<AttributeRange>({
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
       Promise.resolve(
-        dataStyleStore.setMeshPolyhedraVertexAttributeRange(meshId, minimum, maximum),
+        dataStyleStore.setMeshPolyhedraRemoteVertexAttributeRange(meshId, minimum, maximum),
       ),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const vertex_attribute_color_map = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.meshPolyhedraVertexAttributeColorMap(dataId),
+  get: () => dataStyleStore.meshPolyhedraRemoteVertexAttributeColorMap(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolyhedraVertexAttributeColorMap(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshPolyhedraRemoteVertexAttributeColorMap(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const vertex_attribute_no_data_color = computed<ColorRGBA>({
-  get: () => dataStyleStore.meshPolyhedraVertexAttributeNoDataColor(dataId),
+  get: () => dataStyleStore.meshPolyhedraRemoteVertexAttributeNoDataColor(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      dataStyleStore.setMeshPolyhedraVertexAttributeNoDataColor(meshId, newValue),
+      dataStyleStore.setMeshPolyhedraRemoteVertexAttributeNoDataColor(meshId, newValue),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const polyhedron_attribute_name = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.meshPolyhedraPolyhedronAttributeName(dataId),
+  get: () => dataStyleStore.meshPolyhedraRemotePolyhedronAttributeName(dataId),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolyhedraPolyhedronAttributeName(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeName(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 
 const polyhedron_attribute_time_step = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.meshPolyhedraPolyhedronAttributeTimeStep(dataId),
+  get: () => dataStyleStore.meshPolyhedraRemotePolyhedronAttributeTimeStep(dataId),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolyhedraPolyhedronAttributeTimeStep(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeTimeStep(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const polyhedron_attribute_item = computed<AttributeItem>({
-  get: () => dataStyleStore.meshPolyhedraPolyhedronAttributeItem(dataId),
+  get: () => dataStyleStore.meshPolyhedraRemotePolyhedronAttributeItem(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolyhedraPolyhedronAttributeItem(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeItem(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const polyhedron_attribute_range = computed<AttributeRange>({
-  get: () => dataStyleStore.meshPolyhedraPolyhedronAttributeRange(dataId),
+  get: () => dataStyleStore.meshPolyhedraRemotePolyhedronAttributeRange(dataId),
   set: async (newValue) => {
     const [minimum, maximum] = newValue;
     if (minimum === undefined || maximum === undefined) {
@@ -160,26 +160,26 @@ const polyhedron_attribute_range = computed<AttributeRange>({
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
       Promise.resolve(
-        dataStyleStore.setMeshPolyhedraPolyhedronAttributeRange(meshId, minimum, maximum),
+        dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeRange(meshId, minimum, maximum),
       ),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const polyhedron_attribute_color_map = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.meshPolyhedraPolyhedronAttributeColorMap(dataId),
+  get: () => dataStyleStore.meshPolyhedraRemotePolyhedronAttributeColorMap(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolyhedraPolyhedronAttributeColorMap(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeColorMap(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const polyhedron_attribute_no_data_color = computed<ColorRGBA>({
-  get: () => dataStyleStore.meshPolyhedraPolyhedronAttributeNoDataColor(dataId),
+  get: () => dataStyleStore.meshPolyhedraRemotePolyhedronAttributeNoDataColor(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      dataStyleStore.setMeshPolyhedraPolyhedronAttributeNoDataColor(meshId, newValue),
+      dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeNoDataColor(meshId, newValue),
     );
     hybridViewerStore.remoteRender();
   },
@@ -187,14 +187,14 @@ const polyhedron_attribute_no_data_color = computed<ColorRGBA>({
 
 async function setVertexAttributeRangesPerData(ranges: RangesPerData): Promise<void> {
   await applyRangesPerData(ranges, (meshId, minimum, maximum) =>
-    dataStyleStore.setMeshPolyhedraVertexAttributeRange(meshId, minimum, maximum),
+    dataStyleStore.setMeshPolyhedraRemoteVertexAttributeRange(meshId, minimum, maximum),
   );
   hybridViewerStore.remoteRender();
 }
 
 async function setPolyhedronAttributeRangesPerData(ranges: RangesPerData): Promise<void> {
   await applyRangesPerData(ranges, (meshId, minimum, maximum) =>
-    dataStyleStore.setMeshPolyhedraPolyhedronAttributeRange(meshId, minimum, maximum),
+    dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeRange(meshId, minimum, maximum),
   );
   hybridViewerStore.remoteRender();
 }

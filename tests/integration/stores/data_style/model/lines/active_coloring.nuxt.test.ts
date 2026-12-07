@@ -33,18 +33,18 @@ describe("model lines", () => {
       const line_ids = await dataStore.getLinesGeodeIds(id);
       const line_id = assertDefined(line_ids[0]);
       const coloringName = "constant";
-      const result = dataStyleStore.setModelComponentActiveColoring(id, line_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, line_id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.modelLineActiveColoring(id, line_id)).toBe(coloringName);
+      expect(dataStyleStore.modelLineRemoteActiveColoring(id, line_id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
-      expect(useLightModelTypeColor().lightModelComponentColor(id, line_id)).toStrictEqual(
-        lightRgb(dataStyleStore.modelLineColor(id, line_id)),
+      expect(useLightModelTypeColor().modelComponentLightColor(id, line_id)).toStrictEqual(
+        lightRgb(dataStyleStore.modelLineRemoteColor(id, line_id)),
       );
     });
 
@@ -54,19 +54,19 @@ describe("model lines", () => {
       const dataStore = useDataStore();
       const line_ids = await dataStore.getLinesGeodeIds(id);
       const line_id = assertDefined(line_ids[0]);
-      await dataStyleStore.setModelLinesVertexAttributeName(id, [line_id], "points");
+      await dataStyleStore.setModelLinesRemoteVertexAttributeName(id, [line_id], "points");
       const coloringName = "vertex";
-      const result = dataStyleStore.setModelComponentActiveColoring(id, line_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, line_id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.modelLineActiveColoring(id, line_id)).toBe(coloringName);
+      expect(dataStyleStore.modelLineRemoteActiveColoring(id, line_id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
-      expect(useLightModelTypeColor().lightModelComponentColor(id, line_id)).toStrictEqual(
+      expect(useLightModelTypeColor().modelComponentLightColor(id, line_id)).toStrictEqual(
         NO_DATA_RGB,
       );
     });
@@ -77,19 +77,19 @@ describe("model lines", () => {
       const dataStore = useDataStore();
       const line_ids = await dataStore.getLinesGeodeIds(id);
       const line_id = assertDefined(line_ids[0]);
-      await dataStyleStore.setModelLinesEdgeAttributeName(id, [line_id], "test_attribute");
+      await dataStyleStore.setModelLinesRemoteEdgeAttributeName(id, [line_id], "test_attribute");
       const coloringName = "edge";
-      const result = dataStyleStore.setModelComponentActiveColoring(id, line_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, line_id, coloringName);
 
       expect(result).toBeInstanceOf(Promise);
 
       await result;
 
-      expect(dataStyleStore.modelLineActiveColoring(id, line_id)).toBe(coloringName);
+      expect(dataStyleStore.modelLineRemoteActiveColoring(id, line_id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
-      expect(useLightModelTypeColor().lightModelComponentColor(id, line_id)).toStrictEqual(
+      expect(useLightModelTypeColor().modelComponentLightColor(id, line_id)).toStrictEqual(
         NO_DATA_RGB,
       );
     });

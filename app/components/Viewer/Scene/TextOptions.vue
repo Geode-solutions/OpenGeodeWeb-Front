@@ -24,7 +24,7 @@ const FONT_FAMILIES: { title: Title; value: SceneFontFamily }[] = [
 const textColor = computed<ColorRGBA>({
   get: () => dataStyleStore.sceneStyle.text.color,
   set: async (color) => {
-    await dataStyleStore.setSceneTextColor(color);
+    await dataStyleStore.setSceneRemoteTextColor(color);
     hybridViewerStore.remoteRender();
   },
 });
@@ -32,7 +32,7 @@ const textColor = computed<ColorRGBA>({
 const fontFamily = computed<SceneFontFamily>({
   get: () => dataStyleStore.sceneStyle.text.font_family,
   set: async (font_family) => {
-    await dataStyleStore.setSceneFontFamily(font_family);
+    await dataStyleStore.setSceneRemoteFontFamily(font_family);
     hybridViewerStore.remoteRender();
   },
 });

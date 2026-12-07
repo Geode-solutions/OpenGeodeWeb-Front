@@ -4,9 +4,9 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { lightViewableAlongZ, useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { MESH_ID } from "@ogw_tests/unit/helpers/hybrid_detail";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerScene } from "@ogw_internal/stores/hybrid_viewer/scene";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 vi.mock(import("@ogw_internal/stores/hybrid_viewer/detail"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -42,7 +42,7 @@ describe("hybrid scene mesh styles", () => {
   });
 
   test("a mesh is drawn with the color and opacity of its main element", async () => {
-    await useDataStyleState().mutateStyle(MESH_ID, {
+    await useRemoteDataStyleState().mutateStyle(MESH_ID, {
       polygons: { coloring: { constant: SEE_THROUGH_RED } },
     });
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
@@ -97,7 +97,7 @@ describe("hybrid scene mesh styles", () => {
   });
 
   test("a mesh built with visible points shows them in their color", async () => {
-    await useDataStyleState().mutateStyle(POINTED_MESH, {
+    await useRemoteDataStyleState().mutateStyle(POINTED_MESH, {
       polygons: {},
       points: { visibility: true, coloring: { constant: RED } },
     });
@@ -115,7 +115,7 @@ describe("hybrid scene mesh styles", () => {
   });
 
   test("a mesh built with visible edges draws them", async () => {
-    await useDataStyleState().mutateStyle(EDGED_MESH, {
+    await useRemoteDataStyleState().mutateStyle(EDGED_MESH, {
       polygons: {},
       edges: { visibility: true },
     });

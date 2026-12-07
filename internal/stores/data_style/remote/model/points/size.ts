@@ -16,22 +16,22 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 const schema = viewer_schemas.opengeodeweb_viewer.model.points.size;
 
 export function useRemoteModelPointsSizeStyle(): {
-  modelPointsSize: (modelId: ModelId) => PointSize | undefined;
-  setModelPointsSize: (modelId: ModelId, size: PointSize) => Promise<unknown>;
+  modelPointsRemoteSize: (modelId: ModelId) => PointSize | undefined;
+  setModelPointsRemoteSize: (modelId: ModelId, size: PointSize) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightModelPointsSize = useLightModelPointsSize();
+  const modelPointsLightSize = useLightModelPointsSize();
   const modelPointsCommonStyle = useRemoteModelPointsCommonStyle();
   const componentsPointsStyles = POINTS_COMPONENT_TYPES.map((type) =>
     useRemoteModelComponentPointsStyle(type),
   );
 
-  function modelPointsSize(modelId: ModelId): PointSize | undefined {
+  function modelPointsRemoteSize(modelId: ModelId): PointSize | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- points style values are dynamically typed at runtime.
-    return modelPointsCommonStyle.modelPointsStyle(modelId).size as PointSize | undefined;
+    return modelPointsCommonStyle.modelPointsRemoteStyle(modelId).size as PointSize | undefined;
   }
 
-  async function setModelPointsSize(modelId: ModelId, size: PointSize): Promise<unknown> {
+  async function setModelPointsRemoteSize(modelId: ModelId, size: PointSize): Promise<unknown> {
     const params = { id: modelId, size };
     const result = await viewerStore.request(
       {
@@ -40,9 +40,9 @@ export function useRemoteModelPointsSizeStyle(): {
       },
       {
         response_function: async () => {
-          lightModelPointsSize.setLightModelPointsSize(modelId, size);
+          modelPointsLightSize.setModelPointsLightSize(modelId, size);
           const [mutateResult] = await Promise.all([
-            modelPointsCommonStyle.mutateModelPointsStyle(modelId, { size }),
+            modelPointsCommonStyle.mutateModelPointsRemoteStyle(modelId, { size }),
             ...componentsPointsStyles.map(async (pointsStyle) => {
               await pointsStyle.mutateStyledPoints(modelId, { size });
             }),
@@ -55,7 +55,7 @@ export function useRemoteModelPointsSizeStyle(): {
   }
 
   return {
-    modelPointsSize,
-    setModelPointsSize,
+    modelPointsRemoteSize,
+    setModelPointsRemoteSize,
   };
 }

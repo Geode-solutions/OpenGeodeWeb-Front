@@ -4,19 +4,19 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The light parts of the components follow their visibility
 export function useLightModelTypeVisibility(): {
-  setLightModelComponentsVisibility: (
+  setModelComponentsLightVisibility: (
     modelId: ModelId,
     componentIds: ModelComponentId[],
     visibility: Visibility,
   ) => void;
-  lightModelComponentVisibility: (
+  modelComponentLightVisibility: (
     modelId: ModelId,
     componentId: ModelComponentId,
   ) => Visibility | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
-  function setLightModelComponentsVisibility(
+  function setModelComponentsLightVisibility(
     modelId: ModelId,
     componentIds: ModelComponentId[],
     visibility: Visibility,
@@ -24,12 +24,12 @@ export function useLightModelTypeVisibility(): {
     hybridViewerStore.setComponentsVisibility(modelId, componentIds, visibility);
   }
 
-  function lightModelComponentVisibility(
+  function modelComponentLightVisibility(
     modelId: ModelId,
     componentId: ModelComponentId,
   ): Visibility | undefined {
     return hybridViewerStore.componentVisibility(modelId, componentId);
   }
 
-  return { setLightModelComponentsVisibility, lightModelComponentVisibility };
+  return { setModelComponentsLightVisibility, modelComponentLightVisibility };
 }

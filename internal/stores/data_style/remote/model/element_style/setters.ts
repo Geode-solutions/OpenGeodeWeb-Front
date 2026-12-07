@@ -15,7 +15,7 @@ interface ElementStyleSetters {
 }
 
 // The element visibility, size and constant color of components
-export function useElementStyleSetters(
+export function useRemoteElementStyleSetters(
   { sizeKey, schemas }: ElementStyleConfig,
   requestElement: ElementStyleRequest,
 ): ElementStyleSetters {

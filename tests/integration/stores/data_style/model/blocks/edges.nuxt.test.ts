@@ -43,8 +43,8 @@ describe("model blocks edges", () => {
       const block_ids = await dataStore.getMeshComponentsViewerIds(id, block_geode_ids);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelBlocksEdgesVisibility(id, block_geode_ids, true);
-      await dataStyleStore.setModelBlocksEdgesWidth(id, block_geode_ids, EDGES_WIDTH);
+      await dataStyleStore.setModelBlocksEdgesRemoteVisibility(id, block_geode_ids, true);
+      await dataStyleStore.setModelBlocksEdgesRemoteWidth(id, block_geode_ids, EDGES_WIDTH);
       await sleep(SLEEP_MS);
 
       expect(spy).toHaveBeenCalledWith(
@@ -69,8 +69,8 @@ describe("model blocks edges", () => {
       );
 
       for (const block_geode_id of block_geode_ids) {
-        expect(dataStyleStore.modelBlockEdgesVisibility(id, block_geode_id)).toBe(true);
-        expect(dataStyleStore.modelBlockEdgesWidth(id, block_geode_id)).toBe(EDGES_WIDTH);
+        expect(dataStyleStore.modelBlockEdgesRemoteVisibility(id, block_geode_id)).toBe(true);
+        expect(dataStyleStore.modelBlockEdgesRemoteWidth(id, block_geode_id)).toBe(EDGES_WIDTH);
       }
 
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -89,7 +89,7 @@ describe("model blocks edges", () => {
       const color = { red: 255, green: 0, blue: 0, alpha: 0.5 };
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelBlocksEdgesColor(id, [block_geode_id], color);
+      await dataStyleStore.setModelBlocksEdgesRemoteColor(id, [block_geode_id], color);
       await sleep(SLEEP_MS);
 
       expect(spy).toHaveBeenCalledWith(
@@ -99,8 +99,8 @@ describe("model blocks edges", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.modelBlockEdgesColor(id, block_geode_id)).toStrictEqual(color);
-      expect(dataStyleStore.modelBlockEdgesActiveColoring(id, block_geode_id)).toBe("constant");
+      expect(dataStyleStore.modelBlockEdgesRemoteColor(id, block_geode_id)).toStrictEqual(color);
+      expect(dataStyleStore.modelBlockEdgesRemoteActiveColoring(id, block_geode_id)).toBe("constant");
     },
     TEST_TIMEOUT_MS,
   );
@@ -115,11 +115,11 @@ describe("model blocks edges", () => {
       const block_ids = await dataStore.getMeshComponentsViewerIds(id, blockGeodeIds);
       const name = "points";
       const colorMap = "batlow";
-      await dataStyleStore.setModelBlocksEdgesVertexAttributeName(id, blockGeodeIds, name);
-      await dataStyleStore.setModelBlocksEdgesVertexAttributeColorMap(id, blockGeodeIds, colorMap);
+      await dataStyleStore.setModelBlocksEdgesRemoteVertexAttributeName(id, blockGeodeIds, name);
+      await dataStyleStore.setModelBlocksEdgesRemoteVertexAttributeColorMap(id, blockGeodeIds, colorMap);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelBlocksEdgesVertexAttributeRange(
+      await dataStyleStore.setModelBlocksEdgesRemoteVertexAttributeRange(
         id,
         blockGeodeIds,
         MINIMUM_RANGE,
@@ -147,8 +147,8 @@ describe("model blocks edges", () => {
 
       const block_geode_id = firstElement(blockGeodeIds);
 
-      expect(dataStyleStore.modelBlockEdgesActiveColoring(id, block_geode_id)).toBe("vertex");
-      expect(dataStyleStore.modelBlockEdgesVertexAttributeName(id, block_geode_id)).toBe(name);
+      expect(dataStyleStore.modelBlockEdgesRemoteActiveColoring(id, block_geode_id)).toBe("vertex");
+      expect(dataStyleStore.modelBlockEdgesRemoteVertexAttributeName(id, block_geode_id)).toBe(name);
     },
     TEST_TIMEOUT_MS,
   );

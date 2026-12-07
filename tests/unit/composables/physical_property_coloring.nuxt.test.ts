@@ -26,10 +26,10 @@ vi.mock(import("@ogw_front/stores/data") as Promise<unknown>, () => ({
 }));
 vi.mock(import("@ogw_front/stores/data_style") as Promise<unknown>, () => ({
   useDataStyleStore: (): Record<string, unknown> => ({
-    modelBlockActiveColoring: (): string => style.activeColoring,
-    modelBlocksPolyhedronAttributeName: (): string => style.attributeName,
-    setModelBlocksPolyhedronAttribute: setAttribute,
-    setModelBlocksActiveColoring: setActiveColoring,
+    modelBlockRemoteActiveColoring: (): string => style.activeColoring,
+    modelBlocksRemotePolyhedronAttributeName: (): string => style.attributeName,
+    setModelBlocksRemotePolyhedronAttribute: setAttribute,
+    setModelBlocksRemoteActiveColoring: setActiveColoring,
   }),
 }));
 vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, () => ({

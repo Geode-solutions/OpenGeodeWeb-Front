@@ -31,7 +31,7 @@ describe("mesh points", () => {
       const viewerStore = useViewerStore();
       const size = 20;
       const spy = vi.spyOn(viewerStore, "request");
-      const result = dataStyleStore.setMeshPointsSize(id, size);
+      const result = dataStyleStore.setMeshPointsRemoteSize(id, size);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -46,7 +46,7 @@ describe("mesh points", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.meshPointsSize(id)).toBe(size);
+      expect(dataStyleStore.meshPointsRemoteSize(id)).toBe(size);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -54,10 +54,10 @@ describe("mesh points", () => {
       const size = 20;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setPointSize");
 
-      await useDataStyleStore().setMeshPointsSize(id, size);
+      await useDataStyleStore().setMeshPointsRemoteSize(id, size);
 
       expect(lightSpy).toHaveBeenCalledWith(id, size);
-      expect(useLightMeshPointsSize().lightMeshPointsSize(id)).toBe(size);
+      expect(useLightMeshPointsSize().meshPointsLightSize(id)).toBe(size);
     });
   });
 });

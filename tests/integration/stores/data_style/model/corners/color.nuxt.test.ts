@@ -40,7 +40,7 @@ describe("model corners", () => {
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      const result = dataStyleStore.setModelCornersColor(id, corner_ids, color);
+      const result = dataStyleStore.setModelCornersRemoteColor(id, corner_ids, color);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -58,7 +58,7 @@ describe("model corners", () => {
       );
 
       for (const corner_id of corner_ids) {
-        expect(dataStyleStore.modelCornerColor(id, corner_id)).toStrictEqual(color);
+        expect(dataStyleStore.modelCornerRemoteColor(id, corner_id)).toStrictEqual(color);
       }
 
       expect(viewerStore.status).toBe(Status.CONNECTED);
@@ -70,11 +70,11 @@ describe("model corners", () => {
       const color = { red: 0, green: 255, blue: 0, alpha: 1 };
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsColors");
 
-      await useDataStyleStore().setModelCornersColor(id, cornerIds, color);
+      await useDataStyleStore().setModelCornersRemoteColor(id, cornerIds, color);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, expect.objectContaining({ [cornerId]: color }));
-      expect(useLightModelTypeColor().lightModelComponentColor(id, cornerId)).toStrictEqual(
+      expect(useLightModelTypeColor().modelComponentLightColor(id, cornerId)).toStrictEqual(
         lightRgb(color),
       );
     });

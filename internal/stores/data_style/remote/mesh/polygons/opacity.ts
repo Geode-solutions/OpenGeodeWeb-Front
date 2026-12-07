@@ -13,21 +13,21 @@ const schema = viewer_schemas.opengeodeweb_viewer.mesh.polygons.opacity;
 
 // The opacity is the constant color alpha, the viewer applies it whatever the coloring
 export function useRemoteMeshPolygonsOpacityStyle(): {
-  meshPolygonsOpacity: (meshId: MeshId) => Opacity | undefined;
-  setMeshPolygonsOpacity: (meshId: MeshId, opacity: Opacity) => Promise<unknown>;
+  meshPolygonsRemoteOpacity: (meshId: MeshId) => Opacity | undefined;
+  setMeshPolygonsRemoteOpacity: (meshId: MeshId, opacity: Opacity) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshPolygonsOpacity = useLightMeshPolygonsOpacity();
+  const meshPolygonsLightOpacity = useLightMeshPolygonsOpacity();
   const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle();
 
-  function meshPolygonsConstantColor(meshId: MeshId): ColorRGBA | undefined {
+  function meshPolygonsRemoteConstantColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return meshPolygonsCommonStyle.meshPolygonsColoring(meshId).constant as ColorRGBA | undefined;
+    return meshPolygonsCommonStyle.meshPolygonsRemoteColoring(meshId).constant as ColorRGBA | undefined;
   }
-  function meshPolygonsOpacity(meshId: MeshId): Opacity | undefined {
-    return meshPolygonsConstantColor(meshId)?.alpha;
+  function meshPolygonsRemoteOpacity(meshId: MeshId): Opacity | undefined {
+    return meshPolygonsRemoteConstantColor(meshId)?.alpha;
   }
-  async function setMeshPolygonsOpacity(meshId: MeshId, opacity: Opacity): Promise<unknown> {
+  async function setMeshPolygonsRemoteOpacity(meshId: MeshId, opacity: Opacity): Promise<unknown> {
     const params = { id: meshId, opacity };
     const result = await viewerStore.request(
       {
@@ -36,12 +36,12 @@ export function useRemoteMeshPolygonsOpacityStyle(): {
       },
       {
         response_function: async () => {
-          lightMeshPolygonsOpacity.setLightMeshPolygonsOpacity(meshId, opacity);
-          const color = meshPolygonsConstantColor(meshId);
+          meshPolygonsLightOpacity.setMeshPolygonsLightOpacity(meshId, opacity);
+          const color = meshPolygonsRemoteConstantColor(meshId);
           if (color === undefined) {
             return undefined;
           }
-          const mutateResult = await meshPolygonsCommonStyle.mutateMeshPolygonsColoring(meshId, {
+          const mutateResult = await meshPolygonsCommonStyle.mutateMeshPolygonsRemoteColoring(meshId, {
             constant: { ...color, alpha: opacity },
           });
           return mutateResult;
@@ -52,7 +52,7 @@ export function useRemoteMeshPolygonsOpacityStyle(): {
   }
 
   return {
-    meshPolygonsOpacity,
-    setMeshPolygonsOpacity,
+    meshPolygonsRemoteOpacity,
+    setMeshPolygonsRemoteOpacity,
   };
 }

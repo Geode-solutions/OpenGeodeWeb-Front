@@ -39,7 +39,7 @@ describe("image", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.imageVisibility(id)).toBe(visibility);
+      expect(dataStyleStore.imageRemoteVisibility(id)).toBe(visibility);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -50,7 +50,7 @@ describe("image", () => {
       await useDataStyleStore().setVisibility(id, visibility);
 
       expect(lightSpy).toHaveBeenCalledWith(id, visibility);
-      expect(useLightImageVisibility().lightImageVisibility(id)).toBe(visibility);
+      expect(useLightImageVisibility().imageLightVisibility(id)).toBe(visibility);
     });
   });
 });

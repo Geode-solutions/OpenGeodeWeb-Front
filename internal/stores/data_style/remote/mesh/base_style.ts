@@ -7,27 +7,27 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 import { useLightMeshBase } from "@ogw_internal/stores/data_style/light/mesh/base_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 // Local constants
 const meshSchemas = viewer_schemas.opengeodeweb_viewer.mesh;
 
 interface MeshBaseStyle {
-  meshVisibility: (meshId: MeshId) => Visibility | undefined;
-  setMeshVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
-  meshColor: (meshId: MeshId) => ColorRGBA | undefined;
-  setMeshColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
+  meshRemoteVisibility: (meshId: MeshId) => Visibility | undefined;
+  setMeshRemoteVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
+  meshRemoteColor: (meshId: MeshId) => ColorRGBA | undefined;
+  setMeshRemoteColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 }
 
 export function useRemoteMeshBaseStyle(): MeshBaseStyle {
   const viewerStore = useViewerStore();
   const lightMeshBase = useLightMeshBase();
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useRemoteDataStyleState();
 
-  function meshVisibility(meshId: MeshId): Visibility | undefined {
+  function meshRemoteVisibility(meshId: MeshId): Visibility | undefined {
     return dataStyleState.getStyle(meshId).visibility;
   }
-  async function setMeshVisibility(meshId: MeshId, visibility: Visibility): Promise<unknown> {
+  async function setMeshRemoteVisibility(meshId: MeshId, visibility: Visibility): Promise<unknown> {
     const schema = meshSchemas.visibility;
     const params = { id: meshId, visibility };
     const result = await viewerStore.request(
@@ -37,7 +37,7 @@ export function useRemoteMeshBaseStyle(): MeshBaseStyle {
       },
       {
         response_function: async () => {
-          lightMeshBase.setLightMeshVisibility(meshId, visibility);
+          lightMeshBase.setMeshLightVisibility(meshId, visibility);
           const mutatedId = await dataStyleState.mutateStyle(meshId, { visibility });
           return mutatedId;
         },
@@ -46,12 +46,12 @@ export function useRemoteMeshBaseStyle(): MeshBaseStyle {
     return result;
   }
 
-  function meshColor(meshId: MeshId): ColorRGBA | undefined {
+  function meshRemoteColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- color shape is defined by the data style schema.
     return dataStyleState.getStyle(meshId).color as ColorRGBA | undefined;
   }
 
-  async function setMeshColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
+  async function setMeshRemoteColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
     const schema = meshSchemas.color;
     const params = { id: meshId, color };
     const result = await viewerStore.request(
@@ -61,7 +61,7 @@ export function useRemoteMeshBaseStyle(): MeshBaseStyle {
       },
       {
         response_function: async () => {
-          lightMeshBase.setLightMeshColor(meshId, color);
+          lightMeshBase.setMeshLightColor(meshId, color);
           const mutatedId = await dataStyleState.mutateStyle(meshId, { color });
           return mutatedId;
         },
@@ -70,5 +70,5 @@ export function useRemoteMeshBaseStyle(): MeshBaseStyle {
     return result;
   }
 
-  return { meshVisibility, setMeshVisibility, meshColor, setMeshColor };
+  return { meshRemoteVisibility, setMeshRemoteVisibility, meshRemoteColor, setMeshRemoteColor };
 }

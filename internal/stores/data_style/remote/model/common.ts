@@ -1,9 +1,9 @@
 import type { ColorRGBA, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import {
   type ComponentStyleUpdate,
-  useModelComponentStyleMutations,
-  useModelComponentsPerComponentStyleMutation,
-  useModelComponentsStyleMutation,
+  useRemoteModelComponentStyleMutations,
+  useRemoteModelComponentsPerComponentStyleMutation,
+  useRemoteModelComponentsStyleMutation,
 } from "./common_mutations";
 import type { ModelColorSchema, ModelVisibilitySchema } from "./common_schemas";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
@@ -20,7 +20,7 @@ interface UseModelCommonStyleReturn {
     componentId: ModelComponentId,
     values: StyleValues,
   ) => Promise<unknown>;
-  mutateModelComponentTypeStyle: (
+  mutateModelComponentTypeRemoteStyle: (
     modelId: ModelId,
     type: ModelComponentType,
     values: StyleValues,
@@ -34,7 +34,7 @@ interface UseModelCommonStyleReturn {
     modelId: ModelId,
     componentUpdates: ComponentStyleUpdate[],
   ) => Promise<void>;
-  setModelTypeColor: (
+  setModelTypeRemoteColor: (
     modelId: ModelId,
     componentIds: ModelComponentId[],
     color: ColorRGBA | undefined,
@@ -42,7 +42,7 @@ interface UseModelCommonStyleReturn {
     activeColoring?: ColoringType,
     collectionId?: GeodeId,
   ) => Promise<unknown>;
-  setModelTypeVisibility: (
+  setModelTypeRemoteVisibility: (
     modelId: ModelId,
     componentIds: ModelComponentId[],
     visibility: Visibility,
@@ -51,17 +51,17 @@ interface UseModelCommonStyleReturn {
 }
 
 export function useRemoteModelCommonStyle(): UseModelCommonStyleReturn {
-  const { mutateComponentStyle, mutateModelComponentTypeStyle } = useModelComponentStyleMutations();
-  const { mutateComponentStyles } = useModelComponentsStyleMutation();
-  const { bulkMutateComponentStylesPerComponent } = useModelComponentsPerComponentStyleMutation();
-  const { setModelTypeColor } = useRemoteModelTypeColor();
-  const { setModelTypeVisibility } = useRemoteModelTypeVisibility();
+  const { mutateComponentStyle, mutateModelComponentTypeRemoteStyle } = useRemoteModelComponentStyleMutations();
+  const { mutateComponentStyles } = useRemoteModelComponentsStyleMutation();
+  const { bulkMutateComponentStylesPerComponent } = useRemoteModelComponentsPerComponentStyleMutation();
+  const { setModelTypeRemoteColor } = useRemoteModelTypeColor();
+  const { setModelTypeRemoteVisibility } = useRemoteModelTypeVisibility();
   return {
     mutateComponentStyle,
-    mutateModelComponentTypeStyle,
+    mutateModelComponentTypeRemoteStyle,
     mutateComponentStyles,
     bulkMutateComponentStylesPerComponent,
-    setModelTypeColor,
-    setModelTypeVisibility,
+    setModelTypeRemoteColor,
+    setModelTypeRemoteVisibility,
   };
 }

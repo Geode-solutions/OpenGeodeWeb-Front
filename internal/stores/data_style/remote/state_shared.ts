@@ -43,7 +43,7 @@ interface SharedState {
     componentIds: readonly ModelComponentId[],
     styleValues: StyleValues,
   ) => void;
-  updateModelComponentTypeStyleCache: (
+  updateModelComponentTypeRemoteStyleCache: (
     modelId: ModelId,
     componentType: ModelComponentType,
     styleValues: StyleValues,
@@ -171,7 +171,7 @@ function getSharedState(): SharedState {
     componentStyles.value = updatedComponentStyles;
   }
 
-  function updateModelComponentTypeStyleCache(
+  function updateModelComponentTypeRemoteStyleCache(
     modelId: ModelId,
     componentType: ModelComponentType,
     styleValues: StyleValues,
@@ -195,7 +195,7 @@ function getSharedState(): SharedState {
     updateComponentStyleCache,
     bulkUpdateComponentStyleCache,
     bulkUpdateComponentStylesCache,
-    updateModelComponentTypeStyleCache,
+    updateModelComponentTypeRemoteStyleCache,
     updateStyleCache,
   };
 

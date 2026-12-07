@@ -15,18 +15,18 @@ const schema = viewer_schemas.opengeodeweb_viewer.mesh.polygons.color;
 export function useRemoteMeshPolygonsColorStyle(): ReturnType<
   typeof useRemoteMeshPolygonsOpacityStyle
 > & {
-  meshPolygonsColor: (meshId: MeshId) => ColorRGBA | undefined;
-  setMeshPolygonsColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
+  meshPolygonsRemoteColor: (meshId: MeshId) => ColorRGBA | undefined;
+  setMeshPolygonsRemoteColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshPolygonsColor = useLightMeshPolygonsColor();
+  const meshPolygonsLightColor = useLightMeshPolygonsColor();
   const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle();
 
-  function meshPolygonsColor(meshId: MeshId): ColorRGBA | undefined {
+  function meshPolygonsRemoteColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return meshPolygonsCommonStyle.meshPolygonsColoring(meshId).constant as ColorRGBA | undefined;
+    return meshPolygonsCommonStyle.meshPolygonsRemoteColoring(meshId).constant as ColorRGBA | undefined;
   }
-  async function setMeshPolygonsColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
+  async function setMeshPolygonsRemoteColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
     const params = { id: meshId, color };
     const result = await viewerStore.request(
       {
@@ -35,8 +35,8 @@ export function useRemoteMeshPolygonsColorStyle(): ReturnType<
       },
       {
         response_function: async () => {
-          lightMeshPolygonsColor.setLightMeshPolygonsColor(meshId, color);
-          const mutateResult = await meshPolygonsCommonStyle.mutateMeshPolygonsColoring(meshId, {
+          meshPolygonsLightColor.setMeshPolygonsLightColor(meshId, color);
+          const mutateResult = await meshPolygonsCommonStyle.mutateMeshPolygonsRemoteColoring(meshId, {
             constant: color,
           });
           return mutateResult;
@@ -47,8 +47,8 @@ export function useRemoteMeshPolygonsColorStyle(): ReturnType<
   }
 
   return {
-    meshPolygonsColor,
-    setMeshPolygonsColor,
+    meshPolygonsRemoteColor,
+    setMeshPolygonsRemoteColor,
     ...useRemoteMeshPolygonsOpacityStyle(),
   };
 }

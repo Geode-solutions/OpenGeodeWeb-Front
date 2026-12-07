@@ -34,7 +34,7 @@ describe("model edges", () => {
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      const result = dataStyleStore.setModelEdgesVisibility(id, visibility);
+      const result = dataStyleStore.setModelEdgesRemoteVisibility(id, visibility);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -50,7 +50,7 @@ describe("model edges", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.modelEdgesVisibility(id)).toBe(visibility);
+      expect(dataStyleStore.modelEdgesRemoteVisibility(id)).toBe(visibility);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -58,11 +58,11 @@ describe("model edges", () => {
       const visibility = true;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setEdgesVisibility");
 
-      await useDataStyleStore().setModelEdgesVisibility(id, visibility);
+      await useDataStyleStore().setModelEdgesRemoteVisibility(id, visibility);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, visibility);
-      expect(useLightModelEdgesVisibility().lightModelEdgesVisibility(id)).toBe(visibility);
+      expect(useLightModelEdgesVisibility().modelEdgesLightVisibility(id)).toBe(visibility);
     });
   });
 });

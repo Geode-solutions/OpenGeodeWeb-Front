@@ -12,8 +12,8 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.apply_textures;
 
 export function useRemoteMeshCellsTexturesStyle(): {
-  meshCellsTextures: (meshId: MeshId) => MeshApplyTexturesParams["textures"] | undefined;
-  setMeshCellsTextures: (
+  meshCellsRemoteTextures: (meshId: MeshId) => MeshApplyTexturesParams["textures"] | undefined;
+  setMeshCellsRemoteTextures: (
     meshId: MeshId,
     textures: MeshApplyTexturesParams["textures"],
   ) => Promise<unknown>;
@@ -21,13 +21,13 @@ export function useRemoteMeshCellsTexturesStyle(): {
   const viewerStore = useViewerStore();
   const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
 
-  function meshCellsTextures(meshId: MeshId): MeshApplyTexturesParams["textures"] | undefined {
+  function meshCellsRemoteTextures(meshId: MeshId): MeshApplyTexturesParams["textures"] | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- textures shape is defined by the data style schema.
-    return meshCellsCommonStyle.meshCellsColoring(meshId).textures as
+    return meshCellsCommonStyle.meshCellsRemoteColoring(meshId).textures as
       | MeshApplyTexturesParams["textures"]
       | undefined;
   }
-  async function setMeshCellsTextures(
+  async function setMeshCellsRemoteTextures(
     meshId: MeshId,
     textures: MeshApplyTexturesParams["textures"],
   ): Promise<unknown> {
@@ -39,7 +39,7 @@ export function useRemoteMeshCellsTexturesStyle(): {
       },
       {
         response_function: async () => {
-          const mutateResult = await meshCellsCommonStyle.mutateMeshCellsStyle(meshId, {
+          const mutateResult = await meshCellsCommonStyle.mutateMeshCellsRemoteStyle(meshId, {
             coloring: { textures },
           });
           return mutateResult;
@@ -50,7 +50,7 @@ export function useRemoteMeshCellsTexturesStyle(): {
   }
 
   return {
-    meshCellsTextures,
-    setMeshCellsTextures,
+    meshCellsRemoteTextures,
+    setMeshCellsRemoteTextures,
   };
 }

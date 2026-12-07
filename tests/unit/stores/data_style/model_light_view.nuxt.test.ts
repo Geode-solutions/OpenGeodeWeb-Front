@@ -38,7 +38,7 @@ describe("model style changes reach the light view", () => {
       .mockReturnValue();
     viewerResponse = { colors: [] };
 
-    await useRemoteModelCommonStyle().setModelTypeColor(
+    await useRemoteModelCommonStyle().setModelTypeRemoteColor(
       MODEL_ID,
       [SURFACE],
       RED,
@@ -59,7 +59,7 @@ describe("model style changes reach the light view", () => {
       ],
     };
 
-    await useRemoteModelCommonStyle().setModelTypeColor(
+    await useRemoteModelCommonStyle().setModelTypeRemoteColor(
       MODEL_ID,
       [SURFACE, LINE],
       undefined,
@@ -76,7 +76,7 @@ describe("model style changes reach the light view", () => {
   test("a model points size resizes the model's light corners", async () => {
     const setPointSize = vi.spyOn(useHybridViewerStore(), "setPointSize").mockReturnValue();
 
-    await useRemoteModelPointsSizeStyle().setModelPointsSize(MODEL_ID, POINT_SIZE);
+    await useRemoteModelPointsSizeStyle().setModelPointsRemoteSize(MODEL_ID, POINT_SIZE);
 
     expect(setPointSize.mock.calls).toStrictEqual([[MODEL_ID, POINT_SIZE]]);
   });

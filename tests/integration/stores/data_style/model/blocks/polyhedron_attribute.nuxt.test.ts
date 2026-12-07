@@ -34,7 +34,7 @@ describe("model blocks", () => {
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      const result = dataStyleStore.setModelBlocksPolyhedronAttributeName(
+      const result = dataStyleStore.setModelBlocksRemotePolyhedronAttributeName(
         id,
         blockIds,
         "test_attribute",
@@ -49,7 +49,7 @@ describe("model blocks", () => {
       expect(spy).not.toHaveBeenCalled();
 
       for (const block_id of blockIds) {
-        expect(dataStyleStore.modelBlocksPolyhedronAttributeName(id, block_id)).toBe(
+        expect(dataStyleStore.modelBlocksRemotePolyhedronAttributeName(id, block_id)).toBe(
           "test_attribute",
         );
       }
@@ -65,14 +65,14 @@ describe("model blocks", () => {
       const block_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, blockIds);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelBlocksPolyhedronAttributeName(id, blockIds, "test_attribute");
-      await dataStyleStore.setModelBlocksPolyhedronAttributeRange(
+      await dataStyleStore.setModelBlocksRemotePolyhedronAttributeName(id, blockIds, "test_attribute");
+      await dataStyleStore.setModelBlocksRemotePolyhedronAttributeRange(
         id,
         blockIds,
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       );
-      await dataStyleStore.setModelBlocksPolyhedronAttributeColorMap(id, blockIds, "budaS");
+      await dataStyleStore.setModelBlocksRemotePolyhedronAttributeColorMap(id, blockIds, "budaS");
       await sleep(SLEEP_MS);
       const lastCall = assertDefined(spy.mock.calls.at(-1));
 
@@ -96,17 +96,17 @@ describe("model blocks", () => {
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
-      await dataStyleStore.setModelBlocksPolyhedronAttributeName(
+      await dataStyleStore.setModelBlocksRemotePolyhedronAttributeName(
         id,
         blockIds,
         "tetrahedron_vertices",
       );
-      await dataStyleStore.setModelBlocksPolyhedronAttributeItem(id, blockIds, 2);
+      await dataStyleStore.setModelBlocksRemotePolyhedronAttributeItem(id, blockIds, 2);
 
-      expect(dataStyleStore.modelBlocksPolyhedronAttributeName(id, block_id)).toBe(
+      expect(dataStyleStore.modelBlocksRemotePolyhedronAttributeName(id, block_id)).toBe(
         "tetrahedron_vertices",
       );
-      expect(dataStyleStore.modelBlocksPolyhedronAttributeItem(id, block_id)).toBe(2);
+      expect(dataStyleStore.modelBlocksRemotePolyhedronAttributeItem(id, block_id)).toBe(2);
     });
 
     test("stored configs 2 - set range and colormap", async () => {
@@ -114,20 +114,20 @@ describe("model blocks", () => {
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
-      await dataStyleStore.setModelBlocksPolyhedronAttributeRange(
+      await dataStyleStore.setModelBlocksRemotePolyhedronAttributeRange(
         id,
         blockIds,
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       );
-      await dataStyleStore.setModelBlocksPolyhedronAttributeColorMap(id, blockIds, "budaS");
+      await dataStyleStore.setModelBlocksRemotePolyhedronAttributeColorMap(id, blockIds, "budaS");
       await sleep(SLEEP_MS);
 
-      expect(dataStyleStore.modelBlocksPolyhedronAttributeRange(id, block_id)).toStrictEqual([
+      expect(dataStyleStore.modelBlocksRemotePolyhedronAttributeRange(id, block_id)).toStrictEqual([
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       ]);
-      expect(dataStyleStore.modelBlocksPolyhedronAttributeColorMap(id, block_id)).toBe("budaS");
+      expect(dataStyleStore.modelBlocksRemotePolyhedronAttributeColorMap(id, block_id)).toBe("budaS");
     });
 
     test("stored configs 3 - select tetrahedron_adjacents", async () => {
@@ -135,17 +135,17 @@ describe("model blocks", () => {
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
-      await dataStyleStore.setModelBlocksPolyhedronAttributeName(
+      await dataStyleStore.setModelBlocksRemotePolyhedronAttributeName(
         id,
         blockIds,
         "tetrahedron_adjacents",
       );
-      await dataStyleStore.setModelBlocksPolyhedronAttributeItem(id, blockIds, 0);
+      await dataStyleStore.setModelBlocksRemotePolyhedronAttributeItem(id, blockIds, 0);
 
-      expect(dataStyleStore.modelBlocksPolyhedronAttributeName(id, block_id)).toBe(
+      expect(dataStyleStore.modelBlocksRemotePolyhedronAttributeName(id, block_id)).toBe(
         "tetrahedron_adjacents",
       );
-      expect(dataStyleStore.modelBlocksPolyhedronAttributeItem(id, block_id)).toBe(0);
+      expect(dataStyleStore.modelBlocksRemotePolyhedronAttributeItem(id, block_id)).toBe(0);
     });
 
     test("stored configs 4 - switch back to tetrahedron_vertices and verify restoration", async () => {
@@ -153,21 +153,21 @@ describe("model blocks", () => {
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
-      await dataStyleStore.setModelBlocksPolyhedronAttributeName(
+      await dataStyleStore.setModelBlocksRemotePolyhedronAttributeName(
         id,
         blockIds,
         "tetrahedron_vertices",
       );
 
-      expect(dataStyleStore.modelBlocksPolyhedronAttributeName(id, block_id)).toBe(
+      expect(dataStyleStore.modelBlocksRemotePolyhedronAttributeName(id, block_id)).toBe(
         "tetrahedron_vertices",
       );
-      expect(dataStyleStore.modelBlocksPolyhedronAttributeItem(id, block_id)).toBe(2);
-      expect(dataStyleStore.modelBlocksPolyhedronAttributeRange(id, block_id)).toStrictEqual([
+      expect(dataStyleStore.modelBlocksRemotePolyhedronAttributeItem(id, block_id)).toBe(2);
+      expect(dataStyleStore.modelBlocksRemotePolyhedronAttributeRange(id, block_id)).toStrictEqual([
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       ]);
-      expect(dataStyleStore.modelBlocksPolyhedronAttributeColorMap(id, block_id)).toBe("budaS");
+      expect(dataStyleStore.modelBlocksRemotePolyhedronAttributeColorMap(id, block_id)).toBe("budaS");
     });
   });
 });

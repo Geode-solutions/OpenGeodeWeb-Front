@@ -1,42 +1,42 @@
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 export function useRemoteMeshPolyhedraCommonStyle(): {
-  meshPolyhedraStyle: (meshId: MeshId) => StyleValues;
-  meshPolyhedraColoring: (meshId: MeshId) => StyleValues;
-  mutateMeshPolyhedraStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
-  mutateMeshPolyhedraColoring: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  meshPolyhedraRemoteStyle: (meshId: MeshId) => StyleValues;
+  meshPolyhedraRemoteColoring: (meshId: MeshId) => StyleValues;
+  mutateMeshPolyhedraRemoteStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  mutateMeshPolyhedraRemoteColoring: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
 } {
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useRemoteDataStyleState();
 
-  async function mutateMeshPolyhedraStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+  async function mutateMeshPolyhedraRemoteStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await dataStyleState.mutateStyle(meshId, {
       polyhedra: values,
     });
     return result;
   }
 
-  function meshPolyhedraStyle(meshId: MeshId): StyleValues {
+  function meshPolyhedraRemoteStyle(meshId: MeshId): StyleValues {
     return dataStyleState.getStyle(meshId).polyhedra ?? {};
   }
 
-  function meshPolyhedraColoring(meshId: MeshId): StyleValues {
+  function meshPolyhedraRemoteColoring(meshId: MeshId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
-    return meshPolyhedraStyle(meshId).coloring as StyleValues;
+    return meshPolyhedraRemoteStyle(meshId).coloring as StyleValues;
   }
 
-  async function mutateMeshPolyhedraColoring(meshId: MeshId, values: StyleValues): Promise<MeshId> {
-    const result = await mutateMeshPolyhedraStyle(meshId, {
+  async function mutateMeshPolyhedraRemoteColoring(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+    const result = await mutateMeshPolyhedraRemoteStyle(meshId, {
       coloring: values,
     });
     return result;
   }
 
   return {
-    meshPolyhedraStyle,
-    meshPolyhedraColoring,
-    mutateMeshPolyhedraStyle,
-    mutateMeshPolyhedraColoring,
+    meshPolyhedraRemoteStyle,
+    meshPolyhedraRemoteColoring,
+    mutateMeshPolyhedraRemoteStyle,
+    mutateMeshPolyhedraRemoteColoring,
   };
 }

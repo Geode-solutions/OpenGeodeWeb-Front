@@ -4,18 +4,18 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The light view shows the scene background color too
 export function useLightScene(): {
-  setLightSceneBackgroundColor: (color: ColorRGBA) => Promise<void>;
-  lightSceneBackgroundColor: () => ColorRGB | undefined;
+  setSceneLightBackgroundColor: (color: ColorRGBA) => Promise<void>;
+  sceneLightBackgroundColor: () => ColorRGB | undefined;
 } {
   const hybridViewerStore = useHybridViewerStore();
 
-  async function setLightSceneBackgroundColor(color: ColorRGBA): Promise<void> {
+  async function setSceneLightBackgroundColor(color: ColorRGBA): Promise<void> {
     await hybridViewerStore.setBackgroundColor(toViewerColor(color));
   }
 
-  function lightSceneBackgroundColor(): ColorRGB | undefined {
+  function sceneLightBackgroundColor(): ColorRGB | undefined {
     return hybridViewerStore.backgroundColor();
   }
 
-  return { setLightSceneBackgroundColor, lightSceneBackgroundColor };
+  return { setSceneLightBackgroundColor, sceneLightBackgroundColor };
 }

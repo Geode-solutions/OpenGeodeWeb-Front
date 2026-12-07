@@ -16,9 +16,9 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 // Local imports
 import {
-  useMeshEdgesVertexAttributeConfig,
-  useMeshEdgesVertexAttributeConfigValues,
-  useMeshEdgesVertexAttributeConfigWriter,
+  useRemoteMeshEdgesVertexAttributeConfig,
+  useRemoteMeshEdgesVertexAttributeConfigValues,
+  useRemoteMeshEdgesVertexAttributeConfigWriter,
 } from "./vertex_config";
 import type { UseMeshEdgesVertexAttributeStyleReturn } from "./vertex_attribute";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
@@ -36,27 +36,27 @@ function useRemoteMeshEdgesVertexAttributeStyle(): UseMeshEdgesVertexAttributeSt
     useRemoteAttributeTimeStepStyle();
   const viewerStore = useViewerStore();
   const {
-    meshEdgesVertexAttribute,
-    meshEdgesVertexAttributeName,
-    meshEdgesVertexAttributeLastItem,
-    meshEdgesVertexAttributeItem,
-    meshEdgesVertexAttributeStoredConfig,
-  } = useMeshEdgesVertexAttributeConfig();
+    meshEdgesRemoteVertexAttribute,
+    meshEdgesRemoteVertexAttributeName,
+    meshEdgesRemoteVertexAttributeLastItem,
+    meshEdgesRemoteVertexAttributeItem,
+    meshEdgesRemoteVertexAttributeStoredConfig,
+  } = useRemoteMeshEdgesVertexAttributeConfig();
   const {
-    meshEdgesVertexAttributeRange,
-    meshEdgesVertexAttributeColorMap,
-    meshEdgesVertexAttributeNoDataColor,
-  } = useMeshEdgesVertexAttributeConfigValues();
-  const { mutateMeshEdgesVertexStyle, setMeshEdgesVertexAttributeStoredConfig } =
-    useMeshEdgesVertexAttributeConfigWriter();
-  function meshEdgesVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
+    meshEdgesRemoteVertexAttributeRange,
+    meshEdgesRemoteVertexAttributeColorMap,
+    meshEdgesRemoteVertexAttributeNoDataColor,
+  } = useRemoteMeshEdgesVertexAttributeConfigValues();
+  const { mutateMeshEdgesRemoteVertexStyle, setMeshEdgesRemoteVertexAttributeStoredConfig } =
+    useRemoteMeshEdgesVertexAttributeConfigWriter();
+  function meshEdgesRemoteVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
       attributeNamesSchema.$id,
-      meshEdgesVertexAttribute(meshId).name,
+      meshEdgesRemoteVertexAttribute(meshId).name,
     );
   }
-  async function setMeshEdgesVertexAttribute(
+  async function setMeshEdgesRemoteVertexAttribute(
     meshId: MeshId,
     {
       name,
@@ -67,11 +67,11 @@ function useRemoteMeshEdgesVertexAttributeStyle(): UseMeshEdgesVertexAttributeSt
       no_data_color = DEFAULT_NO_DATA_COLOR,
     }: ValidAttributeInput,
   ): Promise<unknown> {
-    await mutateMeshEdgesVertexStyle(meshId, {
+    await mutateMeshEdgesRemoteVertexStyle(meshId, {
       name,
       item,
     });
-    await setMeshEdgesVertexAttributeStoredConfig(meshId, name, item, {
+    await setMeshEdgesRemoteVertexAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
       colorMap,
@@ -94,9 +94,9 @@ function useRemoteMeshEdgesVertexAttributeStyle(): UseMeshEdgesVertexAttributeSt
     });
   }
   async function applyVertexAttribute(meshId: MeshId): Promise<unknown> {
-    const name = meshEdgesVertexAttributeName(meshId);
-    const item = meshEdgesVertexAttributeItem(meshId);
-    const storedConfig = meshEdgesVertexAttributeStoredConfig(meshId, name, item);
+    const name = meshEdgesRemoteVertexAttributeName(meshId);
+    const item = meshEdgesRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshEdgesRemoteVertexAttributeStoredConfig(meshId, name, item);
     const attribute = {
       name,
       item,
@@ -106,94 +106,94 @@ function useRemoteMeshEdgesVertexAttributeStyle(): UseMeshEdgesVertexAttributeSt
       no_data_color: storedConfig.no_data_color,
     };
     if (isAttributeValid(attribute)) {
-      const result = await setMeshEdgesVertexAttribute(meshId, attribute);
+      const result = await setMeshEdgesRemoteVertexAttribute(meshId, attribute);
       return result;
     }
     return undefined;
   }
-  async function setMeshEdgesVertexAttributeName(
+  async function setMeshEdgesRemoteVertexAttributeName(
     meshId: MeshId,
     name: AttributeName,
   ): Promise<unknown> {
-    const item = meshEdgesVertexAttributeLastItem(meshId, name);
-    await mutateMeshEdgesVertexStyle(meshId, {
+    const item = meshEdgesRemoteVertexAttributeLastItem(meshId, name);
+    await mutateMeshEdgesRemoteVertexStyle(meshId, {
       name,
       item,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshEdgesVertexAttributeItem(
+  async function setMeshEdgesRemoteVertexAttributeItem(
     meshId: MeshId,
     item: AttributeItem,
   ): Promise<unknown> {
-    await mutateMeshEdgesVertexStyle(meshId, {
+    await mutateMeshEdgesRemoteVertexStyle(meshId, {
       item,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshEdgesVertexAttributeTimeStep(
+  async function setMeshEdgesRemoteVertexAttributeTimeStep(
     meshId: MeshId,
     timeStep: AttributeTimeStep,
   ): Promise<unknown> {
-    const name = meshEdgesVertexAttributeName(meshId);
+    const name = meshEdgesRemoteVertexAttributeName(meshId);
     if (name === undefined) {
       return undefined;
     }
     await setAttributeTimeStep(meshId, attributeNamesSchema.$id, name, timeStep);
     return applyVertexAttribute(meshId);
   }
-  async function setMeshEdgesVertexAttributeRange(
+  async function setMeshEdgesRemoteVertexAttributeRange(
     meshId: MeshId,
     minimum: AttributeRangeMinimum,
     maximum: AttributeRangeMaximum,
   ): Promise<unknown> {
-    const name = meshEdgesVertexAttributeName(meshId);
-    const item = meshEdgesVertexAttributeItem(meshId);
-    await setMeshEdgesVertexAttributeStoredConfig(meshId, name, item, {
+    const name = meshEdgesRemoteVertexAttributeName(meshId);
+    const item = meshEdgesRemoteVertexAttributeItem(meshId);
+    await setMeshEdgesRemoteVertexAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshEdgesVertexAttributeColorMap(
+  async function setMeshEdgesRemoteVertexAttributeColorMap(
     meshId: MeshId,
     colorMap: AttributeColorMap,
   ): Promise<unknown> {
-    const name = meshEdgesVertexAttributeName(meshId);
-    const item = meshEdgesVertexAttributeItem(meshId);
-    await setMeshEdgesVertexAttributeStoredConfig(meshId, name, item, {
+    const name = meshEdgesRemoteVertexAttributeName(meshId);
+    const item = meshEdgesRemoteVertexAttributeItem(meshId);
+    await setMeshEdgesRemoteVertexAttributeStoredConfig(meshId, name, item, {
       colorMap,
     });
     return applyVertexAttribute(meshId);
   }
-  async function setMeshEdgesVertexAttributeNoDataColor(
+  async function setMeshEdgesRemoteVertexAttributeNoDataColor(
     meshId: MeshId,
     no_data_color: ColorRGBA,
   ): Promise<unknown> {
-    const name = meshEdgesVertexAttributeName(meshId);
-    const item = meshEdgesVertexAttributeItem(meshId);
-    const storedConfig = meshEdgesVertexAttributeStoredConfig(meshId, name, item);
-    await setMeshEdgesVertexAttributeStoredConfig(meshId, name, item, {
+    const name = meshEdgesRemoteVertexAttributeName(meshId);
+    const item = meshEdgesRemoteVertexAttributeItem(meshId);
+    const storedConfig = meshEdgesRemoteVertexAttributeStoredConfig(meshId, name, item);
+    await setMeshEdgesRemoteVertexAttributeStoredConfig(meshId, name, item, {
       ...storedConfig,
       no_data_color,
     });
     return applyVertexAttribute(meshId);
   }
   return {
-    meshEdgesVertexAttributeName,
-    meshEdgesVertexAttributeTimeStep,
-    setMeshEdgesVertexAttributeTimeStep,
-    meshEdgesVertexAttributeItem,
-    meshEdgesVertexAttributeRange,
-    meshEdgesVertexAttributeColorMap,
-    meshEdgesVertexAttributeStoredConfig,
-    setMeshEdgesVertexAttribute,
-    setMeshEdgesVertexAttributeName,
-    setMeshEdgesVertexAttributeItem,
-    setMeshEdgesVertexAttributeRange,
-    setMeshEdgesVertexAttributeColorMap,
-    meshEdgesVertexAttributeNoDataColor,
-    setMeshEdgesVertexAttributeNoDataColor,
+    meshEdgesRemoteVertexAttributeName,
+    meshEdgesRemoteVertexAttributeTimeStep,
+    setMeshEdgesRemoteVertexAttributeTimeStep,
+    meshEdgesRemoteVertexAttributeItem,
+    meshEdgesRemoteVertexAttributeRange,
+    meshEdgesRemoteVertexAttributeColorMap,
+    meshEdgesRemoteVertexAttributeStoredConfig,
+    setMeshEdgesRemoteVertexAttribute,
+    setMeshEdgesRemoteVertexAttributeName,
+    setMeshEdgesRemoteVertexAttributeItem,
+    setMeshEdgesRemoteVertexAttributeRange,
+    setMeshEdgesRemoteVertexAttributeColorMap,
+    meshEdgesRemoteVertexAttributeNoDataColor,
+    setMeshEdgesRemoteVertexAttributeNoDataColor,
   };
 }
 export { useRemoteMeshEdgesVertexAttributeStyle };

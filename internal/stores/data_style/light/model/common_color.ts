@@ -6,16 +6,16 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The light parts of the components take the colors the viewer applied, all at once (one render)
 export function useLightModelTypeColor(): {
-  setLightModelComponentsColor: (
+  setModelComponentsLightColor: (
     modelId: ModelId,
     componentIds: ModelComponentId[],
     color: ColorRGBA,
   ) => void;
-  setLightModelComponentsColors: (
+  setModelComponentsLightColors: (
     modelId: ModelId,
     colors: ResponseOf<ModelColorSchema>["colors"],
   ) => void;
-  lightModelComponentColor: (
+  modelComponentLightColor: (
     modelId: ModelId,
     componentId: ModelComponentId,
   ) => ColorRGB | undefined;
@@ -23,7 +23,7 @@ export function useLightModelTypeColor(): {
   const hybridViewerStore = useHybridViewerStore();
 
   // One constant color for every component
-  function setLightModelComponentsColor(
+  function setModelComponentsLightColor(
     modelId: ModelId,
     componentIds: ModelComponentId[],
     color: ColorRGBA,
@@ -35,7 +35,7 @@ export function useLightModelTypeColor(): {
   }
 
   // One color per component, e.g. random colors
-  function setLightModelComponentsColors(
+  function setModelComponentsLightColors(
     modelId: ModelId,
     colors: ResponseOf<ModelColorSchema>["colors"],
   ): void {
@@ -47,12 +47,12 @@ export function useLightModelTypeColor(): {
     );
   }
 
-  function lightModelComponentColor(
+  function modelComponentLightColor(
     modelId: ModelId,
     componentId: ModelComponentId,
   ): ColorRGB | undefined {
     return hybridViewerStore.componentColor(modelId, componentId);
   }
 
-  return { setLightModelComponentsColor, setLightModelComponentsColors, lightModelComponentColor };
+  return { setModelComponentsLightColor, setModelComponentsLightColors, modelComponentLightColor };
 }

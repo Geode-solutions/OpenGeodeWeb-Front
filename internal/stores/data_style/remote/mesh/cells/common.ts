@@ -1,51 +1,51 @@
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 export function useRemoteMeshCellsCommonStyle(): {
-  meshCellsStyle: (meshId: MeshId) => StyleValues;
-  meshCellsColoring: (meshId: MeshId) => StyleValues;
-  mutateMeshCellsStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
-  mutateMeshCellsColoring: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
-  mutateMeshCellsCellStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  meshCellsRemoteStyle: (meshId: MeshId) => StyleValues;
+  meshCellsRemoteColoring: (meshId: MeshId) => StyleValues;
+  mutateMeshCellsRemoteStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  mutateMeshCellsRemoteColoring: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  mutateMeshCellsRemoteCellStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
 } {
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useRemoteDataStyleState();
 
-  async function mutateMeshCellsStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+  async function mutateMeshCellsRemoteStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await dataStyleState.mutateStyle(meshId, {
       cells: values,
     });
     return result;
   }
 
-  function meshCellsStyle(meshId: MeshId): StyleValues {
+  function meshCellsRemoteStyle(meshId: MeshId): StyleValues {
     return dataStyleState.getStyle(meshId).cells ?? {};
   }
 
-  function meshCellsColoring(meshId: MeshId): StyleValues {
+  function meshCellsRemoteColoring(meshId: MeshId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
-    return meshCellsStyle(meshId).coloring as StyleValues;
+    return meshCellsRemoteStyle(meshId).coloring as StyleValues;
   }
 
-  async function mutateMeshCellsColoring(meshId: MeshId, values: StyleValues): Promise<MeshId> {
-    const result = await mutateMeshCellsStyle(meshId, {
+  async function mutateMeshCellsRemoteColoring(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+    const result = await mutateMeshCellsRemoteStyle(meshId, {
       coloring: values,
     });
     return result;
   }
 
-  async function mutateMeshCellsCellStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
-    const result = await mutateMeshCellsColoring(meshId, {
+  async function mutateMeshCellsRemoteCellStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+    const result = await mutateMeshCellsRemoteColoring(meshId, {
       cell: values,
     });
     return result;
   }
 
   return {
-    meshCellsStyle,
-    meshCellsColoring,
-    mutateMeshCellsStyle,
-    mutateMeshCellsColoring,
-    mutateMeshCellsCellStyle,
+    meshCellsRemoteStyle,
+    meshCellsRemoteColoring,
+    mutateMeshCellsRemoteStyle,
+    mutateMeshCellsRemoteColoring,
+    mutateMeshCellsRemoteCellStyle,
   };
 }

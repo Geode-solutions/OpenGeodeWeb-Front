@@ -31,7 +31,7 @@ describe("mesh edges", () => {
       const viewerStore = useViewerStore();
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
-      const result = dataStyleStore.setMeshEdgesColor(id, color);
+      const result = dataStyleStore.setMeshEdgesRemoteColor(id, color);
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -46,7 +46,7 @@ describe("mesh edges", () => {
           response_function: expect.any(Function),
         },
       );
-      expect(dataStyleStore.meshEdgesColor(id)).toStrictEqual(color);
+      expect(dataStyleStore.meshEdgesRemoteColor(id)).toStrictEqual(color);
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -55,10 +55,10 @@ describe("mesh edges", () => {
       const color = { red: 0, green: 255, blue: 0, alpha: 1 };
       const setMeshColor = vi.spyOn(useHybridViewerStore(), "setMeshColor");
 
-      await useDataStyleStore().setMeshEdgesColor(id, color);
+      await useDataStyleStore().setMeshEdgesRemoteColor(id, color);
 
       expect(setMeshColor).toHaveBeenCalledWith(id, color);
-      expect(useLightMeshEdgesColor().lightMeshEdgesColor(id)).toStrictEqual({
+      expect(useLightMeshEdgesColor().meshEdgesLightColor(id)).toStrictEqual({
         red: color.red,
         green: color.green,
         blue: color.blue,

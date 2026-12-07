@@ -37,7 +37,7 @@ describe("mesh edges", () => {
           maximum: range[1],
           colorMap: "batlow",
         };
-        await dataStyleStore.setMeshEdgesEdgeAttribute(id, edge_attribute);
+        await dataStyleStore.setMeshEdgesRemoteEdgeAttribute(id, edge_attribute);
         const schema = mesh_edges_schemas.attribute.edge.attribute;
         const points = getRGBPointsFromPreset(edge_attribute.colorMap);
         const params = {
@@ -51,47 +51,47 @@ describe("mesh edges", () => {
         };
 
         expect(spy).toHaveBeenCalledWith({ schema, params });
-        expect(dataStyleStore.meshEdgesEdgeAttributeName(id)).toBe(edge_attribute.name);
+        expect(dataStyleStore.meshEdgesRemoteEdgeAttributeName(id)).toBe(edge_attribute.name);
         expect(viewerStore.status).toBe(Status.CONNECTED);
       });
 
       test("stored configs 1 - select attribute edges and item 2", async () => {
         const dataStyleStore = useDataStyleStore();
         const edge_attribute = { name: "edges", item: 2 };
-        await dataStyleStore.setMeshEdgesEdgeAttributeName(id, edge_attribute.name);
-        await dataStyleStore.setMeshEdgesEdgeAttributeItem(id, edge_attribute.item);
+        await dataStyleStore.setMeshEdgesRemoteEdgeAttributeName(id, edge_attribute.name);
+        await dataStyleStore.setMeshEdgesRemoteEdgeAttributeItem(id, edge_attribute.item);
 
-        expect(dataStyleStore.meshEdgesEdgeAttributeName(id)).toBe(edge_attribute.name);
-        expect(dataStyleStore.meshEdgesEdgeAttributeItem(id)).toBe(edge_attribute.item);
+        expect(dataStyleStore.meshEdgesRemoteEdgeAttributeName(id)).toBe(edge_attribute.name);
+        expect(dataStyleStore.meshEdgesRemoteEdgeAttributeItem(id)).toBe(edge_attribute.item);
       });
 
       test("stored configs 2 - set range and colormap", async () => {
         const dataStyleStore = useDataStyleStore();
-        await dataStyleStore.setMeshEdgesEdgeAttributeRange(id, range[0], range[1]);
-        await dataStyleStore.setMeshEdgesEdgeAttributeColorMap(id, "budaS");
+        await dataStyleStore.setMeshEdgesRemoteEdgeAttributeRange(id, range[0], range[1]);
+        await dataStyleStore.setMeshEdgesRemoteEdgeAttributeColorMap(id, "budaS");
 
-        expect(dataStyleStore.meshEdgesEdgeAttributeRange(id)).toStrictEqual(range);
-        expect(dataStyleStore.meshEdgesEdgeAttributeColorMap(id)).toBe("budaS");
+        expect(dataStyleStore.meshEdgesRemoteEdgeAttributeRange(id)).toStrictEqual(range);
+        expect(dataStyleStore.meshEdgesRemoteEdgeAttributeColorMap(id)).toBe("budaS");
       });
 
       test("stored configs 3 - select cycle_id", async () => {
         const dataStyleStore = useDataStyleStore();
-        await dataStyleStore.setMeshEdgesEdgeAttributeName(id, "cycle_id");
-        await dataStyleStore.setMeshEdgesEdgeAttributeItem(id, 0);
+        await dataStyleStore.setMeshEdgesRemoteEdgeAttributeName(id, "cycle_id");
+        await dataStyleStore.setMeshEdgesRemoteEdgeAttributeItem(id, 0);
 
-        expect(dataStyleStore.meshEdgesEdgeAttributeName(id)).toBe("cycle_id");
-        expect(dataStyleStore.meshEdgesEdgeAttributeItem(id)).toBe(0);
+        expect(dataStyleStore.meshEdgesRemoteEdgeAttributeName(id)).toBe("cycle_id");
+        expect(dataStyleStore.meshEdgesRemoteEdgeAttributeItem(id)).toBe(0);
       });
 
       test("stored configs 4 - switch back to edges and verify restoration", async () => {
         const dataStyleStore = useDataStyleStore();
         const edge_attribute = { name: "edges", item: 2 };
-        await dataStyleStore.setMeshEdgesEdgeAttributeName(id, edge_attribute.name);
+        await dataStyleStore.setMeshEdgesRemoteEdgeAttributeName(id, edge_attribute.name);
 
-        expect(dataStyleStore.meshEdgesEdgeAttributeName(id)).toBe(edge_attribute.name);
-        expect(dataStyleStore.meshEdgesEdgeAttributeItem(id)).toBe(edge_attribute.item);
-        expect(dataStyleStore.meshEdgesEdgeAttributeRange(id)).toStrictEqual(range);
-        expect(dataStyleStore.meshEdgesEdgeAttributeColorMap(id)).toBe("budaS");
+        expect(dataStyleStore.meshEdgesRemoteEdgeAttributeName(id)).toBe(edge_attribute.name);
+        expect(dataStyleStore.meshEdgesRemoteEdgeAttributeItem(id)).toBe(edge_attribute.item);
+        expect(dataStyleStore.meshEdgesRemoteEdgeAttributeRange(id)).toStrictEqual(range);
+        expect(dataStyleStore.meshEdgesRemoteEdgeAttributeColorMap(id)).toBe("budaS");
       });
     });
   });

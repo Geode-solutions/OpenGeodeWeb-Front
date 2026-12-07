@@ -13,21 +13,21 @@ const schema = viewer_schemas.opengeodeweb_viewer.mesh.points.opacity;
 
 // The opacity is the constant color alpha, the viewer applies it whatever the coloring
 export function useRemoteMeshPointsOpacityStyle(): {
-  meshPointsOpacity: (meshId: MeshId) => Opacity | undefined;
-  setMeshPointsOpacity: (meshId: MeshId, opacity: Opacity) => Promise<unknown>;
+  meshPointsRemoteOpacity: (meshId: MeshId) => Opacity | undefined;
+  setMeshPointsRemoteOpacity: (meshId: MeshId, opacity: Opacity) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshPointsOpacity = useLightMeshPointsOpacity();
+  const meshPointsLightOpacity = useLightMeshPointsOpacity();
   const meshPointsCommonStyle = useRemoteMeshPointsCommonStyle();
 
-  function meshPointsConstantColor(meshId: MeshId): ColorRGBA | undefined {
+  function meshPointsRemoteConstantColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return meshPointsCommonStyle.meshPointsColoring(meshId).constant as ColorRGBA | undefined;
+    return meshPointsCommonStyle.meshPointsRemoteColoring(meshId).constant as ColorRGBA | undefined;
   }
-  function meshPointsOpacity(meshId: MeshId): Opacity | undefined {
-    return meshPointsConstantColor(meshId)?.alpha;
+  function meshPointsRemoteOpacity(meshId: MeshId): Opacity | undefined {
+    return meshPointsRemoteConstantColor(meshId)?.alpha;
   }
-  async function setMeshPointsOpacity(meshId: MeshId, opacity: Opacity): Promise<unknown> {
+  async function setMeshPointsRemoteOpacity(meshId: MeshId, opacity: Opacity): Promise<unknown> {
     const params = { id: meshId, opacity };
     const result = await viewerStore.request(
       {
@@ -36,12 +36,12 @@ export function useRemoteMeshPointsOpacityStyle(): {
       },
       {
         response_function: async () => {
-          lightMeshPointsOpacity.setLightMeshPointsOpacity(meshId, opacity);
-          const color = meshPointsConstantColor(meshId);
+          meshPointsLightOpacity.setMeshPointsLightOpacity(meshId, opacity);
+          const color = meshPointsRemoteConstantColor(meshId);
           if (color === undefined) {
             return undefined;
           }
-          const mutateResult = await meshPointsCommonStyle.mutateMeshPointsColoring(meshId, {
+          const mutateResult = await meshPointsCommonStyle.mutateMeshPointsRemoteColoring(meshId, {
             constant: { ...color, alpha: opacity },
           });
           return mutateResult;
@@ -52,7 +52,7 @@ export function useRemoteMeshPointsOpacityStyle(): {
   }
 
   return {
-    meshPointsOpacity,
-    setMeshPointsOpacity,
+    meshPointsRemoteOpacity,
+    setMeshPointsRemoteOpacity,
   };
 }

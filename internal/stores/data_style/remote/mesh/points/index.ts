@@ -24,29 +24,29 @@ function handleMeshPointsVertexColoring(
   meshId: MeshId,
   vertexAttributeStyle: ReturnType<typeof useRemoteMeshPointsVertexAttributeStyle>,
 ): Promise<unknown> | undefined {
-  const name = vertexAttributeStyle.meshPointsVertexAttributeName(meshId);
-  const item = vertexAttributeStyle.meshPointsVertexAttributeItem(meshId);
-  const [minimum, maximum] = vertexAttributeStyle.meshPointsVertexAttributeRange(meshId);
-  const colorMap = vertexAttributeStyle.meshPointsVertexAttributeColorMap(meshId);
-  const no_data_color = vertexAttributeStyle.meshPointsVertexAttributeNoDataColor(meshId);
+  const name = vertexAttributeStyle.meshPointsRemoteVertexAttributeName(meshId);
+  const item = vertexAttributeStyle.meshPointsRemoteVertexAttributeItem(meshId);
+  const [minimum, maximum] = vertexAttributeStyle.meshPointsRemoteVertexAttributeRange(meshId);
+  const colorMap = vertexAttributeStyle.meshPointsRemoteVertexAttributeColorMap(meshId);
+  const no_data_color = vertexAttributeStyle.meshPointsRemoteVertexAttributeNoDataColor(meshId);
   const vertex_attribute = { name, item, minimum, maximum, colorMap, no_data_color };
   if (!isAttributeValid(vertex_attribute)) {
     return undefined;
   }
-  return vertexAttributeStyle.setMeshPointsVertexAttribute(meshId, vertex_attribute);
+  return vertexAttributeStyle.setMeshPointsRemoteVertexAttribute(meshId, vertex_attribute);
 }
 
-async function applyMeshPointsActiveColoring(
+async function applyMeshPointsRemoteActiveColoring(
   meshId: MeshId,
   type: ColoringType | undefined,
   deps: MeshPointsActiveColoringDeps,
 ): Promise<unknown> {
-  await deps.commonStyle.mutateMeshPointsStyle(meshId, {
+  await deps.commonStyle.mutateMeshPointsRemoteStyle(meshId, {
     coloring: { active: type },
   });
   if (type === "constant") {
-    const result = await whenDefined(deps.colorStyle.meshPointsColor(meshId), async (value) => {
-      const applied = await deps.colorStyle.setMeshPointsColor(meshId, value);
+    const result = await whenDefined(deps.colorStyle.meshPointsRemoteColor(meshId), async (value) => {
+      const applied = await deps.colorStyle.setMeshPointsRemoteColor(meshId, value);
       return applied;
     });
     return result;
@@ -58,23 +58,23 @@ async function applyMeshPointsActiveColoring(
   throw new Error(`Unknown mesh points coloring type: ${type}`);
 }
 
-async function setMeshPointsActiveColoring(
+async function setMeshPointsRemoteActiveColoring(
   meshId: MeshId,
   type: ColoringType | undefined,
   deps: MeshPointsActiveColoringDeps,
 ): Promise<unknown> {
-  const result = await applyMeshPointsActiveColoring(meshId, type, deps);
+  const result = await applyMeshPointsRemoteActiveColoring(meshId, type, deps);
   if (type !== "constant") {
     // Attribute and textures colorings keep the actor opacity: restore the stored one
-    await whenDefined(deps.colorStyle.meshPointsOpacity(meshId), async (value) => {
-      const applied = await deps.colorStyle.setMeshPointsOpacity(meshId, value);
+    await whenDefined(deps.colorStyle.meshPointsRemoteOpacity(meshId), async (value) => {
+      const applied = await deps.colorStyle.setMeshPointsRemoteOpacity(meshId, value);
       return applied;
     });
   }
   return result;
 }
 
-async function applyMeshPointsStyle(
+async function applyMeshPointsRemoteStyle(
   meshId: MeshId,
   visibilityStyle: ReturnType<typeof useRemoteMeshPointsVisibilityStyle>,
   sizeStyle: ReturnType<typeof useRemoteMeshPointsSizeStyle>,
@@ -82,24 +82,24 @@ async function applyMeshPointsStyle(
   deps: MeshPointsActiveColoringDeps,
 ): Promise<unknown[]> {
   const result = await Promise.all([
-    whenDefined(visibilityStyle.meshPointsVisibility(meshId), async (value) => {
-      const applied = await visibilityStyle.setMeshPointsVisibility(meshId, value);
+    whenDefined(visibilityStyle.meshPointsRemoteVisibility(meshId), async (value) => {
+      const applied = await visibilityStyle.setMeshPointsRemoteVisibility(meshId, value);
       return applied;
     }),
-    whenDefined(sizeStyle.meshPointsSize(meshId), async (value) => {
-      const applied = await sizeStyle.setMeshPointsSize(meshId, value);
+    whenDefined(sizeStyle.meshPointsRemoteSize(meshId), async (value) => {
+      const applied = await sizeStyle.setMeshPointsRemoteSize(meshId, value);
       return applied;
     }),
-    setMeshPointsActiveColoring(meshId, activeColoringType, deps),
+    setMeshPointsRemoteActiveColoring(meshId, activeColoringType, deps),
   ]);
   return result;
 }
 
 type UseMeshPointsStyleReturn = ReturnType<typeof useRemoteMeshPointsCommonStyle> & {
-  meshPointsColoring: (meshId: MeshId) => StyleValues;
-  meshPointsActiveColoring: (meshId: MeshId) => ColoringType | undefined;
-  setMeshPointsActiveColoring: (meshId: MeshId, type: ColoringType | undefined) => Promise<unknown>;
-  applyMeshPointsStyle: (meshId: MeshId) => Promise<unknown[]>;
+  meshPointsRemoteColoring: (meshId: MeshId) => StyleValues;
+  meshPointsRemoteActiveColoring: (meshId: MeshId) => ColoringType | undefined;
+  setMeshPointsRemoteActiveColoring: (meshId: MeshId, type: ColoringType | undefined) => Promise<unknown>;
+  applyMeshPointsRemoteStyle: (meshId: MeshId) => Promise<unknown[]>;
 } & ReturnType<typeof useRemoteMeshPointsVisibilityStyle> &
   ReturnType<typeof useRemoteMeshPointsColorStyle> &
   ReturnType<typeof useRemoteMeshPointsSizeStyle> &
@@ -107,7 +107,7 @@ type UseMeshPointsStyleReturn = ReturnType<typeof useRemoteMeshPointsCommonStyle
 
 export function useRemoteMeshPointsStyle(): UseMeshPointsStyleReturn {
   const meshPointsCommonStyle = useRemoteMeshPointsCommonStyle();
-  const meshPointsVisibility = useRemoteMeshPointsVisibilityStyle();
+  const meshPointsRemoteVisibility = useRemoteMeshPointsVisibilityStyle();
   const meshPointsColorStyle = useRemoteMeshPointsColorStyle();
   const meshPointsSizeStyle = useRemoteMeshPointsSizeStyle();
   const meshPointsVertexAttributeStyle = useRemoteMeshPointsVertexAttributeStyle();
@@ -118,29 +118,29 @@ export function useRemoteMeshPointsStyle(): UseMeshPointsStyleReturn {
     vertexAttributeStyle: meshPointsVertexAttributeStyle,
   };
 
-  function meshPointsColoring(meshId: MeshId): StyleValues {
-    return meshPointsCommonStyle.meshPointsColoring(meshId);
+  function meshPointsRemoteColoring(meshId: MeshId): StyleValues {
+    return meshPointsCommonStyle.meshPointsRemoteColoring(meshId);
   }
 
-  function meshPointsActiveColoring(meshId: MeshId): ColoringType | undefined {
+  function meshPointsRemoteActiveColoring(meshId: MeshId): ColoringType | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.active is defined as string in the data style schema.
-    return meshPointsColoring(meshId).active as ColoringType | undefined;
+    return meshPointsRemoteColoring(meshId).active as ColoringType | undefined;
   }
 
-  async function boundSetMeshPointsActiveColoring(
+  async function boundSetMeshPointsRemoteActiveColoring(
     meshId: MeshId,
     type: ColoringType | undefined,
   ): Promise<unknown> {
-    const result = await setMeshPointsActiveColoring(meshId, type, activeColoringDeps);
+    const result = await setMeshPointsRemoteActiveColoring(meshId, type, activeColoringDeps);
     return result;
   }
 
-  async function boundApplyMeshPointsStyle(meshId: MeshId): Promise<unknown[]> {
-    const result = await applyMeshPointsStyle(
+  async function boundApplyMeshPointsRemoteStyle(meshId: MeshId): Promise<unknown[]> {
+    const result = await applyMeshPointsRemoteStyle(
       meshId,
-      meshPointsVisibility,
+      meshPointsRemoteVisibility,
       meshPointsSizeStyle,
-      meshPointsActiveColoring(meshId),
+      meshPointsRemoteActiveColoring(meshId),
       activeColoringDeps,
     );
     return result;
@@ -148,11 +148,11 @@ export function useRemoteMeshPointsStyle(): UseMeshPointsStyleReturn {
 
   return {
     ...meshPointsCommonStyle,
-    meshPointsColoring,
-    meshPointsActiveColoring,
-    setMeshPointsActiveColoring: boundSetMeshPointsActiveColoring,
-    applyMeshPointsStyle: boundApplyMeshPointsStyle,
-    ...meshPointsVisibility,
+    meshPointsRemoteColoring,
+    meshPointsRemoteActiveColoring,
+    setMeshPointsRemoteActiveColoring: boundSetMeshPointsRemoteActiveColoring,
+    applyMeshPointsRemoteStyle: boundApplyMeshPointsRemoteStyle,
+    ...meshPointsRemoteVisibility,
     ...meshPointsColorStyle,
     ...meshPointsSizeStyle,
     ...meshPointsVertexAttributeStyle,

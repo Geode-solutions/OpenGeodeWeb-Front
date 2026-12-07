@@ -7,28 +7,28 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 const schema = viewer_schemas.opengeodeweb_viewer.model.corners.visibility;
 
 interface ModelCornersVisibilityApi {
-  setModelCornersVisibility: (
+  setModelCornersRemoteVisibility: (
     modelId: ModelId,
     corners_ids: CornerId[],
     visibility: Visibility,
   ) => Promise<unknown>;
-  modelCornerVisibility: (modelId: ModelId, corner_id?: CornerId) => unknown;
+  modelCornerRemoteVisibility: (modelId: ModelId, corner_id?: CornerId) => unknown;
 }
 
-export function useModelCornersVisibility(): ModelCornersVisibilityApi {
+export function useRemoteModelCornersVisibility(): ModelCornersVisibilityApi {
   const modelCommonStyle = useRemoteModelCommonStyle();
   const modelCornersCommonStyle = useRemoteModelCornersCommonStyle();
 
-  function modelCornerVisibility(modelId: ModelId, corner_id?: CornerId): unknown {
-    return modelCornersCommonStyle.modelCornerStyle(modelId, corner_id).visibility;
+  function modelCornerRemoteVisibility(modelId: ModelId, corner_id?: CornerId): unknown {
+    return modelCornersCommonStyle.modelCornerRemoteStyle(modelId, corner_id).visibility;
   }
 
-  async function setModelCornersVisibility(
+  async function setModelCornersRemoteVisibility(
     modelId: ModelId,
     corners_ids: CornerId[],
     visibility: Visibility,
   ): Promise<unknown> {
-    const result = await modelCommonStyle.setModelTypeVisibility(
+    const result = await modelCommonStyle.setModelTypeRemoteVisibility(
       modelId,
       corners_ids,
       visibility,
@@ -37,5 +37,5 @@ export function useModelCornersVisibility(): ModelCornersVisibilityApi {
     return result;
   }
 
-  return { setModelCornersVisibility, modelCornerVisibility };
+  return { setModelCornersRemoteVisibility, modelCornerRemoteVisibility };
 }

@@ -6,26 +6,26 @@ import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useModelLinesEdgeAttribute } from "./edge";
-import { useModelLinesVertexAttribute } from "./vertex";
 import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 import { useRemoteModelLinesCommonStyle } from "./common";
+import { useRemoteModelLinesEdgeAttribute } from "./edge";
+import { useRemoteModelLinesVertexAttribute } from "./vertex";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.lines.color;
 
-export function useModelLinesColor(): {
-  setModelLinesColor: (
+export function useRemoteModelLinesColor(): {
+  setModelLinesRemoteColor: (
     modelId: ModelId,
     lineIds: LineId[],
     color: ColorRGBA | undefined,
     activeColoring?: ColoringType,
     collectionId?: GeodeId,
   ) => Promise<unknown>;
-  modelLineColoring: (modelId: ModelId, line_id?: LineId) => StyleValues;
-  modelLineColor: (modelId: ModelId, line_id?: LineId) => ColorRGBA | undefined;
-  modelLineActiveColoring: (modelId: ModelId, line_id?: LineId) => unknown;
-  setModelLinesActiveColoring: (
+  modelLineRemoteColoring: (modelId: ModelId, line_id?: LineId) => StyleValues;
+  modelLineRemoteColor: (modelId: ModelId, line_id?: LineId) => ColorRGBA | undefined;
+  modelLineRemoteActiveColoring: (modelId: ModelId, line_id?: LineId) => unknown;
+  setModelLinesRemoteActiveColoring: (
     modelId: ModelId,
     lineIds: NonEmptyArray<LineId>,
     activeColoring: ColoringType,
@@ -35,27 +35,27 @@ export function useModelLinesColor(): {
   const dataStore = useDataStore();
   const modelCommonStyle = useRemoteModelCommonStyle();
   const modelLinesCommonStyle = useRemoteModelLinesCommonStyle();
-  const modelLinesVertexAttribute = useModelLinesVertexAttribute();
-  const modelLinesEdgeAttribute = useModelLinesEdgeAttribute();
+  const modelLinesVertexAttribute = useRemoteModelLinesVertexAttribute();
+  const modelLinesEdgeAttribute = useRemoteModelLinesEdgeAttribute();
 
-  function modelLineColoring(modelId: ModelId, line_id?: LineId): StyleValues {
+  function modelLineRemoteColoring(modelId: ModelId, line_id?: LineId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
-    return modelLinesCommonStyle.modelLineStyle(modelId, line_id).coloring as StyleValues;
+    return modelLinesCommonStyle.modelLineRemoteStyle(modelId, line_id).coloring as StyleValues;
   }
 
-  function modelLineColor(modelId: ModelId, line_id?: LineId): ColorRGBA | undefined {
+  function modelLineRemoteColor(modelId: ModelId, line_id?: LineId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return modelLineColoring(modelId, line_id).constant as ColorRGBA | undefined;
+    return modelLineRemoteColoring(modelId, line_id).constant as ColorRGBA | undefined;
   }
 
-  async function setModelLinesColor(
+  async function setModelLinesRemoteColor(
     modelId: ModelId,
     lineIds: LineId[],
     color: ColorRGBA | undefined,
     activeColoring = "constant",
     collectionId?: GeodeId,
   ): Promise<unknown> {
-    const result = await modelCommonStyle.setModelTypeColor(
+    const result = await modelCommonStyle.setModelTypeRemoteColor(
       modelId,
       lineIds,
       color,
@@ -66,31 +66,31 @@ export function useModelLinesColor(): {
     return result;
   }
 
-  function modelLineActiveColoring(modelId: ModelId, line_id?: LineId): unknown {
-    return modelLineColoring(modelId, line_id).active;
+  function modelLineRemoteActiveColoring(modelId: ModelId, line_id?: LineId): unknown {
+    return modelLineRemoteColoring(modelId, line_id).active;
   }
 
   async function applyVertexColoring(
     modelId: ModelId,
     lineIds: NonEmptyArray<LineId>,
   ): Promise<unknown> {
-    const name = modelLinesVertexAttribute.modelLinesVertexAttributeName(modelId, lineIds[0]);
-    const item = modelLinesVertexAttribute.modelLinesVertexAttributeItem(modelId, lineIds[0]);
-    const [minimum, maximum] = modelLinesVertexAttribute.modelLinesVertexAttributeRange(
+    const name = modelLinesVertexAttribute.modelLinesRemoteVertexAttributeName(modelId, lineIds[0]);
+    const item = modelLinesVertexAttribute.modelLinesRemoteVertexAttributeItem(modelId, lineIds[0]);
+    const [minimum, maximum] = modelLinesVertexAttribute.modelLinesRemoteVertexAttributeRange(
       modelId,
       lineIds[0],
     );
-    const colorMap = modelLinesVertexAttribute.modelLinesVertexAttributeColorMap(
+    const colorMap = modelLinesVertexAttribute.modelLinesRemoteVertexAttributeColorMap(
       modelId,
       lineIds[0],
     );
-    const no_data_color = modelLinesVertexAttribute.modelLinesVertexAttributeNoDataColor(
+    const no_data_color = modelLinesVertexAttribute.modelLinesRemoteVertexAttributeNoDataColor(
       modelId,
       lineIds[0],
     );
     const attribute = { name, item, minimum, maximum, colorMap, no_data_color };
     if (isAttributeValid(attribute)) {
-      const result = await modelLinesVertexAttribute.setModelLinesVertexAttribute(
+      const result = await modelLinesVertexAttribute.setModelLinesRemoteVertexAttribute(
         modelId,
         lineIds,
         attribute,
@@ -104,20 +104,20 @@ export function useModelLinesColor(): {
     modelId: ModelId,
     lineIds: NonEmptyArray<LineId>,
   ): Promise<unknown> {
-    const name = modelLinesEdgeAttribute.modelLinesEdgeAttributeName(modelId, lineIds[0]);
-    const item = modelLinesEdgeAttribute.modelLinesEdgeAttributeItem(modelId, lineIds[0]);
-    const [minimum, maximum] = modelLinesEdgeAttribute.modelLinesEdgeAttributeRange(
+    const name = modelLinesEdgeAttribute.modelLinesRemoteEdgeAttributeName(modelId, lineIds[0]);
+    const item = modelLinesEdgeAttribute.modelLinesRemoteEdgeAttributeItem(modelId, lineIds[0]);
+    const [minimum, maximum] = modelLinesEdgeAttribute.modelLinesRemoteEdgeAttributeRange(
       modelId,
       lineIds[0],
     );
-    const colorMap = modelLinesEdgeAttribute.modelLinesEdgeAttributeColorMap(modelId, lineIds[0]);
-    const no_data_color = modelLinesEdgeAttribute.modelLinesEdgeAttributeNoDataColor(
+    const colorMap = modelLinesEdgeAttribute.modelLinesRemoteEdgeAttributeColorMap(modelId, lineIds[0]);
+    const no_data_color = modelLinesEdgeAttribute.modelLinesRemoteEdgeAttributeNoDataColor(
       modelId,
       lineIds[0],
     );
     const attribute = { name, item, minimum, maximum, colorMap, no_data_color };
     if (isAttributeValid(attribute)) {
-      const result = await modelLinesEdgeAttribute.setModelLinesEdgeAttribute(
+      const result = await modelLinesEdgeAttribute.setModelLinesRemoteEdgeAttribute(
         modelId,
         lineIds,
         attribute,
@@ -127,7 +127,7 @@ export function useModelLinesColor(): {
     return undefined;
   }
 
-  async function setModelLinesActiveColoring(
+  async function setModelLinesRemoteActiveColoring(
     modelId: ModelId,
     lineIds: NonEmptyArray<LineId>,
     activeColoring: ColoringType,
@@ -135,7 +135,7 @@ export function useModelLinesColor(): {
   ): Promise<unknown> {
     const totalLineIds = await dataStore.getLinesGeodeIds(modelId);
     if (lineIds.length === totalLineIds.length) {
-      await modelLinesCommonStyle.mutateModelLinesTypeColoring(modelId, {
+      await modelLinesCommonStyle.mutateModelLinesRemoteTypeColoring(modelId, {
         active: activeColoring,
       });
     }
@@ -143,8 +143,8 @@ export function useModelLinesColor(): {
       coloring: { active: activeColoring },
     });
     if (activeColoring === "constant" || activeColoring === "random") {
-      const color = modelLineColor(modelId, lineIds[0]);
-      return setModelLinesColor(modelId, lineIds, color, activeColoring, collectionId);
+      const color = modelLineRemoteColor(modelId, lineIds[0]);
+      return setModelLinesRemoteColor(modelId, lineIds, color, activeColoring, collectionId);
     }
 
     if (activeColoring === "vertex") {
@@ -156,10 +156,10 @@ export function useModelLinesColor(): {
   }
 
   return {
-    setModelLinesColor,
-    modelLineColoring,
-    modelLineColor,
-    modelLineActiveColoring,
-    setModelLinesActiveColoring,
+    setModelLinesRemoteColor,
+    modelLineRemoteColoring,
+    modelLineRemoteColor,
+    modelLineRemoteActiveColoring,
+    setModelLinesRemoteActiveColoring,
   };
 }

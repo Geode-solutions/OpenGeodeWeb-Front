@@ -12,18 +12,18 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.cells.visibility;
 
 export function useRemoteMeshCellsVisibilityStyle(): {
-  meshCellsVisibility: (meshId: MeshId) => Visibility | undefined;
-  setMeshCellsVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
+  meshCellsRemoteVisibility: (meshId: MeshId) => Visibility | undefined;
+  setMeshCellsRemoteVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshCellsVisibility = useLightMeshCellsVisibility();
+  const meshCellsLightVisibility = useLightMeshCellsVisibility();
   const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
 
-  function meshCellsVisibility(meshId: MeshId): Visibility | undefined {
+  function meshCellsRemoteVisibility(meshId: MeshId): Visibility | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- visibility is defined as boolean in the data style schema.
-    return meshCellsCommonStyle.meshCellsStyle(meshId).visibility as Visibility | undefined;
+    return meshCellsCommonStyle.meshCellsRemoteStyle(meshId).visibility as Visibility | undefined;
   }
-  async function setMeshCellsVisibility(meshId: MeshId, visibility: Visibility): Promise<unknown> {
+  async function setMeshCellsRemoteVisibility(meshId: MeshId, visibility: Visibility): Promise<unknown> {
     const params = { id: meshId, visibility };
     const result = await viewerStore.request(
       {
@@ -32,8 +32,8 @@ export function useRemoteMeshCellsVisibilityStyle(): {
       },
       {
         response_function: async () => {
-          lightMeshCellsVisibility.setLightMeshCellsVisibility(meshId, visibility);
-          const mutateResult = await meshCellsCommonStyle.mutateMeshCellsStyle(meshId, {
+          meshCellsLightVisibility.setMeshCellsLightVisibility(meshId, visibility);
+          const mutateResult = await meshCellsCommonStyle.mutateMeshCellsRemoteStyle(meshId, {
             visibility,
           });
           return mutateResult;
@@ -44,7 +44,7 @@ export function useRemoteMeshCellsVisibilityStyle(): {
   }
 
   return {
-    meshCellsVisibility,
-    setMeshCellsVisibility,
+    meshCellsRemoteVisibility,
+    setMeshCellsRemoteVisibility,
   };
 }

@@ -12,18 +12,18 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.polygons.visibility;
 
 export function useRemoteMeshPolygonsVisibilityStyle(): {
-  meshPolygonsVisibility: (meshId: MeshId) => Visibility | undefined;
-  setMeshPolygonsVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
+  meshPolygonsRemoteVisibility: (meshId: MeshId) => Visibility | undefined;
+  setMeshPolygonsRemoteVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshPolygonsVisibility = useLightMeshPolygonsVisibility();
+  const meshPolygonsLightVisibility = useLightMeshPolygonsVisibility();
   const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle();
 
-  function meshPolygonsVisibility(meshId: MeshId): Visibility | undefined {
+  function meshPolygonsRemoteVisibility(meshId: MeshId): Visibility | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- visibility is defined as boolean in the data style schema.
-    return meshPolygonsCommonStyle.meshPolygonsStyle(meshId).visibility as Visibility | undefined;
+    return meshPolygonsCommonStyle.meshPolygonsRemoteStyle(meshId).visibility as Visibility | undefined;
   }
-  async function setMeshPolygonsVisibility(
+  async function setMeshPolygonsRemoteVisibility(
     meshId: MeshId,
     visibility: Visibility,
   ): Promise<unknown> {
@@ -35,8 +35,8 @@ export function useRemoteMeshPolygonsVisibilityStyle(): {
       },
       {
         response_function: async () => {
-          lightMeshPolygonsVisibility.setLightMeshPolygonsVisibility(meshId, visibility);
-          const mutateResult = await meshPolygonsCommonStyle.mutateMeshPolygonsStyle(meshId, {
+          meshPolygonsLightVisibility.setMeshPolygonsLightVisibility(meshId, visibility);
+          const mutateResult = await meshPolygonsCommonStyle.mutateMeshPolygonsRemoteStyle(meshId, {
             visibility,
           });
           return mutateResult;
@@ -47,7 +47,7 @@ export function useRemoteMeshPolygonsVisibilityStyle(): {
   }
 
   return {
-    meshPolygonsVisibility,
-    setMeshPolygonsVisibility,
+    meshPolygonsRemoteVisibility,
+    setMeshPolygonsRemoteVisibility,
   };
 }

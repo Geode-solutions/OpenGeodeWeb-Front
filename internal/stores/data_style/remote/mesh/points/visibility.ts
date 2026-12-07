@@ -12,18 +12,18 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.points.visibility;
 
 export function useRemoteMeshPointsVisibilityStyle(): {
-  meshPointsVisibility: (meshId: MeshId) => Visibility | undefined;
-  setMeshPointsVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
+  meshPointsRemoteVisibility: (meshId: MeshId) => Visibility | undefined;
+  setMeshPointsRemoteVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const lightMeshPointsVisibility = useLightMeshPointsVisibility();
+  const meshPointsLightVisibility = useLightMeshPointsVisibility();
   const meshPointsCommonStyle = useRemoteMeshPointsCommonStyle();
 
-  function meshPointsVisibility(meshId: MeshId): Visibility | undefined {
+  function meshPointsRemoteVisibility(meshId: MeshId): Visibility | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- visibility is defined as boolean in the data style schema.
-    return meshPointsCommonStyle.meshPointsStyle(meshId).visibility as Visibility | undefined;
+    return meshPointsCommonStyle.meshPointsRemoteStyle(meshId).visibility as Visibility | undefined;
   }
-  async function setMeshPointsVisibility(meshId: MeshId, visibility: Visibility): Promise<unknown> {
+  async function setMeshPointsRemoteVisibility(meshId: MeshId, visibility: Visibility): Promise<unknown> {
     const params = { id: meshId, visibility };
     const result = await viewerStore.request(
       {
@@ -32,8 +32,8 @@ export function useRemoteMeshPointsVisibilityStyle(): {
       },
       {
         response_function: async (response) => {
-          lightMeshPointsVisibility.setLightMeshPointsVisibility(meshId, visibility);
-          const mutateResult = await meshPointsCommonStyle.mutateMeshPointsVisibility(response);
+          meshPointsLightVisibility.setMeshPointsLightVisibility(meshId, visibility);
+          const mutateResult = await meshPointsCommonStyle.mutateMeshPointsRemoteVisibility(response);
           return mutateResult;
         },
       },
@@ -42,7 +42,7 @@ export function useRemoteMeshPointsVisibilityStyle(): {
   }
 
   return {
-    meshPointsVisibility,
-    setMeshPointsVisibility,
+    meshPointsRemoteVisibility,
+    setMeshPointsRemoteVisibility,
   };
 }

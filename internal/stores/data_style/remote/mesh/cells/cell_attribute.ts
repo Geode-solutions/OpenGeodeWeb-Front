@@ -17,34 +17,34 @@ import type {
 import type { MeshId } from "@ogw_front/types/identifiers";
 
 interface UseMeshCellsCellAttributeStyleReturn {
-  meshCellsCellAttributeName: (meshId: MeshId) => AttributeName | undefined;
-  meshCellsCellAttributeItem: (meshId: MeshId) => AttributeItem;
-  meshCellsCellAttributeRange: (meshId: MeshId) => AttributeRange;
-  meshCellsCellAttributeTimeStep: (meshId: MeshId) => AttributeTimeStep | undefined;
-  setMeshCellsCellAttributeTimeStep: (
+  meshCellsRemoteCellAttributeName: (meshId: MeshId) => AttributeName | undefined;
+  meshCellsRemoteCellAttributeItem: (meshId: MeshId) => AttributeItem;
+  meshCellsRemoteCellAttributeRange: (meshId: MeshId) => AttributeRange;
+  meshCellsRemoteCellAttributeTimeStep: (meshId: MeshId) => AttributeTimeStep | undefined;
+  setMeshCellsRemoteCellAttributeTimeStep: (
     meshId: MeshId,
     timeStep: AttributeTimeStep,
   ) => Promise<unknown>;
-  meshCellsCellAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
-  meshCellsCellAttributeStoredConfig: (
+  meshCellsRemoteCellAttributeColorMap: (meshId: MeshId) => AttributeColorMap | undefined;
+  meshCellsRemoteCellAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
     item: AttributeItem,
   ) => AttributeStoredConfig;
-  setMeshCellsCellAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
-  setMeshCellsCellAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
-  setMeshCellsCellAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
-  setMeshCellsCellAttributeRange: (
+  setMeshCellsRemoteCellAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
+  setMeshCellsRemoteCellAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
+  setMeshCellsRemoteCellAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
+  setMeshCellsRemoteCellAttributeRange: (
     meshId: MeshId,
     minimum: AttributeRangeMinimum,
     maximum: AttributeRangeMaximum,
   ) => Promise<unknown>;
-  setMeshCellsCellAttributeColorMap: (
+  setMeshCellsRemoteCellAttributeColorMap: (
     meshId: MeshId,
     colorMap: AttributeColorMap,
   ) => Promise<unknown>;
-  meshCellsCellAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
-  setMeshCellsCellAttributeNoDataColor: (
+  meshCellsRemoteCellAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
+  setMeshCellsRemoteCellAttributeNoDataColor: (
     meshId: MeshId,
     no_data_color: ColorRGBA,
   ) => Promise<unknown>;

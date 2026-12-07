@@ -1,28 +1,28 @@
 import type { AttributeGroup, ColorGroup } from "./coloring_groups";
 import type { ModelId, SurfaceId } from "@ogw_front/types/identifiers";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
-import type { useModelSurfacesColor } from "./color";
-import type { useModelSurfacesPolygonAttribute } from "./polygon";
-import type { useModelSurfacesVertexAttribute } from "./vertex";
+import type { useRemoteModelSurfacesColor } from "./color";
+import type { useRemoteModelSurfacesPolygonAttribute } from "./polygon";
+import type { useRemoteModelSurfacesVertexAttribute } from "./vertex";
 
-type ColorStyle = ReturnType<typeof useModelSurfacesColor>;
-type VertexAttributeStyle = ReturnType<typeof useModelSurfacesVertexAttribute>;
-type PolygonAttributeStyle = ReturnType<typeof useModelSurfacesPolygonAttribute>;
+type ColorStyle = ReturnType<typeof useRemoteModelSurfacesColor>;
+type VertexAttributeStyle = ReturnType<typeof useRemoteModelSurfacesVertexAttribute>;
+type PolygonAttributeStyle = ReturnType<typeof useRemoteModelSurfacesPolygonAttribute>;
 
-function applyModelSurfacesConstantColoring(
+function applyModelSurfacesRemoteConstantColoring(
   modelId: ModelId,
   typeSurfacesIds: SurfaceId[],
   modelColorStyle: ColorStyle,
 ): Promise<unknown>[] {
   const colorGroups: Record<string, ColorGroup> = {};
   for (const surfaceId of typeSurfacesIds) {
-    const color = modelColorStyle.modelSurfaceColor(modelId, surfaceId);
+    const color = modelColorStyle.modelSurfaceRemoteColor(modelId, surfaceId);
     const color_key = JSON.stringify(color);
     colorGroups[color_key] ??= { color, surfaceIds: [] };
     colorGroups[color_key].surfaceIds.push(surfaceId);
   }
   return Object.values(colorGroups).map(async ({ color, surfaceIds }) => {
-    const result = await modelColorStyle.setModelSurfacesColor(
+    const result = await modelColorStyle.setModelSurfacesRemoteColor(
       modelId,
       surfaceIds,
       color,
@@ -39,17 +39,17 @@ function groupModelSurfacesVertexAttributes(
 ): Record<string, AttributeGroup> {
   const vertexGroups: Record<string, AttributeGroup> = {};
   for (const surfaceId of typeSurfacesIds) {
-    const name = modelSurfacesVertexAttribute.modelSurfacesVertexAttributeName(modelId, surfaceId);
-    const item = modelSurfacesVertexAttribute.modelSurfacesVertexAttributeItem(modelId, surfaceId);
-    const [minimum, maximum] = modelSurfacesVertexAttribute.modelSurfacesVertexAttributeRange(
+    const name = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeName(modelId, surfaceId);
+    const item = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeItem(modelId, surfaceId);
+    const [minimum, maximum] = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeRange(
       modelId,
       surfaceId,
     );
-    const colorMap = modelSurfacesVertexAttribute.modelSurfacesVertexAttributeColorMap(
+    const colorMap = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeColorMap(
       modelId,
       surfaceId,
     );
-    const no_data_color = modelSurfacesVertexAttribute.modelSurfacesVertexAttributeNoDataColor(
+    const no_data_color = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeNoDataColor(
       modelId,
       surfaceId,
     );
@@ -75,7 +75,7 @@ function groupModelSurfacesVertexAttributes(
   return vertexGroups;
 }
 
-function applyModelSurfacesVertexColoring(
+function applyModelSurfacesRemoteVertexColoring(
   modelId: ModelId,
   typeSurfacesIds: SurfaceId[],
   modelSurfacesVertexAttribute: VertexAttributeStyle,
@@ -87,7 +87,7 @@ function applyModelSurfacesVertexColoring(
   );
   return Object.values(vertexGroups).map(
     async ({ name, item, minimum, maximum, colorMap, no_data_color, surfaceIds }) => {
-      const result = await modelSurfacesVertexAttribute.setModelSurfacesVertexAttribute(
+      const result = await modelSurfacesVertexAttribute.setModelSurfacesRemoteVertexAttribute(
         modelId,
         surfaceIds,
         {
@@ -111,23 +111,23 @@ function groupModelSurfacesPolygonAttributes(
 ): Record<string, AttributeGroup> {
   const polygonGroups: Record<string, AttributeGroup> = {};
   for (const surfaceId of typeSurfacesIds) {
-    const name = modelSurfacesPolygonAttribute.modelSurfacesPolygonAttributeName(
+    const name = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeName(
       modelId,
       surfaceId,
     );
-    const item = modelSurfacesPolygonAttribute.modelSurfacesPolygonAttributeItem(
+    const item = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeItem(
       modelId,
       surfaceId,
     );
-    const [minimum, maximum] = modelSurfacesPolygonAttribute.modelSurfacesPolygonAttributeRange(
+    const [minimum, maximum] = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeRange(
       modelId,
       surfaceId,
     );
-    const colorMap = modelSurfacesPolygonAttribute.modelSurfacesPolygonAttributeColorMap(
+    const colorMap = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeColorMap(
       modelId,
       surfaceId,
     );
-    const no_data_color = modelSurfacesPolygonAttribute.modelSurfacesPolygonAttributeNoDataColor(
+    const no_data_color = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeNoDataColor(
       modelId,
       surfaceId,
     );
@@ -153,7 +153,7 @@ function groupModelSurfacesPolygonAttributes(
   return polygonGroups;
 }
 
-function applyModelSurfacesPolygonColoring(
+function applyModelSurfacesRemotePolygonColoring(
   modelId: ModelId,
   typeSurfacesIds: SurfaceId[],
   modelSurfacesPolygonAttribute: PolygonAttributeStyle,
@@ -165,7 +165,7 @@ function applyModelSurfacesPolygonColoring(
   );
   return Object.values(polygonGroups).map(
     async ({ name, item, minimum, maximum, colorMap, no_data_color, surfaceIds }) => {
-      const result = await modelSurfacesPolygonAttribute.setModelSurfacesPolygonAttribute(
+      const result = await modelSurfacesPolygonAttribute.setModelSurfacesRemotePolygonAttribute(
         modelId,
         surfaceIds,
         {
@@ -183,7 +183,7 @@ function applyModelSurfacesPolygonColoring(
 }
 
 export {
-  applyModelSurfacesConstantColoring,
-  applyModelSurfacesVertexColoring,
-  applyModelSurfacesPolygonColoring,
+  applyModelSurfacesRemoteConstantColoring,
+  applyModelSurfacesRemoteVertexColoring,
+  applyModelSurfacesRemotePolygonColoring,
 };

@@ -1,56 +1,56 @@
 import {
   type ComponentAttribute,
-  useComponentAttribute,
+  useRemoteComponentAttribute,
 } from "@ogw_internal/stores/data_style/remote/model/component_attribute";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useRemoteModelSurfacesCommonStyle } from "./common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 interface UseModelSurfacesVertexAttributeReturn {
-  modelSurfacesVertexAttributeName: ComponentAttribute["name"];
-  modelSurfacesVertexAttributeTimeStep: ComponentAttribute["timeStep"];
-  setModelSurfacesVertexAttributeTimeStep: ComponentAttribute["setTimeStep"];
-  modelSurfacesVertexAttributeItem: ComponentAttribute["item"];
-  modelSurfacesVertexAttributeRange: ComponentAttribute["range"];
-  modelSurfacesVertexAttributeColorMap: ComponentAttribute["colorMap"];
-  modelSurfacesVertexAttributeStoredConfig: ComponentAttribute["storedConfig"];
-  setModelSurfacesVertexAttribute: ComponentAttribute["setAttribute"];
-  setModelSurfacesVertexAttributeName: ComponentAttribute["setName"];
-  setModelSurfacesVertexAttributeItem: ComponentAttribute["setItem"];
-  setModelSurfacesVertexAttributeRange: ComponentAttribute["setRange"];
-  setModelSurfacesVertexAttributeColorMap: ComponentAttribute["setColorMap"];
-  modelSurfacesVertexAttributeNoDataColor: ComponentAttribute["noDataColor"];
-  setModelSurfacesVertexAttributeNoDataColor: ComponentAttribute["setNoDataColor"];
+  modelSurfacesRemoteVertexAttributeName: ComponentAttribute["name"];
+  modelSurfacesRemoteVertexAttributeTimeStep: ComponentAttribute["timeStep"];
+  setModelSurfacesRemoteVertexAttributeTimeStep: ComponentAttribute["setTimeStep"];
+  modelSurfacesRemoteVertexAttributeItem: ComponentAttribute["item"];
+  modelSurfacesRemoteVertexAttributeRange: ComponentAttribute["range"];
+  modelSurfacesRemoteVertexAttributeColorMap: ComponentAttribute["colorMap"];
+  modelSurfacesRemoteVertexAttributeStoredConfig: ComponentAttribute["storedConfig"];
+  setModelSurfacesRemoteVertexAttribute: ComponentAttribute["setAttribute"];
+  setModelSurfacesRemoteVertexAttributeName: ComponentAttribute["setName"];
+  setModelSurfacesRemoteVertexAttributeItem: ComponentAttribute["setItem"];
+  setModelSurfacesRemoteVertexAttributeRange: ComponentAttribute["setRange"];
+  setModelSurfacesRemoteVertexAttributeColorMap: ComponentAttribute["setColorMap"];
+  modelSurfacesRemoteVertexAttributeNoDataColor: ComponentAttribute["noDataColor"];
+  setModelSurfacesRemoteVertexAttributeNoDataColor: ComponentAttribute["setNoDataColor"];
 }
 
 // The coloring of the surfaces by an attribute of their vertexs
-function useModelSurfacesVertexAttribute(): UseModelSurfacesVertexAttributeReturn {
+function useRemoteModelSurfacesVertexAttribute(): UseModelSurfacesVertexAttributeReturn {
   const dataStore = useDataStore();
   const modelSurfacesCommonStyle = useRemoteModelSurfacesCommonStyle();
-  const attribute = useComponentAttribute({
+  const attribute = useRemoteComponentAttribute({
     schema: viewer_schemas.opengeodeweb_viewer.model.surfaces.attribute.vertex.attribute,
     element: "vertex",
-    coloring: modelSurfacesCommonStyle.modelSurfaceColoring,
-    mutateColoring: modelSurfacesCommonStyle.mutateModelSurfacesColoring,
-    mutateTypeColoring: modelSurfacesCommonStyle.mutateModelSurfacesTypeColoring,
+    coloring: modelSurfacesCommonStyle.modelSurfaceRemoteColoring,
+    mutateColoring: modelSurfacesCommonStyle.mutateModelSurfacesRemoteColoring,
+    mutateTypeColoring: modelSurfacesCommonStyle.mutateModelSurfacesRemoteTypeColoring,
     typeComponentIds: dataStore.getSurfacesGeodeIds,
   });
   return {
-    modelSurfacesVertexAttributeName: attribute.name,
-    modelSurfacesVertexAttributeTimeStep: attribute.timeStep,
-    setModelSurfacesVertexAttributeTimeStep: attribute.setTimeStep,
-    modelSurfacesVertexAttributeItem: attribute.item,
-    modelSurfacesVertexAttributeRange: attribute.range,
-    modelSurfacesVertexAttributeColorMap: attribute.colorMap,
-    modelSurfacesVertexAttributeStoredConfig: attribute.storedConfig,
-    setModelSurfacesVertexAttribute: attribute.setAttribute,
-    setModelSurfacesVertexAttributeName: attribute.setName,
-    setModelSurfacesVertexAttributeItem: attribute.setItem,
-    setModelSurfacesVertexAttributeRange: attribute.setRange,
-    setModelSurfacesVertexAttributeColorMap: attribute.setColorMap,
-    modelSurfacesVertexAttributeNoDataColor: attribute.noDataColor,
-    setModelSurfacesVertexAttributeNoDataColor: attribute.setNoDataColor,
+    modelSurfacesRemoteVertexAttributeName: attribute.name,
+    modelSurfacesRemoteVertexAttributeTimeStep: attribute.timeStep,
+    setModelSurfacesRemoteVertexAttributeTimeStep: attribute.setTimeStep,
+    modelSurfacesRemoteVertexAttributeItem: attribute.item,
+    modelSurfacesRemoteVertexAttributeRange: attribute.range,
+    modelSurfacesRemoteVertexAttributeColorMap: attribute.colorMap,
+    modelSurfacesRemoteVertexAttributeStoredConfig: attribute.storedConfig,
+    setModelSurfacesRemoteVertexAttribute: attribute.setAttribute,
+    setModelSurfacesRemoteVertexAttributeName: attribute.setName,
+    setModelSurfacesRemoteVertexAttributeItem: attribute.setItem,
+    setModelSurfacesRemoteVertexAttributeRange: attribute.setRange,
+    setModelSurfacesRemoteVertexAttributeColorMap: attribute.setColorMap,
+    modelSurfacesRemoteVertexAttributeNoDataColor: attribute.noDataColor,
+    setModelSurfacesRemoteVertexAttributeNoDataColor: attribute.setNoDataColor,
   };
 }
 
-export { useModelSurfacesVertexAttribute };
+export { useRemoteModelSurfacesVertexAttribute };
