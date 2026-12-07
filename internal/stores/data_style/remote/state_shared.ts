@@ -170,9 +170,13 @@ function getSharedState(): SharedState {
     merge(modelComponentTypeStyles.value[cacheKey], styleValues);
   }
 
+  // Replaced, not changed in place: the style readers get a raw copy, which tracks only the entry
   function updateStyleCache(objectId: DataId, styleValues: StyleValues): void {
-    styles.value[objectId] ??= { data_id: objectId };
-    merge(styles.value[objectId], styleValues);
+    styles.value[objectId] = merge(
+      { data_id: objectId },
+      toRaw(styles.value[objectId]),
+      styleValues,
+    );
   }
 
   sharedState = {

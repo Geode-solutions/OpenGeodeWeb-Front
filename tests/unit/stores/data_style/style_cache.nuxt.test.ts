@@ -44,6 +44,20 @@ describe("data style cache", () => {
     expect(dataStyleStore.styles[OTHER]).toMatchObject({ data_id: OTHER });
   });
 
+  // The switches read a nested style value: it must follow its changes
+  test("a nested style change updates what is computed from it", async () => {
+    const dataStyleStore = useDataStyleStore();
+    const pointsVisibility = computed(() => dataStyleStore.meshPointsRemoteVisibility(CHANGED));
+
+    await dataStyleStore.mutateStyle(CHANGED, { points: { visibility: true } });
+
+    expect(pointsVisibility.value).toBe(true);
+
+    await dataStyleStore.mutateStyle(CHANGED, { points: { visibility: false } });
+
+    expect(pointsVisibility.value).toBe(false);
+  });
+
   test("an added style is cached at once", async () => {
     const dataStyleStore = useDataStyleStore();
 
