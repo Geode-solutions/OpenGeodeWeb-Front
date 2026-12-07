@@ -6,6 +6,7 @@ import {
   setOrientationMarkerVisibility,
   useOrientationMarkerVisible,
 } from "@ogw_front/composables/orientation_overlay";
+import { USER_SCENE_STYLE } from "@ogw_tests/unit/helpers/scene_style";
 import { afterViewerReset } from "@ogw_front/composables/viewer_reset";
 import { mockAs } from "@ogw_tests/utils";
 import { recordRequests } from "@ogw_tests/unit/helpers/viewer_requests";
@@ -21,14 +22,6 @@ const { set_background_color, set_orientation_widget, set_text_style } =
   viewer_schemas.opengeodeweb_viewer.viewer;
 const BRAND_BACKGROUND = { red: 160, green: 180, blue: 187, alpha: 1 };
 const BRAND_TEXT = { red: 31, green: 46, blue: 51, alpha: 1 };
-const USER_STYLE = {
-  background_color: { red: 10, green: 20, blue: 30, alpha: 1 },
-  text: {
-    color: { red: 250, green: 240, blue: 230, alpha: 0.5 },
-    font_family: "courier" as const,
-  },
-  orientation_widget: "compass" as const,
-};
 
 describe("after a viewer reset", () => {
   afterEach(() => {
@@ -81,7 +74,7 @@ describe("after a viewer reset", () => {
   });
 
   test("gives the viewer the whole scene style the user chose", async () => {
-    useSceneStylePreference().value = USER_STYLE;
+    useSceneStylePreference().value = USER_SCENE_STYLE;
     const { request, schemas } = recordRequests();
     await afterViewerReset(request);
 
@@ -105,7 +98,7 @@ describe("after a viewer reset", () => {
   });
 
   test("lets the overlay draw the orientation widget the user chose", async () => {
-    useSceneStylePreference().value = USER_STYLE;
+    useSceneStylePreference().value = USER_SCENE_STYLE;
     setOrientationOverlay(true);
     const { request, schemas } = recordRequests();
     await afterViewerReset(request);

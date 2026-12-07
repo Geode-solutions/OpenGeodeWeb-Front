@@ -1,31 +1,44 @@
+import {
+  SCENE_FONT_FAMILIES,
+  SCENE_ORIENTATION_WIDGETS,
+  type SceneFontFamily,
+  type SceneOrientationWidget,
+} from "@ogw_internal/stores/data_style/types";
 import { defineUserSetting, useUserSetting } from "@ogw_front/composables/user_setting";
+import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { Ref } from "vue";
-import type { SceneStyle } from "@ogw_internal/stores/data_style/types";
 import { z } from "zod";
 
 const MAX_CHANNEL = 255;
 
-// The scene style the user last chose in the scene menu, without its id. Empty until a first choice:
+// The scene style values the user chose in the scene menu, and only those. Empty until a first choice:
 // The app's default gives each missing value
-type SceneStylePreference = Partial<Omit<SceneStyle, "id">>;
+interface SceneStylePreference {
+  background_color?: ColorRGBA;
+  text?: {
+    color?: ColorRGBA;
+    font_family?: SceneFontFamily;
+  };
+  orientation_widget?: SceneOrientationWidget;
+}
 
 const colorSchema = z.object({
   red: z.number().int().min(0).max(MAX_CHANNEL),
   green: z.number().int().min(0).max(MAX_CHANNEL),
   blue: z.number().int().min(0).max(MAX_CHANNEL),
   alpha: z.number().min(0).max(1),
-});
+}) satisfies z.ZodType<ColorRGBA>;
 
 const sceneStylePreferenceSchema = z.object({
   background_color: colorSchema.optional(),
   text: z
     .object({
-      color: colorSchema,
-      font_family: z.enum(["arial", "courier", "times"]),
+      color: colorSchema.optional(),
+      font_family: z.enum(SCENE_FONT_FAMILIES).optional(),
     })
     .optional(),
-  orientation_widget: z.enum(["axes", "compass"]).optional(),
-});
+  orientation_widget: z.enum(SCENE_ORIENTATION_WIDGETS).optional(),
+}) satisfies z.ZodType<SceneStylePreference>;
 
 const sceneStyleSetting = defineUserSetting<SceneStylePreference>({
   key: "sceneStyle",

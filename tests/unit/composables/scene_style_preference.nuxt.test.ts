@@ -20,6 +20,9 @@ describe("scene style preference", () => {
     expect(sceneStylePreferenceSchema.safeParse(STYLE).success).toBe(true);
     expect(sceneStylePreferenceSchema.safeParse({ orientation_widget: "axes" }).success).toBe(true);
     expect(sceneStylePreferenceSchema.safeParse({}).success).toBe(true);
+    expect(sceneStylePreferenceSchema.safeParse({ text: { font_family: "times" } }).success).toBe(
+      true,
+    );
   });
 
   test("drops the scene id and unknown fields", () => {
@@ -35,7 +38,6 @@ describe("scene style preference", () => {
       "a color out of range",
       { ...STYLE, background_color: { red: 300, green: 0, blue: 0, alpha: 1 } },
     ],
-    ["a text without its font", { ...STYLE, text: { color: STYLE.text.color } }],
     ["no scene style", "dark"],
   ])("rejects %s", (_name, value) => {
     expect(sceneStylePreferenceSchema.safeParse(value).success).toBe(false);

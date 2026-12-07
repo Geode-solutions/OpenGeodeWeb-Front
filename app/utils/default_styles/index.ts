@@ -78,19 +78,19 @@ function getSceneColors(): Readonly<SceneColors> {
   return appSceneColors;
 }
 
-// The scene style the user chose (user settings) wins over the app's scene colors
+// Each value the user chose (user settings) wins over the app's scene colors
 function getDefaultSceneStyle(): SceneStyle {
   const preference = useSceneStylePreference().value;
   const background =
     preference.background_color ?? appSceneColors.background ?? SCENE_DEFAULT_BACKGROUND_COLOR;
-  const text = preference.text ?? {
-    color: appSceneColors.text ?? SCENE_DEFAULT_TEXT_COLOR,
-    font_family: SCENE_DEFAULT_FONT_FAMILY,
-  };
+  const textColor = preference.text?.color ?? appSceneColors.text ?? SCENE_DEFAULT_TEXT_COLOR;
   return {
     id: "scene",
     background_color: { ...background },
-    text: { color: { ...text.color }, font_family: text.font_family },
+    text: {
+      color: { ...textColor },
+      font_family: preference.text?.font_family ?? SCENE_DEFAULT_FONT_FAMILY,
+    },
     orientation_widget: preference.orientation_widget ?? SCENE_DEFAULT_ORIENTATION_WIDGET,
   };
 }

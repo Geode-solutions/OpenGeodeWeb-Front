@@ -4,9 +4,11 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 // Local imports
 import {
   SCENE_DEFAULT_BACKGROUND_COLOR,
+  SCENE_DEFAULT_ORIENTATION_WIDGET,
   SCENE_DEFAULT_TEXT_COLOR,
 } from "@ogw_front/utils/default_styles/constants";
 import { getDefaultSceneStyle, setSceneColors } from "@ogw_front/utils/default_styles";
+import { USER_SCENE_STYLE } from "@ogw_tests/unit/helpers/scene_style";
 import { defaultBackgroundBrightness } from "@ogw_internal/stores/hybrid_viewer/brightness";
 import { useSceneStylePreference } from "@ogw_front/composables/scene_style_preference";
 
@@ -14,14 +16,6 @@ vi.setConfig({ testTimeout: 10_000 });
 
 const BRAND_BACKGROUND = { red: 160, green: 180, blue: 187, alpha: 1 };
 const BRAND_TEXT = { red: 31, green: 46, blue: 51, alpha: 1 };
-const USER_STYLE = {
-  background_color: { red: 10, green: 20, blue: 30, alpha: 1 },
-  text: {
-    color: { red: 250, green: 240, blue: 230, alpha: 0.5 },
-    font_family: "courier" as const,
-  },
-  orientation_widget: "compass" as const,
-};
 // Mean of the red, green and blue channels of each background, from 0 to 1
 const OGW_BACKGROUND_BRIGHTNESS = 0.706;
 const BRAND_BACKGROUND_BRIGHTNESS = 0.689;
@@ -65,24 +59,36 @@ describe("default scene style", () => {
 
   test("uses the scene style the user chose, over the app scene colors", () => {
     setSceneColors({ background: BRAND_BACKGROUND, text: BRAND_TEXT });
-    useSceneStylePreference().value = USER_STYLE;
+    useSceneStylePreference().value = USER_SCENE_STYLE;
 
     expect(getDefaultSceneStyle()).toStrictEqual({
       id: "scene",
-      ...USER_STYLE,
+      ...USER_SCENE_STYLE,
+    });
+  });
+
+  test("takes from the app scene colors each value the user did not choose", () => {
+    setSceneColors({ background: BRAND_BACKGROUND, text: BRAND_TEXT });
+    useSceneStylePreference().value = { text: { font_family: "times" } };
+
+    expect(getDefaultSceneStyle()).toStrictEqual({
+      id: "scene",
+      background_color: BRAND_BACKGROUND,
+      text: { color: BRAND_TEXT, font_family: "times" },
+      orientation_widget: SCENE_DEFAULT_ORIENTATION_WIDGET,
     });
   });
 
   test("copies the user scene style, so a style change does not alter it", () => {
-    useSceneStylePreference().value = USER_STYLE;
+    useSceneStylePreference().value = USER_SCENE_STYLE;
     getDefaultSceneStyle().background_color.red = 0;
     getDefaultSceneStyle().text.font_family = "times";
 
-    expect(useSceneStylePreference().value).toStrictEqual(USER_STYLE);
+    expect(useSceneStylePreference().value).toStrictEqual(USER_SCENE_STYLE);
   });
 
   test("gives the brightness of the user background", () => {
-    useSceneStylePreference().value = USER_STYLE;
+    useSceneStylePreference().value = USER_SCENE_STYLE;
 
     expect(defaultBackgroundBrightness()).toBeCloseTo(USER_BACKGROUND_BRIGHTNESS);
   });
