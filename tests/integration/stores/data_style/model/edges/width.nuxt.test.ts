@@ -37,7 +37,11 @@ describe("model edges", () => {
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const surface_id = firstElement(await dataStore.getSurfacesGeodeIds(id));
-      await dataStyleStore.setModelSurfacesEdgesRemoteWidth(id, [surface_id], COMPONENT_EDGES_WIDTH);
+      await dataStyleStore.setModelSurfacesEdgesRemoteWidth(
+        id,
+        [surface_id],
+        COMPONENT_EDGES_WIDTH,
+      );
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       await dataStyleStore.setModelEdgesRemoteWidth(id, MODEL_EDGES_WIDTH);

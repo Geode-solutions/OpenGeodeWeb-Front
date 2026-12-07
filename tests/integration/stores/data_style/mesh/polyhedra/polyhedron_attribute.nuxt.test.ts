@@ -59,8 +59,14 @@ describe("mesh polyhedra", () => {
     test("stored configs 1 - select attribute tetrahedron_vertices and item 2", async () => {
       const dataStyleStore = useDataStyleStore();
       const polyhedron_attribute = { name: "tetrahedron_vertices", item: 2 };
-      await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeName(id, polyhedron_attribute.name);
-      await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeItem(id, polyhedron_attribute.item);
+      await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeName(
+        id,
+        polyhedron_attribute.name,
+      );
+      await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeItem(
+        id,
+        polyhedron_attribute.item,
+      );
 
       expect(dataStyleStore.meshPolyhedraRemotePolyhedronAttributeName(id)).toBe(
         polyhedron_attribute.name,
@@ -81,17 +87,25 @@ describe("mesh polyhedra", () => {
 
     test("stored configs 3 - select tetrahedron_adjacents", async () => {
       const dataStyleStore = useDataStyleStore();
-      await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeName(id, "tetrahedron_adjacents");
+      await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeName(
+        id,
+        "tetrahedron_adjacents",
+      );
       await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeItem(id, 0);
 
-      expect(dataStyleStore.meshPolyhedraRemotePolyhedronAttributeName(id)).toBe("tetrahedron_adjacents");
+      expect(dataStyleStore.meshPolyhedraRemotePolyhedronAttributeName(id)).toBe(
+        "tetrahedron_adjacents",
+      );
       expect(dataStyleStore.meshPolyhedraRemotePolyhedronAttributeItem(id)).toBe(0);
     });
 
     test("stored configs 4 - switch back to tetrahedron_vertices and verify restoration", async () => {
       const dataStyleStore = useDataStyleStore();
       const polyhedron_attribute = { name: "tetrahedron_vertices", item: 2 };
-      await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeName(id, polyhedron_attribute.name);
+      await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeName(
+        id,
+        polyhedron_attribute.name,
+      );
 
       expect(dataStyleStore.meshPolyhedraRemotePolyhedronAttributeName(id)).toBe(
         polyhedron_attribute.name,

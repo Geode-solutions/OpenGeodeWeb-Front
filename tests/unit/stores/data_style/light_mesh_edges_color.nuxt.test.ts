@@ -22,7 +22,11 @@ describe("light mesh edges color", () => {
   });
 
   test("a surface's edges color colors its light edges", async () => {
-    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
+    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, {
+      points: {},
+      edges: {},
+      polygons: {},
+    });
     const setEdgesColor = vi.spyOn(useHybridViewerStore(), "setEdgesColor").mockReturnValue();
 
     useLightMeshEdgesColor().setMeshEdgesLightColor(SURFACE_MESH, RED);
@@ -40,7 +44,11 @@ describe("light mesh edges color", () => {
   });
 
   test("a surface's light edges color is the color of the edges drawn over it", async () => {
-    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
+    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, {
+      points: {},
+      edges: {},
+      polygons: {},
+    });
     vi.spyOn(useHybridViewerStore(), "edgesColor").mockReturnValue(RED_RGB);
 
     expect(useLightMeshEdgesColor().meshEdgesLightColor(SURFACE_MESH)).toStrictEqual(RED_RGB);

@@ -19,8 +19,12 @@ const MENU_ITEM_STUB = { template: "<div><slot name='options' /></div>" };
 async function mountOptions(visibility: boolean): Promise<VueWrapper> {
   const pinia = setupActivePinia();
   const dataStyleStore = useDataStyleStore();
-  dataStyleStore.imageRemoteVisibility = mockAs<typeof dataStyleStore.imageRemoteVisibility>(() => visibility);
-  dataStyleStore.imageRemoteOpacity = mockAs<typeof dataStyleStore.imageRemoteOpacity>(() => OPACITY);
+  dataStyleStore.imageRemoteVisibility = mockAs<typeof dataStyleStore.imageRemoteVisibility>(
+    () => visibility,
+  );
+  dataStyleStore.imageRemoteOpacity = mockAs<typeof dataStyleStore.imageRemoteOpacity>(
+    () => OPACITY,
+  );
   dataStyleStore.setImageRemoteVisibility = mockAs<typeof dataStyleStore.setImageRemoteVisibility>(
     vi.fn().mockResolvedValue(undefined),
   );

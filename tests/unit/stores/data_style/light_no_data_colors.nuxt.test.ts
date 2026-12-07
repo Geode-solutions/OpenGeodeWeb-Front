@@ -58,9 +58,13 @@ describe("light no-data colors", () => {
   });
 
   test("a component of a type group colored by an attribute takes its no-data color", async () => {
-    await useRemoteModelComponentStyleMutations().mutateModelComponentTypeRemoteStyle(MODEL_3, "Surface", {
-      coloring: attributeColoring("vertex", SEE_THROUGH_BLUE),
-    });
+    await useRemoteModelComponentStyleMutations().mutateModelComponentTypeRemoteStyle(
+      MODEL_3,
+      "Surface",
+      {
+        coloring: attributeColoring("vertex", SEE_THROUGH_BLUE),
+      },
+    );
 
     expect(componentLightColors(MODEL_3, { [SURFACE]: "Surface" })).toStrictEqual({
       [SURFACE]: { red: 0, green: 0, blue: RGB_MAX },

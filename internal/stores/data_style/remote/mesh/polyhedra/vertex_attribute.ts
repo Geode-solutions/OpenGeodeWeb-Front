@@ -31,9 +31,18 @@ interface UseMeshPolyhedraVertexAttributeStyleReturn {
     name: AttributeName | undefined,
     item: AttributeItem,
   ) => AttributeStoredConfig;
-  setMeshPolyhedraRemoteVertexAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
-  setMeshPolyhedraRemoteVertexAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
-  setMeshPolyhedraRemoteVertexAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
+  setMeshPolyhedraRemoteVertexAttribute: (
+    meshId: MeshId,
+    input: ValidAttributeInput,
+  ) => Promise<unknown>;
+  setMeshPolyhedraRemoteVertexAttributeName: (
+    meshId: MeshId,
+    name: AttributeName,
+  ) => Promise<unknown>;
+  setMeshPolyhedraRemoteVertexAttributeItem: (
+    meshId: MeshId,
+    item: AttributeItem,
+  ) => Promise<unknown>;
   setMeshPolyhedraRemoteVertexAttributeRange: (
     meshId: MeshId,
     minimum: AttributeRangeMinimum,

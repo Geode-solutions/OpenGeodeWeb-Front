@@ -25,7 +25,11 @@ describe("model blocks", () => {
       const block_ids = await dataStore.getBlocksGeodeIds(id);
       const block_id = assertDefined(block_ids[0]);
       const coloringName = "constant";
-      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, block_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(
+        id,
+        block_id,
+        coloringName,
+      );
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -43,7 +47,11 @@ describe("model blocks", () => {
       const block_id = assertDefined(block_ids[0]);
       await dataStyleStore.setModelBlocksRemoteVertexAttributeName(id, [block_id], "points");
       const coloringName = "vertex";
-      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, block_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(
+        id,
+        block_id,
+        coloringName,
+      );
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -59,9 +67,17 @@ describe("model blocks", () => {
       const dataStore = useDataStore();
       const block_ids = await dataStore.getBlocksGeodeIds(id);
       const block_id = assertDefined(block_ids[0]);
-      await dataStyleStore.setModelBlocksRemotePolyhedronAttributeName(id, [block_id], "test_attribute");
+      await dataStyleStore.setModelBlocksRemotePolyhedronAttributeName(
+        id,
+        [block_id],
+        "test_attribute",
+      );
       const coloringName = "polyhedron";
-      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, block_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(
+        id,
+        block_id,
+        coloringName,
+      );
 
       expect(result).toBeInstanceOf(Promise);
 

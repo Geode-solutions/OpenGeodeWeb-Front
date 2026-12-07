@@ -8,7 +8,10 @@ export function useRemoteModelEdgesCommonStyle(): {
 } {
   const dataStyleState = useRemoteDataStyleState();
 
-  async function mutateModelEdgesRemoteStyle(modelId: ModelId, values: StyleValues): Promise<ModelId> {
+  async function mutateModelEdgesRemoteStyle(
+    modelId: ModelId,
+    values: StyleValues,
+  ): Promise<ModelId> {
     const result = await dataStyleState.mutateStyle(modelId, {
       edges: values,
     });

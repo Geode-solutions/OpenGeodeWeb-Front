@@ -22,7 +22,12 @@ function applyModelLinesRemoteConstantColoring(
     colorGroups[color_key].lineIds.push(lineId);
   }
   return Object.values(colorGroups).map(async ({ color, lineIds }) => {
-    const result = await modelColorStyle.setModelLinesRemoteColor(modelId, lineIds, color, "constant");
+    const result = await modelColorStyle.setModelLinesRemoteColor(
+      modelId,
+      lineIds,
+      color,
+      "constant",
+    );
     return result;
   });
 }
@@ -40,7 +45,10 @@ function groupModelLinesVertexAttributes(
       modelId,
       lineId,
     );
-    const colorMap = modelLinesVertexAttribute.modelLinesRemoteVertexAttributeColorMap(modelId, lineId);
+    const colorMap = modelLinesVertexAttribute.modelLinesRemoteVertexAttributeColorMap(
+      modelId,
+      lineId,
+    );
     const no_data_color = modelLinesVertexAttribute.modelLinesRemoteVertexAttributeNoDataColor(
       modelId,
       lineId,
@@ -144,14 +152,18 @@ function applyModelLinesRemoteEdgeColoring(
   const edgeGroups = groupModelLinesEdgeAttributes(modelId, typeLinesIds, modelLinesEdgeAttribute);
   return Object.values(edgeGroups).map(
     async ({ name, item, minimum, maximum, colorMap, no_data_color, lineIds }) => {
-      const result = await modelLinesEdgeAttribute.setModelLinesRemoteEdgeAttribute(modelId, lineIds, {
-        name,
-        item,
-        minimum,
-        maximum,
-        colorMap,
-        no_data_color,
-      });
+      const result = await modelLinesEdgeAttribute.setModelLinesRemoteEdgeAttribute(
+        modelId,
+        lineIds,
+        {
+          name,
+          item,
+          minimum,
+          maximum,
+          colorMap,
+          no_data_color,
+        },
+      );
       return result;
     },
   );

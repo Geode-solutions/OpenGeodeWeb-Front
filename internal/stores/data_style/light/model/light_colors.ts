@@ -33,7 +33,9 @@ function constantOf(style: StyleValues | undefined): ColorRGBA | undefined {
 // The model style of a component type, e.g. its "surfaces" for a Surface
 function modelTypeStyle(modelId: ModelId, type: ModelComponentType): StyleValues | undefined {
   // oxlint-disable-next-line no-unsafe-type-assertion -- style values are loosely-typed StyleValues records.
-  return useRemoteDataStyleState().getStyle(modelId)[`${type.toLowerCase()}s`] as StyleValues | undefined;
+  return useRemoteDataStyleState().getStyle(modelId)[`${type.toLowerCase()}s`] as
+    | StyleValues
+    | undefined;
 }
 
 // A component's coloring as the Front reads it: the model's style of its type, its type group's, then its own

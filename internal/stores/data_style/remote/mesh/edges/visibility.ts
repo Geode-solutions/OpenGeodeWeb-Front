@@ -22,7 +22,10 @@ export function useRemoteMeshEdgesVisibilityStyle(): {
     // oxlint-disable-next-line no-unsafe-type-assertion -- visibility is defined as boolean in the data style schema.
     return meshEdgesCommonStyle.meshEdgesRemoteStyle(meshId).visibility as Visibility | undefined;
   }
-  async function setMeshEdgesRemoteVisibility(meshId: MeshId, visibility: Visibility): Promise<unknown> {
+  async function setMeshEdgesRemoteVisibility(
+    meshId: MeshId,
+    visibility: Visibility,
+  ): Promise<unknown> {
     const params = { id: meshId, visibility };
     const result = await viewerStore.request(
       {

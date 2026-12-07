@@ -121,7 +121,11 @@ function useRemoteImplicitModelDefaultStyle(
 
   return async (modelId: ModelId, geodeObjectType: GeodeObjectType): Promise<void> => {
     try {
-      const targets = candidateTargetsFor(geodeObjectType, modelBlocksRemoteStyle, modelSurfacesRemoteStyle);
+      const targets = candidateTargetsFor(
+        geodeObjectType,
+        modelBlocksRemoteStyle,
+        modelSurfacesRemoteStyle,
+      );
       for (const target of targets) {
         // oxlint-disable-next-line no-await-in-loop -- stop at the primary component type carrying the implicit attribute.
         if (await applyImplicitTarget(backStore, modelId, target)) {

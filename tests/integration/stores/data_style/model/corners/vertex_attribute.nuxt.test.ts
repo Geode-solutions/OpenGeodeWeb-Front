@@ -47,7 +47,11 @@ describe("model corners", () => {
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      const result = dataStyleStore.setModelCornersRemoteVertexAttributeName(id, cornerIds, "points");
+      const result = dataStyleStore.setModelCornersRemoteVertexAttributeName(
+        id,
+        cornerIds,
+        "points",
+      );
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -136,10 +140,16 @@ describe("model corners", () => {
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const corner_id = assertDefined(cornerIds[0]);
-      await dataStyleStore.setModelCornersRemoteVertexAttributeName(id, cornerIds, "unique_vertices");
+      await dataStyleStore.setModelCornersRemoteVertexAttributeName(
+        id,
+        cornerIds,
+        "unique_vertices",
+      );
       await dataStyleStore.setModelCornersRemoteVertexAttributeItem(id, cornerIds, 0);
 
-      expect(dataStyleStore.modelCornersRemoteVertexAttributeName(id, corner_id)).toBe("unique_vertices");
+      expect(dataStyleStore.modelCornersRemoteVertexAttributeName(id, corner_id)).toBe(
+        "unique_vertices",
+      );
       expect(dataStyleStore.modelCornersRemoteVertexAttributeItem(id, corner_id)).toBe(0);
     });
 

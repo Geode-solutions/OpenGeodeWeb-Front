@@ -61,7 +61,11 @@ describe("mesh style changes reach the light view", () => {
   });
 
   test("a points color leaves a surface's light actor alone", async () => {
-    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
+    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, {
+      points: {},
+      edges: {},
+      polygons: {},
+    });
     const setMeshColor = vi.spyOn(useHybridViewerStore(), "setMeshColor").mockReturnValue();
 
     await useRemoteMeshPointsColorStyle().setMeshPointsRemoteColor(SURFACE_MESH, RED);

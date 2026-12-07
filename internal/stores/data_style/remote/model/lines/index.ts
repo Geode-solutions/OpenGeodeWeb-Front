@@ -63,7 +63,9 @@ export function useRemoteModelLinesStyle(): ReturnType<typeof useRemoteModelLine
   ): Promise<unknown[]> {
     const activeColoringGroups: Record<string, LineId[]> = {};
     for (const line_id of lines_ids) {
-      const activeColoring = String(modelColorStyle.modelLineRemoteActiveColoring(modelId, line_id));
+      const activeColoring = String(
+        modelColorStyle.modelLineRemoteActiveColoring(modelId, line_id),
+      );
       activeColoringGroups[activeColoring] ??= [];
       activeColoringGroups[activeColoring].push(line_id);
     }
@@ -81,7 +83,11 @@ export function useRemoteModelLinesStyle(): ReturnType<typeof useRemoteModelLine
         );
       } else if (type === "vertex") {
         coloringPromises.push(
-          ...applyModelLinesRemoteVertexColoring(modelId, type_lines_ids, modelLinesVertexAttribute),
+          ...applyModelLinesRemoteVertexColoring(
+            modelId,
+            type_lines_ids,
+            modelLinesVertexAttribute,
+          ),
         );
       } else if (type === "edge") {
         coloringPromises.push(

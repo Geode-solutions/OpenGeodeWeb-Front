@@ -39,7 +39,11 @@ describe("mesh visibility changes reach the light view", () => {
   });
 
   test("hiding the points of a surface leaves its light actor alone", async () => {
-    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
+    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, {
+      points: {},
+      edges: {},
+      polygons: {},
+    });
     const setVisibility = vi.spyOn(useHybridViewerStore(), "setVisibility").mockReturnValue();
     viewerResponse = { id: SURFACE_MESH, visibility: false };
 

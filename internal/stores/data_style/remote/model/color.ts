@@ -101,9 +101,15 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
     componentId: ModelComponentId,
     type: ModelComponentType,
   ) => unknown;
-  getModelComponentRemoteActiveColoring: (modelId: ModelId, componentId: ModelComponentId) => unknown;
+  getModelComponentRemoteActiveColoring: (
+    modelId: ModelId,
+    componentId: ModelComponentId,
+  ) => unknown;
   modelComponentTypeRemoteColor: (modelId: ModelId, type: ModelComponentType) => unknown;
-  getModelComponentTypeRemoteActiveColoring: (modelId: ModelId, type: ModelComponentType) => unknown;
+  getModelComponentTypeRemoteActiveColoring: (
+    modelId: ModelId,
+    type: ModelComponentType,
+  ) => unknown;
   setModelComponentTypeRemoteColor: (
     modelId: ModelId,
     type: ModelComponentType,
@@ -146,17 +152,25 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
         getName: attributeFn<AttributeNameFn>(Surface.modelSurfacesRemoteVertexAttributeName),
         setName: attributeFn<SetAttributeNameFn>(Surface.setModelSurfacesRemoteVertexAttributeName),
         getRange: attributeFn<AttributeRangeFn>(Surface.modelSurfacesRemoteVertexAttributeRange),
-        setRange: attributeFn<SetAttributeRangeFn>(Surface.setModelSurfacesRemoteVertexAttributeRange),
-        getColorMap: attributeFn<AttributeColorMapFn>(Surface.modelSurfacesRemoteVertexAttributeColorMap),
+        setRange: attributeFn<SetAttributeRangeFn>(
+          Surface.setModelSurfacesRemoteVertexAttributeRange,
+        ),
+        getColorMap: attributeFn<AttributeColorMapFn>(
+          Surface.modelSurfacesRemoteVertexAttributeColorMap,
+        ),
         setColorMap: attributeFn<SetAttributeColorMapFn>(
           Surface.setModelSurfacesRemoteVertexAttributeColorMap,
         ),
       },
       polygon: {
         getName: attributeFn<AttributeNameFn>(Surface.modelSurfacesRemotePolygonAttributeName),
-        setName: attributeFn<SetAttributeNameFn>(Surface.setModelSurfacesRemotePolygonAttributeName),
+        setName: attributeFn<SetAttributeNameFn>(
+          Surface.setModelSurfacesRemotePolygonAttributeName,
+        ),
         getRange: attributeFn<AttributeRangeFn>(Surface.modelSurfacesRemotePolygonAttributeRange),
-        setRange: attributeFn<SetAttributeRangeFn>(Surface.setModelSurfacesRemotePolygonAttributeRange),
+        setRange: attributeFn<SetAttributeRangeFn>(
+          Surface.setModelSurfacesRemotePolygonAttributeRange,
+        ),
         getColorMap: attributeFn<AttributeColorMapFn>(
           Surface.modelSurfacesRemotePolygonAttributeColorMap,
         ),
@@ -172,7 +186,9 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
         getRange: attributeFn<AttributeRangeFn>(Line.modelLinesRemoteVertexAttributeRange),
         setRange: attributeFn<SetAttributeRangeFn>(Line.setModelLinesRemoteVertexAttributeRange),
         getColorMap: attributeFn<AttributeColorMapFn>(Line.modelLinesRemoteVertexAttributeColorMap),
-        setColorMap: attributeFn<SetAttributeColorMapFn>(Line.setModelLinesRemoteVertexAttributeColorMap),
+        setColorMap: attributeFn<SetAttributeColorMapFn>(
+          Line.setModelLinesRemoteVertexAttributeColorMap,
+        ),
       },
       edge: {
         getName: attributeFn<AttributeNameFn>(Line.modelLinesRemoteEdgeAttributeName),
@@ -180,7 +196,9 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
         getRange: attributeFn<AttributeRangeFn>(Line.modelLinesRemoteEdgeAttributeRange),
         setRange: attributeFn<SetAttributeRangeFn>(Line.setModelLinesRemoteEdgeAttributeRange),
         getColorMap: attributeFn<AttributeColorMapFn>(Line.modelLinesRemoteEdgeAttributeColorMap),
-        setColorMap: attributeFn<SetAttributeColorMapFn>(Line.setModelLinesRemoteEdgeAttributeColorMap),
+        setColorMap: attributeFn<SetAttributeColorMapFn>(
+          Line.setModelLinesRemoteEdgeAttributeColorMap,
+        ),
       },
     },
     Block: {
@@ -189,7 +207,9 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
         setName: attributeFn<SetAttributeNameFn>(Block.setModelBlocksRemoteVertexAttributeName),
         getRange: attributeFn<AttributeRangeFn>(Block.modelBlocksRemoteVertexAttributeRange),
         setRange: attributeFn<SetAttributeRangeFn>(Block.setModelBlocksRemoteVertexAttributeRange),
-        getColorMap: attributeFn<AttributeColorMapFn>(Block.modelBlocksRemoteVertexAttributeColorMap),
+        getColorMap: attributeFn<AttributeColorMapFn>(
+          Block.modelBlocksRemoteVertexAttributeColorMap,
+        ),
         setColorMap: attributeFn<SetAttributeColorMapFn>(
           Block.setModelBlocksRemoteVertexAttributeColorMap,
         ),
@@ -198,8 +218,12 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
         getName: attributeFn<AttributeNameFn>(Block.modelBlocksRemotePolyhedronAttributeName),
         setName: attributeFn<SetAttributeNameFn>(Block.setModelBlocksRemotePolyhedronAttributeName),
         getRange: attributeFn<AttributeRangeFn>(Block.modelBlocksRemotePolyhedronAttributeRange),
-        setRange: attributeFn<SetAttributeRangeFn>(Block.setModelBlocksRemotePolyhedronAttributeRange),
-        getColorMap: attributeFn<AttributeColorMapFn>(Block.modelBlocksRemotePolyhedronAttributeColorMap),
+        setRange: attributeFn<SetAttributeRangeFn>(
+          Block.setModelBlocksRemotePolyhedronAttributeRange,
+        ),
+        getColorMap: attributeFn<AttributeColorMapFn>(
+          Block.modelBlocksRemotePolyhedronAttributeColorMap,
+        ),
         setColorMap: attributeFn<SetAttributeColorMapFn>(
           Block.setModelBlocksRemotePolyhedronAttributeColorMap,
         ),
@@ -210,8 +234,12 @@ function useRemoteModelColorStyle(componentStyleFunctions: ComponentStyleFunctio
         getName: attributeFn<AttributeNameFn>(Corner.modelCornersRemoteVertexAttributeName),
         setName: attributeFn<SetAttributeNameFn>(Corner.setModelCornersRemoteVertexAttributeName),
         getRange: attributeFn<AttributeRangeFn>(Corner.modelCornersRemoteVertexAttributeRange),
-        setRange: attributeFn<SetAttributeRangeFn>(Corner.setModelCornersRemoteVertexAttributeRange),
-        getColorMap: attributeFn<AttributeColorMapFn>(Corner.modelCornersRemoteVertexAttributeColorMap),
+        setRange: attributeFn<SetAttributeRangeFn>(
+          Corner.setModelCornersRemoteVertexAttributeRange,
+        ),
+        getColorMap: attributeFn<AttributeColorMapFn>(
+          Corner.modelCornersRemoteVertexAttributeColorMap,
+        ),
         setColorMap: attributeFn<SetAttributeColorMapFn>(
           Corner.setModelCornersRemoteVertexAttributeColorMap,
         ),

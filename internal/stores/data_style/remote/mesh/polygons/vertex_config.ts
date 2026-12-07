@@ -104,7 +104,9 @@ function useRemoteMeshPolygonsVertexAttributeConfigValues(): UseMeshPolygonsVert
     const storedConfig = meshPolygonsRemoteVertexAttributeStoredConfig(meshId, name, item);
     return [storedConfig.minimum, storedConfig.maximum];
   }
-  function meshPolygonsRemoteVertexAttributeColorMap(meshId: MeshId): AttributeColorMap | undefined {
+  function meshPolygonsRemoteVertexAttributeColorMap(
+    meshId: MeshId,
+  ): AttributeColorMap | undefined {
     const name = meshPolygonsRemoteVertexAttributeName(meshId);
     const item = meshPolygonsRemoteVertexAttributeItem(meshId);
     const storedConfig = meshPolygonsRemoteVertexAttributeStoredConfig(meshId, name, item);

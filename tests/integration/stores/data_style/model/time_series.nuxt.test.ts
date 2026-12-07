@@ -66,7 +66,9 @@ describe("model time series", () => {
 
     await dataStyleStore.setModelLinesRemoteEdgeAttributeTimeStep(id, lineIds, LINES_TIME_STEP);
 
-    expect(dataStyleStore.modelLinesRemoteEdgeAttributeTimeStep(id, lineIds[0])).toBe(LINES_TIME_STEP);
+    expect(dataStyleStore.modelLinesRemoteEdgeAttributeTimeStep(id, lineIds[0])).toBe(
+      LINES_TIME_STEP,
+    );
     expect(dataStyleStore.modelSurfacesRemotePolygonAttributeTimeStep(id, surface_ids[0])).toBe(
       SURFACES_TIME_STEP,
     );

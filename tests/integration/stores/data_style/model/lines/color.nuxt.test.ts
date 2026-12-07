@@ -74,9 +74,7 @@ describe("model lines", () => {
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, expect.objectContaining({ [lineId]: color }));
-      expect(dataStyleStore.modelComponentLightColor(id, lineId)).toStrictEqual(
-        lightRgb(color),
-      );
+      expect(dataStyleStore.modelComponentLightColor(id, lineId)).toStrictEqual(lightRgb(color));
     });
   });
 });

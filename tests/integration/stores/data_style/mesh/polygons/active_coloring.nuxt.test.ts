@@ -51,7 +51,10 @@ describe("mesh polygons", () => {
     test("coloring vertex", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      await dataStyleStore.setMeshPolygonsRemoteVertexAttributeName(id, default_vertex_attribute.name);
+      await dataStyleStore.setMeshPolygonsRemoteVertexAttributeName(
+        id,
+        default_vertex_attribute.name,
+      );
       const coloringName = "vertex";
       const result = dataStyleStore.setMeshPolygonsRemoteActiveColoring(id, coloringName);
 
@@ -90,7 +93,10 @@ describe("mesh polygons", () => {
     test("coloring polygon", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      await dataStyleStore.setMeshPolygonsRemotePolygonAttributeName(id, default_polygon_attribute.name);
+      await dataStyleStore.setMeshPolygonsRemotePolygonAttributeName(
+        id,
+        default_polygon_attribute.name,
+      );
       const coloringName = "polygon";
       const result = dataStyleStore.setMeshPolygonsRemoteActiveColoring(id, coloringName);
 

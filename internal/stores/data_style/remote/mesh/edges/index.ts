@@ -63,10 +63,13 @@ async function applyMeshEdgesRemoteActiveColoring(
     coloring: { active: type },
   });
   if (type === "constant") {
-    const result = await whenDefined(deps.colorStyle.meshEdgesRemoteColor(meshId), async (value) => {
-      const applied = await deps.colorStyle.setMeshEdgesRemoteColor(meshId, value);
-      return applied;
-    });
+    const result = await whenDefined(
+      deps.colorStyle.meshEdgesRemoteColor(meshId),
+      async (value) => {
+        const applied = await deps.colorStyle.setMeshEdgesRemoteColor(meshId, value);
+        return applied;
+      },
+    );
     return result;
   }
   if (type === "vertex") {
@@ -120,7 +123,10 @@ async function applyMeshEdgesRemoteStyle(
 type UseMeshEdgesStyleReturn = ReturnType<typeof useRemoteMeshEdgesCommonStyle> & {
   meshEdgesRemoteColoring: (meshId: MeshId) => StyleValues;
   meshEdgesRemoteActiveColoring: (meshId: MeshId) => ColoringType | undefined;
-  setMeshEdgesRemoteActiveColoring: (meshId: MeshId, type: ColoringType | undefined) => Promise<unknown>;
+  setMeshEdgesRemoteActiveColoring: (
+    meshId: MeshId,
+    type: ColoringType | undefined,
+  ) => Promise<unknown>;
   applyMeshEdgesRemoteStyle: (meshId: MeshId) => Promise<unknown[]>;
 } & ReturnType<typeof useRemoteMeshEdgesVisibilityStyle> &
   ReturnType<typeof useRemoteMeshEdgesColorStyle> &

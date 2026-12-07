@@ -60,7 +60,8 @@ const lineColor = computed<ColorRGBA | undefined>({
 });
 
 const lineActiveColoring = computed<ColoringType | undefined>({
-  get: () => dataStyleStore.modelLineRemoteActiveColoring(modelId, lineId) as ColoringType | undefined,
+  get: () =>
+    dataStyleStore.modelLineRemoteActiveColoring(modelId, lineId) as ColoringType | undefined,
   set: async (coloringType) => {
     if (lineId === undefined || typeof coloringType !== "string") {
       return;
@@ -111,7 +112,12 @@ const vertexAttributeRange = computed<AttributeRange>({
     if (lineId === undefined || minimum === undefined || maximum === undefined) {
       return;
     }
-    await dataStyleStore.setModelLinesRemoteVertexAttributeRange(modelId, [lineId], minimum, maximum);
+    await dataStyleStore.setModelLinesRemoteVertexAttributeRange(
+      modelId,
+      [lineId],
+      minimum,
+      maximum,
+    );
     hybridViewerStore.remoteRender();
   },
 });

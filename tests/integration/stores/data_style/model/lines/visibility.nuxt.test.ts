@@ -73,9 +73,7 @@ describe("model lines", () => {
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, lineIds, visibility);
-      expect(dataStyleStore.modelComponentLightVisibility(id, lineId)).toBe(
-        visibility,
-      );
+      expect(dataStyleStore.modelComponentLightVisibility(id, lineId)).toBe(visibility);
     });
   });
 });

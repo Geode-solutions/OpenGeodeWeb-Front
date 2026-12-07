@@ -67,7 +67,9 @@ export function useRemoteModelCornersStyle(): ModelCornersStyleApi {
   ): Record<string, CornerId[]> {
     const activeColoringGroups: Record<string, CornerId[]> = {};
     for (const cornerId of cornerIds) {
-      const activeColoring = String(modelColorStyle.modelCornerRemoteActiveColoring(modelId, cornerId));
+      const activeColoring = String(
+        modelColorStyle.modelCornerRemoteActiveColoring(modelId, cornerId),
+      );
       activeColoringGroups[activeColoring] ??= [];
       activeColoringGroups[activeColoring].push(cornerId);
     }
@@ -99,8 +101,14 @@ export function useRemoteModelCornersStyle(): ModelCornersStyleApi {
   ): Record<string, AttributeGroup> {
     const vertexGroups: Record<string, AttributeGroup> = {};
     for (const cornerId of cornerIds) {
-      const name = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeName(modelId, cornerId);
-      const item = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeItem(modelId, cornerId);
+      const name = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeName(
+        modelId,
+        cornerId,
+      );
+      const item = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeItem(
+        modelId,
+        cornerId,
+      );
       const [minimum, maximum] = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeRange(
         modelId,
         cornerId,
@@ -109,10 +117,8 @@ export function useRemoteModelCornersStyle(): ModelCornersStyleApi {
         modelId,
         cornerId,
       );
-      const no_data_color = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeNoDataColor(
-        modelId,
-        cornerId,
-      );
+      const no_data_color =
+        modelCornersVertexAttribute.modelCornersRemoteVertexAttributeNoDataColor(modelId, cornerId);
       const attribute = {
         name,
         item,

@@ -8,7 +8,10 @@ export function useRemoteModelPointsCommonStyle(): {
 } {
   const dataStyleState = useRemoteDataStyleState();
 
-  async function mutateModelPointsRemoteStyle(modelId: ModelId, values: StyleValues): Promise<unknown> {
+  async function mutateModelPointsRemoteStyle(
+    modelId: ModelId,
+    values: StyleValues,
+  ): Promise<unknown> {
     const result = await dataStyleState.mutateStyle(modelId, {
       points: values,
     });

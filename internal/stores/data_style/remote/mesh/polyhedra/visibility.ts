@@ -21,7 +21,9 @@ export function useRemoteMeshPolyhedraVisibilityStyle(): {
 
   function meshPolyhedraRemoteVisibility(meshId: MeshId): Visibility | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- visibility is defined as boolean in the data style schema.
-    return meshPolyhedraCommonStyle.meshPolyhedraRemoteStyle(meshId).visibility as Visibility | undefined;
+    return meshPolyhedraCommonStyle.meshPolyhedraRemoteStyle(meshId).visibility as
+      | Visibility
+      | undefined;
   }
   async function setMeshPolyhedraRemoteVisibility(
     meshId: MeshId,
@@ -36,9 +38,12 @@ export function useRemoteMeshPolyhedraVisibilityStyle(): {
       {
         response_function: async () => {
           meshPolyhedraLightVisibility.setMeshPolyhedraLightVisibility(meshId, visibility);
-          const mutation_result = await meshPolyhedraCommonStyle.mutateMeshPolyhedraRemoteStyle(meshId, {
-            visibility,
-          });
+          const mutation_result = await meshPolyhedraCommonStyle.mutateMeshPolyhedraRemoteStyle(
+            meshId,
+            {
+              visibility,
+            },
+          );
           return mutation_result;
         },
       },

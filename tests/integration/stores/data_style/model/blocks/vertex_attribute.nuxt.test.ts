@@ -122,7 +122,9 @@ describe("model blocks", () => {
       await dataStyleStore.setModelBlocksRemoteVertexAttributeName(id, blockIds, "unique_vertices");
       await dataStyleStore.setModelBlocksRemoteVertexAttributeItem(id, blockIds, 0);
 
-      expect(dataStyleStore.modelBlocksRemoteVertexAttributeName(id, block_id)).toBe("unique_vertices");
+      expect(dataStyleStore.modelBlocksRemoteVertexAttributeName(id, block_id)).toBe(
+        "unique_vertices",
+      );
       expect(dataStyleStore.modelBlocksRemoteVertexAttributeItem(id, block_id)).toBe(0);
     });
 

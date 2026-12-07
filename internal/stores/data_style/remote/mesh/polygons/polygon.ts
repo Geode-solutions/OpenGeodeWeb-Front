@@ -47,9 +47,13 @@ function useRemoteMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAtt
     meshPolygonsRemotePolygonAttributeColorMap,
     meshPolygonsRemotePolygonAttributeNoDataColor,
   } = useRemoteMeshPolygonsPolygonAttributeConfigValues();
-  const { mutateMeshPolygonsRemotePolygonStyle, setMeshPolygonsRemotePolygonAttributeStoredConfig } =
-    useRemoteMeshPolygonsPolygonAttributeConfigWriter();
-  function meshPolygonsRemotePolygonAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
+  const {
+    mutateMeshPolygonsRemotePolygonStyle,
+    setMeshPolygonsRemotePolygonAttributeStoredConfig,
+  } = useRemoteMeshPolygonsPolygonAttributeConfigWriter();
+  function meshPolygonsRemotePolygonAttributeTimeStep(
+    meshId: MeshId,
+  ): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
       attributeNamesSchema.$id,

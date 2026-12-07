@@ -207,7 +207,9 @@ describe("orientation marker sent to the viewer", () => {
     const dataStyleStore = useDataStyleStore();
 
     // A project restore with an older viewer does not fail on the marker
-    await expect(dataStyleStore.setSceneRemoteOrientationWidget("compass")).resolves.toBeUndefined();
+    await expect(
+      dataStyleStore.setSceneRemoteOrientationWidget("compass"),
+    ).resolves.toBeUndefined();
     expect(dataStyleStore.sceneStyle.orientation_widget).toBe("compass");
   });
 });

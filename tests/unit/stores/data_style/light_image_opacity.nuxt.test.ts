@@ -48,7 +48,10 @@ describe("light image opacity", () => {
   });
 
   test("a restyled image keeps its stored opacity", async () => {
-    await useRemoteDataStyleState().mutateStyle(STYLED_IMAGE, { visibility: true, opacity: OPACITY });
+    await useRemoteDataStyleState().mutateStyle(STYLED_IMAGE, {
+      visibility: true,
+      opacity: OPACITY,
+    });
 
     expect(meshLightStyle(STYLED_IMAGE).opacity).toBe(OPACITY);
   });

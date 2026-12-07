@@ -23,7 +23,10 @@ export function useRemoteImageVisibilityStyle(): {
     return dataStyleState.getStyle(imageId).visibility;
   }
 
-  async function setImageRemoteVisibility(imageId: ImageId, visibility: Visibility): Promise<unknown> {
+  async function setImageRemoteVisibility(
+    imageId: ImageId,
+    visibility: Visibility,
+  ): Promise<unknown> {
     const params = { id: imageId, visibility };
     const result = await viewerStore.request(
       { schema, params },

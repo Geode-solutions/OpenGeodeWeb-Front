@@ -79,9 +79,7 @@ describe("model surfaces", () => {
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, expect.objectContaining({ [surfaceId]: color }));
-      expect(dataStyleStore.modelComponentLightColor(id, surfaceId)).toStrictEqual(
-        lightRgb(color),
-      );
+      expect(dataStyleStore.modelComponentLightColor(id, surfaceId)).toStrictEqual(lightRgb(color));
     });
   });
 });

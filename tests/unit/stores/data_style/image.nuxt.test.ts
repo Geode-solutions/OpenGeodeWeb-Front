@@ -73,7 +73,10 @@ describe("data style store with images", () => {
     hybridViewerStore.setBackgroundColor = mockAs<typeof hybridViewerStore.setBackgroundColor>(
       vi.fn<() => Promise<void>>().mockResolvedValue(),
     );
-    await useRemoteDataStyleState().mutateStyle(imageId, { visibility: true, opacity: STORED_OPACITY });
+    await useRemoteDataStyleState().mutateStyle(imageId, {
+      visibility: true,
+      opacity: STORED_OPACITY,
+    });
 
     await useDataStyleStore().applyAllStylesFromState();
 

@@ -78,9 +78,7 @@ describe("model surfaces", () => {
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, surfaceIds, visibility);
-      expect(dataStyleStore.modelComponentLightVisibility(id, surfaceId)).toBe(
-        visibility,
-      );
+      expect(dataStyleStore.modelComponentLightVisibility(id, surfaceId)).toBe(visibility);
     });
   });
 });

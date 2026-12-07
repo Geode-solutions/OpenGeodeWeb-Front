@@ -51,9 +51,11 @@ interface UseModelCommonStyleReturn {
 }
 
 export function useRemoteModelCommonStyle(): UseModelCommonStyleReturn {
-  const { mutateComponentStyle, mutateModelComponentTypeRemoteStyle } = useRemoteModelComponentStyleMutations();
+  const { mutateComponentStyle, mutateModelComponentTypeRemoteStyle } =
+    useRemoteModelComponentStyleMutations();
   const { mutateComponentStyles } = useRemoteModelComponentsStyleMutation();
-  const { bulkMutateComponentStylesPerComponent } = useRemoteModelComponentsPerComponentStyleMutation();
+  const { bulkMutateComponentStylesPerComponent } =
+    useRemoteModelComponentsPerComponentStyleMutation();
   const { setModelTypeRemoteColor } = useRemoteModelTypeColor();
   const { setModelTypeRemoteVisibility } = useRemoteModelTypeVisibility();
   return {

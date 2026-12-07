@@ -125,7 +125,10 @@ function useRemoteMeshCellsVertexAttributeConfigValues(): UseMeshCellsVertexAttr
 
 function useRemoteMeshCellsVertexAttributeConfigWriter(): UseMeshCellsVertexAttributeConfigWriterReturn {
   const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
-  async function mutateMeshCellsRemoteVertexStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+  async function mutateMeshCellsRemoteVertexStyle(
+    meshId: MeshId,
+    values: StyleValues,
+  ): Promise<MeshId> {
     const result = await meshCellsCommonStyle.mutateMeshCellsRemoteStyle(meshId, {
       coloring: {
         vertex: values,

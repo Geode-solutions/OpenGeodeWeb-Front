@@ -32,7 +32,9 @@ export function useRemoteMeshEdgesWidthStyle(): {
       {
         response_function: async () => {
           meshEdgesLightWidth.setMeshEdgesLightWidth(meshId, width);
-          const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesRemoteStyle(meshId, { width });
+          const mutateResult = await meshEdgesCommonStyle.mutateMeshEdgesRemoteStyle(meshId, {
+            width,
+          });
           return mutateResult;
         },
       },

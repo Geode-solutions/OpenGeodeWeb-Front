@@ -49,7 +49,11 @@ function useRemoteMeshEdgesEdgeAttributeStyle(): UseMeshEdgesEdgeAttributeStyleR
   const { mutateMeshEdgesRemoteEdgeStyle, setMeshEdgesRemoteEdgeAttributeStoredConfig } =
     useRemoteMeshEdgesEdgeAttributeConfigWriter();
   function meshEdgesRemoteEdgeAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
-    return attributeTimeStep(meshId, attributeNamesSchema.$id, meshEdgesRemoteEdgeAttribute(meshId).name);
+    return attributeTimeStep(
+      meshId,
+      attributeNamesSchema.$id,
+      meshEdgesRemoteEdgeAttribute(meshId).name,
+    );
   }
   async function setMeshEdgesRemoteEdgeAttribute(
     meshId: MeshId,

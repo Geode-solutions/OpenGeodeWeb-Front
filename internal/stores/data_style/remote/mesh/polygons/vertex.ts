@@ -49,7 +49,9 @@ function useRemoteMeshPolygonsVertexAttributeStyle(): UseMeshPolygonsVertexAttri
   } = useRemoteMeshPolygonsVertexAttributeConfigValues();
   const { mutateMeshPolygonsRemoteVertexStyle, setMeshPolygonsRemoteVertexAttributeStoredConfig } =
     useRemoteMeshPolygonsVertexAttributeConfigWriter();
-  function meshPolygonsRemoteVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
+  function meshPolygonsRemoteVertexAttributeTimeStep(
+    meshId: MeshId,
+  ): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
       attributeNamesSchema.$id,

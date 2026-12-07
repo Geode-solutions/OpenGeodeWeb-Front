@@ -125,24 +125,30 @@ describe("model surfaces", () => {
           0,
           MAX_RANGE_TEST_VALUE,
         );
-        await dataStyleStore.setModelSurfacesRemotePolygonAttributeColorMap(id, surfaceIds, "berlin");
+        await dataStyleStore.setModelSurfacesRemotePolygonAttributeColorMap(
+          id,
+          surfaceIds,
+          "berlin",
+        );
 
         expect(dataStyleStore.modelSurfacesRemotePolygonAttributeItem(id, surface_id)).toBe(1);
-        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeRange(id, surface_id)).toStrictEqual([
-          0,
-          MAX_RANGE_TEST_VALUE,
-        ]);
-        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeColorMap(id, surface_id)).toBe("berlin");
+        expect(
+          dataStyleStore.modelSurfacesRemotePolygonAttributeRange(id, surface_id),
+        ).toStrictEqual([0, MAX_RANGE_TEST_VALUE]);
+        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeColorMap(id, surface_id)).toBe(
+          "berlin",
+        );
 
         await dataStyleStore.setModelSurfacesRemotePolygonAttributeItem(id, surfaceIds, 0);
 
         expect(dataStyleStore.modelSurfacesRemotePolygonAttributeItem(id, surface_id)).toBe(0);
-        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeRange(id, surface_id)).toStrictEqual([
-          MINIMUM_RANGE,
-          MAXIMUM_RANGE,
-        ]);
+        expect(
+          dataStyleStore.modelSurfacesRemotePolygonAttributeRange(id, surface_id),
+        ).toStrictEqual([MINIMUM_RANGE, MAXIMUM_RANGE]);
         // oxlint-disable-next-line max-expects
-        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeColorMap(id, surface_id)).toBe("batlow");
+        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeColorMap(id, surface_id)).toBe(
+          "batlow",
+        );
       },
       TEST_TIMEOUT_MS,
     );
@@ -191,14 +197,22 @@ describe("model surfaces", () => {
         const surface_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, surfaceIds);
         const spy = vi.spyOn(viewerStore, "request");
         spy.mockClear();
-        await dataStyleStore.setModelSurfacesRemotePolygonAttributeName(id, surfaceIds, "test_attribute");
+        await dataStyleStore.setModelSurfacesRemotePolygonAttributeName(
+          id,
+          surfaceIds,
+          "test_attribute",
+        );
         await dataStyleStore.setModelSurfacesRemotePolygonAttributeRange(
           id,
           surfaceIds,
           MINIMUM_RANGE,
           MAXIMUM_RANGE,
         );
-        await dataStyleStore.setModelSurfacesRemotePolygonAttributeColorMap(id, surfaceIds, "budaS");
+        await dataStyleStore.setModelSurfacesRemotePolygonAttributeColorMap(
+          id,
+          surfaceIds,
+          "budaS",
+        );
         await sleep(SLEEP_MS);
         const lastCall = assertDefined(spy.mock.calls.at(-1), "Expected spy to have been called");
 

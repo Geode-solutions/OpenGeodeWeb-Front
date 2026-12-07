@@ -78,7 +78,9 @@ describe("mesh polyhedra", () => {
       await dataStyleStore.setMeshPolyhedraRemoteVertexAttributeName(id, "polyhedra_around_vertex");
       await dataStyleStore.setMeshPolyhedraRemoteVertexAttributeItem(id, 0);
 
-      expect(dataStyleStore.meshPolyhedraRemoteVertexAttributeName(id)).toBe("polyhedra_around_vertex");
+      expect(dataStyleStore.meshPolyhedraRemoteVertexAttributeName(id)).toBe(
+        "polyhedra_around_vertex",
+      );
       expect(dataStyleStore.meshPolyhedraRemoteVertexAttributeItem(id)).toBe(0);
     });
 

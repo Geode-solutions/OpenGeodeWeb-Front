@@ -23,7 +23,10 @@ export function useRemoteMeshPointsVisibilityStyle(): {
     // oxlint-disable-next-line no-unsafe-type-assertion -- visibility is defined as boolean in the data style schema.
     return meshPointsCommonStyle.meshPointsRemoteStyle(meshId).visibility as Visibility | undefined;
   }
-  async function setMeshPointsRemoteVisibility(meshId: MeshId, visibility: Visibility): Promise<unknown> {
+  async function setMeshPointsRemoteVisibility(
+    meshId: MeshId,
+    visibility: Visibility,
+  ): Promise<unknown> {
     const params = { id: meshId, visibility };
     const result = await viewerStore.request(
       {
@@ -33,7 +36,8 @@ export function useRemoteMeshPointsVisibilityStyle(): {
       {
         response_function: async (response) => {
           meshPointsLightVisibility.setMeshPointsLightVisibility(meshId, visibility);
-          const mutateResult = await meshPointsCommonStyle.mutateMeshPointsRemoteVisibility(response);
+          const mutateResult =
+            await meshPointsCommonStyle.mutateMeshPointsRemoteVisibility(response);
           return mutateResult;
         },
       },

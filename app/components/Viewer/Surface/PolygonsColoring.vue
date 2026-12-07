@@ -77,7 +77,9 @@ const vertex_attribute_time_step = computed<AttributeTimeStep | undefined>({
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolygonsRemoteVertexAttributeTimeStep(meshId, newValue)),
+      Promise.resolve(
+        dataStyleStore.setMeshPolygonsRemoteVertexAttributeTimeStep(meshId, newValue),
+      ),
     );
     hybridViewerStore.remoteRender();
   },
@@ -99,7 +101,9 @@ const vertex_attribute_range = computed<AttributeRange>({
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolygonsRemoteVertexAttributeRange(meshId, minimum, maximum)),
+      Promise.resolve(
+        dataStyleStore.setMeshPolygonsRemoteVertexAttributeRange(meshId, minimum, maximum),
+      ),
     );
     hybridViewerStore.remoteRender();
   },
@@ -108,7 +112,9 @@ const vertex_attribute_color_map = computed<AttributeColorMap | undefined, Attri
   get: () => dataStyleStore.meshPolygonsRemoteVertexAttributeColorMap(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolygonsRemoteVertexAttributeColorMap(meshId, newValue)),
+      Promise.resolve(
+        dataStyleStore.setMeshPolygonsRemoteVertexAttributeColorMap(meshId, newValue),
+      ),
     );
     hybridViewerStore.remoteRender();
   },
@@ -142,7 +148,9 @@ const polygon_attribute_time_step = computed<AttributeTimeStep | undefined>({
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolygonsRemotePolygonAttributeTimeStep(meshId, newValue)),
+      Promise.resolve(
+        dataStyleStore.setMeshPolygonsRemotePolygonAttributeTimeStep(meshId, newValue),
+      ),
     );
     hybridViewerStore.remoteRender();
   },
@@ -175,7 +183,9 @@ const polygon_attribute_color_map = computed<AttributeColorMap | undefined, Attr
   get: () => dataStyleStore.meshPolygonsRemotePolygonAttributeColorMap(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolygonsRemotePolygonAttributeColorMap(meshId, newValue)),
+      Promise.resolve(
+        dataStyleStore.setMeshPolygonsRemotePolygonAttributeColorMap(meshId, newValue),
+      ),
     );
     hybridViewerStore.remoteRender();
   },

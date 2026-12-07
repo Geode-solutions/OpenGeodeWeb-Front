@@ -40,10 +40,14 @@ export function useRemoteModelSurfacesColor(): {
 
   function modelSurfaceRemoteColoring(modelId: ModelId, surface_id?: SurfaceId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
-    return modelSurfacesCommonStyle.modelSurfaceRemoteStyle(modelId, surface_id).coloring as StyleValues;
+    return modelSurfacesCommonStyle.modelSurfaceRemoteStyle(modelId, surface_id)
+      .coloring as StyleValues;
   }
 
-  function modelSurfaceRemoteColor(modelId: ModelId, surface_id?: SurfaceId): ColorRGBA | undefined {
+  function modelSurfaceRemoteColor(
+    modelId: ModelId,
+    surface_id?: SurfaceId,
+  ): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
     return modelSurfaceRemoteColoring(modelId, surface_id).constant as ColorRGBA | undefined;
   }
@@ -90,10 +94,11 @@ export function useRemoteModelSurfacesColor(): {
       modelId,
       surfaceIds[0],
     );
-    const no_data_color = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeNoDataColor(
-      modelId,
-      surfaceIds[0],
-    );
+    const no_data_color =
+      modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeNoDataColor(
+        modelId,
+        surfaceIds[0],
+      );
     const attribute = { name, item, minimum, maximum, colorMap, no_data_color };
     if (isAttributeValid(attribute)) {
       const result = await modelSurfacesVertexAttribute.setModelSurfacesRemoteVertexAttribute(
@@ -118,18 +123,20 @@ export function useRemoteModelSurfacesColor(): {
       modelId,
       surfaceIds[0],
     );
-    const [minimum, maximum] = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeRange(
-      modelId,
-      surfaceIds[0],
-    );
+    const [minimum, maximum] =
+      modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeRange(
+        modelId,
+        surfaceIds[0],
+      );
     const colorMap = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeColorMap(
       modelId,
       surfaceIds[0],
     );
-    const no_data_color = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeNoDataColor(
-      modelId,
-      surfaceIds[0],
-    );
+    const no_data_color =
+      modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeNoDataColor(
+        modelId,
+        surfaceIds[0],
+      );
     const attribute = { name, item, minimum, maximum, colorMap, no_data_color };
     if (isAttributeValid(attribute)) {
       const result = await modelSurfacesPolygonAttribute.setModelSurfacesRemotePolygonAttribute(

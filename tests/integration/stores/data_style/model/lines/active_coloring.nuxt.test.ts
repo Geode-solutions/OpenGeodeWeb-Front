@@ -32,7 +32,11 @@ describe("model lines", () => {
       const line_ids = await dataStore.getLinesGeodeIds(id);
       const line_id = assertDefined(line_ids[0]);
       const coloringName = "constant";
-      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, line_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(
+        id,
+        line_id,
+        coloringName,
+      );
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -55,7 +59,11 @@ describe("model lines", () => {
       const line_id = assertDefined(line_ids[0]);
       await dataStyleStore.setModelLinesRemoteVertexAttributeName(id, [line_id], "points");
       const coloringName = "vertex";
-      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, line_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(
+        id,
+        line_id,
+        coloringName,
+      );
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -65,9 +73,7 @@ describe("model lines", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
-      expect(dataStyleStore.modelComponentLightColor(id, line_id)).toStrictEqual(
-        NO_DATA_RGB,
-      );
+      expect(dataStyleStore.modelComponentLightColor(id, line_id)).toStrictEqual(NO_DATA_RGB);
     });
 
     test("coloring edge", async () => {
@@ -78,7 +84,11 @@ describe("model lines", () => {
       const line_id = assertDefined(line_ids[0]);
       await dataStyleStore.setModelLinesRemoteEdgeAttributeName(id, [line_id], "test_attribute");
       const coloringName = "edge";
-      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, line_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(
+        id,
+        line_id,
+        coloringName,
+      );
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -88,9 +98,7 @@ describe("model lines", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
-      expect(dataStyleStore.modelComponentLightColor(id, line_id)).toStrictEqual(
-        NO_DATA_RGB,
-      );
+      expect(dataStyleStore.modelComponentLightColor(id, line_id)).toStrictEqual(NO_DATA_RGB);
     });
   });
 });

@@ -38,7 +38,11 @@ describe("model surfaces", () => {
         const surface_ids = await dataStore.getSurfacesGeodeIds(id);
         const surface_id = firstElement(surface_ids);
         const coloringName = "constant";
-        const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, surface_id, coloringName);
+        const result = dataStyleStore.setModelComponentRemoteActiveColoring(
+          id,
+          surface_id,
+          coloringName,
+        );
 
         expect(result).toBeInstanceOf(Promise);
 
@@ -65,7 +69,11 @@ describe("model surfaces", () => {
         const surface_id = firstElement(surface_ids);
         await dataStyleStore.setModelSurfacesRemoteVertexAttributeName(id, [surface_id], "points");
         const coloringName = "vertex";
-        const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, surface_id, coloringName);
+        const result = dataStyleStore.setModelComponentRemoteActiveColoring(
+          id,
+          surface_id,
+          coloringName,
+        );
 
         expect(result).toBeInstanceOf(Promise);
 
@@ -75,9 +83,7 @@ describe("model surfaces", () => {
         expect(viewerStore.status).toBe(Status.CONNECTED);
 
         await nextTick();
-        expect(dataStyleStore.modelComponentLightColor(id, surface_id)).toStrictEqual(
-          NO_DATA_RGB,
-        );
+        expect(dataStyleStore.modelComponentLightColor(id, surface_id)).toStrictEqual(NO_DATA_RGB);
       },
       TEST_TIMEOUT_MS,
     );
@@ -96,7 +102,11 @@ describe("model surfaces", () => {
           "test_attribute",
         );
         const coloringName = "polygon";
-        const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, surface_id, coloringName);
+        const result = dataStyleStore.setModelComponentRemoteActiveColoring(
+          id,
+          surface_id,
+          coloringName,
+        );
 
         expect(result).toBeInstanceOf(Promise);
 
@@ -106,9 +116,7 @@ describe("model surfaces", () => {
         expect(viewerStore.status).toBe(Status.CONNECTED);
 
         await nextTick();
-        expect(dataStyleStore.modelComponentLightColor(id, surface_id)).toStrictEqual(
-          NO_DATA_RGB,
-        );
+        expect(dataStyleStore.modelComponentLightColor(id, surface_id)).toStrictEqual(NO_DATA_RGB);
       },
       TEST_TIMEOUT_MS,
     );

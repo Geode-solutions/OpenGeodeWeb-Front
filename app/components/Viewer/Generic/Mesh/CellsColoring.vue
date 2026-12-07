@@ -99,7 +99,9 @@ const vertex_attribute_range = computed<AttributeRange>({
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshCellsRemoteVertexAttributeRange(meshId, minimum, maximum)),
+      Promise.resolve(
+        dataStyleStore.setMeshCellsRemoteVertexAttributeRange(meshId, minimum, maximum),
+      ),
     );
     hybridViewerStore.remoteRender();
   },
@@ -164,7 +166,9 @@ const cell_attribute_range = computed<AttributeRange>({
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshCellsRemoteCellAttributeRange(meshId, minimum, maximum)),
+      Promise.resolve(
+        dataStyleStore.setMeshCellsRemoteCellAttributeRange(meshId, minimum, maximum),
+      ),
     );
     hybridViewerStore.remoteRender();
   },

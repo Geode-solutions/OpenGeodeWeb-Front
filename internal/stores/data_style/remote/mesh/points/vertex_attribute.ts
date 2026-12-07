@@ -31,7 +31,10 @@ interface UseMeshPointsVertexAttributeStyleReturn {
     name: AttributeName | undefined,
     item: AttributeItem,
   ) => AttributeStoredConfig;
-  setMeshPointsRemoteVertexAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
+  setMeshPointsRemoteVertexAttribute: (
+    meshId: MeshId,
+    input: ValidAttributeInput,
+  ) => Promise<unknown>;
   setMeshPointsRemoteVertexAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
   setMeshPointsRemoteVertexAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
   setMeshPointsRemoteVertexAttributeRange: (

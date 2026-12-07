@@ -74,9 +74,7 @@ describe("model corners", () => {
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, expect.objectContaining({ [cornerId]: color }));
-      expect(dataStyleStore.modelComponentLightColor(id, cornerId)).toStrictEqual(
-        lightRgb(color),
-      );
+      expect(dataStyleStore.modelComponentLightColor(id, cornerId)).toStrictEqual(lightRgb(color));
     });
   });
 });

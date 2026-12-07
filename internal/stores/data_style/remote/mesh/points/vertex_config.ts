@@ -125,7 +125,10 @@ function useRemoteMeshPointsVertexAttributeConfigValues(): UseMeshPointsVertexAt
 
 function useRemoteMeshPointsVertexAttributeConfigWriter(): UseMeshPointsVertexAttributeConfigWriterReturn {
   const meshPointsCommonStyle = useRemoteMeshPointsCommonStyle();
-  async function mutateMeshPointsRemoteVertexStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+  async function mutateMeshPointsRemoteVertexStyle(
+    meshId: MeshId,
+    values: StyleValues,
+  ): Promise<MeshId> {
     const result = await meshPointsCommonStyle.mutateMeshPointsRemoteStyle(meshId, {
       coloring: {
         vertex: values,

@@ -47,9 +47,13 @@ function useRemoteMeshPolyhedraVertexAttributeStyle(): UseMeshPolyhedraVertexAtt
     meshPolyhedraRemoteVertexAttributeColorMap,
     meshPolyhedraRemoteVertexAttributeNoDataColor,
   } = useRemoteMeshPolyhedraVertexAttributeConfigValues();
-  const { mutateMeshPolyhedraRemoteVertexStyle, setMeshPolyhedraRemoteVertexAttributeStoredConfig } =
-    useRemoteMeshPolyhedraVertexAttributeConfigWriter();
-  function meshPolyhedraRemoteVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
+  const {
+    mutateMeshPolyhedraRemoteVertexStyle,
+    setMeshPolyhedraRemoteVertexAttributeStoredConfig,
+  } = useRemoteMeshPolyhedraVertexAttributeConfigWriter();
+  function meshPolyhedraRemoteVertexAttributeTimeStep(
+    meshId: MeshId,
+  ): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
       attributeNamesSchema.$id,

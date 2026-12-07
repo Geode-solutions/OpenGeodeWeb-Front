@@ -110,7 +110,10 @@ export function useRemoteModelLinesColor(): {
       modelId,
       lineIds[0],
     );
-    const colorMap = modelLinesEdgeAttribute.modelLinesRemoteEdgeAttributeColorMap(modelId, lineIds[0]);
+    const colorMap = modelLinesEdgeAttribute.modelLinesRemoteEdgeAttributeColorMap(
+      modelId,
+      lineIds[0],
+    );
     const no_data_color = modelLinesEdgeAttribute.modelLinesRemoteEdgeAttributeNoDataColor(
       modelId,
       lineIds[0],

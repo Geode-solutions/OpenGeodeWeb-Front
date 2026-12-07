@@ -34,7 +34,11 @@ describe("model lines", () => {
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      const result = dataStyleStore.setModelLinesRemoteEdgeAttributeName(id, lineIds, "test_attribute");
+      const result = dataStyleStore.setModelLinesRemoteEdgeAttributeName(
+        id,
+        lineIds,
+        "test_attribute",
+      );
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -45,7 +49,9 @@ describe("model lines", () => {
       expect(spy).not.toHaveBeenCalled();
 
       for (const line_id of lineIds) {
-        expect(dataStyleStore.modelLinesRemoteEdgeAttributeName(id, line_id)).toBe("test_attribute");
+        expect(dataStyleStore.modelLinesRemoteEdgeAttributeName(id, line_id)).toBe(
+          "test_attribute",
+        );
       }
 
       expect(viewerStore.status).toBe(Status.CONNECTED);

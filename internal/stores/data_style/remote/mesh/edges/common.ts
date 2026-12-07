@@ -26,7 +26,10 @@ export function useRemoteMeshEdgesCommonStyle(): {
     return meshEdgesRemoteStyle(meshId).coloring as StyleValues;
   }
 
-  async function mutateMeshEdgesRemoteColoring(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+  async function mutateMeshEdgesRemoteColoring(
+    meshId: MeshId,
+    values: StyleValues,
+  ): Promise<MeshId> {
     const result = await mutateMeshEdgesRemoteStyle(meshId, {
       coloring: values,
     });

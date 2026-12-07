@@ -32,7 +32,11 @@ describe("model corners", () => {
       const corner_ids = await dataStore.getCornersGeodeIds(id);
       const corner_id = assertDefined(corner_ids[0]);
       const coloringName = "constant";
-      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, corner_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(
+        id,
+        corner_id,
+        coloringName,
+      );
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -55,7 +59,11 @@ describe("model corners", () => {
       const corner_id = assertDefined(corner_ids[0]);
       await dataStyleStore.setModelCornersRemoteVertexAttributeName(id, [corner_id], "points");
       const coloringName = "vertex";
-      const result = dataStyleStore.setModelComponentRemoteActiveColoring(id, corner_id, coloringName);
+      const result = dataStyleStore.setModelComponentRemoteActiveColoring(
+        id,
+        corner_id,
+        coloringName,
+      );
 
       expect(result).toBeInstanceOf(Promise);
 
@@ -65,9 +73,7 @@ describe("model corners", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
-      expect(dataStyleStore.modelComponentLightColor(id, corner_id)).toStrictEqual(
-        NO_DATA_RGB,
-      );
+      expect(dataStyleStore.modelComponentLightColor(id, corner_id)).toStrictEqual(NO_DATA_RGB);
     });
   });
 });

@@ -28,7 +28,9 @@ export function useRemoteModelPointsVisibilityStyle(): {
 
   function modelPointsRemoteVisibility(modelId: ModelId): Visibility | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- points style values are dynamically typed at runtime.
-    return modelPointsCommonStyle.modelPointsRemoteStyle(modelId).visibility as Visibility | undefined;
+    return modelPointsCommonStyle.modelPointsRemoteStyle(modelId).visibility as
+      | Visibility
+      | undefined;
   }
 
   async function setModelPointsRemoteVisibility(

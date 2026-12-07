@@ -104,7 +104,9 @@ function useRemoteMeshPolyhedraVertexAttributeConfigValues(): UseMeshPolyhedraVe
     const storedConfig = meshPolyhedraRemoteVertexAttributeStoredConfig(meshId, name, item);
     return [storedConfig.minimum, storedConfig.maximum];
   }
-  function meshPolyhedraRemoteVertexAttributeColorMap(meshId: MeshId): AttributeColorMap | undefined {
+  function meshPolyhedraRemoteVertexAttributeColorMap(
+    meshId: MeshId,
+  ): AttributeColorMap | undefined {
     const name = meshPolyhedraRemoteVertexAttributeName(meshId);
     const item = meshPolyhedraRemoteVertexAttributeItem(meshId);
     const storedConfig = meshPolyhedraRemoteVertexAttributeStoredConfig(meshId, name, item);

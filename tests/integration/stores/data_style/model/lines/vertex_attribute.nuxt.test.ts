@@ -126,7 +126,9 @@ describe("model lines", () => {
       await dataStyleStore.setModelLinesRemoteVertexAttributeName(id, lineIds, "unique_vertices");
       await dataStyleStore.setModelLinesRemoteVertexAttributeItem(id, lineIds, 0);
 
-      expect(dataStyleStore.modelLinesRemoteVertexAttributeName(id, line_id)).toBe("unique_vertices");
+      expect(dataStyleStore.modelLinesRemoteVertexAttributeName(id, line_id)).toBe(
+        "unique_vertices",
+      );
       expect(dataStyleStore.modelLinesRemoteVertexAttributeItem(id, line_id)).toBe(0);
     });
 

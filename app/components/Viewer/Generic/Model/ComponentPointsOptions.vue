@@ -50,7 +50,8 @@ const POINTS_STYLES = {
     setVertexAttributeItem: dataStyleStore.setModelSurfacesPointsRemoteVertexAttributeItem,
     setVertexAttributeRange: dataStyleStore.setModelSurfacesPointsRemoteVertexAttributeRange,
     setVertexAttributeColorMap: dataStyleStore.setModelSurfacesPointsRemoteVertexAttributeColorMap,
-    setVertexAttributeNoDataColor: dataStyleStore.setModelSurfacesPointsRemoteVertexAttributeNoDataColor,
+    setVertexAttributeNoDataColor:
+      dataStyleStore.setModelSurfacesPointsRemoteVertexAttributeNoDataColor,
   },
   Line: {
     visibility: dataStyleStore.modelLinePointsRemoteVisibility,
@@ -70,7 +71,8 @@ const POINTS_STYLES = {
     setVertexAttributeItem: dataStyleStore.setModelLinesPointsRemoteVertexAttributeItem,
     setVertexAttributeRange: dataStyleStore.setModelLinesPointsRemoteVertexAttributeRange,
     setVertexAttributeColorMap: dataStyleStore.setModelLinesPointsRemoteVertexAttributeColorMap,
-    setVertexAttributeNoDataColor: dataStyleStore.setModelLinesPointsRemoteVertexAttributeNoDataColor,
+    setVertexAttributeNoDataColor:
+      dataStyleStore.setModelLinesPointsRemoteVertexAttributeNoDataColor,
   },
   Block: {
     visibility: dataStyleStore.modelBlockPointsRemoteVisibility,
@@ -90,7 +92,8 @@ const POINTS_STYLES = {
     setVertexAttributeItem: dataStyleStore.setModelBlocksPointsRemoteVertexAttributeItem,
     setVertexAttributeRange: dataStyleStore.setModelBlocksPointsRemoteVertexAttributeRange,
     setVertexAttributeColorMap: dataStyleStore.setModelBlocksPointsRemoteVertexAttributeColorMap,
-    setVertexAttributeNoDataColor: dataStyleStore.setModelBlocksPointsRemoteVertexAttributeNoDataColor,
+    setVertexAttributeNoDataColor:
+      dataStyleStore.setModelBlocksPointsRemoteVertexAttributeNoDataColor,
   },
 };
 type PointsStyle = (typeof POINTS_STYLES)[ModelPointsComponentType];

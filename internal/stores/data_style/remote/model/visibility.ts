@@ -25,7 +25,10 @@ function useRemoteModelVisibilityStyle(
   function modelRemoteVisibility(modelId: ModelId): Visibility | undefined {
     return dataStyleState.getStyle(modelId).visibility;
   }
-  async function setModelRemoteVisibility(modelId: ModelId, visibility: Visibility): Promise<unknown> {
+  async function setModelRemoteVisibility(
+    modelId: ModelId,
+    visibility: Visibility,
+  ): Promise<unknown> {
     const schema = model_schemas.visibility;
     const params = {
       id: modelId,

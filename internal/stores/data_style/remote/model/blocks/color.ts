@@ -74,8 +74,14 @@ export function useRemoteModelBlocksColor(): {
     modelId: ModelId,
     blockIds: NonEmptyArray<BlockId>,
   ): Promise<void> {
-    const name = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeName(modelId, blockIds[0]);
-    const item = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeItem(modelId, blockIds[0]);
+    const name = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeName(
+      modelId,
+      blockIds[0],
+    );
+    const item = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeItem(
+      modelId,
+      blockIds[0],
+    );
     const [minimum, maximum] = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeRange(
       modelId,
       blockIds[0],
@@ -90,7 +96,11 @@ export function useRemoteModelBlocksColor(): {
     );
     const attribute = { name, item, minimum, maximum, colorMap, no_data_color };
     if (isAttributeValid(attribute)) {
-      await modelBlocksVertexAttribute.setModelBlocksRemoteVertexAttribute(modelId, blockIds, attribute);
+      await modelBlocksVertexAttribute.setModelBlocksRemoteVertexAttribute(
+        modelId,
+        blockIds,
+        attribute,
+      );
     }
   }
 
@@ -106,18 +116,20 @@ export function useRemoteModelBlocksColor(): {
       modelId,
       blockIds[0],
     );
-    const [minimum, maximum] = modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeRange(
-      modelId,
-      blockIds[0],
-    );
+    const [minimum, maximum] =
+      modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeRange(
+        modelId,
+        blockIds[0],
+      );
     const colorMap = modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeColorMap(
       modelId,
       blockIds[0],
     );
-    const no_data_color = modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeNoDataColor(
-      modelId,
-      blockIds[0],
-    );
+    const no_data_color =
+      modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeNoDataColor(
+        modelId,
+        blockIds[0],
+      );
     const attribute = { name, item, minimum, maximum, colorMap, no_data_color };
     if (isAttributeValid(attribute)) {
       await modelBlocksPolyhedronAttribute.setModelBlocksRemotePolyhedronAttribute(

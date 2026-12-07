@@ -11,7 +11,10 @@ export function useRemoteMeshPolygonsCommonStyle(): {
 } {
   const dataStyleState = useRemoteDataStyleState();
 
-  async function mutateMeshPolygonsRemoteStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+  async function mutateMeshPolygonsRemoteStyle(
+    meshId: MeshId,
+    values: StyleValues,
+  ): Promise<MeshId> {
     const result = await dataStyleState.mutateStyle(meshId, {
       polygons: values,
     });
@@ -27,7 +30,10 @@ export function useRemoteMeshPolygonsCommonStyle(): {
     return meshPolygonsRemoteStyle(meshId).coloring as StyleValues;
   }
 
-  async function mutateMeshPolygonsRemoteColoring(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+  async function mutateMeshPolygonsRemoteColoring(
+    meshId: MeshId,
+    values: StyleValues,
+  ): Promise<MeshId> {
     const result = await mutateMeshPolygonsRemoteStyle(meshId, {
       coloring: values,
     });

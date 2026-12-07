@@ -124,7 +124,10 @@ const { tabs, activeTab } = useModelTabs({
     <ModelCardTabs v-model="activeTab" :tabs="tabs" />
 
     <div v-show="activeTab === 'model'">
-      <VisibilitySwitch data-testid="modelEdgesVisibilitySwitch" v-model="modelEdgesRemoteVisibility" />
+      <VisibilitySwitch
+        data-testid="modelEdgesVisibilitySwitch"
+        v-model="modelEdgesRemoteVisibility"
+      />
       <ViewerOptionsWidthSlider
         v-if="modelEdgesRemoteVisibility"
         data-testid="modelEdgesWidthSlider"

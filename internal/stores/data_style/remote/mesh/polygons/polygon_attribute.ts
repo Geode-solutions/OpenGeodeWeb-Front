@@ -31,9 +31,18 @@ interface UseMeshPolygonsPolygonAttributeStyleReturn {
     name: AttributeName | undefined,
     item: AttributeItem,
   ) => AttributeStoredConfig;
-  setMeshPolygonsRemotePolygonAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
-  setMeshPolygonsRemotePolygonAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
-  setMeshPolygonsRemotePolygonAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
+  setMeshPolygonsRemotePolygonAttribute: (
+    meshId: MeshId,
+    input: ValidAttributeInput,
+  ) => Promise<unknown>;
+  setMeshPolygonsRemotePolygonAttributeName: (
+    meshId: MeshId,
+    name: AttributeName,
+  ) => Promise<unknown>;
+  setMeshPolygonsRemotePolygonAttributeItem: (
+    meshId: MeshId,
+    item: AttributeItem,
+  ) => Promise<unknown>;
   setMeshPolygonsRemotePolygonAttributeRange: (
     meshId: MeshId,
     minimum: AttributeRangeMinimum,

@@ -100,7 +100,9 @@ describe("model surfaces points", () => {
         },
       );
       expect(dataStyleStore.modelSurfacePointsRemoteColor(id, surface_id)).toStrictEqual(color);
-      expect(dataStyleStore.modelSurfacePointsRemoteActiveColoring(id, surface_id)).toBe("constant");
+      expect(dataStyleStore.modelSurfacePointsRemoteActiveColoring(id, surface_id)).toBe(
+        "constant",
+      );
     },
     TEST_TIMEOUT_MS,
   );
@@ -116,7 +118,11 @@ describe("model surfaces points", () => {
       const name = "points";
       const colorMap = "batlow";
       await dataStyleStore.setModelSurfacesPointsRemoteVertexAttributeName(id, surfaceIds, name);
-      await dataStyleStore.setModelSurfacesPointsRemoteVertexAttributeColorMap(id, surfaceIds, colorMap);
+      await dataStyleStore.setModelSurfacesPointsRemoteVertexAttributeColorMap(
+        id,
+        surfaceIds,
+        colorMap,
+      );
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       await dataStyleStore.setModelSurfacesPointsRemoteVertexAttributeRange(

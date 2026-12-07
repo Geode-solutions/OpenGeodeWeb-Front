@@ -74,9 +74,7 @@ describe("model blocks", () => {
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, blockIds, visibility);
-      expect(
-        dataStyleStore.modelComponentLightVisibility(id, blockId),
-      ).toBeUndefined();
+      expect(dataStyleStore.modelComponentLightVisibility(id, blockId)).toBeUndefined();
     });
   });
 });

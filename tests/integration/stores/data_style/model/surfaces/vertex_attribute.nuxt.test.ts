@@ -125,24 +125,30 @@ describe("model surfaces", () => {
           0,
           MAX_RANGE_TEST_VALUE,
         );
-        await dataStyleStore.setModelSurfacesRemoteVertexAttributeColorMap(id, surfaceIds, "berlin");
+        await dataStyleStore.setModelSurfacesRemoteVertexAttributeColorMap(
+          id,
+          surfaceIds,
+          "berlin",
+        );
 
         expect(dataStyleStore.modelSurfacesRemoteVertexAttributeItem(id, surface_id)).toBe(1);
-        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeRange(id, surface_id)).toStrictEqual([
-          0,
-          MAX_RANGE_TEST_VALUE,
-        ]);
-        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeColorMap(id, surface_id)).toBe("berlin");
+        expect(
+          dataStyleStore.modelSurfacesRemoteVertexAttributeRange(id, surface_id),
+        ).toStrictEqual([0, MAX_RANGE_TEST_VALUE]);
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeColorMap(id, surface_id)).toBe(
+          "berlin",
+        );
 
         await dataStyleStore.setModelSurfacesRemoteVertexAttributeItem(id, surfaceIds, 0);
 
         expect(dataStyleStore.modelSurfacesRemoteVertexAttributeItem(id, surface_id)).toBe(0);
-        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeRange(id, surface_id)).toStrictEqual([
-          MINIMUM_RANGE,
-          MAXIMUM_RANGE,
-        ]);
+        expect(
+          dataStyleStore.modelSurfacesRemoteVertexAttributeRange(id, surface_id),
+        ).toStrictEqual([MINIMUM_RANGE, MAXIMUM_RANGE]);
         // oxlint-disable-next-line max-expects
-        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeColorMap(id, surface_id)).toBe("batlow");
+        expect(dataStyleStore.modelSurfacesRemoteVertexAttributeColorMap(id, surface_id)).toBe(
+          "batlow",
+        );
       },
       TEST_TIMEOUT_MS,
     );

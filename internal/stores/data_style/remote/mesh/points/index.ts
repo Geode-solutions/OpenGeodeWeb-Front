@@ -45,10 +45,13 @@ async function applyMeshPointsRemoteActiveColoring(
     coloring: { active: type },
   });
   if (type === "constant") {
-    const result = await whenDefined(deps.colorStyle.meshPointsRemoteColor(meshId), async (value) => {
-      const applied = await deps.colorStyle.setMeshPointsRemoteColor(meshId, value);
-      return applied;
-    });
+    const result = await whenDefined(
+      deps.colorStyle.meshPointsRemoteColor(meshId),
+      async (value) => {
+        const applied = await deps.colorStyle.setMeshPointsRemoteColor(meshId, value);
+        return applied;
+      },
+    );
     return result;
   }
   if (type === "vertex") {
@@ -98,7 +101,10 @@ async function applyMeshPointsRemoteStyle(
 type UseMeshPointsStyleReturn = ReturnType<typeof useRemoteMeshPointsCommonStyle> & {
   meshPointsRemoteColoring: (meshId: MeshId) => StyleValues;
   meshPointsRemoteActiveColoring: (meshId: MeshId) => ColoringType | undefined;
-  setMeshPointsRemoteActiveColoring: (meshId: MeshId, type: ColoringType | undefined) => Promise<unknown>;
+  setMeshPointsRemoteActiveColoring: (
+    meshId: MeshId,
+    type: ColoringType | undefined,
+  ) => Promise<unknown>;
   applyMeshPointsRemoteStyle: (meshId: MeshId) => Promise<unknown[]>;
 } & ReturnType<typeof useRemoteMeshPointsVisibilityStyle> &
   ReturnType<typeof useRemoteMeshPointsColorStyle> &

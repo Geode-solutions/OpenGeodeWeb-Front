@@ -31,9 +31,18 @@ interface UseMeshPolygonsVertexAttributeStyleReturn {
     name: AttributeName | undefined,
     item: AttributeItem,
   ) => AttributeStoredConfig;
-  setMeshPolygonsRemoteVertexAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
-  setMeshPolygonsRemoteVertexAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
-  setMeshPolygonsRemoteVertexAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
+  setMeshPolygonsRemoteVertexAttribute: (
+    meshId: MeshId,
+    input: ValidAttributeInput,
+  ) => Promise<unknown>;
+  setMeshPolygonsRemoteVertexAttributeName: (
+    meshId: MeshId,
+    name: AttributeName,
+  ) => Promise<unknown>;
+  setMeshPolygonsRemoteVertexAttributeItem: (
+    meshId: MeshId,
+    item: AttributeItem,
+  ) => Promise<unknown>;
   setMeshPolygonsRemoteVertexAttributeRange: (
     meshId: MeshId,
     minimum: AttributeRangeMinimum,

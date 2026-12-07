@@ -104,7 +104,9 @@ function useRemoteMeshPolygonsPolygonAttributeConfigValues(): UseMeshPolygonsPol
     const storedConfig = meshPolygonsRemotePolygonAttributeStoredConfig(meshId, name, item);
     return [storedConfig.minimum, storedConfig.maximum];
   }
-  function meshPolygonsRemotePolygonAttributeColorMap(meshId: MeshId): AttributeColorMap | undefined {
+  function meshPolygonsRemotePolygonAttributeColorMap(
+    meshId: MeshId,
+  ): AttributeColorMap | undefined {
     const name = meshPolygonsRemotePolygonAttributeName(meshId);
     const item = meshPolygonsRemotePolygonAttributeItem(meshId);
     const storedConfig = meshPolygonsRemotePolygonAttributeStoredConfig(meshId, name, item);
@@ -129,7 +131,10 @@ function useRemoteMeshPolygonsPolygonAttributeConfigWriter(): UseMeshPolygonsPol
     meshId: MeshId,
     values: StyleValues,
   ): Promise<MeshId> {
-    const result = await meshPolygonsCommonStyle.mutateMeshPolygonsRemotePolygonStyle(meshId, values);
+    const result = await meshPolygonsCommonStyle.mutateMeshPolygonsRemotePolygonStyle(
+      meshId,
+      values,
+    );
     return result;
   }
   async function setMeshPolygonsRemotePolygonAttributeStoredConfig(

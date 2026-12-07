@@ -22,7 +22,12 @@ function applyModelBlocksRemoteConstantColoring(
     colorGroups[color_key].blockIds.push(blockId);
   }
   return Object.values(colorGroups).map(async ({ color, blockIds }) => {
-    const result = await modelColorStyle.setModelBlocksRemoteColor(modelId, blockIds, color, "constant");
+    const result = await modelColorStyle.setModelBlocksRemoteColor(
+      modelId,
+      blockIds,
+      color,
+      "constant",
+    );
     return result;
   });
 }
@@ -114,18 +119,17 @@ function groupModelBlocksPolyhedronAttributes(
       modelId,
       blockId,
     );
-    const [minimum, maximum] = modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeRange(
-      modelId,
-      blockId,
-    );
+    const [minimum, maximum] =
+      modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeRange(modelId, blockId);
     const colorMap = modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeColorMap(
       modelId,
       blockId,
     );
-    const no_data_color = modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeNoDataColor(
-      modelId,
-      blockId,
-    );
+    const no_data_color =
+      modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeNoDataColor(
+        modelId,
+        blockId,
+      );
     const attribute = {
       name,
       item,

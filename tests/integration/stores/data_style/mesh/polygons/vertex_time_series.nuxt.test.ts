@@ -49,7 +49,11 @@ describe("mesh polygons vertex time series", () => {
 
   test("keeps the range when the time step changes", async () => {
     const dataStyleStore = useDataStyleStore();
-    await dataStyleStore.setMeshPolygonsRemoteVertexAttributeRange(id, MINIMUM_RANGE, MAXIMUM_RANGE);
+    await dataStyleStore.setMeshPolygonsRemoteVertexAttributeRange(
+      id,
+      MINIMUM_RANGE,
+      MAXIMUM_RANGE,
+    );
     await dataStyleStore.setMeshPolygonsRemoteVertexAttributeTimeStep(id, 1);
 
     expect(dataStyleStore.meshPolygonsRemoteVertexAttributeRange(id)).toStrictEqual([

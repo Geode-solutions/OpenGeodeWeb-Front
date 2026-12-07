@@ -89,7 +89,11 @@ const vertexAttributeTimeStep = computed<AttributeTimeStep | undefined>({
     if (cornerId === undefined || newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelCornersRemoteVertexAttributeTimeStep(modelId, [cornerId], newValue);
+    await dataStyleStore.setModelCornersRemoteVertexAttributeTimeStep(
+      modelId,
+      [cornerId],
+      newValue,
+    );
     hybridViewerStore.remoteRender();
   },
 });
@@ -112,7 +116,12 @@ const vertexAttributeRange = computed<AttributeRange>({
     if (cornerId === undefined || minimum === undefined || maximum === undefined) {
       return;
     }
-    await dataStyleStore.setModelCornersRemoteVertexAttributeRange(modelId, [cornerId], minimum, maximum);
+    await dataStyleStore.setModelCornersRemoteVertexAttributeRange(
+      modelId,
+      [cornerId],
+      minimum,
+      maximum,
+    );
     hybridViewerStore.remoteRender();
   },
 });
@@ -123,7 +132,11 @@ const vertexAttributeColorMap = computed<AttributeColorMap | undefined, Attribut
     if (cornerId === undefined) {
       return;
     }
-    await dataStyleStore.setModelCornersRemoteVertexAttributeColorMap(modelId, [cornerId], newValue);
+    await dataStyleStore.setModelCornersRemoteVertexAttributeColorMap(
+      modelId,
+      [cornerId],
+      newValue,
+    );
     hybridViewerStore.remoteRender();
   },
 });
@@ -134,7 +147,11 @@ const vertexAttributeNoDataColor = computed<ColorRGBA>({
     if (cornerId === undefined) {
       return;
     }
-    await dataStyleStore.setModelCornersRemoteVertexAttributeNoDataColor(modelId, [cornerId], newValue);
+    await dataStyleStore.setModelCornersRemoteVertexAttributeNoDataColor(
+      modelId,
+      [cornerId],
+      newValue,
+    );
     hybridViewerStore.remoteRender();
   },
 });

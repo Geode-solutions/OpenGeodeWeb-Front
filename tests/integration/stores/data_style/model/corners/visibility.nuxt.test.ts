@@ -73,9 +73,7 @@ describe("model corners", () => {
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, cornerIds, visibility);
-      expect(dataStyleStore.modelComponentLightVisibility(id, cornerId)).toBe(
-        visibility,
-      );
+      expect(dataStyleStore.modelComponentLightVisibility(id, cornerId)).toBe(visibility);
     });
   });
 });

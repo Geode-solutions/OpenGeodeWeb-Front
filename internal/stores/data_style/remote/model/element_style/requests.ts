@@ -3,7 +3,9 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Components without a viewer object are skipped
-export function useRemoteElementStyleRequest(mutateElement: ElementStyleMutation): ElementStyleRequest {
+export function useRemoteElementStyleRequest(
+  mutateElement: ElementStyleMutation,
+): ElementStyleRequest {
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
 

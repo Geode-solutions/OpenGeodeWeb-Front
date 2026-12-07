@@ -21,7 +21,9 @@ export function useRemoteMeshCellsTexturesStyle(): {
   const viewerStore = useViewerStore();
   const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
 
-  function meshCellsRemoteTextures(meshId: MeshId): MeshApplyTexturesParams["textures"] | undefined {
+  function meshCellsRemoteTextures(
+    meshId: MeshId,
+  ): MeshApplyTexturesParams["textures"] | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- textures shape is defined by the data style schema.
     return meshCellsCommonStyle.meshCellsRemoteColoring(meshId).textures as
       | MeshApplyTexturesParams["textures"]

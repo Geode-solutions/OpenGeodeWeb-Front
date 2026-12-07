@@ -81,7 +81,9 @@ describe("mesh polygons", () => {
       await dataStyleStore.setMeshPolygonsRemoteVertexAttributeName(id, "polygon_arround_vertex");
       await dataStyleStore.setMeshPolygonsRemoteVertexAttributeItem(id, 0);
 
-      expect(dataStyleStore.meshPolygonsRemoteVertexAttributeName(id)).toBe("polygon_arround_vertex");
+      expect(dataStyleStore.meshPolygonsRemoteVertexAttributeName(id)).toBe(
+        "polygon_arround_vertex",
+      );
       expect(dataStyleStore.meshPolygonsRemoteVertexAttributeItem(id)).toBe(0);
     });
 

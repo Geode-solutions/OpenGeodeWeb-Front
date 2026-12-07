@@ -53,7 +53,9 @@ describe("mesh polygons", () => {
       };
 
       expect(spy).toHaveBeenCalledWith({ schema, params });
-      expect(dataStyleStore.meshPolygonsRemotePolygonAttributeName(id)).toBe(polygon_attribute.name);
+      expect(dataStyleStore.meshPolygonsRemotePolygonAttributeName(id)).toBe(
+        polygon_attribute.name,
+      );
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
@@ -63,8 +65,12 @@ describe("mesh polygons", () => {
       await dataStyleStore.setMeshPolygonsRemotePolygonAttributeName(id, polygon_attribute.name);
       await dataStyleStore.setMeshPolygonsRemotePolygonAttributeItem(id, polygon_attribute.item);
 
-      expect(dataStyleStore.meshPolygonsRemotePolygonAttributeName(id)).toBe(polygon_attribute.name);
-      expect(dataStyleStore.meshPolygonsRemotePolygonAttributeItem(id)).toBe(polygon_attribute.item);
+      expect(dataStyleStore.meshPolygonsRemotePolygonAttributeName(id)).toBe(
+        polygon_attribute.name,
+      );
+      expect(dataStyleStore.meshPolygonsRemotePolygonAttributeItem(id)).toBe(
+        polygon_attribute.item,
+      );
     });
 
     test("stored configs 2 - set range and colormap", async () => {
@@ -90,8 +96,12 @@ describe("mesh polygons", () => {
       const polygon_attribute = { name: "test_attribute", item: 2 };
       await dataStyleStore.setMeshPolygonsRemotePolygonAttributeName(id, polygon_attribute.name);
 
-      expect(dataStyleStore.meshPolygonsRemotePolygonAttributeName(id)).toBe(polygon_attribute.name);
-      expect(dataStyleStore.meshPolygonsRemotePolygonAttributeItem(id)).toBe(polygon_attribute.item);
+      expect(dataStyleStore.meshPolygonsRemotePolygonAttributeName(id)).toBe(
+        polygon_attribute.name,
+      );
+      expect(dataStyleStore.meshPolygonsRemotePolygonAttributeItem(id)).toBe(
+        polygon_attribute.item,
+      );
       expect(dataStyleStore.meshPolygonsRemotePolygonAttributeRange(id)).toStrictEqual(range);
       expect(dataStyleStore.meshPolygonsRemotePolygonAttributeColorMap(id)).toBe("budaS");
     });

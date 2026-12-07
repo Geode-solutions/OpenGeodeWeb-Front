@@ -39,8 +39,14 @@ function groupModelSurfacesVertexAttributes(
 ): Record<string, AttributeGroup> {
   const vertexGroups: Record<string, AttributeGroup> = {};
   for (const surfaceId of typeSurfacesIds) {
-    const name = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeName(modelId, surfaceId);
-    const item = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeItem(modelId, surfaceId);
+    const name = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeName(
+      modelId,
+      surfaceId,
+    );
+    const item = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeItem(
+      modelId,
+      surfaceId,
+    );
     const [minimum, maximum] = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeRange(
       modelId,
       surfaceId,
@@ -49,10 +55,11 @@ function groupModelSurfacesVertexAttributes(
       modelId,
       surfaceId,
     );
-    const no_data_color = modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeNoDataColor(
-      modelId,
-      surfaceId,
-    );
+    const no_data_color =
+      modelSurfacesVertexAttribute.modelSurfacesRemoteVertexAttributeNoDataColor(
+        modelId,
+        surfaceId,
+      );
     const attribute = {
       name,
       item,
@@ -119,18 +126,17 @@ function groupModelSurfacesPolygonAttributes(
       modelId,
       surfaceId,
     );
-    const [minimum, maximum] = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeRange(
-      modelId,
-      surfaceId,
-    );
+    const [minimum, maximum] =
+      modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeRange(modelId, surfaceId);
     const colorMap = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeColorMap(
       modelId,
       surfaceId,
     );
-    const no_data_color = modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeNoDataColor(
-      modelId,
-      surfaceId,
-    );
+    const no_data_color =
+      modelSurfacesPolygonAttribute.modelSurfacesRemotePolygonAttributeNoDataColor(
+        modelId,
+        surfaceId,
+      );
     const attribute = {
       name,
       item,

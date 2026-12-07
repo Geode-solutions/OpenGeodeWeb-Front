@@ -20,8 +20,6 @@ describe("table indexes", () => {
   ])("%s indexes only what its queries read", (tableName, expectedIndexes) => {
     const { indexes } = currentInstance().table(tableName).schema;
 
-    expect(indexes.map((index) => index.name).toSorted()).toStrictEqual(
-      expectedIndexes.toSorted(),
-    );
+    expect(indexes.map((index) => index.name).toSorted()).toStrictEqual(expectedIndexes.toSorted());
   });
 });

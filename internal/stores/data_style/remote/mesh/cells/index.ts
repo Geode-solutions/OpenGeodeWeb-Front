@@ -64,10 +64,13 @@ async function applyMeshCellsRemoteActiveColoring(
     coloring: { active: type },
   });
   if (type === "constant") {
-    const result = await whenDefined(deps.colorStyle.meshCellsRemoteColor(meshId), async (value) => {
-      const applied = await deps.colorStyle.setMeshCellsRemoteColor(meshId, value);
-      return applied;
-    });
+    const result = await whenDefined(
+      deps.colorStyle.meshCellsRemoteColor(meshId),
+      async (value) => {
+        const applied = await deps.colorStyle.setMeshCellsRemoteColor(meshId, value);
+        return applied;
+      },
+    );
     return result;
   }
   if (type === "textures") {
@@ -125,7 +128,10 @@ async function applyMeshCellsRemoteStyle(
 type UseMeshCellsStyleReturn = ReturnType<typeof useRemoteMeshCellsCommonStyle> & {
   meshCellsRemoteColoring: (meshId: MeshId) => StyleValues;
   meshCellsRemoteActiveColoring: (meshId: MeshId) => ColoringType | undefined;
-  setMeshCellsRemoteActiveColoring: (meshId: MeshId, type: ColoringType | undefined) => Promise<unknown>;
+  setMeshCellsRemoteActiveColoring: (
+    meshId: MeshId,
+    type: ColoringType | undefined,
+  ) => Promise<unknown>;
   applyMeshCellsRemoteStyle: (meshId: MeshId) => Promise<unknown[]>;
 } & ReturnType<typeof useRemoteMeshCellsVisibilityStyle> &
   ReturnType<typeof useRemoteMeshCellsColorStyle> &

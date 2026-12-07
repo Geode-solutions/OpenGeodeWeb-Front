@@ -47,9 +47,13 @@ function useRemoteMeshPolyhedraPolyhedronAttributeStyle(): UseMeshPolyhedraPolyh
     meshPolyhedraRemotePolyhedronAttributeColorMap,
     meshPolyhedraRemotePolyhedronAttributeNoDataColor,
   } = useRemoteMeshPolyhedraPolyhedronAttributeConfigValues();
-  const { mutateMeshPolyhedraRemotePolyhedronStyle, setMeshPolyhedraRemotePolyhedronAttributeStoredConfig } =
-    useRemoteMeshPolyhedraPolyhedronAttributeConfigWriter();
-  function meshPolyhedraRemotePolyhedronAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
+  const {
+    mutateMeshPolyhedraRemotePolyhedronStyle,
+    setMeshPolyhedraRemotePolyhedronAttributeStoredConfig,
+  } = useRemoteMeshPolyhedraPolyhedronAttributeConfigWriter();
+  function meshPolyhedraRemotePolyhedronAttributeTimeStep(
+    meshId: MeshId,
+  ): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
       attributeNamesSchema.$id,

@@ -58,9 +58,7 @@ describe("mesh polyhedra", () => {
       await dataStyleStore.setMeshPolyhedraRemoteColor(id, color);
 
       expect(lightSpy).toHaveBeenCalledWith(id, color);
-      expect(dataStyleStore.meshPolyhedraLightColor(id)).toStrictEqual(
-        lightRgb(color),
-      );
+      expect(dataStyleStore.meshPolyhedraLightColor(id)).toStrictEqual(lightRgb(color));
     });
   });
 });

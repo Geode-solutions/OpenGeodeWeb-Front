@@ -88,8 +88,12 @@ describe("image style", () => {
     await useRemoteDataStyleState().mutateStyle(imageId, { visibility: true, opacity: 1 });
     const imageStyle = useRemoteImageStyle();
 
-    await expect(imageStyle.setImageRemoteOpacity(imageId, LOW_OPACITY)).rejects.toThrow("viewer down");
-    await expect(imageStyle.setImageRemoteVisibility(imageId, false)).rejects.toThrow("viewer down");
+    await expect(imageStyle.setImageRemoteOpacity(imageId, LOW_OPACITY)).rejects.toThrow(
+      "viewer down",
+    );
+    await expect(imageStyle.setImageRemoteVisibility(imageId, false)).rejects.toThrow(
+      "viewer down",
+    );
     expect(imageStyle.imageRemoteOpacity(imageId)).toBe(1);
     expect(imageStyle.imageRemoteVisibility(imageId)).toBe(true);
   });
@@ -97,7 +101,10 @@ describe("image style", () => {
   test("applying the stored style sends its visibility and opacity", async () => {
     const request = mockViewer();
     mockHybridVisibility();
-    await useRemoteDataStyleState().mutateStyle(imageId, { visibility: false, opacity: STORED_OPACITY });
+    await useRemoteDataStyleState().mutateStyle(imageId, {
+      visibility: false,
+      opacity: STORED_OPACITY,
+    });
 
     await useRemoteImageStyle().applyImageRemoteStyle(imageId);
 

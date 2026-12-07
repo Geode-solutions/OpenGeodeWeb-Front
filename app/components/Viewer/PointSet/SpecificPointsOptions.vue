@@ -126,7 +126,9 @@ const vertex_attribute_range = computed({
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPointsRemoteVertexAttributeRange(meshId, minimum, maximum)),
+      Promise.resolve(
+        dataStyleStore.setMeshPointsRemoteVertexAttributeRange(meshId, minimum, maximum),
+      ),
     );
     hybridViewerStore.remoteRender();
   },

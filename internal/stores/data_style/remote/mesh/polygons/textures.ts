@@ -21,7 +21,9 @@ export function useRemoteMeshPolygonsTexturesStyle(): {
   const viewerStore = useViewerStore();
   const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle();
 
-  function meshPolygonsRemoteTextures(meshId: MeshId): MeshApplyTexturesParams["textures"] | undefined {
+  function meshPolygonsRemoteTextures(
+    meshId: MeshId,
+  ): MeshApplyTexturesParams["textures"] | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- textures shape is defined by the data style schema.
     return meshPolygonsCommonStyle.meshPolygonsRemoteColoring(meshId).textures as
       | MeshApplyTexturesParams["textures"]

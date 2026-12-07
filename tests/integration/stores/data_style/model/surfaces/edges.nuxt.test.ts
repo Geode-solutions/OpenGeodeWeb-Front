@@ -147,7 +147,11 @@ describe("model surfaces edges", () => {
       const name = "points";
       const colorMap = "batlow";
       await dataStyleStore.setModelSurfacesEdgesRemoteVertexAttributeName(id, surfaceIds, name);
-      await dataStyleStore.setModelSurfacesEdgesRemoteVertexAttributeColorMap(id, surfaceIds, colorMap);
+      await dataStyleStore.setModelSurfacesEdgesRemoteVertexAttributeColorMap(
+        id,
+        surfaceIds,
+        colorMap,
+      );
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       await dataStyleStore.setModelSurfacesEdgesRemoteVertexAttributeRange(

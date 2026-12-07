@@ -65,7 +65,11 @@ describe("model blocks", () => {
       const block_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, blockIds);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
-      await dataStyleStore.setModelBlocksRemotePolyhedronAttributeName(id, blockIds, "test_attribute");
+      await dataStyleStore.setModelBlocksRemotePolyhedronAttributeName(
+        id,
+        blockIds,
+        "test_attribute",
+      );
       await dataStyleStore.setModelBlocksRemotePolyhedronAttributeRange(
         id,
         blockIds,
@@ -127,7 +131,9 @@ describe("model blocks", () => {
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       ]);
-      expect(dataStyleStore.modelBlocksRemotePolyhedronAttributeColorMap(id, block_id)).toBe("budaS");
+      expect(dataStyleStore.modelBlocksRemotePolyhedronAttributeColorMap(id, block_id)).toBe(
+        "budaS",
+      );
     });
 
     test("stored configs 3 - select tetrahedron_adjacents", async () => {
@@ -167,7 +173,9 @@ describe("model blocks", () => {
         MINIMUM_RANGE,
         MAXIMUM_RANGE,
       ]);
-      expect(dataStyleStore.modelBlocksRemotePolyhedronAttributeColorMap(id, block_id)).toBe("budaS");
+      expect(dataStyleStore.modelBlocksRemotePolyhedronAttributeColorMap(id, block_id)).toBe(
+        "budaS",
+      );
     });
   });
 });

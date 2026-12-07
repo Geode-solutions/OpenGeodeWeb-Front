@@ -69,7 +69,9 @@ export function useRemoteModelBlocksStyle(): UseModelBlocksStyleReturn {
   ): Promise<unknown[]> {
     const activeColoringGroups: Record<string, BlockId[]> = {};
     for (const block_id of blocks_ids) {
-      const activeColoring = String(modelColorStyle.modelBlockRemoteActiveColoring(modelId, block_id));
+      const activeColoring = String(
+        modelColorStyle.modelBlockRemoteActiveColoring(modelId, block_id),
+      );
       activeColoringGroups[activeColoring] ??= [];
       activeColoringGroups[activeColoring].push(block_id);
     }
@@ -87,7 +89,11 @@ export function useRemoteModelBlocksStyle(): UseModelBlocksStyleReturn {
         );
       } else if (type === "vertex") {
         coloringPromises.push(
-          ...applyModelBlocksRemoteVertexColoring(modelId, type_blocks_ids, modelBlocksVertexAttribute),
+          ...applyModelBlocksRemoteVertexColoring(
+            modelId,
+            type_blocks_ids,
+            modelBlocksVertexAttribute,
+          ),
         );
       } else if (type === "polyhedron") {
         coloringPromises.push(

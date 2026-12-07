@@ -71,7 +71,9 @@ const vertex_attribute_time_step = computed<AttributeTimeStep | undefined>({
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolyhedraRemoteVertexAttributeTimeStep(meshId, newValue)),
+      Promise.resolve(
+        dataStyleStore.setMeshPolyhedraRemoteVertexAttributeTimeStep(meshId, newValue),
+      ),
     );
     hybridViewerStore.remoteRender();
   },
@@ -104,7 +106,9 @@ const vertex_attribute_color_map = computed<AttributeColorMap | undefined, Attri
   get: () => dataStyleStore.meshPolyhedraRemoteVertexAttributeColorMap(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolyhedraRemoteVertexAttributeColorMap(meshId, newValue)),
+      Promise.resolve(
+        dataStyleStore.setMeshPolyhedraRemoteVertexAttributeColorMap(meshId, newValue),
+      ),
     );
     hybridViewerStore.remoteRender();
   },
@@ -125,7 +129,9 @@ const polyhedron_attribute_name = computed<AttributeName | undefined>({
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeName(meshId, newValue)),
+      Promise.resolve(
+        dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeName(meshId, newValue),
+      ),
     );
     hybridViewerStore.remoteRender();
   },
@@ -138,7 +144,9 @@ const polyhedron_attribute_time_step = computed<AttributeTimeStep | undefined>({
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeTimeStep(meshId, newValue)),
+      Promise.resolve(
+        dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeTimeStep(meshId, newValue),
+      ),
     );
     hybridViewerStore.remoteRender();
   },
@@ -147,7 +155,9 @@ const polyhedron_attribute_item = computed<AttributeItem>({
   get: () => dataStyleStore.meshPolyhedraRemotePolyhedronAttributeItem(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeItem(meshId, newValue)),
+      Promise.resolve(
+        dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeItem(meshId, newValue),
+      ),
     );
     hybridViewerStore.remoteRender();
   },
@@ -171,7 +181,9 @@ const polyhedron_attribute_color_map = computed<AttributeColorMap | undefined, A
   get: () => dataStyleStore.meshPolyhedraRemotePolyhedronAttributeColorMap(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeColorMap(meshId, newValue)),
+      Promise.resolve(
+        dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeColorMap(meshId, newValue),
+      ),
     );
     hybridViewerStore.remoteRender();
   },

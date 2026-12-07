@@ -57,7 +57,11 @@ describe("light points and edges of meshes", () => {
   });
 
   test("the edges visibility of a surface shows its light edges", async () => {
-    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, { points: {}, edges: {}, polygons: {} });
+    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, {
+      points: {},
+      edges: {},
+      polygons: {},
+    });
     const setEdgesVisibility = vi
       .spyOn(useHybridViewerStore(), "setEdgesVisibility")
       .mockReturnValue();

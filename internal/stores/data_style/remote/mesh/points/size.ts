@@ -33,7 +33,9 @@ export function useRemoteMeshPointsSizeStyle(): {
       {
         response_function: async () => {
           meshPointsLightSize.setMeshPointsLightSize(meshId, size);
-          const mutateResult = await meshPointsCommonStyle.mutateMeshPointsRemoteStyle(meshId, { size });
+          const mutateResult = await meshPointsCommonStyle.mutateMeshPointsRemoteStyle(meshId, {
+            size,
+          });
           return mutateResult;
         },
       },

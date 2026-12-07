@@ -31,7 +31,10 @@ interface UseMeshPolyhedraPolyhedronAttributeConfigReturn {
 }
 
 interface UseMeshPolyhedraPolyhedronAttributeConfigWriterReturn {
-  mutateMeshPolyhedraRemotePolyhedronStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
+  mutateMeshPolyhedraRemotePolyhedronStyle: (
+    meshId: MeshId,
+    values: StyleValues,
+  ) => Promise<MeshId>;
   setMeshPolyhedraRemotePolyhedronAttributeStoredConfig: (
     meshId: MeshId,
     name: AttributeName | undefined,
@@ -44,7 +47,8 @@ function useRemoteMeshPolyhedraPolyhedronAttributeConfig(): UseMeshPolyhedraPoly
   const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
   function meshPolyhedraRemotePolyhedronAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.polyhedron shape is defined by the data style schema.
-    return meshPolyhedraCommonStyle.meshPolyhedraRemoteColoring(meshId).polyhedron as AttributeState;
+    return meshPolyhedraCommonStyle.meshPolyhedraRemoteColoring(meshId)
+      .polyhedron as AttributeState;
   }
   function meshPolyhedraRemotePolyhedronAttributeStoredConfig(
     meshId: MeshId,
@@ -104,7 +108,9 @@ function useRemoteMeshPolyhedraPolyhedronAttributeConfigValues(): UseMeshPolyhed
     const storedConfig = meshPolyhedraRemotePolyhedronAttributeStoredConfig(meshId, name, item);
     return [storedConfig.minimum, storedConfig.maximum];
   }
-  function meshPolyhedraRemotePolyhedronAttributeColorMap(meshId: MeshId): AttributeColorMap | undefined {
+  function meshPolyhedraRemotePolyhedronAttributeColorMap(
+    meshId: MeshId,
+  ): AttributeColorMap | undefined {
     const name = meshPolyhedraRemotePolyhedronAttributeName(meshId);
     const item = meshPolyhedraRemotePolyhedronAttributeItem(meshId);
     const storedConfig = meshPolyhedraRemotePolyhedronAttributeStoredConfig(meshId, name, item);

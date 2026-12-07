@@ -125,7 +125,10 @@ function useRemoteMeshEdgesEdgeAttributeConfigValues(): UseMeshEdgesEdgeAttribut
 
 function useRemoteMeshEdgesEdgeAttributeConfigWriter(): UseMeshEdgesEdgeAttributeConfigWriterReturn {
   const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
-  async function mutateMeshEdgesRemoteEdgeStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+  async function mutateMeshEdgesRemoteEdgeStyle(
+    meshId: MeshId,
+    values: StyleValues,
+  ): Promise<MeshId> {
     const result = await meshEdgesCommonStyle.mutateMeshEdgesRemoteStyle(meshId, {
       coloring: {
         edge: values,

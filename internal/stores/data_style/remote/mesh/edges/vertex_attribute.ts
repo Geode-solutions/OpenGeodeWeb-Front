@@ -31,7 +31,10 @@ interface UseMeshEdgesVertexAttributeStyleReturn {
     name: AttributeName | undefined,
     item: AttributeItem,
   ) => AttributeStoredConfig;
-  setMeshEdgesRemoteVertexAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
+  setMeshEdgesRemoteVertexAttribute: (
+    meshId: MeshId,
+    input: ValidAttributeInput,
+  ) => Promise<unknown>;
   setMeshEdgesRemoteVertexAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
   setMeshEdgesRemoteVertexAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
   setMeshEdgesRemoteVertexAttributeRange: (

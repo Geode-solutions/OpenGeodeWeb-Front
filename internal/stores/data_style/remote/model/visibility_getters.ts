@@ -6,7 +6,10 @@ import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/
 
 interface ModelComponentsVisibilityGetters {
   modelComponentRemoteVisibility: (modelId: ModelId, componentId: ModelComponentId) => Visibility;
-  modelComponentTypeRemoteVisibility: (modelId: ModelId, componentType: ModelComponentType) => Visibility;
+  modelComponentTypeRemoteVisibility: (
+    modelId: ModelId,
+    componentType: ModelComponentType,
+  ) => Visibility;
   modelComponentsRemoteVisibility: (modelId: ModelId) => Visibility;
 }
 

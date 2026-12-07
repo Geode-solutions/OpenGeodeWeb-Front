@@ -24,7 +24,9 @@ export function useRemoteMeshPolygonsColorStyle(): ReturnType<
 
   function meshPolygonsRemoteColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return meshPolygonsCommonStyle.meshPolygonsRemoteColoring(meshId).constant as ColorRGBA | undefined;
+    return meshPolygonsCommonStyle.meshPolygonsRemoteColoring(meshId).constant as
+      | ColorRGBA
+      | undefined;
   }
   async function setMeshPolygonsRemoteColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
     const params = { id: meshId, color };
@@ -36,9 +38,12 @@ export function useRemoteMeshPolygonsColorStyle(): ReturnType<
       {
         response_function: async () => {
           meshPolygonsLightColor.setMeshPolygonsLightColor(meshId, color);
-          const mutateResult = await meshPolygonsCommonStyle.mutateMeshPolygonsRemoteColoring(meshId, {
-            constant: color,
-          });
+          const mutateResult = await meshPolygonsCommonStyle.mutateMeshPolygonsRemoteColoring(
+            meshId,
+            {
+              constant: color,
+            },
+          );
           return mutateResult;
         },
       },

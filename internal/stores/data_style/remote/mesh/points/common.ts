@@ -8,7 +8,10 @@ export function useRemoteMeshPointsCommonStyle(): {
   meshPointsRemoteColoring: (meshId: MeshId) => StyleValues;
   mutateMeshPointsRemoteColoring: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
   mutateMeshPointsRemoteStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
-  mutateMeshPointsRemoteVisibility: (response: { id: MeshId; visibility: Visibility }) => Promise<MeshId>;
+  mutateMeshPointsRemoteVisibility: (response: {
+    id: MeshId;
+    visibility: Visibility;
+  }) => Promise<MeshId>;
 } {
   const dataStyleState = useRemoteDataStyleState();
 
@@ -23,7 +26,9 @@ export function useRemoteMeshPointsCommonStyle(): {
     id: MeshId;
     visibility: Visibility;
   }): Promise<MeshId> {
-    const result = await mutateMeshPointsRemoteStyle(response.id, { visibility: response.visibility });
+    const result = await mutateMeshPointsRemoteStyle(response.id, {
+      visibility: response.visibility,
+    });
     return result;
   }
 
@@ -36,7 +41,10 @@ export function useRemoteMeshPointsCommonStyle(): {
     return meshPointsRemoteStyle(meshId).coloring as StyleValues;
   }
 
-  async function mutateMeshPointsRemoteColoring(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+  async function mutateMeshPointsRemoteColoring(
+    meshId: MeshId,
+    values: StyleValues,
+  ): Promise<MeshId> {
     const result = await mutateMeshPointsRemoteStyle(meshId, {
       coloring: values,
     });

@@ -50,7 +50,8 @@ const EDGES_STYLES = {
     setVertexAttributeItem: dataStyleStore.setModelSurfacesEdgesRemoteVertexAttributeItem,
     setVertexAttributeRange: dataStyleStore.setModelSurfacesEdgesRemoteVertexAttributeRange,
     setVertexAttributeColorMap: dataStyleStore.setModelSurfacesEdgesRemoteVertexAttributeColorMap,
-    setVertexAttributeNoDataColor: dataStyleStore.setModelSurfacesEdgesRemoteVertexAttributeNoDataColor,
+    setVertexAttributeNoDataColor:
+      dataStyleStore.setModelSurfacesEdgesRemoteVertexAttributeNoDataColor,
   },
   Block: {
     visibility: dataStyleStore.modelBlockEdgesRemoteVisibility,
@@ -70,7 +71,8 @@ const EDGES_STYLES = {
     setVertexAttributeItem: dataStyleStore.setModelBlocksEdgesRemoteVertexAttributeItem,
     setVertexAttributeRange: dataStyleStore.setModelBlocksEdgesRemoteVertexAttributeRange,
     setVertexAttributeColorMap: dataStyleStore.setModelBlocksEdgesRemoteVertexAttributeColorMap,
-    setVertexAttributeNoDataColor: dataStyleStore.setModelBlocksEdgesRemoteVertexAttributeNoDataColor,
+    setVertexAttributeNoDataColor:
+      dataStyleStore.setModelBlocksEdgesRemoteVertexAttributeNoDataColor,
   },
 };
 type EdgesStyle = (typeof EDGES_STYLES)[ModelEdgesComponentType];

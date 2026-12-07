@@ -84,7 +84,11 @@ describe("mesh cells", () => {
         colorMap: "batlow",
       });
       await dataStyleStore.setMeshCellsRemoteVertexAttributeColorMap(id, "oleron");
-      await dataStyleStore.setMeshCellsRemoteVertexAttributeRange(id, MINIMUM_RANGE, ALTERNATE_RANGE_MAX);
+      await dataStyleStore.setMeshCellsRemoteVertexAttributeRange(
+        id,
+        MINIMUM_RANGE,
+        ALTERNATE_RANGE_MAX,
+      );
       await dataStyleStore.setMeshCellsRemoteVertexAttribute(id, {
         name: "points",
         item: 0,
@@ -103,7 +107,10 @@ describe("mesh cells", () => {
       });
 
       expect(dataStyleStore.meshCellsRemoteVertexAttributeItem(id)).toBe(1);
-      expect(dataStyleStore.meshCellsRemoteVertexAttributeRange(id)).toStrictEqual([0, MAXIMUM_RANGE]);
+      expect(dataStyleStore.meshCellsRemoteVertexAttributeRange(id)).toStrictEqual([
+        0,
+        MAXIMUM_RANGE,
+      ]);
       expect(spy).toHaveBeenCalledWith({
         schema,
         // oxlint-disable-next-line no-unsafe-assignment -- expect.objectContaining is untyped by design, this is a vitest matcher not a plain object.
@@ -120,7 +127,11 @@ describe("mesh cells", () => {
     test("stored configs - restore previous item config", async () => {
       const dataStyleStore = useDataStyleStore();
       await dataStyleStore.setMeshCellsRemoteVertexAttributeItem(id, 0);
-      const storedConfig0 = dataStyleStore.meshCellsRemoteVertexAttributeStoredConfig(id, "points", 0);
+      const storedConfig0 = dataStyleStore.meshCellsRemoteVertexAttributeStoredConfig(
+        id,
+        "points",
+        0,
+      );
       await dataStyleStore.setMeshCellsRemoteVertexAttribute(id, {
         name: "points",
         item: 0,
@@ -153,7 +164,10 @@ describe("mesh cells", () => {
 
       expect(dataStyleStore.meshCellsRemoteVertexAttributeName(id)).toBe("polygon_arround_vertex");
       expect(dataStyleStore.meshCellsRemoteVertexAttributeItem(id)).toBe(0);
-      expect(dataStyleStore.meshCellsRemoteVertexAttributeRange(id)).toStrictEqual([0, MINIMUM_RANGE]);
+      expect(dataStyleStore.meshCellsRemoteVertexAttributeRange(id)).toStrictEqual([
+        0,
+        MINIMUM_RANGE,
+      ]);
       expect(dataStyleStore.meshCellsRemoteVertexAttributeColorMap(id)).toBe("batlow");
     });
 

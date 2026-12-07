@@ -49,7 +49,11 @@ function useRemoteMeshCellsCellAttributeStyle(): UseMeshCellsCellAttributeStyleR
   const { mutateMeshCellsRemoteCellStyle, setMeshCellsRemoteCellAttributeStoredConfig } =
     useRemoteMeshCellsCellAttributeConfigWriter();
   function meshCellsRemoteCellAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
-    return attributeTimeStep(meshId, attributeNamesSchema.$id, meshCellsRemoteCellAttribute(meshId).name);
+    return attributeTimeStep(
+      meshId,
+      attributeNamesSchema.$id,
+      meshCellsRemoteCellAttribute(meshId).name,
+    );
   }
   async function setMeshCellsRemoteCellAttribute(
     meshId: MeshId,

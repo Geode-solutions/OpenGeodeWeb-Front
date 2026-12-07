@@ -60,14 +60,19 @@ describe("model surfaces", () => {
           MINIMUM_RANGE,
           MAXIMUM_RANGE,
         );
-        await dataStyleStore.setModelSurfacesRemotePolygonAttributeColorMap(id, surfaceIds, "budaS");
+        await dataStyleStore.setModelSurfacesRemotePolygonAttributeColorMap(
+          id,
+          surfaceIds,
+          "budaS",
+        );
         await sleep(SLEEP_MS);
 
-        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeRange(id, surface_id)).toStrictEqual([
-          MINIMUM_RANGE,
-          MAXIMUM_RANGE,
-        ]);
-        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeColorMap(id, surface_id)).toBe("budaS");
+        expect(
+          dataStyleStore.modelSurfacesRemotePolygonAttributeRange(id, surface_id),
+        ).toStrictEqual([MINIMUM_RANGE, MAXIMUM_RANGE]);
+        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeColorMap(id, surface_id)).toBe(
+          "budaS",
+        );
       },
       TEST_TIMEOUT_MS,
     );
@@ -111,11 +116,12 @@ describe("model surfaces", () => {
           "triangle_vertices",
         );
         expect(dataStyleStore.modelSurfacesRemotePolygonAttributeItem(id, surface_id)).toBe(2);
-        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeRange(id, surface_id)).toStrictEqual([
-          MINIMUM_RANGE,
-          MAXIMUM_RANGE,
-        ]);
-        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeColorMap(id, surface_id)).toBe("budaS");
+        expect(
+          dataStyleStore.modelSurfacesRemotePolygonAttributeRange(id, surface_id),
+        ).toStrictEqual([MINIMUM_RANGE, MAXIMUM_RANGE]);
+        expect(dataStyleStore.modelSurfacesRemotePolygonAttributeColorMap(id, surface_id)).toBe(
+          "budaS",
+        );
       },
       TEST_TIMEOUT_MS,
     );

@@ -27,14 +27,20 @@ export function useRemoteMeshCellsCommonStyle(): {
     return meshCellsRemoteStyle(meshId).coloring as StyleValues;
   }
 
-  async function mutateMeshCellsRemoteColoring(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+  async function mutateMeshCellsRemoteColoring(
+    meshId: MeshId,
+    values: StyleValues,
+  ): Promise<MeshId> {
     const result = await mutateMeshCellsRemoteStyle(meshId, {
       coloring: values,
     });
     return result;
   }
 
-  async function mutateMeshCellsRemoteCellStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+  async function mutateMeshCellsRemoteCellStyle(
+    meshId: MeshId,
+    values: StyleValues,
+  ): Promise<MeshId> {
     const result = await mutateMeshCellsRemoteColoring(meshId, {
       cell: values,
     });

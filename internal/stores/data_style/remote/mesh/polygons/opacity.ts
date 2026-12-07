@@ -22,7 +22,9 @@ export function useRemoteMeshPolygonsOpacityStyle(): {
 
   function meshPolygonsRemoteConstantColor(meshId: MeshId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return meshPolygonsCommonStyle.meshPolygonsRemoteColoring(meshId).constant as ColorRGBA | undefined;
+    return meshPolygonsCommonStyle.meshPolygonsRemoteColoring(meshId).constant as
+      | ColorRGBA
+      | undefined;
   }
   function meshPolygonsRemoteOpacity(meshId: MeshId): Opacity | undefined {
     return meshPolygonsRemoteConstantColor(meshId)?.alpha;
@@ -41,9 +43,12 @@ export function useRemoteMeshPolygonsOpacityStyle(): {
           if (color === undefined) {
             return undefined;
           }
-          const mutateResult = await meshPolygonsCommonStyle.mutateMeshPolygonsRemoteColoring(meshId, {
-            constant: { ...color, alpha: opacity },
-          });
+          const mutateResult = await meshPolygonsCommonStyle.mutateMeshPolygonsRemoteColoring(
+            meshId,
+            {
+              constant: { ...color, alpha: opacity },
+            },
+          );
           return mutateResult;
         },
       },

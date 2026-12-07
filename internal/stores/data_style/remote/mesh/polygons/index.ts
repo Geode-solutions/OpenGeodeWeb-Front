@@ -71,10 +71,13 @@ async function applyMeshPolygonsRemoteActiveColoring(
     coloring: { active: type },
   });
   if (type === "constant") {
-    const result = await whenDefined(deps.colorStyle.meshPolygonsRemoteColor(meshId), async (value) => {
-      const applied = await deps.colorStyle.setMeshPolygonsRemoteColor(meshId, value);
-      return applied;
-    });
+    const result = await whenDefined(
+      deps.colorStyle.meshPolygonsRemoteColor(meshId),
+      async (value) => {
+        const applied = await deps.colorStyle.setMeshPolygonsRemoteColor(meshId, value);
+        return applied;
+      },
+    );
     return result;
   }
   if (type === "textures") {

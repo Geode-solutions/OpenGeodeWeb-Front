@@ -54,9 +54,13 @@ describe("light view styles", () => {
   });
 
   test("a component without its own color takes its type group's", async () => {
-    await useRemoteModelComponentStyleMutations().mutateModelComponentTypeRemoteStyle(MODEL_2, "Surface", {
-      coloring: { constant: GREEN },
-    });
+    await useRemoteModelComponentStyleMutations().mutateModelComponentTypeRemoteStyle(
+      MODEL_2,
+      "Surface",
+      {
+        coloring: { constant: GREEN },
+      },
+    );
 
     expect(componentLightColors(MODEL_2, { [SURFACE]: "Surface" })).toStrictEqual({
       [SURFACE]: { red: 0, green: RGB_MAX, blue: 0 },
@@ -64,7 +68,9 @@ describe("light view styles", () => {
   });
 
   test("a component without group color takes the model's color of its type", async () => {
-    await useRemoteDataStyleState().mutateStyle(MODEL_3, { surfaces: { coloring: { constant: BLUE } } });
+    await useRemoteDataStyleState().mutateStyle(MODEL_3, {
+      surfaces: { coloring: { constant: BLUE } },
+    });
 
     expect(componentLightColors(MODEL_3, { [SURFACE]: "Surface" })).toStrictEqual({
       [SURFACE]: { red: 0, green: 0, blue: RGB_MAX },
@@ -85,7 +91,9 @@ describe("light view styles", () => {
       blue: RGB_MAX,
     });
 
-    await useRemoteDataStyleState().mutateStyle(MODEL_5, { surfaces: { coloring: { constant: BLUE } } });
+    await useRemoteDataStyleState().mutateStyle(MODEL_5, {
+      surfaces: { coloring: { constant: BLUE } },
+    });
 
     expect(modelBoxLightColor(MODEL_5)).toStrictEqual({ red: 0, green: 0, blue: RGB_MAX });
   });

@@ -25,7 +25,8 @@ export function useRemoteMeshStyle(): {
   ReturnType<typeof useRemoteMeshPolygonsStyle> &
   ReturnType<typeof useRemoteMeshPolyhedraStyle> {
   const dataStyleState = useRemoteDataStyleState();
-  const { meshRemoteVisibility, setMeshRemoteVisibility, meshRemoteColor, setMeshRemoteColor } = useRemoteMeshBaseStyle();
+  const { meshRemoteVisibility, setMeshRemoteVisibility, meshRemoteColor, setMeshRemoteColor } =
+    useRemoteMeshBaseStyle();
   const meshPointsRemoteStyle = useRemoteMeshPointsStyle();
   const meshEdgesRemoteStyle = useRemoteMeshEdgesStyle();
   const meshCellsRemoteStyle = useRemoteMeshCellsStyle();

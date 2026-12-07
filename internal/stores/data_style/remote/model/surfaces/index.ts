@@ -84,7 +84,12 @@ export function useRemoteModelSurfacesStyle(): UseModelSurfacesStyleReturn {
         );
       } else if (type === "random") {
         coloringPromises.push(
-          modelColorStyle.setModelSurfacesRemoteColor(modelId, type_surfaces_ids, undefined, "random"),
+          modelColorStyle.setModelSurfacesRemoteColor(
+            modelId,
+            type_surfaces_ids,
+            undefined,
+            "random",
+          ),
         );
       } else if (type === "vertex") {
         coloringPromises.push(

@@ -45,7 +45,8 @@ function handleMeshPolyhedraPolyhedronColoring(
 ): Promise<unknown> | undefined {
   const name = polyhedronAttributeStyle.meshPolyhedraRemotePolyhedronAttributeName(meshId);
   const item = polyhedronAttributeStyle.meshPolyhedraRemotePolyhedronAttributeItem(meshId);
-  const [minimum, maximum] = polyhedronAttributeStyle.meshPolyhedraRemotePolyhedronAttributeRange(meshId);
+  const [minimum, maximum] =
+    polyhedronAttributeStyle.meshPolyhedraRemotePolyhedronAttributeRange(meshId);
   const colorMap = polyhedronAttributeStyle.meshPolyhedraRemotePolyhedronAttributeColorMap(meshId);
   const no_data_color =
     polyhedronAttributeStyle.meshPolyhedraRemotePolyhedronAttributeNoDataColor(meshId);
@@ -60,7 +61,10 @@ function handleMeshPolyhedraPolyhedronColoring(
   if (!isAttributeValid(polyhedron_attribute)) {
     return undefined;
   }
-  return polyhedronAttributeStyle.setMeshPolyhedraRemotePolyhedronAttribute(meshId, polyhedron_attribute);
+  return polyhedronAttributeStyle.setMeshPolyhedraRemotePolyhedronAttribute(
+    meshId,
+    polyhedron_attribute,
+  );
 }
 
 async function applyMeshPolyhedraRemoteActiveColoring(
@@ -72,10 +76,13 @@ async function applyMeshPolyhedraRemoteActiveColoring(
     coloring: { active: type },
   });
   if (type === "constant") {
-    const result = await whenDefined(deps.colorStyle.meshPolyhedraRemoteColor(meshId), async (value) => {
-      const applied = await deps.colorStyle.setMeshPolyhedraRemoteColor(meshId, value);
-      return applied;
-    });
+    const result = await whenDefined(
+      deps.colorStyle.meshPolyhedraRemoteColor(meshId),
+      async (value) => {
+        const applied = await deps.colorStyle.setMeshPolyhedraRemoteColor(meshId, value);
+        return applied;
+      },
+    );
     return result;
   }
   if (type === "vertex") {

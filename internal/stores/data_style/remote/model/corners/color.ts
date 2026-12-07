@@ -40,7 +40,8 @@ export function useRemoteModelCornersColor(): ModelCornersColorApi {
 
   function modelCornerRemoteColoring(modelId: ModelId, corner_id?: CornerId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring is a StyleValues sub-object stored under a StyleValues index signature.
-    return modelCornersCommonStyle.modelCornerRemoteStyle(modelId, corner_id).coloring as StyleValues;
+    return modelCornersCommonStyle.modelCornerRemoteStyle(modelId, corner_id)
+      .coloring as StyleValues;
   }
 
   function modelCornerRemoteColor(modelId: ModelId, corner_id?: CornerId): ColorRGBA | undefined {
@@ -107,10 +108,11 @@ export function useRemoteModelCornersColor(): ModelCornersColorApi {
         modelId,
         cornerIds[0],
       );
-      const no_data_color = modelCornersVertexAttribute.modelCornersRemoteVertexAttributeNoDataColor(
-        modelId,
-        cornerIds[0],
-      );
+      const no_data_color =
+        modelCornersVertexAttribute.modelCornersRemoteVertexAttributeNoDataColor(
+          modelId,
+          cornerIds[0],
+        );
       const attribute = { name, item, minimum, maximum, colorMap, no_data_color };
       if (isAttributeValid(attribute)) {
         return modelCornersVertexAttribute.setModelCornersRemoteVertexAttribute(

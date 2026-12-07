@@ -133,7 +133,9 @@ describe("implicit model default attribute style on import", () => {
     expect(dataStyleStore.modelBlocksRemoteVertexAttributeName(modelId, BLOCK_ID)).toBe(
       IMPLICIT_ATTRIBUTE_NAME,
     );
-    expect(dataStyleStore.modelBlocksRemoteVertexAttributeColorMap(modelId, BLOCK_ID)).toBe("implicit");
+    expect(dataStyleStore.modelBlocksRemoteVertexAttributeColorMap(modelId, BLOCK_ID)).toBe(
+      "implicit",
+    );
     expect(dataStyleStore.modelBlocksRemoteVertexAttributeRange(modelId, BLOCK_ID)).toStrictEqual([
       IMPLICIT_MIN,
       IMPLICIT_MAX,
@@ -172,10 +174,9 @@ describe("implicit model default attribute style on import", () => {
     expect(dataStyleStore.modelSurfacesRemoteVertexAttributeColorMap(modelId, SURFACE_ID)).toBe(
       "implicit",
     );
-    expect(dataStyleStore.modelSurfacesRemoteVertexAttributeRange(modelId, SURFACE_ID)).toStrictEqual([
-      IMPLICIT_MIN,
-      IMPLICIT_MAX,
-    ]);
+    expect(
+      dataStyleStore.modelSurfacesRemoteVertexAttributeRange(modelId, SURFACE_ID),
+    ).toStrictEqual([IMPLICIT_MIN, IMPLICIT_MAX]);
     expect(viewerRequest).toHaveBeenCalledWith({
       schema: viewerSchemas.model.surfaces.attribute.vertex.attribute,
       params: {
@@ -199,7 +200,9 @@ describe("implicit model default attribute style on import", () => {
     await importItem(modelItemPayload(modelId, "ImplicitCrossSection", false));
 
     expect(dataStyleStore.modelSurfaceRemoteActiveColoring(modelId, SURFACE_ID)).toBe("constant");
-    expect(dataStyleStore.modelSurfacesRemoteVertexAttributeName(modelId, SURFACE_ID)).toBeUndefined();
+    expect(
+      dataStyleStore.modelSurfacesRemoteVertexAttributeName(modelId, SURFACE_ID),
+    ).toBeUndefined();
   });
 
   test("keeps constant coloring on non-implicit models even if they carry geode_implicit_attribute", async () => {

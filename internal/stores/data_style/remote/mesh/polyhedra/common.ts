@@ -10,7 +10,10 @@ export function useRemoteMeshPolyhedraCommonStyle(): {
 } {
   const dataStyleState = useRemoteDataStyleState();
 
-  async function mutateMeshPolyhedraRemoteStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+  async function mutateMeshPolyhedraRemoteStyle(
+    meshId: MeshId,
+    values: StyleValues,
+  ): Promise<MeshId> {
     const result = await dataStyleState.mutateStyle(meshId, {
       polyhedra: values,
     });
@@ -26,7 +29,10 @@ export function useRemoteMeshPolyhedraCommonStyle(): {
     return meshPolyhedraRemoteStyle(meshId).coloring as StyleValues;
   }
 
-  async function mutateMeshPolyhedraRemoteColoring(meshId: MeshId, values: StyleValues): Promise<MeshId> {
+  async function mutateMeshPolyhedraRemoteColoring(
+    meshId: MeshId,
+    values: StyleValues,
+  ): Promise<MeshId> {
     const result = await mutateMeshPolyhedraRemoteStyle(meshId, {
       coloring: values,
     });

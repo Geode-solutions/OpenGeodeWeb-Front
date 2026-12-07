@@ -142,7 +142,9 @@ function useRemoteModelSelection(
 const componentTypesCache = new Map<ModelId, ComputedRef<ModelComponentType[]>>();
 
 // The mesh component types the model has at least one component of
-function useRemoteModelComponentTypes(modelId: ModelId | undefined): ComputedRef<ModelComponentType[]> {
+function useRemoteModelComponentTypes(
+  modelId: ModelId | undefined,
+): ComputedRef<ModelComponentType[]> {
   if (modelId === undefined || modelId === "") {
     return computed<ModelComponentType[]>(() => []);
   }

@@ -31,7 +31,10 @@ interface UseMeshCellsVertexAttributeStyleReturn {
     name: AttributeName | undefined,
     item: AttributeItem,
   ) => AttributeStoredConfig;
-  setMeshCellsRemoteVertexAttribute: (meshId: MeshId, input: ValidAttributeInput) => Promise<unknown>;
+  setMeshCellsRemoteVertexAttribute: (
+    meshId: MeshId,
+    input: ValidAttributeInput,
+  ) => Promise<unknown>;
   setMeshCellsRemoteVertexAttributeName: (meshId: MeshId, name: AttributeName) => Promise<unknown>;
   setMeshCellsRemoteVertexAttributeItem: (meshId: MeshId, item: AttributeItem) => Promise<unknown>;
   setMeshCellsRemoteVertexAttributeRange: (

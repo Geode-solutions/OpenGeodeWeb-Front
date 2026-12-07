@@ -17,7 +17,10 @@ interface ModelComponentsVisibilitySetters {
     componentType: ModelComponentType,
     visibility: Visibility,
   ) => Promise<void>;
-  setModelRemoteAllComponentsVisibility: (modelId: ModelId, visibility: Visibility) => Promise<unknown[]>;
+  setModelRemoteAllComponentsVisibility: (
+    modelId: ModelId,
+    visibility: Visibility,
+  ) => Promise<unknown[]>;
 }
 
 async function dispatchVisibility(
@@ -48,7 +51,9 @@ export function useRemoteModelComponentsVisibilitySetters(
     componentType: ModelComponentType,
     visibility: Visibility,
   ): Promise<void> {
-    await modelCommonStyle.mutateModelComponentTypeRemoteStyle(modelId, componentType, { visibility });
+    await modelCommonStyle.mutateModelComponentTypeRemoteStyle(modelId, componentType, {
+      visibility,
+    });
     const idsForType = await dataStore.getMeshComponentGeodeIds(modelId, componentType);
     if (idsForType.length > 0) {
       await dispatchVisibility(componentStyleFunctions, modelId, idsForType, visibility);
@@ -78,7 +83,11 @@ export function useRemoteModelComponentsVisibilitySetters(
     setModelComponentsRemoteVisibility,
     setModelComponentTypeRemoteVisibility,
     setModelRemoteAllComponentsVisibility: async (modelId, visibility): Promise<unknown[]> => {
-      const results = await setModelComponentsRemoteVisibility(modelId, MESH_COMPONENT_TYPES, visibility);
+      const results = await setModelComponentsRemoteVisibility(
+        modelId,
+        MESH_COMPONENT_TYPES,
+        visibility,
+      );
       return results;
     },
   };

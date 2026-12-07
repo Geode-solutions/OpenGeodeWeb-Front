@@ -48,7 +48,10 @@ describe("mesh points", () => {
     test("coloring vertex", async () => {
       const dataStyleStore = useDataStyleStore();
       const viewerStore = useViewerStore();
-      await dataStyleStore.setMeshPointsRemoteVertexAttributeName(id, default_vertex_attribute.name);
+      await dataStyleStore.setMeshPointsRemoteVertexAttributeName(
+        id,
+        default_vertex_attribute.name,
+      );
       const coloringName = "vertex";
       const result = dataStyleStore.setMeshPointsRemoteActiveColoring(id, coloringName);
 
