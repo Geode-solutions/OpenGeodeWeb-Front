@@ -95,6 +95,7 @@ export function useRemoteDataStyleState(): DataStyleStateApi {
       modelComponentTypeDataStyleTable.clear(),
       sceneStyleDb().clear(),
     ]);
+    styles.value = {};
     modelComponentTypeStyles.value = {};
     componentStyles.value = {};
     state.sceneStyle.value = getDefaultSceneStyle();

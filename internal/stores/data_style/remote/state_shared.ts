@@ -14,11 +14,8 @@ import {
 } from "@ogw_internal/database/accessors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentType } from "@ogw_front/types/model";
-import type { Observable as RxObservable } from "rxjs";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
-import { liveQuery } from "dexie";
 import merge from "lodash/merge";
-import { useObservable } from "@vueuse/rxjs";
 
 interface SharedState {
   styles: Ref<Record<DataId, ObjectStyle>>;
@@ -63,36 +60,28 @@ function getSharedState(): SharedState {
   const modelComponentDataStyleTable = componentDataStyleDb();
   const modelComponentTypeDataStyleTable = componentTypeDataStyleDb();
 
-  // Dexie's `liveQuery` returns Dexie's own `Observable` type, structurally distinct
-  // From rxjs's `Observable` that `useObservable` (from @vueuse/rxjs) expects, even
-  // Though they're interoperable at runtime (both are plain subscribe-based streams).
-  const dataStyleLiveQuery = liveQuery(async () => {
-    const objectStyles = await dataStyleTable.toArray();
-    const stylesByObjectId: Record<DataId, ObjectStyle> = {};
-    for (const objectStyle of objectStyles) {
-      stylesByObjectId[objectStyle.data_id] = objectStyle;
-    }
-    return stylesByObjectId;
-  });
-
-  const styles = useObservable<Record<DataId, ObjectStyle>, Record<DataId, ObjectStyle>>(
-    // oxlint-disable-next-line no-unsafe-type-assertion
-    dataStyleLiveQuery as unknown as RxObservable<Record<DataId, ObjectStyle>>,
-    { initialValue: {} },
-  ) as Ref<Record<DataId, ObjectStyle>>;
-
+  // Kept up to date by every style write: reading the table again on each write would cost a read of
+  // Every style, and rebuild everything computed from them
+  const styles = ref<Record<DataId, ObjectStyle>>({});
   const modelComponentTypeStyles = ref<Record<string, ModelComponentTypeStyle>>({});
   const componentStyles = ref<Record<string, ModelComponentStyle>>({});
   const sceneStyleTable = sceneStyleDb();
   const sceneStyle = ref<SceneStyle>(getDefaultSceneStyle());
 
   async function loadFromDatabase(): Promise<void> {
-    const [fetchedTypeStyles, fetchedComponentStyles, fetchedSceneStyle] = await Promise.all([
-      modelComponentTypeDataStyleTable.toArray(),
-      modelComponentDataStyleTable.toArray(),
-      sceneStyleTable.get("scene"),
-    ]);
+    const [fetchedStyles, fetchedTypeStyles, fetchedComponentStyles, fetchedSceneStyle] =
+      await Promise.all([
+        dataStyleTable.toArray(),
+        modelComponentTypeDataStyleTable.toArray(),
+        modelComponentDataStyleTable.toArray(),
+        sceneStyleTable.get("scene"),
+      ]);
     sceneStyle.value = fetchedSceneStyle ?? getDefaultSceneStyle();
+    // A style cached while loading was written after the read: it wins
+    styles.value = {
+      ...Object.fromEntries(fetchedStyles.map((objectStyle) => [objectStyle.data_id, objectStyle])),
+      ...styles.value,
+    };
     const typeStylesMap: Record<string, ModelComponentTypeStyle> = {};
     for (const typeStyle of fetchedTypeStyles) {
       const cacheKey = `${typeStyle.id_model}_${typeStyle.type}`;

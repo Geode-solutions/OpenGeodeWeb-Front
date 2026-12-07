@@ -52,9 +52,12 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
 
   async function addDataStyle(dataId: DataId, geodeObjectType: GeodeObjectType): Promise<void> {
     const defaultStyle = getDefaultStyle(geodeObjectType);
-    await dataStyleTable.put(
-      structuredClone({ data_id: dataId, ...(isRecord(defaultStyle) ? defaultStyle : {}) }),
-    );
+    const style: ObjectStyle = structuredClone({
+      data_id: dataId,
+      ...(isRecord(defaultStyle) ? defaultStyle : {}),
+    });
+    dataStyleState.styles.value[dataId] = style;
+    await dataStyleTable.put(structuredClone(style));
   }
 
   // Runs the image, the mesh or the model implementation for a data, or `notViewable` for a data the viewer
