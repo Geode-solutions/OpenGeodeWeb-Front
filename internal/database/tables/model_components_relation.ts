@@ -10,7 +10,7 @@ interface ModelComponentRelationRecord extends DataIdentified {
 
 const modelComponentsRelationTable: TableDefinition = {
   name: "model_components_relation",
-  schema: "[data_id+parent+child], data_id, type",
+  schema: "[data_id+parent+child], data_id",
 };
 
 export { modelComponentsRelationTable };

@@ -15,8 +15,7 @@ interface ModelComponentRecord extends DataIdentified, GeodeIdentified {
 
 const modelComponentsTable: TableDefinition = {
   name: "model_components",
-  schema:
-    "[data_id+geode_id], data_id, [data_id+type], [data_id+viewer_id], viewer_id, name, is_active",
+  schema: "[data_id+geode_id], data_id, [data_id+type], [data_id+viewer_id]",
 };
 
 export { modelComponentsTable };

@@ -18,7 +18,7 @@ interface DataItem extends DataIdentified, GeodeIdentified, GeodeObjectTyped, Vi
 
 const dataTable: TableDefinition = {
   name: "data",
-  schema: "data_id, geode_id, name, viewer_object_type, geode_object_type, visible, created_at",
+  schema: "data_id",
 };
 
 export { dataTable };

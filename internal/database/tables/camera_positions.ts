@@ -10,7 +10,7 @@ interface CameraPositionRecord {
 
 const cameraPositionsTable: TableDefinition = {
   name: "camera_positions",
-  schema: "++id, name",
+  schema: "++id",
 };
 
 export { cameraPositionsTable };
