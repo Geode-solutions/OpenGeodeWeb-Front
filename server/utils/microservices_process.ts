@@ -8,6 +8,7 @@ import { consola } from "consola";
 // Local imports
 import { type NamedChildProcess, waitForReady } from "./scripts.js";
 import { executablePath } from "./path.js";
+import { registerChild } from "./child_registry.js";
 
 interface RunArgs {
   projectFolderPath: string;
@@ -33,6 +34,7 @@ async function runScript(
   const child = child_process.spawn(command, args, {
     stdio: ["ignore", "pipe", "pipe"],
   }) as NamedChildProcess;
+  registerChild(child);
   child.name = command.replace(/^.*[\\/]/u, "");
   child.on("spawn", () => {
     consola.info(`[${child.name}] spawned, pid=${child.pid}`);

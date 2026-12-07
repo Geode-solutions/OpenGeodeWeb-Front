@@ -20,6 +20,7 @@ import { type Microservice, microservicesMetadatasPath, projectMicroservices } f
 import { addNginxLocation, addSupervisorProgram } from "./cloud.js";
 import { executablePath } from "./path.js";
 import { getAvailablePort } from "./scripts.js";
+import { registerChild } from "./child_registry.js";
 
 async function runBack(
   execName: string,
@@ -126,6 +127,7 @@ async function runExtensionServer(entryPath: string, attempts = 0): Promise<numb
         PORT: String(port),
       },
     });
+    registerChild(child);
     await waitUntilListening(child);
     return port;
   } catch (error) {

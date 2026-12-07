@@ -20,6 +20,9 @@ interface Annotation {
   description?: string;
 }
 
+// The fields of the Playwright TestInfo the index is read from
+type IndexedTestInfo = Pick<TestInfo, "annotations" | "title">;
+
 interface TestDetails {
   annotation?: Annotation | Annotation[];
 }
@@ -44,7 +47,7 @@ function screenshotFileName(index: number, name: string): string {
   return `${String(index).padStart(INDEX_DIGITS, "0")}-${name}`;
 }
 
-function screenshotIndex(testInfo: TestInfo): number {
+function screenshotIndex(testInfo: IndexedTestInfo): number {
   const annotation = testInfo.annotations.find(({ type }) => type === SCREENSHOT_INDEX_ANNOTATION);
   if (annotation?.description === undefined) {
     throw new Error(`${testInfo.title}: declared without the test of ./app_test.ts`);
@@ -157,3 +160,4 @@ function orderedTest<Test extends object>(test: Test): Test {
 }
 
 export { orderedTest, screenshotFileName, screenshotIndex };
+export type { IndexedTestInfo };
