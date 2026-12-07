@@ -32,8 +32,12 @@ interface ModelComponentStyle extends StyleValues {
   id_component: ModelComponentId;
 }
 
-type SceneFontFamily = "arial" | "courier" | "times";
-type SceneOrientationWidget = "axes" | "compass";
+// The choices of the scene menu: the types and the user settings schema are both built from them
+const SCENE_FONT_FAMILIES = ["arial", "courier", "times"] as const;
+const SCENE_ORIENTATION_WIDGETS = ["axes", "compass"] as const;
+
+type SceneFontFamily = (typeof SCENE_FONT_FAMILIES)[number];
+type SceneOrientationWidget = (typeof SCENE_ORIENTATION_WIDGETS)[number];
 
 interface SceneStyle {
   id: "scene";
@@ -54,3 +58,4 @@ export type {
   SceneStyle,
   StyleValues,
 };
+export { SCENE_FONT_FAMILIES, SCENE_ORIENTATION_WIDGETS };

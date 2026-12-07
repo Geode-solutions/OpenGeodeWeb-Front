@@ -6,11 +6,13 @@ import {
   setOrientationMarkerVisibility,
   useOrientationMarkerVisible,
 } from "@ogw_front/composables/orientation_overlay";
+import { USER_SCENE_STYLE } from "@ogw_tests/unit/helpers/scene_style";
 import { afterViewerReset } from "@ogw_front/composables/viewer_reset";
 import { mockAs } from "@ogw_tests/utils";
 import { recordRequests } from "@ogw_tests/unit/helpers/viewer_requests";
 import { setOrientationOverlay } from "@ogw_tests/unit/helpers/orientation_overlay";
 import { setSceneColors } from "@ogw_front/utils/default_styles";
+import { useSceneStylePreference } from "@ogw_front/composables/scene_style_preference";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -25,6 +27,7 @@ describe("after a viewer reset", () => {
   afterEach(() => {
     setSceneColors({});
     setOrientationOverlay(false);
+    useSceneStylePreference().value = {};
   });
 
   test("leaves the viewer as is for an app without scene colors nor overlay", async () => {
@@ -47,7 +50,11 @@ describe("after a viewer reset", () => {
     });
     expect(request).toHaveBeenCalledWith({
       schema: set_text_style,
-      params: { color: { red: 31, green: 46, blue: 51 }, font_family: "arial", opacity: 1 },
+      params: {
+        color: { red: 31, green: 46, blue: 51 },
+        font_family: "arial",
+        opacity: 1,
+      },
     });
   });
 
@@ -64,6 +71,43 @@ describe("after a viewer reset", () => {
       set_background_color,
       set_orientation_widget,
     ]);
+  });
+
+  test("gives the viewer the whole scene style the user chose", async () => {
+    useSceneStylePreference().value = USER_SCENE_STYLE;
+    const { request, schemas } = recordRequests();
+    await afterViewerReset(request);
+
+    expect(schemas).toStrictEqual([set_background_color, set_text_style, set_orientation_widget]);
+    expect(request).toHaveBeenCalledWith({
+      schema: set_background_color,
+      params: { color: { red: 10, green: 20, blue: 30 } },
+    });
+    expect(request).toHaveBeenCalledWith({
+      schema: set_text_style,
+      params: {
+        color: { red: 250, green: 240, blue: 230 },
+        font_family: "courier",
+        opacity: 0.5,
+      },
+    });
+    expect(request).toHaveBeenCalledWith({
+      schema: set_orientation_widget,
+      params: { marker: "compass" },
+    });
+  });
+
+  test("lets the overlay draw the orientation widget the user chose", async () => {
+    useSceneStylePreference().value = USER_SCENE_STYLE;
+    setOrientationOverlay(true);
+    const { request, schemas } = recordRequests();
+    await afterViewerReset(request);
+
+    expect(schemas).toStrictEqual([set_background_color, set_text_style, set_orientation_widget]);
+    expect(request).toHaveBeenCalledWith({
+      schema: set_orientation_widget,
+      params: { marker: "none" },
+    });
   });
 
   test("shows the orientation marker again", async () => {
