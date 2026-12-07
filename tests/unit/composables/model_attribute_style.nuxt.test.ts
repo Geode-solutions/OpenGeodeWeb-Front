@@ -10,7 +10,8 @@ const MODEL_ID = "model";
 const COMPONENT_BLOCK_ID = 48;
 const BLOCK_GEODE_ID = "block";
 
-const setColorMap = vi.fn<(modelId: string, blockIds: string[], colorMap: string) => boolean>();
+const setColorMap =
+  vi.fn<(modelId: string, blockGeodeIds: string[], colorMap: string) => boolean>();
 const remoteRender = vi.fn<() => undefined>();
 
 vi.mock(import("@ogw_front/stores/data_style") as Promise<unknown>, () => ({

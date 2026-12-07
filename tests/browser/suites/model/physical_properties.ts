@@ -29,7 +29,7 @@ import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 const brepFilename = "test_physical_properties.og_brep";
 // Start of the data name, still shown once the label is truncated in the middle
 const dataName = "test_ph";
-const blockId = "00000000-4335-411d-8000-000079b34fe5";
+const blockGeodeId = "00000000-4335-411d-8000-000079b34fe5";
 const lowPressureSurfaceId = "00000000-dcfe-400a-8000-0000a72c4f30";
 const highPressureSurfaceId = "00000000-8afd-4969-8000-000092a43747";
 const fixedSurfaceId = "00000000-cddf-4c1c-8000-00005ebbcaeb";
@@ -50,7 +50,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     // The model tree lists the mesh components only
     await expect(getModelComponentsObjectTree(window).getByText("Porosity")).toHaveCount(0);
     await expandPhysicalProperties(window, properties);
-    await expect(getPhysicalValue(window, blockId)).toHaveText("0.1 – 0.3");
+    await expect(getPhysicalValue(window, blockGeodeId)).toHaveText("0.1 – 0.3");
     await expect(getPhysicalValue(window, lowPressureSurfaceId)).toHaveText("1e7");
     await expect(getPhysicalValue(window, highPressureSurfaceId)).toHaveText("2e7");
     await expect(getPhysicalValue(window, fixedSurfaceId)).toHaveText("(–, 0, –)");
@@ -102,12 +102,12 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   test("search the physical properties of a component", async ({ window }) => {
     await fillSearchQuery(window, fixedSurfaceId, getPhysicalPropertiesObjectTree(window));
     await expect(getPhysicalValue(window, fixedSurfaceId)).toBeVisible();
-    await expect(getPhysicalValue(window, blockId)).toBeHidden();
+    await expect(getPhysicalValue(window, blockGeodeId)).toBeHidden();
   });
 
   test("clearing the search shows every physical property again", async ({ window }) => {
     await fillSearchQuery(window, "", getPhysicalPropertiesObjectTree(window));
-    await expect(getPhysicalValue(window, blockId)).toBeVisible();
+    await expect(getPhysicalValue(window, blockGeodeId)).toBeVisible();
     await expect(getPhysicalValue(window, highPressureSurfaceId)).toBeVisible();
   });
 }

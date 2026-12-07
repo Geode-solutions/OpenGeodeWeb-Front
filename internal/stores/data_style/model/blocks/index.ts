@@ -1,4 +1,4 @@
-import type { BlockId, ModelId } from "@ogw_front/types/identifiers";
+import type { BlockGeodeId, ModelId } from "@ogw_front/types/identifiers";
 import {
   applyModelBlocksConstantColoring,
   applyModelBlocksPolyhedronColoring,
@@ -42,14 +42,14 @@ export function useModelBlocksStyle(viewerId: ViewerId): UseModelBlocksStyleRetu
 
   async function applyModelBlocksVisibilityStyle(
     modelId: ModelId,
-    blocks_ids: BlockId[],
+    blocks_geode_ids: BlockGeodeId[],
   ): Promise<unknown[]> {
-    const visibilityGroups: Record<string, BlockId[]> = {};
-    for (const block_id of blocks_ids) {
-      const style = modelCommonStyle.modelBlockStyle(modelId, block_id);
+    const visibilityGroups: Record<string, BlockGeodeId[]> = {};
+    for (const block_geode_id of blocks_geode_ids) {
+      const style = modelCommonStyle.modelBlockStyle(modelId, block_geode_id);
       const visibility = String(style.visibility);
       visibilityGroups[visibility] ??= [];
-      visibilityGroups[visibility].push(block_id);
+      visibilityGroups[visibility].push(block_geode_id);
     }
     const result = await Promise.all(
       Object.entries(visibilityGroups).map(async ([visibility, ids]) => {
@@ -66,35 +66,41 @@ export function useModelBlocksStyle(viewerId: ViewerId): UseModelBlocksStyleRetu
 
   async function applyModelBlocksColoringStyle(
     modelId: ModelId,
-    blocks_ids: BlockId[],
+    blocks_geode_ids: BlockGeodeId[],
   ): Promise<unknown[]> {
-    const activeColoringGroups: Record<string, BlockId[]> = {};
-    for (const block_id of blocks_ids) {
-      const activeColoring = String(modelColorStyle.modelBlockActiveColoring(modelId, block_id));
+    const activeColoringGroups: Record<string, BlockGeodeId[]> = {};
+    for (const block_geode_id of blocks_geode_ids) {
+      const activeColoring = String(
+        modelColorStyle.modelBlockActiveColoring(modelId, block_geode_id),
+      );
       activeColoringGroups[activeColoring] ??= [];
-      activeColoringGroups[activeColoring].push(block_id);
+      activeColoringGroups[activeColoring].push(block_geode_id);
     }
 
     const coloringPromises: Promise<unknown>[] = [];
 
-    for (const [type, type_blocks_ids] of Object.entries(activeColoringGroups)) {
+    for (const [type, type_blocks_geode_ids] of Object.entries(activeColoringGroups)) {
       if (type === "constant") {
         coloringPromises.push(
-          ...applyModelBlocksConstantColoring(modelId, type_blocks_ids, modelColorStyle),
+          ...applyModelBlocksConstantColoring(modelId, type_blocks_geode_ids, modelColorStyle),
         );
       } else if (type === "random") {
         coloringPromises.push(
-          modelColorStyle.setModelBlocksColor(modelId, type_blocks_ids, undefined, "random"),
+          modelColorStyle.setModelBlocksColor(modelId, type_blocks_geode_ids, undefined, "random"),
         );
       } else if (type === "vertex") {
         coloringPromises.push(
-          ...applyModelBlocksVertexColoring(modelId, type_blocks_ids, modelBlocksVertexAttribute),
+          ...applyModelBlocksVertexColoring(
+            modelId,
+            type_blocks_geode_ids,
+            modelBlocksVertexAttribute,
+          ),
         );
       } else if (type === "polyhedron") {
         coloringPromises.push(
           ...applyModelBlocksPolyhedronColoring(
             modelId,
-            type_blocks_ids,
+            type_blocks_geode_ids,
             modelBlocksPolyhedronAttribute,
           ),
         );
@@ -106,14 +112,14 @@ export function useModelBlocksStyle(viewerId: ViewerId): UseModelBlocksStyleRetu
   }
 
   async function applyModelBlocksStyle(modelId: ModelId): Promise<void> {
-    const blocks_ids = await dataStore.getBlocksGeodeIds(modelId);
-    if (blocks_ids.length === 0) {
+    const blocks_geode_ids = await dataStore.getBlocksGeodeIds(modelId);
+    if (blocks_geode_ids.length === 0) {
       return;
     }
 
     await Promise.all([
-      applyModelBlocksVisibilityStyle(modelId, blocks_ids),
-      applyModelBlocksColoringStyle(modelId, blocks_ids),
+      applyModelBlocksVisibilityStyle(modelId, blocks_geode_ids),
+      applyModelBlocksColoringStyle(modelId, blocks_geode_ids),
     ]);
   }
 

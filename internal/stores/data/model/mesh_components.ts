@@ -1,5 +1,5 @@
 import type {
-  BlockId,
+  BlockGeodeId,
   CornerId,
   GeodeIdentified,
   LineId,
@@ -8,7 +8,7 @@ import type {
   SurfaceId,
 } from "@ogw_front/types/identifiers";
 import { modelComponentsOf, modelComponentsOfType } from "@ogw_internal/database/queries.js";
-import type { BlockId as BlockIndex } from "@geode/opengeodeweb-viewer/schema_types";
+import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ModelComponentRecord } from "@ogw_internal/database/tables/model_components";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { ReadonlyTreeGroup } from "@ogw_front/types/tree";
@@ -20,7 +20,7 @@ interface FormattedComponent extends Readonly<GeodeIdentified> {
   readonly id: ModelComponentId;
   readonly title: Title;
   readonly category: ModelComponentType;
-  readonly block_id: BlockIndex;
+  readonly block_id: BlockId;
   readonly is_active: boolean;
 }
 
@@ -125,7 +125,7 @@ async function getSurfacesGeodeIds(modelId: ModelId): Promise<SurfaceId[]> {
   return geodeIds;
 }
 
-async function getBlocksGeodeIds(modelId: ModelId): Promise<BlockId[]> {
+async function getBlocksGeodeIds(modelId: ModelId): Promise<BlockGeodeId[]> {
   const geodeIds = await getMeshComponentGeodeIds(modelId, "Block");
   return geodeIds;
 }

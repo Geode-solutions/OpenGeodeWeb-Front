@@ -62,8 +62,8 @@ const {
       <BlocksOptions
         v-if="componentType === 'Block'"
         :modelId="modelId"
-        :blockId="componentId"
-        :targetBlockIds="targetComponentIds"
+        :blockGeodeId="componentId"
+        :targetBlockGeodeIds="targetComponentIds"
         :collections="collections"
         :activeTab="activeTab"
       />

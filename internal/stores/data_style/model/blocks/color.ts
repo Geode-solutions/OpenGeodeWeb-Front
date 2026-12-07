@@ -1,4 +1,4 @@
-import type { BlockId, ModelId } from "@ogw_front/types/identifiers";
+import type { BlockGeodeId, ModelId } from "@ogw_front/types/identifiers";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
@@ -16,19 +16,19 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 const schema = viewer_schemas.opengeodeweb_viewer.model.blocks.color;
 
 export function useModelBlocksColor(viewerId: ViewerId): {
-  modelBlockColoring: (modelId: ModelId, block_id?: BlockId) => StyleValues;
-  modelBlockColor: (modelId: ModelId, block_id?: BlockId) => ColorRGBA | undefined;
+  modelBlockColoring: (modelId: ModelId, block_geode_id?: BlockGeodeId) => StyleValues;
+  modelBlockColor: (modelId: ModelId, block_geode_id?: BlockGeodeId) => ColorRGBA | undefined;
   setModelBlocksColor: (
     modelId: ModelId,
-    blockIds: BlockId[],
+    blockGeodeIds: BlockGeodeId[],
     color: ColorRGBA | undefined,
     activeColoring?: ColoringType,
     collectionId?: GeodeId,
   ) => Promise<unknown>;
-  modelBlockActiveColoring: (modelId: ModelId, block_id?: BlockId) => unknown;
+  modelBlockActiveColoring: (modelId: ModelId, block_geode_id?: BlockGeodeId) => unknown;
   setModelBlocksActiveColoring: (
     modelId: ModelId,
-    blockIds: NonEmptyArray<BlockId>,
+    blockGeodeIds: NonEmptyArray<BlockGeodeId>,
     activeColoring: ColoringType,
     collectionId?: GeodeId,
   ) => Promise<void>;
@@ -39,26 +39,26 @@ export function useModelBlocksColor(viewerId: ViewerId): {
   const modelBlocksVertexAttribute = useModelBlocksVertexAttribute(viewerId);
   const modelBlocksPolyhedronAttribute = useModelBlocksPolyhedronAttribute(viewerId);
 
-  function modelBlockColoring(modelId: ModelId, block_id?: BlockId): StyleValues {
+  function modelBlockColoring(modelId: ModelId, block_geode_id?: BlockGeodeId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
-    return modelBlocksCommonStyle.modelBlockStyle(modelId, block_id).coloring as StyleValues;
+    return modelBlocksCommonStyle.modelBlockStyle(modelId, block_geode_id).coloring as StyleValues;
   }
 
-  function modelBlockColor(modelId: ModelId, block_id?: BlockId): ColorRGBA | undefined {
+  function modelBlockColor(modelId: ModelId, block_geode_id?: BlockGeodeId): ColorRGBA | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.constant shape is defined by the data style schema.
-    return modelBlockColoring(modelId, block_id).constant as ColorRGBA | undefined;
+    return modelBlockColoring(modelId, block_geode_id).constant as ColorRGBA | undefined;
   }
 
   async function setModelBlocksColor(
     modelId: ModelId,
-    blockIds: BlockId[],
+    blockGeodeIds: BlockGeodeId[],
     color: ColorRGBA | undefined,
     activeColoring = "constant",
     collectionId?: GeodeId,
   ): Promise<unknown> {
     const result = await modelCommonStyle.setModelTypeColor(
       modelId,
-      blockIds,
+      blockGeodeIds,
       color,
       schema,
       activeColoring,
@@ -67,63 +67,73 @@ export function useModelBlocksColor(viewerId: ViewerId): {
     return result;
   }
 
-  function modelBlockActiveColoring(modelId: ModelId, block_id?: BlockId): unknown {
-    return modelBlockColoring(modelId, block_id).active;
+  function modelBlockActiveColoring(modelId: ModelId, block_geode_id?: BlockGeodeId): unknown {
+    return modelBlockColoring(modelId, block_geode_id).active;
   }
 
   async function applyVertexColoring(
     modelId: ModelId,
-    blockIds: NonEmptyArray<BlockId>,
+    blockGeodeIds: NonEmptyArray<BlockGeodeId>,
   ): Promise<void> {
-    const name = modelBlocksVertexAttribute.modelBlocksVertexAttributeName(modelId, blockIds[0]);
-    const item = modelBlocksVertexAttribute.modelBlocksVertexAttributeItem(modelId, blockIds[0]);
+    const name = modelBlocksVertexAttribute.modelBlocksVertexAttributeName(
+      modelId,
+      blockGeodeIds[0],
+    );
+    const item = modelBlocksVertexAttribute.modelBlocksVertexAttributeItem(
+      modelId,
+      blockGeodeIds[0],
+    );
     const [minimum, maximum] = modelBlocksVertexAttribute.modelBlocksVertexAttributeRange(
       modelId,
-      blockIds[0],
+      blockGeodeIds[0],
     );
     const colorMap = modelBlocksVertexAttribute.modelBlocksVertexAttributeColorMap(
       modelId,
-      blockIds[0],
+      blockGeodeIds[0],
     );
     const no_data_color = modelBlocksVertexAttribute.modelBlocksVertexAttributeNoDataColor(
       modelId,
-      blockIds[0],
+      blockGeodeIds[0],
     );
     const attribute = { name, item, minimum, maximum, colorMap, no_data_color };
     if (isAttributeValid(attribute)) {
-      await modelBlocksVertexAttribute.setModelBlocksVertexAttribute(modelId, blockIds, attribute);
+      await modelBlocksVertexAttribute.setModelBlocksVertexAttribute(
+        modelId,
+        blockGeodeIds,
+        attribute,
+      );
     }
   }
 
   async function applyPolyhedronColoring(
     modelId: ModelId,
-    blockIds: NonEmptyArray<BlockId>,
+    blockGeodeIds: NonEmptyArray<BlockGeodeId>,
   ): Promise<void> {
     const name = modelBlocksPolyhedronAttribute.modelBlocksPolyhedronAttributeName(
       modelId,
-      blockIds[0],
+      blockGeodeIds[0],
     );
     const item = modelBlocksPolyhedronAttribute.modelBlocksPolyhedronAttributeItem(
       modelId,
-      blockIds[0],
+      blockGeodeIds[0],
     );
     const [minimum, maximum] = modelBlocksPolyhedronAttribute.modelBlocksPolyhedronAttributeRange(
       modelId,
-      blockIds[0],
+      blockGeodeIds[0],
     );
     const colorMap = modelBlocksPolyhedronAttribute.modelBlocksPolyhedronAttributeColorMap(
       modelId,
-      blockIds[0],
+      blockGeodeIds[0],
     );
     const no_data_color = modelBlocksPolyhedronAttribute.modelBlocksPolyhedronAttributeNoDataColor(
       modelId,
-      blockIds[0],
+      blockGeodeIds[0],
     );
     const attribute = { name, item, minimum, maximum, colorMap, no_data_color };
     if (isAttributeValid(attribute)) {
       await modelBlocksPolyhedronAttribute.setModelBlocksPolyhedronAttribute(
         modelId,
-        blockIds,
+        blockGeodeIds,
         attribute,
       );
     }
@@ -131,29 +141,29 @@ export function useModelBlocksColor(viewerId: ViewerId): {
 
   async function setModelBlocksActiveColoring(
     modelId: ModelId,
-    blockIds: NonEmptyArray<BlockId>,
+    blockGeodeIds: NonEmptyArray<BlockGeodeId>,
     activeColoring: ColoringType,
     collectionId?: GeodeId,
   ): Promise<void> {
-    const totalBlockIds = await dataStore.getBlocksGeodeIds(modelId);
-    if (blockIds.length === totalBlockIds.length) {
+    const totalBlockGeodeIds = await dataStore.getBlocksGeodeIds(modelId);
+    if (blockGeodeIds.length === totalBlockGeodeIds.length) {
       await modelBlocksCommonStyle.mutateModelBlocksTypeColoring(modelId, {
         active: activeColoring,
       });
     }
-    await modelCommonStyle.mutateComponentStyles(modelId, blockIds, {
+    await modelCommonStyle.mutateComponentStyles(modelId, blockGeodeIds, {
       coloring: { active: activeColoring },
     });
     if (activeColoring === "constant" || activeColoring === "random") {
-      const color = modelBlockColor(modelId, blockIds[0]);
-      await setModelBlocksColor(modelId, blockIds, color, activeColoring, collectionId);
+      const color = modelBlockColor(modelId, blockGeodeIds[0]);
+      await setModelBlocksColor(modelId, blockGeodeIds, color, activeColoring, collectionId);
       return;
     }
 
     if (activeColoring === "vertex") {
-      await applyVertexColoring(modelId, blockIds);
+      await applyVertexColoring(modelId, blockGeodeIds);
     } else if (activeColoring === "polyhedron") {
-      await applyPolyhedronColoring(modelId, blockIds);
+      await applyPolyhedronColoring(modelId, blockGeodeIds);
     }
   }
 
