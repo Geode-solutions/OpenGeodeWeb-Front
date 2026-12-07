@@ -9,16 +9,17 @@ import path from "node:path";
 import type { TestInfo } from "@playwright/test";
 
 // Local imports
-import { screenshotFileName, screenshotIndex } from "./screenshot_order";
+import { type IndexedTestInfo, screenshotFileName, screenshotIndex } from "./screenshot_order";
 
 const SUITE_TEST_FILE_EXTENSION = ".test.ts";
 // Suite files of this layer (sources or built), where the tests of its suites are located
 const SUITE_FILE_REGEX = /tests[/\\]browser[/\\]suites[/\\](?<suite>.+)\.[jt]s$/u;
 
 // The fields of the Playwright TestInfo the path depends on
-type ScreenshotTestInfo = Pick<TestInfo, "file" | "titlePath"> & {
-  project: Pick<TestInfo["project"], "testDir">;
-};
+type ScreenshotTestInfo = IndexedTestInfo &
+  Pick<TestInfo, "file" | "titlePath"> & {
+    project: Pick<TestInfo["project"], "testDir">;
+  };
 
 // Same as Playwright's {testName}: every ASCII character except letters, digits and "-" becomes "-"
 function sanitizeForFilePath(name: string): string {
