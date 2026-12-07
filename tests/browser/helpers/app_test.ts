@@ -13,6 +13,7 @@ import { test as base, expect } from "@playwright/test";
 import { consola } from "consola";
 
 // Local imports
+import { orderedTest } from "./screenshot_order";
 import { screenshotPath } from "./screenshot_path";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
@@ -69,7 +70,7 @@ async function doNothing(): Promise<void> {
   // Default of the app hooks
 }
 
-const test = base.extend<AppTestFixtures, AppWorkerFixtures>({
+const appTest = base.extend<AppTestFixtures, AppWorkerFixtures>({
   suiteId: ["default", { option: true, scope: "worker" }],
 
   launchApp: [
@@ -209,6 +210,9 @@ const test = base.extend<AppTestFixtures, AppWorkerFixtures>({
     { auto: true },
   ],
 });
+
+// Numbers the screenshots by declaration order
+const test = orderedTest(appTest);
 
 export { test };
 export type { AppTestFixtures, AppWorkerFixtures, LaunchedApp, RunningApp };
