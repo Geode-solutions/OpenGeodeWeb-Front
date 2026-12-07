@@ -16,7 +16,6 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightModelTypeColor } from "@ogw_internal/stores/data_style/light/model/common_color";
 
 let id = "";
 
@@ -57,7 +56,7 @@ describe("model", () => {
       expect(dataStyleStore.modelSurfaceRemoteColor(id, surface_id)).toStrictEqual(blue);
 
       await nextTick();
-      expect(useLightModelTypeColor().modelComponentLightColor(id, surface_id)).toStrictEqual(
+      expect(dataStyleStore.modelComponentLightColor(id, surface_id)).toStrictEqual(
         lightRgb(blue),
       );
     });

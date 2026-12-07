@@ -12,7 +12,6 @@ import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightMeshPointsSize } from "@ogw_internal/stores/data_style/light/mesh/points/size";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -51,13 +50,14 @@ describe("mesh points", () => {
     });
 
     test("points size reaches the light view", async () => {
+      const dataStyleStore = useDataStyleStore();
       const size = 20;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setPointSize");
 
-      await useDataStyleStore().setMeshPointsRemoteSize(id, size);
+      await dataStyleStore.setMeshPointsRemoteSize(id, size);
 
       expect(lightSpy).toHaveBeenCalledWith(id, size);
-      expect(useLightMeshPointsSize().meshPointsLightSize(id)).toBe(size);
+      expect(dataStyleStore.meshPointsLightSize(id)).toBe(size);
     });
   });
 });

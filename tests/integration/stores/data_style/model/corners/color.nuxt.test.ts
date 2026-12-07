@@ -17,7 +17,6 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightModelTypeColor } from "@ogw_internal/stores/data_style/light/model/common_color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -65,16 +64,17 @@ describe("model corners", () => {
     });
 
     test("corners color reaches the light view", async () => {
+      const dataStyleStore = useDataStyleStore();
       const cornerIds = await useDataStore().getCornersGeodeIds(id);
       const cornerId = firstElement(cornerIds);
       const color = { red: 0, green: 255, blue: 0, alpha: 1 };
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsColors");
 
-      await useDataStyleStore().setModelCornersRemoteColor(id, cornerIds, color);
+      await dataStyleStore.setModelCornersRemoteColor(id, cornerIds, color);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, expect.objectContaining({ [cornerId]: color }));
-      expect(useLightModelTypeColor().modelComponentLightColor(id, cornerId)).toStrictEqual(
+      expect(dataStyleStore.modelComponentLightColor(id, cornerId)).toStrictEqual(
         lightRgb(color),
       );
     });

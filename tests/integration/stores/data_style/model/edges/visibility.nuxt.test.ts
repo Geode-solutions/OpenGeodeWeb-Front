@@ -14,7 +14,6 @@ import { model_edges_schemas } from "@ogw_tests/integration/helpers/data_style/m
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightModelEdgesVisibility } from "@ogw_internal/stores/data_style/light/model/edges/visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -55,14 +54,15 @@ describe("model edges", () => {
     });
 
     test("edges visibility reaches the light view", async () => {
+      const dataStyleStore = useDataStyleStore();
       const visibility = true;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setEdgesVisibility");
 
-      await useDataStyleStore().setModelEdgesRemoteVisibility(id, visibility);
+      await dataStyleStore.setModelEdgesRemoteVisibility(id, visibility);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, visibility);
-      expect(useLightModelEdgesVisibility().modelEdgesLightVisibility(id)).toBe(visibility);
+      expect(dataStyleStore.modelEdgesLightVisibility(id)).toBe(visibility);
     });
   });
 });

@@ -12,7 +12,6 @@ import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightMeshPolygonsOpacity } from "@ogw_internal/stores/data_style/light/mesh/polygons/opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -54,12 +53,13 @@ describe("mesh polygons", () => {
     });
 
     test("polygons opacity reaches the light view", async () => {
+      const dataStyleStore = useDataStyleStore();
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setOpacity");
 
-      await useDataStyleStore().setMeshPolygonsRemoteOpacity(id, HALF_OPACITY);
+      await dataStyleStore.setMeshPolygonsRemoteOpacity(id, HALF_OPACITY);
 
       expect(lightSpy).toHaveBeenCalledWith(id, HALF_OPACITY);
-      expect(useLightMeshPolygonsOpacity().meshPolygonsLightOpacity(id)).toBe(HALF_OPACITY);
+      expect(dataStyleStore.meshPolygonsLightOpacity(id)).toBe(HALF_OPACITY);
     });
   });
 });

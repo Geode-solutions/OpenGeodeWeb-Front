@@ -15,7 +15,6 @@ import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightMeshPolyhedraColor } from "@ogw_internal/stores/data_style/light/mesh/polyhedra/color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -42,7 +41,7 @@ describe("mesh polyhedra", () => {
       expect(dataStyleStore.meshPolyhedraRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolyhedraColor().meshPolyhedraLightColor(id)).toStrictEqual(
+      expect(dataStyleStore.meshPolyhedraLightColor(id)).toStrictEqual(
         lightRgb(dataStyleStore.meshPolyhedraRemoteColor(id)),
       );
     });
@@ -61,7 +60,7 @@ describe("mesh polyhedra", () => {
       expect(dataStyleStore.meshPolyhedraRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolyhedraColor().meshPolyhedraLightColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(dataStyleStore.meshPolyhedraLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
 
     test("coloring polyhedron", async () => {
@@ -81,7 +80,7 @@ describe("mesh polyhedra", () => {
       expect(dataStyleStore.meshPolyhedraRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolyhedraColor().meshPolyhedraLightColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(dataStyleStore.meshPolyhedraLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
   });
 });

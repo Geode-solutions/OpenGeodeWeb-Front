@@ -14,7 +14,6 @@ import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightMeshPointsColor } from "@ogw_internal/stores/data_style/light/mesh/points/color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -41,7 +40,7 @@ describe("mesh points", () => {
       expect(dataStyleStore.meshPointsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPointsColor().meshPointsLightColor(id)).toStrictEqual(
+      expect(dataStyleStore.meshPointsLightColor(id)).toStrictEqual(
         lightRgb(dataStyleStore.meshPointsRemoteColor(id)),
       );
     });
@@ -60,7 +59,7 @@ describe("mesh points", () => {
       expect(dataStyleStore.meshPointsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPointsColor().meshPointsLightColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(dataStyleStore.meshPointsLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
   });
 });

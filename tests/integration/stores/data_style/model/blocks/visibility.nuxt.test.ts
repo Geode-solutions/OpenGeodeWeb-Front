@@ -16,7 +16,6 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightModelTypeVisibility } from "@ogw_internal/stores/data_style/light/model/common_visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -65,17 +64,18 @@ describe("model blocks", () => {
 
     // Blocks have no light part: the light view draws the surfaces bounding them
     test("blocks visibility reaches the light view", async () => {
+      const dataStyleStore = useDataStyleStore();
       const blockIds = await useDataStore().getBlocksGeodeIds(id);
       const blockId = firstElement(blockIds);
       const visibility = false;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsVisibility");
 
-      await useDataStyleStore().setModelBlocksRemoteVisibility(id, blockIds, visibility);
+      await dataStyleStore.setModelBlocksRemoteVisibility(id, blockIds, visibility);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, blockIds, visibility);
       expect(
-        useLightModelTypeVisibility().modelComponentLightVisibility(id, blockId),
+        dataStyleStore.modelComponentLightVisibility(id, blockId),
       ).toBeUndefined();
     });
   });

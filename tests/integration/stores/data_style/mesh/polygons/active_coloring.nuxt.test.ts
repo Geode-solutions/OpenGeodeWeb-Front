@@ -17,8 +17,6 @@ import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightMeshPolygonsColor } from "@ogw_internal/stores/data_style/light/mesh/polygons/color";
-import { useLightMeshPolygonsOpacity } from "@ogw_internal/stores/data_style/light/mesh/polygons/opacity";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -45,7 +43,7 @@ describe("mesh polygons", () => {
       expect(dataStyleStore.meshPolygonsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolygonsColor().meshPolygonsLightColor(id)).toStrictEqual(
+      expect(dataStyleStore.meshPolygonsLightColor(id)).toStrictEqual(
         lightRgb(dataStyleStore.meshPolygonsRemoteColor(id)),
       );
     });
@@ -64,7 +62,7 @@ describe("mesh polygons", () => {
       expect(dataStyleStore.meshPolygonsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolygonsColor().meshPolygonsLightColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(dataStyleStore.meshPolygonsLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
 
     test("coloring vertex restores the opacity", async () => {
@@ -84,7 +82,7 @@ describe("mesh polygons", () => {
       );
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolygonsOpacity().meshPolygonsLightOpacity(id)).toBe(
+      expect(dataStyleStore.meshPolygonsLightOpacity(id)).toBe(
         dataStyleStore.meshPolygonsRemoteOpacity(id),
       );
     });
@@ -103,7 +101,7 @@ describe("mesh polygons", () => {
       expect(dataStyleStore.meshPolygonsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolygonsColor().meshPolygonsLightColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(dataStyleStore.meshPolygonsLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
 
     test("coloring textures without textures", async () => {
@@ -126,7 +124,7 @@ describe("mesh polygons", () => {
       expect(dataStyleStore.meshPolygonsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshPolygonsColor().meshPolygonsLightColor(id)).toStrictEqual(
+      expect(dataStyleStore.meshPolygonsLightColor(id)).toStrictEqual(
         lightRgb(dataStyleStore.meshPolygonsRemoteColor(id)),
       );
     });

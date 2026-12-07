@@ -16,7 +16,6 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightModelTypeColor } from "@ogw_internal/stores/data_style/light/model/common_color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -60,16 +59,17 @@ describe("model blocks", () => {
 
     // Blocks have no light part: the light view draws the surfaces bounding them
     test("blocks color reaches the light view", async () => {
+      const dataStyleStore = useDataStyleStore();
       const blockIds = await useDataStore().getBlocksGeodeIds(id);
       const blockId = firstElement(blockIds);
       const color = { red: 0, green: 255, blue: 0, alpha: 1 };
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsColors");
 
-      await useDataStyleStore().setModelBlocksRemoteColor(id, blockIds, color);
+      await dataStyleStore.setModelBlocksRemoteColor(id, blockIds, color);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, expect.objectContaining({ [blockId]: color }));
-      expect(useLightModelTypeColor().modelComponentLightColor(id, blockId)).toBeUndefined();
+      expect(dataStyleStore.modelComponentLightColor(id, blockId)).toBeUndefined();
     });
   });
 });

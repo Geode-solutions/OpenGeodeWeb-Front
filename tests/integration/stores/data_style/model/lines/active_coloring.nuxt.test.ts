@@ -12,7 +12,6 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightModelTypeColor } from "@ogw_internal/stores/data_style/light/model/common_color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -43,7 +42,7 @@ describe("model lines", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
-      expect(useLightModelTypeColor().modelComponentLightColor(id, line_id)).toStrictEqual(
+      expect(dataStyleStore.modelComponentLightColor(id, line_id)).toStrictEqual(
         lightRgb(dataStyleStore.modelLineRemoteColor(id, line_id)),
       );
     });
@@ -66,7 +65,7 @@ describe("model lines", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
-      expect(useLightModelTypeColor().modelComponentLightColor(id, line_id)).toStrictEqual(
+      expect(dataStyleStore.modelComponentLightColor(id, line_id)).toStrictEqual(
         NO_DATA_RGB,
       );
     });
@@ -89,7 +88,7 @@ describe("model lines", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
 
       await nextTick();
-      expect(useLightModelTypeColor().modelComponentLightColor(id, line_id)).toStrictEqual(
+      expect(dataStyleStore.modelComponentLightColor(id, line_id)).toStrictEqual(
         NO_DATA_RGB,
       );
     });

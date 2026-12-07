@@ -13,7 +13,6 @@ import { lightRgb } from "@ogw_tests/integration/helpers/data_style/light";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightMeshPolygonsColor } from "@ogw_internal/stores/data_style/light/mesh/polygons/color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -52,13 +51,14 @@ describe("mesh polygons", () => {
     });
 
     test("polygons color reaches the light view", async () => {
+      const dataStyleStore = useDataStyleStore();
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setMeshColor");
 
-      await useDataStyleStore().setMeshPolygonsRemoteColor(id, color);
+      await dataStyleStore.setMeshPolygonsRemoteColor(id, color);
 
       expect(lightSpy).toHaveBeenCalledWith(id, color);
-      expect(useLightMeshPolygonsColor().meshPolygonsLightColor(id)).toStrictEqual(lightRgb(color));
+      expect(dataStyleStore.meshPolygonsLightColor(id)).toStrictEqual(lightRgb(color));
     });
   });
 });

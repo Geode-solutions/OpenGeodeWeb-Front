@@ -14,7 +14,6 @@ import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightModelVisibility } from "@ogw_internal/stores/data_style/light/model/visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -58,14 +57,15 @@ describe("model", () => {
     });
 
     test("model visibility reaches the light view", async () => {
+      const dataStyleStore = useDataStyleStore();
       const visibility = false;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setVisibility");
 
-      await useDataStyleStore().setModelRemoteVisibility(id, visibility);
+      await dataStyleStore.setModelRemoteVisibility(id, visibility);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, visibility);
-      expect(useLightModelVisibility().modelLightVisibility(id)).toBe(visibility);
+      expect(dataStyleStore.modelLightVisibility(id)).toBe(visibility);
     });
   });
 });

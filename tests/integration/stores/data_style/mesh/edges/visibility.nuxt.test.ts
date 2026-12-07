@@ -12,7 +12,6 @@ import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightMeshEdgesVisibility } from "@ogw_internal/stores/data_style/light/mesh/edges/visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -52,13 +51,14 @@ describe("mesh edges", () => {
 
     // A curve's edges are its main element: their visibility is the one of its whole light actor
     test("edges visibility reaches the light view", async () => {
+      const dataStyleStore = useDataStyleStore();
       const visibility = false;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setVisibility");
 
-      await useDataStyleStore().setMeshEdgesRemoteVisibility(id, visibility);
+      await dataStyleStore.setMeshEdgesRemoteVisibility(id, visibility);
 
       expect(lightSpy).toHaveBeenCalledWith(id, visibility);
-      expect(useLightMeshEdgesVisibility().meshEdgesLightVisibility(id)).toBe(visibility);
+      expect(dataStyleStore.meshEdgesLightVisibility(id)).toBe(visibility);
     });
   });
 });

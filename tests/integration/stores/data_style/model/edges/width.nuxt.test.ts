@@ -15,7 +15,6 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightModelEdgesWidth } from "@ogw_internal/stores/data_style/light/model/edges/width";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
@@ -56,13 +55,14 @@ describe("model edges", () => {
     });
 
     test("edges width reaches the light view", async () => {
+      const dataStyleStore = useDataStyleStore();
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setLineWidth");
 
-      await useDataStyleStore().setModelEdgesRemoteWidth(id, MODEL_EDGES_WIDTH);
+      await dataStyleStore.setModelEdgesRemoteWidth(id, MODEL_EDGES_WIDTH);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, MODEL_EDGES_WIDTH);
-      expect(useLightModelEdgesWidth().modelEdgesLightWidth(id)).toBe(MODEL_EDGES_WIDTH);
+      expect(dataStyleStore.modelEdgesLightWidth(id)).toBe(MODEL_EDGES_WIDTH);
     });
   });
 });

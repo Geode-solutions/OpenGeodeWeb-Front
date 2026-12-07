@@ -12,7 +12,6 @@ import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightMeshPointsVisibility } from "@ogw_internal/stores/data_style/light/mesh/points/visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -52,13 +51,14 @@ describe("mesh points", () => {
 
     // A curve's points are drawn over it
     test("points visibility reaches the light view", async () => {
+      const dataStyleStore = useDataStyleStore();
       const visibility = true;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setPointsVisibility");
 
-      await useDataStyleStore().setMeshPointsRemoteVisibility(id, visibility);
+      await dataStyleStore.setMeshPointsRemoteVisibility(id, visibility);
 
       expect(lightSpy).toHaveBeenCalledWith(id, visibility);
-      expect(useLightMeshPointsVisibility().meshPointsLightVisibility(id)).toBe(visibility);
+      expect(dataStyleStore.meshPointsLightVisibility(id)).toBe(visibility);
     });
   });
 });

@@ -1,0 +1,30 @@
+import { useLightStyle } from "@ogw_internal/stores/data_style/light/index";
+import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+import { useRemoteImageStyle } from "@ogw_internal/stores/data_style/remote/image/index";
+import { useRemoteMeshStyle } from "@ogw_internal/stores/data_style/remote/mesh/index";
+import { useRemoteModelStyle } from "@ogw_internal/stores/data_style/remote/model/index";
+import { useRemoteSceneStyle } from "@ogw_internal/stores/data_style/remote/scene";
+
+interface DataStyles {
+  dataStyleState: ReturnType<typeof useRemoteDataStyleState>;
+  imageStyleStore: ReturnType<typeof useRemoteImageStyle>;
+  meshStyleStore: ReturnType<typeof useRemoteMeshStyle>;
+  modelStyleStore: ReturnType<typeof useRemoteModelStyle>;
+  sceneStyleStore: ReturnType<typeof useRemoteSceneStyle>;
+  attributeTimeStepStyle: ReturnType<typeof useRemoteAttributeTimeStepStyle>;
+  lightStyleStore: ReturnType<typeof useLightStyle>;
+}
+
+// The remote and light styles the data style store is made of
+export function useDataStyles(): DataStyles {
+  return {
+    dataStyleState: useRemoteDataStyleState(),
+    imageStyleStore: useRemoteImageStyle(),
+    meshStyleStore: useRemoteMeshStyle(),
+    modelStyleStore: useRemoteModelStyle(),
+    sceneStyleStore: useRemoteSceneStyle(),
+    attributeTimeStepStyle: useRemoteAttributeTimeStepStyle(),
+    lightStyleStore: useLightStyle(),
+  };
+}

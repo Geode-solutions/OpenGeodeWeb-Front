@@ -18,12 +18,7 @@ import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_type
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
-import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
-import { useRemoteImageStyle } from "@ogw_internal/stores/data_style/remote/image/index";
-import { useRemoteMeshStyle } from "@ogw_internal/stores/data_style/remote/mesh/index";
-import { useRemoteModelStyle } from "@ogw_internal/stores/data_style/remote/model/index";
-import { useRemoteSceneStyle } from "@ogw_internal/stores/data_style/remote/scene";
+import { useDataStyles } from "@ogw_internal/stores/data_style/styles";
 
 interface DataStyleSnapshot {
   // Projects saved before data_id existed hold their styles with an `id`
@@ -40,12 +35,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 // oxlint-disable-next-line max-lines-per-function
 export const useDataStyleStore = defineStore("dataStyle", () => {
-  const dataStyleState = useRemoteDataStyleState();
-  const imageStyleStore = useRemoteImageStyle();
-  const meshStyleStore = useRemoteMeshStyle();
-  const modelStyleStore = useRemoteModelStyle();
-  const sceneStyleStore = useRemoteSceneStyle();
-  const attributeTimeStepStyle = useRemoteAttributeTimeStepStyle();
+  const {
+    dataStyleState,
+    imageStyleStore,
+    meshStyleStore,
+    modelStyleStore,
+    sceneStyleStore,
+    lightStyleStore,
+    attributeTimeStepStyle,
+  } = useDataStyles();
   const dataStore = useDataStore();
   const dataStyleTable = dataStyleDb();
   // Keyed by [id_model, type] and [id_model, id_component]
@@ -197,6 +195,7 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
     ...meshStyleStore,
     ...modelStyleStore,
     ...sceneStyleStore,
+    ...lightStyleStore,
   };
 });
 

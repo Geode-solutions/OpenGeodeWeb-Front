@@ -12,7 +12,6 @@ import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightImageVisibility } from "@ogw_internal/stores/data_style/light/image/visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -44,13 +43,14 @@ describe("image", () => {
     });
 
     test("visibility reaches the light view", async () => {
+      const dataStyleStore = useDataStyleStore();
       const visibility = false;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setVisibility");
 
-      await useDataStyleStore().setVisibility(id, visibility);
+      await dataStyleStore.setVisibility(id, visibility);
 
       expect(lightSpy).toHaveBeenCalledWith(id, visibility);
-      expect(useLightImageVisibility().imageLightVisibility(id)).toBe(visibility);
+      expect(dataStyleStore.imageLightVisibility(id)).toBe(visibility);
     });
   });
 });

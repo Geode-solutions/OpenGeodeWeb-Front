@@ -15,7 +15,6 @@ import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightMeshCellsColor } from "@ogw_internal/stores/data_style/light/mesh/cells/color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -43,7 +42,7 @@ describe("mesh cells", () => {
       expect(dataStyleStore.meshCellsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshCellsColor().meshCellsLightColor(id)).toStrictEqual(
+      expect(dataStyleStore.meshCellsLightColor(id)).toStrictEqual(
         lightRgb(dataStyleStore.meshCellsRemoteColor(id)),
       );
     });
@@ -68,7 +67,7 @@ describe("mesh cells", () => {
       expect(dataStyleStore.meshCellsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshCellsColor().meshCellsLightColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(dataStyleStore.meshCellsLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
 
     test("coloring cell", async () => {
@@ -85,7 +84,7 @@ describe("mesh cells", () => {
       expect(dataStyleStore.meshCellsRemoteActiveColoring(id)).toBe(coloringName);
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
-      expect(useLightMeshCellsColor().meshCellsLightColor(id)).toStrictEqual(NO_DATA_RGB);
+      expect(dataStyleStore.meshCellsLightColor(id)).toStrictEqual(NO_DATA_RGB);
     });
   });
 });

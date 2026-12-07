@@ -16,7 +16,6 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightModelTypeVisibility } from "@ogw_internal/stores/data_style/light/model/common_visibility";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -64,16 +63,17 @@ describe("model lines", () => {
     });
 
     test("lines visibility reaches the light view", async () => {
+      const dataStyleStore = useDataStyleStore();
       const lineIds = await useDataStore().getLinesGeodeIds(id);
       const lineId = firstElement(lineIds);
       const visibility = false;
       const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsVisibility");
 
-      await useDataStyleStore().setModelLinesRemoteVisibility(id, lineIds, visibility);
+      await dataStyleStore.setModelLinesRemoteVisibility(id, lineIds, visibility);
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, lineIds, visibility);
-      expect(useLightModelTypeVisibility().modelComponentLightVisibility(id, lineId)).toBe(
+      expect(dataStyleStore.modelComponentLightVisibility(id, lineId)).toBe(
         visibility,
       );
     });

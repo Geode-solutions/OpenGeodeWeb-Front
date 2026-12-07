@@ -12,7 +12,6 @@ import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useLightMeshEdgesColor } from "@ogw_internal/stores/data_style/light/mesh/edges/color";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -52,13 +51,14 @@ describe("mesh edges", () => {
 
     // A curve's edges are its main element: their color is the color of its whole light actor
     test("edges color reaches the light view", async () => {
+      const dataStyleStore = useDataStyleStore();
       const color = { red: 0, green: 255, blue: 0, alpha: 1 };
       const setMeshColor = vi.spyOn(useHybridViewerStore(), "setMeshColor");
 
-      await useDataStyleStore().setMeshEdgesRemoteColor(id, color);
+      await dataStyleStore.setMeshEdgesRemoteColor(id, color);
 
       expect(setMeshColor).toHaveBeenCalledWith(id, color);
-      expect(useLightMeshEdgesColor().meshEdgesLightColor(id)).toStrictEqual({
+      expect(dataStyleStore.meshEdgesLightColor(id)).toStrictEqual({
         red: color.red,
         green: color.green,
         blue: color.blue,
