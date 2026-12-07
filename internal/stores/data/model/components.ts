@@ -7,6 +7,7 @@ import type {
 import {
   modelComponent,
   modelComponentsByGeodeIds,
+  modelComponentsByViewerIds,
   modelComponentsOf,
 } from "@ogw_internal/database/queries.js";
 import { modelComponentsDb, modelComponentsRelationDb } from "@ogw_internal/database/accessors.js";
@@ -49,11 +50,7 @@ async function getComponentByViewerId(
   modelId: ModelId,
   viewerId: ModelComponentViewerId,
 ): Promise<ModelComponentRecord | undefined> {
-  const component = await modelComponentsTable
-    .where("viewer_id")
-    .equals(Number(viewerId))
-    .and((candidate: ModelComponentRecord) => candidate.data_id === modelId)
-    .first();
+  const component = await modelComponentsByViewerIds(modelId, [Number(viewerId)]).first();
   return component;
 }
 
@@ -61,11 +58,7 @@ async function getComponentsByViewerIds(
   modelId: ModelId,
   viewerIds: ViewerId[],
 ): Promise<ModelComponentRecord[]> {
-  const components = await modelComponentsTable
-    .where("viewer_id")
-    .anyOf(viewerIds)
-    .and((candidate: ModelComponentRecord) => candidate.data_id === modelId)
-    .toArray();
+  const components = await modelComponentsByViewerIds(modelId, viewerIds).toArray();
   return components;
 }
 

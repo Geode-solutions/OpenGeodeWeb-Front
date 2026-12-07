@@ -12,6 +12,7 @@ import type { ModelComponentRecord } from "./tables/model_components";
 import type { ModelComponentRelationRecord } from "./tables/model_components_relation";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { ModelPhysicalPropertyRecord } from "./tables/model_physical_properties";
+import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
 
 type ModelComponents = Collection<ModelComponentRecord, ModelComponentKey>;
 type ModelComponentLightViewables = Collection<
@@ -42,6 +43,16 @@ function modelComponentsByGeodeIds(
     .anyOf(geodeIds.map((geodeId) => [modelId, geodeId]));
 }
 
+// The components a pick in the viewer designates
+function modelComponentsByViewerIds(
+  modelId: ModelId,
+  viewerIds: readonly ViewerId[],
+): ModelComponents {
+  return modelComponentsDb()
+    .where("[data_id+viewer_id]")
+    .anyOf(viewerIds.map((viewerId) => [modelId, viewerId]));
+}
+
 function modelComponentRelationsOf(modelId: ModelId): ModelComponentRelations {
   return modelComponentsRelationDb().where("data_id").equals(modelId);
 }
@@ -70,6 +81,7 @@ export {
   modelComponent,
   modelComponentRelationsOf,
   modelComponentsByGeodeIds,
+  modelComponentsByViewerIds,
   modelComponentLightViewablesOf,
   modelComponentsOf,
   modelComponentsOfType,
