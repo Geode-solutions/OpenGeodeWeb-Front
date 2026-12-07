@@ -11,6 +11,7 @@ import { consola } from "consola";
 import { getPort } from "get-port-please";
 
 // Local imports
+import { type BrowserServer, stopServer } from "./browser_server.js";
 import { appMode } from "@geode/opengeodeweb-front/shared/app_mode.ts";
 import { setAppBaseUrl } from "@geode/opengeodeweb-front/shared/scripts.ts";
 
@@ -186,7 +187,7 @@ async function waitNuxt(
   }
   throw new Error("Nuxt process closed");
 }
-async function runBrowser(scriptName: string): Promise<number> {
+async function runBrowser(scriptName: string): Promise<BrowserServer> {
   process.env.MODE = appMode.BROWSER;
   const port = await getAvailablePort();
   const nuxtProcess = child_process.spawn("npm", ["run", scriptName], {
@@ -197,8 +198,14 @@ async function runBrowser(scriptName: string): Promise<number> {
     },
   });
   await waitNuxt(nuxtProcess);
-  await setAppBaseUrl(`http://localhost:${port}`);
-  return port;
+  const appBaseUrl = `http://localhost:${port}`;
+  await setAppBaseUrl(appBaseUrl);
+  return {
+    port,
+    stop: async (): Promise<void> => {
+      await stopServer(nuxtProcess, appBaseUrl);
+    },
+  };
 }
 export { commandExistsSync, getAvailablePort, runBrowser, waitForReady };
 export type { NamedChildProcess };
