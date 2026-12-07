@@ -1,4 +1,9 @@
-import type { MenuViewerObjectType, MenusByObjectType } from "./types.js";
+import type {
+  MenuItems,
+  MenuObjectType,
+  MenuViewerObjectType,
+  MenusByObjectType,
+} from "./types.js";
 import { modelComponentMenus, modelComponentTypeMenus, modelMenus } from "./model.js";
 import { basemapMenus } from "./basemap.js";
 import { edgedCurveMenus } from "./mesh/edged_curve.js";
@@ -25,5 +30,16 @@ const menusData: Partial<Record<MenuViewerObjectType, MenusByObjectType>> = {
   scene: viewerMenus,
 };
 
-export { menusData };
+// Not in the menu store: the components of the menus use that store, which must not import them back
+function getMenuItems(
+  viewerObjectType: MenuViewerObjectType | undefined,
+  geodeObjectType: MenuObjectType | undefined,
+): MenuItems {
+  if (viewerObjectType === undefined || geodeObjectType === undefined) {
+    return [];
+  }
+  return menusData[viewerObjectType]?.[geodeObjectType] ?? [];
+}
+
+export { getMenuItems };
 export type { MenuItems } from "./types.js";

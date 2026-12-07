@@ -55,6 +55,25 @@ describe("viewer context menu", () => {
     expect(useMenuStore().display_menu).toBe(false);
   });
 
+  test("a model component without menu items opens no menu", async () => {
+    vi.spyOn(useDataStore(), "meshComponentType").mockResolvedValue(undefined);
+    const { openTreeMenu } = useViewerContextMenu(
+      shallowRef<HTMLElement>(document.createElement("div")),
+      // oxlint-disable-next-line unicorn/no-null -- a template ref, null until the viewer is mounted
+      shallowRef<null>(null),
+      "viewer_1",
+    );
+
+    await openTreeMenu({
+      event: new MouseEvent("contextmenu"),
+      itemId: "component",
+      context_type: "model_component",
+      modelId: "model",
+    });
+
+    expect(useMenuStore().display_menu).toBe(false);
+  });
+
   test("a basemap row opens the basemap menu without reading any data", async () => {
     const item = vi.spyOn(useDataStore(), "item");
     const openMenu = vi.spyOn(useMenuStore(), "openMenu");

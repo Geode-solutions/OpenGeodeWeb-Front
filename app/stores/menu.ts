@@ -1,10 +1,9 @@
 import type { DataIdentified, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { MenuItemIndex, Pixels } from "@ogw_front/types/ui";
-import type { MenuItems, MenuObjectType, MenuViewerObjectType } from "./menu_helpers/types.js";
+import type { MenuObjectType, MenuViewerObjectType } from "./menu_helpers/types.js";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
-import { menusData } from "./menu_helpers/menus_data.js";
 
 interface MenuMetaData extends Partial<DataIdentified> {
   viewer_object_type?: MenuViewerObjectType;
@@ -42,7 +41,6 @@ function closeOnNavigation(isOpen: () => boolean, closeMenu: () => void): void {
 }
 
 export const useMenuStore = defineStore("menu", () => {
-  const menus = shallowRef(menusData);
   const display_menu = ref(false);
   // The viewer the menu is open for: only its own viewer UI shows it
   const current_viewer_id = ref<ViewerId | undefined>(undefined);
@@ -59,20 +57,6 @@ export const useMenuStore = defineStore("menu", () => {
     current_meta_data.value.viewer_object_type === "scene" ? VIEWER_MENU_RADIUS : MENU_RADIUS,
   );
 
-  function getMenuItems(
-    viewerObjectType: MenuViewerObjectType | undefined,
-    geodeObjectType: MenuObjectType | undefined,
-  ): MenuItems {
-    if (
-      viewerObjectType === undefined ||
-      geodeObjectType === undefined ||
-      !menus.value[viewerObjectType]
-    ) {
-      return [];
-    }
-    return menus.value[viewerObjectType]?.[geodeObjectType] ?? [];
-  }
-
   function closeMenu(): void {
     active_item_index.value = undefined;
     current_viewer_id.value = undefined;
@@ -86,13 +70,6 @@ export const useMenuStore = defineStore("menu", () => {
   function openMenu(options: OpenMenuOptions): void {
     const { viewer_id, id, x, y, width, height, top, left, meta_data } = options;
     closeMenu();
-
-    if (meta_data) {
-      const items = getMenuItems(meta_data.viewer_object_type, meta_data.geode_object_type);
-      if (items.length === 0) {
-        return;
-      }
-    }
 
     current_viewer_id.value = viewer_id;
     current_id.value = id;
@@ -139,7 +116,6 @@ export const useMenuStore = defineStore("menu", () => {
     containerLeft,
     active_item_index,
     menuRadius,
-    getMenuItems,
     closeMenu,
     openMenu,
     setMenuPosition,
