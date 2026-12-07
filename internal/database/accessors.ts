@@ -1,5 +1,6 @@
 import type {
   CameraPositionId,
+  ModelComponentKey,
   ModelComponentStyleKey,
   ModelComponentTypeStyleKey,
   ModelPhysicalPropertyKey,
@@ -36,7 +37,7 @@ function dataDb(): Table<DataItem, DataId> {
   return liveTable(dataTable.name);
 }
 
-function modelComponentsDb(): Table<ModelComponentRecord, string> {
+function modelComponentsDb(): Table<ModelComponentRecord, ModelComponentKey> {
   return liveTable(modelComponentsTable.name);
 }
 

@@ -1,5 +1,6 @@
 import { type Collection, Dexie } from "dexie";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
+import type { ModelComponentKey, ModelPhysicalPropertyKey } from "@ogw_internal/database/types";
 import {
   modelComponentsDb,
   modelComponentsRelationDb,
@@ -8,10 +9,9 @@ import {
 import type { ModelComponentRecord } from "./tables/model_components";
 import type { ModelComponentRelationRecord } from "./tables/model_components_relation";
 import type { ModelComponentType } from "@ogw_front/types/model";
-import type { ModelPhysicalPropertyKey } from "@ogw_internal/database/types";
 import type { ModelPhysicalPropertyRecord } from "./tables/model_physical_properties";
 
-type ModelComponents = Collection<ModelComponentRecord, string>;
+type ModelComponents = Collection<ModelComponentRecord, ModelComponentKey>;
 type ModelComponentRelations = Collection<ModelComponentRelationRecord, string>;
 type ModelPhysicalProperties = Collection<ModelPhysicalPropertyRecord, ModelPhysicalPropertyKey>;
 

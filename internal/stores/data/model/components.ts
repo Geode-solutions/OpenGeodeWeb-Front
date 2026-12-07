@@ -11,6 +11,7 @@ import {
 } from "@ogw_internal/database/queries.js";
 import { modelComponentsDb, modelComponentsRelationDb } from "@ogw_internal/database/accessors.js";
 import type { ModelComponentInput } from "@ogw_internal/stores/data/model/types";
+import type { ModelComponentKey } from "@ogw_internal/database/types";
 import type { ModelComponentRecord } from "@ogw_internal/database/tables/model_components";
 import type { ModelComponentRelationRecord } from "@ogw_internal/database/tables/model_components_relation";
 import type { NewDataItem } from "@ogw_internal/stores/data/types";
@@ -70,7 +71,7 @@ async function getComponentsByViewerIds(
 
 // NewDataItem has mutable array fields (mesh_components, collection_components), so it can't
 // Satisfy prefer-readonly-parameter-types deeply; same pattern as app/utils/import_workflow.ts.
-async function addComponents(newItem: NewDataItem): Promise<string> {
+async function addComponents(newItem: NewDataItem): Promise<ModelComponentKey> {
   const allComponents: ModelComponentRecord[] = [];
   // ModelComponentInput has mutable array fields (boundaries, internals, items), so a readonly
   // Array of it can't satisfy prefer-readonly-parameter-types deeply; same limitation as above.

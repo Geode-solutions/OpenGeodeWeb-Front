@@ -38,19 +38,17 @@ async function getComponentTypes(
   return Object.fromEntries(components.map((component) => [component.geode_id, component.type]));
 }
 
+// One write for every component: a write per component would queue the reads of the components (e.g. a
+// Visibility change) behind all of them, and re-run their live queries once per component
 async function setComponentLightViewables(
   modelId: ModelId,
   lightViewables: readonly Readonly<ComponentLightViewable>[],
 ): Promise<void> {
-  await Promise.all(
-    lightViewables.map(
-      async ({ geode_id: geodeId, binary_light_viewable: binaryLightViewable }) => {
-        await modelComponentsTable
-          .where("[data_id+geode_id]")
-          .equals([modelId, geodeId])
-          .modify({ binary_light_viewable: binaryLightViewable });
-      },
-    ),
+  await modelComponentsTable.bulkUpdate(
+    lightViewables.map(({ geode_id: geodeId, binary_light_viewable: binaryLightViewable }) => ({
+      key: [modelId, geodeId],
+      changes: { binary_light_viewable: binaryLightViewable },
+    })),
   );
 }
 
