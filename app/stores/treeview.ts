@@ -17,7 +17,6 @@ import type {
   TreeviewConfigRecord,
 } from "@ogw_internal/database/tables/treeview_config";
 import type { TreeGroup, TreeNode, TreeViewIndex } from "@ogw_front/types/tree";
-import { ref, watch } from "vue";
 import type { DataName } from "@ogw_front/types/data";
 import type { FileName } from "@ogw_front/types/files";
 import { consola } from "consola";
@@ -31,8 +30,12 @@ import {
   viewModelId,
 } from "@ogw_front/utils/treeview";
 import { treeviewConfigDb } from "@ogw_internal/database/accessors";
+import type { Milliseconds } from "@ogw_front/types/time";
+import { ref } from "vue";
+import { watchDebounced } from "@vueuse/core";
 
 const PANEL_WIDTH = 300;
+const CONFIG_SAVE_DELAY: Milliseconds = 300;
 
 interface TreeviewChild extends TreeNode, GeodeIdentified, GeodeObjectTyped, ViewerObjectTyped {
   id: DataId;
@@ -139,7 +142,8 @@ export const useTreeviewStore = defineStore("treeview", () => {
   // oxlint-disable-next-line typescript/no-floating-promises -- loadConfig catches its own errors internally.
   loadConfig();
 
-  watch(
+  // A resize or a scroll changes the config on every frame: saved once it settles
+  watchDebounced(
     [opened_views, panelWidth, additionalPanelWidth, selection, rowHeights],
     async () => {
       // oxlint-disable-next-line unicorn/prefer-structured-clone, no-unsafe-type-assertion -- JSON round-trip of a known-shape ref; result matches the source type.
@@ -163,7 +167,7 @@ export const useTreeviewStore = defineStore("treeview", () => {
         consola.error("Failed to save treeview config:", String(error));
       }
     },
-    { deep: true },
+    { deep: true, debounce: CONFIG_SAVE_DELAY },
   );
 
   // No mouseleave is sent for an element removed under the cursor: clear the hover here
