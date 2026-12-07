@@ -2,16 +2,22 @@ import { type Collection, Dexie } from "dexie";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { ModelComponentKey, ModelPhysicalPropertyKey } from "@ogw_internal/database/types";
 import {
+  modelComponentLightViewablesDb,
   modelComponentsDb,
   modelComponentsRelationDb,
   modelPhysicalPropertiesDb,
 } from "./accessors";
+import type { ModelComponentLightViewableRecord } from "./tables/model_component_light_viewables";
 import type { ModelComponentRecord } from "./tables/model_components";
 import type { ModelComponentRelationRecord } from "./tables/model_components_relation";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { ModelPhysicalPropertyRecord } from "./tables/model_physical_properties";
 
 type ModelComponents = Collection<ModelComponentRecord, ModelComponentKey>;
+type ModelComponentLightViewables = Collection<
+  ModelComponentLightViewableRecord,
+  ModelComponentKey
+>;
 type ModelComponentRelations = Collection<ModelComponentRelationRecord, string>;
 type ModelPhysicalProperties = Collection<ModelPhysicalPropertyRecord, ModelPhysicalPropertyKey>;
 
@@ -50,6 +56,11 @@ function componentRelationsOf(
     .between([modelId, parentId, Dexie.minKey], [modelId, parentId, Dexie.maxKey]);
 }
 
+// The light viewables of the components of a model
+function modelComponentLightViewablesOf(modelId: ModelId): ModelComponentLightViewables {
+  return modelComponentLightViewablesDb().where("data_id").equals(modelId);
+}
+
 function modelPhysicalPropertiesOf(modelId: ModelId): ModelPhysicalProperties {
   return modelPhysicalPropertiesDb().where("data_id").equals(modelId);
 }
@@ -59,6 +70,7 @@ export {
   modelComponent,
   modelComponentRelationsOf,
   modelComponentsByGeodeIds,
+  modelComponentLightViewablesOf,
   modelComponentsOf,
   modelComponentsOfType,
   modelPhysicalPropertiesOf,

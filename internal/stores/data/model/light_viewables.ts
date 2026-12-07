@@ -1,8 +1,13 @@
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
+import {
+  modelComponentLightViewablesDb,
+  modelComponentsDb,
+} from "@ogw_internal/database/accessors.js";
 import type { LightViewable } from "@ogw_front/types/data";
+import type { ModelComponentLightViewableRecord } from "@ogw_internal/database/tables/model_component_light_viewables";
 import type { ModelComponentRecord } from "@ogw_internal/database/tables/model_components";
 import type { ModelComponentType } from "@ogw_front/types/model";
-import { modelComponentsDb } from "@ogw_internal/database/accessors.js";
+import { modelComponentLightViewablesOf } from "@ogw_internal/database/queries.js";
 
 interface ComponentLightViewable {
   geode_id: ModelComponentId;
@@ -10,21 +15,19 @@ interface ComponentLightViewable {
 }
 
 const modelComponentsTable = modelComponentsDb();
+const lightViewablesTable = modelComponentLightViewablesDb();
 
 async function getComponentLightViewables(
   modelId: ModelId,
 ): Promise<Record<ModelComponentId, LightViewable>> {
-  const components: ModelComponentRecord[] = await modelComponentsTable
-    .where("data_id")
-    .equals(modelId)
-    .toArray();
-  const lightViewables: Record<ModelComponentId, LightViewable> = {};
-  for (const { geode_id: geodeId, binary_light_viewable: binaryLightViewable } of components) {
-    if (binaryLightViewable !== undefined) {
-      lightViewables[geodeId] = binaryLightViewable;
-    }
-  }
-  return lightViewables;
+  const records: ModelComponentLightViewableRecord[] =
+    await modelComponentLightViewablesOf(modelId).toArray();
+  return Object.fromEntries(
+    records.map(({ geode_id: geodeId, binary_light_viewable: binaryLightViewable }) => [
+      geodeId,
+      binaryLightViewable,
+    ]),
+  );
 }
 
 // The type of each component of a model, to style its light viewable
@@ -38,27 +41,23 @@ async function getComponentTypes(
   return Object.fromEntries(components.map((component) => [component.geode_id, component.type]));
 }
 
-// One write for every component: a write per component would queue the reads of the components (e.g. a
-// Visibility change) behind all of them, and re-run their live queries once per component
+// One write for every component: a write per component would re-run the live queries of the light
+// Viewables once per component
 async function setComponentLightViewables(
   modelId: ModelId,
   lightViewables: readonly Readonly<ComponentLightViewable>[],
 ): Promise<void> {
-  await modelComponentsTable.bulkUpdate(
+  await lightViewablesTable.bulkPut(
     lightViewables.map(({ geode_id: geodeId, binary_light_viewable: binaryLightViewable }) => ({
-      key: [modelId, geodeId],
-      changes: { binary_light_viewable: binaryLightViewable },
+      data_id: modelId,
+      geode_id: geodeId,
+      binary_light_viewable: binaryLightViewable,
     })),
   );
 }
 
 async function clearComponentLightViewables(modelId: ModelId): Promise<void> {
-  await modelComponentsTable
-    .where("data_id")
-    .equals(modelId)
-    .modify((component: ModelComponentRecord) => {
-      Reflect.deleteProperty(component, "binary_light_viewable");
-    });
+  await modelComponentLightViewablesOf(modelId).delete();
 }
 
 export {
