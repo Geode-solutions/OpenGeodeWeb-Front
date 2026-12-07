@@ -44,7 +44,7 @@ describe("mesh cells", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
       expect(useLightMeshCellsColor().lightMeshCellsColor(id)).toStrictEqual(
-        lightRgb(useDataStyleStore().meshCellsColor(id)),
+        lightRgb(dataStyleStore.meshCellsColor(id)),
       );
     });
 

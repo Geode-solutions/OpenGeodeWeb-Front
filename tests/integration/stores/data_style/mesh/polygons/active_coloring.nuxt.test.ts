@@ -46,7 +46,7 @@ describe("mesh polygons", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
       expect(useLightMeshPolygonsColor().lightMeshPolygonsColor(id)).toStrictEqual(
-        lightRgb(useDataStyleStore().meshPolygonsColor(id)),
+        lightRgb(dataStyleStore.meshPolygonsColor(id)),
       );
     });
 
@@ -85,7 +85,7 @@ describe("mesh polygons", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
       expect(useLightMeshPolygonsOpacity().lightMeshPolygonsOpacity(id)).toBe(
-        useDataStyleStore().meshPolygonsOpacity(id),
+        dataStyleStore.meshPolygonsOpacity(id),
       );
     });
 
@@ -127,7 +127,7 @@ describe("mesh polygons", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
       expect(useLightMeshPolygonsColor().lightMeshPolygonsColor(id)).toStrictEqual(
-        lightRgb(useDataStyleStore().meshPolygonsColor(id)),
+        lightRgb(dataStyleStore.meshPolygonsColor(id)),
       );
     });
   });

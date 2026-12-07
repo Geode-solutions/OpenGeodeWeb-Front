@@ -17,11 +17,12 @@ describe("image", () => {
   }, beforeAllTimeout);
 
   test("a raster image is imported as an image", async () => {
+    const dataStyleStore = useDataStyleStore();
     const item = await useDataStore().item(id);
 
     expect(item.viewer_object_type).toBe("image");
-    expect(useDataStyleStore().imageVisibility(id)).toBe(true);
-    expect(useDataStyleStore().imageOpacity(id)).toBe(1);
+    expect(dataStyleStore.imageVisibility(id)).toBe(true);
+    expect(dataStyleStore.imageOpacity(id)).toBe(1);
   });
 
   describe("apply image default style", () => {

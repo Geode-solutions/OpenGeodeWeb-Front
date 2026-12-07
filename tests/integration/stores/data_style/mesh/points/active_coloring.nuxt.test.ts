@@ -42,7 +42,7 @@ describe("mesh points", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
       expect(useLightMeshPointsColor().lightMeshPointsColor(id)).toStrictEqual(
-        lightRgb(useDataStyleStore().meshPointsColor(id)),
+        lightRgb(dataStyleStore.meshPointsColor(id)),
       );
     });
 

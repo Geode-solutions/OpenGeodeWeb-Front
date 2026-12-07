@@ -43,7 +43,7 @@ describe("mesh polyhedra", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
       expect(useLightMeshPolyhedraColor().lightMeshPolyhedraColor(id)).toStrictEqual(
-        lightRgb(useDataStyleStore().meshPolyhedraColor(id)),
+        lightRgb(dataStyleStore.meshPolyhedraColor(id)),
       );
     });
 

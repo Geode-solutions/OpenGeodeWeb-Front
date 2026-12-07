@@ -43,7 +43,7 @@ describe("mesh edges", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
       await nextTick();
       expect(useLightMeshEdgesColor().lightMeshEdgesColor(id)).toStrictEqual(
-        lightRgb(useDataStyleStore().meshEdgesColor(id)),
+        lightRgb(dataStyleStore.meshEdgesColor(id)),
       );
     });
 
