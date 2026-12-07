@@ -126,12 +126,12 @@ const { tabs, activeTab } = useModelTabs({
     <div v-show="activeTab === 'model'">
       <VisibilitySwitch
         data-testid="modelEdgesVisibilitySwitch"
-        v-model="modelEdgesRemoteVisibility"
+        v-model="modelEdgesVisibility"
       />
       <ViewerOptionsWidthSlider
-        v-if="modelEdgesRemoteVisibility"
+        v-if="modelEdgesVisibility"
         data-testid="modelEdgesWidthSlider"
-        v-model="modelEdgesRemoteWidth"
+        v-model="modelEdgesWidth"
       />
     </div>
 

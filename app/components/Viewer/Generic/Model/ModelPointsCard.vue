@@ -110,7 +110,7 @@ const { tabs, activeTab } = useModelTabs({
     <div v-show="activeTab === 'model'">
       <VisibilitySwitch
         data-testid="modelPointsVisibilitySwitch"
-        v-model="modelPointsRemoteVisibility"
+        v-model="modelPointsVisibility"
       />
     </div>
 
