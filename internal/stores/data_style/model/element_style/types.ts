@@ -4,6 +4,7 @@ import type { AttributeState } from "@ogw_internal/stores/data_style/attribute_t
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 type ModelSchemas = (typeof viewer_schemas)["opengeodeweb_viewer"]["model"];
@@ -36,6 +37,7 @@ interface ElementStyle {
 }
 
 interface ElementStyleConfig {
+  viewerId: ViewerId;
   type: ModelComponentType;
   element: ElementKey;
   sizeKey: SizeKey;

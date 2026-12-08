@@ -1,11 +1,11 @@
 // Third party imports
 import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
+import { viewerProvide, vuetify } from "@ogw_tests/utils";
 import Screenshot from "@ogw_front/components/Screenshot.vue";
-import { vuetify } from "@ogw_tests/utils";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 const VIEW_WIDTH = 800;
 const VIEW_HEIGHT = 600;
@@ -24,9 +24,9 @@ const add_error = vi.fn<(...args: unknown[]) => void>();
 const view_size = { width: VIEW_WIDTH, height: VIEW_HEIGHT };
 
 vi.mock(import("@ogw_front/stores/viewer") as Promise<unknown>, () => ({
-  useViewerStore: (): { request: typeof request; view_size: typeof view_size } => ({
+  useViewerStore: (): { request: typeof request; view_size_of: () => typeof view_size } => ({
     request,
-    view_size,
+    view_size_of: (): typeof view_size => view_size,
   }),
 }));
 vi.mock(import("@ogw_front/stores/feedback") as Promise<unknown>, () => ({
@@ -45,7 +45,7 @@ function sizeInput(wrapper: VueWrapper, id: string): string {
 
 async function mountScreenshot(): Promise<Record<string, unknown>> {
   const wrapper = await mountSuspended(Screenshot, {
-    global: { plugins: [vuetify] },
+    global: { provide: viewerProvide, plugins: [vuetify] },
     props: { modelValue: true, escapeFunction: vi.fn<() => void>() },
   });
   return wrapper.vm;
@@ -58,7 +58,7 @@ describe("screenshot", () => {
 
   test("has no background color picker", async () => {
     const wrapper = await mountSuspended(Screenshot, {
-      global: { plugins: [vuetify] },
+      global: { provide: viewerProvide, plugins: [vuetify] },
       props: { modelValue: true, escapeFunction: vi.fn<() => void>() },
     });
 
@@ -144,7 +144,7 @@ describe("screenshot", () => {
     vi.stubGlobal("devicePixelRatio", PIXEL_RATIO);
     globalThis.dispatchEvent(new Event("resize"));
     const wrapper = await mountSuspended(Screenshot, {
-      global: { plugins: [vuetify] },
+      global: { provide: viewerProvide, plugins: [vuetify] },
       props: { modelValue: true, escapeFunction: vi.fn<() => void>() },
     });
 

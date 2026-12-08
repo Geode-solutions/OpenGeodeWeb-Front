@@ -3,7 +3,8 @@ import type {
   ModelComponentStyle,
   ModelComponentTypeStyle,
   ObjectStyle,
-  SceneStyle,
+  ViewerId,
+  ViewerStyle,
 } from "@ogw_internal/stores/data_style/types";
 import {
   componentDataStyleDb,
@@ -12,13 +13,13 @@ import {
   sceneStyleDb,
   writeTransaction,
 } from "@ogw_internal/database/accessors.js";
-import { isImage, isMesh, isModel } from "@ogw_front/utils/viewer_object_type";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
+import { defineViewerStore } from "@ogw_internal/stores/viewers/viewer_scope";
+import { forViewerType } from "@ogw_internal/stores/data_style/viewer_type";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
 import { useAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/time_step";
-import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useImageStyle } from "@ogw_internal/stores/data_style/image/index";
 import { useMeshStyle } from "@ogw_internal/stores/data_style/mesh/index";
@@ -31,22 +32,52 @@ interface DataStyleSnapshot {
   readonly componentStyles: Record<string, ModelComponentStyle>;
   // Projects saved before the styles by component type (2026-04) have none
   readonly modelComponentTypeStyles?: Record<string, ModelComponentTypeStyle>;
-  readonly sceneStyle?: SceneStyle;
+  readonly sceneStyle?: ViewerStyle;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+// The rows of a viewer are saved without its id: the snapshot key names the viewer, and an import writes them under
+// The importing viewer
+function withoutViewerId<Row extends object>(row: Row): Row {
+  const copy = { ...toRaw(row) };
+  Reflect.deleteProperty(copy, "viewer_id");
+  return copy;
+}
+
+function rowsWithoutViewerId<Row extends object>(rows: Record<string, Row>): Record<string, Row> {
+  return Object.fromEntries(
+    Object.entries(toRaw(rows)).map(([key, row]) => [key, withoutViewerId(row)]),
+  );
+}
+
+interface DataStyleStoreActions {
+  addDataStyle: (dataId: DataId, geodeObjectType: GeodeObjectType) => Promise<void>;
+  applyDefaultStyle: (dataId: DataId) => Promise<unknown[]>;
+  setVisibility: (dataId: DataId, visibility: Visibility) => Promise<unknown>;
+  exportStores: () => DataStyleSnapshot;
+  importStores: (snapshot: DataStyleSnapshot) => Promise<void>;
+  applyAllStylesFromState: () => Promise<void>;
+}
+
+type DataStyleStoreSetup = DataStyleStoreActions &
+  ReturnType<typeof useDataStyleState> &
+  ReturnType<typeof useAttributeTimeStepStyle> &
+  ReturnType<typeof useImageStyle> &
+  ReturnType<typeof useMeshStyle> &
+  ReturnType<typeof useModelStyle> &
+  ReturnType<typeof useSceneStyle>;
+
 // oxlint-disable-next-line max-lines-per-function
-export const useDataStyleStore = defineStore("dataStyle", () => {
-  const dataStyleState = useDataStyleState();
-  const imageStyleStore = useImageStyle();
-  const meshStyleStore = useMeshStyle();
-  const modelStyleStore = useModelStyle();
-  const sceneStyleStore = useSceneStyle();
-  const attributeTimeStepStyle = useAttributeTimeStepStyle();
-  const dataStore = useDataStore();
+function setupDataStyleStore(viewerId: ViewerId): DataStyleStoreSetup {
+  const dataStyleState = useDataStyleState(viewerId);
+  const imageStyleStore = useImageStyle(viewerId);
+  const meshStyleStore = useMeshStyle(viewerId);
+  const modelStyleStore = useModelStyle(viewerId);
+  const sceneStyleStore = useSceneStyle(viewerId);
+  const attributeTimeStepStyle = useAttributeTimeStepStyle(viewerId);
   const dataStyleTable = dataStyleDb();
   // Keyed by [id_model, type] and [id_model, id_component]
   const componentTypeDataStyleTable = componentTypeDataStyleDb();
@@ -55,43 +86,12 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
   async function addDataStyle(dataId: DataId, geodeObjectType: GeodeObjectType): Promise<void> {
     const defaultStyle = getDefaultStyle(geodeObjectType);
     await dataStyleTable.put(
-      structuredClone({ data_id: dataId, ...(isRecord(defaultStyle) ? defaultStyle : {}) }),
+      structuredClone({
+        ...(isRecord(defaultStyle) ? defaultStyle : {}),
+        data_id: dataId,
+        viewer_id: viewerId,
+      }),
     );
-  }
-
-  // Runs the image, the mesh or the model implementation for a data, or `notViewable` for a data the viewer
-  // Does not show. An unknown viewer_object_type throws, unless `unknownType` handles it
-  async function forViewerType<Result>(
-    dataId: DataId,
-    handlers: {
-      image: (id: DataId) => Promise<Result>;
-      mesh: (id: DataId) => Promise<Result>;
-      model: (id: DataId) => Promise<Result>;
-      notViewable: (id: DataId) => Promise<Result> | Result;
-      unknownType?: (id: DataId) => Result;
-    },
-  ): Promise<Result> {
-    const item = await dataStore.item(dataId);
-    if (!(await dataStore.fetchIsViewable(dataId))) {
-      const result = await handlers.notViewable(dataId);
-      return result;
-    }
-    if (isImage(item)) {
-      const result = await handlers.image(dataId);
-      return result;
-    }
-    if (isMesh(item)) {
-      const result = await handlers.mesh(dataId);
-      return result;
-    }
-    if (isModel(item)) {
-      const result = await handlers.model(dataId);
-      return result;
-    }
-    if (handlers.unknownType) {
-      return handlers.unknownType(dataId);
-    }
-    throw new Error(`Unknown viewer_object_type: ${item.viewer_object_type}`);
   }
 
   // A data the viewer does not show only keeps its visibility in its style
@@ -131,27 +131,35 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
 
   function exportStores(): DataStyleSnapshot {
     return {
-      styles: dataStyleState.styles.value,
-      componentStyles: dataStyleState.componentStyles.value,
-      modelComponentTypeStyles: dataStyleState.modelComponentTypeStyles.value,
-      sceneStyle: dataStyleState.sceneStyle.value,
+      styles: rowsWithoutViewerId(dataStyleState.styles.value),
+      componentStyles: rowsWithoutViewerId(dataStyleState.componentStyles.value),
+      modelComponentTypeStyles: rowsWithoutViewerId(dataStyleState.modelComponentTypeStyles.value),
+      sceneStyle: withoutViewerId(dataStyleState.sceneStyle.value),
     };
   }
 
   // oxlint-disable-next-line prefer-readonly-parameter-types -- ObjectStyle (external type) has a mutable index signature and mutable nested StyleValues fields that can't be marked readonly from here.
   async function importStores(snapshot: DataStyleSnapshot): Promise<void> {
-    const stylesSnapshot = snapshot.styles;
-    const componentStylesSnapshot = snapshot.componentStyles;
-    const modelComponentTypeStylesSnapshot = snapshot.modelComponentTypeStyles ?? {};
+    // The snapshot of another viewer holds its reactive styles, which IndexedDB cannot clone
+    const stylesSnapshot = toRaw(snapshot.styles);
+    const componentStylesSnapshot = toRaw(snapshot.componentStyles);
+    const modelComponentTypeStylesSnapshot = toRaw(snapshot.modelComponentTypeStyles ?? {});
 
     const styles = Object.entries(stylesSnapshot).map(
       // oxlint-disable-next-line prefer-readonly-parameter-types -- same external ObjectStyle limitation as above.
       ([dataId, style]: readonly [DataId, LegacyDataId<ObjectStyle> | ObjectStyle]) =>
-        structuredClone({ ...fromLegacyDataId<ObjectStyle>(style), data_id: dataId }),
+        structuredClone({
+          ...fromLegacyDataId<ObjectStyle>(style),
+          data_id: dataId,
+          viewer_id: viewerId,
+        }),
     );
-    const componentStyles = structuredClone(Object.values(componentStylesSnapshot));
-    const modelComponentTypeStyles = structuredClone(
-      Object.values(modelComponentTypeStylesSnapshot),
+    // The rows are written under this viewer, whichever viewer the snapshot comes from
+    const componentStyles = Object.values(componentStylesSnapshot).map((style) =>
+      structuredClone({ ...style, viewer_id: viewerId }),
+    );
+    const modelComponentTypeStyles = Object.values(modelComponentTypeStylesSnapshot).map((style) =>
+      structuredClone({ ...style, viewer_id: viewerId }),
     );
 
     // The snapshot replaces the stored styles as a whole: a failed import leaves the previous ones
@@ -198,6 +206,10 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
     ...modelStyleStore,
     ...sceneStyleStore,
   };
-});
+}
 
+// Each viewer has its own store: the same data can be styled differently in two viewers
+const { use: useDataStyleStore } = defineViewerStore("dataStyle", setupDataStyleStore);
+
+export { useDataStyleStore };
 export type { DataStyleSnapshot };

@@ -9,6 +9,7 @@ import { useBackStore } from "@ogw_front/stores/back";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -91,7 +92,11 @@ describe("basemap store", () => {
     setDataItems(georeferenced());
     dataStore.registerObject = mockAs<typeof dataStore.registerObject>(registerObject);
     dataStore.deregisterObject = mockAs<typeof dataStore.deregisterObject>(deregisterObject);
-    const hybridViewerStore = useHybridViewerStore();
+    // Viewer 1 is shown, without asking the viewer
+    useViewersStore().$patch({
+      viewers: [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }],
+    });
+    const hybridViewerStore = useHybridViewerStore("viewer_1");
     hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(remoteRender);
     Object.assign(hybridViewerStore.hybridDb, {
       [FIRST_DATA]: fakeActor(BOX_A),
@@ -152,7 +157,7 @@ describe("basemap store", () => {
   test("data without crs is left out of the bounds", async () => {
     const store = setup();
     // Data still in local coordinates would stretch the basemap far from the georeferenced data
-    Object.assign(useHybridViewerStore().hybridDb, {
+    Object.assign(useHybridViewerStore("viewer_1").hybridDb, {
       [LOCAL_DATA]: fakeActor([0, 1e9, 0, 1e9, -1e9, 0]),
     });
     await store.setMaps(["satellite"]);
@@ -171,7 +176,7 @@ describe("basemap store", () => {
     expect(backRequest).toHaveBeenCalledTimes(ONCE);
 
     // A re-align keeps the CRS but rebuilds the local actor at the new place
-    Object.assign(useHybridViewerStore().hybridDb, {
+    Object.assign(useHybridViewerStore("viewer_1").hybridDb, {
       [FIRST_DATA]: fakeActor([100, 110, 100, 120, -5, 5]),
     });
     await nextTick();
@@ -335,7 +340,7 @@ describe("basemap store", () => {
 
   test("builds once the data gets displayed after an import without data", async () => {
     const store = setup();
-    const { hybridDb } = useHybridViewerStore();
+    const { hybridDb } = useHybridViewerStore("viewer_1");
     for (const key of Object.keys(hybridDb)) {
       Reflect.deleteProperty(hybridDb, key);
     }

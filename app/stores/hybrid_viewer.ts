@@ -1,47 +1,73 @@
 import {
-  type ViewStreamLike,
-  useHybridViewerViewport,
-} from "@ogw_internal/stores/hybrid_viewer/viewport";
-import { applySnapshot, useHybridViewerCamera } from "@ogw_internal/stores/hybrid_viewer/camera";
+  type HybridViewerCamera,
+  applySnapshot,
+  useHybridViewerCamera,
+} from "@ogw_internal/stores/hybrid_viewer/camera";
 import {
-  localBackgroundColor,
+  type HybridViewerCore,
+  useHybridViewerCore,
+} from "@ogw_internal/stores/hybrid_viewer/core";
+import {
+  type HybridViewerFilterSet,
+  useHybridViewerFilterSet,
+} from "@ogw_internal/stores/hybrid_viewer/filters_apply";
+import {
+  type HybridViewerHighlight,
+  useHybridViewerHighlight,
+} from "@ogw_internal/stores/hybrid_viewer/highlight";
+import type {
+  HybridViewerImportSnapshot,
+  HybridViewerSnapshot,
+} from "@ogw_internal/stores/hybrid_viewer/vtk_types";
+import {
+  type HybridViewerScene,
   useHybridViewerScene,
 } from "@ogw_internal/stores/hybrid_viewer/scene";
-import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
-import type { ZScale } from "@ogw_front/types/geometry";
-import { getCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera_animation";
+import {
+  type HybridViewerViewport,
+  useHybridViewerViewport,
+} from "@ogw_internal/stores/hybrid_viewer/viewport";
+import {
+  type HybridViewerZoomBox,
+  useHybridViewerZoomBox,
+} from "@ogw_internal/stores/hybrid_viewer/zoom_box";
+import { defineViewerStore } from "@ogw_internal/stores/viewers/viewer_scope";
+
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { initViewer } from "@ogw_internal/stores/hybrid_viewer/init";
 import { useHybridViewerBrightness } from "@ogw_internal/stores/hybrid_viewer/brightness";
-import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
-import { useHybridViewerFilters } from "@ogw_internal/stores/hybrid_viewer/filters";
-import { useHybridViewerHighlight } from "@ogw_internal/stores/hybrid_viewer/highlight";
 import { useHybridViewerRuler } from "@ogw_internal/stores/hybrid_viewer/ruler";
-import { useHybridViewerZoomBox } from "@ogw_internal/stores/hybrid_viewer/zoom_box";
-import { newInstance as vtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 
-import { Status } from "@ogw_front/utils/status";
-import { useViewerStore } from "@ogw_front/stores/viewer";
-
-// What a project saves of the viewer: the z scale and the camera
-interface HybridViewerSnapshot {
-  zScale: ZScale;
-  camera_options: CameraOptions | Record<string, unknown>;
+interface HybridViewerStoreActions {
+  initHybridViewer: () => Promise<void>;
+  exportStores: () => HybridViewerSnapshot;
+  importStores: (snapshot: HybridViewerImportSnapshot | undefined) => Promise<void>;
 }
 
-// oxlint-disable max-lines-per-function, max-statements
-export const useHybridViewerStore = defineStore("hybridViewer", () => {
-  const viewerStore = useViewerStore();
-  const { genericRenderWindow, status, is_moving, is_picking, remoteRender } =
-    useHybridViewerCore();
-  let imageStyle: CSSStyleDeclaration | undefined = undefined;
+type HybridViewerStoreSetup = HybridViewerStoreActions &
+  Omit<HybridViewerCore, "viewStream"> &
+  ReturnType<typeof useHybridViewerBrightness> &
+  HybridViewerScene &
+  HybridViewerViewport &
+  HybridViewerFilterSet &
+  HybridViewerHighlight &
+  ReturnType<typeof useHybridViewerRuler> &
+  HybridViewerCamera &
+  HybridViewerZoomBox;
 
-  const brightnessStore = useHybridViewerBrightness();
-  const sceneStore = useHybridViewerScene();
-  const filtersStore = useHybridViewerFilters();
-  const highlightStore = useHybridViewerHighlight();
-  const rulerStore = useHybridViewerRuler();
-  const cameraStore = useHybridViewerCamera();
-  const viewportStore = useHybridViewerViewport();
-  const zoomBoxStore = useHybridViewerZoomBox();
+// oxlint-disable max-lines-per-function, max-statements
+function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
+  const { genericRenderWindow, status, is_moving, is_picking, remoteRender } =
+    useHybridViewerCore(viewerId);
+
+  const brightnessStore = useHybridViewerBrightness(viewerId);
+  const sceneStore = useHybridViewerScene(viewerId);
+  const filtersStore = useHybridViewerFilterSet(viewerId);
+  const highlightStore = useHybridViewerHighlight(viewerId);
+  const rulerStore = useHybridViewerRuler(viewerId);
+  const cameraStore = useHybridViewerCamera(viewerId);
+  const viewportStore = useHybridViewerViewport(viewerId);
+  const zoomBoxStore = useHybridViewerZoomBox(viewerId);
 
   const is_cursor_crosshair = computed(() => is_picking.value || rulerStore.is_ruler_active.value);
 
@@ -62,63 +88,27 @@ export const useHybridViewerStore = defineStore("hybridViewer", () => {
   });
 
   async function initHybridViewer(): Promise<void> {
-    if (status.value !== Status.NOT_CREATED) {
-      return;
-    }
-    status.value = Status.CREATING;
-    genericRenderWindow.value = vtkGenericRenderWindow({
-      background: localBackgroundColor(),
-      listenWindowResize: false,
+    await initViewer(viewerId, {
+      latestImage: brightnessStore.latestImage,
+      viewport: viewportStore,
     });
-    const webGLRenderWindow =
-      // oxlint-disable-next-line no-unsafe-type-assertion -- trusted vtk.js OpenGL render window API boundary.
-      genericRenderWindow.value.getApiSpecificRenderWindow() as unknown as {
-        getReferenceByName: (name: string) => { style: CSSStyleDeclaration };
-        setBackgroundImage: (image: unknown) => void;
-      };
-    imageStyle = webGLRenderWindow.getReferenceByName("bgImage").style;
-    Object.assign(imageStyle, {
-      transition: "opacity 0.1s ease-in",
-      zIndex: 1,
-    });
-    await viewerStore.ws_connect();
-    // oxlint-disable-next-line no-unsafe-type-assertion -- trusted @kitware/vtk.js WebSocket client API boundary.
-    const clientApi = viewerStore.client as unknown as {
-      getImageStream: () => {
-        createViewStream: (id: string) => ViewStreamLike;
-      };
-    };
-    const imageStream = clientApi.getImageStream();
-    viewportStore.viewStream.value = imageStream.createViewStream("-1");
-    viewportStore.viewStream.value?.onImageReady((event: { image: unknown }) => {
-      if (is_moving.value) {
-        return;
-      }
-      // oxlint-disable no-unsafe-type-assertion -- image payload shape is guaranteed by the viewer's onImageReady contract.
-      const latestImage = event.image as typeof brightnessStore.latestImage.value;
-      // oxlint-enable no-unsafe-type-assertion
-      brightnessStore.latestImage.value = latestImage;
-      webGLRenderWindow.setBackgroundImage(event.image);
-      if (imageStyle) {
-        imageStyle.opacity = "1";
-      }
-    });
-    const renderer = genericRenderWindow.value.getRenderer();
-    const camera = renderer.getActiveCamera();
-    Object.assign(cameraStore.camera_options, getCameraOptions(camera));
-    camera.onModified(() => {
-      Object.assign(cameraStore.camera_options, getCameraOptions(camera));
-    });
-    status.value = Status.CREATED;
   }
 
+  // The camera options follow the local camera, see trackLocalCamera
   function exportStores(): HybridViewerSnapshot {
-    const renderer = genericRenderWindow.value?.getRenderer();
-    const camera = renderer?.getActiveCamera();
     return {
       zScale: sceneStore.zScale.value,
-      camera_options: (camera && getCameraOptions(camera)) ?? cameraStore.camera_options,
+      camera_options: cameraStore.camera_options,
+      filters: filtersStore.exportFilters(),
     };
+  }
+
+  // The tools are only set here: the viewer applies them once the project data and styles are restored
+  async function importStores(snapshot: HybridViewerImportSnapshot | undefined): Promise<void> {
+    await applySnapshot(viewerId, snapshot);
+    if (snapshot) {
+      filtersStore.importFilters(snapshot.filters);
+    }
   }
 
   return {
@@ -129,7 +119,7 @@ export const useHybridViewerStore = defineStore("hybridViewer", () => {
     initHybridViewer,
     remoteRender,
     exportStores,
-    importStores: applySnapshot,
+    importStores,
     ...brightnessStore,
     ...sceneStore,
     ...viewportStore,
@@ -139,5 +129,9 @@ export const useHybridViewerStore = defineStore("hybridViewer", () => {
     ...cameraStore,
     ...zoomBoxStore,
   };
-});
-export type { HybridViewerSnapshot };
+}
+
+// Each viewer has its own viewer: its own render window, view and camera
+const { use: useHybridViewerStore } = defineViewerStore("hybridViewer", setupHybridViewerStore);
+
+export { useHybridViewerStore };

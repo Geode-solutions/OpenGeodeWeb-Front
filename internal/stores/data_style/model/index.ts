@@ -1,6 +1,6 @@
 import type { ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { ComputedRef } from "vue";
-import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useImplicitModelDefaultStyle } from "./implicit";
@@ -25,22 +25,19 @@ type UseModelStyleReturn = ReturnType<typeof useModelColorStyle> &
     visibleMeshComponents: (modelId: ModelId) => ComputedRef<TreeNodeId[]>;
     applyModelStyle: (modelId: ModelId) => Promise<unknown[]>;
     setModelMeshComponentsDefaultStyle: (modelId: ModelId) => Promise<unknown[]>;
-    applyImplicitDefaultStyle: (
-      modelId: ModelId,
-      geodeObjectType: GeodeObjectType,
-    ) => Promise<void>;
+    applyImplicitDefaultStyle: ReturnType<typeof useImplicitModelDefaultStyle>;
   };
 
 // oxlint-disable-next-line max-lines-per-function, max-statements
-function useModelStyle(): UseModelStyleReturn {
+function useModelStyle(viewerId: ViewerId): UseModelStyleReturn {
   const dataStore = useDataStore();
-  const dataStyleState = useDataStyleState();
-  const modelCornersStyle = useModelCornersStyle();
-  const modelBlocksStyle = useModelBlocksStyle();
-  const modelEdgesStyle = useModelEdgesStyle();
-  const modelLinesStyle = useModelLinesStyle();
-  const modelPointsStyle = useModelPointsStyle();
-  const modelSurfacesStyle = useModelSurfacesStyle();
+  const dataStyleState = useDataStyleState(viewerId);
+  const modelCornersStyle = useModelCornersStyle(viewerId);
+  const modelBlocksStyle = useModelBlocksStyle(viewerId);
+  const modelEdgesStyle = useModelEdgesStyle(viewerId);
+  const modelLinesStyle = useModelLinesStyle(viewerId);
+  const modelPointsStyle = useModelPointsStyle(viewerId);
+  const modelSurfacesStyle = useModelSurfacesStyle(viewerId);
   const applyImplicitDefaultStyle = useImplicitModelDefaultStyle(
     modelBlocksStyle,
     modelSurfacesStyle,
@@ -53,11 +50,11 @@ function useModelStyle(): UseModelStyleReturn {
     Block: modelBlocksStyle,
   };
 
-  const modelColorStyle = useModelColorStyle(componentStyleFunctions);
-  const modelVisibilityStyle = useModelVisibilityStyle(componentStyleFunctions);
+  const modelColorStyle = useModelColorStyle(viewerId, componentStyleFunctions);
+  const modelVisibilityStyle = useModelVisibilityStyle(viewerId, componentStyleFunctions);
 
   function visibleMeshComponents(modelId: ModelId): ComputedRef<TreeNodeId[]> {
-    return useModelSelection(modelId, dataStyleState);
+    return useModelSelection(viewerId, modelId, dataStyleState);
   }
 
   async function applyModelStyle(modelId: ModelId): Promise<unknown[]> {

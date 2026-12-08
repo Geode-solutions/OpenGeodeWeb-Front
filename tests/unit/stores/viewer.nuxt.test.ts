@@ -1,12 +1,11 @@
-// Third party imports
-import { describe, expect, expectTypeOf, test } from "vitest";
-
 // Local imports
 import {
   TIMEOUT,
   setupViewerEnvironment,
   stubNavigatorLocks,
 } from "@ogw_tests/unit/stores/viewer_helpers";
+// Third party imports
+import { describe, expect, expectTypeOf, test } from "vitest";
 import { appMode } from "@ogw_shared/app_mode";
 import { useInfraStore } from "@ogw_front/stores/infra";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -48,11 +47,16 @@ describe("viewer store", () => {
       () => {
         const viewerStore = useViewerStore();
 
-        expect(viewerStore.view_size).toStrictEqual({ width: 0, height: 0 });
+        expect(viewerStore.view_size_of("viewer_1")).toStrictEqual({ width: 0, height: 0 });
 
-        viewerStore.set_view_size(VIEW_WIDTH, VIEW_HEIGHT);
+        viewerStore.set_view_size("viewer_1", VIEW_WIDTH, VIEW_HEIGHT);
 
-        expect(viewerStore.view_size).toStrictEqual({ width: VIEW_WIDTH, height: VIEW_HEIGHT });
+        expect(viewerStore.view_size_of("viewer_1")).toStrictEqual({
+          width: VIEW_WIDTH,
+          height: VIEW_HEIGHT,
+        });
+        // The size of a viewer does not give the size of another one
+        expect(viewerStore.view_size_of("viewer_2")).toStrictEqual({ width: 0, height: 0 });
       },
       TIMEOUT,
     );

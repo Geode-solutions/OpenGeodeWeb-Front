@@ -1,8 +1,12 @@
 // Third party imports
 import { describe, expect, test, vi } from "vitest";
+import { effectScope, nextTick } from "vue";
 
 // Local imports
-import { sceneStylePreferenceSchema } from "@ogw_front/composables/scene_style_preference";
+import {
+  sceneStylePreferenceSchema,
+  useSceneStylePreference,
+} from "@ogw_front/composables/scene_style_preference";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -16,6 +20,19 @@ const STYLE = {
 };
 
 describe("scene style preference", () => {
+  test("is still saved once the viewer that first read it is closed", async () => {
+    const viewerScope = effectScope(true);
+    viewerScope.run(() => useSceneStylePreference());
+    viewerScope.stop();
+
+    useSceneStylePreference().value = { orientation_widget: "compass" };
+    await nextTick();
+
+    expect(localStorage.getItem("ogw-sceneStyle")).toBe('{"orientation_widget":"compass"}');
+
+    useSceneStylePreference().value = {};
+  });
+
   test("accepts a scene style, a part of it, or none", () => {
     expect(sceneStylePreferenceSchema.safeParse(STYLE).success).toBe(true);
     expect(sceneStylePreferenceSchema.safeParse({ orientation_widget: "axes" }).success).toBe(true);

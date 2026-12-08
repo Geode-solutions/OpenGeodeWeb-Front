@@ -32,11 +32,11 @@ describe("component relations", () => {
       geode_id: MODEL_ID,
       viewer_object_type: "model" as const,
       geode_object_type: "Section" as const,
-      mesh_components: COMPONENTS.map(([geode_id, type], viewer_id) => ({
+      mesh_components: COMPONENTS.map(([geode_id, type], block_id) => ({
         geode_id,
         name: geode_id,
         type,
-        viewer_id,
+        block_id,
         is_active: true,
         boundaries: geode_id === "surface" ? SURFACE_BOUNDARIES : undefined,
         internals: geode_id === "surface" ? SURFACE_INTERNALS : undefined,

@@ -10,6 +10,7 @@ import type {
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -40,8 +41,10 @@ interface UseMeshPolygonsPolygonAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useMeshPolygonsPolygonAttributeConfig(): UseMeshPolygonsPolygonAttributeConfigReturn {
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle();
+function useMeshPolygonsPolygonAttributeConfig(
+  viewerId: ViewerId,
+): UseMeshPolygonsPolygonAttributeConfigReturn {
+  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle(viewerId);
   function meshPolygonsPolygonAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.polygon shape is defined by the data style schema.
     return meshPolygonsCommonStyle.meshPolygonsColoring(meshId).polygon as AttributeState;
@@ -92,12 +95,14 @@ interface UseMeshPolygonsPolygonAttributeConfigValuesReturn {
   meshPolygonsPolygonAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useMeshPolygonsPolygonAttributeConfigValues(): UseMeshPolygonsPolygonAttributeConfigValuesReturn {
+function useMeshPolygonsPolygonAttributeConfigValues(
+  viewerId: ViewerId,
+): UseMeshPolygonsPolygonAttributeConfigValuesReturn {
   const {
     meshPolygonsPolygonAttributeName,
     meshPolygonsPolygonAttributeItem,
     meshPolygonsPolygonAttributeStoredConfig,
-  } = useMeshPolygonsPolygonAttributeConfig();
+  } = useMeshPolygonsPolygonAttributeConfig(viewerId);
   function meshPolygonsPolygonAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshPolygonsPolygonAttributeName(meshId);
     const item = meshPolygonsPolygonAttributeItem(meshId);
@@ -123,8 +128,10 @@ function useMeshPolygonsPolygonAttributeConfigValues(): UseMeshPolygonsPolygonAt
   };
 }
 
-function useMeshPolygonsPolygonAttributeConfigWriter(): UseMeshPolygonsPolygonAttributeConfigWriterReturn {
-  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle();
+function useMeshPolygonsPolygonAttributeConfigWriter(
+  viewerId: ViewerId,
+): UseMeshPolygonsPolygonAttributeConfigWriterReturn {
+  const meshPolygonsCommonStyle = useMeshPolygonsCommonStyle(viewerId);
   async function mutateMeshPolygonsPolygonStyle(
     meshId: MeshId,
     values: StyleValues,

@@ -28,8 +28,8 @@ type LineId = ModelComponentId;
 // A surface of a model, by its id in the model
 type SurfaceId = ModelComponentId;
 
-// A block of a model, by its id in the model
-type BlockId = ModelComponentId;
+// A block of a model, by its geode_id: not its block_id, the index the viewer knows it by
+type BlockGeodeId = ModelComponentId;
 
 // A view of the object tree: "main" for the objects view, or the model a model view shows
 type TreeViewId = string;
@@ -72,7 +72,7 @@ interface ModelIdentified {
 
 export type {
   BasemapId,
-  BlockId,
+  BlockGeodeId,
   CornerId,
   DataIdentified,
   ExtensionId,
@@ -92,3 +92,5 @@ export type {
   TreeViewId,
   ViewerObjectTyped,
 };
+// A viewer is identified like the data it shows
+export type { ViewerId } from "@ogw_internal/stores/viewers/types";

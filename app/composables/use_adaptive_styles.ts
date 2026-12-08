@@ -5,6 +5,7 @@ import { consola } from "consola";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useTheme } from "vuetify";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 const LUMINANCE_THRESHOLD = 0.65;
 const ADAPTIVE_EXPONENT = 0.3;
@@ -101,6 +102,18 @@ function useGlassStyles(
   });
 }
 
+// The stores of the viewer this component is shown in
+function useViewerStores(): {
+  hybridViewerStore: ReturnType<typeof useHybridViewerStore>;
+  treeviewStore: ReturnType<typeof useTreeviewStore>;
+} {
+  const viewerId = useViewerId();
+  return {
+    hybridViewerStore: useHybridViewerStore(viewerId),
+    treeviewStore: useTreeviewStore(viewerId),
+  };
+}
+
 // oxlint-disable max-lines-per-function
 function useAdaptiveStyles(
   target: AdaptiveStylesTarget,
@@ -109,8 +122,7 @@ function useAdaptiveStyles(
   adaptiveStyles: ComputedRef<GlassStyles>;
   brightness: Ref<BrightnessRange>;
 } {
-  const hybridViewerStore = useHybridViewerStore();
-  const treeviewStore = useTreeviewStore();
+  const { hybridViewerStore, treeviewStore } = useViewerStores();
 
   const targetAsRefLike = isRefLike(target) ? target : undefined;
   const isCoordinates =

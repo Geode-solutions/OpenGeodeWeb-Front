@@ -36,7 +36,7 @@ async function getAllCollectionComponents(modelId: ModelId): Promise<FormattedCo
       geode_id: component.geode_id,
       title: component.name,
       category: component.type,
-      viewer_id: Number(component.viewer_id),
+      block_id: Number(component.block_id),
       is_active: component.is_active,
     }));
 }

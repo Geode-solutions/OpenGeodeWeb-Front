@@ -74,6 +74,7 @@ const snapshotMock = {
     },
   },
   basemap: { maps: ["satellite"] },
+  cameraManager: { positions: [] },
   hybridViewer: {
     zScale: Z_SCALE,
     camera_options: {
@@ -103,9 +104,12 @@ const infraStoreMock = {
 const viewerStoreMock = {
   ws_connect: vi.fn().mockResolvedValue(undefined),
   base_url: vi.fn(() => ""),
-  request: vi.fn().mockResolvedValue(undefined),
+  // Each viewer of the project is created again in the viewer
+  request: vi.fn().mockResolvedValue({ view_id: "view" }),
+  forget_view_size: vi.fn(),
 };
 const treeviewStoreMock = {
+  $dispose: vi.fn(),
   clear: vi.fn(),
   importStores: vi.fn().mockResolvedValue(undefined),
   finalizeImportSelection: vi.fn(),
@@ -121,9 +125,19 @@ const dataStoreMock = {
   addItem: vi.fn().mockResolvedValue(undefined),
   importStores: vi.fn().mockResolvedValue(undefined),
   isViewable: vi.fn().mockReturnValue(true),
+  isRegistered: vi.fn().mockReturnValue(true),
+  item: vi.fn().mockResolvedValue({
+    data_id: "abc123",
+    geode_id: "11111111-1111-1111-1111-111111111111",
+    viewer_object_type: "mesh",
+    geode_object_type: "PointSet2D",
+    name: "My Data",
+  }),
   fetchIsViewable: vi.fn().mockResolvedValue(true),
 };
 const dataStyleStoreMock = {
+  $dispose: vi.fn(),
+  clear: vi.fn().mockResolvedValue(undefined),
   importStores: vi.fn().mockResolvedValue(undefined),
   applyAllStylesFromState: vi.fn().mockResolvedValue(undefined),
   addDataStyle: vi.fn().mockResolvedValue(undefined),
@@ -131,6 +145,10 @@ const dataStyleStoreMock = {
 };
 const basemapStoreMock = {
   reset: vi.fn(),
+  importStores: vi.fn().mockResolvedValue(undefined),
+};
+const cameraManagerStoreMock = {
+  reset: vi.fn().mockResolvedValue(undefined),
   importStores: vi.fn().mockResolvedValue(undefined),
 };
 const feedbackStoreMock = {
@@ -146,6 +164,7 @@ interface HybridViewerSnapshot {
 }
 
 const hybridViewerStoreMock = {
+  $dispose: vi.fn(),
   clear: vi.fn(),
   initHybridViewer: vi.fn().mockResolvedValue(undefined),
   importStores: vi.fn((snapshot?: HybridViewerSnapshot) => {
@@ -161,6 +180,7 @@ const hybridViewerStoreMock = {
     }
   }),
   addItem: vi.fn().mockResolvedValue(undefined),
+  applyAllFiltersFromState: vi.fn().mockResolvedValue(undefined),
   remoteRender: vi.fn(),
   setZScaling: vi.fn(),
 };
@@ -194,6 +214,9 @@ vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, () => ({
 vi.mock(import("@ogw_front/stores/basemap") as Promise<unknown>, () => ({
   useBasemapStore: (): typeof basemapStoreMock => basemapStoreMock,
 }));
+vi.mock(import("@ogw_front/stores/camera_manager") as Promise<unknown>, () => ({
+  useCameraManagerStore: (): typeof cameraManagerStoreMock => cameraManagerStoreMock,
+}));
 vi.mock(import("@ogw_front/stores/back") as Promise<unknown>, () => ({
   useBackStore: (): typeof backStoreMock => backStoreMock,
 }));
@@ -209,6 +232,7 @@ vi.mock(import("@ogw_front/stores/crs") as Promise<unknown>, () => ({
 }));
 const appStoreMock = {
   exportStores: vi.fn(() => ({ projectName: "mockedProject" })),
+  unregisterStore: vi.fn(),
 };
 
 vi.mock(import("@ogw_front/stores/app") as Promise<unknown>, () => ({
@@ -251,11 +275,24 @@ function verifyStoreImports(): void {
   expect(hybridViewerStoreMock.setZScaling).toHaveBeenCalledWith(Z_SCALE);
 }
 
+// The tools are applied once the styles are
+function verifyFiltersReplay(): void {
+  expect(hybridViewerStoreMock.applyAllFiltersFromState).toHaveBeenCalledAfter(
+    dataStyleStoreMock.applyAllStylesFromState,
+  );
+}
+
 function verifyBasemap(): void {
   // The previous project's basemap is forgotten with the viewer, then the style is restored
   expect(basemapStoreMock.reset).toHaveBeenCalledWith();
   expect(basemapStoreMock.reset).toHaveBeenCalledBefore(basemapStoreMock.importStores);
   expect(basemapStoreMock.importStores).toHaveBeenCalledWith(snapshotMock.basemap);
+}
+
+// The camera positions of the previous project are forgotten, then those of the project are loaded
+function verifyCameraManager(): void {
+  expect(cameraManagerStoreMock.reset).toHaveBeenCalledBefore(cameraManagerStoreMock.importStores);
+  expect(cameraManagerStoreMock.importStores).toHaveBeenCalledWith(snapshotMock.cameraManager);
 }
 
 function verifyDataManagement(): void {
@@ -292,6 +329,7 @@ describe("projectManager composable (compact)", () => {
       dataStyleStoreMock,
       hybridViewerStoreMock,
       basemapStoreMock,
+      cameraManagerStoreMock,
       feedbackStoreMock,
       crsStoreMock,
     ];
@@ -335,6 +373,8 @@ describe("projectManager composable (compact)", () => {
     verifyViewerCalls();
     verifyStoreImports();
     verifyBasemap();
+    verifyCameraManager();
+    verifyFiltersReplay();
   });
 
   test("importProjectFile with snapshot - Data and Rendering", async () => {

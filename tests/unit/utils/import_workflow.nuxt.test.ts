@@ -11,8 +11,18 @@ import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
+
+// Viewer 1 is shown, without asking the viewer
+function showViewer(): void {
+  useViewersStore().$patch((state) => {
+    state.viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }];
+    state.contents = { viewer_1: ["brep_id"] };
+  });
+}
 
 function setup(): {
   calls: string[];
@@ -22,11 +32,12 @@ function setup(): {
   remoteRender: Mock;
   addHybridItem: Mock;
 } {
+  showViewer();
   const calls: string[] = [];
   const backStore = useBackStore();
   const dataStore = useDataStore();
-  const dataStyleStore = useDataStyleStore();
-  const hybridViewerStore = useHybridViewerStore();
+  const dataStyleStore = useDataStyleStore("viewer_1");
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   const request = vi.fn().mockResolvedValue({ id: "brep_id", viewer_object_type: "model" });
   const applyDefaultStyle = vi.fn().mockImplementation(() => {
     calls.push("style");
@@ -51,6 +62,8 @@ function setup(): {
       calls.push("register");
     }),
   );
+  const viewerStore = useViewerStore();
+  viewerStore.request = mockAs<typeof viewerStore.request>(vi.fn(() => calls.push("add")));
   dataStyleStore.applyDefaultStyle =
     mockAs<typeof dataStyleStore.applyDefaultStyle>(applyDefaultStyle);
   dataStyleStore.addDataStyle = mockAs<typeof dataStyleStore.addDataStyle>(addDataStyle);
@@ -72,7 +85,7 @@ describe("apply time series workflow", () => {
       expect.objectContaining({ params: { id: "brep_id", filename: "time_series.pvd" } }),
     );
     // The geometry is unchanged: the local actor (and the camera) are kept
-    expect(calls).toStrictEqual(["deregister", "register", "style"]);
+    expect(calls).toStrictEqual(["deregister", "register", "add", "style"]);
     expect(applyDefaultStyle).toHaveBeenCalledWith("brep_id");
     expect(remoteRender).toHaveBeenCalledWith();
   });
@@ -95,7 +108,7 @@ describe("reload object", () => {
     await reloadObject("brep_id");
 
     expect(request).not.toHaveBeenCalled();
-    expect(calls).toStrictEqual(["deregister", "register", "style"]);
+    expect(calls).toStrictEqual(["deregister", "register", "add", "style"]);
     expect(applyDefaultStyle).toHaveBeenCalledWith("brep_id");
     expect(remoteRender).toHaveBeenCalledWith();
   });
@@ -105,7 +118,7 @@ describe("reload object", () => {
 
     await reloadObject("brep_id", { rebuildActor: true });
 
-    expect(calls).toStrictEqual(["deregister", "register", "hybrid", "style"]);
+    expect(calls).toStrictEqual(["deregister", "register", "add", "hybrid", "style"]);
   });
 });
 
@@ -157,6 +170,36 @@ describe("import workflow", () => {
     ]);
 
     expect(ids).toStrictEqual(["first_a", "first_b", "second"]);
+  });
+
+  test("resets and renders every viewer", async () => {
+    setup().request.mockResolvedValueOnce({
+      data: [{ id: "model.og_brep", name: "model", viewer_object_type: "mesh" }],
+    });
+    useViewersStore().$patch((state) => {
+      state.viewers.push({ id: "viewer_2", name: "Viewer 2", view_id: "view_2" });
+      state.contents.viewer_2 = [];
+    });
+    const viewers = ["viewer_1", "viewer_2"].map((id) => {
+      const store = useHybridViewerStore(id);
+      store.resetCamera = mockAs<typeof store.resetCamera>(vi.fn());
+      store.remoteRender = mockAs<typeof store.remoteRender>(vi.fn());
+      return store;
+    });
+    useDataStore().addItem = mockAs<ReturnType<typeof useDataStore>["addItem"]>(
+      vi.fn().mockImplementation(() => {
+        for (const store of viewers) {
+          store.hybridDb["model.og_brep"] = mockAs<(typeof store.hybridDb)[string]>({});
+        }
+      }),
+    );
+
+    await importWorkflow([{ filename: "model.og_brep", geode_object_type: "BRep" }]);
+
+    for (const store of viewers) {
+      expect(store.resetCamera).toHaveBeenCalledWith();
+      expect(store.remoteRender).toHaveBeenCalledWith();
+    }
   });
 });
 

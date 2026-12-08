@@ -12,6 +12,8 @@ import { useAdaptiveStyles } from "@ogw_front/composables/use_adaptive_styles";
 import { useModelHeaderHover } from "@ogw_front/composables/model_header_hover";
 import { useModelTreeDrag } from "@ogw_front/composables/model_tree_drag";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // The props of the layout of the objects tree and of the model trees
 
@@ -31,7 +33,9 @@ interface ObjectTreeLayoutProps {
 }
 const { containerWidth } = defineProps<ObjectTreeLayoutProps>();
 
-const treeviewStore = useTreeviewStore();
+const viewerId = useViewerId();
+const treeviewStore = useTreeviewStore(viewerId);
+const viewersStore = useViewersStore();
 const { onModelHeaderEnter, onModelHeaderLeave } = useModelHeaderHover();
 const { draggedId, dropTargetId, onDragStart, onDragOver, onDragEnd, onDrop, dropSide } =
   useModelTreeDrag();
@@ -80,7 +84,11 @@ watch(
   { immediate: true },
 );
 
+// A container not measured yet, as a viewer shown again, gives no width: the panels keep theirs until it is
 watch([maxWidth, (): Count => shownViews.value.length], ([newMax]): void => {
+  if (newMax <= 0) {
+    return;
+  }
   const hasAdditional = shownViews.value.length > 0;
   const gap = hasAdditional ? GAP_WIDTH : 0;
   const total =
@@ -219,7 +227,7 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
 
 <template>
   <div
-    v-if="treeviewStore.items.length > 0 || treeviewStore.pendingImports.length > 0"
+    v-if="treeviewStore.items.length > 0 || viewersStore.pendingImports.length > 0"
     class="treeview-layout d-flex"
     @contextmenu.prevent
     @mousedown.stop

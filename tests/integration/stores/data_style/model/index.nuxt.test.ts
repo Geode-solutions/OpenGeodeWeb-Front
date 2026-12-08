@@ -1,6 +1,5 @@
 // Third party imports
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
@@ -10,6 +9,7 @@ import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const model_schemas = viewer_schemas.opengeodeweb_viewer.model;
@@ -38,7 +38,7 @@ describe("model", () => {
 
   describe("model visibility", () => {
     test("visibility true", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
@@ -50,7 +50,7 @@ describe("model", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_schemas.visibility;
-      const params = { id, visibility };
+      const params = { viewer_id: "viewer_1", id, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -66,7 +66,7 @@ describe("model", () => {
 
   describe("model color inheritance", () => {
     test("inheritance workflow model > surfaces > surface", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
 
       const surface_ids = await dataStore.getSurfacesGeodeIds(id);

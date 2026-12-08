@@ -10,9 +10,9 @@ import { edgedCurveMenus } from "./mesh/edged_curve.js";
 import { gridMenus } from "./mesh/grid.js";
 import { imageMenus } from "./image.js";
 import { pointSetMenus } from "./mesh/point_set.js";
-import { sceneMenus } from "./scene.js";
 import { solidMenus } from "./mesh/solid.js";
 import { surfaceMenus } from "./mesh/surface.js";
+import { viewerMenus } from "./viewer.js";
 
 const menusData: Partial<Record<MenuViewerObjectType, MenusByObjectType>> = {
   image: imageMenus,
@@ -27,7 +27,7 @@ const menusData: Partial<Record<MenuViewerObjectType, MenusByObjectType>> = {
   model_component_type: modelComponentTypeMenus,
   model_component: modelComponentMenus,
   basemap: basemapMenus,
-  scene: sceneMenus,
+  scene: viewerMenus,
 };
 
 // The menu items of an entry, chosen by its viewer object type and object type. Kept out of the menu store:

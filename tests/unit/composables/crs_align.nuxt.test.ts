@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { VIEWER_ID_KEY } from "@ogw_front/composables/viewer_id";
 import { createApp } from "vue";
 import { flushPromises } from "@vue/test-utils";
 import { setupActivePinia } from "@ogw_tests/utils";
@@ -21,6 +22,7 @@ function mountTool<Result>(composable: () => Result): { result: Result } {
       return () => undefined;
     },
   });
+  app.provide(VIEWER_ID_KEY, "viewer_1");
   app.mount(document.createElement("div"));
   unmounts.push(() => {
     app.unmount();
@@ -50,9 +52,11 @@ describe("useCrsAlign composable", () => {
   });
 
   test("fills the first empty source point with the picked x and y", async () => {
-    const { result } = mountTool(() => useCrsAlign());
+    const { result } = mountTool(() => useCrsAlign("viewer_1"));
     const viewerStore = useViewerStore();
     result.togglePickMode();
+
+    viewerStore.picked_viewer_id = "viewer_1";
 
     viewerStore.picked_point = { x: 1, y: 2, z: 3 };
     await flushPromises();
@@ -61,9 +65,23 @@ describe("useCrsAlign composable", () => {
     expect(result.sourcePoints.value[1]).toStrictEqual({ x: "", y: "" });
   });
 
-  test("a picked source point is sent as picked until edited by hand", async () => {
-    const { result } = mountTool(() => useCrsAlign());
+  test("a point picked in another viewer does not fill the points", async () => {
+    const { result } = mountTool(() => useCrsAlign("viewer_1"));
+    const viewerStore = useViewerStore();
     result.togglePickMode();
+
+    viewerStore.picked_viewer_id = "viewer_2";
+    viewerStore.picked_point = { x: 1, y: 2, z: 3 };
+    await flushPromises();
+
+    expect(result.sourcePoints.value[0]).toStrictEqual({ x: "", y: "" });
+  });
+
+  test("a picked source point is sent as picked until edited by hand", async () => {
+    const { result } = mountTool(() => useCrsAlign("viewer_1"));
+    result.togglePickMode();
+
+    useViewerStore().picked_viewer_id = "viewer_1";
 
     useViewerStore().picked_point = { x: 1, y: 2, z: 3 };
     await flushPromises();
@@ -76,7 +94,7 @@ describe("useCrsAlign composable", () => {
   });
 
   test("needs the 3 pairs", () => {
-    const { result } = mountTool(() => useCrsAlign());
+    const { result } = mountTool(() => useCrsAlign("viewer_1"));
 
     expect(result.sourcePoints.value).toHaveLength(3);
 
@@ -102,10 +120,12 @@ describe("useCrsAlign composable", () => {
   });
 
   test("picking fills the third row once the first two are set", async () => {
-    const { result } = mountTool(() => useCrsAlign());
+    const { result } = mountTool(() => useCrsAlign("viewer_1"));
     result.sourcePoints.value[0] = { x: 0, y: 0 };
     result.sourcePoints.value[1] = { x: 10, y: 0 };
     result.togglePickMode();
+
+    useViewerStore().picked_viewer_id = "viewer_1";
 
     useViewerStore().picked_point = { x: 1, y: 2, z: 3 };
     await flushPromises();
@@ -114,7 +134,7 @@ describe("useCrsAlign composable", () => {
   });
 
   test("a coordinate being typed is not a number yet", () => {
-    const { result } = mountTool(() => useCrsAlign());
+    const { result } = mountTool(() => useCrsAlign("viewer_1"));
     result.sourcePoints.value = [
       { x: "-", y: 0 },
       { x: 10, y: 0 },
@@ -131,7 +151,7 @@ describe("useCrsAlign composable", () => {
 
   test("typing a coordinate sends one preview once the typing pauses", async () => {
     vi.useFakeTimers();
-    const { result } = mountTool(() => useCrsAlign());
+    const { result } = mountTool(() => useCrsAlign("viewer_1"));
     const request = vi.mocked(useViewerStore().request);
     for (const x of ["1", "12", "123"]) {
       result.editSourcePoint(0, "x", x);
@@ -142,12 +162,14 @@ describe("useCrsAlign composable", () => {
     await vi.runAllTimersAsync();
 
     expect(request).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ params: { points: [{ x: 123, y: 4, z: 0 }], style: "points" } }),
+      expect.objectContaining({
+        params: { viewer_id: "viewer_1", points: [{ x: 123, y: 4, z: 0 }], style: "points" },
+      }),
     );
   });
 
   test("reset clears points and stops picking", () => {
-    const { result } = mountTool(() => useCrsAlign());
+    const { result } = mountTool(() => useCrsAlign("viewer_1"));
     const toggleSpy = vi.spyOn(useViewerStore(), "toggle_picking_mode");
     result.sourcePoints.value[0] = { x: 1, y: 2 };
     result.togglePickMode();

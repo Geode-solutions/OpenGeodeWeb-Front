@@ -37,7 +37,7 @@ function sentRequests(request: Mock<Request>): SentRequest[] {
 }
 
 function mockHybridVisibility(): Mock<(dataId: string, visibility: boolean) => void> {
-  const hybridViewerStore = useHybridViewerStore();
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   const setVisibility = vi.fn<(dataId: string, visibility: boolean) => void>();
   hybridViewerStore.setVisibility = mockAs<typeof hybridViewerStore.setVisibility>(setVisibility);
   return setVisibility;

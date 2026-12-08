@@ -1,4 +1,5 @@
 import type { CornerId, ModelId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useModelCommonStyle } from "@ogw_internal/stores/data_style/model/common";
 import { useModelCornersCommonStyle } from "./common";
@@ -15,9 +16,9 @@ interface ModelCornersVisibilityApi {
   modelCornerVisibility: (modelId: ModelId, corner_id?: CornerId) => unknown;
 }
 
-export function useModelCornersVisibility(): ModelCornersVisibilityApi {
-  const modelCommonStyle = useModelCommonStyle();
-  const modelCornersCommonStyle = useModelCornersCommonStyle();
+export function useModelCornersVisibility(viewerId: ViewerId): ModelCornersVisibilityApi {
+  const modelCommonStyle = useModelCommonStyle(viewerId);
+  const modelCornersCommonStyle = useModelCornersCommonStyle(viewerId);
 
   function modelCornerVisibility(modelId: ModelId, corner_id?: CornerId): unknown {
     return modelCornersCommonStyle.modelCornerStyle(modelId, corner_id).visibility;

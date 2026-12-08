@@ -1,8 +1,8 @@
 import {
-  SCENE_FONT_FAMILIES,
-  SCENE_ORIENTATION_WIDGETS,
-  type SceneFontFamily,
-  type SceneOrientationWidget,
+  VIEWER_FONT_FAMILIES,
+  VIEWER_ORIENTATION_WIDGETS,
+  type ViewerFontFamily,
+  type ViewerOrientationWidget,
 } from "@ogw_internal/stores/data_style/types";
 import { defineUserSetting, useUserSetting } from "@ogw_front/composables/user_setting";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
@@ -17,9 +17,9 @@ interface SceneStylePreference {
   background_color?: ColorRGBA;
   text?: {
     color?: ColorRGBA;
-    font_family?: SceneFontFamily;
+    font_family?: ViewerFontFamily;
   };
-  orientation_widget?: SceneOrientationWidget;
+  orientation_widget?: ViewerOrientationWidget;
 }
 
 const colorSchema = z.object({
@@ -34,10 +34,10 @@ const sceneStylePreferenceSchema = z.object({
   text: z
     .object({
       color: colorSchema.optional(),
-      font_family: z.enum(SCENE_FONT_FAMILIES).optional(),
+      font_family: z.enum(VIEWER_FONT_FAMILIES).optional(),
     })
     .optional(),
-  orientation_widget: z.enum(SCENE_ORIENTATION_WIDGETS).optional(),
+  orientation_widget: z.enum(VIEWER_ORIENTATION_WIDGETS).optional(),
 }) satisfies z.ZodType<SceneStylePreference>;
 
 const sceneStyleSetting = defineUserSetting<SceneStylePreference>({
@@ -51,7 +51,11 @@ let preference: Ref<SceneStylePreference> | undefined = undefined;
 // The starting scene style of a new or reset scene, kept across launches (user settings).
 // A loaded project still shows its own scene style
 function useSceneStylePreference(): Ref<SceneStylePreference> {
-  preference ??= useUserSetting(sceneStyleSetting);
+  // Detached: closing the viewer that first read it must not stop the saving
+  preference ??= effectScope(true).run(() => useUserSetting(sceneStyleSetting));
+  if (preference === undefined) {
+    throw new Error("The scene style preference is missing");
+  }
   return preference;
 }
 

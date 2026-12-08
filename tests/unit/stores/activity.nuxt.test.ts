@@ -92,4 +92,24 @@ describe("activity store", () => {
     expect(activityStore.entries[FIRST_INDEX]?.status).toBe("running");
     expect(activityStore.unseen_errors).toBe(0);
   });
+
+  test("a request to one viewer keeps its viewer", () => {
+    const activityStore = useActivityStore();
+    activityStore.start_request({ ...request, params: { viewer_id: "viewer_2", id: "1" } });
+
+    expect(activityStore.entries[FIRST_INDEX]?.viewer_id).toBe("viewer_2");
+  });
+
+  test("a request without a viewer id string has no viewer", () => {
+    const activityStore = useActivityStore();
+    activityStore.start_request(request);
+    activityStore.start_request({ ...request, params: { viewer_id: 2 } });
+    activityStore.start_request({ ...request, params: "text" });
+
+    expect(activityStore.entries.map((entry) => entry.viewer_id)).toStrictEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
 });

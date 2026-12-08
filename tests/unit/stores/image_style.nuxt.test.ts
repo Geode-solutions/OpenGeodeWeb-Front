@@ -1,7 +1,3 @@
-// Third party imports
-import { beforeEach, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
-
 // Local imports
 import {
   IMAGE_TYPES,
@@ -9,11 +5,14 @@ import {
   mockViewer,
   sentRequests,
 } from "@ogw_tests/unit/stores/image_style_helpers";
+// Third party imports
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useImageStyle } from "@ogw_internal/stores/data_style/image/index";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -39,17 +38,17 @@ describe("image style", () => {
 
   test("applying a style holding only its data_id applies nothing", async () => {
     const request = mockViewer();
-    await useDataStyleState().mutateStyle(imageId, {});
+    await useDataStyleState("viewer_1").mutateStyle(imageId, {});
 
-    await expect(useImageStyle().applyImageStyle(imageId)).resolves.toStrictEqual([]);
+    await expect(useImageStyle("viewer_1").applyImageStyle(imageId)).resolves.toStrictEqual([]);
     expect(request).not.toHaveBeenCalled();
   });
 
   test("an unknown style key is refused", async () => {
     mockViewer();
-    await useDataStyleState().mutateStyle(imageId, { points: {} });
+    await useDataStyleState("viewer_1").mutateStyle(imageId, { points: {} });
 
-    await expect(useImageStyle().applyImageStyle(imageId)).rejects.toThrow(
+    await expect(useImageStyle("viewer_1").applyImageStyle(imageId)).rejects.toThrow(
       "Unknown image key: points",
     );
   });
@@ -57,12 +56,15 @@ describe("image style", () => {
   test.each([true, false])("visibility %s is sent and stored", async (visibility) => {
     const request = mockViewer();
     const setVisibility = mockHybridVisibility();
-    const imageStyle = useImageStyle();
+    const imageStyle = useImageStyle("viewer_1");
 
     await imageStyle.setImageVisibility(imageId, visibility);
 
     expect(sentRequests(request)).toStrictEqual([
-      { schema: image_schemas.visibility, params: { id: imageId, visibility } },
+      {
+        schema: image_schemas.visibility,
+        params: { viewer_id: "viewer_1", id: imageId, visibility },
+      },
     ]);
     expect(setVisibility).toHaveBeenCalledWith(imageId, visibility);
     expect(imageStyle.imageVisibility(imageId)).toBe(visibility);
@@ -70,12 +72,12 @@ describe("image style", () => {
 
   test.each([0, HALF_OPACITY, 1])("opacity %s is sent and stored", async (opacity) => {
     const request = mockViewer();
-    const imageStyle = useImageStyle();
+    const imageStyle = useImageStyle("viewer_1");
 
     await imageStyle.setImageOpacity(imageId, opacity);
 
     expect(sentRequests(request)).toStrictEqual([
-      { schema: image_schemas.opacity, params: { id: imageId, opacity } },
+      { schema: image_schemas.opacity, params: { viewer_id: "viewer_1", id: imageId, opacity } },
     ]);
     expect(imageStyle.imageOpacity(imageId)).toBe(opacity);
   });
@@ -85,8 +87,8 @@ describe("image style", () => {
     viewerStore.request = mockAs<typeof viewerStore.request>(
       vi.fn<() => Promise<never>>().mockRejectedValue(new Error("viewer down")),
     );
-    await useDataStyleState().mutateStyle(imageId, { visibility: true, opacity: 1 });
-    const imageStyle = useImageStyle();
+    await useDataStyleState("viewer_1").mutateStyle(imageId, { visibility: true, opacity: 1 });
+    const imageStyle = useImageStyle("viewer_1");
 
     await expect(imageStyle.setImageOpacity(imageId, LOW_OPACITY)).rejects.toThrow("viewer down");
     await expect(imageStyle.setImageVisibility(imageId, false)).rejects.toThrow("viewer down");
@@ -97,20 +99,23 @@ describe("image style", () => {
   test("applying the stored style sends its visibility and opacity", async () => {
     const request = mockViewer();
     mockHybridVisibility();
-    await useDataStyleState().mutateStyle(imageId, { visibility: false, opacity: STORED_OPACITY });
+    await useDataStyleState("viewer_1").mutateStyle(imageId, {
+      visibility: false,
+      opacity: STORED_OPACITY,
+    });
 
-    await useImageStyle().applyImageStyle(imageId);
+    await useImageStyle("viewer_1").applyImageStyle(imageId);
 
     const sent = sentRequests(request);
 
     expect(sent).toHaveLength(2);
     expect(sent).toContainEqual({
       schema: image_schemas.visibility,
-      params: { id: imageId, visibility: false },
+      params: { viewer_id: "viewer_1", id: imageId, visibility: false },
     });
     expect(sent).toContainEqual({
       schema: image_schemas.opacity,
-      params: { id: imageId, opacity: STORED_OPACITY },
+      params: { viewer_id: "viewer_1", id: imageId, opacity: STORED_OPACITY },
     });
   });
 });

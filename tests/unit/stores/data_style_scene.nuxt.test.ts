@@ -27,7 +27,7 @@ describe("scene style of the user", () => {
     mockViewer();
     mockHybridBackground();
     // The scene style is first read from the database: a change made before would be replaced
-    await useDataStyleState().loadFromDatabase();
+    await useDataStyleState("viewer_1").loadFromDatabase();
   });
 
   afterEach(() => {
@@ -35,7 +35,7 @@ describe("scene style of the user", () => {
   });
 
   test("keeps each scene choice of the menu as the user scene style", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const { background_color, text, orientation_widget } = USER_SCENE_STYLE;
 
     await dataStyleStore.setSceneBackgroundColor(background_color);
@@ -47,7 +47,7 @@ describe("scene style of the user", () => {
   });
 
   test("keeps only the chosen value, not the rest of a loaded project style", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     await dataStyleStore.importSceneStyle(PROJECT_STYLE);
 
     await dataStyleStore.setSceneBackgroundColor(USER_SCENE_STYLE.background_color);
@@ -60,22 +60,22 @@ describe("scene style of the user", () => {
   });
 
   test("leaves the user scene style when a project is loaded", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     useSceneStylePreference().value = USER_SCENE_STYLE;
 
     await dataStyleStore.importSceneStyle(PROJECT_STYLE);
     await dataStyleStore.applySceneStyle();
 
-    expect(dataStyleStore.sceneStyle).toStrictEqual(PROJECT_STYLE);
+    expect(dataStyleStore.sceneStyle).toMatchObject(PROJECT_STYLE);
     expect(useSceneStylePreference().value).toStrictEqual(USER_SCENE_STYLE);
   });
 
   test("gives a project saved without scene style the user one", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     useSceneStylePreference().value = USER_SCENE_STYLE;
 
     await dataStyleStore.importSceneStyle(undefined);
 
-    expect(dataStyleStore.sceneStyle).toStrictEqual({ id: "scene", ...USER_SCENE_STYLE });
+    expect(dataStyleStore.sceneStyle).toMatchObject({ id: "scene", ...USER_SCENE_STYLE });
   });
 });

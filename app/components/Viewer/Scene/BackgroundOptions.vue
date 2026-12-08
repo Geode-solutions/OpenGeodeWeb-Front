@@ -4,13 +4,15 @@ import type { MenuItemIndex } from "@ogw_front/types/ui";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import ViewerOptionsColorPicker from "@ogw_front/components/Viewer/Options/ColorPicker.vue";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
   index: MenuItemIndex;
 }
 const { index } = defineProps<Props>();
 
-const dataStyleStore = useDataStyleStore();
+const viewerId = useViewerId();
+const dataStyleStore = useDataStyleStore(viewerId);
 
 const backgroundColor = computed<ColorRGBA>({
   get: () => dataStyleStore.sceneStyle.background_color,

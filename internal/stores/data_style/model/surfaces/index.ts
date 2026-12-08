@@ -4,6 +4,7 @@ import {
   applyModelSurfacesPolygonColoring,
   applyModelSurfacesVertexColoring,
 } from "./apply_coloring";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelSurfacesColor } from "./color";
 import { useModelSurfacesCommonStyle } from "./common";
@@ -29,15 +30,15 @@ type UseModelSurfacesStyleReturn = ReturnType<typeof useModelSurfacesCommonStyle
   };
 
 // oxlint-disable-next-line max-lines-per-function
-export function useModelSurfacesStyle(): UseModelSurfacesStyleReturn {
+export function useModelSurfacesStyle(viewerId: ViewerId): UseModelSurfacesStyleReturn {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelSurfacesCommonStyle();
-  const modelVisibilityStyle = useModelSurfacesVisibility();
-  const modelColorStyle = useModelSurfacesColor();
-  const modelSurfacesVertexAttribute = useModelSurfacesVertexAttribute();
-  const modelSurfacesPolygonAttribute = useModelSurfacesPolygonAttribute();
-  const modelSurfacesPointsStyle = useModelSurfacesPointsStyle();
-  const modelSurfacesEdgesStyle = useModelSurfacesEdgesStyle();
+  const modelCommonStyle = useModelSurfacesCommonStyle(viewerId);
+  const modelVisibilityStyle = useModelSurfacesVisibility(viewerId);
+  const modelColorStyle = useModelSurfacesColor(viewerId);
+  const modelSurfacesVertexAttribute = useModelSurfacesVertexAttribute(viewerId);
+  const modelSurfacesPolygonAttribute = useModelSurfacesPolygonAttribute(viewerId);
+  const modelSurfacesPointsStyle = useModelSurfacesPointsStyle(viewerId);
+  const modelSurfacesEdgesStyle = useModelSurfacesEdgesStyle(viewerId);
 
   async function applyModelSurfacesVisibilityStyle(
     modelId: ModelId,

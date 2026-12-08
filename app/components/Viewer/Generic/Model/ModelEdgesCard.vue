@@ -11,12 +11,12 @@ import ViewerGenericModelComponentEdgesOptions from "@ogw_front/components/Viewe
 import ViewerOptionsWidthSlider from "@ogw_front/components/Viewer/Options/Sliders/Width.vue";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { isNonEmpty } from "@ogw_front/utils/arrays";
-import { useBatchStyle } from "@ogw_front/composables/batch_style";
+import { useBatchStyleModel } from "@ogw_front/composables/batch_style_model";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelMenuContext } from "@ogw_front/composables/model_menu_context";
 import { useModelTabs } from "@ogw_front/composables/model_tabs";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // Lines are edges themselves and corners have none: no edges options for them
 
@@ -38,38 +38,23 @@ interface Props {
 const { dataId } = defineProps<Props>();
 
 const dataStore = useDataStore();
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
-const { applyBatchStyle } = useBatchStyle();
+const viewerId = useViewerId();
+const dataStyleStore = useDataStyleStore(viewerId);
 
 const { modelId, componentId, componentType, collections, targetComponentIds } =
   useModelMenuContext(() => dataId);
 
-const modelEdgesVisibility = computed<Visibility | undefined>({
-  get: () => dataStyleStore.modelEdgesVisibility(modelId.value),
-  set: async (newValue) => {
-    if (newValue === undefined) {
-      return;
-    }
-    await applyBatchStyle(modelId.value, (targetId: ModelId) =>
-      dataStyleStore.setModelEdgesVisibility(targetId, newValue),
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
+const modelEdgesVisibility = useBatchStyleModel<Visibility>(
+  modelId,
+  dataStyleStore.modelEdgesVisibility,
+  dataStyleStore.setModelEdgesVisibility,
+);
 
-const modelEdgesWidth = computed<EdgeWidth | undefined>({
-  get: () => dataStyleStore.modelEdgesWidth(modelId.value),
-  set: async (newValue) => {
-    if (newValue === undefined) {
-      return;
-    }
-    await applyBatchStyle(modelId.value, (targetId: ModelId) =>
-      dataStyleStore.setModelEdgesWidth(targetId, newValue),
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
+const modelEdgesWidth = useBatchStyleModel<EdgeWidth>(
+  modelId,
+  dataStyleStore.modelEdgesWidth,
+  dataStyleStore.setModelEdgesWidth,
+);
 
 const edgesComponentType = computed<ModelEdgesComponentType | undefined>(() =>
   isEdgesComponentType(componentType.value) ? componentType.value : undefined,

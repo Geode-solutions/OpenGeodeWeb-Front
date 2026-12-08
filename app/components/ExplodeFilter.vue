@@ -1,10 +1,8 @@
 <script setup lang="ts">
+import { EXPLODE_RANGE } from "@ogw_internal/stores/hybrid_viewer/filters_state";
 import FactorFilterPanel from "@ogw_front/components/FactorFilterPanel.vue";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-
-const DEFAULT_EXPLODE_VALUE = 0.2;
-const MIN_EXPLODE_VALUE = 0;
-const MAX_EXPLODE_VALUE = 1;
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
   escapeFunction: () => void;
@@ -12,7 +10,8 @@ interface Props {
 const { escapeFunction } = defineProps<Props>();
 
 const show = defineModel<boolean>("show", { default: false });
-const hybridViewerStore = useHybridViewerStore();
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 </script>
 
 <template>
@@ -21,13 +20,9 @@ const hybridViewerStore = useHybridViewerStore();
     title="Exploded View"
     label="Explode Factor"
     test-id-prefix="explode"
-    :set-factor="hybridViewerStore.setExplode"
-    :factor-range="{
-      min: MIN_EXPLODE_VALUE,
-      max: MAX_EXPLODE_VALUE,
-      defaultValue: DEFAULT_EXPLODE_VALUE,
-      neutralValue: MIN_EXPLODE_VALUE,
-    }"
+    :filter="hybridViewerStore.explodeFilter"
+    :apply-factor="hybridViewerStore.applyExplodeFilter"
+    :factor-range="EXPLODE_RANGE"
     :escapeFunction="escapeFunction"
   />
 </template>

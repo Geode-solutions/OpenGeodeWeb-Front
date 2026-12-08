@@ -1,21 +1,20 @@
 import { type MenuMetaData, useMenuStore } from "@ogw_front/stores/menu";
 import type { ModelComponentMenuPayload, TreeMenuPayload } from "@ogw_front/utils/treeview";
 import type { Ref, ShallowRef } from "vue";
+import type { TreeNodeId, ViewerId } from "@ogw_front/types/identifiers";
 import { getMenuItems, isModelComponentMenuType } from "@ogw_front/stores/menu_helpers/menus_data";
 import { BASEMAP_GROUP_ID } from "@ogw_front/utils/basemap_tree";
+import type { BlockIdResult } from "@ogw_front/composables/use_overlapping_picker";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentMenuType } from "@ogw_front/stores/menu_helpers/types";
 import type { Pixels } from "@ogw_front/types/ui";
-import type { TreeNodeId } from "@ogw_front/types/identifiers";
-import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
-import type { ViewerIdResult } from "@ogw_front/composables/use_overlapping_picker";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useElementSize } from "@vueuse/core";
 
 interface ViewerUIExposed {
-  get_viewer_id: (x: Coordinate, y: Coordinate) => Promise<ViewerIdResult>;
+  get_block_id: (x: Coordinate, y: Coordinate) => Promise<BlockIdResult>;
 }
 
 interface MenuTarget {
@@ -95,12 +94,12 @@ async function treeMenuTarget(
 async function viewerMenuTarget(
   dataStore: ReturnType<typeof useDataStore>,
   pickedId: DataId,
-  viewer_id: ViewerId | undefined,
+  block_id: BlockIdResult["block_id"],
 ): Promise<MenuTarget> {
   const item = await dataStore.item(pickedId);
   const meta_data: MenuMetaData = { ...item };
-  if (isModel(item) && viewer_id !== undefined) {
-    const component = await dataStore.getComponentByViewerId(pickedId, viewer_id);
+  if (isModel(item) && block_id !== undefined) {
+    const component = await dataStore.getComponentByBlockId(pickedId, block_id);
     if (component) {
       meta_data.pickedComponentId = component.geode_id;
     }
@@ -109,8 +108,9 @@ async function viewerMenuTarget(
 }
 
 export function useViewerContextMenu(
-  container: Readonly<ShallowRef<HTMLElement | null>>,
+  container: Readonly<Ref<HTMLElement | null | undefined>>,
   viewerUI: Readonly<ShallowRef<ViewerUIExposed | null>>,
+  viewerId: ViewerId,
 ): {
   containerWidth: Ref<Pixels>;
   containerHeight: Ref<Pixels>;
@@ -130,6 +130,7 @@ export function useViewerContextMenu(
     }
     const rect = element.getBoundingClientRect();
     menuStore.openMenu({
+      viewer_id: viewerId,
       id: target.id,
       x: event.clientX - rect.left,
       y: event.clientY - rect.top,
@@ -158,14 +159,14 @@ export function useViewerContextMenu(
     const rect = element.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const yPicking = containerHeight.value - (event.clientY - rect.top);
-    const { id: pickedId, viewer_id, dismissed } = await viewerComponent.get_viewer_id(x, yPicking);
+    const { id: pickedId, block_id, dismissed } = await viewerComponent.get_block_id(x, yPicking);
     if (pickedId === undefined) {
       if (dismissed !== true) {
         openMenuAt(event, element, SCENE_MENU_TARGET);
       }
       return;
     }
-    openMenuAt(event, element, await viewerMenuTarget(dataStore, pickedId, viewer_id));
+    openMenuAt(event, element, await viewerMenuTarget(dataStore, pickedId, block_id));
   }
 
   return { containerWidth, containerHeight, openTreeMenu, openViewerMenu };

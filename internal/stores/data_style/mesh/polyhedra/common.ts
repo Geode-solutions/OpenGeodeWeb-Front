@@ -1,14 +1,15 @@
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 
-export function useMeshPolyhedraCommonStyle(): {
+export function useMeshPolyhedraCommonStyle(viewerId: ViewerId): {
   meshPolyhedraStyle: (meshId: MeshId) => StyleValues;
   meshPolyhedraColoring: (meshId: MeshId) => StyleValues;
   mutateMeshPolyhedraStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
   mutateMeshPolyhedraColoring: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
 } {
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useDataStyleState(viewerId);
 
   async function mutateMeshPolyhedraStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await dataStyleState.mutateStyle(meshId, {

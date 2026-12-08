@@ -1,13 +1,14 @@
 import type { ColorRGBA, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
-// Third party imports
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+
+import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 
 // Local imports
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
-
-import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
+// Third party imports
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const meshSchemas = viewer_schemas.opengeodeweb_viewer.mesh;
@@ -19,17 +20,17 @@ interface MeshBaseStyle {
   setMeshColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 }
 
-export function useMeshBaseStyle(): MeshBaseStyle {
-  const hybridViewerStore = useHybridViewerStore();
+export function useMeshBaseStyle(viewerId: ViewerId): MeshBaseStyle {
+  const hybridViewerStore = useHybridViewerStore(viewerId);
   const viewerStore = useViewerStore();
-  const dataStyleState = useDataStyleState();
+  const dataStyleState = useDataStyleState(viewerId);
 
   function meshVisibility(meshId: MeshId): Visibility | undefined {
     return dataStyleState.getStyle(meshId).visibility;
   }
   async function setMeshVisibility(meshId: MeshId, visibility: Visibility): Promise<unknown> {
     const schema = meshSchemas.visibility;
-    const params = { id: meshId, visibility };
+    const params = { viewer_id: viewerId, id: meshId, visibility };
     const result = await viewerStore.request(
       {
         schema,
@@ -55,7 +56,7 @@ export function useMeshBaseStyle(): MeshBaseStyle {
 
   async function setMeshColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
     const schema = meshSchemas.color;
-    const params = { id: meshId, color };
+    const params = { viewer_id: viewerId, id: meshId, color };
     const result = await viewerStore.request(
       {
         schema,

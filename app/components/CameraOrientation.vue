@@ -4,18 +4,21 @@ import {
   cameraOrientations,
   isNorth,
 } from "@ogw_front/utils/camera_orientations";
+import {
+  type CameraOrientationKey,
+  applyCameraOptions,
+} from "@ogw_internal/stores/hybrid_viewer/camera_helpers";
 import type { CssColor, Pixels } from "@ogw_front/types/ui";
 import { BRAND_ORANGE } from "@ogw_front/utils/brand_colors";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
 import CameraOrientationDial from "@ogw_front/components/CameraOrientationDial.vue";
-import type { CameraOrientationKey } from "@ogw_internal/stores/hybrid_viewer/camera_helpers";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
-import { applyCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera";
 import { orientationCubeStyle } from "@ogw_front/utils/orientation_cube_style";
 import { useChromeTheme } from "@ogw_front/composables/chrome_theme";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useTheme } from "vuetify";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { newInstance as vtkAnnotatedCubeActor } from "@kitware/vtk.js/Rendering/Core/AnnotatedCubeActor";
 import { newInstance as vtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 
@@ -36,7 +39,8 @@ const emit = defineEmits<Emits>();
 const show = defineModel<boolean>("show", { default: false });
 
 // With the compass marker, the orientations read north, east, south, west, up and down
-const dataStyleStore = useDataStyleStore();
+const viewerId = useViewerId();
+const dataStyleStore = useDataStyleStore(viewerId);
 const isCompass = computed(() => dataStyleStore.sceneStyle.orientation_widget === "compass");
 const orientations = computed(() =>
   cameraOrientations(dataStyleStore.sceneStyle.orientation_widget),
@@ -53,7 +57,7 @@ const cubeStyle = computed(() => {
 });
 
 const hoveredFace = ref<string | undefined>(undefined);
-const hybridViewerStore = useHybridViewerStore();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 const cubeContainer = useTemplateRef("cubeContainer");
 
 let genericRenderWindow: unknown = undefined;

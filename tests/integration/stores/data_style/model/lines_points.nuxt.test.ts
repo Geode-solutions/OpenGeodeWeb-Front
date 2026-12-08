@@ -1,6 +1,5 @@
 // Third party imports
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
@@ -12,6 +11,7 @@ import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const model_lines_points_schemas = viewer_schemas.opengeodeweb_viewer.model.lines.points;
@@ -53,11 +53,11 @@ describe("model lines points", () => {
   test(
     "lines points visibility and size",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const line_ids = await dataStore.getLinesGeodeIds(id);
-      const block_ids = await dataStore.getMeshComponentsViewerIds(id, line_ids);
+      const block_ids = await dataStore.getMeshComponentsBlockIds(id, line_ids);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       await dataStyleStore.setModelLinesPointsVisibility(id, line_ids, true);
@@ -67,7 +67,7 @@ describe("model lines points", () => {
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_lines_points_schemas.visibility,
-          params: { id, block_ids, visibility: true },
+          params: { viewer_id: "viewer_1", id, block_ids, visibility: true },
         },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
@@ -77,7 +77,7 @@ describe("model lines points", () => {
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_lines_points_schemas.size,
-          params: { id, block_ids, size: POINTS_SIZE },
+          params: { viewer_id: "viewer_1", id, block_ids, size: POINTS_SIZE },
         },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
@@ -98,11 +98,11 @@ describe("model lines points", () => {
   test(
     "single line points color with opacity",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const line_id = firstElement(await dataStore.getLinesGeodeIds(id));
-      const block_ids = await dataStore.getMeshComponentsViewerIds(id, [line_id]);
+      const block_ids = await dataStore.getMeshComponentsBlockIds(id, [line_id]);
       const color = { red: 255, green: 0, blue: 0, alpha: 0.5 };
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
@@ -110,7 +110,10 @@ describe("model lines points", () => {
       await sleep(SLEEP_MS);
 
       expect(spy).toHaveBeenCalledWith(
-        { schema: model_lines_points_schemas.color, params: { id, block_ids, color } },
+        {
+          schema: model_lines_points_schemas.color,
+          params: { viewer_id: "viewer_1", id, block_ids, color },
+        },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
           response_function: expect.any(Function),
@@ -125,11 +128,11 @@ describe("model lines points", () => {
   test(
     "lines points vertex attribute",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));
-      const block_ids = await dataStore.getMeshComponentsViewerIds(id, lineIds);
+      const block_ids = await dataStore.getMeshComponentsBlockIds(id, lineIds);
       const name = "points";
       const colorMap = "batlow";
       await dataStyleStore.setModelLinesPointsVertexAttributeName(id, lineIds, name);
@@ -144,6 +147,7 @@ describe("model lines points", () => {
       );
       await sleep(SLEEP_MS);
       const params = {
+        viewer_id: "viewer_1",
         id,
         block_ids,
         name,

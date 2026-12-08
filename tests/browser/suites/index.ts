@@ -11,6 +11,7 @@ import { registerTests as gridScale } from "./grid_scale";
 import { suites as imageSuites } from "./image/index";
 import { suites as meshSuites } from "./mesh/index";
 import { suites as modelSuites } from "./model/index";
+import { registerTests as multiViewers } from "./multi_viewers";
 import { suites as objectTreeSuites } from "./object_tree/index";
 import { registerTests as timeSeries } from "./time_series";
 
@@ -25,6 +26,7 @@ const suites: Record<string, (runtime: SuiteRuntime) => void> = {
   ...imageSuites,
   ...meshSuites,
   ...modelSuites,
+  multi_viewers: multiViewers,
   ...objectTreeSuites,
   time_series: timeSeries,
 };

@@ -1,22 +1,56 @@
+import { type GenericRenderWindowHolder, useHybridViewerCore } from "./core";
+import { type HybridViewerPreparing, useHybridViewerPreparing } from "./preparing";
 import { centerCameraOnPosition, useHybridViewerCamera } from "./camera";
 import type { Pixels } from "@ogw_front/types/ui";
 import { Status } from "@ogw_front/utils/status";
 import type { ViewStreamLike } from "./vtk_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import type { vtkGenericRenderWindow as VtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 import { WHEEL_TIME_OUT_MS } from "./constants";
-import { useHybridViewerCore } from "./core";
 import { useHybridViewerHighlight } from "./highlight";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 type ContainerRef = Ref<{ $el: HTMLElement } | undefined>;
 
-interface HybridViewerViewport {
+// The view is hidden while it is prepared, see HybridViewerPreparing
+interface HybridViewerViewport extends HybridViewerPreparing {
   setContainer: (container: ContainerRef | undefined) => void;
   resize: (width: Pixels, height: Pixels) => Promise<void>;
   viewStream: Ref<ViewStreamLike | undefined>;
 }
 
-async function resize(width: Pixels, height: Pixels): Promise<void> {
-  const { genericRenderWindow, remoteRender, status, viewStream } = useHybridViewerCore();
+interface OpenGLRenderWindow {
+  getCanvas: () => HTMLCanvasElement;
+  setSize: (width: number, height: number) => void;
+}
+
+// Sizes the canvas of the local render window, returned to size the window itself after the next tick
+function sizeCanvas(
+  renderWindow: VtkGenericRenderWindow,
+  width: Pixels,
+  height: Pixels,
+): OpenGLRenderWindow {
+  // oxlint-disable-next-line no-unsafe-assignment -- vtk.js has no types for getApiSpecificRenderWindow(); narrowed below.
+  const webGLRenderWindow = renderWindow.getApiSpecificRenderWindow();
+  // oxlint-disable-next-line no-unsafe-type-assertion -- trusted vtk.js OpenGL render window API boundary.
+  const openGLRenderWindow = webGLRenderWindow as unknown as OpenGLRenderWindow;
+  const canvas = openGLRenderWindow.getCanvas();
+  canvas.width = width;
+  canvas.height = height;
+  return openGLRenderWindow;
+}
+
+// A viewer closed while it is resized has released its render window: the resize stops there
+function released(
+  holder: GenericRenderWindowHolder,
+  renderWindow: VtkGenericRenderWindow,
+): boolean {
+  return holder.value !== renderWindow;
+}
+
+// Resizes the viewer's own view only: its local canvas, its view stream and its remote render
+async function resizeView(viewerId: ViewerId, width: Pixels, height: Pixels): Promise<void> {
+  const { genericRenderWindow, remoteRender, status, viewStream } = useHybridViewerCore(viewerId);
   const viewerStore = useViewerStore();
   if (viewerStore.status !== Status.CONNECTED || status.value !== Status.CREATED) {
     return;
@@ -25,36 +59,37 @@ async function resize(width: Pixels, height: Pixels): Promise<void> {
   if (!renderWindow) {
     return;
   }
-  // oxlint-disable-next-line no-unsafe-assignment -- vtk.js has no types for getApiSpecificRenderWindow(); narrowed below.
-  const webGLRenderWindow = renderWindow.getApiSpecificRenderWindow();
-  // oxlint-disable-next-line no-unsafe-type-assertion -- trusted vtk.js OpenGL render window API boundary.
-  const openGLRenderWindow = webGLRenderWindow as unknown as {
-    getCanvas: () => HTMLCanvasElement;
-    setSize: (width: number, height: number) => void;
-  };
-  const canvas = openGLRenderWindow.getCanvas();
-  canvas.width = width;
-  canvas.height = height;
+  const openGLRenderWindow = sizeCanvas(renderWindow, width, height);
   await nextTick();
+  if (released(genericRenderWindow, renderWindow)) {
+    return;
+  }
   openGLRenderWindow.setSize(width, height);
   if (viewStream.value) {
-    viewStream.value.setSize(width, height);
+    // The server render window is resized before the viewer is rendered again
+    await viewStream.value.setSize(width, height);
+    if (released(genericRenderWindow, renderWindow)) {
+      return;
+    }
   }
   // Size of the server render window, used as the default screenshot size
-  viewerStore.set_view_size(Math.round(width), Math.round(height));
+  viewerStore.set_view_size(viewerId, Math.round(width), Math.round(height));
   renderWindow.getRenderWindow().render();
+  useHybridViewerPreparing(viewerId).resizing(width, height);
   await remoteRender();
 }
 
 async function performClickPicking(
+  viewerId: ViewerId,
   event: MouseEvent,
   containerElement: HTMLElement,
 ): Promise<void> {
-  const { genericRenderWindow } = useHybridViewerCore();
-  const { syncRemoteCamera } = useHybridViewerCamera();
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
+  const { syncRemoteCamera } = useHybridViewerCamera(viewerId);
   const viewerStore = useViewerStore();
   const rect = containerElement.getBoundingClientRect();
   const pickedPos = await viewerStore.pick_world_position(
+    viewerId,
     event.clientX - rect.left,
     rect.height - (event.clientY - rect.top),
   );
@@ -68,14 +103,14 @@ async function performClickPicking(
   syncRemoteCamera();
 }
 
-function setContainer(container: ContainerRef | undefined): void {
+function attachContainer(viewerId: ViewerId, container: ContainerRef | undefined): void {
   if (!container || !container.value) {
     return;
   }
   const containerElement = container.value.$el;
-  const { genericRenderWindow, is_picking, is_moving } = useHybridViewerCore();
-  const { syncRemoteCamera } = useHybridViewerCamera();
-  const { hoverHighlight } = useHybridViewerHighlight();
+  const { genericRenderWindow, is_picking, is_moving } = useHybridViewerCore(viewerId);
+  const { syncRemoteCamera } = useHybridViewerCamera(viewerId);
+  const { hoverHighlight } = useHybridViewerHighlight(viewerId);
   if (!genericRenderWindow.value) {
     return;
   }
@@ -93,7 +128,7 @@ function setContainer(container: ContainerRef | undefined): void {
     transition: "opacity 0.1s ease-in",
     zIndex: 1,
   });
-  void resize(containerElement.offsetWidth, containerElement.offsetHeight);
+  void resizeView(viewerId, containerElement.offsetWidth, containerElement.offsetHeight);
   let has_dragged = false;
   useMousePressed({
     target: containerElement,
@@ -105,7 +140,7 @@ function setContainer(container: ContainerRef | undefined): void {
         return;
       }
       if (event.button === 0 && is_picking.value) {
-        void performClickPicking(event, containerElement);
+        void performClickPicking(viewerId, event, containerElement);
         is_picking.value = false;
         return;
       }
@@ -156,13 +191,24 @@ function setContainer(container: ContainerRef | undefined): void {
     }, WHEEL_TIME_OUT_MS);
   });
 }
-function useHybridViewerViewport(): HybridViewerViewport {
-  const { viewStream } = useHybridViewerCore();
+function useHybridViewerViewport(viewerId: ViewerId): HybridViewerViewport {
+  const { viewStream } = useHybridViewerCore(viewerId);
+
+  function setContainer(container: ContainerRef | undefined): void {
+    attachContainer(viewerId, container);
+  }
+
+  async function resize(width: number, height: number): Promise<void> {
+    await resizeView(viewerId, width, height);
+  }
+
   return {
     setContainer,
     resize,
     viewStream,
+    ...useHybridViewerPreparing(viewerId),
   };
 }
 export { performClickPicking, useHybridViewerViewport };
+export type { HybridViewerViewport };
 export type { ViewStreamLike } from "./vtk_types";

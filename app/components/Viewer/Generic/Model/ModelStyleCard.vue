@@ -11,6 +11,9 @@ import { isNonEmpty } from "@ogw_front/utils/arrays";
 import { useModelMenuContext } from "@ogw_front/composables/model_menu_context";
 import { useModelStyle } from "@ogw_front/composables/model_style";
 import { useModelTabs } from "@ogw_front/composables/model_tabs";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
+
+const viewerId = useViewerId();
 
 interface Props {
   dataId: ModelId;
@@ -30,7 +33,7 @@ const {
   modelComponentsVisibility,
   modelComponentsColor,
   modelComponentsActiveColoring,
-} = useModelStyle(modelId);
+} = useModelStyle(viewerId, modelId);
 </script>
 
 <template>
@@ -59,8 +62,8 @@ const {
       <BlocksOptions
         v-if="componentType === 'Block'"
         :modelId="modelId"
-        :blockId="componentId"
-        :targetBlockIds="targetComponentIds"
+        :blockGeodeId="componentId"
+        :targetBlockGeodeIds="targetComponentIds"
         :collections="collections"
         :activeTab="activeTab"
       />

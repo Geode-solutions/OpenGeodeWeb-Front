@@ -1,10 +1,11 @@
 import type { CornerId, ModelId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import merge from "lodash/merge";
 import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useModelCommonStyle } from "@ogw_internal/stores/data_style/model/common";
 
-export function useModelCornersCommonStyle(): {
+export function useModelCornersCommonStyle(viewerId: ViewerId): {
   modelCornersStyle: (modelId: ModelId) => StyleValues;
   modelCornerStyle: (modelId: ModelId, corner_id?: CornerId) => StyleValues;
   modelCornerColoring: (modelId: ModelId, corner_id?: CornerId) => StyleValues;
@@ -15,8 +16,8 @@ export function useModelCornersCommonStyle(): {
   ) => Promise<void>;
   mutateModelCornersTypeColoring: (modelId: ModelId, values: StyleValues) => Promise<void>;
 } {
-  const dataStyleState = useDataStyleState();
-  const modelCommonStyle = useModelCommonStyle();
+  const dataStyleState = useDataStyleState(viewerId);
+  const modelCommonStyle = useModelCommonStyle(viewerId);
 
   function modelCornersStyle(modelId: ModelId): StyleValues {
     const { corners } = dataStyleState.getStyle(modelId);

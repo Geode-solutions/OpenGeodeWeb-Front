@@ -11,6 +11,7 @@ import { provideBatchGroup } from "@ogw_front/composables/batch_style";
 import { useEventListener } from "@vueuse/core";
 import { useMenuStore } from "@ogw_front/stores/menu";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // A position of the context menu in its container, in pixels
 interface ContextMenuPosition {
@@ -36,7 +37,8 @@ const CENTER_BUTTON_SIZE = 52;
 const CENTER_BUTTON_HALF_SIZE = 26;
 
 const menuStore = useMenuStore();
-const treeviewStore = useTreeviewStore();
+const viewerId = useViewerId();
+const treeviewStore = useTreeviewStore(viewerId);
 
 const meta_data = computed(() => menuStore.current_meta_data || {});
 const isSceneMenu = computed(() => meta_data.value.viewer_object_type === "scene");
@@ -142,7 +144,7 @@ const isOverTreeview = computed<boolean>(() => {
 });
 
 const isOverToolbar = computed<boolean>(() => {
-  const toolbarEl = document.querySelector(".view-toolbar");
+  const toolbarEl = document.querySelector(`[data-viewer-id="${viewerId}"] .view-toolbar`);
   if (!toolbarEl) {
     return false;
   }

@@ -10,6 +10,7 @@ import type {
 } from "@ogw_internal/stores/data_style/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/attribute_default";
 
 // Local imports
@@ -40,8 +41,10 @@ interface UseMeshCellsVertexAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useMeshCellsVertexAttributeConfig(): UseMeshCellsVertexAttributeConfigReturn {
-  const meshCellsCommonStyle = useMeshCellsCommonStyle();
+function useMeshCellsVertexAttributeConfig(
+  viewerId: ViewerId,
+): UseMeshCellsVertexAttributeConfigReturn {
+  const meshCellsCommonStyle = useMeshCellsCommonStyle(viewerId);
   function meshCellsVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshCellsCommonStyle.meshCellsColoring(meshId).vertex as AttributeState;
@@ -92,12 +95,14 @@ interface UseMeshCellsVertexAttributeConfigValuesReturn {
   meshCellsVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useMeshCellsVertexAttributeConfigValues(): UseMeshCellsVertexAttributeConfigValuesReturn {
+function useMeshCellsVertexAttributeConfigValues(
+  viewerId: ViewerId,
+): UseMeshCellsVertexAttributeConfigValuesReturn {
   const {
     meshCellsVertexAttributeName,
     meshCellsVertexAttributeItem,
     meshCellsVertexAttributeStoredConfig,
-  } = useMeshCellsVertexAttributeConfig();
+  } = useMeshCellsVertexAttributeConfig(viewerId);
   function meshCellsVertexAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshCellsVertexAttributeName(meshId);
     const item = meshCellsVertexAttributeItem(meshId);
@@ -123,8 +128,10 @@ function useMeshCellsVertexAttributeConfigValues(): UseMeshCellsVertexAttributeC
   };
 }
 
-function useMeshCellsVertexAttributeConfigWriter(): UseMeshCellsVertexAttributeConfigWriterReturn {
-  const meshCellsCommonStyle = useMeshCellsCommonStyle();
+function useMeshCellsVertexAttributeConfigWriter(
+  viewerId: ViewerId,
+): UseMeshCellsVertexAttributeConfigWriterReturn {
+  const meshCellsCommonStyle = useMeshCellsCommonStyle(viewerId);
   async function mutateMeshCellsVertexStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await meshCellsCommonStyle.mutateMeshCellsStyle(meshId, {
       coloring: {

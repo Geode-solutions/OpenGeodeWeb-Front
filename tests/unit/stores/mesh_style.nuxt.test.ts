@@ -11,8 +11,8 @@ describe("mesh style", () => {
   });
 
   test("applying a style holding only its data_id applies nothing", async () => {
-    await useDataStyleState().mutateStyle(MESH_ID, {});
+    await useDataStyleState("viewer_1").mutateStyle(MESH_ID, {});
 
-    await expect(useMeshStyle().applyMeshStyle(MESH_ID)).resolves.toStrictEqual([]);
+    await expect(useMeshStyle("viewer_1").applyMeshStyle(MESH_ID)).resolves.toStrictEqual([]);
   });
 });

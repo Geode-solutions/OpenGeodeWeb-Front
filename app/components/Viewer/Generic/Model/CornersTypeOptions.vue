@@ -20,6 +20,7 @@ import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Opti
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
   modelId: ModelId;
@@ -29,8 +30,9 @@ interface Props {
 }
 const { modelId, targetCornerIds, collections, activeTab } = defineProps<Props>();
 
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const viewerId = useViewerId();
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
 
 const referenceCornerId = computed<CornerId | undefined>(() =>
   collections ? targetCornerIds[0] : undefined,

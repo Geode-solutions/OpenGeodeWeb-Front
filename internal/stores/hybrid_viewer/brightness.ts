@@ -1,6 +1,7 @@
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { Pixels } from "@ogw_front/types/ui";
 import { RGB_MAX } from "./constants";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { useHybridViewerCore } from "./core";
 
@@ -19,6 +20,7 @@ interface Rect {
 type DrawableImage = CanvasImageSource & { width: number; height: number };
 
 interface BrightnessOptions {
+  viewerId: ViewerId;
   latestImage: DrawableImage | undefined;
   offscreenCtx: CanvasRenderingContext2D | undefined;
   offscreenCanvas: HTMLCanvasElement | undefined;
@@ -88,8 +90,8 @@ function defaultBackgroundRange(): BrightnessRange {
 }
 
 function computeBrightnessRange(rect: Rect, options: BrightnessOptions): BrightnessRange {
-  const { latestImage, offscreenCtx, offscreenCanvas } = options;
-  const { genericRenderWindow } = useHybridViewerCore();
+  const { viewerId, latestImage, offscreenCtx, offscreenCanvas } = options;
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
   if (!latestImage || !offscreenCtx || !offscreenCanvas || !genericRenderWindow.value) {
     return defaultBackgroundRange();
   }
@@ -125,7 +127,7 @@ function createOffscreenCanvas(): HTMLCanvasElement | undefined {
   return document.createElement("canvas");
 }
 
-function useHybridViewerBrightness(): {
+function useHybridViewerBrightness(viewerId: ViewerId): {
   latestImage: Ref<DrawableImage | undefined>;
   getBrightnessRange: (rect: Rect) => BrightnessRange;
 } {
@@ -138,6 +140,7 @@ function useHybridViewerBrightness(): {
     : undefined;
   function getBrightnessRange(rect: Rect): BrightnessRange {
     return computeBrightnessRange(rect, {
+      viewerId,
       latestImage: latestImage.value,
       offscreenCtx,
       offscreenCanvas,
@@ -150,6 +153,7 @@ function useHybridViewerBrightness(): {
 }
 export {
   type BrightnessRange,
+  type DrawableImage,
   computeBrightnessRange,
   defaultBackgroundBrightness,
   useHybridViewerBrightness,

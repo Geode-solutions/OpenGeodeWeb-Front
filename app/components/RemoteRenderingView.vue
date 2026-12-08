@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { useElementSize, useWindowSize } from "@vueuse/core";
 
+import ColormapQuickPicker from "@ogw_front/components/Viewer/Options/ColormapQuickPicker.vue";
 import { Status } from "@ogw_front/utils/status";
+import ViewToolbar from "@ogw_front/components/ViewToolbar.vue";
+
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useMenuStore } from "@ogw_front/stores/menu";
 import { useQuickColormap } from "@ogw_front/composables/use_quick_colormap";
 import { useViewerStore } from "@ogw_front/stores/viewer";
-
-import ColormapQuickPicker from "@ogw_front/components/Viewer/Options/ColormapQuickPicker.vue";
-import ViewToolbar from "@ogw_front/components/ViewToolbar.vue";
 import { newInstance as vtkRemoteView } from "@kitware/vtk.js/Rendering/Misc/RemoteView";
 
 interface Props {
+  viewerId: ViewerId;
   viewId?: string;
 }
-const { viewId = "-1" } = defineProps<Props>();
+const { viewerId, viewId = "-1" } = defineProps<Props>();
 
 const viewerStore = useViewerStore();
 const menuStore = useMenuStore();
@@ -24,12 +26,12 @@ const { width, height } = useElementSize(viewer);
 
 const { width: windowWidth, height: windowHeight } = useWindowSize();
 
-const { pickColormap, quickColormap } = useQuickColormap();
+const { pickColormap, quickColormap } = useQuickColormap(viewerId);
 
 async function get_x_y(event: PointerEvent): Promise<void> {
   const { offsetX, offsetY, clientX, clientY } = event;
   if (viewerStore.picking_mode === true) {
-    viewerStore.set_picked_point(offsetX, offsetY);
+    viewerStore.set_picked_point(viewerId, offsetX, offsetY);
   } else {
     await pickColormap(offsetX, offsetY, clientX, clientY);
   }
@@ -64,7 +66,7 @@ watch(
 );
 
 watch([width, height], ([new_width, new_height]) => {
-  viewerStore.set_view_size(Math.round(new_width), Math.round(new_height));
+  viewerStore.set_view_size(viewerId, Math.round(new_width), Math.round(new_height));
   resize();
 });
 

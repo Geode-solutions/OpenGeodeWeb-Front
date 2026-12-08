@@ -2,6 +2,7 @@ import type { Coordinate, Coordinates } from "@ogw_front/types/geometry";
 import viewer_schemas, {
   type PickedFieldType,
 } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useHybridViewerCore } from "./core";
 import { useHybridViewerHighlight } from "./highlight";
 import { useHybridViewerScene } from "./scene";
@@ -12,7 +13,7 @@ interface RulerHoverState {
   fieldType: PickedFieldType;
 }
 
-function useHybridViewerRuler(): {
+function useHybridViewerRuler(viewerId: ViewerId): {
   is_ruler_active: Ref<boolean>;
   ruler_snap: Ref<boolean>;
   ruler_point1: Ref<Coordinates | undefined>;
@@ -35,7 +36,7 @@ function useHybridViewerRuler(): {
 
   function updateRulerSnapHighlight(): void {
     const { is_hover_highlight, hover_highlight_field_type, clearHoverHighlight } =
-      useHybridViewerHighlight();
+      useHybridViewerHighlight(viewerId);
 
     if (is_ruler_active.value && ruler_snap.value) {
       hover_state_before_snap = {
@@ -64,21 +65,25 @@ function useHybridViewerRuler(): {
     if (ruler_point2.value) {
       points.push(ruler_point2.value);
     }
-    const { remoteRender } = useHybridViewerCore();
+    const { remoteRender } = useHybridViewerCore(viewerId);
     const viewerStore = useViewerStore();
     const schema = viewer_schemas.opengeodeweb_viewer.viewer.ruler;
-    const { distance } = await viewerStore.request({ schema, params: { points } });
+    const { distance } = await viewerStore.request({
+      schema,
+      params: { viewer_id: viewerId, points },
+    });
     ruler_distance.value = distance;
     await remoteRender();
   }
 
   async function handleRulerClick(x: Coordinate, y: Coordinate): Promise<void> {
-    const { hybridDb } = useHybridViewerScene();
+    const { hybridDb } = useHybridViewerScene(viewerId);
     const viewerStore = useViewerStore();
     let coords: Coordinates | undefined = undefined;
     if (ruler_snap.value) {
       const schema = viewer_schemas.opengeodeweb_viewer.viewer.highlight;
       const params = {
+        viewer_id: viewerId,
         x: Math.round(x),
         y: Math.round(y),
         field_type: "POINT" as const,
@@ -88,7 +93,7 @@ function useHybridViewerRuler(): {
       const coordinates = attributes?.coordinates;
       coords = Array.isArray(coordinates) ? coordinates : undefined;
     } else {
-      coords = await viewerStore.pick_world_position(x, y);
+      coords = await viewerStore.pick_world_position(viewerId, x, y);
     }
     if (!coords) {
       return;
@@ -107,7 +112,7 @@ function useHybridViewerRuler(): {
   }
 
   function deactivateRuler(): void {
-    const { clearHoverHighlight } = useHybridViewerHighlight();
+    const { clearHoverHighlight } = useHybridViewerHighlight(viewerId);
     is_ruler_active.value = false;
     clearHoverHighlight();
   }
@@ -118,10 +123,10 @@ function useHybridViewerRuler(): {
     ruler_distance.value = undefined;
     ruler_awaiting_point.value = 1;
     deactivateRuler();
-    const { remoteRender } = useHybridViewerCore();
+    const { remoteRender } = useHybridViewerCore(viewerId);
     const viewerStore = useViewerStore();
     const schema = viewer_schemas.opengeodeweb_viewer.viewer.reset_ruler;
-    await viewerStore.request({ schema });
+    await viewerStore.request({ schema, params: { viewer_id: viewerId } });
     await remoteRender();
   }
 

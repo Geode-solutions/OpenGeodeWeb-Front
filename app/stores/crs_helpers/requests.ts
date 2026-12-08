@@ -1,19 +1,24 @@
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_front/stores/data";
 import type { Ref } from "vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 interface CrsRequests {
   crsEditEnabled: Ref<boolean>;
   enableCrsEdit: () => void;
   crsEditRequest: Ref<DataId | undefined>;
-  requestCrsEdit: (dataId: DataId) => void;
+  requestCrsEdit: (dataId: DataId, viewerId?: ViewerId) => void;
   clearCrsEditRequest: () => void;
   projectCrsEditRequest: Ref<boolean>;
   requestProjectCrsEdit: () => void;
   clearProjectCrsEditRequest: () => void;
   showCrsAlign: Ref<boolean>;
   crsAlignItem: Ref<DataItem | undefined>;
-  openCrsAlign: (item: DataItem) => void;
+  // The viewer the alignment was opened from: the only one whose picks and preview it follows
+  crsAlignViewerId: Ref<ViewerId | undefined>;
+  // The viewer the CRS edit was requested from, when a viewer asked for it
+  crsEditViewerId: Ref<ViewerId | undefined>;
+  openCrsAlign: (item: DataItem, viewerId: ViewerId) => void;
   closeCrsAlign: () => void;
 }
 
@@ -24,6 +29,8 @@ function useCrsRequests(): CrsRequests {
   const projectCrsEditRequest = ref(false);
   const showCrsAlign = ref(false);
   const crsAlignItem = ref<DataItem | undefined>(undefined);
+  const crsAlignViewerId = ref<ViewerId | undefined>(undefined);
+  const crsEditViewerId = ref<ViewerId | undefined>(undefined);
 
   return {
     crsEditEnabled,
@@ -31,8 +38,9 @@ function useCrsRequests(): CrsRequests {
       crsEditEnabled.value = true;
     },
     crsEditRequest,
-    requestCrsEdit: (dataId: DataId): void => {
+    requestCrsEdit: (dataId: DataId, viewerId?: ViewerId): void => {
       crsEditRequest.value = dataId;
+      crsEditViewerId.value = viewerId;
     },
     clearCrsEditRequest: (): void => {
       crsEditRequest.value = undefined;
@@ -46,13 +54,17 @@ function useCrsRequests(): CrsRequests {
     },
     showCrsAlign,
     crsAlignItem,
-    openCrsAlign: (item: DataItem): void => {
+    crsAlignViewerId,
+    crsEditViewerId,
+    openCrsAlign: (item: DataItem, viewerId: ViewerId): void => {
       crsAlignItem.value = item;
+      crsAlignViewerId.value = viewerId;
       showCrsAlign.value = true;
     },
     closeCrsAlign: (): void => {
       showCrsAlign.value = false;
       crsAlignItem.value = undefined;
+      crsAlignViewerId.value = undefined;
     },
   };
 }

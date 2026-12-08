@@ -6,9 +6,8 @@ import {
   rulerOption,
 } from "@ogw_front/composables/view_toolbar_tool_options";
 import type { ViewToolbarTools } from "@ogw_front/composables/view_toolbar_tools";
-import schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 type HybridViewerStore = ReturnType<typeof useHybridViewerStore>;
 
@@ -77,46 +76,28 @@ function hoverHighlightOption(
   };
 }
 
-function gridScaleOption(
-  hybridViewerStore: HybridViewerStore,
-  viewerStore: ReturnType<typeof useViewerStore>,
-  gridScale: Ref<boolean>,
-): CameraOptionAction {
+function gridScaleOption(hybridViewerStore: HybridViewerStore): CameraOptionAction {
   return {
     testId: "gridScaleButton",
     tooltip: "Toggle grid scale",
     icon: "ph-grid-four",
-    color: gridScale.value ? "primary" : undefined,
+    color: hybridViewerStore.gridScale ? "primary" : undefined,
     action: (): void => {
-      const schema = schemas.opengeodeweb_viewer.viewer.grid_scale;
-      const params = { visibility: !gridScale.value };
-      void viewerStore.request(
-        {
-          schema,
-          params,
-        },
-        {
-          response_function: () => {
-            gridScale.value = !gridScale.value;
-            void hybridViewerStore.remoteRender();
-          },
-        },
-      );
+      void hybridViewerStore.setGridScale(!hybridViewerStore.gridScale);
     },
   };
 }
 
 // The buttons of the view toolbar
 function useViewToolbarOptions(tools: ViewToolbarTools): ComputedRef<CameraOptionAction[]> {
-  const hybridViewerStore = useHybridViewerStore();
-  const viewerStore = useViewerStore();
-  const gridScale = ref<boolean>(false);
+  const viewerId = useViewerId();
+  const hybridViewerStore = useHybridViewerStore(viewerId);
 
   return computed<CameraOptionAction[]>(() => [
     ...pickingOptions(hybridViewerStore, tools),
     hoverHighlightOption(hybridViewerStore, tools),
     ...panelOptions(tools),
-    gridScaleOption(hybridViewerStore, viewerStore, gridScale),
+    gridScaleOption(hybridViewerStore),
     ...controlOptions(tools),
     ...filterOptions(tools),
     rulerOption(tools),

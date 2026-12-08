@@ -4,6 +4,7 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useModelCommonStyle } from "@ogw_internal/stores/data_style/model/common";
@@ -32,11 +33,11 @@ interface ModelCornersColorApi {
   ) => Promise<unknown>;
 }
 
-export function useModelCornersColor(): ModelCornersColorApi {
+export function useModelCornersColor(viewerId: ViewerId): ModelCornersColorApi {
   const dataStore = useDataStore();
-  const modelCommonStyle = useModelCommonStyle();
-  const modelCornersCommonStyle = useModelCornersCommonStyle();
-  const modelCornersVertexAttribute = useModelCornersVertexAttribute();
+  const modelCommonStyle = useModelCommonStyle(viewerId);
+  const modelCornersCommonStyle = useModelCornersCommonStyle(viewerId);
+  const modelCornersVertexAttribute = useModelCornersVertexAttribute(viewerId);
 
   function modelCornerColoring(modelId: ModelId, corner_id?: CornerId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring is a StyleValues sub-object stored under a StyleValues index signature.

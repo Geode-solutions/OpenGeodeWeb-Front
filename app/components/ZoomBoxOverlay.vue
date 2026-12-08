@@ -2,10 +2,12 @@
 import { type ZoomBox, viewportShapedBox } from "@ogw_internal/stores/hybrid_viewer/zoom_box";
 import type { Position } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 const MIN_ZOOM_BOX_PIXELS = 5;
 
-const hybridViewerStore = useHybridViewerStore();
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 const overlay = useTemplateRef<HTMLDivElement>("overlay");
 const { left, top, width, height } = useElementBounding(overlay);
 const viewport = computed(() => ({ width: width.value, height: height.value }));

@@ -1,0 +1,128 @@
+// Local imports
+import {
+  addToViewerStores,
+  disposeEveryViewerStores,
+  removeFromViewerStores,
+} from "./viewer_stores";
+// Third party imports
+import { type Ref, nextTick, toRaw } from "vue";
+import type { ViewerId, ViewerRecord, ViewersSnapshot } from "./types";
+import { deleteViewer, openViewer } from "./open_viewer";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { PendingImport } from "./import_state";
+import type { ViewersState } from "./viewer_lifecycle";
+import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+
+const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
+
+interface ViewersBulk {
+  addData: (dataId: DataId) => Promise<void>;
+  clear: () => void;
+  closeEveryViewer: () => Promise<void>;
+  importStores: (snapshot: ViewersSnapshot) => Promise<void>;
+  removeData: (dataId: DataId) => void;
+  resetViewers: () => Promise<ViewerId>;
+}
+
+// When one viewer fails to open, the others are deleted again: no viewer stays in the viewer without being listed
+async function openSnapshotViewers(snapshot: ViewersSnapshot): Promise<ViewerRecord[]> {
+  const opening = await Promise.allSettled(
+    snapshot.viewers.map(async (viewer) => {
+      const view_id = await openViewer(viewer.id);
+      return { id: viewer.id, name: viewer.name, view_id };
+    }),
+  );
+  const opened = opening
+    .filter(
+      (result): result is PromiseFulfilledResult<ViewerRecord> => result.status === "fulfilled",
+    )
+    .map((result) => result.value);
+  const failure = opening.find((result) => result.status === "rejected");
+  if (failure === undefined) {
+    return opened;
+  }
+  await Promise.allSettled(
+    opened.map(async (viewer) => {
+      await deleteViewer(viewer.id);
+    }),
+  );
+  if (failure.reason instanceof Error) {
+    throw failure.reason;
+  }
+  throw new Error("A viewer of the project failed to open");
+}
+
+// The actions on every viewer at once. They are not queued: the viewers store runs them one after the other
+function useViewersBulk(
+  state: ViewersState,
+  pendingImports: Ref<PendingImport[]>,
+  newViewer: () => Promise<ViewerId>,
+): ViewersBulk {
+  const { viewers, viewerIdList, contents, links, counter } = state;
+
+  // The data is added to every viewer that does not show it yet. It is listed in a viewer once the viewer holds it:
+  // A filter sent before would name a data the viewer does not know
+  async function addData(dataId: DataId): Promise<void> {
+    const targets = viewerIdList.value.filter(
+      (targetId) => !(contents.value[targetId] ?? []).includes(dataId),
+    );
+    await Promise.all(
+      targets.map(async (targetId) => {
+        await addToViewerStores(targetId, dataId);
+        contents.value[targetId] = [...(contents.value[targetId] ?? []), dataId];
+      }),
+    );
+  }
+
+  // Every viewer that shows the data drops it
+  function removeData(dataId: DataId): void {
+    for (const viewerId of viewerIdList.value) {
+      const shown = contents.value[viewerId] ?? [];
+      if (shown.includes(dataId)) {
+        removeFromViewerStores(viewerId, dataId);
+        contents.value[viewerId] = shown.filter((shownId) => shownId !== dataId);
+      }
+    }
+  }
+
+  function clear(): void {
+    viewers.value = [];
+    contents.value = {};
+    links.value = [];
+    counter.value = 0;
+    pendingImports.value = [];
+  }
+
+  // The viewers are closed on the front before the viewer drops them: their views would still ask for renders
+  async function closeEveryViewer(): Promise<void> {
+    const closing = [...viewers.value];
+    // Unlisted before anything is disposed, like a single closed viewer: one failing disposal still clears them
+    clear();
+    await nextTick();
+    await disposeEveryViewerStores(closing);
+  }
+
+  // The viewers of a project are created again, empty: its data are added to them by addData
+  async function importStores(snapshot: ViewersSnapshot): Promise<void> {
+    await closeEveryViewer();
+    viewers.value = await openSnapshotViewers(snapshot);
+    contents.value = Object.fromEntries(viewerIdList.value.map((viewerId) => [viewerId, []]));
+    links.value = structuredClone(toRaw(snapshot.links));
+    counter.value = snapshot.counter;
+  }
+
+  // The viewer may hold the viewers of an earlier connection, after a reload or a reconnection: the viewer and the
+  // Front start over from viewer_1 alone
+  async function resetViewers(): Promise<ViewerId> {
+    await closeEveryViewer();
+    await useViewerStore().request({ schema: viewerSchemas.reset_viewers, params: {} });
+    const viewerId = await newViewer();
+    return viewerId;
+  }
+
+  return { addData, clear, closeEveryViewer, importStores, removeData, resetViewers };
+}
+
+export type { ViewersBulk };
+export { useViewersBulk };

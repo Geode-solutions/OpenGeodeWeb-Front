@@ -13,6 +13,13 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 const APP_TEST_ID = "ogwApp";
 
 let projectFolderPath: string | undefined = undefined;
+// Only the tests of several viewers show the layout switcher: the screenshots of the others stay as they were
+let layoutSwitcher = false;
+
+// Called by a test file before its tests
+function showLayoutSwitcher(): void {
+  layoutSwitcher = true;
+}
 
 // Starts a back and a viewer for this test file and hosts the real viewer, like the e2e app does
 async function startViewerApp(): Promise<void> {
@@ -37,6 +44,7 @@ async function startViewerApp(): Promise<void> {
   // Child selectors (the tooltip background is `.v-tooltip > .v-overlay__content`), so the real one is kept
   await mountSuspended(ViewerApp, {
     attachTo: document.body,
+    props: { layoutSwitcher },
     global: { stubs: { transition: false, "transition-group": false } },
   });
 }
@@ -47,4 +55,4 @@ async function stopViewerApp(): Promise<void> {
   }
 }
 
-export { APP_TEST_ID, startViewerApp, stopViewerApp };
+export { APP_TEST_ID, showLayoutSwitcher, startViewerApp, stopViewerApp };

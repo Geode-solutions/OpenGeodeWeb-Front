@@ -1,10 +1,10 @@
 // oxlint-disable vitest/require-mock-type-parameters
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { shallowRef } from "vue";
 
 // Local imports
 import { setupActivePinia } from "@ogw_tests/utils";
+import { shallowRef } from "vue";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useMenuStore } from "@ogw_front/stores/menu";
 import { useViewerContextMenu } from "@ogw_front/composables/viewer_context_menu";
@@ -22,11 +22,11 @@ describe("viewer context menu", () => {
 
   test("opens the scene menu when nothing is picked", async () => {
     const container = shallowRef(document.createElement("div"));
-    const get_viewer_id = vi
-      .fn<() => Promise<{ id: undefined; viewer_id: undefined }>>()
-      .mockResolvedValue({ id: undefined, viewer_id: undefined });
-    const viewerUI = shallowRef({ get_viewer_id });
-    const { openViewerMenu } = useViewerContextMenu(container, viewerUI);
+    const get_block_id = vi
+      .fn<() => Promise<{ id: undefined; block_id: undefined }>>()
+      .mockResolvedValue({ id: undefined, block_id: undefined });
+    const viewerUI = shallowRef({ get_block_id });
+    const { openViewerMenu } = useViewerContextMenu(container, viewerUI, "viewer_1");
 
     await openViewerMenu(new MouseEvent("contextmenu", { clientX: CLICK_X, clientY: CLICK_Y }));
 
@@ -44,13 +44,32 @@ describe("viewer context menu", () => {
 
   test("keeps the scene menu closed when the overlapping picker is dismissed", async () => {
     const container = shallowRef(document.createElement("div"));
-    const get_viewer_id = vi
-      .fn<() => Promise<{ id: undefined; viewer_id: undefined; dismissed: boolean }>>()
-      .mockResolvedValue({ id: undefined, viewer_id: undefined, dismissed: true });
-    const viewerUI = shallowRef({ get_viewer_id });
-    const { openViewerMenu } = useViewerContextMenu(container, viewerUI);
+    const get_block_id = vi
+      .fn<() => Promise<{ id: undefined; block_id: undefined; dismissed: boolean }>>()
+      .mockResolvedValue({ id: undefined, block_id: undefined, dismissed: true });
+    const viewerUI = shallowRef({ get_block_id });
+    const { openViewerMenu } = useViewerContextMenu(container, viewerUI, "viewer_1");
 
     await openViewerMenu(new MouseEvent("contextmenu", { clientX: CLICK_X, clientY: CLICK_Y }));
+
+    expect(useMenuStore().display_menu).toBe(false);
+  });
+
+  test("a model component without menu items opens no menu", async () => {
+    vi.spyOn(useDataStore(), "meshComponentType").mockResolvedValue(undefined);
+    const { openTreeMenu } = useViewerContextMenu(
+      shallowRef<HTMLElement>(document.createElement("div")),
+      // oxlint-disable-next-line unicorn/no-null -- a template ref, null until the viewer is mounted
+      shallowRef<null>(null),
+      "viewer_1",
+    );
+
+    await openTreeMenu({
+      event: new MouseEvent("contextmenu"),
+      itemId: "component",
+      context_type: "model_component",
+      modelId: "model",
+    });
 
     expect(useMenuStore().display_menu).toBe(false);
   });
@@ -65,12 +84,13 @@ describe("viewer context menu", () => {
       viewer_object_type: "mesh",
       geode_object_type: "Graph",
     });
-    const get_viewer_id = vi
-      .fn<() => Promise<{ id: string; viewer_id: undefined }>>()
-      .mockResolvedValue({ id: "graph", viewer_id: undefined });
+    const get_block_id = vi
+      .fn<() => Promise<{ id: string; block_id: undefined }>>()
+      .mockResolvedValue({ id: "graph", block_id: undefined });
     const { openViewerMenu } = useViewerContextMenu(
       shallowRef(document.createElement("div")),
-      shallowRef({ get_viewer_id }),
+      shallowRef({ get_block_id }),
+      "viewer_1",
     );
 
     await openViewerMenu(new MouseEvent("contextmenu", { clientX: CLICK_X, clientY: CLICK_Y }));
@@ -85,6 +105,7 @@ describe("viewer context menu", () => {
       shallowRef<HTMLElement>(document.createElement("div")),
       // oxlint-disable-next-line unicorn/no-null -- a template ref, null until the viewer is mounted
       shallowRef<null>(null),
+      "viewer_1",
     );
     const event = new MouseEvent("contextmenu");
 

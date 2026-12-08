@@ -10,6 +10,7 @@ import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -61,12 +62,12 @@ async function flush(): Promise<void> {
 
 // Changes the camera: it is not at rest until the delay has passed
 function moveCamera(): void {
-  const hybridViewerStore = useHybridViewerStore();
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   hybridViewerStore.is_moving = true;
 }
 
 function zoomCamera(factor: number): void {
-  const camera = useHybridViewerStore().camera_options;
+  const camera = useHybridViewerStore("viewer_1").camera_options;
   Object.assign(camera, {
     position: [0, 0, 100 * factor],
     distance: 100 * factor,
@@ -74,7 +75,7 @@ function zoomCamera(factor: number): void {
 }
 
 function panCameraSlightly(): void {
-  const camera = useHybridViewerStore().camera_options;
+  const camera = useHybridViewerStore("viewer_1").camera_options;
   Object.assign(camera, { position: [5, 5, 100], focal_point: [5, 5, 0] });
 }
 
@@ -209,7 +210,11 @@ describe("basemap detail store", () => {
       vi.fn().mockResolvedValue({}),
     );
     dataStore.deregisterObject = mockAs<typeof dataStore.deregisterObject>(deregisterObject);
-    const hybridViewerStore = useHybridViewerStore();
+    // Viewer 1 is shown, without asking the viewer
+    useViewersStore().$patch({
+      viewers: [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }],
+    });
+    const hybridViewerStore = useHybridViewerStore("viewer_1");
     hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(
       vi.fn().mockResolvedValue(undefined),
     );
@@ -226,7 +231,7 @@ describe("basemap detail store", () => {
       },
     });
     const basemap = useBasemapStore();
-    const detail = useBasemapDetailStore();
+    const detail = useBasemapDetailStore("viewer_1");
     await basemap.setMaps(["satellite"]);
     await flush();
     backRequest.mockClear();
@@ -256,6 +261,10 @@ describe("basemap detail store", () => {
 
     expect(viewerRequest).toHaveBeenCalledWith(expect.objectContaining({ params: apply }));
     expect(detail.detailId).toBe("detail-1");
+    // The detail follows the camera of this viewer: it is shown there only
+    expect(viewerRequest).toHaveBeenCalledWith(
+      expect.objectContaining({ params: { viewer_id: "viewer_1", id: "detail-1" } }),
+    );
   });
 
   test("a small move within the sharp area rebuilds nothing", async () => {

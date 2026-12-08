@@ -8,10 +8,10 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Stores the attribute coloring of components, and sends it to the viewer
 export function useComponentAttributeSend(
-  { schema }: ComponentAttributeConfig,
+  { viewerId, schema }: ComponentAttributeConfig,
   { mutateStyle, mutateStoredConfig }: ReturnType<typeof useComponentAttributeMutations>,
 ): ComponentAttribute["setAttribute"] {
-  const { seriesArrayName } = useAttributeTimeStepStyle();
+  const { seriesArrayName } = useAttributeTimeStepStyle(viewerId);
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
 
@@ -25,10 +25,11 @@ export function useComponentAttributeSend(
       { name, item },
       { minimum, maximum, colorMap, no_data_color },
     );
-    const block_ids = await dataStore.getMeshComponentsViewerIds(modelId, componentIds);
+    const block_ids = await dataStore.getMeshComponentsBlockIds(modelId, componentIds);
     const result = await viewerStore.request({
       schema,
       params: {
+        viewer_id: viewerId,
         id: modelId,
         block_ids,
         name: seriesArrayName(modelId, schema.$id, name),

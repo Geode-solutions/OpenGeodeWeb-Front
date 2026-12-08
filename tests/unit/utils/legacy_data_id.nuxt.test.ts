@@ -40,7 +40,7 @@ describe("legacy data id", () => {
             id: DATA_ID,
             geode_id: GEODE_ID,
             type: "Surface",
-            viewer_id: 1,
+            block_id: 1,
             name: "surface",
             is_active: true,
           },
@@ -66,16 +66,20 @@ describe("legacy data id", () => {
     });
 
     test("the data style store stores the styles with a data_id", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.importStores({
         styles: { [DATA_ID]: { id: DATA_ID, visibility: true } },
         componentStyles: {},
         modelComponentTypeStyles: {},
       });
 
-      const style = await database.data_style?.get(DATA_ID);
+      const style = await database.data_style?.get(["viewer_1", DATA_ID]);
 
-      expect(style).toStrictEqual({ data_id: DATA_ID, visibility: true });
+      expect(style).toStrictEqual({
+        viewer_id: "viewer_1",
+        data_id: DATA_ID,
+        visibility: true,
+      });
     });
   });
 });

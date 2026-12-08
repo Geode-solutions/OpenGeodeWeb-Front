@@ -1,21 +1,21 @@
 <script setup lang="ts">
 import {
-  type ViewerIdResult,
+  type BlockIdResult,
   useOverlappingPicker,
 } from "@ogw_front/composables/use_overlapping_picker";
 import BasemapAttribution from "@ogw_front/components/BasemapAttribution.vue";
 import type { Coordinate } from "@ogw_front/types/geometry";
-import CrsOverlays from "@ogw_front/components/Viewer/CrsOverlays.vue";
 import OverlappingObjectsPicker from "@ogw_front/components/Viewer/OverlappingObjectsPicker.vue";
 import type { Pixels } from "@ogw_front/types/ui";
 import ToolActiveChip from "@ogw_front/components/Viewer/ToolActiveChip.vue";
 import type { TreeMenuPayload } from "@ogw_front/utils/treeview";
 import ViewerContextMenu from "@ogw_front/components/Viewer/ContextMenu/ContextMenu.vue";
 import ViewerObjectTreeLayout from "@ogw_front/components/Viewer/ObjectTree/Layout.vue";
-import { getCurrentInstance } from "vue";
 import { useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
+import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMenuStore } from "@ogw_front/stores/menu";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Props of the interface laid over the viewer
@@ -33,10 +33,12 @@ interface ViewerUiEmits {
 const emit = defineEmits<ViewerUiEmits>();
 
 const menuStore = useMenuStore();
+const crsStore = useCrsStore();
 const viewerStore = useViewerStore();
-const hybridViewerStore = useHybridViewerStore();
-// The sharper map of the visible area follows the camera of this viewer
-useBasemapDetailStore();
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
+// The sharper map of the visible area follows the camera of this viewer. It is disposed with the viewer
+useBasemapDetailStore(viewerId);
 
 const hoverHighlightLabel = computed(
   () =>
@@ -77,15 +79,17 @@ const {
   getIntermediateMenuStyle,
   selectIntermediateItem,
   handleIntermediateMenuUpdate,
-  get_viewer_id: trigger_picker,
+  get_block_id: trigger_picker,
 } = useOverlappingPicker();
 
-function get_viewer_id(x: Coordinate, y: Coordinate): Promise<ViewerIdResult> {
+function get_block_id(x: Coordinate, y: Coordinate): Promise<BlockIdResult> {
   const instance = getCurrentInstance();
   const containerRect = instance?.proxy?.$el
     ?.closest?.('[data-testid="hybridViewer"]')
     ?.getBoundingClientRect() ||
-    document.querySelector('[data-testid="hybridViewer"]')?.getBoundingClientRect() || {
+    document
+      .querySelector(`[data-viewer-id="${viewerId}"] [data-testid="hybridViewer"]`)
+      ?.getBoundingClientRect() || {
       left: 0,
       top: 0,
     };
@@ -99,7 +103,7 @@ function get_viewer_id(x: Coordinate, y: Coordinate): Promise<ViewerIdResult> {
   });
 }
 
-defineExpose({ get_viewer_id });
+defineExpose({ get_block_id });
 </script>
 
 <template>
@@ -108,15 +112,13 @@ defineExpose({ get_viewer_id });
     @show-menu="(args) => emit('show-menu', args)"
   />
   <ViewerContextMenu
-    v-if="displayMenu"
+    v-if="displayMenu && menuStore.current_viewer_id === viewerId"
     :id="menuStore.current_id ?? ''"
     :x="menuStore.menuX"
     :y="menuStore.menuY"
     :container-width="containerWidth"
     :container-height="containerHeight"
   />
-
-  <CrsOverlays />
 
   <BasemapAttribution />
 
@@ -129,8 +131,12 @@ defineExpose({ get_viewer_id });
   />
 
   <v-fade-transition group>
+    <!-- A CRS alignment picks in its own viewer, the other tools in any viewer -->
     <ToolActiveChip
-      v-if="viewerStore.picking_mode"
+      v-if="
+        viewerStore.picking_mode &&
+        (crsStore.crsAlignViewerId === undefined || crsStore.crsAlignViewerId === viewerId)
+      "
       key="picking"
       data-testid="pickingActiveChip"
       label="Picking active — click in the viewer"

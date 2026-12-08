@@ -1,16 +1,16 @@
 // Third party imports
 import { describe, expect, test, vi } from "vitest";
-import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
-import { setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
 import GlobalObjects from "@ogw_front/components/Viewer/ObjectTree/Views/GlobalObjects.vue";
 import ModelTree from "@ogw_front/components/Viewer/ObjectTree/Views/ModelTree.vue";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 const MODEL_ID = "model";
 const MESH_ID = "mesh";
-const BLOCK_VIEWER_ID = 3;
+const COMPONENT_BLOCK_ID = 3;
 
 const onHoverEnter =
   vi.fn<(id: string, provider: unknown, type: string, immediate: boolean) => void>();
@@ -34,7 +34,7 @@ vi.mock(import("@ogw_front/composables/model_tree") as Promise<unknown>, () => (
 }));
 
 const meshItem = { raw: { id: MESH_ID, viewer_object_type: "mesh" } };
-const blockItem = { raw: { id: "block", category: "Block", viewer_id: BLOCK_VIEWER_ID } };
+const blockItem = { raw: { id: "block", category: "Block", block_id: COMPONENT_BLOCK_ID } };
 
 const cases = [
   { name: "global objects", component: GlobalObjects, props: {}, item: meshItem },
@@ -46,7 +46,11 @@ describe("object tree hover highlight", () => {
 
   test.each(cases)("$name forwards the immediate flag", async ({ component, props, item }) => {
     const wrapper = await mountSuspended(component, {
-      global: { plugins: [vuetify, pinia], stubs: { CommonTreeView: true } },
+      global: {
+        provide: viewerProvide,
+        plugins: [vuetify, pinia],
+        stubs: { CommonTreeView: true },
+      },
       props,
     });
     const tree = wrapper.findComponent(CommonTreeView);
@@ -80,7 +84,11 @@ describe("global objects hover of an image", () => {
     "a %s is not highlighted",
     async (geode_object_type) => {
       const wrapper = await mountSuspended(GlobalObjects, {
-        global: { plugins: [vuetify, pinia], stubs: { CommonTreeView: true } },
+        global: {
+          provide: viewerProvide,
+          plugins: [vuetify, pinia],
+          stubs: { CommonTreeView: true },
+        },
       });
       const tree = wrapper.findComponent(CommonTreeView);
       const item = { raw: { id: "image", viewer_object_type: "image", geode_object_type } };

@@ -1,18 +1,12 @@
 <script setup lang="ts">
+// oxlint-disable max-dependencies, eslint/max-lines
+import type { CssColor, Title } from "@ogw_front/types/ui";
 import type {
   GeodeObjectTyped,
   TreeNodeId,
   TreeViewId,
   ViewerObjectTyped,
 } from "@ogw_front/types/identifiers";
-import {
-  type TreeMenuPayload,
-  compareSelections,
-  isObjectTreeRowViewable,
-  withPendingImports,
-} from "@ogw_front/utils/treeview";
-// oxlint-disable max-dependencies, eslint/max-lines
-import type { CssColor, Title } from "@ogw_front/types/ui";
 import type { LinkedTreeRow, TreeRowHoverPayload } from "@ogw_front/types/props/viewer/object_tree";
 import {
   type MapStyle,
@@ -21,6 +15,12 @@ import {
   mapId,
   nextBasemapMaps,
 } from "@ogw_front/utils/basemap_tree";
+import {
+  type TreeMenuPayload,
+  compareSelections,
+  isObjectTreeRowViewable,
+  withPendingImports,
+} from "@ogw_front/utils/treeview";
 import { isImage, isModel } from "@ogw_front/utils/viewer_object_type";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
@@ -34,6 +34,8 @@ import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useTreeFilter } from "@ogw_front/composables/tree_filter";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // A row of the objects tree: a data, a group of data by type or a basemap
 
@@ -45,10 +47,12 @@ interface GlobalObjectsTreeItem extends Partial<GeodeObjectTyped>, Partial<Viewe
   loading?: boolean;
 }
 
-const treeviewStore = useTreeviewStore();
+const viewerId = useViewerId();
+const treeviewStore = useTreeviewStore(viewerId);
+const viewersStore = useViewersStore();
 const dataStore = useDataStore();
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
 const basemapStore = useBasemapStore();
 const { onHoverEnter, onHoverLeave } = useHoverhighlight();
 
@@ -72,7 +76,7 @@ const {
   toggleSort,
   customFilter,
   applySearchFilter,
-} = useTreeFilter(() => withPendingImports(treeviewStore.items, treeviewStore.pendingImports), {
+} = useTreeFilter(() => withPendingImports(treeviewStore.items, viewersStore.pendingImports), {
   recursiveSort: true,
 });
 
@@ -195,7 +199,7 @@ function handleHoverEnter({
     actualItem.id,
     async () => {
       if (itemIsModel) {
-        return await dataStore.getAllModelComponentsViewerIds(actualItem.id);
+        return await dataStore.getAllModelComponentsBlockIds(actualItem.id);
       }
       return [];
     },

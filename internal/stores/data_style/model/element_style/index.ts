@@ -19,7 +19,7 @@ type ModelComponentElementStyle = Omit<ElementStyleGetters, "style" | "lastItem"
 function useModelComponentElementStyle(config: ElementStyleConfig): ModelComponentElementStyle {
   const getters = useElementStyleGetters(config);
   const mutateElement = useElementStyleMutation(config);
-  const requestElement = useElementStyleRequest(mutateElement);
+  const requestElement = useElementStyleRequest(config.viewerId, mutateElement);
   const setters = useElementStyleSetters(config, requestElement);
   const attributeSetters = useElementAttributeSetters({
     getters,

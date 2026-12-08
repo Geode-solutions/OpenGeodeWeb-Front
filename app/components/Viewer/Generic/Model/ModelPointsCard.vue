@@ -16,6 +16,7 @@ import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelMenuContext } from "@ogw_front/composables/model_menu_context";
 import { useModelTabs } from "@ogw_front/composables/model_tabs";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // Corners have no points options: their points are the corners themselves
 
@@ -38,8 +39,9 @@ interface Props {
 const { dataId } = defineProps<Props>();
 
 const dataStore = useDataStore();
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const viewerId = useViewerId();
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
 const { applyBatchStyle } = useBatchStyle();
 
 const { modelId, componentId, componentType, collections, targetComponentIds } =

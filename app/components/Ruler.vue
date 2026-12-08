@@ -2,6 +2,7 @@
 import type { Coordinates } from "@ogw_front/types/geometry";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
   escapeFunction: () => void;
@@ -9,7 +10,8 @@ interface Props {
 const { escapeFunction } = defineProps<Props>();
 
 const show = defineModel<boolean>("show", { default: false });
-const hybridViewerStore = useHybridViewerStore();
+const viewerId = useViewerId();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 
 const localPoint1 = ref<Coordinates>([0, 0, 0]);
 const localPoint2 = ref<Coordinates>([0, 0, 0]);

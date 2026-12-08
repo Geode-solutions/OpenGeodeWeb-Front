@@ -11,6 +11,7 @@ import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useLiveDataItem } from "@ogw_front/composables/live_data_item";
 import { useResponsiveMiddleTruncate } from "@ogw_front/composables/responsive_middle_truncate";
+import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // The domain object a label shows: a data, a group or a model component
 interface LabeledTreeItem extends Partial<GeodeIdentified> {
@@ -63,6 +64,7 @@ const tooltipTitle = computed<Title>(() =>
 );
 
 const crsStore = useCrsStore();
+const viewerId = useViewerId();
 const tooltipOpen = ref(false);
 // Only top-level data carry a CRS: their stored item is read live, and only while the
 // Tooltip is open, so the rows of a long tree do not each keep a database query
@@ -92,7 +94,7 @@ const mismatchTooltip = computed<Tooltip>(() => {
 // The warning opens the CRS dialog of the data, when the app hosts it
 function editCrs(): void {
   if (crsStore.crsEditEnabled) {
-    crsStore.requestCrsEdit(actualItem.value.id);
+    crsStore.requestCrsEdit(actualItem.value.id, viewerId);
   }
 }
 
@@ -182,7 +184,7 @@ async function copyToClipboard(text: DisplayText, label: Label): Promise<void> {
             density="compact"
             class="ml-1"
             style="width: 18px; height: 18px; min-width: 18px; min-height: 18px"
-            @click.stop="crsStore.requestCrsEdit(actualItem.id)"
+            @click.stop="crsStore.requestCrsEdit(actualItem.id, viewerId)"
           >
             <v-icon size="12">ph-pencil-simple</v-icon>
           </v-btn>

@@ -1,12 +1,14 @@
-import type { ComputedRef, Ref } from "vue";
-import type { SceneOrientationWidget } from "@ogw_internal/stores/data_style/types";
+import { type ComputedRef, type Ref, onScopeDispose } from "vue";
+import { isViewerScopeAlive, runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import type { ViewerOrientationWidget } from "@ogw_internal/stores/data_style/types";
 import { consola } from "consola";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Marker value hiding the VTK orientation marker of the viewer
 const NO_VIEWER_MARKER = "none";
 
-type ViewerOrientationMarker = SceneOrientationWidget | typeof NO_VIEWER_MARKER;
+type ViewerOrientationMarker = ViewerOrientationWidget | typeof NO_VIEWER_MARKER;
 
 // Apps opt in with `ogwFront.orientationOverlay` in their app.config.ts: the front then draws the
 // Orientation marker (Viewer/OrientationOverlay.vue) and the viewer draws none.
@@ -26,31 +28,32 @@ function useOrientationOverlay(): ComputedRef<boolean> {
 }
 
 // Marker sent to the viewer for the scene style choice: the scene style keeps the user's choice
-function viewerOrientationMarker(marker: SceneOrientationWidget): ViewerOrientationMarker {
+function viewerOrientationMarker(marker: ViewerOrientationWidget): ViewerOrientationMarker {
   return isOrientationOverlayEnabled() ? NO_VIEWER_MARKER : marker;
 }
 
 interface HideViewerMarkerRequest {
   schema: typeof viewer_schemas.opengeodeweb_viewer.viewer.set_orientation_widget;
-  params: { marker: typeof NO_VIEWER_MARKER };
+  params: { viewer_id: ViewerId; marker: typeof NO_VIEWER_MARKER };
 }
 
-// Request hiding the VTK marker, undefined when the app keeps it
-function hideViewerMarkerRequest(): HideViewerMarkerRequest | undefined {
+// Request hiding the VTK marker of a viewer, undefined when the app keeps it
+function hideViewerMarkerRequest(viewerId: ViewerId): HideViewerMarkerRequest | undefined {
   if (!isOrientationOverlayEnabled()) {
     return undefined;
   }
   return {
     schema: viewer_schemas.opengeodeweb_viewer.viewer.set_orientation_widget,
-    params: { marker: NO_VIEWER_MARKER },
+    params: { viewer_id: viewerId, marker: NO_VIEWER_MARKER },
   };
 }
 
 // To call after each viewer reset, which brings the VTK axes back
 async function hideViewerMarker(
+  viewerId: ViewerId,
   request: (args: HideViewerMarkerRequest) => Promise<unknown>,
 ): Promise<void> {
-  const hideMarker = hideViewerMarkerRequest();
+  const hideMarker = hideViewerMarkerRequest(viewerId);
   if (!hideMarker) {
     return;
   }
@@ -65,42 +68,61 @@ async function hideViewerMarker(
 
 interface AxesVisibilityRequest {
   schema: typeof viewer_schemas.opengeodeweb_viewer.viewer.axes;
-  params: { visibility: boolean };
+  params: { viewer_id: ViewerId; visibility: boolean };
 }
 
-// Whether the orientation marker shows. A viewer reset shows it again
-const orientationMarkerVisible = ref(true);
+// Whether the orientation marker of each viewer shows. A viewer reset shows it again
+const orientationMarkersHidden = ref<Record<ViewerId, boolean>>({});
 
-function useOrientationMarkerVisible(): Readonly<Ref<boolean>> {
-  return readonly(orientationMarkerVisible);
+function useOrientationMarkerVisible(viewerId: ViewerId): Readonly<Ref<boolean>> {
+  return computed(() => orientationMarkersHidden.value[viewerId] !== true);
+}
+
+// A closed viewer keeps no state: the viewer scope that is disposed with it clears it, once it holds a state
+function forgetOnViewerDispose(viewerId: ViewerId): void {
+  runInViewerScope(viewerId, "orientationMarker", () => {
+    onScopeDispose(() => {
+      Reflect.deleteProperty(orientationMarkersHidden.value, viewerId);
+    });
+    return true;
+  });
 }
 
 // The viewer keeps the visibility for its own marker (scene screenshots), the overlay follows it
 async function setOrientationMarkerVisibility(
+  viewerId: ViewerId,
   visibility: boolean,
   request: (args: AxesVisibilityRequest) => Promise<unknown>,
 ): Promise<void> {
+  const wasAlive = isViewerScopeAlive(viewerId);
   await request({
     schema: viewer_schemas.opengeodeweb_viewer.viewer.axes,
-    params: { visibility },
+    params: { viewer_id: viewerId, visibility },
   });
-  orientationMarkerVisible.value = visibility;
+  // A viewer closed meanwhile keeps no state: a new scope of it would never be disposed
+  if (wasAlive && !isViewerScopeAlive(viewerId)) {
+    return;
+  }
+  forgetOnViewerDispose(viewerId);
+  orientationMarkersHidden.value[viewerId] = !visibility;
 }
 
 // To call after each viewer reset, which shows the VTK marker again
-function resetOrientationMarkerVisibility(): void {
-  orientationMarkerVisible.value = true;
+function resetOrientationMarkerVisibility(viewerId: ViewerId): void {
+  forgetOnViewerDispose(viewerId);
+  orientationMarkersHidden.value[viewerId] = false;
 }
 
 interface ViewerMarkerRequest {
   schema: typeof viewer_schemas.opengeodeweb_viewer.viewer.set_orientation_widget;
-  params: { marker: ViewerOrientationMarker };
+  params: { viewer_id: ViewerId; marker: ViewerOrientationMarker };
 }
 
 // The viewer renders the scene screenshots, without the front overlay: with the overlay on, the VTK marker of the
 // User's choice is drawn for the time of the capture, then hidden again (also when the capture fails)
 async function withViewerMarker<Result>(
-  marker: SceneOrientationWidget,
+  viewerId: ViewerId,
+  marker: ViewerOrientationWidget,
   request: (args: ViewerMarkerRequest) => Promise<unknown>,
   capture: () => Promise<Result>,
 ): Promise<Result> {
@@ -109,12 +131,12 @@ async function withViewerMarker<Result>(
   }
   await request({
     schema: viewer_schemas.opengeodeweb_viewer.viewer.set_orientation_widget,
-    params: { marker },
+    params: { viewer_id: viewerId, marker },
   });
   try {
     return await capture();
   } finally {
-    await hideViewerMarker(request);
+    await hideViewerMarker(viewerId, request);
   }
 }
 

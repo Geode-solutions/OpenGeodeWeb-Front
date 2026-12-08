@@ -1,43 +1,27 @@
 <script setup lang="ts">
 import FeedBackSnackers from "@ogw_front/components/FeedBack/Snackers.vue";
-import HybridRenderingView from "@ogw_front/components/HybridRenderingView.vue";
 import MicroservicesBusyIndicator from "@ogw_front/components/MicroservicesBusyIndicator.vue";
-import ViewerUI from "@ogw_front/components/Viewer/Ui.vue";
-import { useMenuStore } from "@ogw_front/stores/menu";
-import { useViewerContextMenu } from "@ogw_front/composables/viewer_context_menu";
+import ViewerHostUi from "@ogw_front/components/Viewers/ViewerHostUi.vue";
+import ViewersLayout from "@ogw_front/components/Viewers/ViewersLayout.vue";
+import ViewersLayoutSwitcher from "@ogw_front/components/Viewers/ViewersLayoutSwitcher.vue";
 
-// The viewer as an app built on this layer hosts it: the right click opens the circular menu
-const menuStore = useMenuStore();
-const cardContainer = useTemplateRef("cardContainer");
-const viewerUI = useTemplateRef("viewerUI");
+interface Props {
+  layoutSwitcher?: boolean;
+}
 
-const { display_menu } = storeToRefs(menuStore);
-const { containerWidth, containerHeight, openTreeMenu, openViewerMenu } = useViewerContextMenu(
-  cardContainer,
-  viewerUI,
-);
+const { layoutSwitcher = false } = defineProps<Props>();
 </script>
 
 <template>
   <v-app data-testid="ogwApp">
     <v-main>
-      <div
-        ref="cardContainer"
-        class="w-100 h-100 fill-height"
-        @contextmenu.prevent="openViewerMenu"
-      >
-        <HybridRenderingView>
-          <template #ui>
-            <ViewerUI
-              ref="viewerUI"
-              :display-menu="display_menu"
-              :container-width="containerWidth"
-              :container-height="containerHeight"
-              @show-menu="openTreeMenu"
-            />
-          </template>
-        </HybridRenderingView>
-      </div>
+      <ViewersLayout>
+        <template #ui>
+          <ViewerHostUi />
+        </template>
+      </ViewersLayout>
+      <!-- Where an app puts it in its bar: above the viewers, clear of their tree views and tool bars -->
+      <ViewersLayoutSwitcher v-if="layoutSwitcher" class="viewers-layout-switcher" />
     </v-main>
     <MicroservicesBusyIndicator />
     <FeedBackSnackers />
@@ -45,6 +29,13 @@ const { containerWidth, containerHeight, openTreeMenu, openViewerMenu } = useVie
 </template>
 
 <style scoped>
+.viewers-layout-switcher {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+}
 .v-app,
 .v-main {
   height: 100vh;

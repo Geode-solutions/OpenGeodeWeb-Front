@@ -16,20 +16,20 @@ import type {
   OpenedView,
   TreeviewConfigRecord,
 } from "@ogw_internal/database/tables/treeview_config";
+import { type Ref, ref, watch } from "vue";
 import type { TreeGroup, TreeNode, TreeViewIndex } from "@ogw_front/types/tree";
-import { ref, watch } from "vue";
-import type { DataName } from "@ogw_front/types/data";
-import type { FileName } from "@ogw_front/types/files";
-import { consola } from "consola";
-
-// Not auto-fixable (eslint's sort-imports core rule has no autofixer) and this file's import order doesn't match its syntax-kind-then-alphabetical requirement - left as-is rather than manually reordered across the codebase for a purely cosmetic rule.
-// oxlint-disable eslint/sort-imports, eslint/max-lines
-import { defineStore } from "pinia";
 import {
   nextModelTreeColor,
   physicalPropertiesViewId,
   viewModelId,
 } from "@ogw_front/utils/treeview";
+import type { DataName } from "@ogw_front/types/data";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { consola } from "consola";
+import { defineViewerStore } from "@ogw_internal/stores/viewers/viewer_scope";
+
+// Not auto-fixable (eslint's sort-imports core rule has no autofixer) and this file's import order doesn't match its syntax-kind-then-alphabetical requirement - left as-is rather than manually reordered across the codebase for a purely cosmetic rule.
+// oxlint-disable eslint/sort-imports, eslint/max-lines
 import { treeviewConfigDb } from "@ogw_internal/database/accessors";
 
 const PANEL_WIDTH = 300;
@@ -38,11 +38,6 @@ interface TreeviewChild extends TreeNode, GeodeIdentified, GeodeObjectTyped, Vie
   id: DataId;
   // Still being loaded in the viewer: shown with a spinner and not interactive yet
   loading?: boolean;
-}
-
-// A file being imported: shown in its type group while the back-end converts it, before its data exist
-interface PendingImport extends TreeNode, GeodeObjectTyped {
-  loading: true;
 }
 
 type TreeviewGroup = TreeGroup<TreeviewChild>;
@@ -96,17 +91,64 @@ function snapshotSelectionIds(snapshot: ReadonlyTreeviewSnapshot | undefined): D
   );
 }
 
+interface TreeviewStoreSetup {
+  items: Ref<TreeviewGroup[]>;
+  selection: Ref<string[]>;
+  activeItems: Ref<string[]>;
+  opened_views: Ref<OpenedView[]>;
+  panelWidth: Ref<number>;
+  additionalPanelWidth: Ref<number>;
+  rowHeights: Ref<number[]>;
+  hoveredModelId: Ref<string | undefined>;
+  openedModelColor: (modelId: string) => string | undefined;
+  viewColor: (viewId: string) => string | undefined;
+  setHoveredModel: (id: string | undefined) => void;
+  addItem: (
+    geodeObjectType: GeodeObjectType,
+    name: string,
+    dataId: DataId,
+    geodeId: GeodeId,
+    viewerObjectType: ViewerObjectType,
+  ) => void;
+  untilLoaded: <Result>(dataId: DataId, importing: Promise<Result>) => Promise<Result>;
+  removeItem: (dataId: DataId) => void;
+  renameItem: (dataId: DataId, newName: string) => void;
+  displayAdditionalTree: (
+    id: string,
+    title: string | undefined,
+    geodeObjectType: GeodeObjectType,
+  ) => void;
+  displayPhysicalPropertiesTree: (
+    modelId: string,
+    title: string | undefined,
+    geodeObjectType: GeodeObjectType | undefined,
+  ) => void;
+  closeView: (id: string) => void;
+  toggleView: (id: string) => void;
+  setCollapsed: (id: string, collapsed: boolean) => void;
+  toggleCollapsed: (id: string) => void;
+  setAllCollapsed: (collapsed: boolean) => void;
+  moveView: (fromIndex: number, toIndex: number) => void;
+  importStores: (snapshot: ReadonlyTreeviewSnapshot | undefined) => void;
+  displayFileTree: () => void;
+  setPanelWidth: (width: number) => void;
+  setAdditionalPanelWidth: (width: number) => void;
+  setScrollTop: (viewId: string, scrollTop: number) => void;
+  setOpened: (viewId: string, opened: readonly string[]) => void;
+  setRowHeights: (heights: readonly number[]) => void;
+  exportStores: () => Omit<TreeviewConfigRecord, "viewer_id">;
+  finalizeImportSelection: () => void;
+  clear: () => void;
+}
+
 // oxlint-disable-next-line max-lines-per-function, max-statements
-export const useTreeviewStore = defineStore("treeview", () => {
+function setupTreeviewStore(viewerId: ViewerId): TreeviewStoreSetup {
   const items = ref<TreeviewGroup[]>([]);
   const selection = ref<DataId[]>([]);
   const activeItems = ref<TreeNodeId[]>([]);
   const opened_views = ref<OpenedView[]>(defaultOpenedViews());
   const panelWidth = ref(PANEL_WIDTH);
   const additionalPanelWidth = ref(PANEL_WIDTH);
-  const isImporting = ref(false);
-  const pendingImports = ref<PendingImport[]>([]);
-  let lastPendingImport = 0;
   const pendingSelectionIds = ref<DataId[]>([]);
   const rowHeights = ref<Pixels[]>([]);
   // Model hovered in the objects tree or on its model tree header: not saved
@@ -116,7 +158,7 @@ export const useTreeviewStore = defineStore("treeview", () => {
 
   async function loadConfig(): Promise<void> {
     try {
-      const config = await treeviewConfigTable.get("main");
+      const config = await treeviewConfigTable.get(viewerId);
       if (config?.opened_views) {
         opened_views.value = withModelTreeColors(config.opened_views);
       }
@@ -152,7 +194,7 @@ export const useTreeviewStore = defineStore("treeview", () => {
       // Best-effort persistence: a failure is logged, not thrown.
       try {
         await treeviewConfigTable.put({
-          id: "main",
+          viewer_id: viewerId,
           opened_views: clean_opened_views,
           panelWidth: panelWidth.value,
           additionalPanelWidth: additionalPanelWidth.value,
@@ -229,32 +271,6 @@ export const useTreeviewStore = defineStore("treeview", () => {
       );
     }
     selection.value = [...selection.value, dataId];
-  }
-
-  function removePendingImport(id: TreeNodeId): void {
-    pendingImports.value = pendingImports.value.filter((pending) => pending.id !== id);
-    // Its type group shown or hidden as a whole may have selected it
-    if (selection.value.includes(id)) {
-      selection.value = selection.value.filter((selectionId) => selectionId !== id);
-    }
-  }
-
-  // The file is listed in the tree, by its name, until its conversion is done
-  async function whilePendingImport<Result>(
-    geodeObjectType: GeodeObjectType,
-    filename: FileName,
-    conversion: Promise<Result>,
-  ): Promise<Result> {
-    lastPendingImport += 1;
-    const id = `pending-import-${lastPendingImport}`;
-    const title = filename.split("/").pop() ?? filename;
-    pendingImports.value.push({ id, title, geode_object_type: geodeObjectType, loading: true });
-    try {
-      const result = await conversion;
-      return result;
-    } finally {
-      removePendingImport(id);
-    }
   }
 
   // Added as loading, a data stops loading once its import is done, or has failed
@@ -423,7 +439,6 @@ export const useTreeviewStore = defineStore("treeview", () => {
     selection.value = [];
     activeItems.value = [];
     pendingSelectionIds.value = [];
-    pendingImports.value = [];
     opened_views.value = defaultOpenedViews();
   }
 
@@ -461,7 +476,7 @@ export const useTreeviewStore = defineStore("treeview", () => {
     rowHeights.value = [...heights];
   }
 
-  function exportStores(): Omit<TreeviewConfigRecord, "id"> {
+  function exportStores(): Omit<TreeviewConfigRecord, "viewer_id"> {
     return {
       opened_views: opened_views.value,
       panelWidth: panelWidth.value,
@@ -497,15 +512,12 @@ export const useTreeviewStore = defineStore("treeview", () => {
     opened_views,
     panelWidth,
     additionalPanelWidth,
-    isImporting,
-    pendingImports,
     rowHeights,
     hoveredModelId,
     openedModelColor,
     viewColor,
     setHoveredModel,
     addItem,
-    whilePendingImport,
     untilLoaded,
     removeItem,
     renameItem,
@@ -528,6 +540,10 @@ export const useTreeviewStore = defineStore("treeview", () => {
     finalizeImportSelection,
     clear,
   };
-});
+}
 
+// Each viewer has its own tree view: its items, opened views and selection
+const { use: useTreeviewStore } = defineViewerStore("treeview", setupTreeviewStore);
+
+export { useTreeviewStore };
 export type { TreeviewSnapshot };
