@@ -188,6 +188,21 @@ describe("look-at camera computation", () => {
     );
   });
 
+  test("keeps the current distance when the bounds are a point under the focal point", () => {
+    const result = computeLookAtCamera(current, {
+      focalPoint: CENTER,
+      direction: [0, 0, 1],
+      fitBounds: [CENTER[0], CENTER[0], CENTER[1], CENTER[1], CENTER[2], CENTER[2]],
+      aspect: 1,
+    });
+
+    expect(result.distance).toBe(CURRENT_DISTANCE);
+    expect(vectorGap(cameraOffset(result.position, CENTER), [0, 0, CURRENT_DISTANCE])).toBeCloseTo(
+      0,
+      PRECISION,
+    );
+  });
+
   test("does not mutate its inputs", () => {
     const direction: Vector3 = [2, 0, 0];
     const viewUp: Vector3 = [1, 1, 0];

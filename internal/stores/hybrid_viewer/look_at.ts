@@ -84,7 +84,11 @@ function computeLookAtCamera(current: CameraOptions, target: LookAtTarget): Came
   const viewAngle = target.viewAngle ?? current.view_angle;
   let { distance } = current;
   if (fitBounds) {
-    distance = fitDistance(farthestCornerDistance(focalPoint, fitBounds), viewAngle, aspect);
+    const radius = farthestCornerDistance(focalPoint, fitBounds);
+    // A point under the focal point has no size to fit: keep the distance rather than collapse onto it
+    if (radius > 0) {
+      distance = fitDistance(radius, viewAngle, aspect);
+    }
   }
   return {
     focal_point: [...focalPoint],
@@ -101,4 +105,4 @@ function computeLookAtCamera(current: CameraOptions, target: LookAtTarget): Came
 }
 
 export { computeLookAtCamera };
-export type { LookAtTarget };
+export type { Bounds, LookAtTarget };
