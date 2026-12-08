@@ -51,7 +51,11 @@ let preference: Ref<SceneStylePreference> | undefined = undefined;
 // The starting scene style of a new or reset scene, kept across launches (user settings).
 // A loaded project still shows its own scene style
 function useSceneStylePreference(): Ref<SceneStylePreference> {
-  preference ??= useUserSetting(sceneStyleSetting);
+  // Detached: closing the viewer that first read it must not stop the saving
+  preference ??= effectScope(true).run(() => useUserSetting(sceneStyleSetting));
+  if (preference === undefined) {
+    throw new Error("The scene style preference is missing");
+  }
   return preference;
 }
 
