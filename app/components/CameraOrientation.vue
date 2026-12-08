@@ -30,6 +30,8 @@ const { panel, width = DEFAULT_PANEL_WIDTH, escapeFunction = undefined } = defin
 
 interface Emits {
   select: [value: CameraOrientationKey];
+  // Look at the focal point from the other side
+  opposite: [];
 }
 const emit = defineEmits<Emits>();
 
@@ -187,6 +189,8 @@ watch(hoveredFace, (newFace, oldFace) => {
     title="Camera Orientations"
     :width="width"
     :escapeFunction="escapeFunction"
+    actionLabel="Opposite view"
+    @action="emit('opposite')"
   >
     <CameraOrientationDial
       v-if="isCompass"
