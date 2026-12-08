@@ -132,4 +132,37 @@ describe("hybrid scene actors", () => {
 
     expect(vi.mocked(entrySourcesOf).mock.calls).toStrictEqual([[DATA_ID], [DATA_ID]]);
   });
+
+  test("a refine stays pending until its actor is rebuilt", async () => {
+    const answer = Promise.withResolvers<unknown>();
+    const rebuiltSources = Promise.withResolvers<EntrySources>();
+    vi.spyOn(useBackStore(), "request").mockReturnValueOnce(answer.promise);
+    vi.mocked(entrySourcesOf)
+      .mockResolvedValueOnce({
+        lightViewables: { [DATA_ID]: lightViewableAlongZ([0]) },
+        hidden: new Set(),
+        isModel: false,
+        types: {},
+      })
+      .mockReturnValueOnce(rebuiltSources.promise);
+    const scene = useHybridViewerScene();
+    await scene.addItem(DATA_ID);
+
+    const refining = scene.refineItem(DATA_ID);
+    expect(scene.pendingRefines.value).toBe(1);
+    answer.resolve({ binary_light_viewable: lightViewableAlongZ([0, FIRST_TOP]) });
+    await vi.waitFor(() => {
+      expect(vi.mocked(entrySourcesOf)).toHaveBeenCalledTimes(2);
+    });
+    expect(scene.pendingRefines.value).toBe(1);
+    rebuiltSources.resolve({
+      lightViewables: { [DATA_ID]: lightViewableAlongZ([0, FIRST_TOP]) },
+      hidden: new Set(),
+      isModel: false,
+      types: {},
+    });
+    await refining;
+
+    expect(scene.pendingRefines.value).toBe(0);
+  });
 });

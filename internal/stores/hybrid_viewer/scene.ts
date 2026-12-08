@@ -38,12 +38,40 @@ import type { ZScale } from "@ogw_front/types/geometry";
 import { applyZScaling } from "./scene_z_scaling";
 import { cancelRefine } from "./detail";
 import { useHybridDb } from "./hybrid_db";
+import { usePendingRefines } from "./pending_refines";
 import { watchEntryStyles } from "./scene_style_watch";
+
+// The styles of the scene actors: module functions, the same for every scene
+const sceneStyles = {
+  setComponentsColors,
+  setMeshColor,
+  setOpacity,
+  setPointSize,
+  setLineWidth,
+  setEdgesColor,
+  meshColor,
+  edgesColor,
+  visibility,
+  opacity,
+  pointSize,
+  lineWidth,
+  edgesVisibility,
+  componentColor,
+  componentVisibility,
+  pointsVisibility,
+  pointsColor,
+  pointsOpacity,
+  setPointsVisibility,
+  setPointsColor,
+  setPointsOpacity,
+  setEdgesVisibility,
+};
 
 // Shared via createSharedComposable (rather than merged into the parent hybridViewer store) so sibling slices, e.g. camera.ts and ruler.ts, can read setZScaling directly without importing the parent store and creating a cycle. A Pinia store would work too but its $id/$patch/... properties would leak into the composed store's spread and collapse its inferred type.
 const useHybridViewerScene = createSharedComposable(() => {
   const hybridDb = useHybridDb();
   const zScale = ref(1);
+  const { pendingRefines, trackRefine } = usePendingRefines();
   watchEntryStyles();
 
   async function addItem(dataId: DataId): Promise<void> {
@@ -51,7 +79,9 @@ const useHybridViewerScene = createSharedComposable(() => {
   }
 
   async function refineItem(dataId: DataId): Promise<void> {
-    await refineSceneActor(dataId, zScale);
+    await trackRefine(async () => {
+      await refineSceneActor(dataId, zScale);
+    });
   }
 
   async function setZScaling(z_scale: ZScale): Promise<void> {
@@ -61,33 +91,14 @@ const useHybridViewerScene = createSharedComposable(() => {
   }
 
   return {
-    setComponentsColors,
-    setMeshColor,
-    setOpacity,
-    setPointSize,
-    setLineWidth,
-    setEdgesColor,
-    meshColor,
-    edgesColor,
-    visibility,
-    opacity,
-    pointSize,
-    lineWidth,
-    edgesVisibility,
-    componentColor,
-    componentVisibility,
-    pointsVisibility,
-    pointsColor,
-    pointsOpacity,
-    setPointsVisibility,
-    setPointsColor,
-    setPointsOpacity,
-    setEdgesVisibility,
+    ...sceneStyles,
     hybridDb,
     zScale,
     addItem,
     refineItem,
     cancelRefine,
+    pendingRefines,
+    trackRefine,
     removeItem,
     setVisibility,
     setComponentsVisibility,
