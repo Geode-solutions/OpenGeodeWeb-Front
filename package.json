@@ -44,18 +44,22 @@
     ".": "./nuxt.config.ts",
     "./server/utils/*.js": {
       "types": "./server/utils/*.ts",
+      "geode-source": "./server/utils/*.ts",
       "default": "./.build/server/utils/*.js"
     },
     "./tests/browser/helpers/*.js": {
       "types": "./tests/browser/helpers/*.ts",
+      "geode-source": "./tests/browser/helpers/*.ts",
       "default": "./.build/tests/browser/helpers/*.js"
     },
     "./tests/browser/suites/*.js": {
       "types": "./tests/browser/suites/*.ts",
+      "geode-source": "./tests/browser/suites/*.ts",
       "default": "./.build/tests/browser/suites/*.js"
     },
     "./shared/*.js": {
       "types": "./shared/*.ts",
+      "geode-source": "./shared/*.ts",
       "default": "./.build/shared/*.js"
     },
     "./*": "./*"

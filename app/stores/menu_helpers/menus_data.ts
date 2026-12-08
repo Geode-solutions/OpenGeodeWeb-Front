@@ -30,7 +30,8 @@ const menusData: Partial<Record<MenuViewerObjectType, MenusByObjectType>> = {
   scene: viewerMenus,
 };
 
-// Not in the menu store: the components of the menus use that store, which must not import them back
+// The menu items of an entry, chosen by its viewer object type and object type. Kept out of the menu store:
+// The items are components, which read the menu store
 function getMenuItems(
   viewerObjectType: MenuViewerObjectType | undefined,
   geodeObjectType: MenuObjectType | undefined,
@@ -42,4 +43,5 @@ function getMenuItems(
 }
 
 export { getMenuItems };
+export { isModelComponentMenuType } from "./model.js";
 export type { MenuItems } from "./types.js";

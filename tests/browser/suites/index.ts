@@ -1,24 +1,35 @@
 // Every shared suite, by its path in tests/browser/suites without .ts (e.g. "mesh/edged_curve"): the apps built on this
-// Layer run them all from one test file, each suite in its own describe. Collected from the folder, a new suite file is
-// Run by these apps without any change on their side
+// Layer run them all from one test file, each suite in its own describe. Listed by hand (Node, which runs the suites
+// From the sources in the workspace, has no import.meta.glob): tests/unit/browser_suites.test.ts checks that each suite
+// File is listed
+
+// Local imports
+import { registerTests as crs } from "./crs";
+import { registerTests as crsHarmonize } from "./crs_harmonize";
+import { registerTests as crsShortlist } from "./crs_shortlist";
+import { registerTests as gridScale } from "./grid_scale";
+import { suites as imageSuites } from "./image/index";
+import { suites as meshSuites } from "./mesh/index";
+import { suites as modelSuites } from "./model/index";
+import { registerTests as multiViewers } from "./multi_viewers";
+import { suites as objectTreeSuites } from "./object_tree/index";
+import { registerTests as timeSeries } from "./time_series";
 
 import type { test as AppTest } from "#browser_helpers/app_test";
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
-interface SuiteModule {
-  registerTests: (runtime: SuiteRuntime) => void;
-}
-
-const SUITE_PATH_REGEX = /^\.\/(?<name>.+)\.ts$/u;
-
-const suiteModules = import.meta.glob<SuiteModule>(["./**/*.ts", "!./index.ts"], { eager: true });
-
-const suites: Record<string, SuiteModule["registerTests"]> = Object.fromEntries(
-  Object.entries(suiteModules).map(([file, { registerTests }]) => [
-    SUITE_PATH_REGEX.exec(file)?.groups?.name ?? file,
-    registerTests,
-  ]),
-);
+const suites: Record<string, (runtime: SuiteRuntime) => void> = {
+  crs,
+  crs_harmonize: crsHarmonize,
+  crs_shortlist: crsShortlist,
+  grid_scale: gridScale,
+  ...imageSuites,
+  ...meshSuites,
+  ...modelSuites,
+  multi_viewers: multiViewers,
+  ...objectTreeSuites,
+  time_series: timeSeries,
+};
 
 // Runs every suite from the test file of an app (its test extends ../helpers/app_test.ts): each suite is a describe
 // Named by its path, which opens the app, runs its tests and closes the app

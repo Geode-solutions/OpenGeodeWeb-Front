@@ -74,6 +74,30 @@ describe("viewer context menu", () => {
     expect(useMenuStore().display_menu).toBe(false);
   });
 
+  test("keeps the menu closed for an object without menu items", async () => {
+    vi.spyOn(useDataStore(), "item").mockResolvedValue({
+      data_id: "graph",
+      geode_id: "graph",
+      name: "graph",
+      visible: true,
+      created_at: "",
+      viewer_object_type: "mesh",
+      geode_object_type: "Graph",
+    });
+    const get_block_id = vi
+      .fn<() => Promise<{ id: string; block_id: undefined }>>()
+      .mockResolvedValue({ id: "graph", block_id: undefined });
+    const { openViewerMenu } = useViewerContextMenu(
+      shallowRef(document.createElement("div")),
+      shallowRef({ get_block_id }),
+      "viewer_1",
+    );
+
+    await openViewerMenu(new MouseEvent("contextmenu", { clientX: CLICK_X, clientY: CLICK_Y }));
+
+    expect(useMenuStore().display_menu).toBe(false);
+  });
+
   test("a basemap row opens the basemap menu without reading any data", async () => {
     const item = vi.spyOn(useDataStore(), "item");
     const openMenu = vi.spyOn(useMenuStore(), "openMenu");

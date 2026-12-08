@@ -2,15 +2,14 @@ import { type MenuMetaData, useMenuStore } from "@ogw_front/stores/menu";
 import type { ModelComponentMenuPayload, TreeMenuPayload } from "@ogw_front/utils/treeview";
 import type { Ref, ShallowRef } from "vue";
 import type { TreeNodeId, ViewerId } from "@ogw_front/types/identifiers";
+import { getMenuItems, isModelComponentMenuType } from "@ogw_front/stores/menu_helpers/menus_data";
 import { BASEMAP_GROUP_ID } from "@ogw_front/utils/basemap_tree";
 import type { BlockIdResult } from "@ogw_front/composables/use_overlapping_picker";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentMenuType } from "@ogw_front/stores/menu_helpers/types";
 import type { Pixels } from "@ogw_front/types/ui";
-import { getMenuItems } from "@ogw_front/stores/menu_helpers/menus_data";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
-import { isModelComponentMenuType } from "@ogw_front/stores/menu_helpers/model";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useElementSize } from "@vueuse/core";
 
@@ -122,6 +121,7 @@ export function useViewerContextMenu(
   const dataStore = useDataStore();
   const { width: containerWidth, height: containerHeight } = useElementSize(container);
 
+  // An entry without menu items opens no menu, and closes the one open
   function openMenuAt(event: MouseEvent, element: HTMLElement, target: MenuTarget): void {
     const { viewer_object_type, geode_object_type } = target.meta_data;
     if (getMenuItems(viewer_object_type, geode_object_type).length === 0) {

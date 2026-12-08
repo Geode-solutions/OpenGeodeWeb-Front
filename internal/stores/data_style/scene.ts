@@ -3,6 +3,10 @@ import {
   NO_VIEWER_MARKER,
   viewerOrientationMarker,
 } from "@ogw_front/composables/orientation_overlay";
+import {
+  type SceneStylePreference,
+  useSceneStylePreference,
+} from "@ogw_front/composables/scene_style_preference";
 import type { ViewerFontFamily, ViewerOrientationWidget, ViewerStyle } from "./types";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
@@ -33,6 +37,7 @@ export function useSceneStyle(viewerId: ViewerId): {
   const hybridViewerStore = useHybridViewerStore(viewerId);
   const { sceneStyle } = useDataStyleState(viewerId);
   const sceneStyleTable = sceneStyleDb();
+  const preference = useSceneStylePreference();
 
   async function saveSceneStyle(values: Partial<Omit<ViewerStyle, "id">>): Promise<void> {
     // Values may hold nested reactive proxies (e.g. an exported snapshot), which IndexedDB cannot clone
@@ -92,30 +97,49 @@ export function useSceneStyle(viewerId: ViewerId): {
     }
   }
 
-  async function setSceneBackgroundColor(color: ColorRGBA): Promise<void> {
+  // A scene choice of the user starts the next scenes (user settings). Only the chosen value is kept:
+  // The rest of the current style may come from a loaded project
+  function keepAsPreference(choice: SceneStylePreference): void {
+    const { text, ...values } = choice;
+    const kept = { ...preference.value, ...values };
+    if (text) {
+      kept.text = { ...preference.value.text, ...text };
+    }
+    preference.value = kept;
+  }
+
+  async function applyBackgroundColor(color: ColorRGBA): Promise<void> {
     await hybridViewerStore.setBackgroundColor(toViewerColor(color));
     await saveSceneStyle({ background_color: color });
   }
 
+  async function setSceneBackgroundColor(color: ColorRGBA): Promise<void> {
+    await applyBackgroundColor(color);
+    keepAsPreference({ background_color: { ...color } });
+  }
+
   async function setSceneTextColor(color: ColorRGBA): Promise<unknown> {
     const result = await requestTextStyle({ ...sceneStyle.value.text, color });
+    keepAsPreference({ text: { color: { ...color } } });
     return result;
   }
 
   async function setSceneFontFamily(font_family: ViewerFontFamily): Promise<unknown> {
     const result = await requestTextStyle({ ...sceneStyle.value.text, font_family });
+    keepAsPreference({ text: { font_family } });
     return result;
   }
 
   async function setSceneOrientationWidget(marker: ViewerOrientationWidget): Promise<unknown> {
     const result = await requestOrientationWidget(marker);
+    keepAsPreference({ orientation_widget: marker });
     return result;
   }
 
   async function applySceneStyle(): Promise<void> {
     const { background_color, text, orientation_widget } = sceneStyle.value;
     await Promise.all([
-      setSceneBackgroundColor(background_color),
+      applyBackgroundColor(background_color),
       requestTextStyle(text),
       requestOrientationWidget(orientation_widget),
     ]);

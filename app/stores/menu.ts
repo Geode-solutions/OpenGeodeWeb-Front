@@ -70,7 +70,6 @@ export const useMenuStore = defineStore("menu", () => {
   function openMenu(options: OpenMenuOptions): void {
     const { viewer_id, id, x, y, width, height, top, left, meta_data } = options;
     closeMenu();
-
     current_viewer_id.value = viewer_id;
     current_id.value = id;
     current_meta_data.value = meta_data ?? {};
