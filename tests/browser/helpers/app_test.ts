@@ -7,9 +7,7 @@
 import path from "node:path";
 
 // Third party imports
-import type { Locator, Page } from "@playwright/test";
-// oxlint-disable-next-line eslint/no-duplicate-imports
-import { test as base, expect } from "@playwright/test";
+import { type Locator, type Page, test as base, expect } from "@playwright/test";
 import { consola } from "consola";
 
 // Local imports

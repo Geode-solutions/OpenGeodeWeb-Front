@@ -2,9 +2,7 @@
 // Hiding that image shows the light view as it is, without moving the camera
 
 // Third party imports
-import type { Locator, Page } from "@playwright/test";
-// oxlint-disable-next-line eslint/no-duplicate-imports
-import { expect } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 
 // Local imports
 import { waitForActionSettled } from "./wait_for_action_settled";
