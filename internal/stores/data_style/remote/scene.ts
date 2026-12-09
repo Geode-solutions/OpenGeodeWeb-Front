@@ -14,8 +14,8 @@ import {
 } from "@ogw_front/composables/scene_style_preference";
 import { consola } from "consola";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
+import { rgbOf } from "@ogw_front/utils/rgb";
 import { sceneStyleDb } from "@ogw_internal/database/accessors";
-import { toViewerColor } from "@ogw_front/composables/viewer_reset";
 import { useLightScene } from "@ogw_internal/stores/data_style/light/scene";
 import { useRemoteDataStyleState } from "./state";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -51,7 +51,7 @@ export function useRemoteSceneStyle(): {
     // Update right away so a quick second change builds on this one instead of the saved state
     sceneStyle.value = { ...sceneStyle.value, text };
     const params = {
-      color: toViewerColor(text.color),
+      color: rgbOf(text.color),
       font_family: text.font_family,
       opacity: text.color.alpha,
     };

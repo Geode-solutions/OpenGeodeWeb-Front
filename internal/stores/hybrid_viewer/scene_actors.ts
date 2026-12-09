@@ -18,13 +18,12 @@ import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { LightViewable } from "@ogw_front/types/data";
 import type { Ref } from "vue";
+import { WHITE } from "@ogw_front/utils/rgb";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { base64ToArrayBuffer } from "./base64";
 import { useHybridDb } from "./hybrid_db";
 import type vtkPolyData from "@kitware/vtk.js/Common/DataModel/PolyData";
 import { newInstance as vtkXMLPolyDataReader } from "@kitware/vtk.js/IO/XML/XMLPolyDataReader";
-
-const WHITE: ColorRGB = { red: 255, green: 255, blue: 255 };
 
 function createHybridPart(binaryLightViewable: LightViewable, color: ColorRGB): HybridPart {
   const reader = vtkXMLPolyDataReader();

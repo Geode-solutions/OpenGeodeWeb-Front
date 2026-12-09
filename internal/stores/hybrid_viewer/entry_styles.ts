@@ -15,8 +15,8 @@ import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { ModelComponentType } from "@ogw_front/types/model";
-import { RGB_MAX } from "./constants";
 import { newPointsOverlay } from "./points_overlay";
+import { toUnitRgb } from "@ogw_front/utils/rgb";
 
 // The color of each part as the viewer draws it: a model component's color (its bounding box takes
 // The model's surfaces color), else the mesh's
@@ -63,11 +63,7 @@ function applyMeshOverlayStyles(entry: HybridDbEntry, meshId: DataId): void {
   const property = entry.actor.getProperty();
   property.setEdgeVisibility(edges.visibility);
   if (edges.color) {
-    property.setEdgeColor(
-      edges.color.red / RGB_MAX,
-      edges.color.green / RGB_MAX,
-      edges.color.blue / RGB_MAX,
-    );
+    property.setEdgeColor(...toUnitRgb(edges.color));
   }
   if (!points.visibility) {
     return;
@@ -102,21 +98,11 @@ function refreshEntryStyles(entry: HybridDbEntry, dataId: DataId): void {
   applyMeshActorStyle(entry, dataId);
   const { points, edges } = meshOverlayStyles(dataId);
   if (edges.color) {
-    entry.actor
-      .getProperty()
-      .setEdgeColor(
-        edges.color.red / RGB_MAX,
-        edges.color.green / RGB_MAX,
-        edges.color.blue / RGB_MAX,
-      );
+    entry.actor.getProperty().setEdgeColor(...toUnitRgb(edges.color));
   }
   const overlayProperty = entry.pointsOverlay?.actor.getProperty();
   if (points.color && overlayProperty) {
-    overlayProperty.setColor(
-      points.color.red / RGB_MAX,
-      points.color.green / RGB_MAX,
-      points.color.blue / RGB_MAX,
-    );
+    overlayProperty.setColor(...toUnitRgb(points.color));
     overlayProperty.setOpacity(points.color.alpha);
   }
 }

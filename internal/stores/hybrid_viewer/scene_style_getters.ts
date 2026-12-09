@@ -7,19 +7,10 @@ import type {
 } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { PartId } from "./vtk_types";
-import { RGB_MAX } from "./constants";
+import { fromUnitRgb } from "@ogw_front/utils/rgb";
 import { useHybridDb } from "./hybrid_db";
 
 // The styles the light view draws, read back from its actors; data out of the light view has none
-
-// VTK keeps colors in [0, 1]
-function rgbFromUnit([red = 0, green = 0, blue = 0]: readonly number[]): ColorRGB {
-  return {
-    red: Math.round(red * RGB_MAX),
-    green: Math.round(green * RGB_MAX),
-    blue: Math.round(blue * RGB_MAX),
-  };
-}
 
 // The color of a mesh's cells: its whole light actor
 function meshColor(meshId: DataId): ColorRGB | undefined {
@@ -29,7 +20,7 @@ function meshColor(meshId: DataId): ColorRGB | undefined {
 // The color of the edges drawn over the light actor
 function edgesColor(dataId: DataId): ColorRGB | undefined {
   const entry = useHybridDb()[dataId];
-  return entry && rgbFromUnit(entry.actor.getProperty().getEdgeColor());
+  return entry && fromUnitRgb(entry.actor.getProperty().getEdgeColor());
 }
 
 // The visibility set on the data, whatever its parts
@@ -70,6 +61,5 @@ export {
   meshColor,
   opacity,
   pointSize,
-  rgbFromUnit,
   visibility,
 };

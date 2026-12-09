@@ -6,10 +6,10 @@ import type {
   PointSize,
   Visibility,
 } from "@geode/opengeodeweb-viewer/schema_types";
+import { WHITE, rgbOf } from "@ogw_front/utils/rgb";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { lightColorOf } from "@ogw_internal/stores/data_style/light/attribute_no_data";
-import { rgbOf } from "@ogw_internal/stores/data_style/light/model/light_colors";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 // The elements whose color the viewer gives a mesh's main actor, the first one present gives the mesh its look.
@@ -24,8 +24,6 @@ interface MeshLightStyle {
   pointSize: PointSize | undefined;
   lineWidth: EdgeWidth | undefined;
 }
-
-const WHITE: ColorRGB = { red: 255, green: 255, blue: 255 };
 
 function meshMainElement(meshId: MeshId): MeshMainElement | undefined {
   const style = useRemoteDataStyleState().getStyle(meshId);

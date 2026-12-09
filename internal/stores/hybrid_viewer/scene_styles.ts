@@ -6,9 +6,8 @@ import type {
 } from "@geode/opengeodeweb-viewer/schema_types";
 import type { HybridDbEntry, PartId } from "./vtk_types";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
+import { rgbOf, toUnitRgb } from "@ogw_front/utils/rgb";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import { RGB_MAX } from "./constants";
-import { rgbOf } from "@ogw_internal/stores/data_style/light/model/light_colors";
 import { setPartsColor } from "./parts";
 import { useHybridDb } from "./hybrid_db";
 
@@ -65,9 +64,7 @@ function setLineWidth(dataId: DataId, width: EdgeWidth): void {
 // The edges drawn over the polygons of the light actor, opaque
 function setEdgesColor(dataId: DataId, color: ColorRGBA): void {
   restyleEntry(dataId, (entry) => {
-    entry.actor
-      .getProperty()
-      .setEdgeColor(color.red / RGB_MAX, color.green / RGB_MAX, color.blue / RGB_MAX);
+    entry.actor.getProperty().setEdgeColor(...toUnitRgb(color));
   });
 }
 

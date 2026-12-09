@@ -16,12 +16,8 @@ import type { ModelComponentType } from "@ogw_front/types/model";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { lightColorOf } from "@ogw_internal/stores/data_style/light/attribute_no_data";
 import merge from "lodash/merge";
+import { rgbOf } from "@ogw_front/utils/rgb";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
-
-// The light view draws opaque models: the alpha is dropped
-function rgbOf({ red, green, blue }: ColorRGBA): ColorRGB {
-  return { red, green, blue };
-}
 
 function constantOf(style: StyleValues | undefined): ColorRGBA | undefined {
   // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.
@@ -102,5 +98,4 @@ export {
   modelLightEdges,
   modelLightPointSize,
   modelLightPointsVisibility,
-  rgbOf,
 };

@@ -2,11 +2,11 @@ import type { ColorRGBA, Opacity, Visibility } from "@geode/opengeodeweb-viewer/
 import type { HybridDbEntry, PointsOverlay } from "./vtk_types";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import { RGB_MAX } from "./constants";
 import { applyEntryVisibility } from "./parts";
 import { meshOverlayStyles } from "@ogw_internal/stores/data_style/light/mesh/light_style";
 import { newPointsOverlay } from "./points_overlay";
 import { restyleEntry } from "./scene_styles";
+import { toUnitRgb } from "@ogw_front/utils/rgb";
 
 // The points of a mesh drawn over it, created with their stored style and added to the scene the first time
 // They are shown
@@ -34,7 +34,7 @@ function setPointsVisibility(meshId: DataId, visibility: Visibility): void {
 function setPointsColor(meshId: DataId, color: ColorRGBA): void {
   restyleEntry(meshId, (entry) => {
     const property = entry.pointsOverlay?.actor.getProperty();
-    property?.setColor(color.red / RGB_MAX, color.green / RGB_MAX, color.blue / RGB_MAX);
+    property?.setColor(...toUnitRgb(color));
     property?.setOpacity(color.alpha);
   });
 }
