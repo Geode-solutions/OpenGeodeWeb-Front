@@ -4,8 +4,8 @@ import { type Locator, type Page, expect } from "@playwright/test";
 // Local imports
 import { closeFeedbackSnackbar, moveMouseOutOfTheWay } from "./app_interaction";
 import { expandGeodeObjectTypeInTree, getTreeRowByTextAndParent } from "./object_trees/common";
-import { getTreeRowTooltip, hoverTreeRowTooltip } from "./tree_row_tooltip";
 import { getMainObjectTree } from "./object_trees/main_object_tree";
+import { hoverTreeRowTooltip } from "./tree_row_tooltip";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
 async function getDataTreeRow(
@@ -24,9 +24,7 @@ async function openCrsFromTree(
   dataName: string,
 ): Promise<void> {
   const row = await getDataTreeRow(window, geodeObjectType, dataName);
-  const tooltip = await getTreeRowTooltip(window, row);
-  const editButton = tooltip.getByTestId("editCrsBtn");
-  await hoverTreeRowTooltip(window, row, editButton);
+  const editButton = await hoverTreeRowTooltip(window, row, "editCrsBtn");
   await editButton.click();
   await waitForActionSettled(window);
 }
@@ -39,9 +37,7 @@ async function expectTreeCrs(
   expected: string,
 ): Promise<void> {
   const row = await getDataTreeRow(window, geodeObjectType, dataName);
-  const tooltip = await getTreeRowTooltip(window, row);
-  const crsValue = tooltip.getByTestId("tooltipCrsValue");
-  await hoverTreeRowTooltip(window, row, crsValue);
+  const crsValue = await hoverTreeRowTooltip(window, row, "tooltipCrsValue");
   await expect(crsValue).toContainText(expected);
 }
 
