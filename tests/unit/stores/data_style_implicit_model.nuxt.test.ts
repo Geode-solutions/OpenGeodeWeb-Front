@@ -12,7 +12,7 @@ import {
   SURFACE_VIEWER_ID,
   modelItemPayload,
   setupBackAndViewerMocks,
-} from "@ogw_tests/unit/helpers/data_style_model";
+} from "@ogw_tests/unit/helpers/implicit_model_import";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import { IMPLICIT_ATTRIBUTE_NAME } from "@ogw_front/utils/implicit_model";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";

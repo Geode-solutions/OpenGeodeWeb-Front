@@ -4,7 +4,7 @@ import { flushPromises } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
-import { directoryEntry, fileEntry } from "@ogw_tests/unit/helpers/file_entries";
+import { directoryEntry, fileEntry } from "@ogw_tests/unit/helpers/drag_and_drop";
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import DragAndDrop from "@ogw_front/components/DragAndDrop.vue";
 

@@ -1,12 +1,12 @@
 // Third party imports
 import { describe, expect, test, vi } from "vitest";
-import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
-
-// Local imports
-import { VTooltipStub, leaf, mountRow } from "@ogw_tests/unit/helpers/item_label";
-import ItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { ref } from "vue";
+
+// Local imports
+import { VTooltipStub, leaf, mountItemLabelRow } from "@ogw_tests/unit/helpers/item_label";
+import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
+import ItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
 
@@ -127,7 +127,7 @@ describe("item label tooltip", () => {
 
 describe("item label crs mismatch", () => {
   test("warns about data in another crs than the project", async () => {
-    const wrapper = await mountRow("b");
+    const wrapper = await mountItemLabelRow("b");
 
     expect(wrapper.find('[data-testid="crsMismatchIcon"]').exists()).toBe(true);
     expect(wrapper.text()).toContain(
@@ -136,7 +136,7 @@ describe("item label crs mismatch", () => {
   });
 
   test("a click on the warning asks for the crs edit of the data", async () => {
-    const wrapper = await mountRow("b");
+    const wrapper = await mountItemLabelRow("b");
     const crsStore = useCrsStore();
     await wrapper.find('[data-testid="crsMismatchIcon"]').trigger("click");
 
@@ -150,7 +150,7 @@ describe("item label crs mismatch", () => {
   });
 
   test("warns about data without crs once the project has one", async () => {
-    const wrapper = await mountRow("local");
+    const wrapper = await mountItemLabelRow("local");
 
     expect(wrapper.find('[data-testid="crsMismatchIcon"]').exists()).toBe(true);
     expect(wrapper.text()).toContain(
@@ -165,7 +165,7 @@ describe("item label crs mismatch", () => {
     ];
     // oxlint-disable no-await-in-loop
     for (const [id, showCrs] of rows) {
-      const wrapper = await mountRow(id, showCrs);
+      const wrapper = await mountItemLabelRow(id, showCrs);
 
       expect(wrapper.find('[data-testid="crsMismatchIcon"]').exists()).toBe(false);
     }

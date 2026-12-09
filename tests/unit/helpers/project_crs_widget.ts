@@ -8,7 +8,8 @@ import ProjectCrs from "@ogw_front/components/ProjectCrs.vue";
 import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
-async function mountWidget(
+// Mounts the project crs widget without data, once the setup prepared the crs store
+async function mountProjectCrsWidget(
   setup: (store: ReturnType<typeof useCrsStore>) => void,
 ): Promise<VueWrapper> {
   const pinia = setupActivePinia();
@@ -18,4 +19,4 @@ async function mountWidget(
   return wrapper;
 }
 
-export { mountWidget };
+export { mountProjectCrsWidget };

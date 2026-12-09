@@ -8,7 +8,6 @@ import FactorFilterPanel from "@ogw_front/components/FactorFilterPanel.vue";
 import { vuetify } from "@ogw_tests/utils";
 
 const DEFAULT_VALUE = 0.5;
-
 const NEUTRAL_VALUE = 0;
 
 type SetFactor = (ids: string[], factor: number) => Promise<void>;
@@ -17,6 +16,7 @@ function mockSetFactor(): Mock<SetFactor> {
   return vi.fn<SetFactor>().mockResolvedValue();
 }
 
+// Mounts the exploded view panel closed, then opens it
 async function mountOpenedPanel(setFactor: SetFactor): Promise<VueWrapper> {
   const wrapper = await mountSuspended(FactorFilterPanel, {
     global: { plugins: [vuetify] },

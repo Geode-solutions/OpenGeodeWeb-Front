@@ -4,7 +4,7 @@ import {
   component,
   formattedComponent,
   physicalProperty,
-} from "@ogw_tests/unit/helpers/physical_properties_tree";
+} from "@ogw_tests/unit/helpers/physical_properties";
 import { describe, expect, test } from "vitest";
 import {
   formatNumber,

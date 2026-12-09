@@ -7,7 +7,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import type { ThresholdAttribute } from "@ogw_internal/stores/hybrid_viewer/filters";
 import ThresholdCard from "@ogw_front/components/ThresholdCard.vue";
 import ThresholdFilter from "@ogw_front/components/ThresholdFilter.vue";
-import { settle } from "@ogw_tests/unit/helpers/timers";
+import { settle } from "@ogw_tests/unit/helpers/settle";
 import { vuetify } from "@ogw_tests/utils";
 
 const DEBOUNCE_WAIT = 200;

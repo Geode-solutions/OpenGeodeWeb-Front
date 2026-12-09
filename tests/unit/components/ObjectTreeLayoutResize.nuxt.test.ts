@@ -5,7 +5,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 // Local imports
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import Layout from "@ogw_front/components/Viewer/ObjectTree/Layout.vue";
-import { moveMouse } from "@ogw_tests/unit/helpers/dom";
+import { moveMouse } from "@ogw_tests/unit/helpers/object_tree";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 const CONTAINER_WIDTH = 2000;

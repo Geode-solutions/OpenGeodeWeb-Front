@@ -1,11 +1,9 @@
-// Node imports
-
 // Third party imports
 import { describe, expect, test } from "vitest";
 
 // Local imports
 import { screenshotPath } from "@ogw_tests/browser/helpers/screenshot_path";
-import { suiteTestInfo } from "@ogw_tests/unit/helpers/browser_suites";
+import { suiteTestInfo } from "@ogw_tests/unit/helpers/screenshot_path";
 
 const EXPECTED = ["mesh", "points.test.ts", "002-load-the-points.png"];
 

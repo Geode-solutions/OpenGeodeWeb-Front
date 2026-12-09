@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { setTimeout as sleep } from "node:timers/promises";
 
 // Local imports
-import { fakeViewer } from "@ogw_tests/unit/helpers/viewer_call";
+import { fakeViewer } from "@ogw_tests/unit/helpers/fake_viewer";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useActivityStore } from "@ogw_front/stores/activity";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";

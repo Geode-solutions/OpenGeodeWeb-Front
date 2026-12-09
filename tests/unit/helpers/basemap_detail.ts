@@ -1,30 +1,19 @@
-// oxlint-disable no-magic-numbers
 // Third party imports
-import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { vi } from "vitest";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
-const LAMBERT = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
-const REST_DELAY = 250;
 const APPLY_ROUTE = viewer_schemas.opengeodeweb_viewer.mesh.apply_basemap.$id;
 const LAYERS_ROUTE = viewer_schemas.opengeodeweb_viewer.mesh.basemap_layers.$id;
-const DELETE_ROUTE = back_schemas.opengeodeweb_back.basemap.delete.$id;
 // A base of 4000 m: 3.9 m per pixel with 4 columns of tiles
-const BASE_BOX = [-2000, 2000, -2000, 2000, 0, 0];
-const BASE_BOUNDS = { x_min: -2000, y_min: -2000, x_max: 2000, y_max: 2000 };
-// Looking straight down from 100 m, 90 degrees of vertical field of view, on a 1000 x 800 screen:
-// 0.25 m per pixel, 250 m x 200 m seen
-const TOP_VIEW = {
-  position: [0, 0, 100],
-  focal_point: [0, 0, 0],
-  view_up: [0, 1, 0],
-  view_angle: 90,
-  distance: 100,
-};
-const FIRST_DATA = "a";
+const HALF_BASE = 2000;
+const BASE_BOUNDS = { x_min: -HALF_BASE, y_min: -HALF_BASE, x_max: HALF_BASE, y_max: HALF_BASE };
+const BASE_ZOOM = 14;
+// The camera looks straight down from this height
+const CAMERA_HEIGHT = 100;
+const PAN_OFFSET = 5;
 const DETAIL_MARGIN = 50;
 const DETAIL_COLUMNS = 5;
 const DETAIL_ZOOM = 18;
@@ -61,14 +50,17 @@ function moveCamera(): void {
 function zoomCamera(factor: number): void {
   const camera = useHybridViewerStore().camera_options;
   Object.assign(camera, {
-    position: [0, 0, 100 * factor],
-    distance: 100 * factor,
+    position: [0, 0, CAMERA_HEIGHT * factor],
+    distance: CAMERA_HEIGHT * factor,
   });
 }
 
 function panCameraSlightly(): void {
   const camera = useHybridViewerStore().camera_options;
-  Object.assign(camera, { position: [5, 5, 100], focal_point: [5, 5, 0] });
+  Object.assign(camera, {
+    position: [PAN_OFFSET, PAN_OFFSET, CAMERA_HEIGHT],
+    focal_point: [PAN_OFFSET, PAN_OFFSET, 0],
+  });
 }
 
 function isDetailApply(request: ViewerRequest): boolean {
@@ -114,7 +106,7 @@ function baseResponse(
     id: `basemap-${counters.base}`,
     columns: baseColumns,
     rows: baseColumns,
-    zoom: 14,
+    zoom: BASE_ZOOM,
     bounds: BASE_BOUNDS,
     attribution: "test",
     maps: builtMaps(request),
@@ -145,15 +137,14 @@ function detailResponse(
   };
 }
 
-export type { BuildRequest, ViewerRequest };
 export {
-  BASE_BOX,
-  DELETE_ROUTE,
+  type BuildRequest,
+  type Counters,
+  type ViewerRequest,
+  BASE_ZOOM,
+  CAMERA_HEIGHT,
   DETAIL_ZOOM,
-  FIRST_DATA,
-  LAMBERT,
-  REST_DELAY,
-  TOP_VIEW,
+  HALF_BASE,
   baseResponse,
   detailResponse,
   flush,

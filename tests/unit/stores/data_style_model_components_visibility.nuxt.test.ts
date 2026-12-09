@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
-import { addModel } from "@ogw_tests/unit/helpers/data_style_model";
+import { addModel } from "@ogw_tests/unit/helpers/data_store";
 import { getSharedState } from "@ogw_internal/stores/data_style/state_shared";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useDataStore } from "@ogw_front/stores/data";

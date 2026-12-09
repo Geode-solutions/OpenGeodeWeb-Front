@@ -2,7 +2,7 @@
 import { describe, expect, test, vi } from "vitest";
 
 // Local imports
-import { mountWidget } from "@ogw_tests/unit/helpers/project_crs_widget";
+import { mountProjectCrsWidget } from "@ogw_tests/unit/helpers/project_crs_widget";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
 const LAMBERT = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
@@ -12,7 +12,7 @@ vi.setConfig({ testTimeout: 10_000 });
 
 describe("project crs widget", () => {
   test("shows no crs before the first georeferenced data", async () => {
-    const wrapper = await mountWidget(() => {
+    const wrapper = await mountProjectCrsWidget(() => {
       // No data: no project CRS
     });
 
@@ -20,7 +20,7 @@ describe("project crs widget", () => {
   });
 
   test("shows the project crs and asks for its edit", async () => {
-    const wrapper = await mountWidget((store) => {
+    const wrapper = await mountProjectCrsWidget((store) => {
       store.enableCrsEdit();
       store.setProjectCrs(LAMBERT);
     });
@@ -33,7 +33,7 @@ describe("project crs widget", () => {
   });
 
   test("cannot be edited when no app hosts the dialog", async () => {
-    const wrapper = await mountWidget((store) => {
+    const wrapper = await mountProjectCrsWidget((store) => {
       store.setProjectCrs(LAMBERT);
     });
 

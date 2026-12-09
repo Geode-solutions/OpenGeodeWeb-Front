@@ -1,11 +1,15 @@
+import {
+  component,
+  formattedComponent,
+  physicalProperty,
+  shownTitles,
+} from "@ogw_tests/unit/helpers/physical_properties";
 import { describe, expect, test } from "vitest";
-import { physicalProperty, shownTitles } from "@ogw_tests/unit/helpers/physical_properties_search";
 import {
   physicalPropertyNodes,
   searchPhysicalProperties,
   sortPhysicalPropertyLeaves,
 } from "@ogw_front/utils/physical_properties_tree";
-import { formattedComponent } from "@ogw_tests/unit/helpers/physical_properties_tree";
 
 const BLOCK_ID = "block-1";
 const SURFACE_ID = "surface-1";
@@ -15,14 +19,11 @@ const BOUNDARY_PRESSURE = 2e7;
 
 const NODES = physicalPropertyNodes(
   [
-    physicalProperty("porosity", "Block", "polyhedron", [BLOCK_ID], POROSITY),
-    physicalProperty(
-      "boundary_pressure",
-      "Surface",
-      "polygon",
-      [SECOND_SURFACE_ID, SURFACE_ID],
-      BOUNDARY_PRESSURE,
-    ),
+    physicalProperty("porosity", "porosity", [component(BLOCK_ID, [POROSITY])]),
+    physicalProperty("boundary_pressure", "boundary_pressure", [
+      component(SECOND_SURFACE_ID, [BOUNDARY_PRESSURE]),
+      component(SURFACE_ID, [BOUNDARY_PRESSURE]),
+    ]),
   ],
   [
     formattedComponent(BLOCK_ID, "h2_1", "Block"),

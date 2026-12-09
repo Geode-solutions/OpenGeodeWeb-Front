@@ -4,7 +4,7 @@ import { nextTick } from "vue";
 
 // Local imports
 import { Status } from "@ogw_front/utils/status";
-import { registerFakeMicroservice } from "@ogw_tests/unit/helpers/activity_connections";
+import { registerFakeMicroservice } from "@ogw_tests/unit/helpers/fake_microservice";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useActivityStore } from "@ogw_front/stores/activity";
 import { watchMicroserviceConnections } from "@ogw_front/utils/activity_connections";

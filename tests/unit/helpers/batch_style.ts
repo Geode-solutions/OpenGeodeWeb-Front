@@ -7,6 +7,7 @@ import { BATCH_GROUP_KEY, useBatchStyle } from "@ogw_front/composables/batch_sty
 
 type StyleAction = (id: string) => Promise<unknown>;
 
+// The batch style of a component whose group holds `targetIds`
 function batchStyleIn(targetIds: string[]): ReturnType<typeof useBatchStyle> {
   const app = createApp({});
   app.provide(
@@ -25,3 +26,4 @@ function styledIds(action: Mock<StyleAction>): string[] {
 }
 
 export { batchStyleIn, styleAction, styledIds };
+export type { StyleAction };

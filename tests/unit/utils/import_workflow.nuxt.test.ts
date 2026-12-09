@@ -6,8 +6,8 @@ import { describe, expect, test, vi } from "vitest";
 import { importFile, importWorkflow } from "@ogw_front/utils/import_workflow";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { applyTimeSeriesWorkflow } from "@ogw_front/utils/time_series_workflow";
+import { mockImportStores } from "@ogw_tests/unit/helpers/import_workflow";
 import { reloadObject } from "@ogw_front/utils/reload_object";
-import { setupImportWorkflow } from "@ogw_tests/unit/helpers/import_workflow";
 import { useDataStore } from "@ogw_front/stores/data";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -16,7 +16,7 @@ describe("apply time series workflow", () => {
   setupActivePinia();
 
   test("keeps the id and re-applies the stored style", async () => {
-    const { calls, request, applyDefaultStyle, remoteRender } = setupImportWorkflow();
+    const { calls, request, applyDefaultStyle, remoteRender } = mockImportStores();
 
     const id = await applyTimeSeriesWorkflow("time_series.pvd", "brep_id");
 
@@ -31,7 +31,7 @@ describe("apply time series workflow", () => {
   });
 
   test("does not reset the style", async () => {
-    const { addDataStyle } = setupImportWorkflow();
+    const { addDataStyle } = mockImportStores();
 
     await applyTimeSeriesWorkflow("time_series.pvd", "brep_id");
 
@@ -43,7 +43,7 @@ describe("reload object", () => {
   setupActivePinia();
 
   test("re-registers the object with its stored style", async () => {
-    const { calls, request, applyDefaultStyle, remoteRender } = setupImportWorkflow();
+    const { calls, request, applyDefaultStyle, remoteRender } = mockImportStores();
 
     await reloadObject("brep_id");
 
@@ -54,7 +54,7 @@ describe("reload object", () => {
   });
 
   test("rebuilds the local actor when the geometry moved", async () => {
-    const { calls } = setupImportWorkflow();
+    const { calls } = mockImportStores();
 
     await reloadObject("brep_id", { rebuildActor: true });
 
@@ -66,7 +66,7 @@ describe("import workflow", () => {
   setupActivePinia();
 
   test("a failing file does not prevent the others from being imported", async () => {
-    const { request, remoteRender } = setupImportWorkflow();
+    const { request, remoteRender } = mockImportStores();
     request.mockRejectedValueOnce(new Error("cannot load")).mockResolvedValueOnce({
       data: [{ id: "model.og_brep", name: "model", viewer_object_type: "mesh" }],
     });
@@ -89,7 +89,7 @@ describe("import workflow", () => {
   });
 
   test("flattens the ids of every object imported from every file", async () => {
-    const { request } = setupImportWorkflow();
+    const { request } = mockImportStores();
     request
       .mockResolvedValueOnce({
         data: [
@@ -117,7 +117,7 @@ describe("import file", () => {
   setupActivePinia();
 
   test("imports every object of the file, in the response order", async () => {
-    const { request } = setupImportWorkflow();
+    const { request } = mockImportStores();
     request.mockResolvedValueOnce({
       data: [
         { id: "surface", name: "surface", viewer_object_type: "mesh" },

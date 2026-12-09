@@ -8,7 +8,7 @@ import { $fetch } from "ofetch";
 import { Status } from "@ogw_front/utils/status";
 import { appMode } from "@ogw_shared/app_mode";
 import { createBackend } from "@ogw_front/utils/backend_lifecycle";
-import { respondWithSuccess } from "@ogw_tests/unit/helpers/backend_lifecycle";
+import { respondWithSuccess } from "@ogw_tests/unit/helpers/fetch_response";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useInfraStore } from "@ogw_front/stores/infra";

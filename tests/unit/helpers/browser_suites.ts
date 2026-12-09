@@ -2,15 +2,10 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// Local imports
-import type { screenshotPath } from "@ogw_tests/browser/helpers/screenshot_path";
-
 const TS_EXTENSION = ".ts";
 const suitesFolder = path.resolve(import.meta.dirname, "..", "..", "browser", "suites");
-const TEST_DIR = "/app/tests/browser/tests";
-// The declaration order kept by the test of ../../browser/helpers/app_test.ts (see ../../browser/helpers/screenshot_order.ts)
-const SCREENSHOT_INDEX_ANNOTATION = "screenshotIndex";
 
+// The suite files of tests/browser/suites, without extension, as the suites index names them
 function suiteFiles(): string[] {
   return fs
     .readdirSync(suitesFolder, { recursive: true, encoding: "utf8" })
@@ -19,14 +14,4 @@ function suiteFiles(): string[] {
     .toSorted();
 }
 
-function suiteTestInfo(file: string): Parameters<typeof screenshotPath>[0] {
-  return {
-    annotations: [{ type: SCREENSHOT_INDEX_ANNOTATION, description: "2" }],
-    file,
-    project: { testDir: TEST_DIR },
-    title: "the points",
-    titlePath: ["", "Points", "load", "the points"],
-  };
-}
-
-export { suiteFiles, suiteTestInfo };
+export { suiteFiles };

@@ -6,22 +6,32 @@ import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 
-function dataItem(id: string, createdAt: string, crs?: CRS): DataItem {
-  const item = { data_id: id, name: id, created_at: createdAt, ...(crs !== undefined && { crs }) };
-  // oxlint-disable-next-line no-unsafe-type-assertion -- minimal item, only fields read by useProjectCrs.
-  return item as DataItem;
+type FeedbackStore = ReturnType<typeof useFeedbackStore>;
+
+interface FeedbackSpies {
+  addSuccess: MockInstance<FeedbackStore["add_success"]>;
+  addWarning: MockInstance<FeedbackStore["add_warning"]>;
+}
+
+// An item named after its id: useProjectCrs only reads its id, name, creation date and crs
+function dataItem(id: string, created_at: string, crs?: CRS): DataItem {
+  return {
+    data_id: id,
+    geode_id: "",
+    name: id,
+    geode_object_type: "PointSet3D",
+    viewer_object_type: "mesh",
+    visible: true,
+    created_at,
+    ...(crs !== undefined && { crs }),
+  };
 }
 
 function setItems(items: DataItem[]): void {
   vi.spyOn(useDataStore(), "allItems").mockResolvedValue(items);
 }
 
-type FeedbackStore = ReturnType<typeof useFeedbackStore>;
-
-function spyFeedback(): {
-  addSuccess: MockInstance<FeedbackStore["add_success"]>;
-  addWarning: MockInstance<FeedbackStore["add_warning"]>;
-} {
+function spyFeedback(): FeedbackSpies {
   const feedbackStore = useFeedbackStore();
   return {
     addSuccess: vi.spyOn(feedbackStore, "add_success"),

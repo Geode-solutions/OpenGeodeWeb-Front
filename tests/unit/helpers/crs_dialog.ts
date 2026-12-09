@@ -1,18 +1,18 @@
 // Third party imports
 import { type Mock, type MockInstance, expect, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
-import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 
 // Local imports
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import CrsDialog from "@ogw_front/components/CrsDialog.vue";
+import { LAMBERT } from "@ogw_tests/unit/helpers/crs";
+import { click } from "@ogw_tests/unit/helpers/dom";
 import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { vuetify } from "@ogw_tests/utils";
 
 const EXPECTED_EVENT_COUNT = 1;
-const CREATED_AT = "2026-01-01T00:00:00.000Z";
 
 const UTM_RESPONSE = {
   crs_name: "EPSG:32631",
@@ -27,22 +27,7 @@ const RESPONSES: Record<string, unknown> = {
 };
 
 type BackStore = ReturnType<typeof useBackStore>;
-
-// The useCrs mocks reset by stubRequests
-interface CrsMocks {
-  followProject: Mock<(...args: unknown[]) => Promise<void>>;
-  changeProjectCrs: Mock<(...args: unknown[]) => Promise<void>>;
-}
-
-const mockItem: DataItem = {
-  data_id: "item-1",
-  geode_id: "00000000-0000-0000-0000-000000000001",
-  name: "Points",
-  geode_object_type: "PointSet3D",
-  viewer_object_type: "mesh",
-  visible: true,
-  created_at: CREATED_AT,
-};
+type CrsMock = Mock<(...args: unknown[]) => Promise<void>>;
 
 function scopeValue(): string | undefined {
   return document.body.querySelector<HTMLInputElement>('[data-testid="crsScope"] input:checked')
@@ -54,59 +39,51 @@ function mockDataItems(items: DataItem[]): void {
   vi.spyOn(useDataStore(), "updateItem").mockResolvedValue(undefined);
 }
 
-// The active crs is UTM (so Convert is offered); assign answers with the given response
-function stubRequests(
-  assignResponse: unknown,
-  crsMocks: CrsMocks,
-): MockInstance<BackStore["request"]> {
-  const responses: Record<string, unknown> = {
-    ...RESPONSES,
-    "opengeodeweb_back/crs/active": UTM_RESPONSE,
-    "opengeodeweb_back/crs/assign_geographic": assignResponse,
-  };
-  const request = vi
-    .spyOn(useBackStore(), "request")
-    .mockImplementation(async ({ schema }, callbacks) => {
-      const response = responses[schema.$id];
-      callbacks?.response_function?.(response);
-      await Promise.resolve();
-      return response;
-    });
-  crsMocks.followProject.mockReset().mockResolvedValue(undefined);
-  crsMocks.changeProjectCrs.mockReset().mockResolvedValue(undefined);
-  return request;
-}
-
-// Assigns the crs, answered with the given plausibility, and returns the warnings shown
-async function assignAnswered(
-  crs: CRS,
-  implausible: boolean,
-): Promise<ReturnType<typeof useFeedbackStore>["feedbacks"]> {
-  vi.spyOn(useDataStore(), "updateItem").mockResolvedValue(undefined);
-  const responses: Record<string, unknown> = {
-    ...RESPONSES,
-    "opengeodeweb_back/crs/assign_geographic": { crs, implausible },
-  };
-  vi.spyOn(useBackStore(), "request").mockImplementation(async ({ schema }, callbacks) => {
+// Answers each back request with the response of its schema
+function answerRequests(responses: Record<string, unknown>): MockInstance<BackStore["request"]> {
+  return vi.spyOn(useBackStore(), "request").mockImplementation(async ({ schema }, callbacks) => {
     const response = responses[schema.$id];
     callbacks?.response_function?.(response);
     await Promise.resolve();
     return response;
   });
+}
+
+// The active crs is UTM (so Convert is offered); assign answers with the given response
+function stubRequests(
+  crsMocks: { followProject: CrsMock; changeProjectCrs: CrsMock },
+  assignResponse: unknown,
+): MockInstance<BackStore["request"]> {
+  const request = answerRequests({
+    ...RESPONSES,
+    "opengeodeweb_back/crs/active": UTM_RESPONSE,
+    "opengeodeweb_back/crs/assign_geographic": assignResponse,
+  });
+  crsMocks.followProject.mockReset().mockResolvedValue(undefined);
+  crsMocks.changeProjectCrs.mockReset().mockResolvedValue(undefined);
+  return request;
+}
+
+// Assigns LAMBERT, answered with the given plausibility, and returns the warnings shown
+async function assignAnswered(
+  itemId: string,
+  implausible: boolean,
+): Promise<ReturnType<typeof useFeedbackStore>["feedbacks"]> {
+  vi.spyOn(useDataStore(), "updateItem").mockResolvedValue(undefined);
+  answerRequests({
+    ...RESPONSES,
+    "opengeodeweb_back/crs/assign_geographic": { crs: LAMBERT, implausible },
+  });
 
   const wrapper = mount(CrsDialog, {
     global: { plugins: [vuetify] },
-    props: { show: true, itemId: mockItem.data_id },
+    props: { show: true, itemId },
     attachTo: document.body,
   });
   await flushPromises();
-  document.body
-    .querySelector('[data-testid="crsSelectorStub"]')
-    ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  click('[data-testid="crsSelectorStub"]');
   await flushPromises();
-  document.body
-    .querySelector('[data-testid="crsAssignButton"]')
-    ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  click('[data-testid="crsAssignButton"]');
   await flushPromises();
 
   // The CRS is assigned anyway: the success feedback still follows
@@ -116,15 +93,4 @@ async function assignAnswered(
   return useFeedbackStore().feedbacks.filter((feedback) => feedback.type === "warning");
 }
 
-export {
-  type CrsMocks,
-  CREATED_AT,
-  EXPECTED_EVENT_COUNT,
-  RESPONSES,
-  UTM_RESPONSE,
-  assignAnswered,
-  mockDataItems,
-  mockItem,
-  scopeValue,
-  stubRequests,
-};
+export { RESPONSES, UTM_RESPONSE, assignAnswered, mockDataItems, scopeValue, stubRequests };

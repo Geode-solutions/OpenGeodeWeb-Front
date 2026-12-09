@@ -1,7 +1,9 @@
-// oxlint-disable vitest/require-mock-type-parameters
+// Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { mountTree, treeItems, treeSelection } from "@ogw_tests/unit/helpers/global_objects";
 import { flushPromises } from "@vue/test-utils";
+
+// Local imports
+import { mountTree, treeItems, treeSelection } from "@ogw_tests/unit/helpers/global_objects";
 import { setBasemapOption } from "@ogw_tests/unit/helpers/basemap_option";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";

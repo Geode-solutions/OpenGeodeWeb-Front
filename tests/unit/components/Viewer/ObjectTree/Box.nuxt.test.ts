@@ -1,5 +1,8 @@
+// Third party imports
 import { describe, expect, test, vi } from "vitest";
-import { mountBox } from "@ogw_tests/unit/helpers/object_tree_box";
+
+// Local imports
+import { mountBox } from "@ogw_tests/unit/helpers/object_tree";
 
 vi.setConfig({ testTimeout: 10_000 });
 

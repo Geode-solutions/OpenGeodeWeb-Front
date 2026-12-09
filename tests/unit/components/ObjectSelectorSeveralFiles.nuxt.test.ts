@@ -1,18 +1,18 @@
-// Not auto-fixable (eslint's sort-imports core rule has no autofixer) and this file's import order doesn't match its syntax-kind-then-alphabetical requirement - left as-is rather than manually reordered across the codebase for a purely cosmetic rule.
-// oxlint-disable eslint/sort-imports
+// Third party imports
 import * as components from "vuetify/components";
 import { describe, expect, test } from "vitest";
 import { flushPromises } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
+// Local imports
 import {
   EXPECTED_LENGTH,
   FIRST_INDEX,
   LOADABLE_SCORE,
-  mockAllowedObjects,
 } from "@ogw_tests/unit/components/ObjectSelectorHelpers";
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import ObjectSelector from "@ogw_front/components/ObjectSelector.vue";
+import { mockAllowedObjects } from "@ogw_tests/unit/helpers/object_selector";
 import { useBackStore } from "@ogw_front/stores/back";
 
 const SECOND_INDEX = 1;

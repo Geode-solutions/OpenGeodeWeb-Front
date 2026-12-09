@@ -1,4 +1,3 @@
-// oxlint-disable vitest/require-mock-type-parameters
 // Third party imports
 import { vi } from "vitest";
 
@@ -6,8 +5,11 @@ import { vi } from "vitest";
 import { mockAs } from "@ogw_tests/utils";
 import type { useDataStore } from "@ogw_front/stores/data";
 
+// A data store whose every item is `item`
 function dataStoreWith(item: Record<string, string>): ReturnType<typeof useDataStore> {
-  return mockAs<ReturnType<typeof useDataStore>>({ item: vi.fn().mockResolvedValue(item) });
+  return mockAs<ReturnType<typeof useDataStore>>({
+    item: vi.fn<() => Promise<Record<string, string>>>().mockResolvedValue(item),
+  });
 }
 
 export { dataStoreWith };

@@ -1,6 +1,5 @@
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { type MockInstance, vi } from "vitest";
-import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -62,17 +61,12 @@ function stubCrsStores(calls: string[]): CrsStubs {
   return { request, focusCameraOnObject };
 }
 
-function epsg(code: string): CRS {
-  return { authority: "EPSG", code, name: `CRS ${code}` };
-}
-
 export {
   type BackRequest,
   type CrsStubs,
   type FocusCamera,
   LAMBERT,
   UTM,
-  epsg,
   item,
   mockCrsItems,
   projectItems,

@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
-import { setupImportWorkflow, stubData } from "@ogw_tests/unit/helpers/import_workflow";
+import { mockImportStores, stubData } from "@ogw_tests/unit/helpers/import_workflow";
 import { importWorkflow } from "@ogw_front/utils/import_workflow";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useCrsStore } from "@ogw_front/stores/crs";
@@ -30,7 +30,7 @@ describe("import workflow crs harmonization", () => {
   });
 
   test("harmonizes the imported data with the project crs read before the import", async () => {
-    const { request } = setupImportWorkflow();
+    const { request } = mockImportStores();
     request.mockResolvedValueOnce({
       data: [{ id: "new", name: "new", viewer_object_type: "mesh" }],
     });
@@ -44,7 +44,7 @@ describe("import workflow crs harmonization", () => {
   });
 
   test("harmonizes what was imported when a file fails", async () => {
-    const { request } = setupImportWorkflow();
+    const { request } = mockImportStores();
     request
       .mockResolvedValueOnce({ data: [{ id: "ok", name: "ok", viewer_object_type: "mesh" }] })
       .mockRejectedValueOnce(new Error("cannot load"));
@@ -61,7 +61,7 @@ describe("import workflow crs harmonization", () => {
   });
 
   test("does nothing without a project crs", async () => {
-    const { request } = setupImportWorkflow();
+    const { request } = mockImportStores();
     request.mockResolvedValueOnce({
       data: [{ id: "new", name: "new", viewer_object_type: "mesh" }],
     });

@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
 
 // Local imports
-import { openTrees } from "@ogw_tests/unit/helpers/treeview";
+import { openTrees } from "@ogw_tests/unit/helpers/model_tree_drag";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useModelTreeDrag } from "@ogw_front/composables/model_tree_drag";
 

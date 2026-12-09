@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
 // Local imports
-import { DISTANCE, VIEW_ANGLE, closeTo, makeCamera } from "@ogw_tests/unit/helpers/zoom_box";
+import { DISTANCE, VIEW_ANGLE, closeTo, makeCamera } from "@ogw_tests/unit/helpers/zoom_box_camera";
 import {
   computeZoomToBoxCamera,
   useHybridViewerZoomBox,

@@ -1,5 +1,3 @@
-// Node imports
-
 // Third party imports
 import { describe, expect, test, vi } from "vitest";
 
@@ -10,7 +8,7 @@ import {
   mockSetFactor,
   mountOpenedPanel,
 } from "@ogw_tests/unit/helpers/factor_filter_panel";
-import { settle } from "@ogw_tests/unit/helpers/timers";
+import { settle } from "@ogw_tests/unit/helpers/settle";
 
 const DATA_ID = "12345678901234567890123456789012";
 const DEBOUNCE_WAIT = 300;

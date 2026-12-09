@@ -8,10 +8,8 @@ import {
   viewerOrientationMarker,
   withViewerMarker,
 } from "@ogw_front/composables/orientation_overlay";
-import {
-  recordingCapture,
-  setOrientationOverlay,
-} from "@ogw_tests/unit/helpers/orientation_overlay";
+import { recordingCapture } from "@ogw_tests/unit/helpers/orientation_marker";
+import { setOrientationOverlay } from "@ogw_tests/unit/helpers/orientation_overlay";
 
 vi.setConfig({ testTimeout: 10_000 });
 

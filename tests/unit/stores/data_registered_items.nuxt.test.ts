@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
-import { addItems, registeredIds } from "@ogw_tests/unit/stores/data_helpers";
+import { addItems, registeredIds } from "@ogw_tests/unit/helpers/data_store";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useViewerStore } from "@ogw_front/stores/viewer";

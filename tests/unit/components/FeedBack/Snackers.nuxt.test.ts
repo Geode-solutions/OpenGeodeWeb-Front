@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 
 // Local imports
-import { findButton, mountSnackers } from "@ogw_tests/unit/helpers/snackers";
+import { findButton, mountSnackers } from "@ogw_tests/unit/helpers/feedback_snackers";
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import FeedBackSnackers from "@ogw_front/components/FeedBack/Snackers.vue";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";

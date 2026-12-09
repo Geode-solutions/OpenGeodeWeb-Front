@@ -1,4 +1,3 @@
-// oxlint-disable vitest/require-mock-type-parameters
 // Third party imports
 import type { VueWrapper } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
@@ -7,22 +6,40 @@ import { vi } from "vitest";
 // Local imports
 import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import GlobalObjects from "@ogw_front/components/Viewer/ObjectTree/Views/GlobalObjects.vue";
+import { LAMBERT } from "@ogw_tests/unit/helpers/crs";
 import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
-const LAMBERT = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
+const MODEL = { id: "a", title: "corbi", viewer_object_type: "model", geode_object_type: "BRep" };
 
 // Exposes the items it gets and lets the test click rows
-const TREE_STUB = {
+const BASEMAP_TREE_STUB = {
   name: "CommonTreeView",
   props: ["items", "selected"],
   emits: ["update:selected", "contextmenu"],
   template: `<div>
     <button data-testid='planRow' @click="$emit('contextmenu', { event: $event, item: { id: 'basemap:plan' } })" />
     <button data-testid='routesEye' @click="$emit('update:selected', [...selected, 'basemap:routes'])" />
+  </div>`,
+};
+
+// Renders the append slot of one model row and lets the test hover it
+const MODEL_TREE_STUB = {
+  name: "CommonTreeView",
+  props: ["items", "selected", "linked"],
+  emits: ["hover:enter", "hover:leave"],
+  setup(): { model: typeof MODEL } {
+    return { model: MODEL };
+  },
+  template: `<div>
+    <button data-testid='modelRow'
+      @mouseenter="$emit('hover:enter', { item: model })"
+      @mouseleave="$emit('hover:leave', { item: model })" />
+    <slot name="append" :item="model" />
   </div>`,
 };
 
@@ -39,16 +56,16 @@ async function mountTree(withCrs: boolean): Promise<VueWrapper> {
   vi.spyOn(useBasemapStore(), "setMaps");
   const dataStyleStore = useDataStyleStore();
   dataStyleStore.setVisibility = mockAs<typeof dataStyleStore.setVisibility>(
-    vi.fn().mockResolvedValue(undefined),
+    vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   );
   const hybridViewerStore = useHybridViewerStore();
   hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(
-    vi.fn().mockResolvedValue(undefined),
+    vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   );
   const wrapper = await mountSuspended(GlobalObjects, {
     global: {
       plugins: [vuetify, pinia],
-      stubs: { CommonTreeView: TREE_STUB, ObjectTreeControls: true },
+      stubs: { CommonTreeView: BASEMAP_TREE_STUB, ObjectTreeControls: true },
     },
   });
   return wrapper;
@@ -62,4 +79,25 @@ function treeSelection(wrapper: VueWrapper): string[] {
   return mockAs<string[]>(wrapper.getComponent({ name: "CommonTreeView" }).props("selected"));
 }
 
-export { mountTree, treeItems, treeSelection };
+async function mountObjects(): Promise<VueWrapper> {
+  const pinia = setupActivePinia();
+  setDataItems([]);
+  const treeviewStore = useTreeviewStore();
+  treeviewStore.addItem("BRep", "corbi", "a", "geode-a", "model");
+  const wrapper = await mountSuspended(GlobalObjects, {
+    global: {
+      plugins: [vuetify, pinia],
+      stubs: { CommonTreeView: MODEL_TREE_STUB, ObjectTreeControls: true },
+    },
+  });
+  return wrapper;
+}
+
+function expandButtonColor(wrapper: VueWrapper): unknown {
+  const button = wrapper
+    .findAllComponents({ name: "VBtn" })
+    .find((btn) => btn.attributes("data-testid") === "expandModelComponentsButton");
+  return button?.props("color");
+}
+
+export { expandButtonColor, mountObjects, mountTree, treeItems, treeSelection };

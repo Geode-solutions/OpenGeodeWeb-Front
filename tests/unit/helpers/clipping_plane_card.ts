@@ -17,7 +17,7 @@ async function mountCard(plane: ClippingPlaneGeometry): Promise<VueWrapper> {
 
 function paste(field: Element, text: string): boolean {
   const event = new Event("paste", { bubbles: true, cancelable: true });
-  Object.defineProperty(event, "clipboardData", { value: { getData: () => text } });
+  Object.defineProperty(event, "clipboardData", { value: { getData: (): string => text } });
   return field.dispatchEvent(event);
 }
 

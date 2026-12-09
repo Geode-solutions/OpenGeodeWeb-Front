@@ -1,4 +1,3 @@
-// oxlint-disable vitest/require-mock-type-parameters
 // Third party imports
 import { describe, expect, test, vi } from "vitest";
 

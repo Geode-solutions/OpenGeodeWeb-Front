@@ -2,7 +2,8 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
-import { component, setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { component } from "@ogw_tests/unit/helpers/data_store";
+import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useDataStore } from "@ogw_front/stores/data";
 

@@ -5,7 +5,7 @@ import { flushPromises } from "@vue/test-utils";
 // Local imports
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-import { mountSelector } from "@ogw_tests/unit/helpers/attribute_selector_colormap";
+import { mountModelAttributeSelector } from "@ogw_tests/unit/helpers/attribute_selector";
 
 const ATTRIBUTES = [
   {
@@ -70,7 +70,7 @@ describe("attributeSelector default colormap", () => {
     "defaults to the implicit colormap for geode_implicit_attribute on %s",
     async (geodeObjectType) => {
       objectTypesById.set("model-1", geodeObjectType);
-      const wrapper = await mountSelector("model-1", "geode_implicit_attribute");
+      const wrapper = await mountModelAttributeSelector("model-1", "geode_implicit_attribute");
 
       expect(wrapper.emitted("update:attributeColorMap")?.at(-1)).toStrictEqual(["implicit"]);
     },
@@ -78,7 +78,7 @@ describe("attributeSelector default colormap", () => {
 
   test("defaults to batlow for other attributes on an implicit model", async () => {
     objectTypesById.set("model-1", "ImplicitStructuralModel");
-    const wrapper = await mountSelector("model-1", "depth");
+    const wrapper = await mountModelAttributeSelector("model-1", "depth");
 
     expect(wrapper.emitted("update:attributeColorMap")?.at(-1)).toStrictEqual(["batlow"]);
   });
@@ -87,7 +87,7 @@ describe("attributeSelector default colormap", () => {
     "defaults to batlow for geode_implicit_attribute on %s",
     async (geodeObjectType) => {
       objectTypesById.set("model-1", geodeObjectType);
-      const wrapper = await mountSelector("model-1", "geode_implicit_attribute");
+      const wrapper = await mountModelAttributeSelector("model-1", "geode_implicit_attribute");
 
       expect(wrapper.emitted("update:attributeColorMap")?.at(-1)).toStrictEqual(["batlow"]);
     },
@@ -95,7 +95,11 @@ describe("attributeSelector default colormap", () => {
 
   test("keeps a custom colormap already stored for geode_implicit_attribute", async () => {
     objectTypesById.set("model-1", "ImplicitStructuralModel");
-    const wrapper = await mountSelector("model-1", "geode_implicit_attribute", "berlin");
+    const wrapper = await mountModelAttributeSelector(
+      "model-1",
+      "geode_implicit_attribute",
+      "berlin",
+    );
 
     expect(wrapper.emitted("update:attributeColorMap")).toBeUndefined();
   });
@@ -103,7 +107,7 @@ describe("attributeSelector default colormap", () => {
   test("defaults to the implicit colormap for a group of implicit models", async () => {
     objectTypesById.set("model-1", "ImplicitCrossSection");
     groupTargets.value = ["model-1", "model-2"];
-    const wrapper = await mountSelector("model-1");
+    const wrapper = await mountModelAttributeSelector("model-1");
 
     await wrapper.setProps({ attributeName: "geode_implicit_attribute" });
     await flushPromises();

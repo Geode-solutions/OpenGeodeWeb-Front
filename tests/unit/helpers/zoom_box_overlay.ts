@@ -10,13 +10,9 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { vuetify } from "@ogw_tests/utils";
 
 const WIDTH = 200;
-
 const HEIGHT = 100;
-
 const PRIMARY_BUTTON = 1;
-
 const OVERLAY = '[data-testid="zoomBoxOverlay"]';
-
 const START: Position = { x: 10, y: 10 };
 
 function pointer(type: string, point: Position, buttons = PRIMARY_BUTTON): PointerEvent {

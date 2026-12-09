@@ -8,7 +8,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import {
   VERTEX_SCHEMAS,
   makeAttribute,
-  mountSelector,
+  mountAttributeSelector,
 } from "@ogw_tests/unit/helpers/attribute_selector";
 import AttributeSelector from "@ogw_front/components/Viewer/Options/AttributeSelector.vue";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
@@ -52,46 +52,46 @@ vi.mock(import("@ogw_front/composables/batch_style") as Promise<unknown>, () => 
 
 describe("attributeSelector time steps", () => {
   test("shows the slider and the current time for a series", async () => {
-    const wrapper = await mountSelector("temperature", 1);
+    const wrapper = await mountAttributeSelector("temperature", 1);
 
     expect(wrapper.find('[data-testid="timeStepSlider"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="timeStepValue"]').text()).toBe("timestep = 1");
   });
 
   test("hides the slider for a non temporal attribute", async () => {
-    const wrapper = await mountSelector("plain");
+    const wrapper = await mountAttributeSelector("plain");
 
     expect(wrapper.find('[data-testid="timeStepSlider"]').exists()).toBe(false);
     expect(wrapper.emitted("update:attributeTimeStep")).toBeUndefined();
   });
 
   test("hides the slider but selects step 0 for a single step series", async () => {
-    const wrapper = await mountSelector("single_step");
+    const wrapper = await mountAttributeSelector("single_step");
 
     expect(wrapper.find('[data-testid="timeStepSlider"]').exists()).toBe(false);
     expect(wrapper.emitted("update:attributeTimeStep")?.at(-1)).toStrictEqual([0]);
   });
 
   test("selects step 0 when a series has no stored step", async () => {
-    const wrapper = await mountSelector("temperature");
+    const wrapper = await mountAttributeSelector("temperature");
 
     expect(wrapper.emitted("update:attributeTimeStep")?.at(-1)).toStrictEqual([0]);
   });
 
   test("brings an out of range step back to 0", async () => {
-    const wrapper = await mountSelector("temperature", OUT_OF_RANGE_STEP);
+    const wrapper = await mountAttributeSelector("temperature", OUT_OF_RANGE_STEP);
 
     expect(wrapper.emitted("update:attributeTimeStep")?.at(-1)).toStrictEqual([0]);
   });
 
   test("keeps a valid stored step when the series is selected", async () => {
-    const wrapper = await mountSelector("temperature", LAST_STEP);
+    const wrapper = await mountAttributeSelector("temperature", LAST_STEP);
 
     expect(wrapper.emitted("update:attributeTimeStep")).toBeUndefined();
   });
 
   test("does not reset the range when the step changes", async () => {
-    const wrapper = await mountSelector("temperature", 0);
+    const wrapper = await mountAttributeSelector("temperature", 0);
     await wrapper.setProps({ attributeTimeStep: LAST_STEP });
     await flushPromises();
 
@@ -99,7 +99,7 @@ describe("attributeSelector time steps", () => {
   });
 
   test("requests the range of the selected attribute when it is unset", async () => {
-    const wrapper = await mountSelector("plain", undefined, [undefined, undefined]);
+    const wrapper = await mountAttributeSelector("plain", undefined, [undefined, undefined]);
 
     expect(wrapper.emitted("update:attributeRange")?.at(-1)).toStrictEqual([
       [RANGE_MIN, RANGE_MAX],

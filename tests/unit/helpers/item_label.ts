@@ -1,14 +1,18 @@
 // Third party imports
+import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import type { VueWrapper } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
 import { LAMBERT, UTM } from "@ogw_tests/unit/helpers/crs";
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
-import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import ItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
 import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
 import { useCrsStore } from "@ogw_front/stores/crs";
+
+const VTooltipStub = {
+  template: '<div><slot name="activator" :props="{}" /><slot /></div>',
+};
 
 function leaf(raw: Record<string, unknown>): DisplayItem {
   return {
@@ -22,12 +26,8 @@ function leaf(raw: Record<string, unknown>): DisplayItem {
   };
 }
 
-const VTooltipStub = {
-  template: '<div><slot name="activator" :props="{}" /><slot /></div>',
-};
-
 // A pinia per row: the crs store reads the data when it is created
-async function mountRow(id: string, showCrs = true): Promise<VueWrapper> {
+async function mountItemLabelRow(id: string, showCrs = true): Promise<VueWrapper> {
   const pinia = setupActivePinia();
   setDataItems([
     { data_id: "a", created_at: "1", crs: LAMBERT },
@@ -42,4 +42,4 @@ async function mountRow(id: string, showCrs = true): Promise<VueWrapper> {
   return wrapper;
 }
 
-export { VTooltipStub, leaf, mountRow };
+export { VTooltipStub, leaf, mountItemLabelRow };

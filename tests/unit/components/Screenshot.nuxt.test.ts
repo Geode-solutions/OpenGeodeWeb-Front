@@ -4,7 +4,7 @@ import { flushPromises } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
-import { mountScreenshot, sizeInput } from "@ogw_tests/unit/helpers/screenshot";
+import { mountScreenshot, sizeInput } from "@ogw_tests/unit/helpers/screenshot_dialog";
 import Screenshot from "@ogw_front/components/Screenshot.vue";
 import { vuetify } from "@ogw_tests/utils";
 

@@ -2,8 +2,11 @@
 import { afterEach, describe, expect, test } from "vitest";
 
 // Local imports
-import { CLOUD_RUN_HOST, setCloudUrlParam } from "@ogw_tests/unit/utils/cloud_helpers";
 import { clearCloudUrlParam, getCloudUrlParam } from "@ogw_front/utils/cloud";
+import { setCloudUrlParam } from "@ogw_tests/unit/helpers/cloud_url";
+
+// CONSTANTS
+const CLOUD_RUN_HOST = "vease-abc123.europe-west1.run.app";
 
 describe("cloud_url query param parsing", () => {
   afterEach(() => {

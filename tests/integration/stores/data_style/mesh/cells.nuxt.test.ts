@@ -23,6 +23,7 @@ const MINIMUM_RANGE = 10;
 const MAXIMUM_RANGE = 20;
 const ALTERNATE_RANGE_MAX = 100;
 const range: [number, number] = [MINIMUM_RANGE, MAXIMUM_RANGE];
+const STORED_CONFIG_MESSAGE = "Expected a defined stored config value";
 const default_vertex_attribute = { name: "points", item: 0, range };
 const default_cell_attribute = { name: "RGB_data", item: 0, range };
 
@@ -189,9 +190,9 @@ describe("mesh cells", () => {
       await dataStyleStore.setMeshCellsVertexAttribute(id, {
         name: "points",
         item: 0,
-        minimum: assertDefined(storedConfig0.minimum),
-        maximum: assertDefined(storedConfig0.maximum),
-        colorMap: assertDefined(storedConfig0.colorMap),
+        minimum: assertDefined(storedConfig0.minimum, STORED_CONFIG_MESSAGE),
+        maximum: assertDefined(storedConfig0.maximum, STORED_CONFIG_MESSAGE),
+        colorMap: assertDefined(storedConfig0.colorMap, STORED_CONFIG_MESSAGE),
       });
 
       expect(dataStyleStore.meshCellsVertexAttributeItem(id)).toBe(0);

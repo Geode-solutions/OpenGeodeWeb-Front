@@ -2,7 +2,7 @@
 import { describe, expect, test, vi } from "vitest";
 
 // Local imports
-import { pending } from "@ogw_tests/unit/helpers/treeview";
+import { pending } from "@ogw_tests/unit/helpers/pending_imports";
 import { withPendingImports } from "@ogw_front/utils/treeview";
 
 vi.setConfig({ testTimeout: 10_000 });

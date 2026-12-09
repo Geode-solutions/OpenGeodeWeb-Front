@@ -9,7 +9,7 @@ import {
   assertIsTestResponse,
   mockRequestBodyText,
   queryString,
-} from "@ogw_tests/unit/helpers/upload_file";
+} from "@ogw_tests/unit/helpers/upload_request";
 import { CHUNK_SIZE_BYTES } from "@ogw_shared/utils/file.js";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useBackStore } from "@ogw_front/stores/back";

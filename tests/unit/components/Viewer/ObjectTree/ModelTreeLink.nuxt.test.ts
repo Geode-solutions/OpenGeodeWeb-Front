@@ -1,7 +1,9 @@
-// oxlint-disable vitest/require-mock-type-parameters
+// Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { expandButtonColor, mountObjects } from "@ogw_tests/unit/helpers/model_tree_link";
 import { flushPromises } from "@vue/test-utils";
+
+// Local imports
+import { expandButtonColor, mountObjects } from "@ogw_tests/unit/helpers/global_objects";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 vi.setConfig({ testTimeout: 10_000 });

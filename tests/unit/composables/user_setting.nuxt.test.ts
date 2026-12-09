@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { defineUserSetting, useUserSetting } from "@ogw_front/composables/user_setting";
 import { nextTick, reactive } from "vue";
-import { mockDesktop } from "@ogw_tests/unit/helpers/user_setting";
+import { mockDesktop } from "@ogw_tests/unit/helpers/desktop_settings";
 import { z } from "zod";
 
 vi.setConfig({ testTimeout: 10_000 });

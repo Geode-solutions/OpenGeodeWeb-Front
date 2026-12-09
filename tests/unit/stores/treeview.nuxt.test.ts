@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, expectTypeOf, test } from "vitest";
 
 // Local imports
-import { openedView, sortByTitle } from "@ogw_tests/unit/helpers/treeview";
+import { openedView, sortByTitle } from "@ogw_tests/unit/helpers/treeview_store";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 

@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 
 // Local imports
-import { openSearch } from "@ogw_tests/unit/helpers/object_tree_controls";
+import { openSearch } from "@ogw_tests/unit/helpers/object_tree";
 
 describe("object tree toolbar search", () => {
   test("the search field takes the focus as it shows", async () => {

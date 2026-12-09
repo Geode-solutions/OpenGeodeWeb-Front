@@ -7,7 +7,7 @@ import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/
 import { Status } from "@ogw_front/utils/status";
 import { assertDefined } from "@ogw_tests/utils";
 import { cleanupBackend } from "@ogw_server/utils/cleanup";
-import { sleep } from "@ogw_tests/integration/helpers/utils";
+import { sleep } from "@ogw_tests/integration/helpers/timing";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";

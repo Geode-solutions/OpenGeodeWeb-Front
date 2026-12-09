@@ -1,4 +1,3 @@
-// oxlint-disable vitest/require-mock-type-parameters
 // Third party imports
 import { type Mock, vi } from "vitest";
 
@@ -10,40 +9,47 @@ import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
-function setupImportWorkflow(): {
+type AnyCall = (...args: unknown[]) => unknown;
+
+interface ImportStoreMocks {
   calls: string[];
   request: Mock;
   applyDefaultStyle: Mock;
   addDataStyle: Mock;
   remoteRender: Mock;
   addHybridItem: Mock;
-} {
+}
+
+// Mocks the stores an import goes through; `calls` records the order of their side effects
+function mockImportStores(): ImportStoreMocks {
   const calls: string[] = [];
   const backStore = useBackStore();
   const dataStore = useDataStore();
   const dataStyleStore = useDataStyleStore();
   const hybridViewerStore = useHybridViewerStore();
-  const request = vi.fn().mockResolvedValue({ id: "brep_id", viewer_object_type: "model" });
-  const applyDefaultStyle = vi.fn().mockImplementation(() => {
+  const request = vi
+    .fn<AnyCall>()
+    .mockResolvedValue({ id: "brep_id", viewer_object_type: "model" });
+  const applyDefaultStyle = vi.fn<AnyCall>().mockImplementation(() => {
     calls.push("style");
     return [];
   });
-  const addDataStyle = vi.fn();
-  const remoteRender = vi.fn();
-  const addHybridItem = vi.fn().mockImplementation(() => {
+  const addDataStyle = vi.fn<AnyCall>();
+  const remoteRender = vi.fn<AnyCall>();
+  const addHybridItem = vi.fn<AnyCall>().mockImplementation(() => {
     calls.push("hybrid");
   });
   backStore.request = mockAs<typeof backStore.request>(request);
   dataStore.item = mockAs<typeof dataStore.item>(
-    vi.fn().mockResolvedValue({ id: "brep_id", name: "cube" }),
+    vi.fn<AnyCall>().mockResolvedValue({ id: "brep_id", name: "cube" }),
   );
   dataStore.deregisterObject = mockAs<typeof dataStore.deregisterObject>(
-    vi.fn().mockImplementation(() => {
+    vi.fn<AnyCall>().mockImplementation(() => {
       calls.push("deregister");
     }),
   );
   dataStore.registerObject = mockAs<typeof dataStore.registerObject>(
-    vi.fn().mockImplementation(() => {
+    vi.fn<AnyCall>().mockImplementation(() => {
       calls.push("register");
     }),
   );
@@ -55,37 +61,43 @@ function setupImportWorkflow(): {
   return { calls, request, applyDefaultStyle, addDataStyle, remoteRender, addHybridItem };
 }
 
+// The data store answers `existing` before the import, then `all`
 function stubData(existing: string[], all: string[]): void {
   const dataStore = useDataStore();
-  dataStore.addItem = mockAs<typeof dataStore.addItem>(vi.fn().mockResolvedValue(undefined));
+  dataStore.addItem = mockAs<typeof dataStore.addItem>(
+    vi.fn<AnyCall>().mockResolvedValue(undefined),
+  );
   dataStore.fetchIsViewable = mockAs<typeof dataStore.fetchIsViewable>(
-    vi.fn().mockResolvedValue(false),
+    vi.fn<AnyCall>().mockResolvedValue(false),
   );
   dataStore.allItems = mockAs<typeof dataStore.allItems>(
     vi
-      .fn()
-      .mockResolvedValueOnce(existing.map((dataId) => ({ data_id: dataId })))
-      .mockResolvedValue(all.map((dataId) => ({ data_id: dataId }))),
+      .fn<AnyCall>()
+      .mockResolvedValueOnce(existing.map((data_id) => ({ data_id })))
+      .mockResolvedValue(all.map((data_id) => ({ data_id }))),
   );
 }
 
-const SURFACE = { id: "surface", name: "surface", viewer_object_type: "mesh" };
-
-function setupImportTree(): { request: Mock; addHybridItem: Mock } {
+// Mocks the stores a file import goes through, the back answering with `answer`
+function mockFileImportStores(answer: unknown): { request: Mock; addHybridItem: Mock } {
   const backStore = useBackStore();
   const dataStore = useDataStore();
   const dataStyleStore = useDataStyleStore();
   const hybridViewerStore = useHybridViewerStore();
-  const request = vi.fn().mockResolvedValue({ data: [SURFACE] });
-  const addHybridItem = vi.fn();
+  const request = vi.fn<AnyCall>().mockResolvedValue(answer);
+  const addHybridItem = vi.fn<AnyCall>();
   backStore.request = mockAs<typeof backStore.request>(request);
-  dataStore.addItem = mockAs<typeof dataStore.addItem>(vi.fn().mockResolvedValue(undefined));
-  dataStore.fetchIsViewable = mockAs<typeof dataStore.fetchIsViewable>(
-    vi.fn().mockResolvedValue(true),
+  dataStore.addItem = mockAs<typeof dataStore.addItem>(
+    vi.fn<AnyCall>().mockResolvedValue(undefined),
   );
-  dataStore.registerObject = mockAs<typeof dataStore.registerObject>(vi.fn());
-  dataStyleStore.addDataStyle = mockAs<typeof dataStyleStore.addDataStyle>(vi.fn());
-  dataStyleStore.applyDefaultStyle = mockAs<typeof dataStyleStore.applyDefaultStyle>(vi.fn());
+  dataStore.fetchIsViewable = mockAs<typeof dataStore.fetchIsViewable>(
+    vi.fn<AnyCall>().mockResolvedValue(true),
+  );
+  dataStore.registerObject = mockAs<typeof dataStore.registerObject>(vi.fn<AnyCall>());
+  dataStyleStore.addDataStyle = mockAs<typeof dataStyleStore.addDataStyle>(vi.fn<AnyCall>());
+  dataStyleStore.applyDefaultStyle = mockAs<typeof dataStyleStore.applyDefaultStyle>(
+    vi.fn<AnyCall>(),
+  );
   hybridViewerStore.addItem = mockAs<typeof hybridViewerStore.addItem>(addHybridItem);
   return { request, addHybridItem };
 }
@@ -96,4 +108,5 @@ function isLoading(dataId: string): boolean | undefined {
     .find((child) => child.id === dataId)?.loading;
 }
 
-export { SURFACE, isLoading, setupImportTree, setupImportWorkflow, stubData };
+export { isLoading, mockFileImportStores, mockImportStores, stubData };
+export type { ImportStoreMocks };
