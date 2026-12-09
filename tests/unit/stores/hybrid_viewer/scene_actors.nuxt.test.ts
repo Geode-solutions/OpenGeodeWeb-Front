@@ -203,4 +203,22 @@ describe("hybrid scene actors", () => {
       (FIRST_TOP * EXPLODED_TOP) / SECOND_TOP,
     ]);
   });
+
+  test("a rebuild with nothing to draw removes the previous actor", async () => {
+    vi.mocked(entrySourcesOf)
+      .mockResolvedValueOnce({
+        lightViewables: { [DATA_ID]: lightViewableAlongZ([0, FIRST_TOP]) },
+        hidden: new Set(),
+        isModel: false,
+        types: {},
+      })
+      .mockResolvedValueOnce({ lightViewables: {}, hidden: new Set(), isModel: false, types: {} });
+    const scene = useHybridViewerScene();
+    await scene.addItem(DATA_ID);
+
+    await scene.addItem(DATA_ID);
+
+    expect(scene.hybridDb[DATA_ID]).toBeUndefined();
+    expect(renderer.getActors()).toHaveLength(0);
+  });
 });

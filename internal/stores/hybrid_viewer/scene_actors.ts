@@ -42,6 +42,23 @@ function replaceActor(
   }
 }
 
+// The actor of a data leaves the scene, and its entry the light view
+function dropEntry(dataId: DataId): void {
+  const hybridDb = useHybridDb();
+  const entry = hybridDb[dataId];
+  if (!entry) {
+    return;
+  }
+  const { genericRenderWindow } = useHybridViewerCore();
+  const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
+  renderer.removeActor(entry.actor);
+  if (entry.pointsOverlay) {
+    renderer.removeActor(entry.pointsOverlay.actor);
+  }
+  requireRenderWindow(genericRenderWindow).getRenderWindow().render();
+  Reflect.deleteProperty(hybridDb, dataId);
+}
+
 interface AddOptions {
   // Read once the geometry is loaded, so a z-scaling set meanwhile applies
   zScale: Readonly<Ref<ZScale>>;
@@ -64,7 +81,9 @@ async function addSceneActor(
   if (sceneGenerations.get(dataId) !== generation) {
     return;
   }
+  // Nothing to draw any more, e.g. a CRS change leaving no geometry: the previous actor goes
   if (Object.keys(sources.lightViewables).length === 0) {
+    dropEntry(dataId);
     return;
   }
   const previous = hybridDb[dataId];
@@ -89,22 +108,9 @@ async function refineSceneActor(dataId: DataId, zScale: Readonly<Ref<ZScale>>): 
 }
 
 function removeItem(dataId: DataId): void {
-  const { genericRenderWindow } = useHybridViewerCore();
-  const hybridDb = useHybridDb();
   nextGeneration(dataId);
   cancelRefine(dataId);
-  if (!hybridDb[dataId]) {
-    return;
-  }
-  const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
-  renderer.removeActor(hybridDb[dataId].actor);
-  const { pointsOverlay } = hybridDb[dataId];
-  if (pointsOverlay) {
-    renderer.removeActor(pointsOverlay.actor);
-  }
-  const renderWindow = requireRenderWindow(genericRenderWindow).getRenderWindow();
-  renderWindow.render();
-  Reflect.deleteProperty(hybridDb, dataId);
+  dropEntry(dataId);
 }
 
 function setVisibility(dataId: DataId, visibility: Visibility): void {
