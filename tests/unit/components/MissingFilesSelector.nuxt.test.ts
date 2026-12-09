@@ -17,16 +17,13 @@ import MissingFilesSelector from "@ogw_front/components/MissingFilesSelector.vue
 import { useBackStore } from "@ogw_front/stores/back";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { uploadPath } from "@ogw_front/utils/upload_path";
+import { missing } from "@ogw_tests/unit/helpers/file_entries";
 
 const EXPECTED_LENGTH = 1;
 const FIRST_INDEX = 0;
 const SECOND_INDEX = 1;
 
 const upload_file_schema = schemas.opengeodeweb_back.upload_file;
-
-function missing(files: string[]): object {
-  return { has_missing_files: files.length > 0, mandatory_files: files, additional_files: [] };
-}
 
 describe("missing files selector", () => {
   const pinia = setupActivePinia();

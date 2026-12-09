@@ -1,19 +1,19 @@
 // Not auto-fixable (eslint's sort-imports core rule has no autofixer) and this file's import order doesn't match its syntax-kind-then-alphabetical requirement - left as-is rather than manually reordered across the codebase for a purely cosmetic rule.
 // oxlint-disable eslint/sort-imports
 import * as components from "vuetify/components";
-import { describe, expect, test, vi } from "vitest";
-import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { describe, expect, test } from "vitest";
 import { flushPromises } from "@vue/test-utils";
+import { mountSuspended } from "@nuxt/test-utils/runtime";
 
-import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
-import ObjectSelector from "@ogw_front/components/ObjectSelector.vue";
-import { useBackStore } from "@ogw_front/stores/back";
 import {
   EXPECTED_LENGTH,
   FIRST_INDEX,
   LOADABLE_SCORE,
-  type AllowedObjectsResponse,
+  mockAllowedObjects,
 } from "@ogw_tests/unit/components/ObjectSelectorHelpers";
+import { setupActivePinia, vuetify } from "@ogw_tests/utils";
+import ObjectSelector from "@ogw_front/components/ObjectSelector.vue";
+import { useBackStore } from "@ogw_front/stores/back";
 
 const SECOND_INDEX = 1;
 const LESS_LOADABLE_SCORE = 0.5;
@@ -23,18 +23,9 @@ describe("object selector", () => {
   const backStore = useBackStore();
   (backStore as { base_url: string }).base_url = "/";
 
-  function mockAllowedObjects(byFile: Record<string, AllowedObjectsResponse>): void {
-    backStore.request = mockAs<typeof backStore.request>(
-      vi.fn(async ({ params }: { params: { filename: string } }) => {
-        await Promise.resolve();
-        return byFile[params.filename] ?? { allowed_objects: {}, objects_to_load: [] };
-      }),
-    );
-  }
-
   describe("several files", () => {
     test("files with different types are resolved without user input", async () => {
-      mockAllowedObjects({
+      mockAllowedObjects(backStore, {
         "mesh.vtu": {
           allowed_objects: { TetrahedralSolid3D: { is_loadable: LOADABLE_SCORE } },
           objects_to_load: ["TetrahedralSolid3D"],
@@ -63,7 +54,7 @@ describe("object selector", () => {
         BRep: { is_loadable: LOADABLE_SCORE },
         StructuralModel: { is_loadable: LOADABLE_SCORE },
       };
-      mockAllowedObjects({
+      mockAllowedObjects(backStore, {
         "a.og_brep": { allowed_objects: ambiguous, objects_to_load: [] },
         "b.og_brep": { allowed_objects: ambiguous, objects_to_load: [] },
         "mesh.vtu": {
@@ -94,7 +85,7 @@ describe("object selector", () => {
     });
 
     test("unsupported files are skipped and the others can still be imported", async () => {
-      mockAllowedObjects({
+      mockAllowedObjects(backStore, {
         "mesh.vtu": {
           allowed_objects: { TetrahedralSolid3D: { is_loadable: LOADABLE_SCORE } },
           objects_to_load: ["TetrahedralSolid3D"],
@@ -119,7 +110,7 @@ describe("object selector", () => {
     });
 
     test("ambiguous files without a common type get one choice per group", async () => {
-      mockAllowedObjects({
+      mockAllowedObjects(backStore, {
         "a.vtp": {
           allowed_objects: {
             PolygonalSurface3D: { is_loadable: LOADABLE_SCORE },
@@ -153,7 +144,7 @@ describe("object selector", () => {
     });
 
     test("a mixed file shows one chip per content next to a skipped file", async () => {
-      mockAllowedObjects({
+      mockAllowedObjects(backStore, {
         "mesh.vtu": {
           allowed_objects: {
             TriangulatedSurface3D: { is_loadable: LOADABLE_SCORE, loadable_family: "SurfaceMesh" },
@@ -190,7 +181,7 @@ describe("object selector", () => {
         },
         objects_to_load: [],
       };
-      mockAllowedObjects({ "a.vtu": tie, "b.vtu": tie });
+      mockAllowedObjects(backStore, { "a.vtu": tie, "b.vtu": tie });
       const wrapper = await mountSuspended(ObjectSelector, {
         global: { plugins: [vuetify, pinia] },
         props: { filenames: ["a.vtu", "b.vtu"] },

@@ -1,39 +1,16 @@
 // oxlint-disable vitest/require-mock-type-parameters
-import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import { describe, expect, test, vi } from "vitest";
-import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
-import type { Component } from "vue";
 import CropOptions from "@ogw_front/components/Viewer/Basemap/CropOptions.vue";
 import OpacityOptions from "@ogw_front/components/Viewer/Basemap/OpacityOptions.vue";
-import { mountSuspended } from "@nuxt/test-utils/runtime";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { flushPromises } from "@vue/test-utils";
+import { mountOptions } from "@ogw_tests/unit/helpers/basemap_options";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-const ROUTES_OPACITY = 0.4;
 const ROUTES_PERCENT = 40;
 const NEW_PERCENT = 70;
 const NEW_OPACITY = 0.7;
-
-// The circular item only shows its options once opened: the stub always shows them
-const MENU_ITEM_STUB = { template: "<div><slot name='options' /></div>" };
-
-async function mountOptions(component: Component, id: string): Promise<VueWrapper> {
-  const pinia = setupActivePinia();
-  setDataItems([]);
-  const basemapStore = useBasemapStore();
-  basemapStore.setOpacity = mockAs<typeof basemapStore.setOpacity>(
-    vi.fn().mockResolvedValue(undefined),
-  );
-  basemapStore.setCrop = mockAs<typeof basemapStore.setCrop>(vi.fn().mockResolvedValue(undefined));
-  basemapStore.opacities = { satellite: 1, plan: 1, geology: 1, routes: ROUTES_OPACITY };
-  const wrapper = await mountSuspended(component, {
-    props: { dataId: id, index: 0 },
-    global: { plugins: [vuetify, pinia], stubs: { ViewerContextMenuItem: MENU_ITEM_STUB } },
-  });
-  return wrapper;
-}
 
 describe("basemap context menus", () => {
   test("the opacity of a map follows its own value, in percent", async () => {

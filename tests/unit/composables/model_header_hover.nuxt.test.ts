@@ -1,10 +1,11 @@
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
-import { effectScope } from "vue";
 import { flushPromises } from "@vue/test-utils";
 
 // Local imports
+import { lastVisibility } from "@ogw_tests/unit/helpers/model_header_hover";
+import { mount } from "@ogw_tests/unit/helpers/composable_mount";
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useModelHeaderHover } from "@ogw_front/composables/model_header_hover";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
@@ -23,25 +24,6 @@ vi.mock(import("@ogw_front/stores/data") as Promise<unknown>, () => ({
   }),
 }));
 
-// Runs a composable in its own scope, as a component would: stop() unmounts it
-function mount<Result>(setup: () => Result): { result: Result; stop: () => void } {
-  const scope = effectScope();
-  const result = scope.run(setup);
-  if (result === undefined) {
-    throw new Error("setup returned nothing");
-  }
-  return {
-    result,
-    stop: (): void => {
-      scope.stop();
-    },
-  };
-}
-
-function lastVisibility(): unknown {
-  return request.mock.calls.at(-1)?.[0].params.visibility;
-}
-
 describe("model header hover", () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -58,13 +40,13 @@ describe("model header hover", () => {
     await vi.advanceTimersByTimeAsync(HOVER_DELAY);
     await flushPromises();
 
-    expect(lastVisibility()).toBe(true);
+    expect(lastVisibility(request)).toBe(true);
 
     treeviewStore.closeView("a");
     await flushPromises();
 
     expect(treeviewStore.hoveredModelId).toBeUndefined();
-    expect(lastVisibility()).toBe(false);
+    expect(lastVisibility(request)).toBe(false);
 
     scope.stop();
   });
@@ -95,12 +77,12 @@ describe("model header hover", () => {
     onHoverEnter("a", [2], "model", true);
     await flushPromises();
 
-    expect(lastVisibility()).toBe(true);
+    expect(lastVisibility(request)).toBe(true);
 
     treeviewStore.closeView("a");
     await flushPromises();
 
-    expect(lastVisibility()).toBe(false);
+    expect(lastVisibility(request)).toBe(false);
 
     rowsTree.stop();
     scope.stop();
@@ -119,7 +101,7 @@ describe("model header hover", () => {
     treeviewStore.closeView("b");
     await flushPromises();
 
-    expect(lastVisibility()).toBe(true);
+    expect(lastVisibility(request)).toBe(true);
     expect(treeviewStore.hoveredModelId).toBe("a");
 
     scope.stop();
@@ -131,11 +113,11 @@ describe("model header hover", () => {
     onHoverEnter("a", [2], "model", true);
     await flushPromises();
 
-    expect(lastVisibility()).toBe(true);
+    expect(lastVisibility(request)).toBe(true);
 
     scope.stop();
     await flushPromises();
 
-    expect(lastVisibility()).toBe(false);
+    expect(lastVisibility(request)).toBe(false);
   });
 });

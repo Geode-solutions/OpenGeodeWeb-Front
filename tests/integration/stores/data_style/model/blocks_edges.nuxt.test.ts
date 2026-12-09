@@ -4,6 +4,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 // Local imports
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
+import { firstElement, sleep } from "@ogw_tests/integration/helpers/utils";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import { Status } from "@ogw_front/utils/status";
 import { assertNonEmpty } from "@ogw_tests/utils";
@@ -22,21 +23,6 @@ const EDGES_WIDTH = 5;
 const MINIMUM_RANGE = 10;
 const MAXIMUM_RANGE = 20;
 const TEST_TIMEOUT_MS = 15_000;
-
-async function sleep(milliseconds: number): Promise<void> {
-  // oxlint-disable-next-line promise/avoid-new
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, milliseconds);
-  });
-}
-
-function firstElement<Item>(array: readonly Item[]): Item {
-  const [element] = array;
-  if (element === undefined) {
-    throw new Error("Expected array to contain at least one element");
-  }
-  return element;
-}
 
 let id = "";
 let projectFolderPath = "";

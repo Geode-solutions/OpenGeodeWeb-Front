@@ -1,24 +1,11 @@
 // Third party imports
-import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import { describe, expect, test } from "vitest";
-import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { flushPromises } from "@vue/test-utils";
 
 // Local imports
-import AttributeRangeSelector from "@ogw_front/components/Viewer/Options/AttributeRangeSelector.vue";
-import { vuetify } from "@ogw_tests/utils";
+import { MINIMUM, mountSelector } from "@ogw_tests/unit/helpers/attribute_range_selector";
 
-const MINIMUM = 0;
-const MAXIMUM = 10;
 const SCIENTIFIC_VALUE = 1.5e7;
-
-async function mountSelector(): Promise<VueWrapper> {
-  const wrapper = await mountSuspended(AttributeRangeSelector, {
-    global: { plugins: [vuetify] },
-    props: { minimum: MINIMUM, maximum: MAXIMUM },
-  });
-  await flushPromises();
-  return wrapper;
-}
 
 describe("attributeRangeSelector", () => {
   test("accepts scientific notation on enter", async () => {

@@ -9,6 +9,7 @@ import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import { Status } from "@ogw_front/utils/status";
 import { cleanupBackend } from "@ogw_server/utils/cleanup";
+import { sleep } from "@ogw_tests/integration/helpers/utils";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -20,13 +21,6 @@ const geode_object = "BRep";
 const SLEEP_MS = 200;
 const MINIMUM_RANGE = 10;
 const MAXIMUM_RANGE = 20;
-
-async function sleep(milliseconds: number): Promise<void> {
-  // oxlint-disable-next-line promise/avoid-new
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, milliseconds);
-  });
-}
 
 let id = "";
 let projectFolderPath = "";

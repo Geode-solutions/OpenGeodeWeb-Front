@@ -1,36 +1,25 @@
 // Third party imports
-import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import { describe, expect, test, vi } from "vitest";
-import type { AttributeRange } from "@ogw_front/types/attribute";
 import type { VNode } from "vue";
+import { flushPromises } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
+import {
+  VERTEX_SCHEMAS,
+  makeAttribute,
+  mountSelector,
+} from "@ogw_tests/unit/helpers/attribute_selector";
 import AttributeSelector from "@ogw_front/components/Viewer/Options/AttributeSelector.vue";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
-import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { vuetify } from "@ogw_tests/utils";
 
-const ATTRIBUTE_RANGE: AttributeRange = [0, 1];
-const VERTEX_SCHEMAS = {
-  names: back_schemas.opengeodeweb_back.vertex_attribute_names,
-  range: back_schemas.opengeodeweb_back.vertex_attribute_range,
-};
 const OUT_OF_RANGE_STEP = 5;
 const LAST_STEP = 2;
 const HALF = 0.5;
 const RANGE_MIN = 2;
 const RANGE_MAX = 3;
-
-function makeAttribute(attribute_name: string, time_steps: number[]): Record<string, unknown> {
-  return {
-    attribute_name,
-    attribute_id: attribute_name,
-    nb_items: 1,
-    time_steps,
-  };
-}
 
 type BackRequest = (
   request: { schema: { $id: string } },
@@ -60,28 +49,6 @@ vi.mock(import("@ogw_front/stores/back") as Promise<unknown>, () => ({
 vi.mock(import("@ogw_front/composables/batch_style") as Promise<unknown>, () => ({
   useBatchGroup: (): Ref<undefined> => ref<undefined>(undefined),
 }));
-
-async function mountSelector(
-  attributeName: string,
-  attributeTimeStep?: number,
-  attributeRange: AttributeRange = ATTRIBUTE_RANGE,
-): Promise<VueWrapper> {
-  const wrapper = await mountSuspended(AttributeSelector, {
-    global: { plugins: [vuetify] },
-    props: {
-      dataId: "id",
-      componentIds: undefined,
-      schemas: VERTEX_SCHEMAS,
-      attributeName,
-      attributeItem: 0,
-      attributeRange,
-      attributeColorMap: "batlow",
-      attributeTimeStep,
-    },
-  });
-  await flushPromises();
-  return wrapper;
-}
 
 describe("attributeSelector time steps", () => {
   test("shows the slider and the current time for a series", async () => {

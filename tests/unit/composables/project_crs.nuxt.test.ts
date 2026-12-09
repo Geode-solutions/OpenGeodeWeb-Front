@@ -1,10 +1,11 @@
-import { type DataItem, useDataStore } from "@ogw_front/stores/data";
-import { type FeedbackAction, useFeedbackStore } from "@ogw_front/stores/feedback";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { dataItem, setItems, spyFeedback } from "@ogw_tests/unit/helpers/project_crs";
 import type { AssignResponse } from "@ogw_front/composables/crs_assign";
+import type { FeedbackAction } from "@ogw_front/stores/feedback";
 import { setupActivePinia } from "@ogw_tests/utils";
 import type { useCrs } from "@ogw_front/composables/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
+import { useDataStore } from "@ogw_front/stores/data";
 import { useProjectCrs } from "@ogw_front/composables/project_crs";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -21,24 +22,6 @@ vi.mock(import("@ogw_front/composables/crs"), () => ({
 
 const LAMBERT = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
 const UTM = { authority: "EPSG", code: "32631", name: "WGS 84 / UTM zone 31N" };
-
-function dataItem(id: string, created_at: string, crs?: typeof LAMBERT): DataItem {
-  // oxlint-disable-next-line no-unsafe-type-assertion -- minimal item, only fields read by useProjectCrs.
-  return { data_id: id, name: id, created_at, ...(crs !== undefined && { crs }) } as DataItem;
-}
-
-function setItems(items: DataItem[]): void {
-  vi.spyOn(useDataStore(), "allItems").mockResolvedValue(items);
-}
-
-// oxlint-disable-next-line typescript/explicit-function-return-type -- spy types are inferred from the store.
-function spyFeedback() {
-  const feedbackStore = useFeedbackStore();
-  return {
-    addSuccess: vi.spyOn(feedbackStore, "add_success"),
-    addWarning: vi.spyOn(feedbackStore, "add_warning"),
-  };
-}
 
 describe("useProjectCrs composable", () => {
   beforeEach(() => {

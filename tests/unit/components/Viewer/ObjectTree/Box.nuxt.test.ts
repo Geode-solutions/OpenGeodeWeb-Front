@@ -1,19 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
-import { setupActivePinia, vuetify } from "@ogw_tests/utils";
-import Box from "@ogw_front/components/Viewer/ObjectTree/Box.vue";
-import type { VueWrapper } from "@vue/test-utils";
-import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { mountBox } from "@ogw_tests/unit/helpers/object_tree_box";
 
 vi.setConfig({ testTimeout: 10_000 });
-
-async function mountBox(props: Record<string, unknown>): Promise<VueWrapper> {
-  const pinia = setupActivePinia();
-  const wrapper = await mountSuspended(Box, {
-    props: { title: "corbi", ...props },
-    global: { plugins: [vuetify, pinia] },
-  });
-  return wrapper;
-}
 
 describe("model tree box", () => {
   test("shows its color stripe, highlighted on demand", async () => {

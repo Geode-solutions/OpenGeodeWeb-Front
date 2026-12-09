@@ -7,6 +7,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import type { ThresholdAttribute } from "@ogw_internal/stores/hybrid_viewer/filters";
 import ThresholdCard from "@ogw_front/components/ThresholdCard.vue";
 import ThresholdFilter from "@ogw_front/components/ThresholdFilter.vue";
+import { settle } from "@ogw_tests/unit/helpers/timers";
 import { vuetify } from "@ogw_tests/utils";
 
 const DEBOUNCE_WAIT = 200;
@@ -52,14 +53,6 @@ vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, async () 
   };
 });
 
-async function settle(): Promise<void> {
-  // oxlint-disable-next-line promise/avoid-new
-  await new Promise((resolve) => {
-    setTimeout(resolve, DEBOUNCE_WAIT);
-  });
-  await flushPromises();
-}
-
 describe("thresholdFilter time steps", () => {
   test("applies the threshold again on the new array when the stored step changes", async () => {
     const wrapper = await mountSuspended(ThresholdFilter, {
@@ -75,7 +68,7 @@ describe("thresholdFilter time steps", () => {
     cardState.selectedSourceIndex = 0;
     await flushPromises();
     cardState.attributeName = "temp";
-    await settle();
+    await settle(DEBOUNCE_WAIT);
 
     expect(setThreshold).toHaveBeenLastCalledWith(
       ["id"],
@@ -83,7 +76,7 @@ describe("thresholdFilter time steps", () => {
     );
 
     timeStep.value = LAST_STEP;
-    await settle();
+    await settle(DEBOUNCE_WAIT);
 
     expect(setThreshold).toHaveBeenLastCalledWith(
       ["id"],
@@ -105,7 +98,7 @@ describe("thresholdFilter time steps", () => {
     cardState.selectedSourceIndex = 0;
     await flushPromises();
     cardState.attributeName = "temp";
-    await settle();
+    await settle(DEBOUNCE_WAIT);
 
     await wrapper.setProps({ show: false });
     await wrapper.setProps({ show: true });

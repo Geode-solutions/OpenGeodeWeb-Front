@@ -17,14 +17,10 @@ const ENTRY = {
 };
 const CRS_LIST = [ENTRY];
 
-function mockItems(items: DataItem[]): void {
-  setDataItems(items);
-}
-
 describe("crs store", () => {
   beforeEach(() => {
     setupActivePinia();
-    mockItems([]);
+    setDataItems([]);
   });
 
   test("loads the geographic list once, whatever the object type", async () => {
@@ -116,7 +112,7 @@ describe("project crs", () => {
   });
 
   test("follows when every georeferenced data is in one crs", async () => {
-    mockItems([]);
+    setDataItems([]);
     const crsStore = useCrsStore();
     setDataItems([{ data_id: "a", created_at: "1", crs: LAMBERT }]);
     await nextTick();
@@ -144,7 +140,7 @@ describe("project crs", () => {
   });
 
   test("an imported project crs is kept while the data are mixed", async () => {
-    mockItems(
+    setDataItems(
       mockAs<DataItem[]>([
         { data_id: "a", created_at: "1", crs: LAMBERT },
         { data_id: "b", created_at: "2", crs: UTM },
@@ -158,7 +154,7 @@ describe("project crs", () => {
   });
 
   test("lists the data in another crs than the project", () => {
-    mockItems(
+    setDataItems(
       mockAs<DataItem[]>([
         { data_id: "a", created_at: "1", crs: LAMBERT },
         { data_id: "b", created_at: "2", crs: UTM },
@@ -175,7 +171,7 @@ describe("project crs", () => {
   });
 
   test("is exported and imported with the project", () => {
-    mockItems(mockAs<DataItem[]>([{ data_id: "a", created_at: "1", crs: LAMBERT }]));
+    setDataItems(mockAs<DataItem[]>([{ data_id: "a", created_at: "1", crs: LAMBERT }]));
     const crsStore = useCrsStore();
     crsStore.setProjectCrs(UTM);
 
@@ -191,7 +187,7 @@ describe("project crs", () => {
   });
 
   test("a project saved without it takes the crs of its oldest georeferenced data", () => {
-    mockItems(
+    setDataItems(
       mockAs<DataItem[]>([
         { data_id: "b", created_at: "2", crs: UTM },
         { data_id: "a", created_at: "1", crs: LAMBERT },
@@ -205,7 +201,7 @@ describe("project crs", () => {
   });
 
   test("forwards a project crs edit request until it is cleared", () => {
-    mockItems([]);
+    setDataItems([]);
     const crsStore = useCrsStore();
     crsStore.requestProjectCrsEdit();
 

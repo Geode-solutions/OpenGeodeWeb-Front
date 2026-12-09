@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
+import { epsg } from "@ogw_tests/unit/helpers/crs";
 import { nextTick } from "vue";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useCrsShortlist } from "@ogw_front/composables/crs_shortlist";
@@ -12,10 +13,6 @@ const LAMBERT = {
   name: "RGF93 v1 / Lambert-93",
 };
 const UTM = { authority: "EPSG", code: "32631", name: "WGS 84 / UTM zone 31N" };
-
-function epsg(code: string): CRS {
-  return { authority: "EPSG", code, name: `CRS ${code}` };
-}
 
 describe("crs shortlist", () => {
   beforeEach(() => {

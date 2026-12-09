@@ -7,11 +7,11 @@ import {
   file_name,
   geode_object,
   model_corners_schemas,
-  sleep,
 } from "@ogw_tests/integration/stores/data_style/model/corners_helpers";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { Status } from "@ogw_front/utils/status";
 import { cleanupBackend } from "@ogw_server/utils/cleanup";
+import { sleep } from "@ogw_tests/integration/helpers/utils";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";

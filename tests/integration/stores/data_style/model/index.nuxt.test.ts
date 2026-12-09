@@ -7,6 +7,7 @@ import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/
 import { Status } from "@ogw_front/utils/status";
 import { assertDefined } from "@ogw_tests/utils";
 import { cleanupBackend } from "@ogw_server/utils/cleanup";
+import { sleep } from "@ogw_tests/integration/helpers/utils";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -16,13 +17,6 @@ const model_schemas = viewer_schemas.opengeodeweb_viewer.model;
 const file_name = "test.og_brep";
 const geode_object = "BRep";
 const SLEEP_MS = 200;
-
-async function sleep(milliseconds: number): Promise<void> {
-  // oxlint-disable-next-line promise/avoid-new
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, milliseconds);
-  });
-}
 
 let id = "";
 let projectFolderPath = "";

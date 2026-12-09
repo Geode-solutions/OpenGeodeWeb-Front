@@ -1,69 +1,22 @@
 // oxlint-disable vitest/require-mock-type-parameters
 // Third party imports
-import { type Mock, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 // Local imports
 import { importFile, importWorkflow } from "@ogw_front/utils/import_workflow";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { applyTimeSeriesWorkflow } from "@ogw_front/utils/time_series_workflow";
 import { reloadObject } from "@ogw_front/utils/reload_object";
-import { useBackStore } from "@ogw_front/stores/back";
+import { setupImportWorkflow } from "@ogw_tests/unit/helpers/import_workflow";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useDataStyleStore } from "@ogw_front/stores/data_style";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
-
-function setup(): {
-  calls: string[];
-  request: Mock;
-  applyDefaultStyle: Mock;
-  addDataStyle: Mock;
-  remoteRender: Mock;
-  addHybridItem: Mock;
-} {
-  const calls: string[] = [];
-  const backStore = useBackStore();
-  const dataStore = useDataStore();
-  const dataStyleStore = useDataStyleStore();
-  const hybridViewerStore = useHybridViewerStore();
-  const request = vi.fn().mockResolvedValue({ id: "brep_id", viewer_object_type: "model" });
-  const applyDefaultStyle = vi.fn().mockImplementation(() => {
-    calls.push("style");
-    return [];
-  });
-  const addDataStyle = vi.fn();
-  const remoteRender = vi.fn();
-  const addHybridItem = vi.fn().mockImplementation(() => {
-    calls.push("hybrid");
-  });
-  backStore.request = mockAs<typeof backStore.request>(request);
-  dataStore.item = mockAs<typeof dataStore.item>(
-    vi.fn().mockResolvedValue({ id: "brep_id", name: "cube" }),
-  );
-  dataStore.deregisterObject = mockAs<typeof dataStore.deregisterObject>(
-    vi.fn().mockImplementation(() => {
-      calls.push("deregister");
-    }),
-  );
-  dataStore.registerObject = mockAs<typeof dataStore.registerObject>(
-    vi.fn().mockImplementation(() => {
-      calls.push("register");
-    }),
-  );
-  dataStyleStore.applyDefaultStyle =
-    mockAs<typeof dataStyleStore.applyDefaultStyle>(applyDefaultStyle);
-  dataStyleStore.addDataStyle = mockAs<typeof dataStyleStore.addDataStyle>(addDataStyle);
-  hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(remoteRender);
-  hybridViewerStore.addItem = mockAs<typeof hybridViewerStore.addItem>(addHybridItem);
-  return { calls, request, applyDefaultStyle, addDataStyle, remoteRender, addHybridItem };
-}
 
 describe("apply time series workflow", () => {
   setupActivePinia();
 
   test("keeps the id and re-applies the stored style", async () => {
-    const { calls, request, applyDefaultStyle, remoteRender } = setup();
+    const { calls, request, applyDefaultStyle, remoteRender } = setupImportWorkflow();
 
     const id = await applyTimeSeriesWorkflow("time_series.pvd", "brep_id");
 
@@ -78,7 +31,7 @@ describe("apply time series workflow", () => {
   });
 
   test("does not reset the style", async () => {
-    const { addDataStyle } = setup();
+    const { addDataStyle } = setupImportWorkflow();
 
     await applyTimeSeriesWorkflow("time_series.pvd", "brep_id");
 
@@ -90,7 +43,7 @@ describe("reload object", () => {
   setupActivePinia();
 
   test("re-registers the object with its stored style", async () => {
-    const { calls, request, applyDefaultStyle, remoteRender } = setup();
+    const { calls, request, applyDefaultStyle, remoteRender } = setupImportWorkflow();
 
     await reloadObject("brep_id");
 
@@ -101,7 +54,7 @@ describe("reload object", () => {
   });
 
   test("rebuilds the local actor when the geometry moved", async () => {
-    const { calls } = setup();
+    const { calls } = setupImportWorkflow();
 
     await reloadObject("brep_id", { rebuildActor: true });
 
@@ -113,7 +66,7 @@ describe("import workflow", () => {
   setupActivePinia();
 
   test("a failing file does not prevent the others from being imported", async () => {
-    const { request, remoteRender } = setup();
+    const { request, remoteRender } = setupImportWorkflow();
     request.mockRejectedValueOnce(new Error("cannot load")).mockResolvedValueOnce({
       data: [{ id: "model.og_brep", name: "model", viewer_object_type: "mesh" }],
     });
@@ -136,7 +89,7 @@ describe("import workflow", () => {
   });
 
   test("flattens the ids of every object imported from every file", async () => {
-    const { request } = setup();
+    const { request } = setupImportWorkflow();
     request
       .mockResolvedValueOnce({
         data: [
@@ -164,7 +117,7 @@ describe("import file", () => {
   setupActivePinia();
 
   test("imports every object of the file, in the response order", async () => {
-    const { request } = setup();
+    const { request } = setupImportWorkflow();
     request.mockResolvedValueOnce({
       data: [
         { id: "surface", name: "surface", viewer_object_type: "mesh" },

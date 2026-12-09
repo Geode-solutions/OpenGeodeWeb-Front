@@ -7,6 +7,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import { Status } from "@ogw_front/utils/status";
+import { assertDefined } from "@ogw_tests/utils";
 import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/attribute_valid";
@@ -24,13 +25,6 @@ const ALTERNATE_RANGE_MAX = 100;
 const range: [number, number] = [MINIMUM_RANGE, MAXIMUM_RANGE];
 const default_vertex_attribute = { name: "points", item: 0, range };
 const default_cell_attribute = { name: "RGB_data", item: 0, range };
-
-function requireDefined<Value>(value: Value | undefined): Value {
-  if (value === undefined) {
-    throw new Error("Expected a defined stored config value");
-  }
-  return value;
-}
 
 let id = "";
 let projectFolderPath = "";
@@ -195,9 +189,9 @@ describe("mesh cells", () => {
       await dataStyleStore.setMeshCellsVertexAttribute(id, {
         name: "points",
         item: 0,
-        minimum: requireDefined(storedConfig0.minimum),
-        maximum: requireDefined(storedConfig0.maximum),
-        colorMap: requireDefined(storedConfig0.colorMap),
+        minimum: assertDefined(storedConfig0.minimum),
+        maximum: assertDefined(storedConfig0.maximum),
+        colorMap: assertDefined(storedConfig0.colorMap),
       });
 
       expect(dataStyleStore.meshCellsVertexAttributeItem(id)).toBe(0);

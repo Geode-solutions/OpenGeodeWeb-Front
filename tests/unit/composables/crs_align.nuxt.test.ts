@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { createApp } from "vue";
+import { mountTool, unmountAll } from "@ogw_tests/unit/helpers/composable_mount";
 import { flushPromises } from "@vue/test-utils";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useCrsAlign } from "@ogw_front/composables/crs_align";
@@ -8,35 +8,6 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 vi.setConfig({ testTimeout: 10_000 });
 // Shorter than the preview debounce: each keystroke restarts it
 const PREVIEW_PAUSE_MILLISECONDS = 50;
-
-// The composable registers a window-level Escape listener: every instance is unmounted in afterEach
-let unmounts: (() => void)[] = [];
-
-// Runs the composable in a real component, as its onUnmounted and onKeyStroke need one
-function mountTool<Result>(composable: () => Result): { result: Result } {
-  let result: Result | undefined = undefined;
-  const app = createApp({
-    setup(): () => undefined {
-      result = composable();
-      return () => undefined;
-    },
-  });
-  app.mount(document.createElement("div"));
-  unmounts.push(() => {
-    app.unmount();
-  });
-  if (result === undefined) {
-    throw new Error("The composable did not run");
-  }
-  return { result };
-}
-
-function unmountAll(): void {
-  for (const unmount of unmounts) {
-    unmount();
-  }
-  unmounts = [];
-}
 
 describe("useCrsAlign composable", () => {
   beforeEach(() => {

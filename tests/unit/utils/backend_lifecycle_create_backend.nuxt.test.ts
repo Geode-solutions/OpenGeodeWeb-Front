@@ -1,19 +1,14 @@
 // Only ever fires now that tests are .ts; asks every bare `vi.fn()` mock to carry an explicit call-signature type parameter. Real value for a handful of mocks, but for the many plain mock objects across this test suite it would mean guessing a signature that's already implied by how the mock is used (risking a type that quietly doesn't match, which defeats the point) rather than deriving it from each real function - left off rather than doing that at scale.
 // oxlint-disable vitest/require-mock-type-parameters
 // Third party imports
-import {
-  $fetch,
-  type FetchOptions,
-  type FetchRequest,
-  type FetchResponse,
-  type ResolvedFetchOptions,
-} from "ofetch";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { $fetch } from "ofetch";
 
 // Local imports
 import { Status } from "@ogw_front/utils/status";
 import { appMode } from "@ogw_shared/app_mode";
 import { createBackend } from "@ogw_front/utils/backend_lifecycle";
+import { respondWithSuccess } from "@ogw_tests/unit/helpers/backend_lifecycle";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useInfraStore } from "@ogw_front/stores/infra";
@@ -46,25 +41,6 @@ vi.stubGlobal(
     },
   }),
 );
-
-// Resolves a mocked `$fetch` call's `onResponse` hook with a successful response.
-// Kept outside the test bodies so no branching logic lives inside `test()` blocks.
-async function respondWithSuccess(
-  options: FetchOptions | undefined,
-  request: FetchRequest,
-  data: { url: string },
-): Promise<void> {
-  const onResponse = options?.onResponse;
-  if (typeof onResponse !== "function") {
-    return;
-  }
-  const response: FetchResponse<typeof data> = Object.assign(
-    new Response(undefined, { status: 200 }),
-    { _data: data },
-  );
-  const resolvedOptions: ResolvedFetchOptions = { headers: new Headers() };
-  await onResponse({ request, options: resolvedOptions, response });
-}
 
 describe("backend lifecycle", () => {
   beforeEach(() => {

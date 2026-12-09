@@ -1,16 +1,11 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, test, vi } from "vitest";
 
 // Local imports
+import { assertIsDefined } from "@ogw_tests/unit/helpers/assertions";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 
 const ERROR_500 = 500;
-
-function assertIsDefined<Value>(value: Value | undefined): asserts value is Value {
-  if (value === undefined) {
-    throw new Error("Expected value to be defined");
-  }
-}
 
 describe("feedback store", () => {
   beforeEach(() => {

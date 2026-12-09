@@ -1,23 +1,12 @@
 // Third party imports
-import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import { describe, expect, test } from "vitest";
 import { VSlider } from "vuetify/components";
-import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { flushPromises } from "@vue/test-utils";
 
 // Local imports
-import TimeStepSlider from "@ogw_front/components/Viewer/Options/TimeStepSlider.vue";
-import { vuetify } from "@ogw_tests/utils";
+import { mountSlider } from "@ogw_tests/unit/helpers/time_step_slider";
 
 const LAST_STEP = 2;
-
-async function mountSlider(timeSteps: number[]): Promise<VueWrapper> {
-  const wrapper = await mountSuspended(TimeStepSlider, {
-    global: { plugins: [vuetify] },
-    props: { timeSteps, modelValue: 0 },
-  });
-  await flushPromises();
-  return wrapper;
-}
 
 describe("timeStepSlider", () => {
   test("renders the slider only for more than one step", async () => {

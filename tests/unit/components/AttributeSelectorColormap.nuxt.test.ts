@@ -1,21 +1,12 @@
 // Third party imports
-import type { AttributeColorMap, AttributeRange } from "@ogw_front/types/attribute";
-import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { flushPromises } from "@vue/test-utils";
 
 // Local imports
-import AttributeSelector from "@ogw_front/components/Viewer/Options/AttributeSelector.vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { vuetify } from "@ogw_tests/utils";
+import { mountSelector } from "@ogw_tests/unit/helpers/attribute_selector_colormap";
 
-const ATTRIBUTE_RANGE: AttributeRange = [0, 1];
-const MODEL_VERTEX_SCHEMAS = {
-  names: back_schemas.opengeodeweb_back.model_component_vertex_attribute_names,
-  range: back_schemas.opengeodeweb_back.model_component_vertex_attribute_range,
-};
 const ATTRIBUTES = [
   {
     attribute_name: "geode_implicit_attribute",
@@ -68,27 +59,6 @@ vi.mock(import("@ogw_front/stores/data") as Promise<unknown>, () => ({
 vi.mock(import("@ogw_front/composables/batch_style") as Promise<unknown>, () => ({
   useBatchGroup: (): Ref<DataId[] | undefined> => groupTargets,
 }));
-
-async function mountSelector(
-  dataId: DataId,
-  attributeName?: string,
-  attributeColorMap?: AttributeColorMap,
-): Promise<VueWrapper> {
-  const wrapper = await mountSuspended(AttributeSelector, {
-    global: { plugins: [vuetify] },
-    props: {
-      dataId,
-      componentIds: ["surface-1"],
-      schemas: MODEL_VERTEX_SCHEMAS,
-      attributeName,
-      attributeItem: 0,
-      attributeRange: ATTRIBUTE_RANGE,
-      attributeColorMap,
-    },
-  });
-  await flushPromises();
-  return wrapper;
-}
 
 describe("attributeSelector default colormap", () => {
   beforeEach(() => {

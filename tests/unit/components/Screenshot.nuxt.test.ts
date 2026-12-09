@@ -1,9 +1,10 @@
 // Third party imports
-import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { flushPromises } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
+import { mountScreenshot, sizeInput } from "@ogw_tests/unit/helpers/screenshot";
 import Screenshot from "@ogw_front/components/Screenshot.vue";
 import { vuetify } from "@ogw_tests/utils";
 
@@ -37,19 +38,6 @@ vi.mock(import("@ogw_front/stores/feedback") as Promise<unknown>, () => ({
 }));
 
 type SizeSetter = (value: number | undefined) => void;
-
-function sizeInput(wrapper: VueWrapper, id: string): string {
-  // oxlint-disable-next-line no-unsafe-type-assertion -- the DOM input value is a string
-  return (wrapper.find(`[data-testid="${id}"] input`).element as HTMLInputElement).value;
-}
-
-async function mountScreenshot(): Promise<Record<string, unknown>> {
-  const wrapper = await mountSuspended(Screenshot, {
-    global: { plugins: [vuetify] },
-    props: { modelValue: true, escapeFunction: vi.fn<() => void>() },
-  });
-  return wrapper.vm;
-}
 
 describe("screenshot", () => {
   afterEach(() => {

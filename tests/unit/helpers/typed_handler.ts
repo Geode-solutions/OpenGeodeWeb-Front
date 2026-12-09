@@ -1,0 +1,23 @@
+// Third party imports
+import { createApp, toWebHandler } from "h3";
+
+// Local imports
+import type { defineRawEventHandler } from "@geode/opengeodeweb-front/server/utils/typed_handler.ts";
+
+async function post(
+  handler: ReturnType<typeof defineRawEventHandler>,
+  body: unknown,
+): Promise<Response> {
+  const app = createApp();
+  app.use("/echo", handler);
+  const response = await toWebHandler(app)(
+    new Request("http://localhost/echo", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  );
+  return response;
+}
+
+export { post };
