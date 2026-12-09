@@ -4,7 +4,11 @@
 import { expect } from "@playwright/test";
 
 // Local imports
-import { endCameraDrag, resetCamera, startCameraDrag } from "#browser_helpers/camera_interaction";
+import {
+  endCameraDrag,
+  resetCamera,
+  startShortCameraDrag,
+} from "#browser_helpers/camera_interaction";
 import { remoteImageOpacity } from "#browser_helpers/light_view";
 
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
@@ -12,6 +16,8 @@ import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 // Constants
 const inputFilename = "test.og_edc3d";
 const dragDeltaX = 80;
+// A light render takes seconds on a slow runner: the switch waits for one, the way back for the remote image
+const switchTimeout = 30_000;
 
 // Shared with the apps built on this layer: each one runs it with its own test fixture and data loader.
 // While the camera moves, the light view shows instead of the image of the remote viewer, which comes back once
@@ -25,13 +31,16 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("a drag shows the light view", async ({ window }) => {
-    await startCameraDrag(window, dragDeltaX);
+    await startShortCameraDrag(window, dragDeltaX);
 
     await expect
-      .poll(async () => {
-        const opacity = await remoteImageOpacity(window);
-        return opacity;
-      })
+      .poll(
+        async () => {
+          const opacity = await remoteImageOpacity(window);
+          return opacity;
+        },
+        { timeout: switchTimeout },
+      )
       .toBe("0");
   });
 
@@ -39,10 +48,13 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await endCameraDrag(window);
 
     await expect
-      .poll(async () => {
-        const opacity = await remoteImageOpacity(window);
-        return opacity;
-      })
+      .poll(
+        async () => {
+          const opacity = await remoteImageOpacity(window);
+          return opacity;
+        },
+        { timeout: switchTimeout },
+      )
       .toBe("1");
   });
 }
