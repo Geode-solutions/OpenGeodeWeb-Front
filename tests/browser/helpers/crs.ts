@@ -4,11 +4,9 @@ import { type Locator, type Page, expect } from "@playwright/test";
 // Local imports
 import { closeFeedbackSnackbar, moveMouseOutOfTheWay } from "./app_interaction";
 import { expandGeodeObjectTypeInTree, getTreeRowByTextAndParent } from "./object_trees/common";
+import { getTreeRowTooltip, hoverTreeRowTooltip } from "./tree_row_tooltip";
 import { getMainObjectTree } from "./object_trees/main_object_tree";
 import { waitForActionSettled } from "./wait_for_action_settled";
-
-const TOOLTIP_TIMEOUT_MS = 2000;
-const TOOLTIP_HOVER_ATTEMPTS = 3;
 
 async function getDataTreeRow(
   window: Page,
@@ -20,33 +18,14 @@ async function getDataTreeRow(
   return getTreeRowByTextAndParent(window, geodeObjectType, dataName, tree);
 }
 
-// The tooltip opens on mouseenter: a hover landing while the tree re-renders misses it, so it is retried from
-// Outside the row
-async function hoverTreeRowTooltip(window: Page, row: Locator, target: Locator): Promise<void> {
-  // Each attempt waits for the previous hover: they must run one after another
-  // oxlint-disable no-await-in-loop
-  for (let attempt = 1; attempt <= TOOLTIP_HOVER_ATTEMPTS; attempt += 1) {
-    await moveMouseOutOfTheWay(window);
-    await row.getByTestId("treeItemLabel").first().hover();
-    const shown = await target
-      .waitFor({ state: "visible", timeout: TOOLTIP_TIMEOUT_MS })
-      .then(() => true)
-      .catch(() => false);
-    if (shown) {
-      return;
-    }
-  }
-  // oxlint-enable no-await-in-loop
-  throw new Error(`The tree tooltip did not open after ${TOOLTIP_HOVER_ATTEMPTS} hovers`);
-}
-
 async function openCrsFromTree(
   window: Page,
   geodeObjectType: string,
   dataName: string,
 ): Promise<void> {
   const row = await getDataTreeRow(window, geodeObjectType, dataName);
-  const editButton = window.locator(".v-overlay--active").getByTestId("editCrsBtn");
+  const tooltip = await getTreeRowTooltip(window, row);
+  const editButton = tooltip.getByTestId("editCrsBtn");
   await hoverTreeRowTooltip(window, row, editButton);
   await editButton.click();
   await waitForActionSettled(window);
@@ -60,7 +39,8 @@ async function expectTreeCrs(
   expected: string,
 ): Promise<void> {
   const row = await getDataTreeRow(window, geodeObjectType, dataName);
-  const crsValue = window.locator(".v-overlay--active").getByTestId("tooltipCrsValue");
+  const tooltip = await getTreeRowTooltip(window, row);
+  const crsValue = tooltip.getByTestId("tooltipCrsValue");
   await hoverTreeRowTooltip(window, row, crsValue);
   await expect(crsValue).toContainText(expected);
 }
