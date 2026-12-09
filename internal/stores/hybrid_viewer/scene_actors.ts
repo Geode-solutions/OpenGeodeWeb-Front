@@ -1,5 +1,5 @@
 import type { HybridDbEntry, PartId, vtkRenderer } from "./vtk_types";
-import { cancelRefine, entrySourcesOf, refineSceneItem } from "./detail";
+import { entrySourcesOf, forgetRefine, refineSceneItem } from "./detail";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import { setEntryModelVisibility, setPartsComponentVisibility } from "./parts";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
@@ -107,9 +107,10 @@ async function refineSceneActor(dataId: DataId, zScale: Readonly<Ref<ZScale>>): 
   await refineSceneItem(dataId, { isInScene: (id) => hybridDb[id] !== undefined, rebuild });
 }
 
+// Its pending add and refine are ignored, and the data leaves both maps
 function removeItem(dataId: DataId): void {
-  nextGeneration(dataId);
-  cancelRefine(dataId);
+  sceneGenerations.delete(dataId);
+  forgetRefine(dataId);
   dropEntry(dataId);
 }
 
@@ -145,7 +146,7 @@ function clear(): void {
   // Pending adds no longer match any generation, pending details are ignored
   sceneGenerations.clear();
   for (const dataId of Object.keys(hybridDb)) {
-    cancelRefine(dataId);
+    forgetRefine(dataId);
   }
   const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
   for (const actor of renderer.getActors()) {

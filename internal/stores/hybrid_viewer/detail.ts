@@ -20,18 +20,25 @@ interface RefineOptions {
   rebuild: (dataId: DataId) => Promise<void>;
 }
 
-// The latest request of each data: an older answer must not replace a newer geometry
+// The latest request of each data: an older answer must not replace a newer geometry.
+// Tokens only grow, so a data forgotten then asked again never meets one of its old tokens
 const requestTokens = new Map<DataId, number>();
+let lastToken = 0;
 
 function nextToken(dataId: DataId): number {
-  const token = (requestTokens.get(dataId) ?? 0) + 1;
-  requestTokens.set(dataId, token);
-  return token;
+  lastToken += 1;
+  requestTokens.set(dataId, lastToken);
+  return lastToken;
 }
 
 // A pending answer for dataId is ignored, e.g. once its geometry moved
 function cancelRefine(dataId: DataId): void {
   nextToken(dataId);
+}
+
+// A data out of the scene: its pending answer is ignored and its token dropped
+function forgetRefine(dataId: DataId): void {
+  requestTokens.delete(dataId);
 }
 
 // The light viewables to build the scene actor from: the stored detail, else the bounding box
@@ -117,5 +124,5 @@ async function refineSceneItem(
   await rebuild(dataId);
 }
 
-export { cancelRefine, entrySourcesOf, lightViewablesOf, refineSceneItem };
+export { cancelRefine, entrySourcesOf, forgetRefine, lightViewablesOf, refineSceneItem };
 export type { EntrySources };

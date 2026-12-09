@@ -95,4 +95,19 @@ describe("hybrid scene actor builds", () => {
     expect(isReactive(scene.hybridDb[DATA_ID])).toBe(false);
     expect(renderer.getActors()[0]).toBe(requireEntry(scene.hybridDb[DATA_ID]).actor);
   });
+
+  test("a removed data leaves the generation and request maps", async () => {
+    vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
+    const scene = useHybridViewerScene();
+    await scene.addItem(DATA_ID);
+    scene.cancelRefine(DATA_ID);
+    const deleted = vi.spyOn(Map.prototype, "delete");
+
+    scene.removeItem(DATA_ID);
+
+    expect(deleted.mock.calls.filter(([key]) => key === DATA_ID)).toStrictEqual([
+      [DATA_ID],
+      [DATA_ID],
+    ]);
+  });
 });
