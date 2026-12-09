@@ -80,10 +80,9 @@ const useHybridViewerScene = createSharedComposable(() => {
     await addSceneActor(dataId, { zScale });
   }
 
+  // Untracked: the caller counts it with trackRefine, from when it starts waiting for it
   async function refineItem(dataId: DataId): Promise<void> {
-    await trackRefine(async () => {
-      await refineSceneActor(dataId, zScale);
-    });
+    await refineSceneActor(dataId, zScale);
   }
 
   async function setZScaling(z_scale: ZScale): Promise<void> {

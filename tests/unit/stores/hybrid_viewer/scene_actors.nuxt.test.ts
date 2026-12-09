@@ -148,7 +148,9 @@ describe("hybrid scene actors", () => {
     const scene = useHybridViewerScene();
     await scene.addItem(DATA_ID);
 
-    const refining = scene.refineItem(DATA_ID);
+    const refining = scene.trackRefine(async () => {
+      await scene.refineItem(DATA_ID);
+    });
 
     expect(scene.pendingRefines.value).toBe(1);
 

@@ -35,9 +35,11 @@ function cancelRefine(dataId: DataId): void {
 }
 
 // The light viewables to build the scene actor from: the stored detail, else the bounding box
-async function lightViewablesOf(dataId: DataId): Promise<Record<PartId, LightViewable>> {
-  const item = await useDataStore().item(dataId);
-  if (isModel(item)) {
+async function lightViewablesOf(
+  dataId: DataId,
+  isModelItem: boolean,
+): Promise<Record<PartId, LightViewable>> {
+  if (isModelItem) {
     const components = await getComponentLightViewables(dataId);
     if (Object.keys(components).length > 0) {
       return components;
@@ -80,7 +82,7 @@ async function entrySourcesOf(dataId: DataId): Promise<EntrySources> {
   }
   const isModelItem = isModel(await dataStore.item(dataId));
   const [lightViewables, hidden, types] = await Promise.all([
-    lightViewablesOf(dataId),
+    lightViewablesOf(dataId, isModelItem),
     entryStyler().hiddenComponentIds(dataId),
     componentTypesOf(dataId, isModelItem),
   ]);
