@@ -40,23 +40,32 @@ async function applyStyleWhenReady(item: NewDataItem, ready: Promise<unknown>): 
   if (isImplicitModelType(item.geode_object_type)) {
     await useDataStyleStore().applyImplicitDefaultStyle(item.data_id, item.geode_object_type);
   }
-  await useBoundarySurfacesDefaultStyle()(
-    item.data_id,
-    item.geode_object_type,
-    item.collection_components ?? [],
-  );
+  await useBoundarySurfacesDefaultStyle()(item.data_id);
   return useDataStyleStore().applyDefaultStyle(item.data_id);
 }
 
-// Nothing waits for the relations and the physical properties of a model but the end of its import
-async function addModelDetails(item: NewDataItem): Promise<unknown> {
+interface ModelDataTasks {
+  addDataComponentsTask: Promise<unknown>;
+  // The default style reads the ModelBoundary items from the relations
+  addRelationsTask: Promise<unknown>;
+  // Nothing waits for the physical properties of a model but the end of its import
+  addPhysicalPropertiesTask: Promise<unknown>;
+}
+
+// NewDataItem has mutable array fields (mesh_components, collection_components), so it can't
+// Satisfy prefer-readonly-parameter-types deeply; left unfixed (same pattern as app/plugins/auto_store_register.ts).
+function addModelData(item: NewDataItem): ModelDataTasks {
+  if (!isModel(item)) {
+    const done = Promise.resolve(undefined);
+    return { addDataComponentsTask: done, addRelationsTask: done, addPhysicalPropertiesTask: done };
+  }
   const dataStore = useDataStore();
-  const details = await Promise.all([
-    dataStore.addComponentRelations(item),
+  return {
+    addDataComponentsTask: dataStore.addComponents(item),
+    addRelationsTask: dataStore.addComponentRelations(item),
     // Read from the back for a restored project too: its snapshot does not hold them
-    dataStore.addPhysicalProperties(item.data_id),
-  ]);
-  return details;
+    addPhysicalPropertiesTask: dataStore.addPhysicalProperties(item.data_id),
+  };
 }
 
 // NewDataItem has mutable array fields (mesh_components, collection_components), so it can't
@@ -71,12 +80,7 @@ async function importDataItem(item: NewDataItem): Promise<DataId> {
   }
   const addDataTask = dataStore.addItem(item);
   const registerTask = registerWhenViewable(item, addDataTask);
-  let addDataComponentsTask: Promise<unknown> = Promise.resolve(undefined);
-  let addModelDetailsTask: Promise<unknown> = Promise.resolve(undefined);
-  if (isModel(item)) {
-    addDataComponentsTask = dataStore.addComponents(item);
-    addModelDetailsTask = addModelDetails(item);
-  }
+  const { addDataComponentsTask, addRelationsTask, addPhysicalPropertiesTask } = addModelData(item);
   treeviewStore.addItem(
     item.geode_object_type,
     item.name ?? item.data_id,
@@ -88,13 +92,14 @@ async function importDataItem(item: NewDataItem): Promise<DataId> {
   const addViewerTask = addToViewerWhenViewable(item, addDataTask);
   const applyStyleTask = applyStyleWhenReady(
     item,
-    Promise.all([registerTask, addDataComponentsTask, addDataStyleTask]),
+    Promise.all([registerTask, addDataComponentsTask, addRelationsTask, addDataStyleTask]),
   );
   await Promise.all([
     registerTask,
     addDataTask,
     addDataComponentsTask,
-    addModelDetailsTask,
+    addRelationsTask,
+    addPhysicalPropertiesTask,
     addViewerTask,
     applyStyleTask,
   ]);

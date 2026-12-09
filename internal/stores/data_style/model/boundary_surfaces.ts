@@ -3,32 +3,39 @@ import {
   SURFACES_DEFAULT_COLOR,
 } from "@ogw_front/utils/default_styles/constants";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
+import { modelComponentRelationsOf, modelComponentsOfType } from "@ogw_internal/database/queries";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-import type { ModelComponentInput } from "@ogw_internal/stores/data/model/types";
+import type { ModelComponentRecord } from "@ogw_internal/database/tables/model_components";
+import type { ModelComponentRelationRecord } from "@ogw_internal/database/tables/model_components_relation";
 import type { StyleValues } from "@ogw_internal/stores/data_style/types";
+import { dataDb } from "@ogw_internal/database/accessors";
+import { isImplicitModelType } from "@ogw_front/utils/implicit_model";
 import { useModelCommonStyle } from "@ogw_internal/stores/data_style/model/common";
 
 const MODEL_BOUNDARY_TYPE = "ModelBoundary";
 
-// The surfaces of the model's ModelBoundary collections
-function modelBoundarySurfaces(
-  collectionComponents: readonly Readonly<ModelComponentInput>[],
-): ModelComponentId[] {
-  const surfaces = new Set<ModelComponentId>();
-  for (const component of collectionComponents) {
-    if (component.type === MODEL_BOUNDARY_TYPE) {
-      for (const item of component.items ?? []) {
-        surfaces.add(item);
-      }
-    }
+// The items of the model's ModelBoundary collections, read from its stored relations
+async function modelBoundarySurfaces(modelId: ModelId): Promise<ModelComponentId[]> {
+  const boundaries = await modelComponentsOfType(modelId, MODEL_BOUNDARY_TYPE).toArray();
+  const boundaryIds = new Set(
+    boundaries.map((boundary: ModelComponentRecord) => boundary.geode_id),
+  );
+  if (boundaryIds.size === 0) {
+    return [];
   }
-  return [...surfaces];
+  const relations = await modelComponentRelationsOf(modelId)
+    .and(
+      (relation: ModelComponentRelationRecord) =>
+        relation.type === "collection" && boundaryIds.has(relation.parent),
+    )
+    .toArray();
+  return [...new Set(relations.map((relation: ModelComponentRelationRecord) => relation.child))];
 }
 
-// The boundary surfaces lie on the blocks: an implicit structural model hides them so that its
-// Blocks colormap shows, a BRep draws them translucent so that its inside shows
+// The boundary surfaces lie on the blocks: an implicit model hides them so that its Blocks
+// Colormap shows, a BRep draws them translucent so that its inside shows
 function boundarySurfacesStyle(geodeObjectType: GeodeObjectType): StyleValues | undefined {
-  if (geodeObjectType === "ImplicitStructuralModel") {
+  if (isImplicitModelType(geodeObjectType)) {
     return { visibility: false };
   }
   if (geodeObjectType === "BRep") {
@@ -41,17 +48,18 @@ function boundarySurfacesStyle(geodeObjectType: GeodeObjectType): StyleValues | 
   return undefined;
 }
 
-function useBoundarySurfacesDefaultStyle(): (
-  modelId: ModelId,
-  geodeObjectType: GeodeObjectType,
-  collectionComponents: readonly Readonly<ModelComponentInput>[],
-) => Promise<void> {
+// Needs the model's item, components and relations stored first
+function useBoundarySurfacesDefaultStyle(): (modelId: ModelId) => Promise<void> {
   const modelCommonStyle = useModelCommonStyle();
 
-  return async (modelId, geodeObjectType, collectionComponents): Promise<void> => {
-    const style = boundarySurfacesStyle(geodeObjectType);
-    const surfaces = modelBoundarySurfaces(collectionComponents);
-    if (style === undefined || surfaces.length === 0) {
+  return async (modelId): Promise<void> => {
+    const dataItem = await dataDb().get(modelId);
+    const style = dataItem && boundarySurfacesStyle(dataItem.geode_object_type);
+    if (style === undefined) {
+      return;
+    }
+    const surfaces = await modelBoundarySurfaces(modelId);
+    if (surfaces.length === 0) {
       return;
     }
     await modelCommonStyle.mutateComponentStyles(modelId, surfaces, style);

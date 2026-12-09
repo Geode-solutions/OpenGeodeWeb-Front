@@ -63,6 +63,15 @@ function collection(geodeId: string, type: string, items: string[]): ModelCompon
   return { geode_id: geodeId, name: geodeId, type, viewer_id: 0, is_active: true, items };
 }
 
+// The default style reads the ModelBoundary items from the stored relations, which the helper mocks
+function setupMocks(): ReturnType<typeof setupBackAndViewerMocks> {
+  const dataStore = useDataStore();
+  const { addComponentRelations } = dataStore;
+  const mocks = setupBackAndViewerMocks({});
+  dataStore.addComponentRelations = addComponentRelations;
+  return mocks;
+}
+
 function twoBlocksModel(
   dataId: string,
   geodeObjectType: GeodeObjectType,
@@ -98,30 +107,33 @@ describe("boundary surfaces default style on import", () => {
     await useDataStyleStore().clear();
   });
 
-  test("hides the boundary surfaces of an ImplicitStructuralModel", async () => {
-    const modelId = "implicit-structural-model";
-    const { viewerRequest } = setupBackAndViewerMocks({});
-    const dataStyleStore = useDataStyleStore();
+  test.each<GeodeObjectType>(["ImplicitStructuralModel", "ImplicitCrossSection"])(
+    "hides the boundary surfaces of an %s",
+    async (geodeObjectType) => {
+      const modelId = `implicit-${geodeObjectType}`;
+      const { viewerRequest } = setupMocks();
+      const dataStyleStore = useDataStyleStore();
 
-    await importItem(twoBlocksModel(modelId, "ImplicitStructuralModel"));
+      await importItem(twoBlocksModel(modelId, geodeObjectType));
 
-    expect(dataStyleStore.modelSurfaceVisibility(modelId, OUTER_0)).toBe(false);
-    expect(dataStyleStore.modelSurfaceVisibility(modelId, OUTER_1)).toBe(false);
-    expect(dataStyleStore.modelSurfaceVisibility(modelId, INNER)).toBe(true);
-    expect(dataStyleStore.modelSurfaceVisibility(modelId, FREE)).toBe(true);
-    // oxlint-disable-next-line vitest/max-expects -- the viewer must hide them too.
-    expect(viewerRequest).toHaveBeenCalledWith(
-      expect.objectContaining({
-        schema: viewerSchemas.model.surfaces.visibility,
-        params: { id: modelId, block_ids: OUTER_VIEWER_IDS, visibility: false },
-      }),
-      expect.anything(),
-    );
-  });
+      expect(dataStyleStore.modelSurfaceVisibility(modelId, OUTER_0)).toBe(false);
+      expect(dataStyleStore.modelSurfaceVisibility(modelId, OUTER_1)).toBe(false);
+      expect(dataStyleStore.modelSurfaceVisibility(modelId, INNER)).toBe(true);
+      expect(dataStyleStore.modelSurfaceVisibility(modelId, FREE)).toBe(true);
+      // oxlint-disable-next-line vitest/max-expects -- the viewer must hide them too.
+      expect(viewerRequest).toHaveBeenCalledWith(
+        expect.objectContaining({
+          schema: viewerSchemas.model.surfaces.visibility,
+          params: { id: modelId, block_ids: OUTER_VIEWER_IDS, visibility: false },
+        }),
+        expect.anything(),
+      );
+    },
+  );
 
   test("draws the boundary surfaces of a BRep at 0.8 opacity", async () => {
     const modelId = "brep";
-    const { viewerRequest } = setupBackAndViewerMocks({});
+    const { viewerRequest } = setupMocks();
     const dataStyleStore = useDataStyleStore();
 
     await importItem(twoBlocksModel(modelId, "BRep"));
@@ -151,7 +163,7 @@ describe("boundary surfaces default style on import", () => {
 
   test("leaves the surfaces of other models alone", async () => {
     const modelId = "structural-model";
-    setupBackAndViewerMocks({});
+    setupMocks();
     const dataStyleStore = useDataStyleStore();
 
     await importItem(twoBlocksModel(modelId, "StructuralModel"));
