@@ -8,7 +8,10 @@ import {
   viewerOrientationMarker,
   withViewerMarker,
 } from "@ogw_front/composables/orientation_overlay";
-import { setOrientationOverlay } from "@ogw_tests/unit/helpers/orientation_overlay";
+import {
+  recordingCapture,
+  setOrientationOverlay,
+} from "@ogw_tests/unit/helpers/orientation_overlay";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -51,11 +54,7 @@ describe("orientation marker sent to the viewer", () => {
       calls.push(args.params.marker);
       await Promise.resolve();
     });
-    async function capture(): Promise<string> {
-      calls.push("capture");
-      await Promise.resolve();
-      return "image";
-    }
+    const capture = recordingCapture(calls);
     setOrientationOverlay(false);
 
     await expect(withViewerMarker("compass", request, capture)).resolves.toBe("image");

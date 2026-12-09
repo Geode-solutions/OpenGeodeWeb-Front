@@ -37,6 +37,15 @@ async function mountOrientationOverlay(): Promise<VueWrapper> {
   return wrapper;
 }
 
+// Screenshot capture recording its call next to the viewer requests
+function recordingCapture(calls: string[]): () => Promise<string> {
+  return async () => {
+    calls.push("capture");
+    await Promise.resolve();
+    return "image";
+  };
+}
+
 function countElements(wrapper: VueWrapper, selector: string): number {
   return wrapper.findAll(selector).length;
 }
@@ -46,5 +55,6 @@ export {
   CAMERA_HEIGHT,
   countElements,
   mountOrientationOverlay,
+  recordingCapture,
   setOrientationOverlay,
 };
