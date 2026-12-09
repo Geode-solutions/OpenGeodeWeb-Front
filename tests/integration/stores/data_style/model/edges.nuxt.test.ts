@@ -6,6 +6,8 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { Status } from "@ogw_front/utils/status";
 import { cleanupBackend } from "@ogw_server/utils/cleanup";
+import { firstElement } from "@ogw_tests/integration/helpers/arrays";
+import { sleep } from "@ogw_tests/integration/helpers/timing";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -17,21 +19,6 @@ const geode_object = "BRep";
 const SLEEP_MS = 200;
 const COMPONENT_EDGES_WIDTH = 8;
 const MODEL_EDGES_WIDTH = 1;
-
-async function sleep(milliseconds: number): Promise<void> {
-  // oxlint-disable-next-line promise/avoid-new
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, milliseconds);
-  });
-}
-
-function firstElement<Item>(array: readonly Item[]): Item {
-  const [element] = array;
-  if (element === undefined) {
-    throw new Error("Expected array to contain at least one element");
-  }
-  return element;
-}
 
 let id = "";
 let projectFolderPath = "";

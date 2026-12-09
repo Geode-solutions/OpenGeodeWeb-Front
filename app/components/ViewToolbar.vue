@@ -111,6 +111,7 @@ onKeyStroke("Escape", () => {
     v-model:show="showCameraOrientation"
     panel
     @select="hybridViewerStore.setCameraOrientation"
+    @opposite="hybridViewerStore.flipView"
   />
   <Screenshot v-model="showScreenshot" :escapeFunction="() => (showScreenshot = false)" />
   <CameraManager :showDialog="showCameraManager" @close="showCameraManager = false" />

@@ -5,16 +5,13 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 // Local imports
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import Layout from "@ogw_front/components/Viewer/ObjectTree/Layout.vue";
+import { moveMouse } from "@ogw_tests/unit/helpers/object_tree";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 const CONTAINER_WIDTH = 2000;
 const START_X = 900;
 // Far left of the start: the model column becomes narrower than the auto close threshold
 const BELOW_THRESHOLD_X = 0;
-
-function moveMouse(clientX: number): void {
-  document.dispatchEvent(new MouseEvent("mousemove", { clientX }));
-}
 
 describe("object tree layout resize", () => {
   test("shrinking the model column collapses its last tree only", async () => {

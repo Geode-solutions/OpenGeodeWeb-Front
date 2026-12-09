@@ -11,7 +11,9 @@ import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/
 import { Status } from "@ogw_front/utils/status";
 import { assertNonEmpty } from "@ogw_tests/utils";
 import { cleanupBackend } from "@ogw_server/utils/cleanup";
+import { firstElement } from "@ogw_tests/integration/helpers/arrays";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
+import { sleep } from "@ogw_tests/integration/helpers/timing";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -25,21 +27,6 @@ const EDGES_WIDTH = 5;
 const MINIMUM_RANGE = 10;
 const MAXIMUM_RANGE = 20;
 const TEST_TIMEOUT_MS = 15_000;
-
-async function sleep(milliseconds: number): Promise<void> {
-  // oxlint-disable-next-line promise/avoid-new
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, milliseconds);
-  });
-}
-
-function firstElement<Item>(array: readonly Item[]): Item {
-  const [element] = array;
-  if (element === undefined) {
-    throw new Error("Expected array to contain at least one element");
-  }
-  return element;
-}
 
 let id = "";
 let projectFolderPath = "";

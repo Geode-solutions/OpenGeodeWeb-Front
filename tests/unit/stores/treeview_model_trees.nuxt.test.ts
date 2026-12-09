@@ -2,12 +2,9 @@
 import { beforeEach, describe, expect, test } from "vitest";
 
 // Local imports
+import { openedView } from "@ogw_tests/unit/helpers/treeview_store";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
-
-function modelView(id: string): { collapsed?: boolean; opened: string[] } | undefined {
-  return useTreeviewStore().opened_views.find((view) => view.id === id);
-}
 
 describe("treeview store collapsed model tree", () => {
   beforeEach(() => {
@@ -20,12 +17,12 @@ describe("treeview store collapsed model tree", () => {
     treeviewStore.setOpened("a", ["Surface"]);
     treeviewStore.toggleCollapsed("a");
 
-    expect(modelView("a")?.collapsed).toBe(true);
-    expect(modelView("a")?.opened).toStrictEqual(["Surface"]);
+    expect(openedView("a")?.collapsed).toBe(true);
+    expect(openedView("a")?.opened).toStrictEqual(["Surface"]);
 
     treeviewStore.toggleCollapsed("a");
 
-    expect(modelView("a")?.collapsed).toBe(false);
+    expect(openedView("a")?.collapsed).toBe(false);
   });
 
   test("the row button closes a collapsed model tree", () => {
@@ -34,7 +31,7 @@ describe("treeview store collapsed model tree", () => {
     treeviewStore.toggleCollapsed("a");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
 
-    expect(modelView("a")).toBeUndefined();
+    expect(openedView("a")).toBeUndefined();
   });
 
   test("all the model trees collapse and show again at once", () => {
@@ -44,14 +41,14 @@ describe("treeview store collapsed model tree", () => {
     treeviewStore.toggleCollapsed("a");
     treeviewStore.setAllCollapsed(true);
 
-    expect(modelView("a")?.collapsed).toBe(true);
-    expect(modelView("b")?.collapsed).toBe(true);
-    expect(modelView("main")?.collapsed).toBeUndefined();
+    expect(openedView("a")?.collapsed).toBe(true);
+    expect(openedView("b")?.collapsed).toBe(true);
+    expect(openedView("main")?.collapsed).toBeUndefined();
 
     treeviewStore.setAllCollapsed(false);
 
-    expect(modelView("a")?.collapsed).toBe(false);
-    expect(modelView("b")?.collapsed).toBe(false);
+    expect(openedView("a")?.collapsed).toBe(false);
+    expect(openedView("b")?.collapsed).toBe(false);
   });
 
   test("model trees move among themselves, the objects tree stays first", () => {
@@ -95,10 +92,10 @@ describe("treeview store collapsed model tree", () => {
     treeviewStore.setCollapsed("a", true);
     treeviewStore.setCollapsed("a", true);
 
-    expect(modelView("a")?.collapsed).toBe(true);
+    expect(openedView("a")?.collapsed).toBe(true);
 
     treeviewStore.setCollapsed("a", false);
 
-    expect(modelView("a")?.collapsed).toBe(false);
+    expect(openedView("a")?.collapsed).toBe(false);
   });
 });
