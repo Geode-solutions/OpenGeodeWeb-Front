@@ -4,6 +4,7 @@ import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { isImplicitModelType } from "@ogw_front/utils/implicit_model";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
+import { useBoundarySurfacesDefaultStyle } from "@ogw_internal/stores/data_style/model/boundary_surfaces";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -39,6 +40,11 @@ async function applyStyleWhenReady(item: NewDataItem, ready: Promise<unknown>): 
   if (isImplicitModelType(item.geode_object_type)) {
     await useDataStyleStore().applyImplicitDefaultStyle(item.data_id, item.geode_object_type);
   }
+  await useBoundarySurfacesDefaultStyle()(
+    item.data_id,
+    item.geode_object_type,
+    item.collection_components ?? [],
+  );
   return useDataStyleStore().applyDefaultStyle(item.data_id);
 }
 
