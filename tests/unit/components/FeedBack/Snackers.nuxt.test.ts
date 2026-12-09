@@ -4,38 +4,12 @@ import { describe, expect, test, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 
 // Local imports
+import { findButton, mountSnackers } from "@ogw_tests/unit/helpers/feedback_snackers";
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import FeedBackSnackers from "@ogw_front/components/FeedBack/Snackers.vue";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 
 vi.stubGlobal("visualViewport", new EventTarget());
-
-function mountSnackers(pinia: ReturnType<typeof setupActivePinia>): ReturnType<typeof mount> {
-  return mount(
-    {
-      template: "<v-layout><FeedBackSnackers/></v-layout>",
-    },
-    {
-      props: {},
-      global: {
-        components: {
-          FeedBackSnackers,
-        },
-        plugins: [vuetify, pinia],
-      },
-    },
-  );
-}
-
-// The snackbar is teleported out of the wrapper: buttons are found as components
-function findButton(
-  wrapper: ReturnType<typeof mount>,
-  testId: string,
-): ReturnType<typeof wrapper.findComponent> | undefined {
-  return wrapper
-    .findAllComponents(components.VBtn)
-    .find((button) => button.attributes("data-testid") === testId);
-}
 
 describe("feedback snackers", () => {
   test("delete feedback", async () => {

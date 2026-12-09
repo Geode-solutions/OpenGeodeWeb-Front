@@ -1,14 +1,12 @@
 // Third party imports
 import { describe, expect, test, vi } from "vitest";
-import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
-import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
-
-// Local imports
-import ItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
-import type { VueWrapper } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { ref } from "vue";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+
+// Local imports
+import { VTooltipStub, leaf, mountItemLabelRow } from "@ogw_tests/unit/helpers/item_label";
+import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
+import ItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
 
@@ -17,22 +15,6 @@ vi.setConfig({ testTimeout: 10_000 });
 const DATA_ID_LENGTH = 32;
 const DATA_ID = "a".repeat(DATA_ID_LENGTH);
 const GEODE_ID = "01a08187-2c4c-7e64-85c5-52c3439f0626";
-
-function leaf(raw: Record<string, unknown>): DisplayItem {
-  return {
-    raw,
-    id: raw.id,
-    depth: 0,
-    isOpen: false,
-    isActive: false,
-    isLeaf: true,
-    isExpandable: false,
-  };
-}
-
-const VTooltipStub = {
-  template: '<div><slot name="activator" :props="{}" /><slot /></div>',
-};
 
 // The stored item is only read once the tooltip opens
 const OpenTooltipStub = {
@@ -144,27 +126,8 @@ describe("item label tooltip", () => {
 });
 
 describe("item label crs mismatch", () => {
-  const LAMBERT = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
-  const UTM = { authority: "EPSG", code: "32631", name: "WGS 84 / UTM zone 31N" };
-
-  // A pinia per row: the crs store reads the data when it is created
-  async function mountRow(id: string, showCrs = true): Promise<VueWrapper> {
-    const pinia = setupActivePinia();
-    setDataItems([
-      { data_id: "a", created_at: "1", crs: LAMBERT },
-      { data_id: "b", created_at: "2", crs: UTM },
-      { data_id: "local", created_at: "3" },
-    ]);
-    useCrsStore();
-    const wrapper = await mountSuspended(ItemLabel, {
-      global: { plugins: [vuetify, pinia], stubs: { VTooltip: VTooltipStub } },
-      props: { item: leaf({ id, title: id }), isLeaf: true, showCrs },
-    });
-    return wrapper;
-  }
-
   test("warns about data in another crs than the project", async () => {
-    const wrapper = await mountRow("b");
+    const wrapper = await mountItemLabelRow("b");
 
     expect(wrapper.find('[data-testid="crsMismatchIcon"]').exists()).toBe(true);
     expect(wrapper.text()).toContain(
@@ -173,7 +136,7 @@ describe("item label crs mismatch", () => {
   });
 
   test("a click on the warning asks for the crs edit of the data", async () => {
-    const wrapper = await mountRow("b");
+    const wrapper = await mountItemLabelRow("b");
     const crsStore = useCrsStore();
     await wrapper.find('[data-testid="crsMismatchIcon"]').trigger("click");
 
@@ -187,7 +150,7 @@ describe("item label crs mismatch", () => {
   });
 
   test("warns about data without crs once the project has one", async () => {
-    const wrapper = await mountRow("local");
+    const wrapper = await mountItemLabelRow("local");
 
     expect(wrapper.find('[data-testid="crsMismatchIcon"]').exists()).toBe(true);
     expect(wrapper.text()).toContain(
@@ -202,7 +165,7 @@ describe("item label crs mismatch", () => {
     ];
     // oxlint-disable no-await-in-loop
     for (const [id, showCrs] of rows) {
-      const wrapper = await mountRow(id, showCrs);
+      const wrapper = await mountItemLabelRow(id, showCrs);
 
       expect(wrapper.find('[data-testid="crsMismatchIcon"]').exists()).toBe(false);
     }

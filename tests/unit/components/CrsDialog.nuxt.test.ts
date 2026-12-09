@@ -1,15 +1,23 @@
 // oxlint-disable max-lines
 // Third party imports
-import { type MockInstance, beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 
 // Local imports
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import {
+  RESPONSES,
+  UTM_RESPONSE,
+  assignAnswered,
+  mockDataItems,
+  scopeValue,
+  stubRequests,
+} from "@ogw_tests/unit/helpers/crs_dialog";
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CrsDialog from "@ogw_front/components/CrsDialog.vue";
 import type CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import type GlassCard from "@ogw_front/components/GlassCard.vue";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { click } from "@ogw_tests/unit/helpers/dom";
 import { useBackStore } from "@ogw_front/stores/back";
 import type { useCrs } from "@ogw_front/composables/crs";
 import { useCrsShortlist } from "@ogw_front/composables/crs_shortlist";
@@ -68,27 +76,7 @@ const { USE_CRS_MOCK, convertCrs, changeProjectCrs, followProject } = vi.hoisted
   };
 });
 
-function click(selector: string): void {
-  document.body.querySelector(selector)?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-}
-
-function scopeValue(): string | undefined {
-  return document.body.querySelector<HTMLInputElement>('[data-testid="crsScope"] input:checked')
-    ?.value;
-}
-const UTM_RESPONSE = {
-  crs_name: "EPSG:32631",
-  crs_info: { authority: "EPSG", code: "32631", name: "WGS 84 / UTM zone 31N" },
-};
-
-const RESPONSES: Record<string, unknown> = {
-  "opengeodeweb_back/crs/active": { crs_name: "points" },
-  "opengeodeweb_back/crs/assign_geographic": {
-    crs: { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" },
-  },
-};
-
-type BackStore = ReturnType<typeof useBackStore>;
+const CRS_MOCKS = { followProject, changeProjectCrs };
 
 vi.mock(import("@ogw_front/composables/crs"), () => ({
   // oxlint-disable-next-line no-unsafe-type-assertion -- mock covers only the calls this suite makes
@@ -115,69 +103,6 @@ const mockItem: DataItem = {
   created_at: CREATED_AT,
 };
 
-function mockDataItems(items: DataItem[]): void {
-  setDataItems(items);
-  vi.spyOn(useDataStore(), "updateItem").mockResolvedValue(undefined);
-}
-
-// The active crs is UTM (so Convert is offered); assign answers with the given response
-function stubRequests(assignResponse: unknown): MockInstance<BackStore["request"]> {
-  const responses: Record<string, unknown> = {
-    ...RESPONSES,
-    "opengeodeweb_back/crs/active": UTM_RESPONSE,
-    "opengeodeweb_back/crs/assign_geographic": assignResponse,
-  };
-  const request = vi
-    .spyOn(useBackStore(), "request")
-    .mockImplementation(async ({ schema }, callbacks) => {
-      const response = responses[schema.$id];
-      callbacks?.response_function?.(response);
-      await Promise.resolve();
-      return response;
-    });
-  followProject.mockReset().mockResolvedValue(undefined);
-  changeProjectCrs.mockReset().mockResolvedValue(undefined);
-  return request;
-}
-
-// Assigns LAMBERT, answered with the given plausibility, and returns the warnings shown
-async function assignAnswered(
-  implausible: boolean,
-): Promise<ReturnType<typeof useFeedbackStore>["feedbacks"]> {
-  vi.spyOn(useDataStore(), "updateItem").mockResolvedValue(undefined);
-  const responses: Record<string, unknown> = {
-    ...RESPONSES,
-    "opengeodeweb_back/crs/assign_geographic": { crs: LAMBERT, implausible },
-  };
-  vi.spyOn(useBackStore(), "request").mockImplementation(async ({ schema }, callbacks) => {
-    const response = responses[schema.$id];
-    callbacks?.response_function?.(response);
-    await Promise.resolve();
-    return response;
-  });
-
-  const wrapper = mount(CrsDialog, {
-    global: { plugins: [vuetify] },
-    props: { show: true, itemId: mockItem.data_id },
-    attachTo: document.body,
-  });
-  await flushPromises();
-  document.body
-    .querySelector('[data-testid="crsSelectorStub"]')
-    ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-  await flushPromises();
-  document.body
-    .querySelector('[data-testid="crsAssignButton"]')
-    ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-  await flushPromises();
-
-  // The CRS is assigned anyway: the success feedback still follows
-  expect(wrapper.emitted("assigned")?.length).toBe(EXPECTED_EVENT_COUNT);
-
-  wrapper.unmount();
-  return useFeedbackStore().feedbacks.filter((feedback) => feedback.type === "warning");
-}
-
 // The dialog reads the data it edits live, by its id
 let storedItem = ref<DataItem>(mockItem);
 
@@ -192,7 +117,7 @@ describe("crs dialog component", () => {
 
   // The live query starts with an empty placeholder: no crs list is asked for an unknown type
   test("waits for the stored item before showing the crs list", async () => {
-    stubRequests({});
+    stubRequests(CRS_MOCKS, {});
     // oxlint-disable-next-line no-unsafe-type-assertion -- the placeholder of the data store
     storedItem.value = {} as DataItem;
     const wrapper = mount(CrsDialog, {
@@ -398,7 +323,7 @@ describe("crs dialog component", () => {
   });
 
   test("offers to align when the assigned crs does not match the coordinates", async () => {
-    const warnings = await assignAnswered(true);
+    const warnings = await assignAnswered(mockItem.data_id, true);
 
     expect(warnings).toHaveLength(EXPECTED_EVENT_COUNT);
     expect(warnings[FIRST_EVENT_INDEX]?.description).toBe(
@@ -408,7 +333,7 @@ describe("crs dialog component", () => {
   });
 
   test("does not warn when the assigned crs matches the coordinates", async () => {
-    const warnings = await assignAnswered(false);
+    const warnings = await assignAnswered(mockItem.data_id, false);
 
     expect(warnings).toStrictEqual([]);
   });
@@ -548,7 +473,7 @@ describe("crs dialog component", () => {
 
   test("a georeferenced data opens on convert; the scope follows the mode", async () => {
     mockDataItems([]);
-    stubRequests({});
+    stubRequests(CRS_MOCKS, {});
     const wrapper = mount(CrsDialog, {
       global: { plugins: [vuetify] },
       props: { show: true, itemId: mockItem.data_id },
@@ -575,7 +500,7 @@ describe("crs dialog component", () => {
 
   test("assigning a crs that does not fit a georeferenced data asks first", async () => {
     mockDataItems([]);
-    const request = stubRequests({ implausible: true });
+    const request = stubRequests(CRS_MOCKS, { implausible: true });
     const wrapper = mount(CrsDialog, {
       global: { plugins: [vuetify] },
       props: { show: true, itemId: mockItem.data_id },
@@ -613,7 +538,7 @@ describe("crs dialog component", () => {
 
   test("the mismatch offers to convert instead", async () => {
     mockDataItems([]);
-    stubRequests({ implausible: true });
+    stubRequests(CRS_MOCKS, { implausible: true });
     const wrapper = mount(CrsDialog, {
       global: { plugins: [vuetify] },
       props: { show: true, itemId: mockItem.data_id },
@@ -637,7 +562,7 @@ describe("crs dialog component", () => {
   test("assigns this data only, then makes it follow the project", async () => {
     mockDataItems([]);
     useCrsStore().setProjectCrs(LAMBERT);
-    const request = stubRequests({ crs: UTM, implausible: false });
+    const request = stubRequests(CRS_MOCKS, { crs: UTM, implausible: false });
     const wrapper = mount(CrsDialog, {
       global: { plugins: [vuetify] },
       props: { show: true, itemId: mockItem.data_id },
@@ -668,7 +593,7 @@ describe("crs dialog component", () => {
     const wells: DataItem = { ...stored, data_id: "item-2", name: "Wells" };
     const georeferenced: DataItem = { ...stored, data_id: "item-3", name: "Map", crs: LAMBERT };
     mockDataItems([stored, wells, georeferenced]);
-    const request = stubRequests({
+    const request = stubRequests(CRS_MOCKS, {
       crs: LAMBERT,
       implausible: false,
       linked: [{ id: "item-2", crs: LAMBERT, implausible: true }],
@@ -711,7 +636,7 @@ describe("crs dialog component", () => {
 
   test("converts this data only", async () => {
     mockDataItems([]);
-    stubRequests({});
+    stubRequests(CRS_MOCKS, {});
     convertCrs.mockReset().mockResolvedValue(undefined);
     const wrapper = mount(CrsDialog, {
       global: { plugins: [vuetify] },

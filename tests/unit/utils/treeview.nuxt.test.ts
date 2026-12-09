@@ -2,19 +2,13 @@
 import { describe, expect, test, vi } from "vitest";
 
 // Local imports
+import { pending } from "@ogw_tests/unit/helpers/pending_imports";
 import { withPendingImports } from "@ogw_front/utils/treeview";
 
 vi.setConfig({ testTimeout: 10_000 });
 
 const surface = { id: "surface", title: "surface" };
 const surfaces = { id: "PolygonalSurface3D", title: "PolygonalSurface3D", children: [surface] };
-
-function pending(
-  id: string,
-  geode_object_type: "PolygonalSurface3D" | "BRep",
-): { id: string; title: string; geode_object_type: "PolygonalSurface3D" | "BRep" } {
-  return { id, title: `${id}.file`, geode_object_type };
-}
 
 describe("files being imported in the tree", () => {
   test("leaves the groups as they are without pending import", () => {

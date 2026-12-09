@@ -2,29 +2,12 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
+import { addItems, registeredIds } from "@ogw_tests/unit/helpers/data_store";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
-
-async function addItems(ids: string[]): Promise<void> {
-  const dataStore = useDataStore();
-  for (const id of ids) {
-    // oxlint-disable-next-line no-await-in-loop
-    await dataStore.addItem({
-      data_id: id,
-      geode_id: id,
-      name: id,
-      viewer_object_type: "mesh",
-      geode_object_type: "PointSet3D",
-    });
-  }
-}
-
-function registeredIds(items: { data_id: string }[]): string[] {
-  return items.map((registeredItem) => registeredItem.data_id);
-}
 
 describe("useDataStore - collections", () => {
   setupActivePinia();

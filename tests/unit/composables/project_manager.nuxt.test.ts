@@ -6,6 +6,15 @@
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
+import {
+  type ProjectImportMocks,
+  Z_SCALE,
+  verifyBasemap,
+  verifyDataManagement,
+  verifyRemaining,
+  verifyStoreImports,
+  verifyViewerCalls,
+} from "@ogw_tests/unit/helpers/project_import";
 import { exportProject, importProject } from "@ogw_front/composables/project_manager";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { appMode } from "@ogw_shared/app_mode";
@@ -13,7 +22,6 @@ import backSchemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schema
 
 // Constants
 const PANEL_WIDTH = 300;
-const Z_SCALE = 1.5;
 const FOCAL_POINT1 = 1;
 const FOCAL_POINT2 = 2;
 const FOCAL_POINT3 = 3;
@@ -31,7 +39,6 @@ const CLIPPING_RANGE1 = 0.1;
 const CLIPPING_RANGE2 = 1000;
 const CLIPPING_RANGE = [CLIPPING_RANGE1, CLIPPING_RANGE2];
 const POINT_SIZE = 2;
-const VIEWER_CALL_COUNT = 1;
 
 // Snapshot
 const snapshotMock = {
@@ -238,47 +245,17 @@ vi.stubGlobal(
   }),
 );
 
-function verifyViewerCalls(): void {
-  expect(viewerStoreMock.ws_connect).toHaveBeenCalledWith();
-  expect(viewer_call_mock_fn).toHaveBeenCalledTimes(VIEWER_CALL_COUNT);
-}
-
-function verifyStoreImports(): void {
-  expect(treeviewStoreMock.importStores).toHaveBeenCalledWith(snapshotMock.treeview);
-  expect(dataStoreMock.importStores).toHaveBeenCalledWith(snapshotMock.data);
-  expect(hybridViewerStoreMock.initHybridViewer).toHaveBeenCalledWith();
-  expect(hybridViewerStoreMock.importStores).toHaveBeenCalledWith(snapshotMock.hybridViewer);
-  expect(hybridViewerStoreMock.setZScaling).toHaveBeenCalledWith(Z_SCALE);
-}
-
-function verifyBasemap(): void {
-  // The previous project's basemap is forgotten with the viewer, then the style is restored
-  expect(basemapStoreMock.reset).toHaveBeenCalledWith();
-  expect(basemapStoreMock.reset).toHaveBeenCalledBefore(basemapStoreMock.importStores);
-  expect(basemapStoreMock.importStores).toHaveBeenCalledWith(snapshotMock.basemap);
-}
-
-function verifyDataManagement(): void {
-  expect(dataStyleStoreMock.importStores).toHaveBeenCalledWith(snapshotMock.dataStyle);
-  expect(dataStyleStoreMock.applyAllStylesFromState).toHaveBeenCalledWith();
-  expect(dataStoreMock.registerObject).toHaveBeenCalledWith("abc123", "My Data");
-  expect(dataStoreMock.addItem).toHaveBeenCalledWith(snapshotMock.data.items[0]);
-  expect(treeviewStoreMock.addItem).toHaveBeenCalledWith(
-    "PointSet2D",
-    "My Data",
-    "abc123",
-    "11111111-1111-1111-1111-111111111111",
-    "mesh",
-  );
-}
-
-function verifyRemaining(): void {
-  expect(hybridViewerStoreMock.addItem).toHaveBeenCalledWith("abc123");
-  expect(dataStyleStoreMock.addDataStyle).toHaveBeenCalledWith("abc123", "PointSet2D");
-  expect(dataStyleStoreMock.applyDefaultStyle).toHaveBeenCalledWith("abc123");
-  expect(hybridViewerStoreMock.remoteRender).toHaveBeenCalledWith();
-  expect(feedbackStoreMock.add_success).toHaveBeenCalledWith("Project imported successfully");
-}
+const importMocks: ProjectImportMocks = {
+  snapshot: snapshotMock,
+  viewerCall: viewer_call_mock_fn,
+  viewerStore: viewerStoreMock,
+  treeviewStore: treeviewStoreMock,
+  dataStore: dataStoreMock,
+  dataStyleStore: dataStyleStoreMock,
+  hybridViewerStore: hybridViewerStoreMock,
+  basemapStore: basemapStoreMock,
+  feedbackStore: feedbackStoreMock,
+};
 
 describe("projectManager composable (compact)", () => {
   beforeEach(() => {
@@ -332,9 +309,9 @@ describe("projectManager composable (compact)", () => {
       params: expect.any(FormData),
     });
 
-    verifyViewerCalls();
-    verifyStoreImports();
-    verifyBasemap();
+    verifyViewerCalls(importMocks);
+    verifyStoreImports(importMocks);
+    verifyBasemap(importMocks);
   });
 
   test("importProjectFile with snapshot - Data and Rendering", async () => {
@@ -344,8 +321,8 @@ describe("projectManager composable (compact)", () => {
 
     await importProject(file);
 
-    verifyDataManagement();
-    verifyRemaining();
+    verifyDataManagement(importMocks);
+    verifyRemaining(importMocks);
   });
 
   test("importProjectFile restores the project crs once the data are imported", async () => {
