@@ -166,6 +166,7 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
       },
     );
     await dataStyleState.loadFromDatabase();
+    lightStyleStore.restyleLightItems();
     await sceneStyleStore.importSceneRemoteStyle(snapshot.sceneStyle);
   }
 

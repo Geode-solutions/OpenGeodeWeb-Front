@@ -22,10 +22,14 @@ const BLUE = { red: 0, green: 0, blue: RGB_MAX, alpha: 1 };
 const GREEN = { red: 0, green: RGB_MAX, blue: 0, alpha: 1 };
 const BLUE_CELL = [0, 0, RGB_MAX];
 const GREEN_CELL = [0, RGB_MAX, 0];
+const WHITE_CELL = [RGB_MAX, RGB_MAX, RGB_MAX];
 // Each test styles its own data: the styles cache empties only once the database is observed cleared
+const UNPUSHED_MESH = "unpushed-mesh";
 const ATTRIBUTE_MESH = "attribute-mesh";
 const ATTRIBUTE_MODEL = "attribute-model";
 const RECOLORED_MODEL = "recolored-model";
+const LOADED_MESH = "loaded-mesh";
+const OTHER_LOADED_MESH = "other-loaded-mesh";
 
 const meshSources: EntrySources = {
   lightViewables: { [MESH_ID]: lightViewableAlongZ([0, 1]) },
@@ -41,7 +45,7 @@ const modelSources: EntrySources = {
   types: { [SURFACE]: "Surface", [LINE]: "Line" },
 };
 
-describe("light view restyled from the data style store", () => {
+describe("light view restyled from the stored styles when pushed", () => {
   setupActivePinia();
 
   beforeEach(async () => {
@@ -51,37 +55,52 @@ describe("light view restyled from the data style store", () => {
     vi.mocked(entrySourcesOf).mockReset();
   });
 
-  test("a mesh colored by an attribute is drawn in its no-data color", async () => {
+  test("a stored style no setter pushes leaves the light entry as drawn", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
     const scene = useHybridViewerScene();
-    await scene.addItem(ATTRIBUTE_MESH);
+    await scene.addItem(UNPUSHED_MESH);
 
-    await useRemoteDataStyleState().mutateStyle(ATTRIBUTE_MESH, {
+    await useRemoteDataStyleState().mutateStyle(UNPUSHED_MESH, {
       polygons: { coloring: attributeColoring("polygon", BLUE) },
     });
     await nextTick();
+
+    expect(drawnCellColors(requireEntry(scene.hybridDb[UNPUSHED_MESH]))).toStrictEqual([
+      WHITE_CELL,
+    ]);
+  });
+
+  test("a restyled mesh colored by an attribute is drawn in its no-data color", async () => {
+    vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
+    const scene = useHybridViewerScene();
+    await scene.addItem(ATTRIBUTE_MESH);
+    await useRemoteDataStyleState().mutateStyle(ATTRIBUTE_MESH, {
+      polygons: { coloring: attributeColoring("polygon", BLUE) },
+    });
+
+    scene.restyleItem(ATTRIBUTE_MESH);
 
     expect(drawnCellColors(requireEntry(scene.hybridDb[ATTRIBUTE_MESH]))).toStrictEqual([
       BLUE_CELL,
     ]);
   });
 
-  test("a model component colored by an attribute is drawn in its no-data color", async () => {
+  test("a restyled model component colored by an attribute is drawn in its no-data color", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
     const scene = useHybridViewerScene();
     await scene.addItem(ATTRIBUTE_MODEL);
-
     await useRemoteModelComponentStyleMutations().mutateComponentStyle(ATTRIBUTE_MODEL, SURFACE, {
       coloring: attributeColoring("vertex", BLUE),
     });
-    await nextTick();
+
+    scene.restyleItem(ATTRIBUTE_MODEL);
 
     expect(drawnCellColors(requireEntry(scene.hybridDb[ATTRIBUTE_MODEL]))[0]).toStrictEqual(
       BLUE_CELL,
     );
   });
 
-  test("a component back to a constant color is drawn in it", async () => {
+  test("a restyled component back to a constant color is drawn in it", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
     const scene = useHybridViewerScene();
     await scene.addItem(RECOLORED_MODEL);
@@ -89,15 +108,36 @@ describe("light view restyled from the data style store", () => {
     await mutations.mutateComponentStyle(RECOLORED_MODEL, SURFACE, {
       coloring: attributeColoring("vertex", BLUE),
     });
-    await nextTick();
+    scene.restyleItem(RECOLORED_MODEL);
 
     await mutations.mutateComponentStyle(RECOLORED_MODEL, SURFACE, {
       coloring: { active: "constant", constant: GREEN },
     });
-    await nextTick();
+    scene.restyleItem(RECOLORED_MODEL);
 
     expect(drawnCellColors(requireEntry(scene.hybridDb[RECOLORED_MODEL]))[0]).toStrictEqual(
       GREEN_CELL,
     );
+  });
+
+  test("restyling every item draws each entry with its stored style", async () => {
+    vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
+    const scene = useHybridViewerScene();
+    await scene.addItem(LOADED_MESH);
+    await scene.addItem(OTHER_LOADED_MESH);
+    const dataStyleState = useRemoteDataStyleState();
+    await dataStyleState.mutateStyle(LOADED_MESH, {
+      polygons: { coloring: { active: "constant", constant: GREEN } },
+    });
+    await dataStyleState.mutateStyle(OTHER_LOADED_MESH, {
+      polygons: { coloring: { active: "constant", constant: BLUE } },
+    });
+
+    scene.restyleItems();
+
+    expect([
+      drawnCellColors(requireEntry(scene.hybridDb[LOADED_MESH])),
+      drawnCellColors(requireEntry(scene.hybridDb[OTHER_LOADED_MESH])),
+    ]).toStrictEqual([[GREEN_CELL], [BLUE_CELL]]);
   });
 });

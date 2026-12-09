@@ -22,6 +22,7 @@ import {
 } from "./cell_config";
 import type { UseMeshCellsCellAttributeStyleReturn } from "./cell_attribute";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
+import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -34,6 +35,7 @@ function useRemoteMeshCellsCellAttributeStyle(): UseMeshCellsCellAttributeStyleR
   const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
     useRemoteAttributeTimeStepStyle();
   const viewerStore = useViewerStore();
+  const { restyleLightItem } = useLightRestyle();
   const {
     meshCellsRemoteCellAttribute,
     meshCellsRemoteCellAttributeName,
@@ -87,10 +89,13 @@ function useRemoteMeshCellsCellAttributeStyle(): UseMeshCellsCellAttributeStyleR
       maximum,
       no_data_color,
     };
-    return viewerStore.request({
+    const result = await viewerStore.request({
       schema,
       params,
     });
+    // The light view shows the no-data color of the attribute
+    restyleLightItem(meshId);
+    return result;
   }
   async function applyCellAttribute(meshId: MeshId): Promise<unknown> {
     const name = meshCellsRemoteCellAttributeName(meshId);

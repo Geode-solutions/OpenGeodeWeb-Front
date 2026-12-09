@@ -8,6 +8,7 @@ import type { HybridDbEntry, PartId } from "./vtk_types";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import { rgbOf, toUnitRgb } from "@ogw_front/utils/rgb";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import { refreshEntryStyles } from "./entry_styles";
 import { setPartsColor } from "./parts";
 import { useHybridDb } from "./hybrid_db";
 
@@ -22,6 +23,29 @@ function restyleEntry(dataId: DataId, apply: (entry: HybridDbEntry) => void): vo
   apply(entry);
   const { genericRenderWindow } = useHybridViewerCore();
   requireRenderWindow(genericRenderWindow).getRenderWindow().render();
+}
+
+// The entry of a data takes its stored styles again, e.g. once its attribute coloring changed
+function restyleItem(dataId: DataId): void {
+  restyleEntry(dataId, (entry) => {
+    refreshEntryStyles(entry, dataId);
+  });
+}
+
+// Every entry takes its stored styles again, e.g. once a project is loaded; renders once
+function restyleItems(): void {
+  const hybridDb = useHybridDb();
+  const dataIds = Object.keys(hybridDb);
+  for (const dataId of dataIds) {
+    const entry = hybridDb[dataId];
+    if (entry) {
+      refreshEntryStyles(entry, dataId);
+    }
+  }
+  const { genericRenderWindow } = useHybridViewerCore();
+  if (dataIds.length > 0 && genericRenderWindow.value) {
+    genericRenderWindow.value.getRenderWindow().render();
+  }
 }
 
 // Every component recolored at once renders once; the light view draws opaque models: the alpha is dropped
@@ -70,6 +94,8 @@ function setEdgesColor(dataId: DataId, color: ColorRGBA): void {
 
 export {
   restyleEntry,
+  restyleItem,
+  restyleItems,
   setComponentsColors,
   setEdgesColor,
   setLineWidth,

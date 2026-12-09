@@ -11,6 +11,7 @@ import type { ResponseOf } from "@ogw_shared/utils/types.js";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useLightModelTypeColor } from "@ogw_internal/stores/data_style/light/model/common_color";
+import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 function isModelColorMode(value: ColoringType): value is ModelColorMode {
@@ -50,7 +51,8 @@ function constantColoring(color: ColorRGBA | undefined): StyleValues {
 
 // Stores the colors the viewer applied, the constant one or one per component otherwise, and shows them in the light view
 function colorResponseFunction(
-  lightModelTypeColor: ReturnType<typeof useLightModelTypeColor>,
+  lightModelTypeColor: ReturnType<typeof useLightModelTypeColor> &
+    ReturnType<typeof useLightRestyle>,
   mutations: Readonly<ColorMutations>,
   { modelId, componentIds, color, activeColoring }: Readonly<ColorRequest>,
 ): (response: ResponseOf<ModelColorSchema>) => Promise<void> {
@@ -60,6 +62,10 @@ function colorResponseFunction(
         lightModelTypeColor.setModelComponentsLightColor(modelId, componentIds, color);
       }
       await mutations.mutateComponentStyles(modelId, componentIds, constantColoring(color));
+      // Back to the constant coloring with no color given: the light view shows the stored one
+      if (!color) {
+        lightModelTypeColor.restyleLightItem(modelId);
+      }
       return;
     }
     if (colors.length === 0) {
@@ -79,7 +85,7 @@ function colorResponseFunction(
 function useRemoteModelTypeColor(): UseModelTypeColorReturn {
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
-  const lightModelTypeColor = useLightModelTypeColor();
+  const lightModelTypeColor = { ...useLightModelTypeColor(), ...useLightRestyle() };
   const mutations: ColorMutations = {
     ...useRemoteModelComponentsStyleMutation(),
     ...useRemoteModelComponentsPerComponentStyleMutation(),

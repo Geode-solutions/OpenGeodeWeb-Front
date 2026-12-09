@@ -1,11 +1,8 @@
 import type {
-  ColorRGB,
-  ColorRGBA,
-  EdgeWidth,
-  Opacity,
-  PointSize,
-  Visibility,
-} from "@geode/opengeodeweb-viewer/schema_types";
+  MeshLightStyle,
+  MeshOverlayStyle,
+  MeshOverlayStyles,
+} from "@ogw_internal/stores/hybrid_viewer/entry_styler";
 import { WHITE, rgbOf } from "@ogw_front/utils/rgb";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
@@ -17,13 +14,6 @@ import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/
 const MAIN_ELEMENTS = ["cells", "polyhedra", "polygons", "edges", "points"] as const;
 
 type MeshMainElement = (typeof MAIN_ELEMENTS)[number];
-
-interface MeshLightStyle {
-  color: ColorRGB;
-  opacity: Opacity;
-  pointSize: PointSize | undefined;
-  lineWidth: EdgeWidth | undefined;
-}
 
 function meshMainElement(meshId: MeshId): MeshMainElement | undefined {
   const style = useRemoteDataStyleState().getStyle(meshId);
@@ -54,12 +44,6 @@ function meshLightStyle(meshId: MeshId): MeshLightStyle {
   return { color: rgbOf(color), opacity: color.alpha, ...sizes };
 }
 
-// The points and edges drawn over a mesh whose main element they are not: their visibility and color
-interface MeshOverlayStyle {
-  visibility: Visibility;
-  color: ColorRGBA | undefined;
-}
-
 function overlayStyle(meshId: MeshId, element: "points" | "edges"): MeshOverlayStyle {
   if (meshMainElement(meshId) === element) {
     return { visibility: false, color: undefined };
@@ -71,9 +55,9 @@ function overlayStyle(meshId: MeshId, element: "points" | "edges"): MeshOverlayS
   };
 }
 
-function meshOverlayStyles(meshId: MeshId): { points: MeshOverlayStyle; edges: MeshOverlayStyle } {
+function meshOverlayStyles(meshId: MeshId): MeshOverlayStyles {
   return { points: overlayStyle(meshId, "points"), edges: overlayStyle(meshId, "edges") };
 }
 
 export { meshLightStyle, meshMainElement, meshOverlayStyles };
-export type { MeshLightStyle, MeshMainElement, MeshOverlayStyle };
+export type { MeshMainElement };

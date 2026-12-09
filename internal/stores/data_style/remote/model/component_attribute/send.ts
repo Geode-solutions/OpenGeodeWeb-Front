@@ -2,6 +2,7 @@ import type { ComponentAttribute, ComponentAttributeConfig } from "./types";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useDataStore } from "@ogw_front/stores/data";
+import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
 import type { useRemoteComponentAttributeMutations } from "./mutations";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -14,6 +15,7 @@ export function useRemoteComponentAttributeSend(
   const { seriesArrayName } = useRemoteAttributeTimeStepStyle();
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
+  const { restyleLightItem } = useLightRestyle();
 
   return async (modelId, componentIds, input) => {
     const { name, item, minimum, maximum, colorMap } = input;
@@ -39,6 +41,8 @@ export function useRemoteComponentAttributeSend(
         no_data_color,
       },
     });
+    // The light view shows the no-data color of the attribute
+    restyleLightItem(modelId);
     return result;
   };
 }

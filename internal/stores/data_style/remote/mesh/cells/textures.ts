@@ -5,6 +5,7 @@ import viewer_schemas, {
 
 // Local imports
 import type { MeshId } from "@ogw_front/types/identifiers";
+import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteMeshCellsCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -19,6 +20,7 @@ export function useRemoteMeshCellsTexturesStyle(): {
   ) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
+  const { restyleLightItem } = useLightRestyle();
   const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
 
   function meshCellsRemoteTextures(
@@ -44,6 +46,8 @@ export function useRemoteMeshCellsTexturesStyle(): {
           const mutateResult = await meshCellsCommonStyle.mutateMeshCellsRemoteStyle(meshId, {
             coloring: { textures },
           });
+          // The light view has no texture: it shows the constant color
+          restyleLightItem(meshId);
           return mutateResult;
         },
       },

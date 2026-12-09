@@ -20,6 +20,8 @@ import {
 } from "./scene_style_getters";
 import { pointsColor, pointsOpacity, pointsVisibility } from "./scene_overlay_getters";
 import {
+  restyleItem,
+  restyleItems,
   setComponentsColors,
   setEdgesColor,
   setLineWidth,
@@ -39,10 +41,11 @@ import { applyZScaling } from "./scene_z_scaling";
 import { cancelRefine } from "./detail";
 import { useHybridDb } from "./hybrid_db";
 import { usePendingRefines } from "./pending_refines";
-import { watchEntryStyles } from "./scene_style_watch";
 
 // The styles of the scene actors: module functions, the same for every scene
 const sceneStyles = {
+  restyleItem,
+  restyleItems,
   setComponentsColors,
   setMeshColor,
   setOpacity,
@@ -72,7 +75,6 @@ const useHybridViewerScene = createSharedComposable(() => {
   const hybridDb = useHybridDb();
   const zScale = ref(1);
   const { pendingRefines, trackRefine } = usePendingRefines();
-  watchEntryStyles();
 
   async function addItem(dataId: DataId): Promise<void> {
     await addSceneActor(dataId, { zScale });

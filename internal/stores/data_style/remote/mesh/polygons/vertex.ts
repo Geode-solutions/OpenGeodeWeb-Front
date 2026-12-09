@@ -22,6 +22,7 @@ import {
 } from "./vertex_config";
 import type { UseMeshPolygonsVertexAttributeStyleReturn } from "./vertex_attribute";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
+import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -35,6 +36,7 @@ function useRemoteMeshPolygonsVertexAttributeStyle(): UseMeshPolygonsVertexAttri
   const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
     useRemoteAttributeTimeStepStyle();
   const viewerStore = useViewerStore();
+  const { restyleLightItem } = useLightRestyle();
   const {
     meshPolygonsRemoteVertexAttribute,
     meshPolygonsRemoteVertexAttributeName,
@@ -90,10 +92,13 @@ function useRemoteMeshPolygonsVertexAttributeStyle(): UseMeshPolygonsVertexAttri
       maximum,
       no_data_color,
     };
-    return viewerStore.request({
+    const result = await viewerStore.request({
       schema,
       params,
     });
+    // The light view shows the no-data color of the attribute
+    restyleLightItem(meshId);
+    return result;
   }
   async function applyVertexAttribute(meshId: MeshId): Promise<unknown> {
     const name = meshPolygonsRemoteVertexAttributeName(meshId);

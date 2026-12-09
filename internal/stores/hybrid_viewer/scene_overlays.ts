@@ -3,7 +3,7 @@ import type { HybridDbEntry, PointsOverlay } from "./vtk_types";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { applyEntryVisibility } from "./parts";
-import { meshOverlayStyles } from "@ogw_internal/stores/data_style/light/mesh/light_style";
+import { entryStyler } from "./entry_styler";
 import { newPointsOverlay } from "./points_overlay";
 import { restyleEntry } from "./scene_styles";
 import { toUnitRgb } from "@ogw_front/utils/rgb";
@@ -12,7 +12,10 @@ import { toUnitRgb } from "@ogw_front/utils/rgb";
 // They are shown
 function pointsOverlayOf(entry: HybridDbEntry, meshId: DataId): PointsOverlay {
   if (!entry.pointsOverlay) {
-    entry.pointsOverlay = newPointsOverlay(entry, meshOverlayStyles(meshId).points.color);
+    entry.pointsOverlay = newPointsOverlay(
+      entry,
+      entryStyler().meshOverlayStyles(meshId).points.color,
+    );
     const { genericRenderWindow } = useHybridViewerCore();
     requireRenderWindow(genericRenderWindow).getRenderer().addActor(entry.pointsOverlay.actor);
   }
