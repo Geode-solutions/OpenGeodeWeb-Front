@@ -30,6 +30,7 @@ const ATTRIBUTE_MODEL = "attribute-model";
 const RECOLORED_MODEL = "recolored-model";
 const LOADED_MESH = "loaded-mesh";
 const OTHER_LOADED_MESH = "other-loaded-mesh";
+const UPLOADED_MODEL = "uploaded-model";
 
 const meshSources: EntrySources = {
   lightViewables: { [MESH_ID]: lightViewableAlongZ([0, 1]) },
@@ -139,5 +140,17 @@ describe("light view restyled from the stored styles when pushed", () => {
       drawnCellColors(requireEntry(scene.hybridDb[LOADED_MESH])),
       drawnCellColors(requireEntry(scene.hybridDb[OTHER_LOADED_MESH])),
     ]).toStrictEqual([[GREEN_CELL], [BLUE_CELL]]);
+  });
+
+  test("a restyled model uploads the colors of all its parts once", async () => {
+    vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
+    const scene = useHybridViewerScene();
+    await scene.addItem(UPLOADED_MODEL);
+    const modified = vi.fn<() => void>();
+    requireEntry(scene.hybridDb[UPLOADED_MODEL]).polydata.onModified(modified);
+
+    scene.restyleItem(UPLOADED_MODEL);
+
+    expect(modified.mock.calls).toStrictEqual([[expect.anything()]]);
   });
 });

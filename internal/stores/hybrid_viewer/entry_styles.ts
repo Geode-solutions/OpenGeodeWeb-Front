@@ -1,4 +1,4 @@
-import { applyEntryVisibility, setPartsColor } from "./parts";
+import { applyEntryVisibility, setPartsColors } from "./parts";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { HybridDbEntry } from "./vtk_types";
 import { entryStyler } from "./entry_styler";
@@ -59,10 +59,7 @@ function applyModelOverlayStyles(entry: HybridDbEntry, modelId: DataId): void {
 // The light parts, actor and overlays take the styles stored now, e.g. after an attribute coloring changed
 function refreshEntryStyles(entry: HybridDbEntry, dataId: DataId): void {
   const styler = entryStyler();
-  const colors = styler.partColors(dataId, Object.keys(entry.parts), entry.componentTypes);
-  for (const [partId, color] of Object.entries(colors)) {
-    setPartsColor(entry, [partId], color);
-  }
+  setPartsColors(entry, styler.partColors(dataId, Object.keys(entry.parts), entry.componentTypes));
   if (entry.componentTypes) {
     applyModelActorStyle(entry, dataId);
     return;

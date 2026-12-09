@@ -28,12 +28,12 @@ function cellRanges(parts: readonly HybridPart[]): { ranges: CellRange[][]; cell
 }
 
 function fillRanges(colors: WritableColors, ranges: readonly CellRange[], color: ColorRGB): void {
-  const channels = [color.red, color.green, color.blue];
+  const { red, green, blue } = color;
   for (const [start, end] of ranges) {
-    for (let cell = start; cell < end; cell += 1) {
-      for (const [channel, value] of channels.entries()) {
-        colors[cell * CHANNELS + channel] = value;
-      }
+    for (let index = start * CHANNELS; index < end * CHANNELS; index += CHANNELS) {
+      colors[index] = red;
+      colors[index + 1] = green;
+      colors[index + 2] = blue;
     }
   }
 }

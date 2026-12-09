@@ -9,7 +9,7 @@ import {
   partWithFaces,
 } from "@ogw_tests/unit/helpers/hybrid_parts";
 import {
-  setPartsColor,
+  setPartsColors,
   setPartsComponentVisibility,
 } from "@ogw_internal/stores/hybrid_viewer/parts";
 
@@ -51,7 +51,7 @@ describe("hybrid entry colors", () => {
     });
     const colors = entry.polydata.getCellData().getScalars();
 
-    setPartsColor(entry, ["high"], GREEN);
+    setPartsColors(entry, { high: GREEN });
 
     expect(entry.polydata.getCellData().getScalars()).toBe(colors);
     expect(drawnCellColors(entry)).toStrictEqual([RED_CELL, GREEN_CELL]);
@@ -63,7 +63,7 @@ describe("hybrid entry colors", () => {
       high: partAlongZ([HIGH_BOTTOM, HIGH_TOP], false, BLUE),
     });
 
-    setPartsColor(entry, ["high"], GREEN);
+    setPartsColors(entry, { high: GREEN });
     setPartsComponentVisibility(entry, ["high"], true);
 
     expect(drawnCellColors(entry)).toStrictEqual([RED_CELL, GREEN_CELL]);
@@ -72,7 +72,7 @@ describe("hybrid entry colors", () => {
   test("colors of unknown parts are ignored", () => {
     const entry = entryOf({ low: partAlongZ([0, LOW_TOP], true, RED) });
 
-    setPartsColor(entry, ["block"], GREEN);
+    setPartsColors(entry, { block: GREEN });
 
     expect(drawnCellColors(entry)).toStrictEqual([RED_CELL]);
   });
@@ -90,7 +90,7 @@ describe("hybrid entry colors", () => {
     const entry = entryOf({ low: partAlongZ([0, LOW_TOP], true, RED) });
     const modifiedTime = entry.polydata.getMTime();
 
-    setPartsColor(entry, ["low"], GREEN);
+    setPartsColors(entry, { low: GREEN });
 
     expect(entry.polydata.getMTime()).toBeGreaterThan(modifiedTime);
   });

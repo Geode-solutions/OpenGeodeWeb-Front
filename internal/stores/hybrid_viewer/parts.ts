@@ -156,13 +156,15 @@ function setPartsComponentVisibility(
 }
 
 // The parts take color at once, without merging the geometry again; ids without a part are ignored
-function setPartsColor(entry: HybridDbEntry, partIds: Iterable<PartId>, color: ColorRGB): void {
+// Every part takes its own color, uploaded once
+function setPartsColors(entry: HybridDbEntry, colors: Readonly<Record<PartId, ColorRGB>>): void {
   const scalars = entry.polydata.getCellData().getScalars();
-  for (const partId of partIds) {
+  const cellColors = scalars.getData();
+  for (const [partId, color] of Object.entries(colors)) {
     const part = entry.parts[partId];
     if (part) {
       part.color = color;
-      fillRanges(scalars.getData(), entry.cellRanges[partId] ?? [], color);
+      fillRanges(cellColors, entry.cellRanges[partId] ?? [], color);
     }
   }
   scalars.modified();
@@ -187,6 +189,6 @@ export {
   newHybridEntry,
   setEntryExplodedBounds,
   setEntryModelVisibility,
-  setPartsColor,
+  setPartsColors,
   setPartsComponentVisibility,
 };
