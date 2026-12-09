@@ -2,6 +2,7 @@ import { type EntrySources, entrySourcesOf } from "@ogw_internal/stores/hybrid_v
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { drawnHeights, requireEntry } from "@ogw_tests/unit/helpers/hybrid_parts";
 import { lightViewableAlongZ, useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { mergePolydata } from "@ogw_internal/stores/hybrid_viewer/merge";
 import { setEntryExplodedBounds } from "@ogw_internal/stores/hybrid_viewer/parts";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useBackStore } from "@ogw_front/stores/back";
@@ -12,9 +13,16 @@ vi.mock(import("@ogw_internal/stores/hybrid_viewer/detail"), async (importOrigin
   entrySourcesOf: vi.fn<typeof entrySourcesOf>(),
 }));
 
+vi.mock(import("@ogw_internal/stores/hybrid_viewer/merge"), async (importOriginal) => {
+  const original = await importOriginal();
+  return { mergePolydata: vi.fn<typeof original.mergePolydata>(original.mergePolydata) };
+});
+
 vi.setConfig({ testTimeout: 10_000 });
 
 const DATA_ID = "data-1";
+const SHOWN_PART = "shown-part";
+const HIDDEN_PART = "hidden-part";
 const FIRST_TOP = 1;
 const SECOND_TOP = 3;
 const EXPLODED_TOP = 6;
@@ -168,5 +176,31 @@ describe("hybrid scene actors", () => {
     await refining;
 
     expect(scene.pendingRefines.value).toBe(0);
+  });
+
+  test("an actor rebuilt with hidden parts and an explode merges its parts once", async () => {
+    vi.mocked(entrySourcesOf).mockResolvedValue({
+      lightViewables: {
+        [SHOWN_PART]: lightViewableAlongZ([0, FIRST_TOP]),
+        [HIDDEN_PART]: lightViewableAlongZ([SECOND_TOP]),
+      },
+      hidden: new Set([HIDDEN_PART]),
+      isModel: false,
+      types: {},
+    });
+    const scene = useHybridViewerScene();
+    await scene.addItem(DATA_ID);
+    setEntryExplodedBounds(requireEntry(scene.hybridDb[DATA_ID]), [0, 0, 0, 0, 0, EXPLODED_TOP]);
+    vi.mocked(mergePolydata).mockClear();
+
+    vi.spyOn(useBackStore(), "request").mockResolvedValueOnce({ mesh_components: [] });
+    await scene.refineItem(DATA_ID);
+
+    expect(vi.mocked(mergePolydata).mock.calls).toStrictEqual([[expect.any(Array)]]);
+    // The hidden part still spans the compact z range the explode stretches
+    expect(drawnHeights(scene.hybridDb[DATA_ID])).toStrictEqual([
+      0,
+      (FIRST_TOP * EXPLODED_TOP) / SECOND_TOP,
+    ]);
   });
 });

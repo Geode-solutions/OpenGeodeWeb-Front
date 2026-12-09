@@ -5,7 +5,6 @@ import {
   applyModelActorStyle,
   applyModelOverlayStyles,
 } from "./entry_styles";
-import { newHybridEntry, setPartsComponentVisibility } from "./parts";
 import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { EntrySources } from "./detail";
@@ -14,23 +13,34 @@ import { WHITE } from "@ogw_front/utils/rgb";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { base64ToArrayBuffer } from "./base64";
 import { entryStyler } from "./entry_styler";
+import { newHybridEntry } from "./parts";
 import type vtkPolyData from "@kitware/vtk.js/Common/DataModel/PolyData";
 import { newInstance as vtkXMLPolyDataReader } from "@kitware/vtk.js/IO/XML/XMLPolyDataReader";
 
-function createHybridPart(binaryLightViewable: LightViewable, color: ColorRGB): HybridPart {
+function createHybridPart(
+  binaryLightViewable: LightViewable,
+  color: ColorRGB,
+  componentVisible: boolean,
+): HybridPart {
   const reader = vtkXMLPolyDataReader();
   reader.parseAsArrayBuffer(base64ToArrayBuffer(binaryLightViewable));
   // oxlint-disable-next-line no-unsafe-type-assertion -- vtk.js's algorithm interface types getOutputData as `any`; this reader always produces polydata.
   const polydata = reader.getOutputData(0) as unknown as vtkPolyData;
-  return { polydata, componentVisible: true, color };
+  return { polydata, componentVisible, color };
+}
+
+// What a rebuilt entry keeps of the one it replaces, and the z-scaling of the scene
+interface EntryState {
+  zScale: ZScale;
+  modelVisible: boolean;
+  explodedBounds: HybridDbEntry["explodedBounds"];
 }
 
 // Styles are read here, once the geometry has loaded, so a change made during the load is drawn.
 function createHybridEntry(
   dataId: DataId,
   sources: Readonly<EntrySources>,
-  zScale: ZScale,
-  previous: HybridDbEntry | undefined,
+  { zScale, modelVisible, explodedBounds }: Readonly<EntryState>,
 ): HybridDbEntry {
   const componentTypes = sources.isModel ? sources.types : undefined;
   const colors = entryStyler().partColors(
@@ -40,10 +50,13 @@ function createHybridEntry(
   );
   const parts: Record<PartId, HybridPart> = {};
   for (const [partId, lightViewable] of Object.entries(sources.lightViewables)) {
-    parts[partId] = createHybridPart(lightViewable, colors[partId] ?? WHITE);
+    parts[partId] = createHybridPart(
+      lightViewable,
+      colors[partId] ?? WHITE,
+      !sources.hidden.has(partId),
+    );
   }
-  // A rebuilt entry keeps the visibility of the data
-  const entry = newHybridEntry(parts, previous?.modelVisible ?? true);
+  const entry = newHybridEntry(parts, modelVisible, explodedBounds);
   entry.componentTypes = componentTypes;
   entry.actor.setScale(1, 1, zScale);
   if (sources.isModel) {
@@ -53,7 +66,6 @@ function createHybridEntry(
     applyMeshActorStyle(entry, dataId);
     applyMeshOverlayStyles(entry, dataId);
   }
-  setPartsComponentVisibility(entry, sources.hidden, false);
   return entry;
 }
 

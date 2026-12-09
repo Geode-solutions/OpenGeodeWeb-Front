@@ -1,11 +1,7 @@
 import type { HybridDbEntry, PartId, vtkRenderer } from "./vtk_types";
 import { cancelRefine, entrySourcesOf, refineSceneItem } from "./detail";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
-import {
-  setEntryExplodedBounds,
-  setEntryModelVisibility,
-  setPartsComponentVisibility,
-} from "./parts";
+import { setEntryModelVisibility, setPartsComponentVisibility } from "./parts";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { Ref } from "vue";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
@@ -72,10 +68,12 @@ async function addSceneActor(
     return;
   }
   const previous = hybridDb[dataId];
-  const entry = createHybridEntry(dataId, sources, zScale.value, previous);
-  if (keepExplode && previous?.explodedBounds) {
-    setEntryExplodedBounds(entry, previous.explodedBounds);
-  }
+  const entry = createHybridEntry(dataId, sources, {
+    zScale: zScale.value,
+    // A rebuilt entry keeps the visibility of the data
+    modelVisible: previous?.modelVisible ?? true,
+    explodedBounds: keepExplode ? previous?.explodedBounds : undefined,
+  });
   replaceActor(requireRenderWindow(genericRenderWindow).getRenderer(), previous, entry);
   hybridDb[dataId] = entry;
 }

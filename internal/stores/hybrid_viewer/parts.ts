@@ -8,6 +8,7 @@ import { mergePolydata } from "./merge";
 import { newInstance as newActor } from "@kitware/vtk.js/Rendering/Core/Actor";
 import { newInstance as newDataArray } from "@kitware/vtk.js/Common/Core/DataArray";
 import { newInstance as newMapper } from "@kitware/vtk.js/Rendering/Core/Mapper";
+import { newInstance as newPolyData } from "@kitware/vtk.js/Common/DataModel/PolyData";
 
 const Z_MIN_BOUND = 4;
 const Z_MAX_BOUND = 5;
@@ -103,7 +104,12 @@ function refreshEntryGeometry(entry: HybridDbEntry): void {
   applyEntryVisibility(entry);
 }
 
-function newHybridEntry(parts: Record<PartId, HybridPart>, modelVisible: boolean): HybridDbEntry {
+// The parts are merged once, with their component visibility and the exploded bounds already set
+function newHybridEntry(
+  parts: Record<PartId, HybridPart>,
+  modelVisible: boolean,
+  explodedBounds?: Readonly<HybridDbEntry["explodedBounds"]>,
+): HybridDbEntry {
   const mapper = newMapper();
   // Each part is drawn in its own color, carried by the cells
   mapper.setScalarModeToUseCellData();
@@ -116,11 +122,12 @@ function newHybridEntry(parts: Record<PartId, HybridPart>, modelVisible: boolean
   const entry: HybridDbEntry = {
     actor,
     mapper,
-    polydata: mergePolydata([]),
+    // Replaced by the merged parts below
+    polydata: newPolyData(),
     cellRanges: {},
     parts,
     modelVisible,
-    explodedBounds: undefined,
+    explodedBounds: explodedBounds && [...explodedBounds],
     pointsOverlay: undefined,
     componentTypes: undefined,
   };
