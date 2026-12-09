@@ -35,7 +35,6 @@ vi.mock(import("@ogw_internal/stores/data/light_viewable"), () => ({
     calls.push("light");
     await Promise.resolve();
   }),
-  allLightViewables: vi.fn<() => Promise<Map<string, string>>>().mockResolvedValue(new Map()),
 }));
 
 vi.mock(import("@ogw_front/utils/reload_object"), () => ({

@@ -21,14 +21,4 @@ async function setLightViewable(
   await lightViewablesTable.put({ data_id: dataId, binary_light_viewable: binaryLightViewable });
 }
 
-async function allLightViewables(): Promise<Map<DataId, LightViewable>> {
-  const records = await lightViewablesTable.toArray();
-  return new Map(
-    records.map(({ data_id: dataId, binary_light_viewable: binaryLightViewable }) => [
-      dataId,
-      binaryLightViewable,
-    ]),
-  );
-}
-
-export { allLightViewables, getLightViewable, setLightViewable };
+export { getLightViewable, setLightViewable };

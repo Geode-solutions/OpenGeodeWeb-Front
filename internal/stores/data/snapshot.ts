@@ -16,11 +16,9 @@ import {
 } from "@ogw_internal/database/queries.js";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_internal/database/tables/data";
-import type { LightViewable } from "@ogw_front/types/data";
 import type { ModelComponentRecord } from "@ogw_internal/database/tables/model_components";
 import type { ModelComponentRelationRecord } from "@ogw_internal/database/tables/model_components_relation";
 import type { ModelId } from "@ogw_front/types/identifiers";
-import { allLightViewables } from "./light_viewable";
 
 const dataTable = dataDb();
 const dataLightViewablesTable = dataLightViewablesDb();
@@ -63,27 +61,13 @@ async function deleteItem(dataId: DataId): Promise<void> {
   });
 }
 
-// The saved items hold their light viewable, as before it was stored apart
-type SavedItem = DataItem & { binary_light_viewable?: LightViewable };
-
-async function savedItems(): Promise<SavedItem[]> {
-  const [items, lightViewables] = await Promise.all([dataTable.toArray(), allLightViewables()]);
-  for (const dataItem of items) {
-    const binaryLightViewable = lightViewables.get(dataItem.data_id);
-    if (binaryLightViewable !== undefined) {
-      Object.assign(dataItem, { binary_light_viewable: binaryLightViewable });
-    }
-  }
-  return items;
-}
-
 async function exportStores(): Promise<{
-  items: SavedItem[];
+  items: DataItem[];
   modelComponents: ModelComponentRecord[];
   modelComponentsRelations: ModelComponentRelationRecord[];
 }> {
   return {
-    items: await savedItems(),
+    items: await dataTable.toArray(),
     modelComponents: await modelComponentsTable.toArray(),
     modelComponentsRelations: await modelComponentsRelationTable.toArray(),
   };

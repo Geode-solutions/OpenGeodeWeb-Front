@@ -6,14 +6,12 @@ import {
 } from "@ogw_internal/database/accessors.js";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_internal/database/tables/data";
-import type { LightViewable } from "@ogw_front/types/data";
 import type { NewDataItem } from "./types";
 import { liveObservable } from "@ogw_front/utils/live_observable";
 import { useObservable } from "@vueuse/rxjs";
 
 const dataTable = dataDb();
 const lightViewablesTable = dataLightViewablesDb();
-const NOT_VIEWABLE = "not_viewable";
 
 // A missing data is not viewable. Data imported before `is_viewable` existed fall back on their type
 function isDataItemViewable(dataItem: DataItem | undefined): boolean {
@@ -58,26 +56,6 @@ async function fetchIsViewable(dataId: DataId): Promise<boolean> {
   return isDataItemViewable(dataItem);
 }
 
-// Data saved before `is_viewable` existed tell it by their viewable file
-function viewableOf(newItem: Readonly<NewDataItem>): boolean | undefined {
-  if (newItem.is_viewable !== undefined) {
-    return newItem.is_viewable;
-  }
-  if (newItem.binary_light_viewable === undefined || newItem.binary_light_viewable === null) {
-    return undefined;
-  }
-  return newItem.binary_light_viewable !== NOT_VIEWABLE;
-}
-
-// The light viewable to store apart: none for a data the viewer does not show
-function lightViewableOf(newItem: Readonly<NewDataItem>): LightViewable | undefined {
-  const binary = newItem.binary_light_viewable;
-  if (binary === undefined || binary === null || binary === NOT_VIEWABLE) {
-    return undefined;
-  }
-  return binary;
-}
-
 // NewDataItem has mutable array fields (mesh_components, collection_components), so it can't
 // Satisfy prefer-readonly-parameter-types deeply; same pattern as app/utils/import_workflow.ts.
 async function addItem(newItem: NewDataItem): Promise<DataId> {
@@ -89,12 +67,13 @@ async function addItem(newItem: NewDataItem): Promise<DataId> {
     geode_object_type: newItem.geode_object_type,
     visible: true,
     created_at: new Date().toISOString(),
-    is_viewable: viewableOf(newItem),
+    is_viewable: newItem.is_viewable,
   };
   if (newItem.crs !== undefined) {
     itemData.crs = newItem.crs;
   }
-  const lightViewable = lightViewableOf(newItem);
+  // Stored apart; a data the viewer does not show has none
+  const lightViewable = newItem.binary_light_viewable;
   const dataId = await writeTransaction([dataTable, lightViewablesTable], async () => {
     const storedId = await dataTable.put(itemData);
     if (lightViewable !== undefined) {

@@ -47,24 +47,20 @@ describe("item light viewable", () => {
     await expect(getLightViewable(MESH_ID)).resolves.toBeUndefined();
   });
 
-  test("an item imported with no viewable file is not viewable and stores no light viewable", async () => {
-    await useDataStore().addItem({ ...mesh, binary_light_viewable: "not_viewable" });
+  test("an item imported as not viewable stores no light viewable", async () => {
+    await useDataStore().addItem({ ...mesh, binary_light_viewable: undefined, is_viewable: false });
 
     await expect(useDataStore().fetchIsViewable(MESH_ID)).resolves.toBe(false);
     await expect(getLightViewable(MESH_ID)).resolves.toBeUndefined();
   });
 
-  // The project file format is unchanged: a saved item holds its light viewable
-  test("the exported items carry their light viewable", async () => {
+  // A restored project asks the back for the light viewables again
+  test("the exported items do not carry their light viewable", async () => {
     await useDataStore().addItem(mesh);
 
     const { items } = await useDataStore().exportStores();
 
-    expect(items).toStrictEqual([
-      expect.objectContaining({
-        data_id: MESH_ID,
-        binary_light_viewable: mesh.binary_light_viewable,
-      }),
-    ]);
+    expect(items.map((item) => item.data_id)).toStrictEqual([MESH_ID]);
+    expect(items[0]).not.toHaveProperty("binary_light_viewable");
   });
 });
