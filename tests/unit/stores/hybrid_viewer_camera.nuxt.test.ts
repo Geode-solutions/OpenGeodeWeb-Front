@@ -1,6 +1,5 @@
 // Third party imports
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { normalize } from "@kitware/vtk.js/Common/Core/Math";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
@@ -11,12 +10,18 @@ import {
   mountCamera,
   setupViewer,
 } from "@ogw_tests/unit/helpers/camera_viewer";
-import { cameraOffset, halfAngleRadians, vectorGap } from "@ogw_tests/unit/helpers/look_at";
+import {
+  cameraOffset,
+  fitDistance,
+  scaledOffset,
+  vectorGap,
+} from "@ogw_tests/unit/helpers/look_at";
 import {
   centerCameraOnPosition,
   useHybridViewerCamera,
 } from "@ogw_internal/stores/hybrid_viewer/camera";
 import { requireRenderWindow, useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
+import type { Bounds } from "@ogw_internal/stores/hybrid_viewer/look_at";
 import type { Vector3 } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import { mockAs } from "@ogw_tests/utils";
 import { useHybridViewerScene } from "@ogw_internal/stores/hybrid_viewer/scene";
@@ -60,23 +65,12 @@ const PRECISION = 9;
 const Z_SCALE = 2;
 const CENTER: Vector3 = [1, 2, 3];
 const DATA_ID = "data";
-const UNIT_BOUNDS: [number, number, number, number, number, number] = [-1, 1, -1, 1, -1, 1];
+const UNIT_BOUNDS: Bounds = [-1, 1, -1, 1, -1, 1];
 const BLOCK_CENTER: Vector3 = [1, 1, 2];
 // The block bounds stretched along z by Z_SCALE
-const BLOCK_SCENE_BOUNDS: [number, number, number, number, number, number] = [0, 2, 0, 2, 0, 4];
+const BLOCK_SCENE_BOUNDS: Bounds = [0, 2, 0, 2, 0, 4];
 // The farthest corner of the block bounds from its center, once stretched along z by Z_SCALE
 const BLOCK_RADIUS = Math.hypot(1, 1, Z_SCALE);
-
-// The vertical half view angle is the smaller one for the wide window of mountCamera
-function fitDistance(radius: number): number {
-  return radius / Math.sin(halfAngleRadians(VIEW_ANGLE));
-}
-
-function scaledOffset(direction: Vector3, distance: number): Vector3 {
-  const unit: Vector3 = [...direction];
-  normalize(unit);
-  return [unit[0] * distance, unit[1] * distance, unit[2] * distance];
-}
 
 describe("lookAt and flipView", () => {
   afterEach(() => {
@@ -149,7 +143,7 @@ describe("lookAt and flipView", () => {
     });
 
     expect(vectorGap(camera.getFocalPoint(), [0, 0, 0])).toBeCloseTo(0, PRECISION);
-    expect(camera.getDistance()).toBeCloseTo(fitDistance(Math.sqrt(3)), PRECISION);
+    expect(camera.getDistance()).toBeCloseTo(fitDistance(Math.sqrt(3), VIEW_ANGLE), PRECISION);
   });
 
   test("lookAt fits blocks, whose viewer bounds are stretched along z", async () => {
@@ -172,7 +166,7 @@ describe("lookAt and flipView", () => {
       }),
     );
     expect(vectorGap(camera.getFocalPoint(), BLOCK_CENTER)).toBeCloseTo(0, PRECISION);
-    expect(camera.getDistance()).toBeCloseTo(fitDistance(BLOCK_RADIUS), PRECISION);
+    expect(camera.getDistance()).toBeCloseTo(fitDistance(BLOCK_RADIUS, VIEW_ANGLE), PRECISION);
   });
 
   test("lookAt without a center or an object throws", async () => {

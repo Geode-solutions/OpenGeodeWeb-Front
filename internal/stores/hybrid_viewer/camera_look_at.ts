@@ -1,6 +1,6 @@
 import { type Bounds, computeLookAtCamera } from "./look_at";
-import type { CameraOptions, Vector3, vtkCamera, vtkOpenGLRenderWindow } from "./vtk_types";
-import { requireRenderWindow, useHybridViewerCore } from "./core";
+import type { CameraOptions, Vector3, vtkCamera } from "./vtk_types";
+import { requireOpenGLRenderWindow, requireRenderWindow, useHybridViewerCore } from "./core";
 import type { Angle } from "@ogw_front/types/geometry";
 import type { BlockIds } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
@@ -55,12 +55,7 @@ async function objectBounds(dataId: DataId, blockIds: BlockIds = []): Promise<Bo
 // The width of the render window divided by its height
 function viewAspect(): number {
   const { genericRenderWindow } = useHybridViewerCore();
-  // oxlint-disable-next-line no-unsafe-assignment -- vtk.js has no types for getApiSpecificRenderWindow(); narrowed below.
-  const apiSpecificRenderWindow =
-    requireRenderWindow(genericRenderWindow).getApiSpecificRenderWindow();
-  // oxlint-disable-next-line no-unsafe-type-assertion -- trusted vtk.js OpenGL render window API boundary.
-  const renderWindow = apiSpecificRenderWindow as unknown as vtkOpenGLRenderWindow;
-  const [width, height] = renderWindow.getSize();
+  const [width, height] = requireOpenGLRenderWindow(genericRenderWindow).getSize();
   return Math.max(width, 1) / Math.max(height, 1);
 }
 

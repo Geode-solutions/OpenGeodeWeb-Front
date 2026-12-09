@@ -1,8 +1,8 @@
 import { describe, expect, test, vi } from "vitest";
 
+import { type Bounds, computeLookAtCamera } from "@ogw_internal/stores/hybrid_viewer/look_at";
 import type { CameraOptions, Vector3 } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import { cameraOffset, halfAngleRadians, vectorGap } from "@ogw_tests/unit/helpers/look_at";
-import { computeLookAtCamera } from "@ogw_internal/stores/hybrid_viewer/look_at";
 import { dot } from "@kitware/vtk.js/Common/Core/Math";
 
 const PRECISION = 9;
@@ -18,7 +18,7 @@ const NEAR_Z_DIRECTION: Vector3 = [NEAR_Z_SLANT, 0, 1];
 const OBLIQUE_DIRECTION: Vector3 = [2, 1, -1];
 const OPPOSITE_X: Vector3 = [-1, 0, 0];
 const CENTER: Vector3 = [1, 2, 3];
-const UNIT_BOUNDS: [number, number, number, number, number, number] = [-1, 1, -1, 1, -1, 1];
+const UNIT_BOUNDS: Bounds = [-1, 1, -1, 1, -1, 1];
 const OFF_CENTER: Vector3 = [1, 1, 1];
 
 vi.setConfig({ testTimeout: 10_000 });

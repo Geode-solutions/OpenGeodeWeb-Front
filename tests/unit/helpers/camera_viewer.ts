@@ -1,6 +1,7 @@
 import { type MockInstance, vi } from "vitest";
 import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
+import type { Bounds } from "@ogw_internal/stores/hybrid_viewer/look_at";
 import type { Vector3 } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import { mockAs } from "@ogw_tests/utils";
 import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
@@ -14,7 +15,7 @@ const WINDOW_HEIGHT = 100;
 // A wide window: the vertical half view angle is the smaller one
 const WINDOW_SIZE: [number, number] = [WINDOW_WIDTH, WINDOW_HEIGHT];
 // What the viewer answers for the bounds of any blocks
-const BLOCK_BOUNDS: [number, number, number, number, number, number] = [0, 2, 0, 2, 0, 2];
+const BLOCK_BOUNDS: Bounds = [0, 2, 0, 2, 0, 2];
 // Past the end of any camera animation, so it completes in a single frame
 const ANIMATION_END = 10_000;
 

@@ -1,3 +1,4 @@
+import type { Angle, Ratio } from "@ogw_front/types/geometry";
 import type { CameraOptions, Vector3 } from "./vtk_types";
 import { dot, normalize, radiansFromDegrees } from "@kitware/vtk.js/Common/Core/Math";
 import { ALIGNMENT_THRESHOLD } from "./camera_helpers";
@@ -19,9 +20,9 @@ interface LookAtTarget {
   // When given, the distance is set so these bounds fit in the view
   fitBounds?: Bounds;
   // The viewport width divided by its height
-  aspect: number;
+  aspect: Ratio;
   // In degrees; replaces the current view angle when given
-  viewAngle?: number;
+  viewAngle?: Angle;
 }
 
 function unitDirection(direction: Vector3): Vector3 {
@@ -71,7 +72,7 @@ function farthestCornerDistance(focalPoint: Vector3, bounds: Bounds): number {
 }
 
 // The distance at which a sphere of `radius` fits both the vertical and the horizontal view angles
-function fitDistance(radius: number, viewAngle: number, aspect: number): number {
+function fitDistance(radius: number, viewAngle: Angle, aspect: Ratio): number {
   const verticalHalfAngle = radiansFromDegrees(viewAngle / 2);
   const horizontalHalfAngle = Math.atan(Math.tan(verticalHalfAngle) * aspect);
   return radius / Math.sin(Math.min(verticalHalfAngle, horizontalHalfAngle));
