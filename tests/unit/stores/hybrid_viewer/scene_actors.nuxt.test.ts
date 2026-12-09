@@ -149,12 +149,16 @@ describe("hybrid scene actors", () => {
     await scene.addItem(DATA_ID);
 
     const refining = scene.refineItem(DATA_ID);
+
     expect(scene.pendingRefines.value).toBe(1);
+
     answer.resolve({ binary_light_viewable: lightViewableAlongZ([0, FIRST_TOP]) });
     await vi.waitFor(() => {
       expect(vi.mocked(entrySourcesOf)).toHaveBeenCalledTimes(2);
     });
+
     expect(scene.pendingRefines.value).toBe(1);
+
     rebuiltSources.resolve({
       lightViewables: { [DATA_ID]: lightViewableAlongZ([0, FIRST_TOP]) },
       hidden: new Set(),

@@ -15,14 +15,17 @@ describe("pending refines", () => {
     const secondRefine = trackRefine(async () => {
       await second.promise;
     });
+
     expect(pendingRefines.value).toBe(2);
 
     first.resolve(undefined);
     await firstRefine;
+
     expect(pendingRefines.value).toBe(1);
 
     second.resolve(undefined);
     await secondRefine;
+
     expect(pendingRefines.value).toBe(0);
   });
 
@@ -33,9 +36,11 @@ describe("pending refines", () => {
     const failedRefine = trackRefine(async () => {
       await refine.promise;
     });
+
     expect(pendingRefines.value).toBe(1);
 
     refine.reject(new Error("detail failed"));
+
     await expect(failedRefine).rejects.toThrow("detail failed");
     expect(pendingRefines.value).toBe(0);
   });
