@@ -127,6 +127,7 @@ describe("boundary surfaces default style on import", () => {
     await importItem(twoBlocksModel(modelId, "BRep"));
 
     const translucent = { ...SURFACES_DEFAULT_COLOR, alpha: BOUNDARY_SURFACES_OPACITY };
+
     expect(dataStyleStore.modelSurfaceColor(modelId, OUTER_0)).toStrictEqual(translucent);
     expect(dataStyleStore.modelSurfaceColor(modelId, OUTER_1)).toStrictEqual(translucent);
     expect(dataStyleStore.modelSurfaceColor(modelId, INNER)).toStrictEqual(SURFACES_DEFAULT_COLOR);
