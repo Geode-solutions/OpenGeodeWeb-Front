@@ -94,7 +94,7 @@ async function addSceneActor(
     explodedBounds: keepExplode ? previous?.explodedBounds : undefined,
   });
   replaceActor(requireRenderWindow(genericRenderWindow).getRenderer(), previous, entry);
-  hybridDb[dataId] = entry;
+  hybridDb[dataId] = markRaw(entry);
 }
 
 // The bounding box shown first is replaced by the simplified light viewable once computed.
