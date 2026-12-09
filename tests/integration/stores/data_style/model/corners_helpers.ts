@@ -9,11 +9,4 @@ const SLEEP_MS = 200;
 const MINIMUM_RANGE = 10;
 const MAXIMUM_RANGE = 20;
 
-export {
-  MAXIMUM_RANGE,
-  MINIMUM_RANGE,
-  SLEEP_MS,
-  file_name,
-  geode_object,
-  model_corners_schemas,
-};
+export { MAXIMUM_RANGE, MINIMUM_RANGE, SLEEP_MS, file_name, geode_object, model_corners_schemas };
