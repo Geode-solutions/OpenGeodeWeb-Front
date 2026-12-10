@@ -127,25 +127,6 @@ async function clickAssign(window: Page): Promise<void> {
   await waitForActionSettled(window);
 }
 
-// The snackbar leaves after 10s: a slow basemap build (external tile servers) can outlast it while the action
-// Settles, so it is watched from before the action
-const FEEDBACK_TIMEOUT_MS = 60_000;
-
-async function expectFeedback(
-  window: Page,
-  text: string,
-  action: () => Promise<void>,
-): Promise<void> {
-  const shown = window
-    .getByTestId("feedbackSnackbar")
-    .filter({ hasText: text })
-    // Several builds can fail with the same message (e.g. one per aligned data): any of them will do
-    .first()
-    .waitFor({ state: "visible", timeout: FEEDBACK_TIMEOUT_MS });
-  await Promise.all([shown, action()]);
-  await closeFeedbackSnackbar(window);
-}
-
 async function selectConvertMode(window: Page): Promise<void> {
   await window.getByTestId("crsModeConvert").click();
   await waitForActionSettled(window);
@@ -233,7 +214,6 @@ export {
   confirmProjectCrs,
   expectCrsMismatch,
   expectCurrentCrs,
-  expectFeedback,
   expectTreeCrs,
   fillAlignPoints,
   openCrsFromFeedback,
