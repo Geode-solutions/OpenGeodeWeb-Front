@@ -23,16 +23,22 @@ vi.mock(import("@ogw_front/utils/cloud"), () => ({
 const TOKEN = "token";
 const REFRESHED_TOKEN = "refreshed-token";
 const CLOUD_RUN_HOST = "vease-abc123.europe-west1.run.app";
+const AUTH_SLOT = '<div data-testid="authSlot" />';
+// An auth slot that shows the load button itself, from the launcher's slot props
+const AUTH_SLOT_WITH_LOAD_BUTTON = `<template #auth="{ showLoadButton, loadApp }">
+  <button v-if="showLoadButton" data-testid="authSlotLoadButton" @click="loadApp" />
+</template>`;
 
 type LauncherProps = InstanceType<typeof Launcher>["$props"];
 
 function mountLauncher(
   props: Partial<LauncherProps> = {},
   pinia = setupActivePinia(),
+  authSlot = AUTH_SLOT,
 ): VueWrapper<InstanceType<typeof Launcher>> {
   return mount(Launcher, {
     props: { appName: "App", ...props },
-    slots: { auth: '<div data-testid="authSlot" />' },
+    slots: { auth: authSlot },
     global: { plugins: [vuetify, pinia], stubs: { Loading: true } },
   });
 }
@@ -132,6 +138,32 @@ describe("launcher", () => {
       await wrapper.find('[data-testid="loadAppButton"]').trigger("click");
 
       expect(vi.mocked(createBackend).mock.calls).toStrictEqual([[TOKEN]]);
+    });
+
+    test("hands the load button to the auth slot", async () => {
+      const pinia = setMode(appMode.CLOUD);
+      const wrapper = mountLauncher(
+        { loadButtonInAuthSlot: true, isUserAuthenticated: true, authToken: TOKEN },
+        pinia,
+        AUTH_SLOT_WITH_LOAD_BUTTON,
+      );
+
+      expect(wrapper.find('[data-testid="loadAppButton"]').exists()).toBe(false);
+
+      await wrapper.find('[data-testid="authSlotLoadButton"]').trigger("click");
+
+      expect(vi.mocked(createBackend).mock.calls).toStrictEqual([[TOKEN]]);
+    });
+
+    test("tells the auth slot to hide the load button without a user", () => {
+      const pinia = setMode(appMode.CLOUD);
+      const wrapper = mountLauncher(
+        { loadButtonInAuthSlot: true },
+        pinia,
+        AUTH_SLOT_WITH_LOAD_BUTTON,
+      );
+
+      expect(wrapper.find('[data-testid="authSlotLoadButton"]').exists()).toBe(false);
     });
 
     test("connects a `?cloud_url=` service on mount", () => {

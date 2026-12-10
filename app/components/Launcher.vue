@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AppName, AuthToken } from "@ogw_front/types/server";
 import type { ImageSource } from "@ogw_front/types/ui";
+import LoadAppButton from "@ogw_front/components/LoadAppButton.vue";
 import Loading from "@ogw_front/components/Loading.vue";
 import { Status } from "@ogw_front/utils/status";
 import { appMode } from "@ogw_shared/app_mode";
@@ -17,6 +18,8 @@ interface Props {
   isAuthPending?: boolean;
   // Outside cloud mode, launches the local microservices only once the user is authenticated.
   requireAuth?: boolean;
+  // The auth slot shows the load button itself, from its `showLoadButton` and `loadApp` slot props.
+  loadButtonInAuthSlot?: boolean;
   logo?: ImageSource;
 }
 const {
@@ -25,6 +28,7 @@ const {
   isUserAuthenticated = false,
   isAuthPending = false,
   requireAuth = false,
+  loadButtonInAuthSlot = false,
   logo = "",
 } = defineProps<Props>();
 
@@ -69,46 +73,20 @@ function cloudCreateBackend(): Promise<void> {
   <VContainer class="justify">
     <VRow align-content="center" align="center" justify="center">
       <VCol v-if="!isAuthPending" cols="12" align-self="center">
-        <slot name="auth" />
+        <slot name="auth" :showLoadButton="showLoadButton" :loadApp="cloudCreateBackend" />
       </VCol>
       <VCol v-if="isAuthPending || infraStore.status === Status.CREATING">
         <Loading :logo="logo" :app-name="appName" />
       </VCol>
       <VCol
-        v-else-if="showLoadButton"
+        v-else-if="showLoadButton && !loadButtonInAuthSlot"
         class="d-flex justify-center align-center"
         cols="12"
         align-self="center"
         z-index="4"
       >
-        <VBtn
-          data-testid="loadAppButton"
-          class="load-btn"
-          text="Load the app"
-          size="x-large"
-          color="var(--ogw-launcher-button, white)"
-          @click="cloudCreateBackend"
-        />
+        <LoadAppButton @click="cloudCreateBackend" />
       </VCol>
     </VRow>
   </VContainer>
 </template>
-
-<style scoped>
-.load-btn {
-  padding: 0 40px !important;
-  height: 50px !important;
-  border-radius: 8px;
-  text-transform: none !important;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease !important;
-}
-
-.load-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
-}
-</style>
