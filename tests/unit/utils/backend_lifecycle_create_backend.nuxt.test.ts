@@ -1,19 +1,15 @@
 // Only ever fires now that tests are .ts; asks every bare `vi.fn()` mock to carry an explicit call-signature type parameter. Real value for a handful of mocks, but for the many plain mock objects across this test suite it would mean guessing a signature that's already implied by how the mock is used (risking a type that quietly doesn't match, which defeats the point) rather than deriving it from each real function - left off rather than doing that at scale.
 // oxlint-disable vitest/require-mock-type-parameters
 // Third party imports
-import {
-  $fetch,
-  type FetchOptions,
-  type FetchRequest,
-  type FetchResponse,
-  type ResolvedFetchOptions,
-} from "ofetch";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { $fetch } from "ofetch";
 
 // Local imports
+import { SPAWNING_ROUTES, headersSentTo, setupLocalLaunch } from "@ogw_tests/unit/helpers/local_launch";
 import { Status } from "@ogw_front/utils/status";
 import { appMode } from "@ogw_shared/app_mode";
 import { createBackend } from "@ogw_front/utils/backend_lifecycle";
+import { respondWithSuccess } from "@ogw_tests/unit/helpers/fetch_response";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useInfraStore } from "@ogw_front/stores/infra";
@@ -47,68 +43,7 @@ vi.stubGlobal(
   }),
 );
 
-// Resolves a mocked `$fetch` call's `onResponse` hook with a successful response.
-// Kept outside the test bodies so no branching logic lives inside `test()` blocks.
-async function respondWithSuccess(
-  options: FetchOptions | undefined,
-  request: FetchRequest,
-  data: object,
-): Promise<void> {
-  const onResponse = options?.onResponse;
-  if (typeof onResponse !== "function") {
-    return;
-  }
-  const response: FetchResponse<typeof data> = Object.assign(
-    new Response(undefined, { status: 200 }),
-    { _data: data },
-  );
-  const resolvedOptions: ResolvedFetchOptions = { headers: new Headers() };
-  await onResponse({ request, options: resolvedOptions, response });
-}
-
 const TOKEN = "token";
-const SPAWNING_ROUTES = [
-  "api/local/app/run_back",
-  "api/local/app/run_viewer",
-  "api/local/extensions/run",
-];
-// What the app server answers to each request of a local launch
-const LOCAL_RESPONSES: Record<string, object> = {
-  "api/local/app/project_folder_path": { projectFolderPath: "/project" },
-  "api/microservice/app/set_app_base_url": {},
-  "api/local/app/run_back": { port: 5001 },
-  "api/local/app/run_viewer": { port: 1234 },
-  "api/local/extensions/run": { extensionsArray: [] },
-};
-
-function routeOf(request: FetchRequest): string {
-  return typeof request === "string" ? request : request.url;
-}
-
-// Answers every request of a local launch, and registers the back and viewer launches with a
-// No-op connect so the test stops at the requests the launch sends.
-function setupLocalLaunch(): void {
-  const infraStore = useInfraStore();
-  const backStore = useBackStore();
-  const viewerStore = useViewerStore();
-  infraStore.app_mode = appMode.BROWSER;
-  infraStore.register_microservice({ $id: "back", launch: backStore.launch, connect: vi.fn() });
-  infraStore.register_microservice({
-    $id: "viewer",
-    launch: viewerStore.launch,
-    connect: vi.fn(),
-  });
-  vi.mocked($fetch).mockImplementation(async (request, options) => {
-    const data = LOCAL_RESPONSES[routeOf(request)] ?? {};
-    await respondWithSuccess(options, request, data);
-    return data;
-  });
-}
-
-function headersSentTo(route: string): unknown {
-  const call = vi.mocked($fetch).mock.calls.find(([request]) => routeOf(request) === route);
-  return call?.[1]?.headers;
-}
 
 describe("backend lifecycle", () => {
   beforeEach(() => {

@@ -7,7 +7,6 @@ import type {
 import type { FilterFactor, Index } from "@ogw_front/types/ui";
 import type { JsonRpcSchema, ParamsOf, ResponseOf } from "@ogw_shared/utils/types.js";
 import type { SliceLayer, SliceMaxLayers } from "@ogw_front/composables/clipping_slices";
-import { explodeAlongZ, followCenter } from "./explode";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import viewer_schemas, {
   type ViewerClippingPlanesParams,
@@ -15,8 +14,10 @@ import viewer_schemas, {
 import type { Bounds } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { SliceAxis } from "@ogw_front/utils/slice";
+import { followCenter } from "./explode";
+import { setEntryExplodedBounds } from "./parts";
+import { useHybridDb } from "./hybrid_db";
 import { useHybridViewerCamera } from "./camera";
-import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 async function requestAndRender<Schema extends JsonRpcSchema>(
@@ -51,16 +52,13 @@ async function setShrink(ids: DataId[], shrink_factor: FilterFactor): Promise<vo
 // The simplified view shown while the camera moves follows the explosion, and so does the camera
 function explodeLightViewables(explodedBounds: { id: DataId; bounds: Bounds }[]): void {
   const { genericRenderWindow } = useHybridViewerCore();
-  const { hybridDb } = useHybridViewerScene();
+  const hybridDb = useHybridDb();
   const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
   const boundsBefore = renderer.computeVisiblePropBounds();
   for (const { id, bounds } of explodedBounds) {
     const entry = hybridDb[id];
     if (entry) {
-      const points = entry.polydata.getPoints();
-      explodeAlongZ(entry.compactPoints, points.getData(), bounds);
-      points.modified();
-      entry.polydata.modified();
+      setEntryExplodedBounds(entry, bounds);
     }
   }
   const camera = renderer.getActiveCamera();

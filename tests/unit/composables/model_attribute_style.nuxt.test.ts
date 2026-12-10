@@ -14,10 +14,10 @@ const remoteRender = vi.fn<() => undefined>();
 
 vi.mock(import("@ogw_front/stores/data_style") as Promise<unknown>, () => ({
   useDataStyleStore: (): Record<string, unknown> => ({
-    modelBlockActiveColoring: (): string => "polyhedron",
-    modelBlocksPolyhedronAttributeName: (): string => "pressure",
-    modelBlocksPolyhedronAttributeColorMap: (): string => "batlow",
-    setModelBlocksPolyhedronAttributeColorMap: setColorMap,
+    modelBlockRemoteActiveColoring: (): string => "polyhedron",
+    modelBlocksRemotePolyhedronAttributeName: (): string => "pressure",
+    modelBlocksRemotePolyhedronAttributeColorMap: (): string => "batlow",
+    setModelBlocksRemotePolyhedronAttributeColorMap: setColorMap,
   }),
 }));
 vi.mock(import("@ogw_front/stores/data") as Promise<unknown>, () => ({

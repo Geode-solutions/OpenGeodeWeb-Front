@@ -1,5 +1,5 @@
+import type { ViewStreamLike, vtkOpenGLRenderWindow } from "./vtk_types";
 import { Status } from "@ogw_front/utils/status";
-import type { ViewStreamLike } from "./vtk_types";
 import type { vtkGenericRenderWindow as VtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -14,6 +14,15 @@ function requireRenderWindow(holder: GenericRenderWindowHolder): VtkGenericRende
     throw new Error("genericRenderWindow accessed before the viewer was initialized");
   }
   return holder.value;
+}
+
+// The OpenGL render window behind the generic one: its canvas, size and named elements
+function requireOpenGLRenderWindow(holder: GenericRenderWindowHolder): vtkOpenGLRenderWindow {
+  // oxlint-disable-next-line no-unsafe-assignment -- vtk.js has no types for getApiSpecificRenderWindow(); narrowed below.
+  const apiSpecificRenderWindow = requireRenderWindow(holder).getApiSpecificRenderWindow();
+  // oxlint-disable-next-line no-unsafe-type-assertion -- trusted vtk.js OpenGL render window API boundary.
+  const openGLRenderWindow = apiSpecificRenderWindow as unknown as vtkOpenGLRenderWindow;
+  return openGLRenderWindow;
 }
 
 // Render-window, status and drag/pick state shared across the hybrid viewer's slice composables (app/stores/hybrid_viewer.ts and internal/stores/hybrid_viewer/*), plus the debounced remote-render call they all trigger. Shared via createSharedComposable (a singleton per mounted tree, not a Pinia store) so those slices can depend on it directly instead of on the composed hybridViewer store, which would create an import cycle; a real Pinia store here would also pull its own $id/$patch/... properties into the composed store's spread and collapse its inferred type.
@@ -60,5 +69,5 @@ const useHybridViewerCore = createSharedComposable(() => {
   };
 });
 
-export { requireRenderWindow, useHybridViewerCore };
+export { requireOpenGLRenderWindow, requireRenderWindow, useHybridViewerCore };
 export type { GenericRenderWindowHolder };

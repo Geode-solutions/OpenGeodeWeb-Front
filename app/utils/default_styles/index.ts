@@ -22,8 +22,9 @@ import {
 } from "./meshes";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-import type { SceneStyle } from "@ogw_internal/stores/data_style/types";
+import type { SceneStyle } from "@ogw_internal/stores/data_style/remote/types";
 import { imageDefaultStyle } from "./images";
+import { useSceneStylePreference } from "@ogw_front/composables/scene_style_preference";
 
 function default_styles(): Partial<Record<GeodeObjectType, unknown>> {
   return {
@@ -77,14 +78,20 @@ function getSceneColors(): Readonly<SceneColors> {
   return appSceneColors;
 }
 
+// Each value the user chose (user settings) wins over the app's scene colors
 function getDefaultSceneStyle(): SceneStyle {
-  const background = appSceneColors.background ?? SCENE_DEFAULT_BACKGROUND_COLOR;
-  const text = appSceneColors.text ?? SCENE_DEFAULT_TEXT_COLOR;
+  const preference = useSceneStylePreference().value;
+  const background =
+    preference.background_color ?? appSceneColors.background ?? SCENE_DEFAULT_BACKGROUND_COLOR;
+  const textColor = preference.text?.color ?? appSceneColors.text ?? SCENE_DEFAULT_TEXT_COLOR;
   return {
     id: "scene",
     background_color: { ...background },
-    text: { color: { ...text }, font_family: SCENE_DEFAULT_FONT_FAMILY },
-    orientation_widget: SCENE_DEFAULT_ORIENTATION_WIDGET,
+    text: {
+      color: { ...textColor },
+      font_family: preference.text?.font_family ?? SCENE_DEFAULT_FONT_FAMILY,
+    },
+    orientation_widget: preference.orientation_widget ?? SCENE_DEFAULT_ORIENTATION_WIDGET,
   };
 }
 

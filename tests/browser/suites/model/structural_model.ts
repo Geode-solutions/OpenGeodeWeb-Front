@@ -35,6 +35,8 @@ import {
 import { applyAttribute } from "#browser_helpers/data/helpers/attribute";
 import { moveMouseOutOfTheWay } from "#browser_helpers/app_interaction";
 
+import { LIGHT_TAG } from "#browser_helpers/light_view";
+
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 // Constants
@@ -71,7 +73,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("show points of surface in model tree", async ({ window }) => {
+  test("show points of surface in model tree", { tag: LIGHT_TAG }, async ({ window }) => {
     await toggleModelTreeRow(window, "Surfaces", 0, 1);
     const secondModelTree = window.getByTestId("modelComponentsObjectTree").nth(1);
     await expandGeodeObjectTypeInTree(window, "Surfaces", secondModelTree);
@@ -80,20 +82,20 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("show edges of surface in model tree", async ({ window }) => {
+  test("show edges of surface in model tree", { tag: LIGHT_TAG }, async ({ window }) => {
     await openModelComponentContextMenu(window, "019ea682-", 0, 1);
     await setModelEdgesVisibility(window, true);
     await moveMouseOutOfTheWay(window);
   });
 
-  test("hide edges and points of surface in model tree", async ({ window }) => {
+  test("hide edges and points of surface in model tree", { tag: LIGHT_TAG }, async ({ window }) => {
     await openModelComponentContextMenu(window, "019ea682-", 0, 1);
     await setModelEdgesVisibility(window, false);
     await setModelPointsVisibility(window, false);
     await moveMouseOutOfTheWay(window);
   });
 
-  test("blocks vertex attribute all blocks", async ({ window }) => {
+  test("blocks vertex attribute all blocks", { tag: LIGHT_TAG }, async ({ window }) => {
     const secondModelTree = window.getByTestId("modelComponentsObjectTree").nth(1);
     await expandGeodeObjectTypeInTree(window, "Blocks", secondModelTree);
     await openModelComponentContextMenu(window, "019ea699-", 0, 1);
@@ -104,16 +106,20 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("blocks vertex attribute unmapped elements color", async ({ window }) => {
-    await setModelPolyhedraVertexAttributeNoDataColor(window);
-  });
+  test(
+    "blocks vertex attribute unmapped elements color",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await setModelPolyhedraVertexAttributeNoDataColor(window);
+    },
+  );
 
-  test("blocks vertex attribute all blocks change item", async ({ window }) => {
+  test("blocks vertex attribute all blocks change item", { tag: LIGHT_TAG }, async ({ window }) => {
     await setModelPolyhedraVertexAttribute(window, vertexAttributeName, { item: 1 });
     await moveMouseOutOfTheWay(window);
   });
 
-  test("blocks vertex attribute one block", async ({ window }) => {
+  test("blocks vertex attribute one block", { tag: LIGHT_TAG }, async ({ window }) => {
     const secondModelTree = window.getByTestId("modelComponentsObjectTree").nth(1);
     await expandGeodeObjectTypeInTree(window, "Blocks", secondModelTree);
     await openModelComponentContextMenu(window, "019ea699-", 3, 1);
@@ -125,13 +131,13 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     });
   });
 
-  test("blocks polyhedron attribute all blocks", async ({ window }) => {
+  test("blocks polyhedron attribute all blocks", { tag: LIGHT_TAG }, async ({ window }) => {
     await openModelComponentContextMenu(window, "019ea699-", 0, 1);
     await setModelPolyhedraPolyhedronAttribute(window, polyhedronAttributeName, { item: 2 });
     await moveMouseOutOfTheWay(window);
   });
 
-  test("blocks polyhedron attribute one block", async ({ window }) => {
+  test("blocks polyhedron attribute one block", { tag: LIGHT_TAG }, async ({ window }) => {
     await openModelComponentContextMenu(window, "019ea699-", 3, 1);
     const componentOptions = window.getByTestId("modelComponentOptions");
     await applyAttribute(window, componentOptions, {

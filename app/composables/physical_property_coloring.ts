@@ -7,7 +7,7 @@ import { type NonEmptyArray, isNonEmpty } from "@ogw_front/utils/arrays";
 import type { AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { PhysicalPropertyNode } from "@ogw_front/utils/physical_properties_tree";
-import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/attribute_types";
+import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/remote/attribute_types";
 import { useColorMapResolver } from "@ogw_front/composables/attribute_selector";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -43,52 +43,52 @@ function coloringMethods(
   const methods: Record<ComponentType, Partial<Record<ElementType, ColoringMethods>>> = {
     Block: {
       polyhedron: {
-        setAttribute: store.setModelBlocksPolyhedronAttribute,
-        setActiveColoring: store.setModelBlocksActiveColoring,
-        activeColoring: store.modelBlockActiveColoring,
-        attributeName: store.modelBlocksPolyhedronAttributeName,
+        setAttribute: store.setModelBlocksRemotePolyhedronAttribute,
+        setActiveColoring: store.setModelBlocksRemoteActiveColoring,
+        activeColoring: store.modelBlockRemoteActiveColoring,
+        attributeName: store.modelBlocksRemotePolyhedronAttributeName,
       },
       vertex: {
-        setAttribute: store.setModelBlocksVertexAttribute,
-        setActiveColoring: store.setModelBlocksActiveColoring,
-        activeColoring: store.modelBlockActiveColoring,
-        attributeName: store.modelBlocksVertexAttributeName,
+        setAttribute: store.setModelBlocksRemoteVertexAttribute,
+        setActiveColoring: store.setModelBlocksRemoteActiveColoring,
+        activeColoring: store.modelBlockRemoteActiveColoring,
+        attributeName: store.modelBlocksRemoteVertexAttributeName,
       },
     },
     Surface: {
       polygon: {
-        setAttribute: store.setModelSurfacesPolygonAttribute,
-        setActiveColoring: store.setModelSurfacesActiveColoring,
-        activeColoring: store.modelSurfaceActiveColoring,
-        attributeName: store.modelSurfacesPolygonAttributeName,
+        setAttribute: store.setModelSurfacesRemotePolygonAttribute,
+        setActiveColoring: store.setModelSurfacesRemoteActiveColoring,
+        activeColoring: store.modelSurfaceRemoteActiveColoring,
+        attributeName: store.modelSurfacesRemotePolygonAttributeName,
       },
       vertex: {
-        setAttribute: store.setModelSurfacesVertexAttribute,
-        setActiveColoring: store.setModelSurfacesActiveColoring,
-        activeColoring: store.modelSurfaceActiveColoring,
-        attributeName: store.modelSurfacesVertexAttributeName,
+        setAttribute: store.setModelSurfacesRemoteVertexAttribute,
+        setActiveColoring: store.setModelSurfacesRemoteActiveColoring,
+        activeColoring: store.modelSurfaceRemoteActiveColoring,
+        attributeName: store.modelSurfacesRemoteVertexAttributeName,
       },
     },
     Line: {
       edge: {
-        setAttribute: store.setModelLinesEdgeAttribute,
-        setActiveColoring: store.setModelLinesActiveColoring,
-        activeColoring: store.modelLineActiveColoring,
-        attributeName: store.modelLinesEdgeAttributeName,
+        setAttribute: store.setModelLinesRemoteEdgeAttribute,
+        setActiveColoring: store.setModelLinesRemoteActiveColoring,
+        activeColoring: store.modelLineRemoteActiveColoring,
+        attributeName: store.modelLinesRemoteEdgeAttributeName,
       },
       vertex: {
-        setAttribute: store.setModelLinesVertexAttribute,
-        setActiveColoring: store.setModelLinesActiveColoring,
-        activeColoring: store.modelLineActiveColoring,
-        attributeName: store.modelLinesVertexAttributeName,
+        setAttribute: store.setModelLinesRemoteVertexAttribute,
+        setActiveColoring: store.setModelLinesRemoteActiveColoring,
+        activeColoring: store.modelLineRemoteActiveColoring,
+        attributeName: store.modelLinesRemoteVertexAttributeName,
       },
     },
     Corner: {
       vertex: {
-        setAttribute: store.setModelCornersVertexAttribute,
-        setActiveColoring: store.setModelCornersActiveColoring,
-        activeColoring: store.modelCornerActiveColoring,
-        attributeName: store.modelCornersVertexAttributeName,
+        setAttribute: store.setModelCornersRemoteVertexAttribute,
+        setActiveColoring: store.setModelCornersRemoteActiveColoring,
+        activeColoring: store.modelCornerRemoteActiveColoring,
+        attributeName: store.modelCornersRemoteVertexAttributeName,
       },
     },
   };
@@ -96,7 +96,7 @@ function coloringMethods(
 }
 
 // Colors the components carrying a physical property by its attribute, through the same style
-// Store methods as the coloring options, e.g. "setModelBlocksPolyhedronAttribute"
+// Store methods as the coloring options, e.g. "setModelBlocksRemotePolyhedronAttribute"
 export function usePhysicalPropertyColoring(modelId: ModelId): {
   isColoredBy: (node: PhysicalPropertyNode) => boolean;
   toggleColoring: (node: PhysicalPropertyNode) => Promise<void>;

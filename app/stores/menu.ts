@@ -1,9 +1,8 @@
 import type { DataIdentified, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { MenuItemIndex, Pixels } from "@ogw_front/types/ui";
-import type { MenuItems, MenuObjectType, MenuViewerObjectType } from "./menu_helpers/types.js";
+import type { MenuObjectType, MenuViewerObjectType } from "./menu_helpers/types.js";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import { menusData } from "./menu_helpers/menus_data.js";
 
 interface MenuMetaData extends Partial<DataIdentified> {
   viewer_object_type?: MenuViewerObjectType;
@@ -27,7 +26,6 @@ const MENU_RADIUS = 80;
 // Same gap between neighbour items as a 4-item object menu (3 items, no center button)
 const SCENE_MENU_RADIUS = 65;
 export const useMenuStore = defineStore("menu", () => {
-  const menus = shallowRef(menusData);
   const display_menu = ref(false);
   const current_id = ref<TreeNodeId | undefined>(undefined);
   const menuX = ref(0);
@@ -42,20 +40,6 @@ export const useMenuStore = defineStore("menu", () => {
     current_meta_data.value.viewer_object_type === "scene" ? SCENE_MENU_RADIUS : MENU_RADIUS,
   );
 
-  function getMenuItems(
-    viewerObjectType: MenuViewerObjectType | undefined,
-    geodeObjectType: MenuObjectType | undefined,
-  ): MenuItems {
-    if (
-      viewerObjectType === undefined ||
-      geodeObjectType === undefined ||
-      !menus.value[viewerObjectType]
-    ) {
-      return [];
-    }
-    return menus.value[viewerObjectType]?.[geodeObjectType] ?? [];
-  }
-
   function closeMenu(): void {
     active_item_index.value = undefined;
     current_id.value = undefined;
@@ -68,14 +52,6 @@ export const useMenuStore = defineStore("menu", () => {
   function openMenu(options: OpenMenuOptions): void {
     const { id, x, y, width, height, top, left, meta_data } = options;
     closeMenu();
-
-    if (meta_data) {
-      const items = getMenuItems(meta_data.viewer_object_type, meta_data.geode_object_type);
-      if (items.length === 0) {
-        return;
-      }
-    }
-
     current_id.value = id;
     current_meta_data.value = meta_data ?? {};
 
@@ -127,7 +103,6 @@ export const useMenuStore = defineStore("menu", () => {
     containerLeft,
     active_item_index,
     menuRadius,
-    getMenuItems,
     closeMenu,
     openMenu,
     setMenuPosition,

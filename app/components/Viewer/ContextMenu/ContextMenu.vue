@@ -6,6 +6,7 @@ import type { Component } from "vue";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import InfoCard from "@ogw_front/components/Viewer/ContextMenu/InfoCard.vue";
+import { getMenuItems } from "@ogw_front/stores/menu_helpers/menus_data";
 import { provideBatchGroup } from "@ogw_front/composables/batch_style";
 import { useEventListener } from "@vueuse/core";
 import { useMenuStore } from "@ogw_front/stores/menu";
@@ -119,7 +120,7 @@ const menu_items = shallowRef<Component[]>([]);
 watch(
   () => [meta_data.value.viewer_object_type, meta_data.value.geode_object_type] as const,
   ([viewer_object_type, geode_object_type]) => {
-    menu_items.value = menuStore.getMenuItems(viewer_object_type, geode_object_type);
+    menu_items.value = getMenuItems(viewer_object_type, geode_object_type);
   },
   { immediate: true },
 );

@@ -31,6 +31,8 @@ import { applyAttribute } from "#browser_helpers/data/helpers/attribute";
 import { expandMainObjectTree } from "#browser_helpers/object_trees/main_object_tree";
 import { hideObjectInTree } from "#browser_helpers/object_trees/common";
 
+import { LIGHT_TAG } from "#browser_helpers/light_view";
+
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 // Constants
@@ -51,12 +53,12 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("corners visibility", async ({ window }) => {
+  test("corners visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await closeAllMenus(window);
     await toggleModelTreeRow(window, "Corners");
   });
 
-  test("corners color", async ({ window }) => {
+  test("corners color", { tag: LIGHT_TAG }, async ({ window }) => {
     await toggleModelTreeRow(window, "Corners");
     await setModelTreeRowColorRandom(window, "Corners");
   });
@@ -65,15 +67,15 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await copyModelPointsColor(window);
   });
 
-  test("corners set color via input", async ({ window }) => {
+  test("corners set color via input", { tag: LIGHT_TAG }, async ({ window }) => {
     await setModelPointsColorInput(window, "0, 255, 0");
   });
 
-  test("corners paste color in input", async ({ window }) => {
+  test("corners paste color in input", { tag: LIGHT_TAG }, async ({ window }) => {
     await pasteModelPointsColorInput(window);
   });
 
-  test("corners vertex attribute all corners", async ({ window }) => {
+  test("corners vertex attribute all corners", { tag: LIGHT_TAG }, async ({ window }) => {
     await expandMeshComponentType(window, "Corners");
     await openModelComponentContextMenu(window, "00000000-", 0);
     // Corners are points themselves: only the style options
@@ -83,16 +85,24 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("corners vertex attribute unmapped elements color", async ({ window }) => {
-    await setModelPointsVertexAttributeNoDataColor(window);
-  });
+  test(
+    "corners vertex attribute unmapped elements color",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await setModelPointsVertexAttributeNoDataColor(window);
+    },
+  );
 
-  test("corners vertex attribute all corners change item", async ({ window }) => {
-    await setModelPointsVertexAttribute(window, vertexAttributeName, { item: 1 });
-    await moveMouseOutOfTheWay(window);
-  });
+  test(
+    "corners vertex attribute all corners change item",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await setModelPointsVertexAttribute(window, vertexAttributeName, { item: 1 });
+      await moveMouseOutOfTheWay(window);
+    },
+  );
 
-  test("corners vertex attribute one corner", async ({ window }) => {
+  test("corners vertex attribute one corner", { tag: LIGHT_TAG }, async ({ window }) => {
     await openModelComponentContextMenu(window, "00000000-", 0);
     const componentOptions = window.getByTestId("modelComponentOptions");
     await applyAttribute(window, componentOptions, {

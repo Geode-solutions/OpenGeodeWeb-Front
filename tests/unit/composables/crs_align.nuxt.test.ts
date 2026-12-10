@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { createApp } from "vue";
+import { mountTool, unmountAll } from "@ogw_tests/unit/helpers/composable_mount";
 import { flushPromises } from "@vue/test-utils";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useCrsAlign } from "@ogw_front/composables/crs_align";
@@ -10,33 +10,7 @@ vi.setConfig({ testTimeout: 10_000 });
 const PREVIEW_PAUSE_MILLISECONDS = 50;
 
 // The composable registers a window-level Escape listener: every instance is unmounted in afterEach
-let unmounts: (() => void)[] = [];
-
-// Runs the composable in a real component, as its onUnmounted and onKeyStroke need one
-function mountTool<Result>(composable: () => Result): { result: Result } {
-  let result: Result | undefined = undefined;
-  const app = createApp({
-    setup(): () => undefined {
-      result = composable();
-      return () => undefined;
-    },
-  });
-  app.mount(document.createElement("div"));
-  unmounts.push(() => {
-    app.unmount();
-  });
-  if (result === undefined) {
-    throw new Error("The composable did not run");
-  }
-  return { result };
-}
-
-function unmountAll(): void {
-  for (const unmount of unmounts) {
-    unmount();
-  }
-  unmounts = [];
-}
+const unmounts: (() => void)[] = [];
 
 describe("useCrsAlign composable", () => {
   beforeEach(() => {
@@ -45,12 +19,12 @@ describe("useCrsAlign composable", () => {
   });
 
   afterEach(() => {
-    unmountAll();
+    unmountAll(unmounts);
     vi.useRealTimers();
   });
 
   test("fills the first empty source point with the picked x and y", async () => {
-    const { result } = mountTool(() => useCrsAlign());
+    const { result } = mountTool(() => useCrsAlign(), unmounts);
     const viewerStore = useViewerStore();
     result.togglePickMode();
 
@@ -62,7 +36,7 @@ describe("useCrsAlign composable", () => {
   });
 
   test("a picked source point is sent as picked until edited by hand", async () => {
-    const { result } = mountTool(() => useCrsAlign());
+    const { result } = mountTool(() => useCrsAlign(), unmounts);
     result.togglePickMode();
 
     useViewerStore().picked_point = { x: 1, y: 2, z: 3 };
@@ -76,7 +50,7 @@ describe("useCrsAlign composable", () => {
   });
 
   test("needs the 3 pairs", () => {
-    const { result } = mountTool(() => useCrsAlign());
+    const { result } = mountTool(() => useCrsAlign(), unmounts);
 
     expect(result.sourcePoints.value).toHaveLength(3);
 
@@ -102,7 +76,7 @@ describe("useCrsAlign composable", () => {
   });
 
   test("picking fills the third row once the first two are set", async () => {
-    const { result } = mountTool(() => useCrsAlign());
+    const { result } = mountTool(() => useCrsAlign(), unmounts);
     result.sourcePoints.value[0] = { x: 0, y: 0 };
     result.sourcePoints.value[1] = { x: 10, y: 0 };
     result.togglePickMode();
@@ -114,7 +88,7 @@ describe("useCrsAlign composable", () => {
   });
 
   test("a coordinate being typed is not a number yet", () => {
-    const { result } = mountTool(() => useCrsAlign());
+    const { result } = mountTool(() => useCrsAlign(), unmounts);
     result.sourcePoints.value = [
       { x: "-", y: 0 },
       { x: 10, y: 0 },
@@ -131,7 +105,7 @@ describe("useCrsAlign composable", () => {
 
   test("typing a coordinate sends one preview once the typing pauses", async () => {
     vi.useFakeTimers();
-    const { result } = mountTool(() => useCrsAlign());
+    const { result } = mountTool(() => useCrsAlign(), unmounts);
     const request = vi.mocked(useViewerStore().request);
     for (const x of ["1", "12", "123"]) {
       result.editSourcePoint(0, "x", x);
@@ -147,7 +121,7 @@ describe("useCrsAlign composable", () => {
   });
 
   test("reset clears points and stops picking", () => {
-    const { result } = mountTool(() => useCrsAlign());
+    const { result } = mountTool(() => useCrsAlign(), unmounts);
     const toggleSpy = vi.spyOn(useViewerStore(), "toggle_picking_mode");
     result.sourcePoints.value[0] = { x: 1, y: 2 };
     result.togglePickMode();

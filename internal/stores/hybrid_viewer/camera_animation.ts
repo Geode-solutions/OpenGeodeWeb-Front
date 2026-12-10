@@ -1,7 +1,10 @@
-import type { CameraOptions, Vector3, vtkCamera } from "./vtk_types";
+import type { CameraOptions, Vector3, vtkCamera, vtkRenderer } from "./vtk_types";
 import type { Milliseconds } from "@ogw_front/types/time";
 import type { Ratio } from "@ogw_front/types/geometry";
 import { dot } from "@kitware/vtk.js/Common/Core/Math";
+import type { vtkRenderWindowInteractor } from "@kitware/vtk.js/Rendering/Core/RenderWindowInteractor";
+
+import { skipStillFrames } from "./still_frames";
 
 const NEAR_ZERO_THRESHOLD = 1e-10;
 const SLERP_LINEAR_THRESHOLD = 0.9995;
@@ -157,10 +160,25 @@ function animateCamera(options: AnimateCameraOptions): void {
   requestAnimationFrame(animate);
 }
 
+// The viewer camera once created: the store mirrors its options, and a held button redraws only when it moves
+function followViewerCamera(
+  renderer: vtkRenderer,
+  interactor: vtkRenderWindowInteractor,
+  cameraOptions: Record<string, unknown>,
+): void {
+  skipStillFrames(interactor, renderer);
+  const camera = renderer.getActiveCamera();
+  Object.assign(cameraOptions, getCameraOptions(camera));
+  camera.onModified(() => {
+    Object.assign(cameraOptions, getCameraOptions(camera));
+  });
+}
+
 export {
   LONG_ANIMATION_DURATION,
   SHORT_ANIMATION_DURATION,
   animateCamera,
   computeAnimationDuration,
+  followViewerCamera,
   getCameraOptions,
 };

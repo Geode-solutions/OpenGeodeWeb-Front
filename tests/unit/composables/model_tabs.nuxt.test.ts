@@ -1,27 +1,14 @@
 // Third party imports
 import { describe, expect, test } from "vitest";
-import { nextTick, ref } from "vue";
+import { nextTick } from "vue";
 
 // Local imports
-import { getComponentTypePlural, useModelTabs } from "@ogw_front/composables/model_tabs";
+import { getComponentTypePlural } from "@ogw_front/composables/model_tabs";
+import { setupModelTabs } from "@ogw_tests/unit/helpers/model_tabs";
 
 const MODEL_TAB = { label: "Model", value: "model", testId: "modelTab_model" };
 const SURFACES_TAB = { label: "Surfaces", value: "type", testId: "modelTab_type" };
 const SURFACE_TAB = { label: "Surface", value: "component", testId: "modelTab_component" };
-
-// oxlint-disable-next-line typescript/explicit-function-return-type
-function setupModelTabs(type?: string, id?: string, supportedTypes?: string[]) {
-  const componentType = ref<string | undefined>(type);
-  const componentId = ref<string | undefined>(id);
-  function isTypeSupported(componentTypeName: string): boolean {
-    return supportedTypes === undefined || supportedTypes.includes(componentTypeName);
-  }
-  return {
-    componentType,
-    componentId,
-    ...useModelTabs({ componentType, componentId, isTypeSupported }),
-  };
-}
 
 describe("component type plural", () => {
   test("plural of known and unknown types", () => {

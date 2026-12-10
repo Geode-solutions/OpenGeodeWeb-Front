@@ -38,6 +38,8 @@ import {
 } from "#browser_helpers/data/index";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
+import { LIGHT_TAG } from "#browser_helpers/light_view";
+
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 // Constants
@@ -75,17 +77,17 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await toggleInfoCard(window);
   });
 
-  test("points visibility", async ({ window }) => {
+  test("points visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await toggleInfoCard(window);
     await setMeshPointsVisibility(window, true);
   });
 
-  test("polyhedron attribute", async ({ window }) => {
+  test("polyhedron attribute", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsVisibility(window, false);
     await setMeshPolyhedraPolyhedronAttribute(window, polyhedronAttributeName);
   });
 
-  test("polyhedron attribute change colormap", async ({ window }) => {
+  test("polyhedron attribute change colormap", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolyhedraColorMap(window, colorMapName);
   });
 
@@ -93,75 +95,79 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await openMeshPolyhedraMenu(window);
   });
 
-  test("vertex attribute", async ({ window }) => {
+  test("vertex attribute", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolyhedraVertexAttribute(window, vertexAttributeName, {
       item: 2,
       colorMap: colorMapName,
     });
   });
 
-  test("vertex attribute unmapped elements color", async ({ window }) => {
+  test("vertex attribute unmapped elements color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolyhedraNoDataColor(window);
   });
 
-  test("vertex attribute change item to 1", async ({ window }) => {
+  test("vertex attribute change item to 1", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolyhedraItem(window, 0);
   });
 
-  test("vertex attribute change item to 2", async ({ window }) => {
+  test("vertex attribute change item to 2", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolyhedraItem(window, 1);
   });
 
-  test("vertex attribute change attribute name", async ({ window }) => {
+  test("vertex attribute change attribute name", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolyhedraVertexAttribute(window, vertexAttributeName2);
   });
 
-  test("vertex attribute switch back to first attribute", async ({ window }) => {
-    await setMeshPolyhedraVertexAttribute(window, vertexAttributeName);
-  });
+  test(
+    "vertex attribute switch back to first attribute",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await setMeshPolyhedraVertexAttribute(window, vertexAttributeName);
+    },
+  );
 
   test("vertex attribute reopen menu", async ({ window }) => {
     await openMeshPolyhedraMenu(window);
   });
 
-  test("polyhedra color", async ({ window }) => {
+  test("polyhedra color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolyhedraColor(window);
   });
 
-  test("points color", async ({ window }) => {
+  test("points color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsColor(window);
   });
 
-  test("edges color", async ({ window }) => {
+  test("edges color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesColor(window);
   });
 
-  test("polygons color", async ({ window }) => {
+  test("polygons color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolygonsColor(window);
   });
 
-  test("opacity", async ({ window }) => {
+  test("opacity", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolyhedraOpacity(window, polyhedraOpacity);
   });
 
-  test("points size", async ({ window }) => {
+  test("points size", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsSize(window, pointsSize);
   });
 
-  test("edges width", async ({ window }) => {
+  test("edges width", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesWidth(window, edgesWidth);
   });
 
-  test("edges visibility", async ({ window }) => {
+  test("edges visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesVisibility(window, false);
   });
 
-  test("polygons visibility", async ({ window }) => {
+  test("polygons visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesVisibility(window, true);
     await setMeshPolygonsVisibility(window, false);
   });
 
-  test("polyhedra visibility", async ({ window }) => {
+  test("polyhedra visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPolygonsVisibility(window, true);
     await setMeshPolyhedraVisibility(window, false);
   });

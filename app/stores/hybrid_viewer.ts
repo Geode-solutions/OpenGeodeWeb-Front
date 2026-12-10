@@ -4,14 +4,20 @@ import {
 } from "@ogw_internal/stores/hybrid_viewer/viewport";
 import { applySnapshot, useHybridViewerCamera } from "@ogw_internal/stores/hybrid_viewer/camera";
 import {
+  followViewerCamera,
+  getCameraOptions,
+} from "@ogw_internal/stores/hybrid_viewer/camera_animation";
+import {
   localBackgroundColor,
   useHybridViewerScene,
 } from "@ogw_internal/stores/hybrid_viewer/scene";
+import {
+  requireOpenGLRenderWindow,
+  useHybridViewerCore,
+} from "@ogw_internal/stores/hybrid_viewer/core";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import type { ZScale } from "@ogw_front/types/geometry";
-import { getCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera_animation";
 import { useHybridViewerBrightness } from "@ogw_internal/stores/hybrid_viewer/brightness";
-import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerFilters } from "@ogw_internal/stores/hybrid_viewer/filters";
 import { useHybridViewerHighlight } from "@ogw_internal/stores/hybrid_viewer/highlight";
 import { useHybridViewerRuler } from "@ogw_internal/stores/hybrid_viewer/ruler";
@@ -49,14 +55,8 @@ export const useHybridViewerStore = defineStore("hybridViewer", () => {
     if (!genericRenderWindow.value) {
       return;
     }
-    // oxlint-disable-next-line no-unsafe-assignment -- vtk.js has no types for getApiSpecificRenderWindow(); narrowed below.
-    const webGLRenderWindow = genericRenderWindow.value.getApiSpecificRenderWindow();
-    // oxlint-disable-next-line no-unsafe-type-assertion -- trusted vtk.js OpenGL render window API boundary.
-    const openGLRenderWindow = webGLRenderWindow as unknown as {
-      getCanvas: () => HTMLCanvasElement;
-    };
-    const canvas = openGLRenderWindow.getCanvas();
-    if (canvas.parentElement) {
+    const canvas = requireOpenGLRenderWindow(genericRenderWindow).getCanvas();
+    if (canvas?.parentElement) {
       canvas.parentElement.style.cursor = value ? "crosshair" : "default";
     }
   });
@@ -103,12 +103,11 @@ export const useHybridViewerStore = defineStore("hybridViewer", () => {
         imageStyle.opacity = "1";
       }
     });
-    const renderer = genericRenderWindow.value.getRenderer();
-    const camera = renderer.getActiveCamera();
-    Object.assign(cameraStore.camera_options, getCameraOptions(camera));
-    camera.onModified(() => {
-      Object.assign(cameraStore.camera_options, getCameraOptions(camera));
-    });
+    followViewerCamera(
+      genericRenderWindow.value.getRenderer(),
+      genericRenderWindow.value.getInteractor(),
+      cameraStore.camera_options,
+    );
     status.value = Status.CREATED;
   }
 

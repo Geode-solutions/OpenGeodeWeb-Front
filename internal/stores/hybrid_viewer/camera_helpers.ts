@@ -1,6 +1,6 @@
-import type { CameraOptions, Vector3, vtkCamera, vtkOpenGLRenderWindow } from "./vtk_types";
+import type { CameraOptions, Vector3, vtkCamera } from "./vtk_types";
+import { requireOpenGLRenderWindow, useHybridViewerCore } from "./core";
 import { dot } from "@kitware/vtk.js/Common/Core/Math";
-import { useHybridViewerCore } from "./core";
 
 const BUMP_MULTIPLIER = 0.2;
 const ALIGNMENT_THRESHOLD = 0.9;
@@ -46,11 +46,8 @@ function getImageStyle(): CSSStyleDeclaration | undefined {
   if (!genericRenderWindow.value) {
     return undefined;
   }
-  // oxlint-disable-next-line no-unsafe-assignment -- vtk.js has no types for getApiSpecificRenderWindow(); narrowed below.
-  const apiSpecificRenderWindow = genericRenderWindow.value.getApiSpecificRenderWindow();
-  // oxlint-disable-next-line no-unsafe-type-assertion -- trusted vtk.js OpenGL render window API boundary.
-  const webGLRenderWindow = apiSpecificRenderWindow as unknown as vtkOpenGLRenderWindow;
-  const bgImage: unknown = webGLRenderWindow.getReferenceByName("bgImage");
+  const bgImage: unknown =
+    requireOpenGLRenderWindow(genericRenderWindow).getReferenceByName("bgImage");
   return bgImage instanceof HTMLImageElement ? bgImage.style : undefined;
 }
 

@@ -20,6 +20,8 @@ import { expandGeodeObjectTypeInTree } from "#browser_helpers/object_trees/commo
 import { moveMouseOutOfTheWay } from "#browser_helpers/app_interaction";
 import { resetCamera } from "#browser_helpers/camera_interaction";
 
+import { LIGHT_TAG } from "#browser_helpers/light_view";
+
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 // Constants
@@ -48,25 +50,25 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("hide blocks", async ({ window }) => {
+  test("hide blocks", { tag: LIGHT_TAG }, async ({ window }) => {
     await toggleModelTreeRow(window, "Blocks");
     await moveMouseOutOfTheWay(window);
   });
 
-  test("collection type color", async ({ window }) => {
+  test("collection type color", { tag: LIGHT_TAG }, async ({ window }) => {
     await openModelComponentContextMenu(window, collectionTypeRowName);
     await expect(getModelComponentTypeTab(window)).toHaveText("Surfaces");
     await setModelColor(window);
     await moveMouseOutOfTheWay(window);
   });
 
-  test("collection visibility", async ({ window }) => {
+  test("collection visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await openModelComponentContextMenu(window, collectionRowName);
     await setModelSurfacesVisibility(window, false);
     await moveMouseOutOfTheWay(window);
   });
 
-  test("collection vertex attribute", async ({ window }) => {
+  test("collection vertex attribute", { tag: LIGHT_TAG }, async ({ window }) => {
     await openModelComponentContextMenu(window, collectionRowName);
     await setModelSurfacesVisibility(window, true);
     await setModelPolygonsVertexAttribute(window, vertexAttributeName, {
@@ -76,7 +78,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("collection type random color", async ({ window }) => {
+  test("collection type random color", { tag: LIGHT_TAG }, async ({ window }) => {
     await openModelComponentContextMenu(window, collectionTypeRowName);
     await setModelColoringStyle(window, "Random");
     await moveMouseOutOfTheWay(window);

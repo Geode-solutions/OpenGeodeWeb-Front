@@ -100,7 +100,12 @@ async function handleClick(event: PointerEvent): Promise<void> {
 
 <template>
   <ClientOnly>
-    <div data-testid="hybridViewer" class="fill-height" style="position: relative; height: 100%">
+    <div
+      data-testid="hybridViewer"
+      :data-pending-refines="hybridViewerStore.pendingRefines"
+      class="fill-height"
+      style="position: relative; height: 100%"
+    >
       <ColormapQuickPicker
         :key="quickColormap.data_id"
         v-model:show="quickColormap.show"
