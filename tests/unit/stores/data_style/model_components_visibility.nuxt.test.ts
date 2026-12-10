@@ -2,39 +2,13 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
+import { addModel } from "@ogw_tests/unit/helpers/data_store";
 import { getSharedState } from "@ogw_internal/stores/data_style/remote/state_shared";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 
 vi.setConfig({ testTimeout: 10_000 });
-
-const MODEL_GEODE_ID = "00000000-0000-0000-0000-000000000001";
-
-async function addModel(modelId: string, componentTypes: string[]): Promise<void> {
-  const dataStore = useDataStore();
-  await dataStore.addItem({
-    data_id: modelId,
-    geode_id: MODEL_GEODE_ID,
-    name: modelId,
-    viewer_object_type: "model",
-    geode_object_type: "BRep",
-  });
-  await dataStore.addComponents({
-    data_id: modelId,
-    geode_id: MODEL_GEODE_ID,
-    viewer_object_type: "model",
-    geode_object_type: "BRep",
-    mesh_components: componentTypes.map((type, index) => ({
-      geode_id: `${type}_${index}`,
-      name: `${type} ${index}`,
-      type,
-      viewer_id: index + 1,
-      is_active: true,
-    })),
-    collection_components: [],
-  });
-}
 
 describe("modelComponentsRemoteVisibility", () => {
   setupActivePinia();

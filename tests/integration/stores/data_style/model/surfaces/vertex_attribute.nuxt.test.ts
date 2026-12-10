@@ -8,9 +8,7 @@ import {
   SLEEP_MS,
   TEST_TIMEOUT_MS,
   file_name,
-  firstElement,
   geode_object,
-  sleep,
 } from "@ogw_tests/integration/helpers/data_style/model/common";
 import {
   MAX_RANGE_TEST_VALUE,
@@ -20,8 +18,10 @@ import { assertDefined, assertNonEmpty } from "@ogw_tests/utils";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
 import { Status } from "@ogw_front/utils/status";
+import { firstElement } from "@ogw_tests/integration/helpers/arrays";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
+import { sleep } from "@ogw_tests/integration/helpers/timing";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";

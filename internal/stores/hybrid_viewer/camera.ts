@@ -3,8 +3,8 @@ import {
   EASE_EXPONENT,
   applyCameraOptions,
   getImageStyle,
-  toBounds,
 } from "./camera_helpers";
+import { type LookAtOptions, flipCameraView, lookAtTarget, objectBounds } from "./camera_look_at";
 import { animateCamera, computeAnimationDuration, getCameraOptions } from "./camera_animation";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { BlockIds } from "@geode/opengeodeweb-viewer/schema_types";
@@ -12,8 +12,6 @@ import type { CameraOptions } from "./vtk_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { animateCameraOrientation } from "./camera_orientation";
-import { entrySceneBounds } from "./parts";
-import { useHybridDb } from "./hybrid_db";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -95,25 +93,11 @@ const useHybridViewerCamera = createSharedComposable(() => {
     dataId: DataId,
     block_ids: BlockIds = [],
   ): Promise<void> {
-    const { genericRenderWindow } = useHybridViewerCore();
-    const hybridDb = useHybridDb();
-    if (!hybridDb[dataId]) {
+    const bounds = await objectBounds(dataId, block_ids);
+    if (!bounds) {
       return;
     }
-    const viewerStore = useViewerStore();
-    let bounds: [number, number, number, number, number, number] = entrySceneBounds(
-      hybridDb[dataId],
-    );
-    if (block_ids.length > 0) {
-      const response = await viewerStore.request({
-        schema: viewer_schemas.opengeodeweb_viewer.model.get_blocks_bounds,
-        params: {
-          id: dataId,
-          block_ids,
-        },
-      });
-      bounds = toBounds(response.bounds);
-    }
+    const { genericRenderWindow } = useHybridViewerCore();
     const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
     const camera = renderer.getActiveCamera();
     const startOptions = getCameraOptions(camera);
@@ -131,6 +115,18 @@ const useHybridViewerCamera = createSharedComposable(() => {
     animateCameraOrientation(orientation, performSyncRemoteCamera);
   }
 
+  async function lookAt(options: LookAtOptions): Promise<void> {
+    await lookAtTarget(options, performSetCamera);
+  }
+
+  // A flip during an animation would start from a camera on its way
+  function flipView(): void {
+    if (useHybridViewerCore().is_moving.value) {
+      return;
+    }
+    flipCameraView(performSetCamera);
+  }
+
   return {
     camera_options,
     syncRemoteCamera,
@@ -139,6 +135,8 @@ const useHybridViewerCamera = createSharedComposable(() => {
     resetCamera,
     focusCameraOnObject,
     setCameraOrientation,
+    lookAt,
+    flipView,
   };
 });
 

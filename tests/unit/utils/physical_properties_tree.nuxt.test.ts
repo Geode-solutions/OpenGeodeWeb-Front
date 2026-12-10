@@ -1,5 +1,10 @@
 // oxlint-disable no-magic-numbers
 // oxlint-disable unicorn/no-null -- the back sends null for an item without value (NaN is not JSON)
+import {
+  component,
+  formattedComponent,
+  physicalProperty,
+} from "@ogw_tests/unit/helpers/physical_properties";
 import { describe, expect, test } from "vitest";
 import {
   formatNumber,
@@ -9,8 +14,6 @@ import {
   physicalPropertyNodes,
   physicalPropertyTitle,
 } from "@ogw_front/utils/physical_properties_tree";
-import type { FormattedComponent } from "@ogw_internal/stores/data/model/mesh_components";
-import type { PhysicalProperty } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 
 const BLOCK_ID = "block-1";
 const SURFACE_ID = "surface-1";
@@ -19,40 +22,11 @@ const UNKNOWN_ID = "unknown";
 const POROSITY = 0.05;
 const BOUNDARY_PRESSURE = 2e7;
 
-function formattedComponent(id: string, title: string, category: string): FormattedComponent {
-  return { id, geode_id: id, title, category, viewer_id: 0, is_active: true };
-}
-
 const BLOCK = formattedComponent(BLOCK_ID, "h2_1", "Block");
 // Out of name order: the tree sorts them
 const SECOND_SURFACE = formattedComponent(SECOND_SURFACE_ID, "boundary 10", "Surface");
 const SURFACE = formattedComponent(SURFACE_ID, "boundary 2", "Surface");
 const COMPONENTS = [BLOCK, SECOND_SURFACE, SURFACE];
-
-function component(
-  geode_id: string,
-  min_values: (number | null)[],
-  max_values: (number | null)[] = min_values,
-): PhysicalProperty["components"][number] {
-  return { geode_id, min_values, max_values };
-}
-
-function physicalProperty(
-  name: string,
-  attribute_name: string,
-  components: PhysicalProperty["components"],
-): PhysicalProperty {
-  const onBlocks = name === "porosity";
-  return {
-    name,
-    component_type: onBlocks ? "Block" : "Surface",
-    attribute_id: `${name}-id`,
-    attribute_name,
-    element_type: onBlocks ? "polyhedron" : "polygon",
-    nb_items: components[0]?.min_values.length ?? 1,
-    components,
-  };
-}
 
 describe("physical properties tree", () => {
   test("numbers keep a few significant digits", () => {

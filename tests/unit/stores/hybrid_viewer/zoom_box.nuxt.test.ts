@@ -3,20 +3,18 @@ import { describe, expect, test, vi } from "vitest";
 import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
 // Local imports
-import type { CameraOptions, Vector3 } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
+import { DISTANCE, VIEW_ANGLE, closeTo, makeCamera } from "@ogw_tests/unit/helpers/zoom_box_camera";
 import {
   computeZoomToBoxCamera,
   useHybridViewerZoomBox,
   viewportShapedBox,
 } from "@ogw_internal/stores/hybrid_viewer/zoom_box";
+import type { Vector3 } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import { getCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera_animation";
 import { useHybridViewerCamera } from "@ogw_internal/stores/hybrid_viewer/camera";
 import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
-const DISTANCE = 100;
-const VIEW_ANGLE = 30;
-const PRECISION = 6;
 const VIEWPORT = { width: 200, height: 100 };
 const FULL_BOX = { start: { x: 0, y: 0 }, end: { x: 200, y: 100 } };
 const HALF_BOX = { start: { x: 100, y: -5 }, end: { x: 200, y: 45 } };
@@ -29,16 +27,6 @@ const TARGET_Y = 20;
 const TARGET_Z = 40;
 const TARGET: Vector3 = [TARGET_X, TARGET_Y, TARGET_Z];
 const TARGET_DEPTH = DISTANCE - TARGET_Z;
-
-function makeCamera(): CameraOptions {
-  return getCameraOptions(
-    vtkCamera({ position: [0, 0, DISTANCE], focalPoint: [0, 0, 0], viewAngle: VIEW_ANGLE }),
-  );
-}
-
-function closeTo(vector: Vector3): unknown[] {
-  return vector.map((value): unknown => expect.closeTo(value, PRECISION));
-}
 
 describe("viewportShapedBox helper", () => {
   const start = { x: 10, y: 10 };

@@ -1,6 +1,6 @@
 // Third party imports
-import { createApp, createError, toWebHandler } from "h3";
 import { describe, expect, test } from "vitest";
+import { createError } from "h3";
 
 // Local imports
 import {
@@ -9,6 +9,7 @@ import {
 } from "@geode/opengeodeweb-front/server/utils/typed_handler.ts";
 import type { JsonRpcSchema } from "@ogw_shared/utils/types.js";
 import type { TypedSchema } from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";
+import { post } from "@ogw_tests/unit/helpers/typed_handler";
 
 const SUCCESS = 200;
 const BAD_REQUEST = 400;
@@ -31,22 +32,6 @@ const typedSchema: JsonRpcSchema & TypedSchema<{ name: string }, { greeting: str
     additionalProperties: false,
   },
 };
-
-async function post(
-  handler: ReturnType<typeof defineRawEventHandler>,
-  body: unknown,
-): Promise<Response> {
-  const app = createApp();
-  app.use("/echo", handler);
-  const response = await toWebHandler(app)(
-    new Request("http://localhost/echo", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    }),
-  );
-  return response;
-}
 
 describe("typed event handler", () => {
   test(

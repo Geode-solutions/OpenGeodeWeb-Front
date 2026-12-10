@@ -2,17 +2,14 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
-import { type ModelComponentInput, useDataStore } from "@ogw_front/stores/data";
+import { component } from "@ogw_tests/unit/helpers/data_store";
 import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { setupActivePinia } from "@ogw_tests/utils";
+import { useDataStore } from "@ogw_front/stores/data";
 
 const DATA_ID_LENGTH = 32;
 
 vi.setConfig({ testTimeout: 10_000 });
-
-function component(geode_id: string, type: string, viewer_id: number): ModelComponentInput {
-  return { geode_id, name: geode_id, type, viewer_id, is_active: true };
-}
 
 describe("useDataStore - collections", () => {
   setupActivePinia();

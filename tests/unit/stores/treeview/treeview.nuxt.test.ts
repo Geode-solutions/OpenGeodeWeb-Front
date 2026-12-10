@@ -2,15 +2,9 @@
 import { beforeEach, describe, expect, expectTypeOf, test } from "vitest";
 
 // Local imports
+import { openedView, sortByTitle } from "@ogw_tests/unit/helpers/treeview_store";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
-
-function sortByTitle(itemA: { title: string }, itemB: { title: string }): number {
-  return itemA.title.localeCompare(itemB.title, undefined, {
-    numeric: true,
-    sensitivity: "base",
-  });
-}
 
 describe("treeview store state", () => {
   beforeEach(() => {
@@ -80,10 +74,6 @@ describe("treeview store actions", () => {
   });
 });
 
-function viewColor(id: string): string | undefined {
-  return useTreeviewStore().opened_views.find((view) => view.id === id)?.color;
-}
-
 describe("treeview store model tree link", () => {
   beforeEach(() => {
     setupActivePinia();
@@ -94,24 +84,24 @@ describe("treeview store model tree link", () => {
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.displayAdditionalTree("b", "corbi", "BRep");
 
-    expect(viewColor("a")).toBeDefined();
-    expect(viewColor("b")).toBeDefined();
-    expect(viewColor("a")).not.toBe(viewColor("b"));
+    expect(openedView("a")?.color).toBeDefined();
+    expect(openedView("b")?.color).toBeDefined();
+    expect(openedView("a")?.color).not.toBe(openedView("b")?.color);
   });
 
   test("a color stays with its tree when another one closes", () => {
     const treeviewStore = useTreeviewStore();
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.displayAdditionalTree("b", "corbi", "BRep");
-    const colorB = viewColor("b");
+    const colorB = openedView("b")?.color;
     treeviewStore.closeView("a");
 
-    expect(viewColor("b")).toBe(colorB);
+    expect(openedView("b")?.color).toBe(colorB);
 
     // The freed color goes to the next tree, never the one still in use
     treeviewStore.displayAdditionalTree("c", "other", "BRep");
 
-    expect(viewColor("c")).not.toBe(colorB);
+    expect(openedView("c")?.color).not.toBe(colorB);
   });
 
   test("model trees restored without a color get distinct ones", () => {
@@ -124,10 +114,10 @@ describe("treeview store model tree link", () => {
       ],
     });
 
-    expect(viewColor("main")).toBeUndefined();
-    expect(viewColor("a")).toBeDefined();
-    expect(viewColor("b")).toBeDefined();
-    expect(viewColor("a")).not.toBe(viewColor("b"));
+    expect(openedView("main")?.color).toBeUndefined();
+    expect(openedView("a")?.color).toBeDefined();
+    expect(openedView("b")?.color).toBeDefined();
+    expect(openedView("a")?.color).not.toBe(openedView("b")?.color);
   });
 
   test("hovered model is shared and cleared", () => {

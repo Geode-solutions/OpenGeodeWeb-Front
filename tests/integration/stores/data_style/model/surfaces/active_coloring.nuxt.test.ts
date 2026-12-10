@@ -1,5 +1,6 @@
 // Third party imports
 import { beforeAll, describe, expect, test } from "vitest";
+import { firstElement } from "@ogw_tests/integration/helpers/arrays";
 import { nextTick } from "vue";
 
 // Local imports
@@ -7,7 +8,6 @@ import { NO_DATA_RGB, lightRgb } from "@ogw_tests/integration/helpers/data_style
 import {
   TEST_TIMEOUT_MS,
   file_name,
-  firstElement,
   geode_object,
 } from "@ogw_tests/integration/helpers/data_style/model/common";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";

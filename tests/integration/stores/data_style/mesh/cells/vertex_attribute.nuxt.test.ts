@@ -9,15 +9,16 @@ import {
   geode_object,
   mesh_cells_schemas,
   range,
-  requireDefined,
 } from "@ogw_tests/integration/helpers/data_style/mesh/cells";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
+import { assertDefined } from "@ogw_tests/utils";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Local constants
 const ALTERNATE_RANGE_MAX = 100;
+const STORED_CONFIG_MESSAGE = "Expected a defined stored config value";
 
 let id = "";
 
@@ -135,9 +136,9 @@ describe("mesh cells", () => {
       await dataStyleStore.setMeshCellsRemoteVertexAttribute(id, {
         name: "points",
         item: 0,
-        minimum: requireDefined(storedConfig0.minimum),
-        maximum: requireDefined(storedConfig0.maximum),
-        colorMap: requireDefined(storedConfig0.colorMap),
+        minimum: assertDefined(storedConfig0.minimum, STORED_CONFIG_MESSAGE),
+        maximum: assertDefined(storedConfig0.maximum, STORED_CONFIG_MESSAGE),
+        colorMap: assertDefined(storedConfig0.colorMap, STORED_CONFIG_MESSAGE),
       });
 
       expect(dataStyleStore.meshCellsRemoteVertexAttributeItem(id)).toBe(0);

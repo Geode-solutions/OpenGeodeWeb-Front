@@ -1,104 +1,54 @@
 // oxlint-disable vitest/require-mock-type-parameters, no-magic-numbers, max-lines
-import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+// Third party imports
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { mockAs, setupActivePinia } from "@ogw_tests/utils";
-import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { entryWithBounds } from "@ogw_tests/unit/helpers/hybrid_parts";
-import { setBasemapOption } from "@ogw_tests/unit/helpers/basemap_option";
-import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
-import { useBackStore } from "@ogw_front/stores/back";
-import { useBasemapStore } from "@ogw_front/stores/basemap";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+
+// Local imports
+import {
+  BOX_A,
+  FIRST_DATA,
+  buildResponse,
+  createBasemapMocks,
+  georeferenced,
+  setupBasemapStore,
+} from "@ogw_tests/unit/helpers/basemap_store";
+import type { DataItem } from "@ogw_front/stores/data";
+import { LAMBERT } from "@ogw_tests/unit/helpers/crs";
+import { entryWithBounds } from "@ogw_tests/unit/helpers/hybrid_parts";
+import { mockAs } from "@ogw_tests/utils";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
 
 const OPAQUE = { satellite: 1, plan: 1, geology: 1, routes: 1 };
 const UNCROPPED = { satellite: false, plan: false, geology: false, routes: false };
-const LAMBERT = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
 const REBUILD_DELAY = 500;
 const HALF_DELAY = 100;
 const ONCE = 1;
 const TWICE = 2;
-const BOX_A = [0, 10, 0, 20, -5, 5];
-const BOX_B = [5, 30, -10, 10, 0, 1];
-// Data ids in hybridDb: a and c are georeferenced, b is still in local coordinates
-const FIRST_DATA = "a";
 const LOCAL_DATA = "b";
-const SECOND_DATA = "c";
-const DELETE_ROUTE = back_schemas.opengeodeweb_back.basemap.delete.$id;
 
 interface Request {
   schema: { $id: string };
 }
 
-function buildResponse(id: string): Record<string, unknown> {
-  return {
-    id,
-    name: "basemap",
-    columns: 2,
-    rows: 3,
-    attribution: "© Test tiles",
-    maps: [{ map: "satellite", sources: ["eox_s2cloudless_2016", "ign_orthophotos"] }],
-  };
-}
-
-function georeferenced(): DataItem[] {
-  return mockAs<DataItem[]>([
-    { data_id: "a", created_at: "1", crs: LAMBERT },
-    { data_id: "b", created_at: "2" },
-    { data_id: "c", created_at: "3", crs: LAMBERT },
-  ]);
-}
-
 describe("basemap store", () => {
-  let backRequest = vi.fn();
-  let deleteRequest = vi.fn();
-  let remoteRender = vi.fn();
-  let viewerRequest = vi.fn();
-  let registerObject = vi.fn();
-  let deregisterObject = vi.fn();
-
-  function setup(basemapOption = true): ReturnType<typeof useBasemapStore> {
-    setupActivePinia();
-    setBasemapOption(basemapOption);
-    backRequest = vi.fn().mockResolvedValue(buildResponse("basemap-1"));
-    deleteRequest = vi.fn().mockResolvedValue({});
-    remoteRender = vi.fn().mockResolvedValue(undefined);
-    viewerRequest = vi.fn().mockResolvedValue({});
-    registerObject = vi.fn().mockResolvedValue({});
-    deregisterObject = vi.fn().mockResolvedValue({});
-
-    const backStore = useBackStore();
-    // Builds and deletions are spied apart: build counts stay readable.
-    // This test's own spies: a debounced rebuild left by a previous test must not reach them.
-    const buildSpy = backRequest;
-    const deleteSpy = deleteRequest;
-    backStore.request = mockAs<typeof backStore.request>(
-      async (request: { schema: { $id: string } }): Promise<unknown> => {
-        const spy = request.schema.$id === DELETE_ROUTE ? deleteSpy : buildSpy;
-        const result: unknown = await spy(request);
-        return result;
-      },
-    );
-    const viewerStore = useViewerStore();
-    viewerStore.request = mockAs<typeof viewerStore.request>(viewerRequest);
-    const dataStore = useDataStore();
-    setDataItems(georeferenced());
-    dataStore.registerObject = mockAs<typeof dataStore.registerObject>(registerObject);
-    dataStore.deregisterObject = mockAs<typeof dataStore.deregisterObject>(deregisterObject);
-    const hybridViewerStore = useHybridViewerStore();
-    hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(remoteRender);
-    Object.assign(hybridViewerStore.hybridDb, {
-      [FIRST_DATA]: entryWithBounds(BOX_A),
-      [SECOND_DATA]: entryWithBounds(BOX_B),
-    });
-    return useBasemapStore();
-  }
+  let mocks = createBasemapMocks();
+  let {
+    backRequest,
+    deleteRequest,
+    remoteRender,
+    viewerRequest,
+    registerObject,
+    deregisterObject,
+  } = mocks;
 
   beforeEach(() => {
     vi.useFakeTimers();
+    mocks = createBasemapMocks();
+    ({ backRequest, deleteRequest, remoteRender, viewerRequest, registerObject, deregisterObject } =
+      mocks);
   });
 
   afterEach(() => {
@@ -106,7 +56,7 @@ describe("basemap store", () => {
   });
 
   test("setMaps builds the basemap from the data bounds and the project crs", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     await store.setMaps(["satellite"]);
 
     expect(backRequest).toHaveBeenCalledWith(
@@ -136,7 +86,7 @@ describe("basemap store", () => {
   });
 
   test("the first build drapes the georeferenced data and renders", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     await store.setMaps(["satellite"]);
 
     expect(viewerRequest).toHaveBeenCalledWith(
@@ -147,7 +97,7 @@ describe("basemap store", () => {
   });
 
   test("data without crs is left out of the bounds", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     // Data still in local coordinates would stretch the basemap far from the georeferenced data
     Object.assign(useHybridViewerStore().hybridDb, {
       [LOCAL_DATA]: entryWithBounds([0, 1e9, 0, 1e9, -1e9, 0]),
@@ -162,7 +112,7 @@ describe("basemap store", () => {
   });
 
   test("rebuilds when georeferenced data moves without a crs change", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     await store.setMaps(["satellite"]);
 
     expect(backRequest).toHaveBeenCalledTimes(ONCE);
@@ -184,7 +134,7 @@ describe("basemap store", () => {
   });
 
   test("hiding keeps the basemap, showing it again builds nothing", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     await store.setMaps(["satellite"]);
     await store.setMaps([]);
     const hiddenLayers: unknown = expect.objectContaining({
@@ -202,7 +152,7 @@ describe("basemap store", () => {
   });
 
   test("a hidden basemap goes once the data changes: it would be out of date", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     await store.setMaps(["satellite"]);
     await store.setMaps([]);
     setDataItems(georeferenced().slice(0, 1));
@@ -216,7 +166,7 @@ describe("basemap store", () => {
   });
 
   test("a newer build makes the running one obsolete", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     const slow = Promise.withResolvers();
     backRequest.mockReturnValueOnce(slow.promise).mockResolvedValueOnce(buildResponse("basemap-2"));
     const first = store.setMaps(["satellite"]);
@@ -235,7 +185,7 @@ describe("basemap store", () => {
 
   // On a project import, two rebuilds overlap: the superseded one must not take the maps back
   test("a build superseded while applying keeps the maps of the newer one", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     const slowApply = Promise.withResolvers();
     backRequest
       .mockResolvedValueOnce(buildResponse("basemap-1"))
@@ -259,7 +209,7 @@ describe("basemap store", () => {
   });
 
   test("rebuilds once, 500 ms after the data changed", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     await store.setMaps(["satellite"]);
 
     expect(backRequest).toHaveBeenCalledTimes(ONCE);
@@ -285,7 +235,7 @@ describe("basemap store", () => {
   });
 
   test("removes the basemap when no data is georeferenced anymore", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     await store.setMaps(["satellite"]);
 
     expect(store.available).toBe(true);
@@ -302,7 +252,7 @@ describe("basemap store", () => {
   });
 
   test("rebuilds on import", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     await store.setMaps(["satellite"]);
     await store.importStores({ maps: ["routes"], opacities: OPAQUE });
     const params: unknown = expect.objectContaining({ maps: ["routes"] });
@@ -311,7 +261,7 @@ describe("basemap store", () => {
   });
 
   test("a build finishing its apply after the basemap was hidden is discarded", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     const apply = Promise.withResolvers();
     viewerRequest.mockReturnValueOnce(apply.promise);
     const building = store.setMaps(["satellite"]);
@@ -331,7 +281,7 @@ describe("basemap store", () => {
   });
 
   test("builds once the data gets displayed after an import without data", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     const { hybridDb } = useHybridViewerStore();
     for (const key of Object.keys(hybridDb)) {
       Reflect.deleteProperty(hybridDb, key);
@@ -349,7 +299,7 @@ describe("basemap store", () => {
   });
 
   test("a failed apply removes the new basemap and goes back to none", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     viewerRequest.mockRejectedValueOnce(new Error("apply failed"));
     await store.setMaps(["satellite"]);
 
@@ -362,7 +312,7 @@ describe("basemap store", () => {
   });
 
   test("a failed build goes back to none and data changes no longer rebuild", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     backRequest.mockRejectedValueOnce(new Error("Basemap unavailable: no API key"));
     await store.setMaps(["satellite"]);
 
@@ -376,7 +326,7 @@ describe("basemap store", () => {
   });
 
   test("reset forgets the basemap without any request", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     await store.setMaps(["satellite"]);
     deregisterObject.mockClear();
     store.reset();
@@ -388,7 +338,7 @@ describe("basemap store", () => {
   });
 
   test("reset makes the builds in flight obsolete", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     const slow = Promise.withResolvers();
     backRequest.mockReturnValueOnce(slow.promise);
     const building = store.setMaps(["satellite"]);
@@ -403,7 +353,7 @@ describe("basemap store", () => {
   });
 
   test("builds the visible maps in one basemap", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     await store.setMaps(["routes", "satellite"]);
     const params: unknown = expect.objectContaining({ maps: ["satellite", "routes"] });
 
@@ -425,7 +375,7 @@ describe("basemap store", () => {
   });
 
   test("hiding a map built in the basemap only recomposes it", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     const both = [
       { map: "satellite", sources: ["ign_orthophotos"] },
       { map: "routes", sources: ["ign_roads"] },
@@ -448,7 +398,7 @@ describe("basemap store", () => {
   });
 
   test("showing a map never downloaded rebuilds the basemap", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     await store.setMaps(["satellite"]);
     await store.setMaps(["satellite", "plan"]);
 
@@ -456,7 +406,7 @@ describe("basemap store", () => {
   });
 
   test("opacity and crop recompose without building again", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     await store.setMaps(["satellite"]);
     viewerRequest.mockClear();
     await store.setOpacity("satellite", 0.5);
@@ -474,7 +424,7 @@ describe("basemap store", () => {
   });
 
   test("a layer change while the basemap is applied reaches the new basemap", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     // The first viewer request is the apply of the new basemap
     const apply = Promise.withResolvers<object>();
     viewerRequest.mockReturnValueOnce(apply.promise);
@@ -499,7 +449,7 @@ describe("basemap store", () => {
   });
 
   test("quick opacity changes are sent as one request after the running one", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     await store.setMaps(["satellite"]);
     viewerRequest.mockClear();
     const running = Promise.withResolvers<object>();
@@ -522,7 +472,7 @@ describe("basemap store", () => {
   });
 
   test("exports and imports the maps, opacities and crop", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     await store.setCrop(true, ["routes"]);
 
     expect(store.exportStores()).toStrictEqual({
@@ -538,7 +488,7 @@ describe("basemap store", () => {
   });
 
   test("shows satellite on its own once georeferenced data arrives", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
 
     expect(store.maps).toStrictEqual(["satellite"]);
 
@@ -552,7 +502,7 @@ describe("basemap store", () => {
   });
 
   test("an app without the basemap option builds none and shows no basemap category", async () => {
-    const store = setup(false);
+    const store = setupBasemapStore(mocks, false);
     setDataItems(georeferenced().slice(0, 1));
     await nextTick();
     await vi.advanceTimersByTimeAsync(REBUILD_DELAY);
@@ -563,7 +513,7 @@ describe("basemap store", () => {
   });
 
   test("data in another crs than the project stays out of the basemap", async () => {
-    const store = setup();
+    const store = setupBasemapStore(mocks);
     setDataItems([
       { data_id: "a", created_at: "1", crs: LAMBERT },
       { data_id: "c", created_at: "3", crs: { authority: "EPSG", code: "32631", name: "UTM" } },

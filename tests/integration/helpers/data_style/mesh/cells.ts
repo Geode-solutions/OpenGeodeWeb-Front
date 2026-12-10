@@ -12,13 +12,6 @@ const range: [number, number] = [MINIMUM_RANGE, MAXIMUM_RANGE];
 const default_vertex_attribute = { name: "points", item: 0, range };
 const default_cell_attribute = { name: "RGB_data", item: 0, range };
 
-function requireDefined<Value>(value: Value | undefined): Value {
-  if (value === undefined) {
-    throw new Error("Expected a defined stored config value");
-  }
-  return value;
-}
-
 export {
   MAXIMUM_RANGE,
   MINIMUM_RANGE,
@@ -29,5 +22,4 @@ export {
   mesh_cells_schemas,
   mesh_points_schemas,
   range,
-  requireDefined,
 };

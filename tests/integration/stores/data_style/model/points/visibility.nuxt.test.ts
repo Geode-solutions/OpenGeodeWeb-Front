@@ -6,11 +6,11 @@ import {
   SLEEP_MS,
   file_name,
   geode_object,
-  sleep,
 } from "@ogw_tests/integration/helpers/data_style/model/common";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { Status } from "@ogw_front/utils/status";
 import { model_points_schemas } from "@ogw_tests/integration/helpers/data_style/model/points";
+import { sleep } from "@ogw_tests/integration/helpers/timing";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
