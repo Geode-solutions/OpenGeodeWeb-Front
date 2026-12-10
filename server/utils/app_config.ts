@@ -54,11 +54,22 @@ function extensionPathFromConf(projectName: string, extensionId: string): string
   return projectConfig.get(`extensions.${extensionId}.path`);
 }
 
+function isMissingFileError(error: unknown): boolean {
+  return error instanceof Error && "code" in error && error.code === "ENOENT";
+}
+
 async function removeExtensionFromConf(projectName: string, extensionId: string): Promise<void> {
   const projectConfig = projectConf(projectName);
   const extensionArchivePath = extensionPathFromConf(projectName, extensionId);
-  await unlink(extensionArchivePath);
-  consola.info(`${extensionArchivePath} was deleted`);
+  try {
+    await unlink(extensionArchivePath);
+    consola.info(`${extensionArchivePath} was deleted`);
+  } catch (error) {
+    if (!isMissingFileError(error)) {
+      throw error;
+    }
+    consola.warn(`${extensionArchivePath} was already deleted`);
+  }
   projectConfig.delete(`extensions.${extensionId}`);
   consola.info(`${extensionId} was deleted from ${projectName} config`);
 }

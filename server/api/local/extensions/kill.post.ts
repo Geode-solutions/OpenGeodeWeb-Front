@@ -23,12 +23,13 @@ export default defineTypedEventHandler(
 
     const microservices = projectMicroservices(projectFolderPath);
     const microservice = getMicroserviceByName(microservices, extensionId);
-    if (!microservice) {
-      throw new Error(`Microservice ${extensionId} not found`);
-    }
-
     await removeExtensionFromConf(projectName, extensionId);
-    await killMicroservice(microservice);
+    // An extension that failed to start has no running microservice: it is still removed
+    if (microservice === undefined) {
+      consola.warn(`Microservice ${extensionId} not found, removing the extension anyway`);
+    } else {
+      await killMicroservice(microservice);
+    }
     await deleteFolderRecursive(extensionFolderPath(projectFolderPath, extensionId));
 
     return { statusCode: 200 };

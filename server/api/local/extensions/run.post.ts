@@ -5,6 +5,11 @@ import fs from "node:fs";
 
 // Local imports
 import {
+  type ExtensionLaunch,
+  killExtensionBack,
+  runExtensionsIsolated,
+} from "@geode/opengeodeweb-front/server/utils/run_extensions.ts";
+import {
   addMicroserviceMetadatas,
   runBack,
   runExtensionServer,
@@ -19,24 +24,27 @@ import {
   readExtensionMetadata,
 } from "@geode/opengeodeweb-front/server/utils/extension.ts";
 import { extensionsConf } from "@geode/opengeodeweb-front/server/utils/app_config.ts";
+import { killChild } from "@geode/opengeodeweb-front/server/utils/child_registry.ts";
 import { setExtensionServerPort } from "@geode/opengeodeweb-front/server/utils/server_config.ts";
 import { unzipFile } from "@geode/opengeodeweb-front/server/utils/server.ts";
 
 import { defineTypedEventHandler } from "@geode/opengeodeweb-front/server/utils/typed_handler.ts";
 import schemas from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";
 
-async function runSingleExtension(
-  extensionPath: string,
-  extensionId: string,
-  projectFolderPath: string,
-): Promise<{
+interface LocalExtensionDescriptor {
   id: string;
   name: string;
   version: string;
   frontendContent: string;
   port: number;
   serverPort: number | undefined;
-}> {
+}
+
+async function runSingleExtension(
+  extensionPath: string,
+  extensionId: string,
+  projectFolderPath: string,
+): Promise<ExtensionLaunch<LocalExtensionDescriptor>> {
   const unzippedExtensionPath = await unzipFile(
     extensionPath,
     extensionFolderPath(projectFolderPath, extensionId),
@@ -55,30 +63,36 @@ async function runSingleExtension(
     port,
   });
 
-  let serverPort: number | undefined = undefined;
+  let extensionServer: Awaited<ReturnType<typeof runExtensionServer>> | undefined = undefined;
   if (server !== undefined) {
-    serverPort = await runExtensionServer(
+    extensionServer = await runExtensionServer(
       extensionServerEntryPath(unzippedExtensionPath, server.entry),
     );
-  }
-  if (serverPort !== undefined) {
-    setExtensionServerPort(id, serverPort);
+    setExtensionServerPort(id, extensionServer.port);
   }
 
-  return { id, name, version, frontendContent, port, serverPort };
+  return {
+    descriptor: { id, name, version, frontendContent, port, serverPort: extensionServer?.port },
+    stop: async (): Promise<void> => {
+      if (extensionServer !== undefined) {
+        killChild(extensionServer.child);
+      }
+      await killExtensionBack(projectFolderPath, port);
+    },
+  };
 }
 
 export default defineTypedEventHandler(
   schemas.api.local.extensions.run,
   async ({ projectFolderPath, projectName }) => {
-    const extensionsConfig = extensionsConf(projectName);
-    const extensionsArray = await Promise.all(
-      Object.entries(extensionsConfig).map(async ([extensionId, { path: extensionPath }]) => {
-        const result = await runSingleExtension(extensionPath, extensionId, projectFolderPath);
-        return result;
-      }),
+    const { extensionsArray, failedExtensions } = await runExtensionsIsolated(
+      extensionsConf(projectName),
+      async (extensionId, extensionPath) => {
+        const launch = await runSingleExtension(extensionPath, extensionId, projectFolderPath);
+        return launch;
+      },
     );
 
-    return { statusCode: 200, extensionsArray };
+    return { statusCode: 200, extensionsArray, failedExtensions };
   },
 );
