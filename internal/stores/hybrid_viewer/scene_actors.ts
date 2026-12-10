@@ -100,11 +100,11 @@ async function addSceneActor(
 // The bounding box shown first is replaced by the simplified light viewable once computed.
 // Same geometry, more detail: the data stays exploded.
 async function refineSceneActor(dataId: DataId, zScale: Readonly<Ref<ZScale>>): Promise<void> {
-  const hybridDb = useHybridDb();
   async function rebuild(id: DataId): Promise<void> {
     await addSceneActor(id, { zScale, keepExplode: true });
   }
-  await refineSceneItem(dataId, { isInScene: (id) => hybridDb[id] !== undefined, rebuild });
+  // Added and not removed since, drawn or not: a restored project has no light viewable to draw before the detail
+  await refineSceneItem(dataId, { isInScene: (id) => sceneGenerations.has(id), rebuild });
 }
 
 // Its pending add and refine are ignored, and the data leaves both maps

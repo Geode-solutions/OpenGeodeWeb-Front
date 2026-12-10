@@ -171,4 +171,27 @@ describe("hybrid scene actors", () => {
 
     expect(scene.pendingRefines.value).toBe(0);
   });
+
+  // A restored project stores no light viewable: its data is drawn once the back sends the detail
+  test("a data added without a light viewable is drawn once its detail arrives", async () => {
+    vi.spyOn(useBackStore(), "request").mockResolvedValueOnce({
+      binary_light_viewable: lightViewableAlongZ([0, FIRST_TOP]),
+    });
+    vi.mocked(entrySourcesOf)
+      .mockResolvedValueOnce({ lightViewables: {}, hidden: new Set(), isModel: false, types: {} })
+      .mockResolvedValueOnce({
+        lightViewables: { [DATA_ID]: lightViewableAlongZ([0, FIRST_TOP]) },
+        hidden: new Set(),
+        isModel: false,
+        types: {},
+      });
+    const scene = useHybridViewerScene();
+    await scene.addItem(DATA_ID);
+
+    expect(scene.hybridDb[DATA_ID]).toBeUndefined();
+
+    await scene.refineItem(DATA_ID);
+
+    expect(drawnHeights(scene.hybridDb[DATA_ID])).toStrictEqual([0, FIRST_TOP]);
+  });
 });
