@@ -2,7 +2,7 @@
 import { unlink } from "node:fs/promises";
 
 // Third party imports
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
 import { deleteConfKey, fsError } from "@ogw_tests/unit/helpers/extensions";
@@ -20,6 +20,10 @@ vi.mock(import("conf") as Promise<unknown>, async () => {
 });
 
 describe("remove extension from conf", () => {
+  beforeEach(() => {
+    deleteConfKey.mockReset();
+  });
+
   test("removes the extension when its archive is already gone", async () => {
     vi.mocked(unlink).mockRejectedValueOnce(fsError("ENOENT"));
 
@@ -32,5 +36,6 @@ describe("remove extension from conf", () => {
     vi.mocked(unlink).mockRejectedValueOnce(fsError("EPERM"));
 
     await expect(removeExtensionFromConf("project", "broken")).rejects.toThrow("EPERM");
+    expect(deleteConfKey).not.toHaveBeenCalled();
   });
 });
