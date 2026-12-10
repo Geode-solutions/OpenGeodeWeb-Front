@@ -102,6 +102,7 @@ export const useAppStore = defineStore("app", () => {
     toggleExtension,
     setExtensionEnabled,
     getExtensionEnabled,
+    failures: { addFailedExtension, getFailedExtensions, removeFailedExtension },
   } = useAppExtensions();
 
   const counter = useRequestCounter();
@@ -161,6 +162,9 @@ export const useAppStore = defineStore("app", () => {
     toggleExtension,
     setExtensionEnabled,
     getExtensionEnabled,
+    addFailedExtension,
+    getFailedExtensions,
+    removeFailedExtension,
     request,
     upload,
     projectFolderPath,
