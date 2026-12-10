@@ -8,6 +8,7 @@ import {
   geode_object,
 } from "@ogw_tests/integration/helpers/data_style/model/common";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
+import { addLightItem } from "@ogw_tests/integration/helpers/data_style/light";
 import { firstElement } from "@ogw_tests/integration/helpers/arrays";
 import { model_edges_schemas } from "@ogw_tests/integration/helpers/data_style/model/edges";
 import { sleep } from "@ogw_tests/integration/helpers/timing";
@@ -28,7 +29,7 @@ describe("model edges", () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
     // The light view draws the light viewable the back serves
     useFakeRenderWindow();
-    await useHybridViewerStore().addItem(id);
+    await addLightItem(id);
   }, beforeAllTimeout);
 
   describe("edges width", () => {

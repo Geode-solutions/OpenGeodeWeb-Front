@@ -8,10 +8,10 @@ import {
   file_name,
   geode_object,
 } from "@ogw_tests/integration/helpers/data_style/model/common";
+import { addLightItem, lightRgb } from "@ogw_tests/integration/helpers/data_style/light";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { Status } from "@ogw_front/utils/status";
 import { firstElement } from "@ogw_tests/integration/helpers/arrays";
-import { lightRgb } from "@ogw_tests/integration/helpers/data_style/light";
 import { model_surfaces_schemas } from "@ogw_tests/integration/helpers/data_style/model/surfaces";
 import { sleep } from "@ogw_tests/integration/helpers/timing";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -27,7 +27,7 @@ describe("model surfaces", () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
     // The light view draws the light viewable the back serves
     useFakeRenderWindow();
-    await useHybridViewerStore().addItem(id);
+    await addLightItem(id);
   }, beforeAllTimeout);
 
   describe("surfaces color", () => {

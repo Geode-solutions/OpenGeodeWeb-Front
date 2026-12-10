@@ -3,7 +3,11 @@ import { beforeAll, describe, expect, test } from "vitest";
 import { nextTick } from "vue";
 
 // Local imports
-import { NO_DATA_RGB, lightRgb } from "@ogw_tests/integration/helpers/data_style/light";
+import {
+  NO_DATA_RGB,
+  addLightItem,
+  lightRgb,
+} from "@ogw_tests/integration/helpers/data_style/light";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import {
   default_vertex_attribute,
@@ -13,7 +17,6 @@ import {
 import { Status } from "@ogw_front/utils/status";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 let id = "";
@@ -23,7 +26,7 @@ describe("mesh points", () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
     // The light view draws the light viewable the back serves
     useFakeRenderWindow();
-    await useHybridViewerStore().addItem(id);
+    await addLightItem(id);
   }, beforeAllTimeout);
 
   describe("points active coloring", () => {

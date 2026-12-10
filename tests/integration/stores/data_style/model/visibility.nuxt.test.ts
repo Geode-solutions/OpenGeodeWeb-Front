@@ -10,6 +10,7 @@ import {
 } from "@ogw_tests/integration/helpers/data_style/model/common";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { Status } from "@ogw_front/utils/status";
+import { addLightItem } from "@ogw_tests/integration/helpers/data_style/light";
 import { sleep } from "@ogw_tests/integration/helpers/timing";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
@@ -26,7 +27,7 @@ describe("model", () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
     // The light view draws the light viewable the back serves
     useFakeRenderWindow();
-    await useHybridViewerStore().addItem(id);
+    await addLightItem(id);
   }, beforeAllTimeout);
 
   describe("model visibility", () => {

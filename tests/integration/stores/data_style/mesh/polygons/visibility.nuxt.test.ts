@@ -9,6 +9,7 @@ import {
   mesh_polygons_schemas,
 } from "@ogw_tests/integration/helpers/data_style/mesh/polygons";
 import { Status } from "@ogw_front/utils/status";
+import { addLightItem } from "@ogw_tests/integration/helpers/data_style/light";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -21,7 +22,7 @@ describe("mesh polygons", () => {
     ({ id } = await setupIntegrationTests(file_name, geode_object));
     // The light view draws the light viewable the back serves
     useFakeRenderWindow();
-    await useHybridViewerStore().addItem(id);
+    await addLightItem(id);
   }, beforeAllTimeout);
 
   describe("polygons visibility", () => {
