@@ -34,7 +34,7 @@ describe("image options", () => {
     await wrapper.getComponent({ name: "VSwitch" }).setValue(false);
     await flushPromises();
 
-    expect(useDataStyleStore().setImageVisibility).toHaveBeenCalledWith(IMAGE_ID, false);
+    expect(useDataStyleStore().setImageRemoteVisibility).toHaveBeenCalledWith(IMAGE_ID, false);
     expect(useHybridViewerStore().remoteRender).toHaveBeenCalledWith();
   });
 
@@ -43,7 +43,7 @@ describe("image options", () => {
     await wrapper.getComponent({ name: "VSlider" }).setValue(NEW_OPACITY);
     await flushPromises();
 
-    expect(useDataStyleStore().setImageOpacity).toHaveBeenCalledWith(IMAGE_ID, NEW_OPACITY);
+    expect(useDataStyleStore().setImageRemoteOpacity).toHaveBeenCalledWith(IMAGE_ID, NEW_OPACITY);
     expect(useHybridViewerStore().remoteRender).toHaveBeenCalledWith();
   });
 });

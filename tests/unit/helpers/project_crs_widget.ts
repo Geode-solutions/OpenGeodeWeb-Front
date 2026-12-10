@@ -5,7 +5,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 // Local imports
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import ProjectCrs from "@ogw_front/components/ProjectCrs.vue";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
 // Mounts the project crs widget without data, once the setup prepared the crs store

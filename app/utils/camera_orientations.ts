@@ -4,7 +4,7 @@ import type { Angle } from "@ogw_front/types/geometry";
 // Axis; with the compass marker, the labels follow the scene compass (north = world +Y, east = +X,
 // Up = +Z, see utils/orientation_compass.ts) instead of the axis names.
 import type { CameraOrientationKey } from "@ogw_internal/stores/hybrid_viewer/camera_helpers";
-import type { SceneOrientationWidget } from "@ogw_internal/stores/data_style/types";
+import type { SceneOrientationWidget } from "@ogw_internal/stores/data_style/remote/types";
 
 const QUARTER_TURN = 90;
 const HALF_TURN = 180;

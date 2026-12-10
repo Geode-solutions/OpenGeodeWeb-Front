@@ -21,6 +21,8 @@ import { brepGeodeObjectType } from "#browser_helpers/constants";
 import { fillSearchQuery } from "#browser_helpers/object_trees/common";
 import { resetCamera } from "#browser_helpers/camera_interaction";
 
+import { LIGHT_TAG } from "#browser_helpers/light_view";
+
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 // Constants
@@ -56,7 +58,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await expect(getPhysicalValue(window, fixedSurfaceId)).toHaveText("(–, 0, –)");
   });
 
-  test("color the block by its porosity", async ({ window }) => {
+  test("color the block by its porosity", { tag: LIGHT_TAG }, async ({ window }) => {
     // The Surfaces hide the Block
     await toggleModelTreeRow(window, "Surfaces");
     await togglePhysicalPropertyColoring(window, "porosity");
@@ -66,26 +68,30 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     ).toHaveCount(1);
   });
 
-  test("remove the porosity coloring", async ({ window }) => {
+  test("remove the porosity coloring", { tag: LIGHT_TAG }, async ({ window }) => {
     await togglePhysicalPropertyColoring(window, "porosity");
     await expect(
       getPhysicalPropertyColoringButton(window, "porosity").locator(".ph-fill"),
     ).toHaveCount(0);
   });
 
-  test("color the boundaries by their pressure", async ({ window }) => {
+  test("color the boundaries by their pressure", { tag: LIGHT_TAG }, async ({ window }) => {
     await toggleModelTreeRow(window, "Surfaces");
     await togglePhysicalPropertyColoring(window, "boundary_pressure");
   });
 
-  test("hide the boundaries carrying a pressure from its eye", async ({ window }) => {
-    await togglePhysicalPropertyVisibility(window, "boundary_pressure");
-    await expect(
-      getPhysicalPropertyRow(window, "boundary_pressure").getByTestId("hiddenObjectEyeButton"),
-    ).toHaveCount(1);
-  });
+  test(
+    "hide the boundaries carrying a pressure from its eye",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await togglePhysicalPropertyVisibility(window, "boundary_pressure");
+      await expect(
+        getPhysicalPropertyRow(window, "boundary_pressure").getByTestId("hiddenObjectEyeButton"),
+      ).toHaveCount(1);
+    },
+  );
 
-  test("show them again", async ({ window }) => {
+  test("show them again", { tag: LIGHT_TAG }, async ({ window }) => {
     await togglePhysicalPropertyVisibility(window, "boundary_pressure");
     await expect(
       getPhysicalPropertyRow(window, "boundary_pressure").getByTestId("visibleObjectEyeButton"),

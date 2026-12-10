@@ -3,7 +3,7 @@ import { type Mock, vi } from "vitest";
 import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
 
 // Local imports
-import type { SceneStyle } from "@ogw_internal/stores/data_style/types";
+import type { SceneStyle } from "@ogw_internal/stores/data_style/remote/types";
 import { mockAs } from "@ogw_tests/utils";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 

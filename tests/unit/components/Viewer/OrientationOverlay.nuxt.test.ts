@@ -17,9 +17,9 @@ import {
 } from "@ogw_front/composables/orientation_overlay";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -90,7 +90,7 @@ describe("orientation overlay", () => {
     setOrientationOverlay(true);
     const wrapper = await mountOrientationOverlay();
     const { sceneStyle } = useDataStyleStore();
-    useDataStyleState().sceneStyle.value = {
+    useRemoteDataStyleState().sceneStyle.value = {
       ...sceneStyle,
       text: { ...sceneStyle.text, color: { red: 255, green: 255, blue: 255, alpha: 1 } },
     };
@@ -105,7 +105,7 @@ describe("orientation overlay", () => {
   test("renders the compass dial, which turns the camera to the north", async () => {
     setOrientationOverlay(true);
     const wrapper = await mountOrientationOverlay();
-    useDataStyleState().sceneStyle.value = {
+    useRemoteDataStyleState().sceneStyle.value = {
       ...useDataStyleStore().sceneStyle,
       orientation_widget: "compass",
     };
@@ -130,7 +130,7 @@ describe("orientation overlay", () => {
   test("a compass letter turns the camera towards its direction", async () => {
     setOrientationOverlay(true);
     const wrapper = await mountOrientationOverlay();
-    useDataStyleState().sceneStyle.value = {
+    useRemoteDataStyleState().sceneStyle.value = {
       ...useDataStyleStore().sceneStyle,
       orientation_widget: "compass",
     };
@@ -149,7 +149,7 @@ describe("orientation overlay", () => {
   test("a compass click towards the direction already faced does not call the viewer", async () => {
     setOrientationOverlay(true);
     const wrapper = await mountOrientationOverlay();
-    useDataStyleState().sceneStyle.value = {
+    useRemoteDataStyleState().sceneStyle.value = {
       ...useDataStyleStore().sceneStyle,
       orientation_widget: "compass",
     };
@@ -185,7 +185,7 @@ describe("orientation marker sent to the viewer", () => {
       }),
     );
     const dataStyleStore = useDataStyleStore();
-    await dataStyleStore.setSceneOrientationWidget("compass");
+    await dataStyleStore.setSceneRemoteOrientationWidget("compass");
 
     expect(viewerStore.request).toHaveBeenCalledWith(
       { schema: set_orientation_widget, params: { marker: "none" } },
@@ -207,7 +207,9 @@ describe("orientation marker sent to the viewer", () => {
     const dataStyleStore = useDataStyleStore();
 
     // A project restore with an older viewer does not fail on the marker
-    await expect(dataStyleStore.setSceneOrientationWidget("compass")).resolves.toBeUndefined();
+    await expect(
+      dataStyleStore.setSceneRemoteOrientationWidget("compass"),
+    ).resolves.toBeUndefined();
     expect(dataStyleStore.sceneStyle.orientation_widget).toBe("compass");
   });
 });

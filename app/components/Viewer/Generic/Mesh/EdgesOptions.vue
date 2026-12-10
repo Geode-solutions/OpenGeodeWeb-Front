@@ -25,19 +25,19 @@ interface Props {
 const { dataId, index, btnImage, tooltip = "Edges options", capabilities } = defineProps<Props>();
 
 const visibility = computed<Visibility>({
-  get: () => dataStyleStore.meshEdgesVisibility(dataId),
+  get: () => dataStyleStore.meshEdgesRemoteVisibility(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      dataStyleStore.setMeshEdgesVisibility(meshId, newValue),
+      dataStyleStore.setMeshEdgesRemoteVisibility(meshId, newValue),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const width = computed<EdgeWidth>({
-  get: () => dataStyleStore.meshEdgesWidth(dataId),
+  get: () => dataStyleStore.meshEdgesRemoteWidth(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      dataStyleStore.setMeshEdgesWidth(meshId, newValue),
+      dataStyleStore.setMeshEdgesRemoteWidth(meshId, newValue),
     );
     hybridViewerStore.remoteRender();
   },

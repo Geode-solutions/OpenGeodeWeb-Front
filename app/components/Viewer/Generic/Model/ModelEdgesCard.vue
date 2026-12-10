@@ -46,26 +46,26 @@ const { modelId, componentId, componentType, collections, targetComponentIds } =
   useModelMenuContext(() => dataId);
 
 const modelEdgesVisibility = computed<Visibility | undefined>({
-  get: () => dataStyleStore.modelEdgesVisibility(modelId.value),
+  get: () => dataStyleStore.modelEdgesRemoteVisibility(modelId.value),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
     await applyBatchStyle(modelId.value, (targetId: ModelId) =>
-      dataStyleStore.setModelEdgesVisibility(targetId, newValue),
+      dataStyleStore.setModelEdgesRemoteVisibility(targetId, newValue),
     );
     hybridViewerStore.remoteRender();
   },
 });
 
 const modelEdgesWidth = computed<EdgeWidth | undefined>({
-  get: () => dataStyleStore.modelEdgesWidth(modelId.value),
+  get: () => dataStyleStore.modelEdgesRemoteWidth(modelId.value),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
     await applyBatchStyle(modelId.value, (targetId: ModelId) =>
-      dataStyleStore.setModelEdgesWidth(targetId, newValue),
+      dataStyleStore.setModelEdgesRemoteWidth(targetId, newValue),
     );
     hybridViewerStore.remoteRender();
   },

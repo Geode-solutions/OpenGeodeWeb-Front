@@ -8,7 +8,7 @@ import {
   mockHybridVisibility,
   mockViewer,
   sentRequests,
-} from "@ogw_tests/unit/stores/image_style_helpers";
+} from "@ogw_tests/unit/helpers/image_style";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { importFile } from "@ogw_front/utils/import_workflow";
 import { useBackStore } from "@ogw_front/stores/back";

@@ -1,10 +1,9 @@
 // Third party imports
-import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
-import { cleanupBackend } from "@ogw_server/utils/cleanup";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -17,23 +16,17 @@ const RED = 255;
 const BLUE = 255;
 const HALF = 0.5;
 
-let projectFolderPath = "";
-
 describe("scene style", () => {
   beforeAll(async () => {
-    ({ projectFolderPath } = await setupIntegrationTests(file_name, geode_object));
+    await setupIntegrationTests(file_name, geode_object);
   }, beforeAllTimeout);
-
-  afterAll(async () => {
-    await cleanupBackend(projectFolderPath);
-  });
 
   test("scene text color", async () => {
     const dataStyleStore = useDataStyleStore();
     const viewerStore = useViewerStore();
     const color = { red: RED, green: 0, blue: 0, alpha: 1 };
     const spy = vi.spyOn(viewerStore, "request");
-    await dataStyleStore.setSceneTextColor(color);
+    await dataStyleStore.setSceneRemoteTextColor(color);
 
     expect(spy).toHaveBeenCalledWith(
       {
@@ -54,8 +47,8 @@ describe("scene style", () => {
     const color = { red: 0, green: 0, blue: BLUE, alpha: HALF };
     const spy = vi.spyOn(viewerStore, "request");
     await Promise.all([
-      dataStyleStore.setSceneTextColor(color),
-      dataStyleStore.setSceneFontFamily("courier"),
+      dataStyleStore.setSceneRemoteTextColor(color),
+      dataStyleStore.setSceneRemoteFontFamily("courier"),
     ]);
 
     expect(spy).toHaveBeenLastCalledWith(
@@ -75,7 +68,7 @@ describe("scene style", () => {
     const dataStyleStore = useDataStyleStore();
     const viewerStore = useViewerStore();
     const spy = vi.spyOn(viewerStore, "request");
-    await dataStyleStore.setSceneOrientationWidget("compass");
+    await dataStyleStore.setSceneRemoteOrientationWidget("compass");
 
     expect(spy).toHaveBeenCalledWith(
       { schema: viewer_viewer_schemas.set_orientation_widget, params: { marker: "compass" } },
@@ -89,7 +82,7 @@ describe("scene style", () => {
 
   test("export then import scene style", async () => {
     const dataStyleStore = useDataStyleStore();
-    await dataStyleStore.setSceneFontFamily("times");
+    await dataStyleStore.setSceneRemoteFontFamily("times");
     // A saved project goes through JSON, which strips the live reactive proxies
     // oxlint-disable-next-line unicorn/prefer-structured-clone, no-unsafe-type-assertion -- JSON round-trip of a known-shape snapshot.
     const snapshot = JSON.parse(JSON.stringify(dataStyleStore.exportStores())) as ReturnType<

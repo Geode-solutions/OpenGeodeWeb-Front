@@ -21,25 +21,25 @@ interface Props {
 const { dataId, index } = defineProps<Props>();
 
 const visibility = computed<Visibility | undefined>({
-  get: () => dataStyleStore.imageVisibility(dataId),
+  get: () => dataStyleStore.imageRemoteVisibility(dataId),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
     await applyBatchStyle(dataId, (imageId: ImageId) =>
-      dataStyleStore.setImageVisibility(imageId, newValue),
+      dataStyleStore.setImageRemoteVisibility(imageId, newValue),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const opacity = computed<Opacity | undefined>({
-  get: () => dataStyleStore.imageOpacity(dataId),
+  get: () => dataStyleStore.imageRemoteOpacity(dataId),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
     await applyBatchStyle(dataId, (imageId: ImageId) =>
-      dataStyleStore.setImageOpacity(imageId, newValue),
+      dataStyleStore.setImageRemoteOpacity(imageId, newValue),
     );
     hybridViewerStore.remoteRender();
   },

@@ -33,6 +33,8 @@ import { applyAttribute } from "#browser_helpers/data/helpers/attribute";
 import { expandMainObjectTree } from "#browser_helpers/object_trees/main_object_tree";
 import { hideObjectInTree } from "#browser_helpers/object_trees/common";
 
+import { LIGHT_TAG } from "#browser_helpers/light_view";
+
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 // Constants
@@ -65,11 +67,11 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await hoverSurfaces(window, "00000000-");
   });
 
-  test("blocks visibility", async ({ window }) => {
+  test("blocks visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await toggleModelTreeRow(window, "Blocks");
   });
 
-  test("blocks color", async ({ window }) => {
+  test("blocks color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setModelTreeRowColorRandom(window, "Blocks");
   });
 
@@ -77,59 +79,83 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await copyModelPolyhedraColor(window);
   });
 
-  test("blocks set color via input", async ({ window }) => {
+  test("blocks set color via input", { tag: LIGHT_TAG }, async ({ window }) => {
     await setModelPolyhedraColorInput(window, "0, 255, 0");
   });
 
-  test("blocks paste color in input", async ({ window }) => {
+  test("blocks paste color in input", { tag: LIGHT_TAG }, async ({ window }) => {
     await pasteModelPolyhedraColorInput(window);
   });
 
-  test("blocks vertex attribute all blocks one component", async ({ window }) => {
-    await expandMeshComponentType(window, "Blocks");
-    await openModelComponentContextMenu(window, "00000000-", 0);
-    await setModelPolyhedraVertexAttribute(window, vertexAttributeName, {
-      item: 0,
-      colorMap: "vikO",
-    });
-    await moveMouseOutOfTheWay(window);
-  });
+  test(
+    "blocks vertex attribute all blocks one component",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await expandMeshComponentType(window, "Blocks");
+      await openModelComponentContextMenu(window, "00000000-", 0);
+      await setModelPolyhedraVertexAttribute(window, vertexAttributeName, {
+        item: 0,
+        colorMap: "vikO",
+      });
+      await moveMouseOutOfTheWay(window);
+    },
+  );
 
-  test("blocks vertex attribute unmapped elements color one component", async ({ window }) => {
-    await setModelPolyhedraVertexAttributeNoDataColor(window);
-  });
+  test(
+    "blocks vertex attribute unmapped elements color one component",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await setModelPolyhedraVertexAttributeNoDataColor(window);
+    },
+  );
 
-  test("blocks vertex attribute all blocks change item one component", async ({ window }) => {
-    await setModelPolyhedraVertexAttribute(window, vertexAttributeName, { item: 1 });
-    await moveMouseOutOfTheWay(window);
-  });
+  test(
+    "blocks vertex attribute all blocks change item one component",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await setModelPolyhedraVertexAttribute(window, vertexAttributeName, { item: 1 });
+      await moveMouseOutOfTheWay(window);
+    },
+  );
 
-  test("blocks vertex attribute one block one component", async ({ window }) => {
-    await openModelComponentContextMenu(window, "00000000-", 0);
-    const componentOptions = window.getByTestId("modelComponentOptions");
-    await applyAttribute(window, componentOptions, {
-      attributeType: vertexAttributeType,
-      attributeName: vertexAttributeName,
-      colorMap: "roma",
-    });
-    await moveMouseOutOfTheWay(window);
-  });
+  test(
+    "blocks vertex attribute one block one component",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await openModelComponentContextMenu(window, "00000000-", 0);
+      const componentOptions = window.getByTestId("modelComponentOptions");
+      await applyAttribute(window, componentOptions, {
+        attributeType: vertexAttributeType,
+        attributeName: vertexAttributeName,
+        colorMap: "roma",
+      });
+      await moveMouseOutOfTheWay(window);
+    },
+  );
 
-  test("blocks polyhedron attribute all blocks one component", async ({ window }) => {
-    await openModelComponentContextMenu(window, "00000000-", 0);
-    await setModelPolyhedraPolyhedronAttribute(window, polyhedronAttributeName);
-    await moveMouseOutOfTheWay(window);
-  });
+  test(
+    "blocks polyhedron attribute all blocks one component",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await openModelComponentContextMenu(window, "00000000-", 0);
+      await setModelPolyhedraPolyhedronAttribute(window, polyhedronAttributeName);
+      await moveMouseOutOfTheWay(window);
+    },
+  );
 
-  test("blocks polyhedron attribute one block one component", async ({ window }) => {
-    await openModelComponentContextMenu(window, "00000000-", 0);
-    const componentOptions = window.getByTestId("modelComponentOptions");
-    await applyAttribute(window, componentOptions, {
-      attributeType: polyhedronAttributeType,
-      attributeName: polyhedronAttributeName,
-    });
-    await moveMouseOutOfTheWay(window);
-  });
+  test(
+    "blocks polyhedron attribute one block one component",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await openModelComponentContextMenu(window, "00000000-", 0);
+      const componentOptions = window.getByTestId("modelComponentOptions");
+      await applyAttribute(window, componentOptions, {
+        attributeType: polyhedronAttributeType,
+        attributeName: polyhedronAttributeName,
+      });
+      await moveMouseOutOfTheWay(window);
+    },
+  );
 }
 
 export { registerTests };

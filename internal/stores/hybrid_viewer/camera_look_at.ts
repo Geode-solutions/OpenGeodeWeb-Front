@@ -4,8 +4,10 @@ import { requireOpenGLRenderWindow, requireRenderWindow, useHybridViewerCore } f
 import type { Angle } from "@ogw_front/types/geometry";
 import type { BlockIds } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import { entrySceneBounds } from "./parts";
 import { getCameraOptions } from "./camera_animation";
 import { toBounds } from "./camera_helpers";
+import { useHybridDb } from "./hybrid_db";
 import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -37,19 +39,18 @@ function blocksSceneBounds(bounds: Bounds, zScale: number): Bounds {
 
 // The scene bounds of an object, or of some of its blocks; undefined when the object is not in the viewer
 async function objectBounds(dataId: DataId, blockIds: BlockIds = []): Promise<Bounds | undefined> {
-  const { hybridDb, zScale } = useHybridViewerScene();
-  const entry = hybridDb[dataId];
+  const entry = useHybridDb()[dataId];
   if (!entry) {
     return undefined;
   }
   if (blockIds.length === 0) {
-    return entry.actor.getBounds();
+    return entrySceneBounds(entry);
   }
   const response = await useViewerStore().request({
     schema: viewer_schemas.opengeodeweb_viewer.model.get_blocks_bounds,
     params: { id: dataId, block_ids: blockIds },
   });
-  return blocksSceneBounds(toBounds(response.bounds), zScale.value);
+  return blocksSceneBounds(toBounds(response.bounds), useHybridViewerScene().zScale.value);
 }
 
 // The width of the render window divided by its height

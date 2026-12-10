@@ -7,7 +7,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { LAMBERT, UTM } from "@ogw_tests/unit/helpers/crs";
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import ItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
 const VTooltipStub = {
