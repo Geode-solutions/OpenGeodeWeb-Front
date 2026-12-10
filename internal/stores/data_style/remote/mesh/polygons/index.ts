@@ -5,6 +5,7 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
+import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteMeshPolygonsColorStyle } from "./color";
 import { useRemoteMeshPolygonsCommonStyle } from "./common";
 import { useRemoteMeshPolygonsPolygonAttributeStyle } from "./polygon";
@@ -21,6 +22,7 @@ interface MeshPolygonsActiveColoringDeps {
   readonly texturesStyle: ReturnType<typeof useRemoteMeshPolygonsTexturesStyle>;
   readonly vertexAttributeStyle: ReturnType<typeof useRemoteMeshPolygonsVertexAttributeStyle>;
   readonly polygonAttributeStyle: ReturnType<typeof useRemoteMeshPolygonsPolygonAttributeStyle>;
+  readonly restyleLightItem: ReturnType<typeof useLightRestyle>["restyleLightItem"];
 }
 
 function handleMeshPolygonsVertexColoring(
@@ -113,6 +115,7 @@ async function setMeshPolygonsRemoteActiveColoring(
       return applied;
     });
   }
+  deps.restyleLightItem(meshId);
   return result;
 }
 
@@ -155,6 +158,7 @@ export function useRemoteMeshPolygonsStyle(): UseMeshPolygonsStyleReturn {
   const meshPolygonsPolygonAttributeStyle = useRemoteMeshPolygonsPolygonAttributeStyle();
 
   const activeColoringDeps: MeshPolygonsActiveColoringDeps = {
+    restyleLightItem: useLightRestyle().restyleLightItem,
     commonStyle: meshPolygonsCommonStyle,
     colorStyle: meshPolygonsColorStyle,
     texturesStyle: meshPolygonsTexturesStore,

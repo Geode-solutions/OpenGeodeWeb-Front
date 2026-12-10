@@ -5,6 +5,7 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
+import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteMeshEdgesColorStyle } from "./color";
 import { useRemoteMeshEdgesCommonStyle } from "./common";
 import { useRemoteMeshEdgesEdgeAttributeStyle } from "./edge";
@@ -20,6 +21,7 @@ interface MeshEdgesActiveColoringDeps {
   readonly colorStyle: ReturnType<typeof useRemoteMeshEdgesColorStyle>;
   readonly vertexAttributeStyle: ReturnType<typeof useRemoteMeshEdgesVertexAttributeStyle>;
   readonly edgeAttributeStyle: ReturnType<typeof useRemoteMeshEdgesEdgeAttributeStyle>;
+  readonly restyleLightItem: ReturnType<typeof useLightRestyle>["restyleLightItem"];
 }
 
 function handleMeshEdgesVertexColoring(
@@ -96,6 +98,7 @@ async function setMeshEdgesRemoteActiveColoring(
       return applied;
     });
   }
+  deps.restyleLightItem(meshId);
   return result;
 }
 
@@ -143,6 +146,7 @@ export function useRemoteMeshEdgesStyle(): UseMeshEdgesStyleReturn {
   const meshEdgesEdgeAttributeStyle = useRemoteMeshEdgesEdgeAttributeStyle();
 
   const activeColoringDeps: MeshEdgesActiveColoringDeps = {
+    restyleLightItem: useLightRestyle().restyleLightItem,
     commonStyle: meshEdgesCommonStyle,
     colorStyle: meshEdgesColorStyle,
     vertexAttributeStyle: meshEdgesVertexAttributeStyle,

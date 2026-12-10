@@ -11,6 +11,7 @@ import {
 } from "@ogw_internal/database/accessors";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import merge from "lodash/merge";
+import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 interface ComponentStyleUpdate {
@@ -46,8 +47,15 @@ interface UseModelComponentsPerComponentStyleMutationReturn {
   ) => Promise<void>;
 }
 
+// A new active coloring restyles the light view, also when no attribute setter follows (no valid attribute yet)
+function changesActiveColoring(values: StyleValues): boolean {
+  const { coloring } = values;
+  return typeof coloring === "object" && coloring !== null && "active" in coloring;
+}
+
 function useRemoteModelComponentStyleMutations(): UseModelComponentStyleMutationsReturn {
   const dataStyleState = useRemoteDataStyleState();
+  const { restyleLightItem } = useLightRestyle();
   const componentDataStyleTable = componentDataStyleDb();
   const componentTypeDataStyleTable = componentTypeDataStyleDb();
 
@@ -63,7 +71,11 @@ function useRemoteModelComponentStyleMutations(): UseModelComponentStyleMutation
       id_component: componentId,
     };
     merge(entry, values);
-    return componentDataStyleTable.put(structuredClone(toRaw(entry)));
+    const result = await componentDataStyleTable.put(structuredClone(toRaw(entry)));
+    if (changesActiveColoring(values)) {
+      restyleLightItem(modelId);
+    }
+    return result;
   }
 
   async function mutateModelComponentTypeRemoteStyle(
@@ -91,6 +103,7 @@ function useRemoteModelComponentStyleMutations(): UseModelComponentStyleMutation
 
 function useRemoteModelComponentsStyleMutation(): UseModelComponentsStyleMutationReturn {
   const dataStyleState = useRemoteDataStyleState();
+  const { restyleLightItem } = useLightRestyle();
   const componentDataStyleTable = componentDataStyleDb();
 
   async function mutateComponentStyles(
@@ -116,6 +129,9 @@ function useRemoteModelComponentsStyleMutation(): UseModelComponentsStyleMutatio
 
       return componentDataStyleTable.bulkPut(structuredClone(updates));
     });
+    if (changesActiveColoring(values)) {
+      restyleLightItem(modelId);
+    }
   }
 
   return {

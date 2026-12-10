@@ -5,6 +5,7 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
+import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteMeshPointsColorStyle } from "./color";
 import { useRemoteMeshPointsCommonStyle } from "./common";
 import { useRemoteMeshPointsSizeStyle } from "./size";
@@ -18,6 +19,7 @@ interface MeshPointsActiveColoringDeps {
   readonly commonStyle: ReturnType<typeof useRemoteMeshPointsCommonStyle>;
   readonly colorStyle: ReturnType<typeof useRemoteMeshPointsColorStyle>;
   readonly vertexAttributeStyle: ReturnType<typeof useRemoteMeshPointsVertexAttributeStyle>;
+  readonly restyleLightItem: ReturnType<typeof useLightRestyle>["restyleLightItem"];
 }
 
 function handleMeshPointsVertexColoring(
@@ -74,6 +76,7 @@ async function setMeshPointsRemoteActiveColoring(
       return applied;
     });
   }
+  deps.restyleLightItem(meshId);
   return result;
 }
 
@@ -119,6 +122,7 @@ export function useRemoteMeshPointsStyle(): UseMeshPointsStyleReturn {
   const meshPointsVertexAttributeStyle = useRemoteMeshPointsVertexAttributeStyle();
 
   const activeColoringDeps: MeshPointsActiveColoringDeps = {
+    restyleLightItem: useLightRestyle().restyleLightItem,
     commonStyle: meshPointsCommonStyle,
     colorStyle: meshPointsColorStyle,
     vertexAttributeStyle: meshPointsVertexAttributeStyle,

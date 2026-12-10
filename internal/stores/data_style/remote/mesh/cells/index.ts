@@ -5,6 +5,7 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
+import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteMeshCellsCellAttributeStyle } from "./cell";
 import { useRemoteMeshCellsColorStyle } from "./color";
 import { useRemoteMeshCellsCommonStyle } from "./common";
@@ -21,6 +22,7 @@ interface MeshCellsActiveColoringDeps {
   readonly texturesStyle: ReturnType<typeof useRemoteMeshCellsTexturesStyle>;
   readonly vertexAttributeStyle: ReturnType<typeof useRemoteMeshCellsVertexAttributeStyle>;
   readonly cellAttributeStyle: ReturnType<typeof useRemoteMeshCellsCellAttributeStyle>;
+  readonly restyleLightItem: ReturnType<typeof useLightRestyle>["restyleLightItem"];
 }
 
 function handleMeshCellsVertexColoring(
@@ -106,6 +108,7 @@ async function setMeshCellsRemoteActiveColoring(
       return applied;
     });
   }
+  deps.restyleLightItem(meshId);
   return result;
 }
 
@@ -148,6 +151,7 @@ export function useRemoteMeshCellsStyle(): UseMeshCellsStyleReturn {
   const meshCellsCellAttributeStyle = useRemoteMeshCellsCellAttributeStyle();
 
   const activeColoringDeps: MeshCellsActiveColoringDeps = {
+    restyleLightItem: useLightRestyle().restyleLightItem,
     commonStyle: meshCellsCommonStyle,
     colorStyle: meshCellsColorStyle,
     texturesStyle: meshCellsTexturesStore,

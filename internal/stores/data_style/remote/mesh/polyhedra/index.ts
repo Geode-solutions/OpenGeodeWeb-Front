@@ -5,6 +5,7 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
+import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteMeshPolyhedraColorStyle } from "./color";
 import { useRemoteMeshPolyhedraCommonStyle } from "./common";
 import { useRemoteMeshPolyhedraPolyhedronAttributeStyle } from "./polyhedron";
@@ -21,6 +22,7 @@ interface MeshPolyhedraActiveColoringDeps {
   readonly polyhedronAttributeStyle: ReturnType<
     typeof useRemoteMeshPolyhedraPolyhedronAttributeStyle
   >;
+  readonly restyleLightItem: ReturnType<typeof useLightRestyle>["restyleLightItem"];
 }
 
 function handleMeshPolyhedraVertexColoring(
@@ -112,6 +114,7 @@ async function setMeshPolyhedraRemoteActiveColoring(
       return applied;
     });
   }
+  deps.restyleLightItem(meshId);
   return result;
 }
 
@@ -152,6 +155,7 @@ export function useRemoteMeshPolyhedraStyle(): UseMeshPolyhedraStyleReturn {
   const meshPolyhedraPolyhedronAttributeStyle = useRemoteMeshPolyhedraPolyhedronAttributeStyle();
 
   const activeColoringDeps: MeshPolyhedraActiveColoringDeps = {
+    restyleLightItem: useLightRestyle().restyleLightItem,
     commonStyle: meshPolyhedraCommonStyle,
     colorStyle: meshPolyhedraColorStyle,
     vertexAttributeStyle: meshPolyhedraVertexAttributeStyle,
