@@ -6,12 +6,12 @@ import {
   confirmAssign,
   expectCrsMismatch,
   expectCurrentCrs,
-  expectFeedback,
   expectTreeCrs,
   openCrsFromTree,
   openCrsFromWarning,
   selectCrs,
 } from "#browser_helpers/crs";
+import { expectFeedback } from "#browser_helpers/feedback";
 import { moveMouseOutOfTheWay } from "#browser_helpers/app_interaction";
 
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
