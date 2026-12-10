@@ -1,7 +1,5 @@
-// Third party imports
-import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-
 // Local imports
+import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { ModelComponentInput } from "@ogw_internal/stores/data/model/types";
 import type { importItem } from "@ogw_front/utils/import_item";
 import { setupBackAndViewerMocks } from "@ogw_tests/unit/helpers/implicit_model_import";
@@ -54,7 +52,7 @@ function collection(geodeId: string, type: string, items: string[]): ModelCompon
 }
 
 // The default style reads the ModelBoundary items from the stored relations, which the helper mocks
-function setupMocks(): ReturnType<typeof setupBackAndViewerMocks> {
+function setupBoundarySurfacesMocks(): ReturnType<typeof setupBackAndViewerMocks> {
   const dataStore = useDataStore();
   const { addComponentRelations } = dataStore;
   const mocks = setupBackAndViewerMocks({});
@@ -89,4 +87,12 @@ function twoBlocksModel(
   };
 }
 
-export { FREE, INNER, OUTER_0, OUTER_1, OUTER_VIEWER_IDS, setupMocks, twoBlocksModel };
+export {
+  FREE,
+  INNER,
+  OUTER_0,
+  OUTER_1,
+  OUTER_VIEWER_IDS,
+  setupBoundarySurfacesMocks,
+  twoBlocksModel,
+};

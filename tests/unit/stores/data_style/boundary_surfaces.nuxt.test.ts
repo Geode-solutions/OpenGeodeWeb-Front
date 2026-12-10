@@ -9,7 +9,7 @@ import {
   OUTER_0,
   OUTER_1,
   OUTER_VIEWER_IDS,
-  setupMocks,
+  setupBoundarySurfacesMocks,
   twoBlocksModel,
 } from "@ogw_tests/unit/helpers/boundary_surfaces";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
@@ -37,7 +37,7 @@ describe("boundary surfaces default style on import", () => {
     "hides the boundary surfaces of an %s",
     async (geodeObjectType) => {
       const modelId = `implicit-${geodeObjectType}`;
-      const { viewerRequest } = setupMocks();
+      const { viewerRequest } = setupBoundarySurfacesMocks();
       const dataStyleStore = useDataStyleStore();
 
       await importItem(twoBlocksModel(modelId, geodeObjectType));
@@ -59,7 +59,7 @@ describe("boundary surfaces default style on import", () => {
 
   test("draws the boundary surfaces of a BRep at 0.8 opacity", async () => {
     const modelId = "brep";
-    const { viewerRequest } = setupMocks();
+    const { viewerRequest } = setupBoundarySurfacesMocks();
     const dataStyleStore = useDataStyleStore();
 
     await importItem(twoBlocksModel(modelId, "BRep"));
@@ -93,7 +93,7 @@ describe("boundary surfaces default style on import", () => {
 
   test("leaves the surfaces of other models alone", async () => {
     const modelId = "structural-model";
-    setupMocks();
+    setupBoundarySurfacesMocks();
     const dataStyleStore = useDataStyleStore();
 
     await importItem(twoBlocksModel(modelId, "StructuralModel"));
