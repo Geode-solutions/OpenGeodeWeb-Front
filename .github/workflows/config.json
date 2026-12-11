@@ -2,5 +2,6 @@
   "node": true,
   "integration": true,
   "browser": true,
-  "microservices": "tests/integration/microservices"
+  "microservices": "tests/integration/microservices",
+  "shards": 4
 }
