@@ -1,5 +1,6 @@
 import { consola } from "consola";
 import { killExtension } from "@ogw_front/utils/extension.js";
+import { useFailedExtensions } from "./failed_extensions.js";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 import type { ExtensionId } from "@ogw_front/types/identifiers";
@@ -123,10 +124,11 @@ export function useAppExtensions(): {
   toggleExtension: typeof toggleExtension;
   setExtensionEnabled: typeof setExtensionEnabled;
   getExtensionEnabled: typeof getExtensionEnabled;
-} {
+} & ReturnType<typeof useFailedExtensions> {
   const loadedExtensions = ref<Map<ExtensionId, ExtensionData>>(new Map());
   const extensionAPI = ref<unknown>(undefined);
   const codeTransformer = ref<CodeTransformer | undefined>(undefined);
+  const failures = useFailedExtensions();
 
   function setExtensionAPI(api: unknown): void {
     extensionAPI.value = api;
@@ -224,5 +226,6 @@ export function useAppExtensions(): {
     toggleExtension,
     setExtensionEnabled,
     getExtensionEnabled,
+    ...failures,
   };
 }
