@@ -57,7 +57,8 @@ const HIDDEN_OVERLAY: MeshOverlayStyle = { visibility: false, color: undefined }
 
 // Until the data style store registers its styler: white opaque parts, nothing drawn over them, nothing hidden
 const DEFAULT_STYLER: EntryStyler = {
-  partColors: (_dataId, partIds) => Object.fromEntries(partIds.map((partId) => [partId, OPAQUE_WHITE])),
+  partColors: (_dataId, partIds) =>
+    Object.fromEntries(partIds.map((partId) => [partId, OPAQUE_WHITE])),
   meshStyle: () => ({ color: WHITE, opacity: 1, pointSize: undefined, lineWidth: undefined }),
   meshOverlayStyles: () => ({ points: HIDDEN_OVERLAY, edges: HIDDEN_OVERLAY }),
   modelStyle: () => ({
