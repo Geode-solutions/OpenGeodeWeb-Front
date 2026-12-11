@@ -1,5 +1,6 @@
 import type { FilePath, Url } from "@ogw_front/types/files";
 import { type MicroserviceStatus, Status } from "@ogw_front/utils/status";
+import type { AuthToken } from "@ogw_front/types/server";
 import type { MicroserviceId } from "@ogw_front/types/identifiers";
 
 const LOCALHOST = "localhost";
@@ -14,7 +15,8 @@ interface Microservice {
   $id: MicroserviceId;
   status?: MicroserviceStatus;
   is_busy?: boolean;
-  launch?: (params: LaunchArgs) => Promise<unknown>;
+  // `authToken` is the user's Firebase ID token, sent to the app server that spawns the process
+  launch?: (params: LaunchArgs, authToken?: AuthToken) => Promise<unknown>;
   connect: () => void | Promise<void>;
 }
 

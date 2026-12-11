@@ -6,7 +6,7 @@ import type { FetchOptions, FetchRequest, FetchResponse, ResolvedFetchOptions } 
 async function respondWithSuccess(
   options: FetchOptions | undefined,
   request: FetchRequest,
-  data: { url: string },
+  data: object,
 ): Promise<void> {
   const onResponse = options?.onResponse;
   if (typeof onResponse !== "function") {

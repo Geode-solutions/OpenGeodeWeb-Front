@@ -5,6 +5,11 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { $fetch } from "ofetch";
 
 // Local imports
+import {
+  SPAWNING_ROUTES,
+  headersSentTo,
+  setupLocalLaunch,
+} from "@ogw_tests/unit/helpers/local_launch";
 import { Status } from "@ogw_front/utils/status";
 import { appMode } from "@ogw_shared/app_mode";
 import { createBackend } from "@ogw_front/utils/backend_lifecycle";
@@ -42,6 +47,8 @@ vi.stubGlobal(
   }),
 );
 
+const TOKEN = "token";
+
 describe("backend lifecycle", () => {
   beforeEach(() => {
     setupActivePinia();
@@ -78,6 +85,38 @@ describe("backend lifecycle", () => {
 
       await expect(createBackend("token")).rejects.toThrow("unreachable");
       expect(infraStore.status).toBe(Status.NOT_CREATED);
+    });
+  });
+
+  describe("launch the local microservices", () => {
+    beforeEach(() => {
+      vi.mocked($fetch).mockReset();
+      setupLocalLaunch();
+    });
+
+    test("sends the token to every request that spawns a process", async () => {
+      await createBackend(TOKEN);
+
+      expect(useInfraStore().status).toBe(Status.CREATED);
+      expect(SPAWNING_ROUTES.map((route) => headersSentTo(route))).toStrictEqual(
+        SPAWNING_ROUTES.map(() => ({ Authorization: `Bearer ${TOKEN}` })),
+      );
+    });
+
+    test("local launch failure resets status", async () => {
+      vi.mocked($fetch).mockRejectedValue(new Error("spawn failed"));
+
+      await expect(createBackend(TOKEN)).rejects.toThrow("spawn failed");
+      expect(useInfraStore().status).toBe(Status.NOT_CREATED);
+    });
+
+    test("sends no token without an authenticated user", async () => {
+      await createBackend();
+
+      expect(useInfraStore().status).toBe(Status.CREATED);
+      expect(SPAWNING_ROUTES.map((route) => headersSentTo(route))).toStrictEqual(
+        SPAWNING_ROUTES.map(() => ({})),
+      );
     });
   });
 });
