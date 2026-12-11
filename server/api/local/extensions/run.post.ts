@@ -23,28 +23,21 @@ import {
   readExtensionFrontend,
   readExtensionMetadata,
 } from "@geode/opengeodeweb-front/server/utils/extension.ts";
+import schemas, {
+  type LocalExtensionsRunResponseExtensionsArray,
+} from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";
 import { extensionsConf } from "@geode/opengeodeweb-front/server/utils/app_config.ts";
 import { killChild } from "@geode/opengeodeweb-front/server/utils/child_registry.ts";
 import { setExtensionServerPort } from "@geode/opengeodeweb-front/server/utils/server_config.ts";
 import { unzipFile } from "@geode/opengeodeweb-front/server/utils/server.ts";
 
 import { defineTypedEventHandler } from "@geode/opengeodeweb-front/server/utils/typed_handler.ts";
-import schemas from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";
-
-interface LocalExtensionDescriptor {
-  id: string;
-  name: string;
-  version: string;
-  frontendContent: string;
-  port: number;
-  serverPort: number | undefined;
-}
 
 async function runSingleExtension(
-  extensionPath: string,
   extensionId: string,
+  extensionPath: string,
   projectFolderPath: string,
-): Promise<ExtensionLaunch<LocalExtensionDescriptor>> {
+): Promise<ExtensionLaunch<LocalExtensionsRunResponseExtensionsArray>> {
   const unzippedExtensionPath = await unzipFile(
     extensionPath,
     extensionFolderPath(projectFolderPath, extensionId),
@@ -88,7 +81,7 @@ export default defineTypedEventHandler(
     const { extensionsArray, failedExtensions } = await runExtensionsIsolated(
       extensionsConf(projectName),
       async (extensionId, extensionPath) => {
-        const launch = await runSingleExtension(extensionPath, extensionId, projectFolderPath);
+        const launch = await runSingleExtension(extensionId, extensionPath, projectFolderPath);
         return launch;
       },
     );

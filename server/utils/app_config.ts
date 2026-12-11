@@ -77,7 +77,6 @@ async function removeExtensionFromConf(projectName: string, extensionId: string)
 
 interface ExtensionMetadata {
   id: string;
-  name?: unknown;
   [key: string]: unknown;
 }
 

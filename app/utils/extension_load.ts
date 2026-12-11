@@ -1,38 +1,30 @@
-// Loads the extensions the server runs, each one bounded by a timeout: an extension that fails or
-// Times out is disabled and reported, so it never blocks the app startup nor the other extensions.
-import type { ExtensionName, PackageVersion, Port } from "@ogw_front/types/server";
+// Loads the extensions the server runs, each one bounded by a timeout.
+// A failing or slow extension is disabled and reported.
+// It never blocks the app startup nor the other extensions.
+import type { ExtensionName, PackageVersion } from "@ogw_front/types/server";
+import type {
+  LocalExtensionsRunResponse,
+  LocalExtensionsRunResponseExtensionsArray,
+} from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";
 import type { RegisterableStore, useAppStore } from "@ogw_front/stores/app";
 import type { ExtensionId } from "@ogw_front/types/identifiers";
 import type { Microservice } from "@ogw_front/stores/infra";
 import { consola } from "consola";
+import { errorMessage } from "@ogw_shared/utils/error_message.js";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { withLateTimeout } from "@ogw_shared/utils/late_timeout.js";
 
 // Bounds the import, validation and install of each extension frontend
 const EXTENSION_LOAD_TIMEOUT_MS = 30_000;
-const MILLISECONDS_IN_SECOND = 1000;
 
-interface ExtensionDescriptor {
-  id: ExtensionId;
-  name: ExtensionName;
-  version: PackageVersion;
-  frontendContent: string;
-  port: Port;
-  serverPort?: Port;
-}
-
-interface FailedExtensionDescriptor {
-  id: ExtensionId;
-  message: string;
-}
-
-interface RunExtensionsResult {
-  extensionsArray: ExtensionDescriptor[];
-  failedExtensions: FailedExtensionDescriptor[];
-}
+// The cloud run response is the local one without serverPort
+type ExtensionDescriptor = LocalExtensionsRunResponseExtensionsArray;
+type RunExtensionsResult = Pick<LocalExtensionsRunResponse, "extensionsArray" | "failedExtensions">;
 
 type AppStoreInstance = ReturnType<typeof useAppStore>;
 type ExtensionModuleType = Awaited<ReturnType<AppStoreInstance["loadExtension"]>>;
 interface RegisteredExtension {
+  id: ExtensionId;
   name: ExtensionName;
   version: PackageVersion;
   extensionModule: ExtensionModuleType;
@@ -40,18 +32,6 @@ interface RegisteredExtension {
 
 function isMicroservice(store: RegisterableStore): store is RegisterableStore & Microservice {
   return typeof store.connect === "function";
-}
-
-function errorMessage(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message;
-  }
-  return String(error);
-}
-
-function extensionTimeoutMessage(id: ExtensionId): string {
-  const seconds = EXTENSION_LOAD_TIMEOUT_MS / MILLISECONDS_IN_SECOND;
-  return `Extension ${id} did not load within ${seconds} s`;
 }
 
 // Disables the extension: the user is told, and the app store keeps why for the extension panel
@@ -86,19 +66,37 @@ async function registerExtensionStore(
   }
 }
 
-// A load still running at its timeout is kept: once loaded, the extension is accepted
-// (loadExtension clears its failure), and a late failure replaces the timeout message
+function isFailedExtension(appStore: AppStoreInstance, id: ExtensionId): boolean {
+  return appStore.getFailedExtensions().some((failure) => failure.id === id);
+}
+
+// A load still running at its timeout goes on, while the extension is listed as failed.
+// Once loaded, it is accepted, unless the user removed the failed extension meanwhile.
+// A late back-end is killed instead, since the client never got its port.
+// Here the back-end already runs, so keeping the extension costs nothing.
+// A late failure replaces the timeout message.
 async function settleLateExtension(
   appStore: AppStoreInstance,
   id: ExtensionId,
   load: Promise<ExtensionModuleType>,
+  timeoutMessage: string,
 ): Promise<void> {
+  // Recorded before the load can settle, so that only a removal by the user clears it
+  appStore.addFailedExtension(id, timeoutMessage);
   try {
     const extensionModule = await load;
+    if (!isFailedExtension(appStore, id)) {
+      consola.info(`[ExtensionManager] Extension ${id} loaded after its removal: unloading it`);
+      await appStore.unloadExtension(id);
+      return;
+    }
+    appStore.clearFailedExtension(id);
     await registerExtensionStore(appStore, extensionModule);
     consola.info(`[ExtensionManager] Extension ${id} loaded after its timeout: accepted`);
   } catch (error) {
-    appStore.addFailedExtension(id, errorMessage(error));
+    if (isFailedExtension(appStore, id)) {
+      appStore.addFailedExtension(id, errorMessage(error));
+    }
   }
 }
 
@@ -111,16 +109,15 @@ async function loadExtensionWithTimeout(
   const blob = new Blob([frontendContent], { type: "application/javascript" });
   const blobUrl = URL.createObjectURL(blob);
   const load = appStore.loadExtension(blobUrl, String(port), serverPort?.toString());
-  const { promise: timeout, reject } = Promise.withResolvers<never>();
-  const timer = setTimeout(() => {
-    reject(new Error(extensionTimeoutMessage(id)));
-    void settleLateExtension(appStore, id, load);
-  }, EXTENSION_LOAD_TIMEOUT_MS);
-  try {
-    return await Promise.race([load, timeout]);
-  } finally {
-    clearTimeout(timer);
-  }
+  const extensionModule = await withLateTimeout(load, {
+    milliseconds: EXTENSION_LOAD_TIMEOUT_MS,
+    description: `Extension ${id} did not load`,
+    onLate: async (lateLoad, timeoutError) => {
+      await settleLateExtension(appStore, id, lateLoad, timeoutError.message);
+    },
+  });
+
+  return extensionModule;
 }
 
 async function registerExtension(
@@ -130,8 +127,10 @@ async function registerExtension(
   const { id, name, version } = extension;
   const extensionModule = await loadExtensionWithTimeout(appStore, extension);
   consola.info("[ExtensionManager] Extension loaded:", id);
+  // A reinstalled extension that had failed is no longer listed as failed
+  appStore.clearFailedExtension(id);
   await registerExtensionStore(appStore, extensionModule);
-  return { name, version, extensionModule };
+  return { id, name, version, extensionModule };
 }
 
 // Resolves to the extensions newly registered; never rejects

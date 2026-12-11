@@ -142,6 +142,7 @@ describe("backend lifecycle with failing extensions", () => {
     });
 
     expect(appStore.unloadExtension).not.toHaveBeenCalled();
+    expect(appStore.getFailedExtensions()).toStrictEqual([]);
   });
 
   test("an extension that fails after its timeout keeps its failure", async () => {

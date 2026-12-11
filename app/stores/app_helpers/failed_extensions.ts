@@ -1,11 +1,9 @@
 import type { ExtensionId } from "@ogw_front/types/identifiers";
+import type { LocalExtensionsRunResponseFailedExtension } from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";
 import { killExtension } from "@ogw_front/utils/extension.js";
 
 // An extension disabled instead of loaded, with why
-interface FailedExtension {
-  id: ExtensionId;
-  message: string;
-}
+type FailedExtension = LocalExtensionsRunResponseFailedExtension;
 
 export function useFailedExtensions(): {
   addFailedExtension: typeof addFailedExtension;

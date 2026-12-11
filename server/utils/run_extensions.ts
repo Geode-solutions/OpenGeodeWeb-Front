@@ -1,32 +1,23 @@
 // Node imports
 
 // Third party imports
-import pTimeout, { TimeoutError } from "p-timeout";
 import { consola } from "consola";
 
 // Local imports
 import { killMicroservice, projectMicroservices } from "./cleanup.js";
+import type { LocalExtensionsRunResponseFailedExtension } from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";
+import { errorMessage } from "@geode/opengeodeweb-front/shared/utils/error_message.ts";
+import { withLateTimeout } from "@geode/opengeodeweb-front/shared/utils/late_timeout.ts";
 
 // Longest time an extension may take to start (unzip, back-end and extension server) before it is reported as failed
 const EXTENSION_RUN_TIMEOUT_MS = 60_000;
-const MILLISECONDS_PER_SECOND = 1000;
+
+type FailedExtension = LocalExtensionsRunResponseFailedExtension;
 
 interface ExtensionLaunch<Descriptor> {
   descriptor: Descriptor;
   // Kills what the launch started, for an extension that started after its timeout
   stop: () => void | Promise<void>;
-}
-
-interface FailedExtension {
-  id: string;
-  message: string;
-}
-
-function errorMessage(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message;
-  }
-  return String(error);
 }
 
 // The launch keeps running after its timeout: when it ends up starting, what it started is killed
@@ -49,19 +40,15 @@ async function runWithTimeout<Descriptor>(
   launch: Promise<ExtensionLaunch<Descriptor>>,
   timeoutMs: number,
 ): Promise<Descriptor> {
-  try {
-    const { descriptor } = await pTimeout(launch, {
-      milliseconds: timeoutMs,
-      message: `Extension ${extensionId} did not start within ${timeoutMs / MILLISECONDS_PER_SECOND} s`,
-    });
-    return descriptor;
-  } catch (error) {
-    if (error instanceof TimeoutError) {
-      // Not awaited: the failure is reported now, the late launch is stopped in the background
-      void stopWhenStarted(extensionId, launch);
-    }
-    throw error;
-  }
+  // The failure is reported now, the late launch is stopped in the background
+  const { descriptor } = await withLateTimeout(launch, {
+    milliseconds: timeoutMs,
+    description: `Extension ${extensionId} did not start`,
+    onLate: async (lateLaunch) => {
+      await stopWhenStarted(extensionId, lateLaunch);
+    },
+  });
+  return descriptor;
 }
 
 // Runs each extension on its own: one that fails or times out is reported in failedExtensions, the others still run
@@ -110,4 +97,4 @@ async function killExtensionBack(projectFolderPath: string, port: number): Promi
 }
 
 export { EXTENSION_RUN_TIMEOUT_MS, killExtensionBack, runExtensionsIsolated };
-export type { ExtensionLaunch, FailedExtension };
+export type { ExtensionLaunch };

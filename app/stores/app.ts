@@ -102,7 +102,10 @@ export const useAppStore = defineStore("app", () => {
     toggleExtension,
     setExtensionEnabled,
     getExtensionEnabled,
-    failures: { addFailedExtension, getFailedExtensions, removeFailedExtension },
+    addFailedExtension,
+    clearFailedExtension,
+    getFailedExtensions,
+    removeFailedExtension,
   } = useAppExtensions();
 
   const counter = useRequestCounter();
@@ -163,6 +166,7 @@ export const useAppStore = defineStore("app", () => {
     setExtensionEnabled,
     getExtensionEnabled,
     addFailedExtension,
+    clearFailedExtension,
     getFailedExtensions,
     removeFailedExtension,
     request,
@@ -179,3 +183,4 @@ export const useAppStore = defineStore("app", () => {
 });
 
 export type { RegisterableStore } from "./app_helpers/registry.js";
+export type { FailedExtension } from "./app_helpers/failed_extensions.js";

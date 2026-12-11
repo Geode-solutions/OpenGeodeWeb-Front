@@ -2,20 +2,11 @@
 import { vi } from "vitest";
 
 // Local imports
+import type { RunExtensionsResult } from "@ogw_front/utils/extension_load";
 import { useAppStore } from "@ogw_front/stores/app";
 
+type RunResponse = RunExtensionsResult;
 type LoadedModule = Awaited<ReturnType<ReturnType<typeof useAppStore>["loadExtension"]>>;
-
-interface RunResponse {
-  extensionsArray: {
-    id: string;
-    name: string;
-    version: string;
-    frontendContent: string;
-    port: number;
-  }[];
-  failedExtensions: { id: string; message: string }[];
-}
 
 function descriptor(id: string): RunResponse["extensionsArray"][number] {
   return { id, name: id, version: "1.0.0", frontendContent: "", port: 5000 };

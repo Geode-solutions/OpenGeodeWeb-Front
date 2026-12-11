@@ -124,8 +124,7 @@ export function useAppExtensions(): {
   toggleExtension: typeof toggleExtension;
   setExtensionEnabled: typeof setExtensionEnabled;
   getExtensionEnabled: typeof getExtensionEnabled;
-  failures: ReturnType<typeof useFailedExtensions>;
-} {
+} & ReturnType<typeof useFailedExtensions> {
   const loadedExtensions = ref<Map<ExtensionId, ExtensionData>>(new Map());
   const extensionAPI = ref<unknown>(undefined);
   const codeTransformer = ref<CodeTransformer | undefined>(undefined);
@@ -165,7 +164,6 @@ export function useAppExtensions(): {
         extensionId,
         createExtensionData(extensionModule, path, backendPath),
       );
-      failures.clearFailedExtension(extensionId);
 
       consola.info(`[AppStore] Extension loaded successfully: ${extensionId}`);
       return extensionModule;
@@ -228,6 +226,6 @@ export function useAppExtensions(): {
     toggleExtension,
     setExtensionEnabled,
     getExtensionEnabled,
-    failures,
+    ...failures,
   };
 }
