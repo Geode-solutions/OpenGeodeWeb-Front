@@ -41,7 +41,7 @@ const waitsForLogin = requireAuth && !isCloud;
 let isLaunchRequested = false;
 const hasAutoLaunchFailed = ref(false);
 
-async function launchAfterLogin(): Promise<void> {
+async function autoLaunch(): Promise<void> {
   try {
     await createBackend(authToken);
   } catch (error) {
@@ -64,23 +64,26 @@ if (isCloud) {
         return;
       }
       isLaunchRequested = true;
-      void launchAfterLogin();
+      void autoLaunch();
     },
     { immediate: true },
   );
 } else {
-  void createBackend(authToken);
+  void autoLaunch();
 }
 
-// After a failed automatic launch, the load button is the way to try again
-const showLoadButton = computed(
-  () =>
-    (!waitsForLogin || hasAutoLaunchFailed.value) &&
-    isUserAuthenticated &&
-    infraStore.status === Status.NOT_CREATED,
-);
+// In cloud mode the user loads the app; elsewhere the button only retries a failed automatic launch
+const showLoadButton = computed(() => {
+  if (infraStore.status !== Status.NOT_CREATED) {
+    return false;
+  }
+  if (isCloud) {
+    return isUserAuthenticated;
+  }
+  return hasAutoLaunchFailed.value && (isUserAuthenticated || !requireAuth);
+});
 
-function cloudCreateBackend(): Promise<void> {
+function loadApp(): Promise<void> {
   return createBackend(authToken);
 }
 </script>
@@ -89,7 +92,7 @@ function cloudCreateBackend(): Promise<void> {
   <VContainer class="justify">
     <VRow align-content="center" align="center" justify="center">
       <VCol v-if="!isAuthPending" cols="12" align-self="center">
-        <slot name="auth" :showLoadButton="showLoadButton" :loadApp="cloudCreateBackend" />
+        <slot name="auth" :showLoadButton="showLoadButton" :loadApp="loadApp" />
       </VCol>
       <VCol v-if="isAuthPending || infraStore.status === Status.CREATING">
         <Loading :logo="logo" :app-name="appName" />
@@ -101,7 +104,7 @@ function cloudCreateBackend(): Promise<void> {
         align-self="center"
         z-index="4"
       >
-        <LoadAppButton @click="cloudCreateBackend" />
+        <LoadAppButton @click="loadApp" />
       </VCol>
     </VRow>
   </VContainer>

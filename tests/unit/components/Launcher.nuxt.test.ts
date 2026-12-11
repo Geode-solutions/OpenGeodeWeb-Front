@@ -69,6 +69,17 @@ describe("launcher", () => {
 
       expect(vi.mocked(createBackend).mock.calls).toStrictEqual([[undefined]]);
     });
+
+    test("shows the load button to retry a failed launch without a user", async () => {
+      vi.mocked(createBackend).mockRejectedValueOnce(new Error("spawn failed"));
+      const pinia = setMode(appMode.DESKTOP);
+      const wrapper = mountLauncher({}, pinia);
+      await flushPromises();
+
+      await wrapper.find('[data-testid="loadAppButton"]').trigger("click");
+
+      expect(vi.mocked(createBackend).mock.calls).toStrictEqual([[undefined], [undefined]]);
+    });
   });
 
   describe("with requireAuth outside cloud mode", () => {
