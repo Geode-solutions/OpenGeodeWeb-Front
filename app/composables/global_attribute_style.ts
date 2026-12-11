@@ -11,7 +11,7 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 
 interface MeshElement {
-  // Element type of the store methods, e.g. "MeshPoints" for "setMeshPointsVertexAttributeRange"
+  // Element type of the store methods, e.g. "MeshPoints" for "setMeshPointsRemoteVertexAttributeRange"
   storeName: string;
   styleKey: "points" | "edges" | "polygons" | "cells" | "polyhedra";
 }
@@ -41,7 +41,7 @@ export function useGlobalAttributeStyle(
     { storeName }: MeshElement,
     activeColoring: ColoringType,
   ): AttributeColoring {
-    const methodName = `${storeName}${attributeType(activeColoring)}`;
+    const methodName = `${storeName}Remote${attributeType(activeColoring)}`;
     const getterName = `${methodName.charAt(0).toLowerCase()}${methodName.slice(1)}`;
     return {
       read: (property): unknown => storeMethod(dataStyleStore, `${getterName}${property}`)(dataId),

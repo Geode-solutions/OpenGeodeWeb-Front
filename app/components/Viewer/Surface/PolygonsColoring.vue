@@ -1,25 +1,12 @@
 <script setup lang="ts">
-import type {
-  AttributeColorMap,
-  AttributeRange,
-  AttributeTimeStep,
-  ColoringType,
-} from "@ogw_front/types/attribute";
-import type {
-  AttributeItem,
-  AttributeName,
-  ColorRGBA,
-  Opacity,
-} from "@geode/opengeodeweb-viewer/schema_types";
-import {
-  type RangesPerData,
-  applyRangesPerData,
-  useBatchStyle,
-} from "@ogw_front/composables/batch_style";
+import type { ColorRGBA, Opacity } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ColoringType } from "@ogw_front/types/attribute";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { Texture } from "@ogw_front/types/texture";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
+import { useBatchAttributeStyle } from "@ogw_front/composables/batch_attribute_style";
+import { useBatchStyle } from "@ogw_front/composables/batch_style";
 import { useBatchStyleModel } from "@ogw_front/composables/batch_style_model";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -34,175 +21,57 @@ interface Props {
 const { dataId } = defineProps<Props>();
 
 const coloringStyleKey = computed<ColoringType>({
-  get: () => dataStyleStore.meshPolygonsActiveColoring(dataId),
+  get: () => dataStyleStore.meshPolygonsRemoteActiveColoring(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      dataStyleStore.setMeshPolygonsActiveColoring(meshId, newValue),
+      dataStyleStore.setMeshPolygonsRemoteActiveColoring(meshId, newValue),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const color = useBatchStyleModel<ColorRGBA>(
   () => dataId,
-  (meshId) => dataStyleStore.meshPolygonsColor(meshId) as ColorRGBA | undefined,
-  (meshId, value) => dataStyleStore.setMeshPolygonsColor(meshId, value),
+  (meshId) => dataStyleStore.meshPolygonsRemoteColor(meshId) as ColorRGBA | undefined,
+  (meshId, value) => dataStyleStore.setMeshPolygonsRemoteColor(meshId, value),
 );
 const opacity = useBatchStyleModel<Opacity>(
   () => dataId,
-  (meshId) => dataStyleStore.meshPolygonsOpacity(meshId),
-  (meshId, value) => dataStyleStore.setMeshPolygonsOpacity(meshId, value),
+  (meshId) => dataStyleStore.meshPolygonsRemoteOpacity(meshId),
+  (meshId, value) => dataStyleStore.setMeshPolygonsRemoteOpacity(meshId, value),
 );
 const textures = useBatchStyleModel<Texture[]>(
   () => dataId,
-  (meshId) => dataStyleStore.meshPolygonsTextures(meshId) as Texture[] | undefined,
-  (meshId, value) => dataStyleStore.setMeshPolygonsTextures(meshId, value),
+  (meshId) => dataStyleStore.meshPolygonsRemoteTextures(meshId) as Texture[] | undefined,
+  (meshId, value) => dataStyleStore.setMeshPolygonsRemoteTextures(meshId, value),
 );
-const vertex_attribute_name = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.meshPolygonsVertexAttributeName(dataId),
-  set: async (newValue) => {
-    if (newValue === undefined) {
-      return;
-    }
-    await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolygonsVertexAttributeName(meshId, newValue)),
-    );
-    hybridViewerStore.remoteRender();
-  },
+const vertexAttribute = useBatchAttributeStyle(() => dataId, {
+  name: dataStyleStore.meshPolygonsRemoteVertexAttributeName,
+  setName: dataStyleStore.setMeshPolygonsRemoteVertexAttributeName,
+  timeStep: dataStyleStore.meshPolygonsRemoteVertexAttributeTimeStep,
+  setTimeStep: dataStyleStore.setMeshPolygonsRemoteVertexAttributeTimeStep,
+  item: dataStyleStore.meshPolygonsRemoteVertexAttributeItem,
+  setItem: dataStyleStore.setMeshPolygonsRemoteVertexAttributeItem,
+  range: dataStyleStore.meshPolygonsRemoteVertexAttributeRange,
+  setRange: dataStyleStore.setMeshPolygonsRemoteVertexAttributeRange,
+  colorMap: dataStyleStore.meshPolygonsRemoteVertexAttributeColorMap,
+  setColorMap: dataStyleStore.setMeshPolygonsRemoteVertexAttributeColorMap,
+  noDataColor: dataStyleStore.meshPolygonsRemoteVertexAttributeNoDataColor,
+  setNoDataColor: dataStyleStore.setMeshPolygonsRemoteVertexAttributeNoDataColor,
 });
-
-const vertex_attribute_time_step = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.meshPolygonsVertexAttributeTimeStep(dataId),
-  set: async (newValue) => {
-    if (newValue === undefined) {
-      return;
-    }
-    await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolygonsVertexAttributeTimeStep(meshId, newValue)),
-    );
-    hybridViewerStore.remoteRender();
-  },
+const polygonAttribute = useBatchAttributeStyle(() => dataId, {
+  name: dataStyleStore.meshPolygonsRemotePolygonAttributeName,
+  setName: dataStyleStore.setMeshPolygonsRemotePolygonAttributeName,
+  timeStep: dataStyleStore.meshPolygonsRemotePolygonAttributeTimeStep,
+  setTimeStep: dataStyleStore.setMeshPolygonsRemotePolygonAttributeTimeStep,
+  item: dataStyleStore.meshPolygonsRemotePolygonAttributeItem,
+  setItem: dataStyleStore.setMeshPolygonsRemotePolygonAttributeItem,
+  range: dataStyleStore.meshPolygonsRemotePolygonAttributeRange,
+  setRange: dataStyleStore.setMeshPolygonsRemotePolygonAttributeRange,
+  colorMap: dataStyleStore.meshPolygonsRemotePolygonAttributeColorMap,
+  setColorMap: dataStyleStore.setMeshPolygonsRemotePolygonAttributeColorMap,
+  noDataColor: dataStyleStore.meshPolygonsRemotePolygonAttributeNoDataColor,
+  setNoDataColor: dataStyleStore.setMeshPolygonsRemotePolygonAttributeNoDataColor,
 });
-const vertex_attribute_item = computed<AttributeItem>({
-  get: () => dataStyleStore.meshPolygonsVertexAttributeItem(dataId),
-  set: async (newValue) => {
-    await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolygonsVertexAttributeItem(meshId, newValue)),
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-const vertex_attribute_range = computed<AttributeRange>({
-  get: () => dataStyleStore.meshPolygonsVertexAttributeRange(dataId),
-  set: async (newValue) => {
-    const [minimum, maximum] = newValue;
-    if (minimum === undefined || maximum === undefined) {
-      return;
-    }
-    await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolygonsVertexAttributeRange(meshId, minimum, maximum)),
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-const vertex_attribute_color_map = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.meshPolygonsVertexAttributeColorMap(dataId),
-  set: async (newValue) => {
-    await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolygonsVertexAttributeColorMap(meshId, newValue)),
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-const vertex_attribute_no_data_color = computed<ColorRGBA>({
-  get: () => dataStyleStore.meshPolygonsVertexAttributeNoDataColor(dataId),
-  set: async (newValue) => {
-    await applyBatchStyle(dataId, (meshId: MeshId) =>
-      dataStyleStore.setMeshPolygonsVertexAttributeNoDataColor(meshId, newValue),
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-const polygon_attribute_name = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.meshPolygonsPolygonAttributeName(dataId),
-  set: async (newValue) => {
-    if (newValue === undefined) {
-      return;
-    }
-    await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolygonsPolygonAttributeName(meshId, newValue)),
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-
-const polygon_attribute_time_step = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.meshPolygonsPolygonAttributeTimeStep(dataId),
-  set: async (newValue) => {
-    if (newValue === undefined) {
-      return;
-    }
-    await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolygonsPolygonAttributeTimeStep(meshId, newValue)),
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-const polygon_attribute_item = computed<AttributeItem>({
-  get: () => dataStyleStore.meshPolygonsPolygonAttributeItem(dataId),
-  set: async (newValue) => {
-    await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolygonsPolygonAttributeItem(meshId, newValue)),
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-const polygon_attribute_range = computed<AttributeRange>({
-  get: () => dataStyleStore.meshPolygonsPolygonAttributeRange(dataId),
-  set: async (newValue) => {
-    const [minimum, maximum] = newValue;
-    if (minimum === undefined || maximum === undefined) {
-      return;
-    }
-    await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(
-        dataStyleStore.setMeshPolygonsPolygonAttributeRange(meshId, minimum, maximum),
-      ),
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-const polygon_attribute_color_map = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.meshPolygonsPolygonAttributeColorMap(dataId),
-  set: async (newValue) => {
-    await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshPolygonsPolygonAttributeColorMap(meshId, newValue)),
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-const polygon_attribute_no_data_color = computed<ColorRGBA>({
-  get: () => dataStyleStore.meshPolygonsPolygonAttributeNoDataColor(dataId),
-  set: async (newValue) => {
-    await applyBatchStyle(dataId, (meshId: MeshId) =>
-      dataStyleStore.setMeshPolygonsPolygonAttributeNoDataColor(meshId, newValue),
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
-
-async function setVertexAttributeRangesPerData(ranges: RangesPerData): Promise<void> {
-  await applyRangesPerData(ranges, (meshId, minimum, maximum) =>
-    dataStyleStore.setMeshPolygonsVertexAttributeRange(meshId, minimum, maximum),
-  );
-  hybridViewerStore.remoteRender();
-}
-
-async function setPolygonAttributeRangesPerData(ranges: RangesPerData): Promise<void> {
-  await applyRangesPerData(ranges, (meshId, minimum, maximum) =>
-    dataStyleStore.setMeshPolygonsPolygonAttributeRange(meshId, minimum, maximum),
-  );
-  hybridViewerStore.remoteRender();
-}
 </script>
 
 <template>
@@ -212,19 +81,19 @@ async function setPolygonAttributeRangesPerData(ranges: RangesPerData): Promise<
     v-model:color="color"
     v-model:opacity="opacity"
     v-model:textures="textures"
-    v-model:vertex_attribute_name="vertex_attribute_name"
-    v-model:vertex_attribute_item="vertex_attribute_item"
-    v-model:vertex_attribute_range="vertex_attribute_range"
-    @vertex_attribute_ranges_per_data="setVertexAttributeRangesPerData"
-    v-model:vertex_attribute_color_map="vertex_attribute_color_map"
-    v-model:vertex_attribute_no_data_color="vertex_attribute_no_data_color"
-    v-model:vertex_attribute_time_step="vertex_attribute_time_step"
-    v-model:polygon_attribute_name="polygon_attribute_name"
-    v-model:polygon_attribute_item="polygon_attribute_item"
-    v-model:polygon_attribute_range="polygon_attribute_range"
-    @polygon_attribute_ranges_per_data="setPolygonAttributeRangesPerData"
-    v-model:polygon_attribute_color_map="polygon_attribute_color_map"
-    v-model:polygon_attribute_no_data_color="polygon_attribute_no_data_color"
-    v-model:polygon_attribute_time_step="polygon_attribute_time_step"
+    v-model:vertex_attribute_name="vertexAttribute.name"
+    v-model:vertex_attribute_item="vertexAttribute.item"
+    v-model:vertex_attribute_range="vertexAttribute.range"
+    @vertex_attribute_ranges_per_data="vertexAttribute.setRangesPerData"
+    v-model:vertex_attribute_color_map="vertexAttribute.colorMap"
+    v-model:vertex_attribute_no_data_color="vertexAttribute.noDataColor"
+    v-model:vertex_attribute_time_step="vertexAttribute.timeStep"
+    v-model:polygon_attribute_name="polygonAttribute.name"
+    v-model:polygon_attribute_item="polygonAttribute.item"
+    v-model:polygon_attribute_range="polygonAttribute.range"
+    @polygon_attribute_ranges_per_data="polygonAttribute.setRangesPerData"
+    v-model:polygon_attribute_color_map="polygonAttribute.colorMap"
+    v-model:polygon_attribute_no_data_color="polygonAttribute.noDataColor"
+    v-model:polygon_attribute_time_step="polygonAttribute.timeStep"
   />
 </template>

@@ -6,8 +6,9 @@ import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schem
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { LAMBERT } from "@ogw_tests/unit/helpers/crs";
+import { entryWithBounds } from "@ogw_tests/unit/helpers/hybrid_parts";
 import { setBasemapOption } from "@ogw_tests/unit/helpers/basemap_option";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -36,10 +37,6 @@ interface BasemapMocks {
   viewerRequest: RequestMock;
   registerObject: RequestMock;
   deregisterObject: RequestMock;
-}
-
-function fakeActor(bounds: number[]): unknown {
-  return { polydata: { getBounds: () => bounds } };
 }
 
 function buildResponse(id: string): Record<string, unknown> {
@@ -100,8 +97,8 @@ function setupBasemapStore(
     mocks.remoteRender,
   );
   Object.assign(hybridViewerStore.hybridDb, {
-    [FIRST_DATA]: fakeActor(BOX_A),
-    [SECOND_DATA]: fakeActor(BOX_B),
+    [FIRST_DATA]: entryWithBounds(BOX_A),
+    [SECOND_DATA]: entryWithBounds(BOX_B),
   });
   return useBasemapStore();
 }
@@ -112,7 +109,6 @@ export {
   FIRST_DATA,
   buildResponse,
   createBasemapMocks,
-  fakeActor,
   georeferenced,
   setupBasemapStore,
 };

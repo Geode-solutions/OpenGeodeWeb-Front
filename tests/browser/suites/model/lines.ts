@@ -33,6 +33,8 @@ import { applyAttribute } from "#browser_helpers/data/helpers/attribute";
 import { expandMainObjectTree } from "#browser_helpers/object_trees/main_object_tree";
 import { hideObjectInTree } from "#browser_helpers/object_trees/common";
 
+import { LIGHT_TAG } from "#browser_helpers/light_view";
+
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 // Constants
@@ -54,13 +56,13 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("lines visibility", async ({ window }) => {
+  test("lines visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await closeAllMenus(window);
     await collapseModelComponentTypes(window);
     await toggleModelTreeRow(window, "Lines");
   });
 
-  test("lines color", async ({ window }) => {
+  test("lines color", { tag: LIGHT_TAG }, async ({ window }) => {
     await toggleModelTreeRow(window, "Lines");
     await setModelTreeRowColorRandom(window, "Lines");
   });
@@ -69,15 +71,15 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await copyModelEdgesColor(window);
   });
 
-  test("lines set color via input", async ({ window }) => {
+  test("lines set color via input", { tag: LIGHT_TAG }, async ({ window }) => {
     await setModelEdgesColorInput(window, "0, 255, 0");
   });
 
-  test("lines paste color in input", async ({ window }) => {
+  test("lines paste color in input", { tag: LIGHT_TAG }, async ({ window }) => {
     await pasteModelEdgesColorInput(window);
   });
 
-  test("lines vertex attribute all lines", async ({ window }) => {
+  test("lines vertex attribute all lines", { tag: LIGHT_TAG }, async ({ window }) => {
     await expandMeshComponentType(window, "Lines");
     await openModelComponentContextMenu(window, "00000000-", 0);
     // Lines are edges themselves: no edges options
@@ -87,16 +89,16 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("lines vertex attribute unmapped elements color", async ({ window }) => {
+  test("lines vertex attribute unmapped elements color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setModelEdgesVertexAttributeNoDataColor(window);
   });
 
-  test("lines vertex attribute all lines change item", async ({ window }) => {
+  test("lines vertex attribute all lines change item", { tag: LIGHT_TAG }, async ({ window }) => {
     await setModelEdgesVertexAttribute(window, vertexAttributeName, { item: 1 });
     await moveMouseOutOfTheWay(window);
   });
 
-  test("lines vertex attribute one line", async ({ window }) => {
+  test("lines vertex attribute one line", { tag: LIGHT_TAG }, async ({ window }) => {
     await openModelComponentContextMenu(window, "00000000-", 0);
     const componentOptions = window.getByTestId("modelComponentOptions");
     await applyAttribute(window, componentOptions, {
@@ -107,13 +109,13 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("lines edge attribute all lines", async ({ window }) => {
+  test("lines edge attribute all lines", { tag: LIGHT_TAG }, async ({ window }) => {
     await openModelComponentContextMenu(window, "00000000-", 0);
     await setModelEdgesEdgeAttribute(window, edgeAttributeName, { item: 0 });
     await moveMouseOutOfTheWay(window);
   });
 
-  test("lines edge attribute one line", async ({ window }) => {
+  test("lines edge attribute one line", { tag: LIGHT_TAG }, async ({ window }) => {
     await openModelComponentContextMenu(window, "00000000-", 0);
     const componentOptions = window.getByTestId("modelComponentOptions");
     await applyAttribute(window, componentOptions, {

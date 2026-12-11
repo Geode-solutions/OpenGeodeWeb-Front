@@ -1,0 +1,137 @@
+import type { ModelColorMode, ModelColorSchema } from "./common_schemas";
+import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
+import {
+  useRemoteModelComponentsPerComponentStyleMutation,
+  useRemoteModelComponentsStyleMutation,
+} from "./common_mutations";
+import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ColoringType } from "@ogw_front/types/attribute";
+import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { ResponseOf } from "@ogw_shared/utils/types.js";
+import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import { useDataStore } from "@ogw_front/stores/data";
+import { useLightModelTypeColor } from "@ogw_internal/stores/data_style/light/model/common_color";
+import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
+import { useViewerStore } from "@ogw_front/stores/viewer";
+
+function isModelColorMode(value: ColoringType): value is ModelColorMode {
+  return value === "constant" || value === "random";
+}
+
+interface UseModelTypeColorReturn {
+  setModelTypeRemoteColor: (
+    modelId: ModelId,
+    componentIds: ModelComponentId[],
+    color: ColorRGBA | undefined,
+    schema: ModelColorSchema,
+    activeColoring?: ColoringType,
+    collectionId?: GeodeId,
+  ) => Promise<unknown>;
+}
+
+interface ColorMutations {
+  mutateComponentStyles: ReturnType<
+    typeof useRemoteModelComponentsStyleMutation
+  >["mutateComponentStyles"];
+  bulkMutateComponentStylesPerComponent: ReturnType<
+    typeof useRemoteModelComponentsPerComponentStyleMutation
+  >["bulkMutateComponentStylesPerComponent"];
+}
+
+interface ColorRequest {
+  modelId: ModelId;
+  componentIds: ModelComponentId[];
+  color: ColorRGBA | undefined;
+  activeColoring: ModelColorMode;
+}
+
+function constantColoring(color: ColorRGBA | undefined): StyleValues {
+  return { coloring: { constant: color } };
+}
+
+// Stores the colors the viewer applied, the constant one or one per component otherwise, and shows them in the light view
+function colorResponseFunction(
+  lightModelTypeColor: ReturnType<typeof useLightModelTypeColor> &
+    ReturnType<typeof useLightRestyle>,
+  mutations: Readonly<ColorMutations>,
+  { modelId, componentIds, color, activeColoring }: Readonly<ColorRequest>,
+): (response: ResponseOf<ModelColorSchema>) => Promise<void> {
+  return async ({ colors }) => {
+    if (activeColoring === "constant") {
+      if (color) {
+        lightModelTypeColor.setModelComponentsLightColor(modelId, componentIds, color);
+      }
+      await mutations.mutateComponentStyles(modelId, componentIds, constantColoring(color));
+      // Back to the constant coloring with no color given: the light view shows the stored one
+      if (!color) {
+        lightModelTypeColor.restyleLightItem(modelId);
+      }
+      return;
+    }
+    if (colors.length === 0) {
+      return;
+    }
+    lightModelTypeColor.setModelComponentsLightColors(modelId, colors);
+    await mutations.bulkMutateComponentStylesPerComponent(
+      modelId,
+      colors.map((componentColor) => ({
+        id_component: componentColor.geode_id,
+        values: constantColoring(componentColor.color),
+      })),
+    );
+  };
+}
+
+function useRemoteModelTypeColor(): UseModelTypeColorReturn {
+  const dataStore = useDataStore();
+  const viewerStore = useViewerStore();
+  const lightModelTypeColor = { ...useLightModelTypeColor(), ...useLightRestyle() };
+  const mutations: ColorMutations = {
+    ...useRemoteModelComponentsStyleMutation(),
+    ...useRemoteModelComponentsPerComponentStyleMutation(),
+  };
+  async function setModelTypeRemoteColor(
+    modelId: ModelId,
+    componentIds: ModelComponentId[],
+    color: ColorRGBA | undefined,
+    schema: ModelColorSchema,
+    activeColoring = "constant",
+    collectionId?: GeodeId,
+  ): Promise<unknown> {
+    if (!componentIds?.length) {
+      return undefined;
+    }
+    const viewerIds = await dataStore.getMeshComponentsViewerIds(modelId, componentIds);
+    if (!viewerIds?.length) {
+      return undefined;
+    }
+    if (activeColoring === "constant") {
+      await mutations.mutateComponentStyles(modelId, componentIds, constantColoring(color));
+    }
+    if (!isModelColorMode(activeColoring)) {
+      throw new Error(`Unknown model color mode: ${activeColoring}`);
+    }
+    const params = {
+      id: modelId,
+      block_ids: viewerIds,
+      color_mode: activeColoring,
+      collection_id: collectionId,
+      ...(activeColoring === "constant" && { color }),
+    };
+    return viewerStore.request(
+      { schema, params },
+      {
+        response_function: colorResponseFunction(lightModelTypeColor, mutations, {
+          modelId,
+          componentIds,
+          color,
+          activeColoring,
+        }),
+      },
+    );
+  }
+
+  return { setModelTypeRemoteColor };
+}
+
+export { useRemoteModelTypeColor };

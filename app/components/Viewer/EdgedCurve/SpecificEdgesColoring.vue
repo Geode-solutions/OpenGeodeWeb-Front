@@ -33,150 +33,154 @@ interface Props {
 const { dataId } = defineProps<Props>();
 
 const coloringStyleKey = computed<ColoringType>({
-  get: () => dataStyleStore.meshEdgesActiveColoring(dataId),
+  get: () => dataStyleStore.meshEdgesRemoteActiveColoring(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      dataStyleStore.setMeshEdgesActiveColoring(meshId, newValue),
+      dataStyleStore.setMeshEdgesRemoteActiveColoring(meshId, newValue),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const color = useBatchStyleModel<ColorRGBA>(
   () => dataId,
-  (meshId) => dataStyleStore.meshEdgesColor(meshId) as ColorRGBA | undefined,
-  (meshId, value) => dataStyleStore.setMeshEdgesColor(meshId, value),
+  (meshId) => dataStyleStore.meshEdgesRemoteColor(meshId) as ColorRGBA | undefined,
+  (meshId, value) => dataStyleStore.setMeshEdgesRemoteColor(meshId, value),
 );
 const opacity = useBatchStyleModel<Opacity>(
   () => dataId,
-  (meshId) => dataStyleStore.meshEdgesOpacity(meshId),
-  (meshId, value) => dataStyleStore.setMeshEdgesOpacity(meshId, value),
+  (meshId) => dataStyleStore.meshEdgesRemoteOpacity(meshId),
+  (meshId, value) => dataStyleStore.setMeshEdgesRemoteOpacity(meshId, value),
 );
 const vertex_attribute_name = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.meshEdgesVertexAttributeName(dataId),
+  get: () => dataStyleStore.meshEdgesRemoteVertexAttributeName(dataId),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshEdgesVertexAttributeName(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshEdgesRemoteVertexAttributeName(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 
 const vertex_attribute_time_step = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.meshEdgesVertexAttributeTimeStep(dataId),
+  get: () => dataStyleStore.meshEdgesRemoteVertexAttributeTimeStep(dataId),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshEdgesVertexAttributeTimeStep(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshEdgesRemoteVertexAttributeTimeStep(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const vertex_attribute_item = computed<AttributeItem>({
-  get: () => dataStyleStore.meshEdgesVertexAttributeItem(dataId),
+  get: () => dataStyleStore.meshEdgesRemoteVertexAttributeItem(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshEdgesVertexAttributeItem(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshEdgesRemoteVertexAttributeItem(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const vertex_attribute_range = computed<AttributeRange>({
-  get: () => dataStyleStore.meshEdgesVertexAttributeRange(dataId),
+  get: () => dataStyleStore.meshEdgesRemoteVertexAttributeRange(dataId),
   set: async (newValue) => {
     const [minimum, maximum] = newValue;
     if (minimum === undefined || maximum === undefined) {
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshEdgesVertexAttributeRange(meshId, minimum, maximum)),
+      Promise.resolve(
+        dataStyleStore.setMeshEdgesRemoteVertexAttributeRange(meshId, minimum, maximum),
+      ),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const vertex_attribute_color_map = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.meshEdgesVertexAttributeColorMap(dataId),
+  get: () => dataStyleStore.meshEdgesRemoteVertexAttributeColorMap(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshEdgesVertexAttributeColorMap(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshEdgesRemoteVertexAttributeColorMap(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const vertex_attribute_no_data_color = computed<ColorRGBA>({
-  get: () => dataStyleStore.meshEdgesVertexAttributeNoDataColor(dataId),
+  get: () => dataStyleStore.meshEdgesRemoteVertexAttributeNoDataColor(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      dataStyleStore.setMeshEdgesVertexAttributeNoDataColor(meshId, newValue),
+      dataStyleStore.setMeshEdgesRemoteVertexAttributeNoDataColor(meshId, newValue),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const edge_attribute_name = computed<AttributeName | undefined>({
-  get: () => dataStyleStore.meshEdgesEdgeAttributeName(dataId),
+  get: () => dataStyleStore.meshEdgesRemoteEdgeAttributeName(dataId),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshEdgesEdgeAttributeName(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshEdgesRemoteEdgeAttributeName(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 
 const edge_attribute_time_step = computed<AttributeTimeStep | undefined>({
-  get: () => dataStyleStore.meshEdgesEdgeAttributeTimeStep(dataId),
+  get: () => dataStyleStore.meshEdgesRemoteEdgeAttributeTimeStep(dataId),
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshEdgesEdgeAttributeTimeStep(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshEdgesRemoteEdgeAttributeTimeStep(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const edge_attribute_item = computed<AttributeItem>({
-  get: () => dataStyleStore.meshEdgesEdgeAttributeItem(dataId),
+  get: () => dataStyleStore.meshEdgesRemoteEdgeAttributeItem(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshEdgesEdgeAttributeItem(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshEdgesRemoteEdgeAttributeItem(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const edge_attribute_range = computed<AttributeRange>({
-  get: () => dataStyleStore.meshEdgesEdgeAttributeRange(dataId),
+  get: () => dataStyleStore.meshEdgesRemoteEdgeAttributeRange(dataId),
   set: async (newValue) => {
     const [minimum, maximum] = newValue;
     if (minimum === undefined || maximum === undefined) {
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshEdgesEdgeAttributeRange(meshId, minimum, maximum)),
+      Promise.resolve(
+        dataStyleStore.setMeshEdgesRemoteEdgeAttributeRange(meshId, minimum, maximum),
+      ),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const edge_attribute_color_map = computed<AttributeColorMap | undefined, AttributeColorMap>({
-  get: () => dataStyleStore.meshEdgesEdgeAttributeColorMap(dataId),
+  get: () => dataStyleStore.meshEdgesRemoteEdgeAttributeColorMap(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(dataStyleStore.setMeshEdgesEdgeAttributeColorMap(meshId, newValue)),
+      Promise.resolve(dataStyleStore.setMeshEdgesRemoteEdgeAttributeColorMap(meshId, newValue)),
     );
     hybridViewerStore.remoteRender();
   },
 });
 const edge_attribute_no_data_color = computed<ColorRGBA>({
-  get: () => dataStyleStore.meshEdgesEdgeAttributeNoDataColor(dataId),
+  get: () => dataStyleStore.meshEdgesRemoteEdgeAttributeNoDataColor(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      dataStyleStore.setMeshEdgesEdgeAttributeNoDataColor(meshId, newValue),
+      dataStyleStore.setMeshEdgesRemoteEdgeAttributeNoDataColor(meshId, newValue),
     );
     hybridViewerStore.remoteRender();
   },
@@ -184,14 +188,14 @@ const edge_attribute_no_data_color = computed<ColorRGBA>({
 
 async function setVertexAttributeRangesPerData(ranges: RangesPerData): Promise<void> {
   await applyRangesPerData(ranges, (meshId, minimum, maximum) =>
-    dataStyleStore.setMeshEdgesVertexAttributeRange(meshId, minimum, maximum),
+    dataStyleStore.setMeshEdgesRemoteVertexAttributeRange(meshId, minimum, maximum),
   );
   hybridViewerStore.remoteRender();
 }
 
 async function setEdgeAttributeRangesPerData(ranges: RangesPerData): Promise<void> {
   await applyRangesPerData(ranges, (meshId, minimum, maximum) =>
-    dataStyleStore.setMeshEdgesEdgeAttributeRange(meshId, minimum, maximum),
+    dataStyleStore.setMeshEdgesRemoteEdgeAttributeRange(meshId, minimum, maximum),
   );
   hybridViewerStore.remoteRender();
 }

@@ -7,7 +7,7 @@ import { vi } from "vitest";
 import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import GlobalObjects from "@ogw_front/components/Viewer/ObjectTree/Views/GlobalObjects.vue";
 import { LAMBERT } from "@ogw_tests/unit/helpers/crs";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";

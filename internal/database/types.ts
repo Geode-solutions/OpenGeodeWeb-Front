@@ -23,6 +23,9 @@ type CameraPositionName = string;
 // The record of the object tree configuration, "main" for the single one stored
 type TreeviewConfigId = string;
 
+// The key of a model component row: its model and its component
+type ModelComponentKey = [ModelId, ModelComponentId];
+
 // The key of a model component style row: its model and its component
 type ModelComponentStyleKey = [ModelId, ModelComponentId];
 
@@ -43,6 +46,7 @@ export type {
   CameraPositionName,
   CurrentSchema,
   DatabaseVersion,
+  ModelComponentKey,
   ModelComponentStyleKey,
   ModelComponentTypeStyleKey,
   ModelPhysicalPropertyKey,

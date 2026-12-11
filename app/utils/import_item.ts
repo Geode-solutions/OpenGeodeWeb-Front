@@ -4,7 +4,7 @@ import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { isImplicitModelType } from "@ogw_front/utils/implicit_model";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
-import { useBoundarySurfacesDefaultStyle } from "@ogw_internal/stores/data_style/model/boundary_surfaces";
+import { useBoundarySurfacesDefaultStyle } from "@ogw_internal/stores/data_style/remote/model/boundary_surfaces";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -30,6 +30,19 @@ async function addToViewerWhenViewable(
     return undefined;
   }
   return useHybridViewerStore().addItem(item.data_id);
+}
+
+// The simplified light viewable takes a while: the import does not wait for it.
+// It counts as pending from here, so that no wait sees the import over before the refine starts
+async function refineWhenShown(item: NewDataItem, shown: Promise<unknown>): Promise<void> {
+  const hybridViewerStore = useHybridViewerStore();
+  await hybridViewerStore.trackRefine(async () => {
+    await shown;
+    if (!(await useDataStore().fetchIsViewable(item.data_id))) {
+      return;
+    }
+    await hybridViewerStore.refineItem(item.data_id);
+  });
 }
 
 async function applyStyleWhenReady(item: NewDataItem, ready: Promise<unknown>): Promise<unknown> {
@@ -103,6 +116,10 @@ async function importDataItem(item: NewDataItem): Promise<DataId> {
     addViewerTask,
     applyStyleTask,
   ]);
+  // The detail is stored on the component rows: they must exist first
+  // A failed detail leaves the bounding box shown; the back store reports the error
+  // oxlint-disable-next-line promise/prefer-await-to-then -- fire-and-forget: the import does not wait for the detail.
+  refineWhenShown(item, Promise.all([addViewerTask, addDataComponentsTask])).catch(() => undefined);
   return item.data_id;
 }
 // Every item comes through here: from the back-end, which still names its data id `id`, or from a project

@@ -22,6 +22,8 @@ import {
 } from "#browser_helpers/data/index";
 import { toggleInfoCard, viewerContextMenu } from "#browser_helpers/viewer_interaction";
 
+import { LIGHT_TAG } from "#browser_helpers/light_view";
+
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 // Constants
@@ -59,17 +61,17 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await toggleInfoCard(window);
   });
 
-  test("points visibility", async ({ window }) => {
+  test("points visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await toggleInfoCard(window);
     await setMeshPointsVisibility(window, false);
   });
 
-  test("edge attribute", async ({ window }) => {
+  test("edge attribute", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsVisibility(window, true);
     await setMeshEdgesEdgeAttribute(window, edgeAttributeName, { colorMap: edgeAttributeColorMap });
   });
 
-  test("edge attribute change item to 2", async ({ window }) => {
+  test("edge attribute change item to 2", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesItem(window, 1);
   });
 
@@ -77,47 +79,51 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await openMeshEdgesMenu(window);
   });
 
-  test("vertex attribute", async ({ window }) => {
+  test("vertex attribute", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesVertexAttribute(window, vertexAttributeName, {
       item: 2,
       colorMap: vertexAttributeColorMap,
     });
   });
 
-  test("vertex attribute unmapped elements color", async ({ window }) => {
+  test("vertex attribute unmapped elements color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesNoDataColor(window);
   });
 
-  test("vertex attribute change attribute name", async ({ window }) => {
+  test("vertex attribute change attribute name", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesVertexAttribute(window, vertexAttributeName2);
   });
 
-  test("vertex attribute switch back to first attribute", async ({ window }) => {
-    await setMeshEdgesVertexAttribute(window, vertexAttributeName);
-  });
+  test(
+    "vertex attribute switch back to first attribute",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await setMeshEdgesVertexAttribute(window, vertexAttributeName);
+    },
+  );
 
-  test("edges color", async ({ window }) => {
+  test("edges color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesColorWithSlider(window);
   });
 
-  test("edges opacity", async ({ window }) => {
+  test("edges opacity", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesOpacity(window, edgesOpacity);
   });
 
-  test("edges width", async ({ window }) => {
+  test("edges width", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesWidth(window, edgesWidth);
   });
 
-  test("edges visibility", async ({ window }) => {
+  test("edges visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesVisibility(window, false);
   });
 
-  test("points color", async ({ window }) => {
+  test("points color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesVisibility(window, true);
     await setMeshPointsColorWithSlider(window);
   });
 
-  test("points size", async ({ window }) => {
+  test("points size", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsSize(window, pointsSize);
   });
 }

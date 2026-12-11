@@ -22,7 +22,6 @@ import {
   confirmProjectCrs,
   expectCrsMismatch,
   expectCurrentCrs,
-  expectFeedback,
   expectTreeCrs,
   openCrsFromInfoCard,
   openCrsFromTree,
@@ -47,6 +46,7 @@ import {
   pointSetGeodeObjectType,
 } from "#browser_helpers/constants";
 import { closeFeedbackSnackbar, moveMouseOutOfTheWay } from "#browser_helpers/app_interaction";
+import { expectFeedback } from "#browser_helpers/feedback";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";

@@ -1,0 +1,198 @@
+import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
+import type {
+  ModelComponentStyle,
+  ModelComponentTypeStyle,
+  ObjectStyle,
+  SceneStyle,
+  StyleValues,
+} from "./types";
+import {
+  componentDataStyleDb,
+  componentTypeDataStyleDb,
+  dataStyleDb,
+  sceneStyleDb,
+} from "@ogw_internal/database/accessors";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { ModelComponentType } from "@ogw_front/types/model";
+import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
+import merge from "lodash/merge";
+
+interface SharedState {
+  styles: Ref<Record<DataId, ObjectStyle>>;
+  modelComponentTypeStyles: Ref<Record<string, ModelComponentTypeStyle>>;
+  componentStyles: Ref<Record<string, ModelComponentStyle>>;
+  sceneStyle: Ref<SceneStyle>;
+  loadFromDatabase: () => Promise<void>;
+  updateComponentStyleCache: (
+    modelId: ModelId,
+    componentId: ModelComponentId,
+    styleValues: StyleValues,
+  ) => void;
+  bulkUpdateComponentStyleCache: (
+    modelId: ModelId,
+    componentStyleUpdates: readonly {
+      readonly id_component: ModelComponentId;
+      readonly values: StyleValues;
+    }[],
+  ) => void;
+  bulkUpdateComponentStylesCache: (
+    modelId: ModelId,
+    componentIds: readonly ModelComponentId[],
+    styleValues: StyleValues,
+  ) => void;
+  updateModelComponentTypeRemoteStyleCache: (
+    modelId: ModelId,
+    componentType: ModelComponentType,
+    styleValues: StyleValues,
+  ) => void;
+  updateStyleCache: (objectId: DataId, styleValues: StyleValues) => void;
+}
+
+let sharedState: SharedState | undefined = undefined;
+
+// oxlint-disable-next-line max-lines-per-function
+function getSharedState(): SharedState {
+  if (sharedState) {
+    return sharedState;
+  }
+
+  const dataStyleTable = dataStyleDb();
+  const modelComponentDataStyleTable = componentDataStyleDb();
+  const modelComponentTypeDataStyleTable = componentTypeDataStyleDb();
+
+  // Kept up to date by every style write: reading the table again on each write would cost a read of
+  // Every style, and rebuild everything computed from them
+  const styles = ref<Record<DataId, ObjectStyle>>({});
+  const modelComponentTypeStyles = ref<Record<string, ModelComponentTypeStyle>>({});
+  const componentStyles = ref<Record<string, ModelComponentStyle>>({});
+  const sceneStyleTable = sceneStyleDb();
+  const sceneStyle = ref<SceneStyle>(getDefaultSceneStyle());
+
+  async function loadFromDatabase(): Promise<void> {
+    const [fetchedStyles, fetchedTypeStyles, fetchedComponentStyles, fetchedSceneStyle] =
+      await Promise.all([
+        dataStyleTable.toArray(),
+        modelComponentTypeDataStyleTable.toArray(),
+        modelComponentDataStyleTable.toArray(),
+        sceneStyleTable.get("scene"),
+      ]);
+    sceneStyle.value = fetchedSceneStyle ?? getDefaultSceneStyle();
+    // A style cached while loading was written after the read: it wins
+    styles.value = {
+      ...Object.fromEntries(fetchedStyles.map((objectStyle) => [objectStyle.data_id, objectStyle])),
+      ...styles.value,
+    };
+    const typeStylesMap: Record<string, ModelComponentTypeStyle> = {};
+    for (const typeStyle of fetchedTypeStyles) {
+      const cacheKey = `${typeStyle.id_model}_${typeStyle.type}`;
+      typeStylesMap[cacheKey] = typeStyle;
+    }
+    modelComponentTypeStyles.value = typeStylesMap;
+
+    const componentStylesMap: Record<string, ModelComponentStyle> = {};
+    for (const componentStyle of fetchedComponentStyles) {
+      const cacheKey = `${componentStyle.id_model}_${componentStyle.id_component}`;
+      componentStylesMap[cacheKey] = componentStyle;
+    }
+    componentStyles.value = componentStylesMap;
+  }
+
+  void loadFromDatabase();
+
+  function updateComponentStyleCache(
+    modelId: ModelId,
+    componentId: ModelComponentId,
+    styleValues: StyleValues,
+  ): void {
+    const cacheKey = `${modelId}_${componentId}`;
+    const existingStyle = componentStyles.value[cacheKey];
+    if (existingStyle === undefined) {
+      componentStyles.value[cacheKey] = merge(
+        { id_model: modelId, id_component: componentId },
+        styleValues,
+      );
+    } else {
+      merge(existingStyle, styleValues);
+    }
+  }
+
+  function bulkUpdateComponentStyleCache(
+    modelId: ModelId,
+    componentStyleUpdates: readonly {
+      readonly id_component: ModelComponentId;
+      readonly values: StyleValues;
+    }[],
+  ): void {
+    const updatedComponentStyles = { ...componentStyles.value };
+    for (const { id_component: componentId, values: styleValues } of componentStyleUpdates) {
+      const cacheKey = `${modelId}_${componentId}`;
+      const existingStyle = updatedComponentStyles[cacheKey];
+      if (existingStyle === undefined) {
+        updatedComponentStyles[cacheKey] = merge(
+          { id_model: modelId, id_component: componentId },
+          styleValues,
+        );
+      } else {
+        updatedComponentStyles[cacheKey] = merge({}, existingStyle, styleValues);
+      }
+    }
+    componentStyles.value = updatedComponentStyles;
+  }
+
+  function bulkUpdateComponentStylesCache(
+    modelId: ModelId,
+    componentIds: readonly ModelComponentId[],
+    styleValues: StyleValues,
+  ): void {
+    const updatedComponentStyles = { ...componentStyles.value };
+    for (const componentId of componentIds) {
+      const cacheKey = `${modelId}_${componentId}`;
+      const existingStyle = updatedComponentStyles[cacheKey];
+      if (existingStyle === undefined) {
+        updatedComponentStyles[cacheKey] = merge(
+          { id_model: modelId, id_component: componentId },
+          styleValues,
+        );
+      } else {
+        updatedComponentStyles[cacheKey] = merge({}, existingStyle, styleValues);
+      }
+    }
+    componentStyles.value = updatedComponentStyles;
+  }
+
+  function updateModelComponentTypeRemoteStyleCache(
+    modelId: ModelId,
+    componentType: ModelComponentType,
+    styleValues: StyleValues,
+  ): void {
+    const cacheKey = `${modelId}_${componentType}`;
+    modelComponentTypeStyles.value[cacheKey] ??= { id_model: modelId, type: componentType };
+    merge(modelComponentTypeStyles.value[cacheKey], styleValues);
+  }
+
+  // Replaced, not changed in place: the style readers get a raw copy, which tracks only the entry
+  function updateStyleCache(objectId: DataId, styleValues: StyleValues): void {
+    styles.value[objectId] = merge(
+      { data_id: objectId },
+      toRaw(styles.value[objectId]),
+      styleValues,
+    );
+  }
+
+  sharedState = {
+    styles,
+    modelComponentTypeStyles,
+    componentStyles,
+    sceneStyle,
+    loadFromDatabase,
+    updateComponentStyleCache,
+    bulkUpdateComponentStyleCache,
+    bulkUpdateComponentStylesCache,
+    updateModelComponentTypeRemoteStyleCache,
+    updateStyleCache,
+  };
+
+  return sharedState;
+}
+export { getSharedState };
+export type { SharedState };

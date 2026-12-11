@@ -7,7 +7,7 @@ import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import CrsDialog from "@ogw_front/components/CrsDialog.vue";
 import { LAMBERT } from "@ogw_tests/unit/helpers/crs";
 import { click } from "@ogw_tests/unit/helpers/dom";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { vuetify } from "@ogw_tests/utils";

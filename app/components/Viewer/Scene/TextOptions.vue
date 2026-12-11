@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { MenuItemIndex, Title } from "@ogw_front/types/ui";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
-import type { SceneFontFamily } from "@ogw_internal/stores/data_style/types";
+import type { SceneFontFamily } from "@ogw_internal/stores/data_style/remote/types";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import ViewerOptionsColorPicker from "@ogw_front/components/Viewer/Options/ColorPicker.vue";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
@@ -24,7 +24,7 @@ const FONT_FAMILIES: { title: Title; value: SceneFontFamily }[] = [
 const textColor = computed<ColorRGBA>({
   get: () => dataStyleStore.sceneStyle.text.color,
   set: async (color) => {
-    await dataStyleStore.setSceneTextColor(color);
+    await dataStyleStore.setSceneRemoteTextColor(color);
     hybridViewerStore.remoteRender();
   },
 });
@@ -32,7 +32,7 @@ const textColor = computed<ColorRGBA>({
 const fontFamily = computed<SceneFontFamily>({
   get: () => dataStyleStore.sceneStyle.text.font_family,
   set: async (font_family) => {
-    await dataStyleStore.setSceneFontFamily(font_family);
+    await dataStyleStore.setSceneRemoteFontFamily(font_family);
     hybridViewerStore.remoteRender();
   },
 });

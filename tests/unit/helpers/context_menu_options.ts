@@ -7,7 +7,7 @@ import { vi } from "vitest";
 // Local imports
 import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import ImageOptions from "@ogw_front/components/Viewer/Image/ImageOptions.vue";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -41,11 +41,16 @@ async function mountBasemapOptions(component: Component, id: string): Promise<Vu
 async function mountImageOptions(visibility: boolean): Promise<VueWrapper> {
   const pinia = setupActivePinia();
   const dataStyleStore = useDataStyleStore();
-  dataStyleStore.imageVisibility = mockAs<typeof dataStyleStore.imageVisibility>(() => visibility);
-  dataStyleStore.imageOpacity = mockAs<typeof dataStyleStore.imageOpacity>(() => IMAGE_OPACITY);
-  dataStyleStore.setImageVisibility =
-    mockAs<typeof dataStyleStore.setImageVisibility>(resolvedMock());
-  dataStyleStore.setImageOpacity = mockAs<typeof dataStyleStore.setImageOpacity>(resolvedMock());
+  dataStyleStore.imageRemoteVisibility = mockAs<typeof dataStyleStore.imageRemoteVisibility>(
+    () => visibility,
+  );
+  dataStyleStore.imageRemoteOpacity = mockAs<typeof dataStyleStore.imageRemoteOpacity>(
+    () => IMAGE_OPACITY,
+  );
+  dataStyleStore.setImageRemoteVisibility =
+    mockAs<typeof dataStyleStore.setImageRemoteVisibility>(resolvedMock());
+  dataStyleStore.setImageRemoteOpacity =
+    mockAs<typeof dataStyleStore.setImageRemoteOpacity>(resolvedMock());
   const hybridViewerStore = useHybridViewerStore();
   hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(resolvedMock());
   const wrapper = await mountSuspended(ImageOptions, {

@@ -1,0 +1,63 @@
+import { type EntrySources, entrySourcesOf } from "@ogw_internal/stores/hybrid_viewer/detail";
+import { LINE, MODEL_ID, SURFACE } from "@ogw_tests/unit/helpers/hybrid_detail";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { lightViewableAlongZ, useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { setupActivePinia } from "@ogw_tests/utils";
+import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useHybridViewerScene } from "@ogw_internal/stores/hybrid_viewer/scene";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useLightModelPointsVisibility } from "@ogw_internal/stores/data_style/light/model/points/visibility";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
+
+vi.mock(import("@ogw_internal/stores/hybrid_viewer/detail"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  entrySourcesOf: vi.fn<typeof entrySourcesOf>(),
+}));
+
+vi.setConfig({ testTimeout: 10_000 });
+
+// Its own id: the styles cache empties only once the database is observed cleared
+const POINTED_MODEL = "pointed-model";
+
+const modelSources: EntrySources = {
+  lightViewables: { [SURFACE]: lightViewableAlongZ([0, 1]), [LINE]: lightViewableAlongZ([2, 3]) },
+  hidden: new Set(),
+  isModel: true,
+  types: { [SURFACE]: "Surface", [LINE]: "Line" },
+};
+
+describe("light model points visibility", () => {
+  setupActivePinia();
+
+  beforeEach(async () => {
+    useFakeRenderWindow();
+    useHybridViewerScene().clear();
+    await useDataStyleStore().clear();
+    vi.mocked(entrySourcesOf).mockReset();
+    vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
+  });
+
+  test("the model points visibility shows the points drawn over the light actor", () => {
+    const setPointsVisibility = vi.spyOn(useHybridViewerStore(), "setPointsVisibility");
+
+    useLightModelPointsVisibility().setModelPointsLightVisibility(MODEL_ID, true);
+
+    expect(setPointsVisibility.mock.calls).toStrictEqual([[MODEL_ID, true]]);
+  });
+
+  test("the light model points visibility is the one of the points drawn over it", async () => {
+    await useHybridViewerScene().addItem(MODEL_ID);
+
+    useLightModelPointsVisibility().setModelPointsLightVisibility(MODEL_ID, true);
+
+    expect(useLightModelPointsVisibility().modelPointsLightVisibility(MODEL_ID)).toBe(true);
+  });
+
+  test("a model enters the light view with its stored points visibility", async () => {
+    await useRemoteDataStyleState().mutateStyle(POINTED_MODEL, { points: { visibility: true } });
+
+    await useHybridViewerScene().addItem(POINTED_MODEL);
+
+    expect(useLightModelPointsVisibility().modelPointsLightVisibility(POINTED_MODEL)).toBe(true);
+  });
+});

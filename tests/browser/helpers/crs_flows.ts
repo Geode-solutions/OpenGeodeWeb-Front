@@ -3,11 +3,11 @@ import { type Page, expect } from "@playwright/test";
 
 // Local imports
 import { BREP_NAME, CURVE_NAME, POINTSET_NAME } from "./crs_test_data";
+import { FEEDBACK_TIMEOUT_MS, expectFeedback } from "./feedback";
 import {
   applyAlignment,
   clickAssign,
   confirmConvert,
-  expectFeedback,
   expectTreeCrs,
   fillAlignPoints,
   openCrsFromTree,
@@ -100,8 +100,14 @@ async function applyAlignmentOffTheMap(window: Page): Promise<void> {
   await expectFeedback(window, "Area outside the map projection limits", async () => {
     await applyAlignment(window);
   });
-  // Only the last build hides the basemap: no other message comes after
-  await expect(basemapRow.getByTestId("hiddenObjectEyeButton")).toBeVisible();
+  // Each change of the aligned data rebuilds the basemap: a superseded build only shows its message, the last
+  // One also hides the basemap. A failing build takes seconds on a loaded runner, past the settle ceiling
+  await expect(basemapRow.getByTestId("hiddenObjectEyeButton")).toBeVisible({
+    timeout: FEEDBACK_TIMEOUT_MS,
+  });
+  // The last build's message may show after the first one was closed
+  await waitForActionSettled(window);
+  await closeFeedbackSnackbar(window);
 }
 
 export {
