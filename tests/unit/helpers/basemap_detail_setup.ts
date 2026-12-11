@@ -15,8 +15,9 @@ import {
 } from "@ogw_tests/unit/helpers/basemap_detail";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { LAMBERT } from "@ogw_tests/unit/helpers/crs";
+import { entryWithBounds } from "@ogw_tests/unit/helpers/hybrid_parts";
 import { setBasemapOption } from "@ogw_tests/unit/helpers/basemap_option";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
@@ -110,7 +111,7 @@ function mockTopView(): void {
     vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   );
   Object.assign(hybridViewerStore.hybridDb, {
-    [FIRST_DATA]: { polydata: { getBounds: () => BASE_BOX } },
+    [FIRST_DATA]: entryWithBounds(BASE_BOX),
   });
   Object.assign(hybridViewerStore.camera_options, TOP_VIEW);
   hybridViewerStore.is_moving = false;

@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
 import { USER_SCENE_STYLE, mockHybridBackground } from "@ogw_tests/unit/helpers/scene_style";
-import { mockViewer } from "@ogw_tests/unit/stores/image_style_helpers";
+import { mockViewer } from "@ogw_tests/unit/helpers/image_style";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useSceneStylePreference } from "@ogw_front/composables/scene_style_preference";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -27,7 +27,7 @@ describe("scene style of the user", () => {
     mockViewer();
     mockHybridBackground();
     // The scene style is first read from the database: a change made before would be replaced
-    await useDataStyleState().loadFromDatabase();
+    await useRemoteDataStyleState().loadFromDatabase();
   });
 
   afterEach(() => {
@@ -38,20 +38,20 @@ describe("scene style of the user", () => {
     const dataStyleStore = useDataStyleStore();
     const { background_color, text, orientation_widget } = USER_SCENE_STYLE;
 
-    await dataStyleStore.setSceneBackgroundColor(background_color);
-    await dataStyleStore.setSceneTextColor(text.color);
-    await dataStyleStore.setSceneFontFamily(text.font_family);
-    await dataStyleStore.setSceneOrientationWidget(orientation_widget);
+    await dataStyleStore.setSceneRemoteBackgroundColor(background_color);
+    await dataStyleStore.setSceneRemoteTextColor(text.color);
+    await dataStyleStore.setSceneRemoteFontFamily(text.font_family);
+    await dataStyleStore.setSceneRemoteOrientationWidget(orientation_widget);
 
     expect(useSceneStylePreference().value).toStrictEqual(USER_SCENE_STYLE);
   });
 
   test("keeps only the chosen value, not the rest of a loaded project style", async () => {
     const dataStyleStore = useDataStyleStore();
-    await dataStyleStore.importSceneStyle(PROJECT_STYLE);
+    await dataStyleStore.importSceneRemoteStyle(PROJECT_STYLE);
 
-    await dataStyleStore.setSceneBackgroundColor(USER_SCENE_STYLE.background_color);
-    await dataStyleStore.setSceneFontFamily(USER_SCENE_STYLE.text.font_family);
+    await dataStyleStore.setSceneRemoteBackgroundColor(USER_SCENE_STYLE.background_color);
+    await dataStyleStore.setSceneRemoteFontFamily(USER_SCENE_STYLE.text.font_family);
 
     expect(useSceneStylePreference().value).toStrictEqual({
       background_color: USER_SCENE_STYLE.background_color,
@@ -63,8 +63,8 @@ describe("scene style of the user", () => {
     const dataStyleStore = useDataStyleStore();
     useSceneStylePreference().value = USER_SCENE_STYLE;
 
-    await dataStyleStore.importSceneStyle(PROJECT_STYLE);
-    await dataStyleStore.applySceneStyle();
+    await dataStyleStore.importSceneRemoteStyle(PROJECT_STYLE);
+    await dataStyleStore.applySceneRemoteStyle();
 
     expect(dataStyleStore.sceneStyle).toStrictEqual(PROJECT_STYLE);
     expect(useSceneStylePreference().value).toStrictEqual(USER_SCENE_STYLE);
@@ -74,7 +74,7 @@ describe("scene style of the user", () => {
     const dataStyleStore = useDataStyleStore();
     useSceneStylePreference().value = USER_SCENE_STYLE;
 
-    await dataStyleStore.importSceneStyle(undefined);
+    await dataStyleStore.importSceneRemoteStyle(undefined);
 
     expect(dataStyleStore.sceneStyle).toStrictEqual({ id: "scene", ...USER_SCENE_STYLE });
   });

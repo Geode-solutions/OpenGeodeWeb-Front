@@ -1,7 +1,7 @@
 import { type VueWrapper, flushPromises, mount } from "@vue/test-utils";
 import CrsAlign from "@ogw_front/components/CrsAlign.vue";
 import type { DataItem } from "@ogw_front/stores/data";
-import { setDataItems } from "@ogw_tests/unit/stores/data_helpers";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { vuetify } from "@ogw_tests/utils";
 

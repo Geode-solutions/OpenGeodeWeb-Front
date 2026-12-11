@@ -42,6 +42,8 @@ import { hideObjectInTree } from "#browser_helpers/object_trees/common";
 import { rotateCamera } from "#browser_helpers/camera_interaction";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
+import { LIGHT_TAG } from "#browser_helpers/light_view";
+
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 // Constants
@@ -62,12 +64,12 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("surfaces visibility", async ({ window }) => {
+  test("surfaces visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await closeAllMenus(window);
     await toggleModelTreeRow(window, "Surfaces");
   });
 
-  test("surfaces color", async ({ window }) => {
+  test("surfaces color", { tag: LIGHT_TAG }, async ({ window }) => {
     await toggleModelTreeRow(window, "Surfaces");
     await setModelTreeRowColorRandom(window, "Surfaces");
   });
@@ -76,15 +78,15 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await copyModelPolygonsColor(window);
   });
 
-  test("surfaces set color via input", async ({ window }) => {
+  test("surfaces set color via input", { tag: LIGHT_TAG }, async ({ window }) => {
     await setModelPolygonsColorInput(window, "0, 255, 0");
   });
 
-  test("surfaces paste color in input", async ({ window }) => {
+  test("surfaces paste color in input", { tag: LIGHT_TAG }, async ({ window }) => {
     await pasteModelPolygonsColorInput(window);
   });
 
-  test("surfaces vertex attribute all surfaces", async ({ window }) => {
+  test("surfaces vertex attribute all surfaces", { tag: LIGHT_TAG }, async ({ window }) => {
     await expandMeshComponentType(window, "Surfaces");
     await openModelComponentContextMenu(window, "00000000-", 0);
     await setModelPolygonsVertexAttribute(window, vertexAttributeName, {
@@ -94,20 +96,28 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("surfaces vertex attribute unmapped elements color", async ({ window }) => {
-    await setModelPolygonsVertexAttributeNoDataColor(window);
-  });
+  test(
+    "surfaces vertex attribute unmapped elements color",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await setModelPolygonsVertexAttributeNoDataColor(window);
+    },
+  );
 
-  test("surfaces vertex attribute all surfaces change item", async ({ window }) => {
-    await setModelPolygonsVertexAttribute(window, vertexAttributeName, { item: 1 });
-    await moveMouseOutOfTheWay(window);
-  });
+  test(
+    "surfaces vertex attribute all surfaces change item",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await setModelPolygonsVertexAttribute(window, vertexAttributeName, { item: 1 });
+      await moveMouseOutOfTheWay(window);
+    },
+  );
 
   test("toggle object tree main", async ({ window }) => {
     await closeObjectsTree(window);
   });
 
-  test("surfaces vertex attribute one surface ", async ({ window }) => {
+  test("surfaces vertex attribute one surface ", { tag: LIGHT_TAG }, async ({ window }) => {
     await openModelComponentContextMenu(window, "00000000-", 0);
     const componentOptions = window.getByTestId("modelComponentOptions");
     await applyAttribute(window, componentOptions, {
@@ -119,13 +129,13 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("surfaces polygon attribute all surfaces", async ({ window }) => {
+  test("surfaces polygon attribute all surfaces", { tag: LIGHT_TAG }, async ({ window }) => {
     await openModelComponentContextMenu(window, "00000000-", 0);
     await setModelPolygonsPolygonAttribute(window, polygonAttributeName, { item: 2 });
     await moveMouseOutOfTheWay(window);
   });
 
-  test("surfaces polygon attribute one surface", async ({ window }) => {
+  test("surfaces polygon attribute one surface", { tag: LIGHT_TAG }, async ({ window }) => {
     await openModelComponentContextMenu(window, "00000000-", 0);
     const componentOptions = window.getByTestId("modelComponentOptions");
     await applyAttribute(window, componentOptions, {
@@ -135,7 +145,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("hide points in model tree", async ({ window }) => {
+  test("hide points in model tree", { tag: LIGHT_TAG }, async ({ window }) => {
     await toggleModelTreeRow(window, "Surfaces");
     const modelComponentsObjectTree = getModelComponentsObjectTree(window);
     await modelComponentsObjectTree

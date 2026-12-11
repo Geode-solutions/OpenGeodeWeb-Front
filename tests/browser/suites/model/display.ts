@@ -21,6 +21,8 @@ import {
 } from "#browser_helpers/data/index";
 import { toggleInfoCard, viewerContextMenu } from "#browser_helpers/viewer_interaction";
 
+import { LIGHT_TAG } from "#browser_helpers/light_view";
+
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 // Constants
@@ -52,24 +54,24 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await toggleInfoCard(window);
   });
 
-  test("points visibility", async ({ window }) => {
+  test("points visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await toggleInfoCard(window);
     await setModelPointsVisibility(window, true);
   });
 
-  test("points size", async ({ window }) => {
+  test("points size", { tag: LIGHT_TAG }, async ({ window }) => {
     await setModelComponentsPointsSize(window, "modelPointsComponentTypeOptions", pointsSize);
   });
 
-  test("model color", async ({ window }) => {
+  test("model color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setModelColorWithSlider(window);
   });
 
-  test("model opacity", async ({ window }) => {
+  test("model opacity", { tag: LIGHT_TAG }, async ({ window }) => {
     await setModelOpacity(window, modelOpacity);
   });
 
-  test("random coloring", async ({ window }) => {
+  test("random coloring", { tag: LIGHT_TAG }, async ({ window }) => {
     await setModelColoringStyle(window, "Random");
   });
 
@@ -81,7 +83,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await testItem.click({ button: "right", force: true });
   });
 
-  test("edges visibility", async ({ window }) => {
+  test("edges visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await setModelEdgesVisibility(window, true);
   });
 }

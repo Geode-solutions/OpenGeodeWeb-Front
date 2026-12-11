@@ -9,6 +9,7 @@ import { registerTests as crsHarmonize } from "./crs_harmonize";
 import { registerTests as crsShortlist } from "./crs_shortlist";
 import { registerTests as gridScale } from "./grid_scale";
 import { suites as imageSuites } from "./image/index";
+import { registerTests as lightViewSwitch } from "./light_view_switch";
 import { suites as meshSuites } from "./mesh/index";
 import { suites as modelSuites } from "./model/index";
 import { suites as objectTreeSuites } from "./object_tree/index";
@@ -23,6 +24,7 @@ const suites: Record<string, (runtime: SuiteRuntime) => void> = {
   crs_shortlist: crsShortlist,
   grid_scale: gridScale,
   ...imageSuites,
+  light_view_switch: lightViewSwitch,
   ...meshSuites,
   ...modelSuites,
   ...objectTreeSuites,

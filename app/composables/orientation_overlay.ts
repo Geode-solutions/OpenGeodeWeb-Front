@@ -1,5 +1,5 @@
 import type { ComputedRef, Ref } from "vue";
-import type { SceneOrientationWidget } from "@ogw_internal/stores/data_style/types";
+import type { SceneOrientationWidget } from "@ogw_internal/stores/data_style/remote/types";
 import { consola } from "consola";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 

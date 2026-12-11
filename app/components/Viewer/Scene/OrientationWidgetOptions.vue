@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { MenuItemIndex } from "@ogw_front/types/ui";
-import type { SceneOrientationWidget } from "@ogw_internal/stores/data_style/types";
+import type { SceneOrientationWidget } from "@ogw_internal/stores/data_style/remote/types";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -16,7 +16,7 @@ const hybridViewerStore = useHybridViewerStore();
 const orientationWidget = computed<SceneOrientationWidget>({
   get: () => dataStyleStore.sceneStyle.orientation_widget,
   set: async (marker) => {
-    await dataStyleStore.setSceneOrientationWidget(marker);
+    await dataStyleStore.setSceneRemoteOrientationWidget(marker);
     hybridViewerStore.remoteRender();
   },
 });

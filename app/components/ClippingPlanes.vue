@@ -212,7 +212,7 @@ watch(allItems, () => {
 });
 
 watch(
-  () => Object.values(hybridViewerStore.hybridDb).filter((entry) => entry && entry.actor).length,
+  () => Object.values(hybridViewerStore.hybridDb).filter(Boolean).length,
   (actorCount) => {
     if (show.value && actorCount > 0) {
       updateWidgetPlacement({ isReset: true });

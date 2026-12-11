@@ -40,7 +40,21 @@ async function commitPointerPosition(
   );
 }
 
-async function rotateCamera(
+// Presses on the viewer and moves once without releasing: enough to switch to the light view, with a single light
+// Render to wait for. A slow runner (Windows + swiftshader) takes seconds per render, which the 20 steps of a rotation multiply
+async function startShortCameraDrag(window: Page, deltaX: number): Promise<void> {
+  const hybridViewerCanvas = getHybridViewerCanvas(window);
+  const box = await getHybridViewerCanvasBoundingBox(hybridViewerCanvas);
+  const startX = box.x + box.width / 2;
+  const startY = box.y + box.height / 2;
+  await window.mouse.move(startX, startY);
+  await window.mouse.down();
+  await window.mouse.move(startX + deltaX, startY);
+  await commitPointerPosition(hybridViewerCanvas, startX + deltaX, startY);
+}
+
+// Presses on the viewer and drags without releasing: the camera moves in the light view only
+async function startCameraDrag(
   window: Page,
   deltaX: number,
   deltaY = 0,
@@ -56,8 +70,22 @@ async function rotateCamera(
   await window.mouse.down();
   await window.mouse.move(endX, endY, { steps: ROTATE_DRAG_STEPS });
   await commitPointerPosition(hybridViewerCanvas, endX, endY);
+}
+
+// Releasing sends the camera to the remote viewer
+async function endCameraDrag(window: Page): Promise<void> {
   await window.mouse.up();
   await waitForActionSettled(window);
+}
+
+async function rotateCamera(
+  window: Page,
+  deltaX: number,
+  deltaY = 0,
+  start: { x?: number; y?: number } = {},
+): Promise<void> {
+  await startCameraDrag(window, deltaX, deltaY, start);
+  await endCameraDrag(window);
 }
 
 async function toggleCenterOnClick(window: Page): Promise<void> {
@@ -137,8 +165,11 @@ async function ensureHighlightMenuOpen(window: Page, childButtonTestId: string):
 
 export {
   setZScaling,
+  endCameraDrag,
   resetCamera,
   rotateCamera,
+  startCameraDrag,
+  startShortCameraDrag,
   toggleCenterOnClick,
   toggleGridScale,
   toggleCameraManager,

@@ -44,4 +44,11 @@ function screenshotPath(testInfo: ScreenshotTestInfo): string[] {
   ];
 }
 
-export { screenshotPath };
+// The light view twin of the screenshot of a test: <index>-<test name>-light.png
+function lightScreenshotPath(testInfo: TestInfo): string[] {
+  const remotePath = screenshotPath(testInfo);
+  const fileName = remotePath.at(-1) ?? "";
+  return [...remotePath.slice(0, -1), fileName.replace(/\.png$/u, "-light.png")];
+}
+
+export { lightScreenshotPath, screenshotPath };

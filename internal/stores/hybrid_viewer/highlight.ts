@@ -10,8 +10,8 @@ import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import { dataDb } from "@ogw_internal/database/accessors.js";
 import { modelComponent } from "@ogw_internal/database/queries.js";
+import { useHybridDb } from "./hybrid_db";
 import { useHybridViewerCore } from "./core";
-import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 async function lookupModelName(modelId: ModelId): Promise<DataName | undefined> {
@@ -66,7 +66,7 @@ const useHybridViewerHighlight = createSharedComposable(() => {
       return;
     }
     const { genericRenderWindow } = useHybridViewerCore();
-    const { hybridDb } = useHybridViewerScene();
+    const hybridDb = useHybridDb();
     const container = genericRenderWindow.value?.getContainer();
     if (!container) {
       return;
@@ -154,7 +154,7 @@ const useHybridViewerHighlight = createSharedComposable(() => {
   }, HOVER_DEBOUNCE_MS);
 
   function requestClearHoverHighlight(): void {
-    const { hybridDb } = useHybridViewerScene();
+    const hybridDb = useHybridDb();
     const viewerStore = useViewerStore();
     const schema = viewer_schemas.opengeodeweb_viewer.viewer.highlight;
     const params = {

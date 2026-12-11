@@ -64,10 +64,10 @@ function useModelVisibility(modelId: ModelId): {
   async function updateVisibility(current: readonly ModelComponentId[]): Promise<void> {
     const { added, removed } = compareSelections([...current], selection.value);
     if (added.length > 0) {
-      await dataStyleStore.setModelComponentsVisibility(modelId, added, true);
+      await dataStyleStore.setModelComponentsRemoteVisibility(modelId, added, true);
     }
     if (removed.length > 0) {
-      await dataStyleStore.setModelComponentsVisibility(modelId, removed, false);
+      await dataStyleStore.setModelComponentsRemoteVisibility(modelId, removed, false);
     }
     if (added.length > 0 || removed.length > 0) {
       await hybridViewerStore.remoteRender();

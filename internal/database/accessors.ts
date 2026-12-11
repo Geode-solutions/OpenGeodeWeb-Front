@@ -2,26 +2,20 @@ import type {
   CameraPositionId,
   ModelComponentStyleKey,
   ModelComponentTypeStyleKey,
-  ModelPhysicalPropertyKey,
   TreeviewConfigId,
 } from "./types";
 import { type CameraPositionRecord, cameraPositionsTable } from "./tables/camera_positions";
 import { type DataItem, dataTable } from "./tables/data";
-import { type ModelComponentRecord, modelComponentsTable } from "./tables/model_components";
 import {
-  type ModelComponentRelationRecord,
-  modelComponentsRelationTable,
-} from "./tables/model_components_relation";
+  type DataLightViewableRecord,
+  dataLightViewablesTable,
+} from "./tables/data_light_viewables";
 import type {
   ModelComponentStyle,
   ModelComponentTypeStyle,
   ObjectStyle,
   SceneStyle,
-} from "@ogw_internal/stores/data_style/types";
-import {
-  type ModelPhysicalPropertyRecord,
-  modelPhysicalPropertiesTable,
-} from "./tables/model_physical_properties";
+} from "@ogw_internal/stores/data_style/remote/types";
 import { type TreeviewConfigRecord, treeviewConfigTable } from "./tables/treeview_config";
 import { currentInstance, liveTable } from "./database";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
@@ -36,17 +30,8 @@ function dataDb(): Table<DataItem, DataId> {
   return liveTable(dataTable.name);
 }
 
-function modelComponentsDb(): Table<ModelComponentRecord, string> {
-  return liveTable(modelComponentsTable.name);
-}
-
-function modelComponentsRelationDb(): Table<ModelComponentRelationRecord, string> {
-  return liveTable(modelComponentsRelationTable.name);
-}
-
-// Keyed by [data_id, name]
-function modelPhysicalPropertiesDb(): Table<ModelPhysicalPropertyRecord, ModelPhysicalPropertyKey> {
-  return liveTable(modelPhysicalPropertiesTable.name);
+function dataLightViewablesDb(): Table<DataLightViewableRecord, DataId> {
+  return liveTable(dataLightViewablesTable.name);
 }
 
 function dataStyleDb(): Table<ObjectStyle, DataId> {
@@ -91,11 +76,15 @@ export {
   componentDataStyleDb,
   componentTypeDataStyleDb,
   dataDb,
+  dataLightViewablesDb,
   dataStyleDb,
-  modelComponentsDb,
-  modelComponentsRelationDb,
-  modelPhysicalPropertiesDb,
   sceneStyleDb,
   treeviewConfigDb,
   writeTransaction,
 };
+export {
+  modelComponentLightViewablesDb,
+  modelComponentsDb,
+  modelComponentsRelationDb,
+  modelPhysicalPropertiesDb,
+} from "./model_accessors";
