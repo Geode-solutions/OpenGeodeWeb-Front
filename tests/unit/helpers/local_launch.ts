@@ -34,7 +34,11 @@ function setupLocalLaunch(): void {
   const backStore = useBackStore();
   const viewerStore = useViewerStore();
   infraStore.app_mode = appMode.BROWSER;
-  infraStore.register_microservice({ $id: "back", launch: backStore.launch, connect: vi.fn<() => void>() });
+  infraStore.register_microservice({
+    $id: "back",
+    launch: backStore.launch,
+    connect: vi.fn<() => void>(),
+  });
   infraStore.register_microservice({
     $id: "viewer",
     launch: viewerStore.launch,
