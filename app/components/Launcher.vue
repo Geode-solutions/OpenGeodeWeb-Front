@@ -5,6 +5,7 @@ import LoadAppButton from "@ogw_front/components/LoadAppButton.vue";
 import Loading from "@ogw_front/components/Loading.vue";
 import { Status } from "@ogw_front/utils/status";
 import { appMode } from "@ogw_shared/app_mode";
+import { consola } from "consola";
 import { createBackend } from "@ogw_front/utils/backend_lifecycle";
 import { getCloudUrlParam } from "@ogw_front/utils/cloud";
 import { useInfraStore } from "@ogw_front/stores/infra";
@@ -36,6 +37,18 @@ const infraStore = useInfraStore();
 const isCloud = infraStore.app_mode === appMode.CLOUD;
 // The local launch is automatic once the user is authenticated: no "Load the app" button.
 const waitsForLogin = requireAuth && !isCloud;
+// The automatic launch runs once: a token refresh or a new login must not start the app again
+let isLaunchRequested = false;
+const hasAutoLaunchFailed = ref(false);
+
+async function launchAfterLogin(): Promise<void> {
+  try {
+    await createBackend(authToken);
+  } catch (error) {
+    hasAutoLaunchFailed.value = true;
+    consola.error("Failed to launch the app:", error);
+  }
+}
 
 if (isCloud) {
   // In cloud mode, wait for the user to authenticate and load the app, unless a `?cloud_url=` link
@@ -44,15 +57,14 @@ if (isCloud) {
     void createBackend(authToken);
   }
 } else if (waitsForLogin) {
-  let launch_requested = false;
   watch(
     () => isUserAuthenticated && authToken !== undefined,
-    (is_ready) => {
-      if (!is_ready || launch_requested || infraStore.status !== Status.NOT_CREATED) {
+    (isReady) => {
+      if (!isReady || isLaunchRequested || infraStore.status !== Status.NOT_CREATED) {
         return;
       }
-      launch_requested = true;
-      void createBackend(authToken);
+      isLaunchRequested = true;
+      void launchAfterLogin();
     },
     { immediate: true },
   );
@@ -60,8 +72,12 @@ if (isCloud) {
   void createBackend(authToken);
 }
 
+// After a failed automatic launch, the load button is the way to try again
 const showLoadButton = computed(
-  () => !waitsForLogin && isUserAuthenticated && infraStore.status === Status.NOT_CREATED,
+  () =>
+    (!waitsForLogin || hasAutoLaunchFailed.value) &&
+    isUserAuthenticated &&
+    infraStore.status === Status.NOT_CREATED,
 );
 
 function cloudCreateBackend(): Promise<void> {

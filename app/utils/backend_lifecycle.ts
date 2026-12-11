@@ -142,16 +142,16 @@ async function createBackend(authToken?: AuthToken): Promise<void> {
       return;
     }
     infraStore.set_status(Status.CREATING);
-    if (infraStore.app_mode === appMode.CLOUD) {
-      try {
+    try {
+      if (infraStore.app_mode === appMode.CLOUD) {
         await startCloud(authToken);
-      } catch (error) {
-        // Back to the "Load the app" button so the user is not stuck on the loading screen.
-        infraStore.set_status(Status.NOT_CREATED);
-        throw error;
+      } else {
+        await launchLocalServices(authToken);
       }
-    } else {
-      await launchLocalServices(authToken);
+    } catch (error) {
+      // Back to the "Load the app" button so the user is not stuck on the loading screen.
+      infraStore.set_status(Status.NOT_CREATED);
+      throw error;
     }
     infraStore.set_status(Status.CREATED);
     await infraStore.create_connection();

@@ -1,5 +1,5 @@
 // Third party imports
-import { type VueWrapper, mount } from "@vue/test-utils";
+import { type VueWrapper, flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
@@ -122,6 +122,20 @@ describe("launcher", () => {
       );
 
       expect(wrapper.find('[data-testid="loadAppButton"]').exists()).toBe(false);
+    });
+
+    test("shows the load button to retry a failed launch", async () => {
+      vi.mocked(createBackend).mockRejectedValueOnce(new Error("spawn failed"));
+      const pinia = setMode(appMode.BROWSER);
+      const wrapper = mountLauncher(
+        { requireAuth: true, isUserAuthenticated: true, authToken: TOKEN },
+        pinia,
+      );
+      await flushPromises();
+
+      await wrapper.find('[data-testid="loadAppButton"]').trigger("click");
+
+      expect(vi.mocked(createBackend).mock.calls).toStrictEqual([[TOKEN], [TOKEN]]);
     });
   });
 

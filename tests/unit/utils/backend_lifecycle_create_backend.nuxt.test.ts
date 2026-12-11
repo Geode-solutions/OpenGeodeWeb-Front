@@ -103,6 +103,13 @@ describe("backend lifecycle", () => {
       );
     });
 
+    test("local launch failure resets status", async () => {
+      vi.mocked($fetch).mockRejectedValue(new Error("spawn failed"));
+
+      await expect(createBackend(TOKEN)).rejects.toThrow("spawn failed");
+      expect(useInfraStore().status).toBe(Status.NOT_CREATED);
+    });
+
     test("sends no token without an authenticated user", async () => {
       await createBackend();
 
