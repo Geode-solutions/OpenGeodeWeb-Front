@@ -6,10 +6,10 @@ import type {
 } from "@geode/opengeodeweb-viewer/schema_types";
 import type { HybridDbEntry, PartId } from "./vtk_types";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
-import { rgbOf, toUnitRgb } from "@ogw_front/utils/rgb";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { refreshEntryStyles } from "./entry_styles";
 import { setPartsColors } from "./parts";
+import { toUnitRgb } from "@ogw_front/utils/rgb";
 import { useHybridDb } from "./hybrid_db";
 
 // The styles the viewer applies follow in the light view
@@ -48,22 +48,17 @@ function restyleItems(): void {
   }
 }
 
-// Every component recolored at once renders once; the light view draws opaque models: the alpha is dropped
+// Every component recolored at once renders once; the alpha of a component color is its opacity
 function setComponentsColors(modelId: DataId, colors: Readonly<Record<PartId, ColorRGBA>>): void {
   restyleEntry(modelId, (entry) => {
-    setPartsColors(
-      entry,
-      Object.fromEntries(
-        Object.entries(colors).map(([componentId, color]) => [componentId, rgbOf(color)]),
-      ),
-    );
+    setPartsColors(entry, colors);
   });
 }
 
-// The alpha of a mesh color is its opacity
+// The alpha of a mesh color is its opacity, carried by its actor: its cells stay opaque
 function setMeshColor(meshId: DataId, color: ColorRGBA): void {
   restyleEntry(meshId, (entry) => {
-    setPartsColors(entry, { [meshId]: rgbOf(color) });
+    setPartsColors(entry, { [meshId]: { ...color, alpha: 1 } });
     entry.actor.getProperty().setOpacity(color.alpha);
   });
 }

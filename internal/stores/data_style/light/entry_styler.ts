@@ -14,11 +14,12 @@ import { hiddenComponentIds } from "@ogw_internal/stores/data_style/light/model/
 
 // The light entries drawn as the viewer draws the data, from the stored styles
 const lightEntryStyler: EntryStyler = {
-  // A model component's color (its bounding box takes the model's surfaces color), else the mesh's
+  // A model component's color (its bounding box takes the model's surfaces color), else the mesh's, opaque since
+  // Its actor carries its opacity
   partColors: (dataId, partIds, componentTypes) => {
     if (!componentTypes) {
       const { color } = meshLightStyle(dataId);
-      return Object.fromEntries(partIds.map((partId) => [partId, color]));
+      return Object.fromEntries(partIds.map((partId) => [partId, { ...color, alpha: 1 }]));
     }
     const colors = componentLightColors(dataId, componentTypes);
     const boxColor = modelBoxLightColor(dataId);

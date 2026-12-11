@@ -5,16 +5,20 @@ import type {
   PointSize,
   Visibility,
 } from "@geode/opengeodeweb-viewer/schema_types";
+import { fromUnitRgb, rgbOf } from "@ogw_front/utils/rgb";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { PartId } from "./vtk_types";
-import { fromUnitRgb } from "@ogw_front/utils/rgb";
 import { useHybridDb } from "./hybrid_db";
 
 // The styles the light view draws, read back from its actors; data out of the light view has none
 
 // The color of a mesh's cells: its whole light actor
 function meshColor(meshId: DataId): ColorRGB | undefined {
-  return useHybridDb()[meshId]?.parts[meshId]?.color;
+  const color = useHybridDb()[meshId]?.parts[meshId]?.color;
+  if (color === undefined) {
+    return undefined;
+  }
+  return rgbOf(color);
 }
 
 // The color of the edges drawn over the light actor
@@ -44,8 +48,13 @@ function edgesVisibility(dataId: DataId): Visibility | undefined {
   return useHybridDb()[dataId]?.actor.getProperty().getEdgeVisibility();
 }
 
+// The color of a model component, without its opacity
 function componentColor(modelId: DataId, componentId: PartId): ColorRGB | undefined {
-  return useHybridDb()[modelId]?.parts[componentId]?.color;
+  const color = useHybridDb()[modelId]?.parts[componentId]?.color;
+  if (color === undefined) {
+    return undefined;
+  }
+  return rgbOf(color);
 }
 
 function componentVisibility(modelId: DataId, componentId: PartId): Visibility | undefined {
