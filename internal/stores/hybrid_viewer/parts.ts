@@ -1,7 +1,7 @@
 import { CHANNELS, buildCellColors, fillRanges } from "./cell_colors";
 import type { HybridDbEntry, HybridPart, PartId } from "./vtk_types";
 import type { Bounds } from "@kitware/vtk.js/types";
-import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import { Resolve } from "@kitware/vtk.js/Rendering/Core/Mapper/CoincidentTopologyHelper";
 import { explodeAlongZ } from "./explode";
 import { mergePolydata } from "./merge";
@@ -157,7 +157,7 @@ function setPartsComponentVisibility(
 
 // The parts take color at once, without merging the geometry again; ids without a part are ignored
 // Every part takes its own color, uploaded once
-function setPartsColors(entry: HybridDbEntry, colors: Readonly<Record<PartId, ColorRGB>>): void {
+function setPartsColors(entry: HybridDbEntry, colors: Readonly<Record<PartId, ColorRGBA>>): void {
   const scalars = entry.polydata.getCellData().getScalars();
   const cellColors = scalars.getData();
   for (const [partId, color] of Object.entries(colors)) {
@@ -167,7 +167,8 @@ function setPartsColors(entry: HybridDbEntry, colors: Readonly<Record<PartId, Co
       fillRanges(cellColors, entry.cellRanges[partId] ?? [], color);
     }
   }
-  scalars.modified();
+  // The alpha range is cached on the array: vtk.js reads it to tell whether the actor is translucent
+  scalars.dataChange();
   // VTK uploads the colors again only when the polydata itself is modified, not its arrays
   entry.polydata.modified();
 }

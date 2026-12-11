@@ -21,6 +21,7 @@ const NO_DATA_GREY = {
   red: DEFAULT_NO_DATA_COLOR.red,
   green: DEFAULT_NO_DATA_COLOR.green,
   blue: DEFAULT_NO_DATA_COLOR.blue,
+  alpha: 1,
 };
 // Each test styles its own data: the styles cache empties only once the database is observed cleared
 const MODEL_1 = "no-data-model-1";
@@ -37,13 +38,13 @@ describe("light no-data colors", () => {
     await useDataStyleStore().clear();
   });
 
-  test("a component colored by an attribute takes its no-data color, without alpha", async () => {
+  test("a component colored by an attribute takes its no-data color, opaque without constant color", async () => {
     await useRemoteModelComponentStyleMutations().mutateComponentStyle(MODEL_1, SURFACE, {
       coloring: attributeColoring("vertex", SEE_THROUGH_BLUE),
     });
 
     expect(componentLightColors(MODEL_1, { [SURFACE]: "Surface" })).toStrictEqual({
-      [SURFACE]: { red: 0, green: 0, blue: RGB_MAX },
+      [SURFACE]: BLUE,
     });
   });
 
@@ -67,7 +68,7 @@ describe("light no-data colors", () => {
     );
 
     expect(componentLightColors(MODEL_3, { [SURFACE]: "Surface" })).toStrictEqual({
-      [SURFACE]: { red: 0, green: 0, blue: RGB_MAX },
+      [SURFACE]: BLUE,
     });
   });
 
@@ -77,7 +78,7 @@ describe("light no-data colors", () => {
     });
 
     expect(componentLightColors(MODEL_4, { [SURFACE]: "Surface" })).toStrictEqual({
-      [SURFACE]: { red: 0, green: RGB_MAX, blue: 0 },
+      [SURFACE]: GREEN,
     });
   });
 

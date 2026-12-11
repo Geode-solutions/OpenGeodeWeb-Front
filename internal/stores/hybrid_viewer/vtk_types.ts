@@ -1,4 +1,4 @@
-import type { AttributeName, ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
+import type { AttributeName, ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ModelComponentId, ModelIdentified } from "@ogw_front/types/identifiers";
 import type { ModelComponentName, ModelComponentType } from "@ogw_front/types/model";
 import type { Bounds } from "@ogw_front/types/geometry";
@@ -19,11 +19,12 @@ interface CameraOptions {
   distance: number;
 }
 
-// The geometry of a whole mesh, or of one mesh component of a model, as loaded, and its color
+// The geometry of a whole mesh, or of one mesh component of a model, as loaded, and its color, whose alpha is its
+// Opacity
 interface HybridPart {
   polydata: vtkPolyData;
   componentVisible: boolean;
-  color: ColorRGB;
+  color: ColorRGBA;
 }
 
 // The data id (DataId) for a mesh part, the component id (ModelComponentId) for a model one
