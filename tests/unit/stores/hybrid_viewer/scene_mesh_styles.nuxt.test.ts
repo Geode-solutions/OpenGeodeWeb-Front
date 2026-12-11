@@ -52,7 +52,7 @@ describe("hybrid scene mesh styles", () => {
 
     const entry = requireEntry(scene.hybridDb[MESH_ID]);
 
-    expect(drawnCellColors(entry)).toStrictEqual([[RGB_MAX, 0, 0]]);
+    expect(drawnCellColors(entry)).toStrictEqual([[RGB_MAX, 0, 0, RGB_MAX]]);
     expect(entry.actor.getProperty().getOpacity()).toBe(HALF);
   });
 
@@ -68,7 +68,7 @@ describe("hybrid scene mesh styles", () => {
     const entry = requireEntry(scene.hybridDb[MESH_ID]);
     const property = entry.actor.getProperty();
 
-    expect(drawnCellColors(entry)).toStrictEqual([[RGB_MAX, 0, 0]]);
+    expect(drawnCellColors(entry)).toStrictEqual([[RGB_MAX, 0, 0, RGB_MAX]]);
     expect([property.getOpacity(), property.getPointSize(), property.getLineWidth()]).toStrictEqual(
       [HALF, POINT_SIZE, LINE_WIDTH],
     );

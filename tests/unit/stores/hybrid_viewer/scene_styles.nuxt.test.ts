@@ -23,6 +23,10 @@ vi.setConfig({ testTimeout: 10_000 });
 const HALF = 0.5;
 const LINES_GREY = LINES_DEFAULT_COLOR.red;
 const RED = { red: RGB_MAX, green: 0, blue: 0, alpha: 1 };
+const SEE_THROUGH_RED = { ...RED, alpha: HALF };
+const HALF_ALPHA = 128;
+// Its own id: the styles cache empties only once the database is observed cleared
+const SEE_THROUGH_MODEL = "see-through-model";
 
 const POINT_SIZE = 4;
 // Its own id: the styles cache empties only once the database is observed cleared
@@ -56,9 +60,24 @@ describe("hybrid scene styles", () => {
     await scene.addItem(MODEL_ID);
 
     expect(drawnCellColors(requireEntry(scene.hybridDb[MODEL_ID]))).toStrictEqual([
-      [RGB_MAX, 0, 0],
-      [LINES_GREY, LINES_GREY, LINES_GREY],
+      [RGB_MAX, 0, 0, RGB_MAX],
+      [LINES_GREY, LINES_GREY, LINES_GREY, RGB_MAX],
     ]);
+  });
+
+  test("a model component's opacity is drawn translucent", async () => {
+    await useRemoteModelComponentStyleMutations().mutateComponentStyle(SEE_THROUGH_MODEL, SURFACE, {
+      coloring: { constant: SEE_THROUGH_RED },
+    });
+    vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
+    const scene = useHybridViewerScene();
+
+    await scene.addItem(SEE_THROUGH_MODEL);
+
+    const entry = requireEntry(scene.hybridDb[SEE_THROUGH_MODEL]);
+
+    expect(drawnCellColors(entry)[0]).toStrictEqual([RGB_MAX, 0, 0, HALF_ALPHA]);
+    expect(entry.actor.getIsOpaque()).toBe(false);
   });
 
   test("a color stored while the geometry loads is drawn", async () => {
@@ -77,6 +96,7 @@ describe("hybrid scene styles", () => {
       RGB_MAX,
       0,
       0,
+      RGB_MAX,
     ]);
   });
 
@@ -129,7 +149,21 @@ describe("hybrid scene styles", () => {
       RGB_MAX,
       0,
       0,
+      RGB_MAX,
     ]);
+  });
+
+  test("a component made translucent in the viewer is drawn translucent", async () => {
+    vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
+    const scene = useHybridViewerScene();
+    await scene.addItem(MODEL_ID);
+
+    scene.setComponentsColors(MODEL_ID, { [LINE]: SEE_THROUGH_RED });
+
+    const entry = requireEntry(scene.hybridDb[MODEL_ID]);
+
+    expect(drawnCellColors(entry)[1]).toStrictEqual([RGB_MAX, 0, 0, HALF_ALPHA]);
+    expect(entry.actor.getIsOpaque()).toBe(false);
   });
 
   test("styles of data out of the light view are ignored", () => {

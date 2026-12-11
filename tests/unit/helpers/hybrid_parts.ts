@@ -1,11 +1,12 @@
 import type { HybridDbEntry, HybridPart } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
-import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
+import { CHANNELS } from "@ogw_internal/stores/hybrid_viewer/cell_colors";
+import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import { newHybridEntry } from "@ogw_internal/stores/hybrid_viewer/parts";
 import { newInstance as vtkPolyData } from "@kitware/vtk.js/Common/DataModel/PolyData";
 
 const COORDINATES = 3;
 const Z_OFFSET = 2;
-const BLACK: ColorRGB = { red: 0, green: 0, blue: 0 };
+const BLACK: ColorRGBA = { red: 0, green: 0, blue: 0, alpha: 1 };
 const RGB_MAX = 255;
 
 // A polydata whose points stand on the z axis at the given heights, joined by one line
@@ -19,31 +20,31 @@ function polydataAlongZ(heights: readonly number[]): ReturnType<typeof vtkPolyDa
 function partAlongZ(
   heights: readonly number[],
   componentVisible = true,
-  color: ColorRGB = BLACK,
+  color: ColorRGBA = BLACK,
 ): HybridPart {
   return { polydata: polydataAlongZ(heights), componentVisible, color };
 }
 
 // A part with a corner (one vertex cell) at height 0, then a line from 0 to 1
-function partWithCorner(color: ColorRGB): HybridPart {
+function partWithCorner(color: ColorRGBA): HybridPart {
   const polydata = polydataAlongZ([0, 1]);
   polydata.getVerts().setData(Uint32Array.from([1, 0]));
   return { polydata, componentVisible: true, color };
 }
 
 // A part made of one triangle strip, or of one polygon, over the same four points
-function partWithFaces(kind: "Strips" | "Polys", color: ColorRGB): HybridPart {
+function partWithFaces(kind: "Strips" | "Polys", color: ColorRGBA): HybridPart {
   const polydata = polydataAlongZ([0, 1, 2, 3]);
   polydata.getLines().setData(new Uint32Array());
   polydata[`get${kind}`]().setData(Uint32Array.from([4, 0, 1, 2, 3]));
   return { polydata, componentVisible: true, color };
 }
 
-// The 0-255 color of each cell the entry's actor draws, in cell order
+// The 0-255 RGBA color of each cell the entry's actor draws, in cell order
 function drawnCellColors(entry: HybridDbEntry): number[][] {
   const colors = [...(entry.polydata.getCellData().getScalars()?.getData() ?? [])];
-  return Array.from({ length: colors.length / COORDINATES }, (_cell, index) =>
-    colors.slice(index * COORDINATES, (index + 1) * COORDINATES),
+  return Array.from({ length: colors.length / CHANNELS }, (_cell, index) =>
+    colors.slice(index * CHANNELS, (index + 1) * CHANNELS),
   );
 }
 

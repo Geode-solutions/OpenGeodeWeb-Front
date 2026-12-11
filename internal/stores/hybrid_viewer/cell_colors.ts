@@ -1,7 +1,10 @@
-import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { HybridPart } from "./vtk_types";
+import { RGB_MAX } from "@ogw_front/utils/rgb";
 
-const CHANNELS = 3;
+// RGBA: a translucent part makes vtk.js draw the actor in its translucent pass
+const CHANNELS = 4;
+const ALPHA_OFFSET = 3;
 
 // The cell ids [start, end) of one part in the merged polydata
 type CellRange = [number, number];
@@ -27,18 +30,20 @@ function cellRanges(parts: readonly HybridPart[]): { ranges: CellRange[][]; cell
   return { ranges, cellCount };
 }
 
-function fillRanges(colors: WritableColors, ranges: readonly CellRange[], color: ColorRGB): void {
-  const { red, green, blue } = color;
+function fillRanges(colors: WritableColors, ranges: readonly CellRange[], color: ColorRGBA): void {
+  const { red, green, blue, alpha } = color;
+  const alphaChannel = Math.round(alpha * RGB_MAX);
   for (const [start, end] of ranges) {
     for (let index = start * CHANNELS; index < end * CHANNELS; index += CHANNELS) {
       colors[index] = red;
       colors[index + 1] = green;
       colors[index + 2] = blue;
+      colors[index + ALPHA_OFFSET] = alphaChannel;
     }
   }
 }
 
-// One 0-255 RGB triple per cell of the merged parts, and the cell ranges of each part
+// One 0-255 RGBA quadruple per cell of the merged parts, and the cell ranges of each part
 function buildCellColors(parts: readonly HybridPart[]): {
   colors: Uint8Array;
   ranges: CellRange[][];

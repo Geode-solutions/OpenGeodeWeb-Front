@@ -18,12 +18,14 @@ vi.setConfig({ testTimeout: 10_000 });
 const LOW_TOP = 1;
 const HIGH_BOTTOM = 5;
 const HIGH_TOP = 7;
-const RED_CELL = [RGB_MAX, 0, 0];
-const GREEN_CELL = [0, RGB_MAX, 0];
-const BLUE_CELL = [0, 0, RGB_MAX];
-const RED = { red: RGB_MAX, green: 0, blue: 0 };
-const GREEN = { red: 0, green: RGB_MAX, blue: 0 };
-const BLUE = { red: 0, green: 0, blue: RGB_MAX };
+const RED_CELL = [RGB_MAX, 0, 0, RGB_MAX];
+const GREEN_CELL = [0, RGB_MAX, 0, RGB_MAX];
+const BLUE_CELL = [0, 0, RGB_MAX, RGB_MAX];
+const RED = { red: RGB_MAX, green: 0, blue: 0, alpha: 1 };
+const GREEN = { red: 0, green: RGB_MAX, blue: 0, alpha: 1 };
+const SEE_THROUGH_GREEN = { ...GREEN, alpha: 0.8 };
+const SEE_THROUGH_GREEN_ALPHA = 204;
+const BLUE = { red: 0, green: 0, blue: RGB_MAX, alpha: 1 };
 
 describe("hybrid entry colors", () => {
   test("each part's cells are drawn in its color", () => {
@@ -93,5 +95,20 @@ describe("hybrid entry colors", () => {
     setPartsColors(entry, { low: GREEN });
 
     expect(entry.polydata.getMTime()).toBeGreaterThan(modifiedTime);
+  });
+
+  test("a part's opacity is drawn as the alpha of its cells, so the actor is drawn translucent", () => {
+    const entry = entryOf({ low: partAlongZ([0, LOW_TOP], true, SEE_THROUGH_GREEN) });
+
+    expect(drawnCellColors(entry)).toStrictEqual([[0, RGB_MAX, 0, SEE_THROUGH_GREEN_ALPHA]]);
+    expect(entry.actor.getIsOpaque()).toBe(false);
+  });
+
+  test("a part recolored opaque makes the actor opaque again", () => {
+    const entry = entryOf({ low: partAlongZ([0, LOW_TOP], true, SEE_THROUGH_GREEN) });
+
+    setPartsColors(entry, { low: GREEN });
+
+    expect(entry.actor.getIsOpaque()).toBe(true);
   });
 });

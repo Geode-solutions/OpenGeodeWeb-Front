@@ -6,12 +6,12 @@ import type {
   PointSize,
   Visibility,
 } from "@geode/opengeodeweb-viewer/schema_types";
+import { OPAQUE_WHITE, WHITE } from "@ogw_front/utils/rgb";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import { POINTS_DEFAULT_SIZE } from "@ogw_front/utils/default_styles/constants";
 import type { PartId } from "./vtk_types";
-import { WHITE } from "@ogw_front/utils/rgb";
 
 // The light actor of a mesh: its color, whose alpha is the opacity, its points size and edges width
 interface MeshLightStyle {
@@ -46,7 +46,7 @@ interface EntryStyler {
     dataId: DataId,
     partIds: readonly PartId[],
     componentTypes: Readonly<Record<ModelComponentId, ModelComponentType>> | undefined,
-  ) => Record<PartId, ColorRGB>;
+  ) => Record<PartId, ColorRGBA>;
   meshStyle: (meshId: DataId) => MeshLightStyle;
   meshOverlayStyles: (meshId: DataId) => MeshOverlayStyles;
   modelStyle: (modelId: DataId) => ModelLightStyle;
@@ -57,7 +57,8 @@ const HIDDEN_OVERLAY: MeshOverlayStyle = { visibility: false, color: undefined }
 
 // Until the data style store registers its styler: white opaque parts, nothing drawn over them, nothing hidden
 const DEFAULT_STYLER: EntryStyler = {
-  partColors: (_dataId, partIds) => Object.fromEntries(partIds.map((partId) => [partId, WHITE])),
+  partColors: (_dataId, partIds) =>
+    Object.fromEntries(partIds.map((partId) => [partId, OPAQUE_WHITE])),
   meshStyle: () => ({ color: WHITE, opacity: 1, pointSize: undefined, lineWidth: undefined }),
   meshOverlayStyles: () => ({ points: HIDDEN_OVERLAY, edges: HIDDEN_OVERLAY }),
   modelStyle: () => ({

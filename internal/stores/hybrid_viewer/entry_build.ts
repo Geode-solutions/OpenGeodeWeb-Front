@@ -5,11 +5,11 @@ import {
   applyModelActorStyle,
   applyModelOverlayStyles,
 } from "./entry_styles";
-import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { EntrySources } from "./detail";
 import type { LightViewable } from "@ogw_front/types/data";
-import { WHITE } from "@ogw_front/utils/rgb";
+import { OPAQUE_WHITE } from "@ogw_front/utils/rgb";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { base64ToArrayBuffer } from "./base64";
 import { entryStyler } from "./entry_styler";
@@ -19,7 +19,7 @@ import { newInstance as vtkXMLPolyDataReader } from "@kitware/vtk.js/IO/XML/XMLP
 
 function createHybridPart(
   binaryLightViewable: LightViewable,
-  color: ColorRGB,
+  color: ColorRGBA,
   componentVisible: boolean,
 ): HybridPart {
   const reader = vtkXMLPolyDataReader();
@@ -52,7 +52,7 @@ function createHybridEntry(
   for (const [partId, lightViewable] of Object.entries(sources.lightViewables)) {
     parts[partId] = createHybridPart(
       lightViewable,
-      colors[partId] ?? WHITE,
+      colors[partId] ?? OPAQUE_WHITE,
       !sources.hidden.has(partId),
     );
   }

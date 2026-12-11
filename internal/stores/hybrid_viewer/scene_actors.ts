@@ -93,8 +93,11 @@ async function addSceneActor(
     modelVisible: previous?.modelVisible ?? true,
     explodedBounds: keepExplode ? previous?.explodedBounds : undefined,
   });
-  replaceActor(requireRenderWindow(genericRenderWindow).getRenderer(), previous, entry);
+  const renderWindow = requireRenderWindow(genericRenderWindow);
+  replaceActor(renderWindow.getRenderer(), previous, entry);
   hybridDb[dataId] = markRaw(entry);
+  // Drawn at once: otherwise the light view keeps showing the bounding box the detail replaced
+  renderWindow.getRenderWindow().render();
 }
 
 // The bounding box shown first is replaced by the simplified light viewable once computed.
