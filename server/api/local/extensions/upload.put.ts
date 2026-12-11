@@ -8,8 +8,8 @@ import { type H3Event, createError, getQuery, getRequestWebStream } from "h3";
 
 // Local imports
 import {
+  extensionPartFilePath,
   registerExtensionFile,
-  targetExtensionFilePath,
 } from "@geode/opengeodeweb-front/server/utils/app_config.ts";
 import { BYTES_PER_KIBIBYTE } from "@ogw_shared/utils/file.js";
 import { toNodeWebStream } from "@geode/opengeodeweb-front/server/utils/stream.ts";
@@ -83,15 +83,14 @@ async function enforceSizeLimit(partPath: string): Promise<void> {
   }
 }
 
-// The file is sent as a raw (non-multipart) body, split into sequential chunks the client uploads in order (see OpenGeodeWeb-Front's upload_file.ts and OpenGeodeWeb-Back's upload_file route, which use the same protocol). Each chunk is appended to a `.part` file; the last one triggers the existing zip-metadata registration.
+// The file is sent as a raw (non-multipart) body, split into sequential chunks the client uploads in order (see OpenGeodeWeb-Front's upload_file.ts and OpenGeodeWeb-Back's upload_file route, which use the same protocol). Each chunk is appended to a `.part` file; the last one hands it to registerExtensionFile, which names and places the archive.
 export default defineRawEventHandler(
   schemas.api.local.extensions.upload,
   async (event: H3Event): Promise<LocalExtensionsUploadResponse> => {
     const { projectName, filename, totalChunks, chunkIndex } = parseUploadQuery(event);
     const webStream = requiredBodyStream(event);
 
-    const targetPath = targetExtensionFilePath(projectName, filename);
-    const partPath = `${targetPath}.part`;
+    const partPath = extensionPartFilePath(projectName, filename);
     await writeChunk(webStream, partPath, chunkIndex);
     await enforceSizeLimit(partPath);
 
@@ -99,8 +98,7 @@ export default defineRawEventHandler(
       return { statusCode: CODE_200 };
     }
 
-    await fs.promises.rename(partPath, targetPath);
-    await registerExtensionFile(projectName, targetPath);
+    await registerExtensionFile(projectName, partPath);
     return { statusCode: CODE_201 };
   },
 );
