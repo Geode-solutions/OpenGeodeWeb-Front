@@ -6,32 +6,21 @@
         "id": "objects",
         "title": "Objects",
         "scrollTop": 0,
-        "opened": [
-          "PointSet3D",
-          "BRep"
-        ]
+        "opened": ["PointSet3D", "BRep"]
       },
       {
         "type": "component",
         "id": "model-1",
         "title": "model",
         "scrollTop": 0,
-        "opened": [
-          "Surface"
-        ],
+        "opened": ["Surface"],
         "color": "#4caf50"
       }
     ],
     "panelWidth": 300,
     "additionalPanelWidth": 300,
-    "selectionIds": [
-      "mesh-1",
-      "model-1"
-    ],
-    "rowHeights": [
-      400,
-      400
-    ]
+    "selectionIds": ["mesh-1", "model-1"],
+    "rowHeights": [400, 400]
   },
   "data": {
     "items": [
@@ -96,26 +85,11 @@
   "hybridViewer": {
     "zScale": 1,
     "camera_options": {
-      "focal_point": [
-        0,
-        0,
-        0
-      ],
-      "view_up": [
-        0,
-        0,
-        1
-      ],
-      "position": [
-        10,
-        10,
-        10
-      ],
+      "focal_point": [0, 0, 0],
+      "view_up": [0, 0, 1],
+      "position": [10, 10, 10],
       "view_angle": 30,
-      "clipping_range": [
-        1,
-        100
-      ],
+      "clipping_range": [1, 100],
       "distance": 17.32
     }
   },
@@ -189,9 +163,7 @@
     }
   },
   "basemap": {
-    "maps": [
-      "satellite"
-    ],
+    "maps": ["satellite"],
     "opacities": {
       "satellite": 1,
       "plan": 1,
