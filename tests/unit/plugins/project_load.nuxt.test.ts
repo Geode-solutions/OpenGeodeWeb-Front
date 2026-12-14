@@ -119,6 +119,7 @@ describe("project import", () => {
       dataStyle: {
         styles: { abc123: { data_id: "abc123", some: "style" } },
         componentStyles: {},
+        modelComponentTypeStyles: {},
       },
       hybridViewer: { zScale: Z_SCALE },
     };

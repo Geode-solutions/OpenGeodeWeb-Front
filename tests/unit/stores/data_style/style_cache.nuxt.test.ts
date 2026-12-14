@@ -80,6 +80,7 @@ describe("data style cache", () => {
     await dataStyleStore.importStores({
       styles: { "imported-mesh": { data_id: "imported-mesh", visibility: true } },
       componentStyles: {},
+      modelComponentTypeStyles: {},
     });
 
     expect(Object.keys(dataStyleStore.styles)).toStrictEqual(["imported-mesh"]);

@@ -39,4 +39,25 @@ describe("legacy project", () => {
     expect(checked.stores.crs).toStrictEqual({ projectCrs: UTM });
     expect(checked.stores.data).toStrictEqual(snapshotV0.data);
   });
+
+  test("a legacy treeview selection becomes its selection ids", () => {
+    const raw = { treeview: { panelWidth: 300, selection: ["mesh-1", { id: "model-1" }] } };
+    const checked = checkProject(raw, coreProjectOwners());
+
+    expect(checked.stores.treeview).toStrictEqual({
+      panelWidth: 300,
+      selectionIds: ["mesh-1", "model-1"],
+    });
+  });
+
+  test("legacy styles without styles by component type get none", () => {
+    const raw = { dataStyle: { styles: {}, componentStyles: {} } };
+    const checked = checkProject(raw, coreProjectOwners());
+
+    expect(checked.stores.dataStyle).toStrictEqual({
+      styles: {},
+      componentStyles: {},
+      modelComponentTypeStyles: {},
+    });
+  });
 });

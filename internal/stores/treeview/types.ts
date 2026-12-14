@@ -30,7 +30,6 @@ interface TreeviewSnapshot {
   additionalPanelWidth?: Pixels;
   rowHeights?: Pixels[];
   selectionIds?: DataId[];
-  selection?: (DataId | { id: DataId })[];
 }
 
 type ReadonlyOpenedView = Omit<OpenedView, "opened"> & {
@@ -43,7 +42,6 @@ interface ReadonlyTreeviewSnapshot {
   additionalPanelWidth?: Pixels;
   rowHeights?: readonly Pixels[];
   selectionIds?: readonly DataId[];
-  selection?: readonly (DataId | { id: DataId })[];
 }
 
 // The state of the treeview store, shared by its parts

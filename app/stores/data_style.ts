@@ -23,8 +23,8 @@ import { useDataStyles } from "@ogw_internal/stores/data_style/styles";
 interface DataStyleSnapshot {
   readonly styles: Record<DataId, ObjectStyle>;
   readonly componentStyles: Record<string, ModelComponentStyle>;
-  // Projects saved before the styles by component type (2026-04) have none
-  readonly modelComponentTypeStyles?: Record<string, ModelComponentTypeStyle>;
+  readonly modelComponentTypeStyles: Record<string, ModelComponentTypeStyle>;
+  // Without one, the project takes the scene style of the user who opens it
   readonly sceneStyle?: SceneStyle;
 }
 
@@ -142,7 +142,7 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
   async function importStores(snapshot: DataStyleSnapshot): Promise<void> {
     const stylesSnapshot = snapshot.styles;
     const componentStylesSnapshot = snapshot.componentStyles;
-    const modelComponentTypeStylesSnapshot = snapshot.modelComponentTypeStyles ?? {};
+    const modelComponentTypeStylesSnapshot = snapshot.modelComponentTypeStyles;
 
     const styles = structuredClone(Object.values(stylesSnapshot));
     const componentStyles = structuredClone(Object.values(componentStylesSnapshot));

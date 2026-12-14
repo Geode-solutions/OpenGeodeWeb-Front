@@ -1,5 +1,5 @@
-import type { Migrations } from "@ogw_front/utils/project_file/types";
 import { defineStore } from "pinia";
+import { treeviewMigrations } from "@ogw_internal/stores/treeview/migrations";
 import { useTreeviewCollapse } from "@ogw_internal/stores/treeview/collapse";
 import { useTreeviewConfigPersistence } from "@ogw_internal/stores/treeview/config";
 import { useTreeviewItemUpdates } from "@ogw_internal/stores/treeview/item_updates";
@@ -10,9 +10,6 @@ import { useTreeviewSnapshot } from "@ogw_internal/stores/treeview/snapshot";
 import { useTreeviewState } from "@ogw_internal/stores/treeview/state";
 import { useTreeviewViewSettings } from "@ogw_internal/stores/treeview/view_settings";
 import { useTreeviewViews } from "@ogw_internal/stores/treeview/views";
-
-// Version 1 is the first versioned one: a legacy state is read as is
-const treeviewMigrations: Migrations = { 0: (state) => state };
 
 export const useTreeviewStore = defineStore("treeview", () => {
   const state = useTreeviewState();

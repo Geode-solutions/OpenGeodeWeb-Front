@@ -85,7 +85,11 @@ describe("style changes no light setter follows restyle the light view", () => {
   test("a loaded project restyles every light entry", async () => {
     const restyleItems = vi.spyOn(useHybridViewerStore(), "restyleItems").mockReturnValue();
 
-    await useDataStyleStore().importStores({ styles: {}, componentStyles: {} });
+    await useDataStyleStore().importStores({
+      styles: {},
+      componentStyles: {},
+      modelComponentTypeStyles: {},
+    });
 
     expect(restyleItems.mock.calls).toStrictEqual([[]]);
   });
