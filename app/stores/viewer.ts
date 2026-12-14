@@ -5,7 +5,7 @@ import "@kitware/vtk.js/Rendering/OpenGL/Profiles/Geometry";
 import type { JsonRpcSchema, RequestHandlers, ResponseOf } from "@ogw_shared/utils/types.js";
 
 // Local imports
-import { type LaunchArgs, useInfraStore } from "@ogw_front/stores/infra";
+import { type Microservice, useInfraStore } from "@ogw_front/stores/infra";
 import { type ViewerRequestArgs, callViewer } from "./viewer_helpers/request.js";
 import {
   getWebsocketApiPort,
@@ -152,10 +152,17 @@ export const useViewerStore = defineStore(
         }
       });
     }
-    async function launch(args: Readonly<LaunchArgs>): Promise<unknown> {
-      const result = await launchViewerMicroservice(args, (new_port) => {
-        default_local_port.value = new_port;
-      });
+    // The signature the infra store calls, see Microservice in stores/infra
+    async function launch(
+      ...[args, authToken]: Parameters<NonNullable<Microservice["launch"]>>
+    ): Promise<unknown> {
+      const result = await launchViewerMicroservice(
+        args,
+        (new_port) => {
+          default_local_port.value = new_port;
+        },
+        authToken,
+      );
       return result;
     }
     async function connect(): Promise<void> {

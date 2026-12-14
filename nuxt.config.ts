@@ -195,6 +195,7 @@ export default defineNuxtConfig({
         "wslink",
         "wslink/src/SmartConnect",
         "xmlbuilder2",
+        "zod",
       ],
     },
   },
