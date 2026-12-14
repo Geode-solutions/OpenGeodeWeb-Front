@@ -4,7 +4,7 @@ import {
 } from "@ogw_internal/stores/hybrid_viewer/viewport";
 import {
   applySnapshot,
-  cameraSnapshotMigrations,
+  migrations,
   useHybridViewerCamera,
 } from "@ogw_internal/stores/hybrid_viewer/camera";
 import {
@@ -136,7 +136,7 @@ export const useHybridViewerStore = defineStore("hybridViewer", () => {
     exportStores,
     importStores: applySnapshot,
     snapshotVersion,
-    migrations: cameraSnapshotMigrations,
+    migrations,
     ...brightnessStore,
     ...sceneStore,
     ...viewportStore,

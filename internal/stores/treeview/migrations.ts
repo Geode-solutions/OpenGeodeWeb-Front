@@ -23,6 +23,6 @@ function treeviewFromLegacy(state: unknown): unknown {
 }
 
 // The migration of each version of the treeview snapshot, by the version it upgrades from
-const treeviewMigrations: Migrations = { 0: treeviewFromLegacy };
+const migrations: Migrations = { 0: treeviewFromLegacy };
 
-export { treeviewMigrations };
+export { migrations };

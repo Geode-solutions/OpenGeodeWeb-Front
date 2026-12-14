@@ -52,7 +52,7 @@ import {
   refFormatedMeshComponents,
 } from "@ogw_internal/stores/data/model/mesh_components";
 import type { SnapshotVersion } from "@ogw_front/utils/project_file/types";
-import { dataMigrations } from "@ogw_internal/stores/data/migrations";
+import { migrations } from "@ogw_internal/stores/data/migrations";
 import { useDataRegistration } from "@ogw_internal/stores/data/registration";
 
 // oxlint-disable-next-line max-lines-per-function
@@ -96,7 +96,7 @@ export const useDataStore = defineStore("data", () => {
     exportStores,
     importStores,
     snapshotVersion,
-    migrations: dataMigrations,
+    migrations,
     clear,
     formatedMeshComponents,
     refFormatedMeshComponents,

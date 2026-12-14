@@ -147,7 +147,7 @@ interface CameraSnapshot {
 }
 
 // Version 1 is the first versioned one: a legacy state is read as is
-const cameraSnapshotMigrations: Migrations = { 0: (state) => state };
+const migrations: Migrations = { 0: (state) => state };
 
 async function applySnapshot(snapshot: CameraSnapshot | undefined): Promise<void> {
   if (!snapshot) {
@@ -168,5 +168,5 @@ export {
   applyCameraOptions,
   centerCameraOnPosition,
 } from "./camera_helpers";
-export { applySnapshot, cameraSnapshotMigrations, useHybridViewerCamera };
+export { applySnapshot, migrations, useHybridViewerCamera };
 export type { CameraSnapshot };

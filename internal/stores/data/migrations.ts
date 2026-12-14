@@ -36,7 +36,7 @@ function dataFromLegacy(state: unknown): unknown {
 }
 
 // The migration of each version of the data snapshot, by the version it upgrades from
-const dataMigrations: Migrations = { 0: dataFromLegacy };
+const migrations: Migrations = { 0: dataFromLegacy };
 
-export { dataMigrations, savedRowSchema };
+export { migrations, savedRowSchema };
 export type { SavedRow };

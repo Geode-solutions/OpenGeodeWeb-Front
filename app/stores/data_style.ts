@@ -16,8 +16,8 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { SnapshotVersion } from "@ogw_front/utils/project_file/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
-import { dataStyleMigrations } from "@ogw_internal/stores/data_style/migrations";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
+import { migrations } from "@ogw_internal/stores/data_style/migrations";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyles } from "@ogw_internal/stores/data_style/styles";
 
@@ -190,7 +190,7 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
     exportStores,
     importStores,
     snapshotVersion,
-    migrations: dataStyleMigrations,
+    migrations,
     applyAllStylesFromState,
     ...dataStyleState,
     ...attributeTimeStepStyle,

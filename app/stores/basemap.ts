@@ -7,9 +7,6 @@ import { useGeoreferenced } from "./basemap_helpers/georeferenced.js";
 
 const REBUILD_DELAY_MILLISECONDS = 500;
 
-// Version 1 is the first versioned one: a legacy state is read as is
-const basemapMigrations: Migrations = { 0: (state) => state };
-
 // Apps opt in with `ogwFront.basemap` in their app.config.ts: without it, no map is built or offered
 function readBasemapOption(appConfig: ReturnType<typeof useAppConfig>): boolean {
   // The resolved type holds the layer's literal default (false): widen it to the config input type
@@ -19,6 +16,8 @@ function readBasemapOption(appConfig: ReturnType<typeof useAppConfig>): boolean 
 
 export const useBasemapStore = defineStore("basemap", () => {
   const snapshotVersion: SnapshotVersion = 1;
+  // Version 1 is the first versioned one: a legacy state is read as is
+  const migrations: Migrations = { 0: (state) => state };
   const appConfig = useAppConfig();
   const enabled = computed(() => readBasemapOption(appConfig));
   const georeferenced = useGeoreferenced();
@@ -68,7 +67,7 @@ export const useBasemapStore = defineStore("basemap", () => {
     exportStores,
     importStores,
     snapshotVersion,
-    migrations: basemapMigrations,
+    migrations,
   };
 });
 

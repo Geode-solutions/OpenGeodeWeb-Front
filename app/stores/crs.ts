@@ -5,12 +5,11 @@ import { useCrsRequests } from "./crs_helpers/requests.js";
 import { useGeographicList } from "./crs_helpers/geographic_list.js";
 import { useProjectCrsState } from "./crs_helpers/project_crs.js";
 
-// Version 1 is the first versioned one: a legacy state is read as is
-const crsMigrations: Migrations = { 0: (state) => state };
-
 // Session cache of the available CRS, the project CRS, and the channel the shared components use to ask the host app for a CRS edit
 export const useCrsStore = defineStore("crs", () => {
   const snapshotVersion: SnapshotVersion = 1;
+  // Version 1 is the first versioned one: a legacy state is read as is
+  const migrations: Migrations = { 0: (state) => state };
   const dataStore = useDataStore();
   const crsItems = computed<CrsItem[]>(() => dataStore.items);
   const { geographicList } = useGeographicList();
@@ -44,6 +43,6 @@ export const useCrsStore = defineStore("crs", () => {
     exportStores,
     importStores,
     snapshotVersion,
-    migrations: crsMigrations,
+    migrations,
   };
 });

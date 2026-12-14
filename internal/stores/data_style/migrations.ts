@@ -26,6 +26,6 @@ function dataStyleFromLegacy(state: unknown): unknown {
 }
 
 // The migration of each version of the styles snapshot, by the version it upgrades from
-const dataStyleMigrations: Migrations = { 0: dataStyleFromLegacy };
+const migrations: Migrations = { 0: dataStyleFromLegacy };
 
-export { dataStyleMigrations };
+export { migrations };
