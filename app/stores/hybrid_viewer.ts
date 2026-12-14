@@ -8,6 +8,11 @@ import {
   useHybridViewerCamera,
 } from "@ogw_internal/stores/hybrid_viewer/camera";
 import {
+  createGenericRenderWindow,
+  requireOpenGLRenderWindow,
+  useHybridViewerCore,
+} from "@ogw_internal/stores/hybrid_viewer/core";
+import {
   followViewerCamera,
   getCameraOptions,
 } from "@ogw_internal/stores/hybrid_viewer/camera_animation";
@@ -15,10 +20,6 @@ import {
   localBackgroundColor,
   useHybridViewerScene,
 } from "@ogw_internal/stores/hybrid_viewer/scene";
-import {
-  requireOpenGLRenderWindow,
-  useHybridViewerCore,
-} from "@ogw_internal/stores/hybrid_viewer/core";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { useHybridViewerBrightness } from "@ogw_internal/stores/hybrid_viewer/brightness";
@@ -26,8 +27,8 @@ import { useHybridViewerFilters } from "@ogw_internal/stores/hybrid_viewer/filte
 import { useHybridViewerHighlight } from "@ogw_internal/stores/hybrid_viewer/highlight";
 import { useHybridViewerRuler } from "@ogw_internal/stores/hybrid_viewer/ruler";
 import { useHybridViewerZoomBox } from "@ogw_internal/stores/hybrid_viewer/zoom_box";
-import { newInstance as vtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 
+import type { SnapshotVersion } from "@ogw_front/utils/project_file/types";
 import { Status } from "@ogw_front/utils/status";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -39,6 +40,7 @@ interface HybridViewerSnapshot {
 
 // oxlint-disable max-lines-per-function, max-statements
 export const useHybridViewerStore = defineStore("hybridViewer", () => {
+  const snapshotVersion: SnapshotVersion = 1;
   const viewerStore = useViewerStore();
   const { genericRenderWindow, status, is_moving, is_picking, remoteRender } =
     useHybridViewerCore();
@@ -70,7 +72,7 @@ export const useHybridViewerStore = defineStore("hybridViewer", () => {
       return;
     }
     status.value = Status.CREATING;
-    genericRenderWindow.value = vtkGenericRenderWindow({
+    genericRenderWindow.value = createGenericRenderWindow({
       background: localBackgroundColor(),
       listenWindowResize: false,
     });
@@ -133,7 +135,7 @@ export const useHybridViewerStore = defineStore("hybridViewer", () => {
     remoteRender,
     exportStores,
     importStores: applySnapshot,
-    snapshotVersion: 1,
+    snapshotVersion,
     migrations: cameraSnapshotMigrations,
     ...brightnessStore,
     ...sceneStore,

@@ -1,11 +1,21 @@
 import type { ViewStreamLike, vtkOpenGLRenderWindow } from "./vtk_types";
+import {
+  type vtkGenericRenderWindow as VtkGenericRenderWindow,
+  newInstance as newGenericRenderWindow,
+} from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 import { Status } from "@ogw_front/utils/status";
-import type { vtkGenericRenderWindow as VtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 interface GenericRenderWindowHolder {
   value?: VtkGenericRenderWindow;
+}
+
+type GenericRenderWindowOptions = NonNullable<Parameters<typeof newGenericRenderWindow>[0]>;
+
+// A new vtk.js generic render window, to be stored in the holder
+function createGenericRenderWindow(options: GenericRenderWindowOptions): VtkGenericRenderWindow {
+  return newGenericRenderWindow(options);
 }
 
 // `genericRenderWindow.value` is only ever read from these functions after the viewer has been initialized (see app/stores/hybrid_viewer.ts's initHybridViewer), so requireRenderWindow throwing on that path would indicate a real bug rather than an expected state.
@@ -69,5 +79,10 @@ const useHybridViewerCore = createSharedComposable(() => {
   };
 });
 
-export { requireOpenGLRenderWindow, requireRenderWindow, useHybridViewerCore };
+export {
+  createGenericRenderWindow,
+  requireOpenGLRenderWindow,
+  requireRenderWindow,
+  useHybridViewerCore,
+};
 export type { GenericRenderWindowHolder };

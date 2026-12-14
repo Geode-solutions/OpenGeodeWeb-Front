@@ -1,3 +1,4 @@
+import type { SnapshotVersion } from "@ogw_front/utils/project_file/types";
 import { defineStore } from "pinia";
 import { treeviewMigrations } from "@ogw_internal/stores/treeview/migrations";
 import { useTreeviewCollapse } from "@ogw_internal/stores/treeview/collapse";
@@ -12,6 +13,7 @@ import { useTreeviewViewSettings } from "@ogw_internal/stores/treeview/view_sett
 import { useTreeviewViews } from "@ogw_internal/stores/treeview/views";
 
 export const useTreeviewStore = defineStore("treeview", () => {
+  const snapshotVersion: SnapshotVersion = 1;
   const state = useTreeviewState();
   useTreeviewConfigPersistence(state);
   return {
@@ -24,7 +26,7 @@ export const useTreeviewStore = defineStore("treeview", () => {
     ...useTreeviewCollapse(state),
     ...useTreeviewModelViews(state),
     ...useTreeviewSnapshot(state),
-    snapshotVersion: 1,
+    snapshotVersion,
     migrations: treeviewMigrations,
   };
 });

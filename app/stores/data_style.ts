@@ -14,6 +14,7 @@ import {
 import { isImage, isMesh, isModel } from "@ogw_front/utils/viewer_object_type";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import type { SnapshotVersion } from "@ogw_front/utils/project_file/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { dataStyleMigrations } from "@ogw_internal/stores/data_style/migrations";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
@@ -34,6 +35,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 // oxlint-disable-next-line max-lines-per-function
 export const useDataStyleStore = defineStore("dataStyle", () => {
+  const snapshotVersion: SnapshotVersion = 1;
   const {
     dataStyleState,
     imageStyleStore,
@@ -187,7 +189,7 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
     setVisibility,
     exportStores,
     importStores,
-    snapshotVersion: 1,
+    snapshotVersion,
     migrations: dataStyleMigrations,
     applyAllStylesFromState,
     ...dataStyleState,
