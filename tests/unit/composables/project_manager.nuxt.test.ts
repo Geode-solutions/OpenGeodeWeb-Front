@@ -5,6 +5,7 @@
 
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { consola } from "consola";
 
 // Local imports
 import {
@@ -141,6 +142,17 @@ describe("projectManager composable (compact)", () => {
 
     verifyDataManagement(importMocks);
     verifyRemaining(importMocks);
+  });
+
+  test("loads a current project without warning about restored stores", async () => {
+    const warn = vi.spyOn(consola, "warn").mockReturnValue(undefined);
+    const file = await projectArchive(projectFile(storeSnapshots(snapshotMock)));
+
+    await importProject(file);
+
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("Stores not found"));
+
+    warn.mockRestore();
   });
 
   test("refuses a newer project without touching anything", async () => {

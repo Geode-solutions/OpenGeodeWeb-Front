@@ -64,9 +64,11 @@ async function exportProjectFile(
   };
 }
 
+// The stores of restoredIds were restored by the caller: neither imported nor missing
 async function importRegisteredStores(
   stores: readonly RegisterableStore[],
   snapshot: Record<StoreId, unknown> | undefined,
+  restoredIds: readonly StoreId[] = [],
 ): Promise<void> {
   if (!snapshot) {
     return;
@@ -76,10 +78,10 @@ async function importRegisteredStores(
 
   await Promise.all(
     stores.map(async (store: RegisterableStore) => {
-      if (!store.importStores) {
+      const storeId = store.$id;
+      if (!store.importStores || restoredIds.includes(storeId)) {
         return;
       }
-      const storeId = store.$id;
       if (snapshot[storeId] === undefined) {
         missingStoreIds.push(storeId);
         return;

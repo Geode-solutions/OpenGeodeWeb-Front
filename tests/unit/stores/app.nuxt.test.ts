@@ -173,6 +173,18 @@ describe("app store", () => {
         expect(working.importStores).toHaveBeenCalledWith({});
       });
 
+      test("skips the stores already restored", async () => {
+        const appStore = useAppStore();
+        const consola_warn_spy = vi.spyOn(consola, "warn").mockReturnValue(undefined);
+        const restored = { $id: "restored", importStores: vi.fn() };
+        appStore.registerStore(restored);
+
+        await appStore.importStores({ restored: {} }, ["restored"]);
+
+        expect(restored.importStores).not.toHaveBeenCalled();
+        expect(consola_warn_spy).not.toHaveBeenCalled();
+      });
+
       test("warn when store not found in snapshot", async () => {
         const appStore = useAppStore();
         const consola_warn_spy = vi.spyOn(consola, "warn").mockReturnValue(undefined);

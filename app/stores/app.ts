@@ -92,8 +92,11 @@ export const useAppStore = defineStore("app", () => {
     return project;
   }
 
-  async function importStores(snapshot: Record<StoreId, unknown> | undefined): Promise<void> {
-    await importRegisteredStores(stores, snapshot);
+  async function importStores(
+    snapshot: Record<StoreId, unknown> | undefined,
+    restoredIds: readonly StoreId[] = [],
+  ): Promise<void> {
+    await importRegisteredStores(stores, snapshot, restoredIds);
   }
 
   const {

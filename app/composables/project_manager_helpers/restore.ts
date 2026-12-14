@@ -50,14 +50,6 @@ function isChecked(stores: Record<StoreId, unknown>): stores is CheckedStores {
   return typeof stores === "object";
 }
 
-// The states of the other registered stores: the core ones would be imported twice
-function otherStores(stores: Record<StoreId, unknown>): Record<StoreId, unknown> {
-  const coreIds: readonly StoreId[] = CORE_STORE_IDS;
-  return Object.fromEntries(
-    Object.entries(stores).filter(([storeId]) => !coreIds.includes(storeId)),
-  );
-}
-
 // Loads a checked project into the (already reset) viewer and stores.
 async function restoreProject(project: CheckedProject): Promise<void> {
   const viewerStore = useViewerStore();
@@ -73,7 +65,8 @@ async function restoreProject(project: CheckedProject): Promise<void> {
   await importProjectToViewer(viewerStore.client);
   await restoreData(stores);
   await restoreViews(stores);
-  await appStore.importStores(otherStores(stores));
+  // The core stores are restored above: importing them twice would reset them
+  await appStore.importStores(stores, CORE_STORE_IDS);
 
   treeviewStore.finalizeImportSelection();
   treeviewStore.isImporting = false;
