@@ -26,6 +26,7 @@ import {
   projectArchive,
   projectFile,
   storeSnapshots,
+  unreadableFile,
 } from "@ogw_tests/unit/helpers/project_file";
 import {
   verifyBasemap,
@@ -172,8 +173,12 @@ describe("projectManager composable (compact)", () => {
 
   test.each([
     ["not a zip", undefined],
-    ["a zip without snapshot.json", { "other.json": "{}" }],
-    ["a snapshot.json that is not JSON", { "snapshot.json": "{" }],
+    ["a zip without snapshot.json", { "project.db": "" }],
+    ["a snapshot.json that is not JSON", { "snapshot.json": "{", "project.db": "" }],
+    [
+      "a zip with snapshot.json but no project.db",
+      { "snapshot.json": JSON.stringify(projectFile()) },
+    ],
   ])("refuses what is not a project: %s", async (_name, entries) => {
     const file = await notAProjectFile(entries);
 
@@ -189,6 +194,16 @@ describe("projectManager composable (compact)", () => {
     );
   });
 
+  test("lets an unreadable file's error through, untouched", async () => {
+    const error = new Error("disk");
+
+    await expect(importProject(unreadableFile(error))).rejects.toBe(error);
+
+    verifyProjectUntouched(importMocks);
+
+    expect(feedbackStoreMock.add_error).not.toHaveBeenCalled();
+  });
+
   test("carries inactive extension data through load and save", async () => {
     const extensions = { foo: fooExtension };
     const file = await projectArchive(projectFile(storeSnapshots(snapshotMock), extensions));
@@ -200,5 +215,18 @@ describe("projectManager composable (compact)", () => {
     expect(feedbackStoreMock.add_warning).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining('"foo"'),
     );
+  });
+
+  test("clears carried extension data when another project is loaded", async () => {
+    const withFoo = await projectArchive(
+      projectFile(storeSnapshots(snapshotMock), { foo: fooExtension }),
+    );
+    const withoutExtensions = await projectArchive(projectFile(storeSnapshots(snapshotMock)));
+
+    await importProject(withFoo);
+    await importProject(withoutExtensions);
+    await exportProject();
+
+    expect(exportedSnapshot()).toHaveProperty("extensions", {});
   });
 });

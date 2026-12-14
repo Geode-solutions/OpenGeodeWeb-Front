@@ -40,6 +40,6 @@ function legacyToProject(raw: unknown): ProjectFile {
 }
 
 // The migration of each project format, by the format it upgrades from
-const projectMigrations: Migrations = { 0: legacyToProject };
+const migrations: Migrations = { 0: legacyToProject };
 
-export { projectMigrations };
+export { migrations };

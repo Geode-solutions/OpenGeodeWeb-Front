@@ -1,6 +1,7 @@
 // Third party imports
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import JSZip from "jszip";
+import { vi } from "vitest";
 
 // Local imports
 import type { ExtensionId, StoreId } from "@ogw_front/types/identifiers";
@@ -103,9 +104,16 @@ async function notAProjectFile(entries?: Record<string, string>): Promise<File> 
   return file;
 }
 
-// A .vease archive whose snapshot.json is the given project
+// A .vease archive whose snapshot.json is the given project, beside its database
 async function projectArchive(project: unknown, name = "project.vease"): Promise<File> {
-  const file = await zipFile({ "snapshot.json": JSON.stringify(project) }, name);
+  const file = await zipFile({ "snapshot.json": JSON.stringify(project), "project.db": "" }, name);
+  return file;
+}
+
+// A .vease file that cannot be read: reading its content fails with the given error
+function unreadableFile(error: Error): File {
+  const file = new File([""], "project.vease");
+  vi.spyOn(file, "arrayBuffer").mockRejectedValue(error);
   return file;
 }
 
@@ -137,5 +145,6 @@ export {
   stepMigrations,
   storeOwner,
   storeSnapshots,
+  unreadableFile,
   zipFile,
 };

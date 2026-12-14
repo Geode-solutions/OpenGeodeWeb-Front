@@ -11,7 +11,7 @@ import {
 } from "@ogw_front/utils/project_file/types";
 import type { ExtensionId, StoreId } from "@ogw_front/types/identifiers";
 import { ProjectFileError } from "@ogw_front/utils/project_file/errors";
-import { projectMigrations } from "@ogw_front/utils/project_file/project_migrations";
+import { migrations } from "@ogw_front/utils/project_file/project_migrations";
 import { z } from "zod";
 
 const NOT_A_PROJECT = "Not a valid project file.";
@@ -41,7 +41,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 // The running app reads projects at the current format
 const projectOwner: VersionedStore = {
   snapshotVersion: PROJECT_VERSION,
-  migrations: projectMigrations,
+  migrations,
 };
 
 // Runs each step from the saved version up to the current one
