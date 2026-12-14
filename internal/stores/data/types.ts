@@ -1,3 +1,4 @@
+import type { CRS, DefaultCRS } from "@geode/opengeodeweb-back/schema_types";
 import type { CreationDate, DataName, LightViewable } from "@ogw_front/types/data";
 import type {
   DataIdentified,
@@ -5,7 +6,6 @@ import type {
   GeodeObjectTyped,
   ViewerObjectTyped,
 } from "@ogw_front/types/identifiers";
-import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { Count } from "@ogw_front/types/ui";
 import type { DataItem } from "@ogw_internal/database/tables/data";
 import type { ModelComponentInput } from "@ogw_internal/stores/data/model/types";
@@ -18,6 +18,8 @@ interface NewDataItem extends DataIdentified, GeodeIdentified, GeodeObjectTyped,
   is_viewable?: boolean;
   binary_light_viewable?: LightViewable;
   crs?: CRS;
+  // The CRS the data is shown in: for a wire or a well, the 3D one picks its trajectory
+  default_crs?: DefaultCRS;
   // Set on saved data: kept by the project snapshot
   created_at?: CreationDate;
   mesh_components?: ModelComponentInput[];

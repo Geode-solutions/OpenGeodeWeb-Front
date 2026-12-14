@@ -14,6 +14,7 @@ import { entryStyler } from "./entry_styler";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
+import { wireDisplayedCrsName } from "@ogw_front/utils/wire";
 
 interface RefineOptions {
   isInScene: (dataId: DataId) => boolean;
@@ -77,6 +78,8 @@ interface EntrySources {
   isModel: boolean;
   // The type of each component of a model, to style its part
   types: Record<ModelComponentId, ModelComponentType>;
+  // A wire or a well shown in a 3D CRS: its parts hold native 1D points, the 3D ones are in this CRS
+  crsName?: string;
 }
 
 // One light viewable per part (the stored detail of each model component, else the item's own),
@@ -87,13 +90,19 @@ async function entrySourcesOf(dataId: DataId): Promise<EntrySources> {
   if (!isViewable) {
     return { lightViewables: {}, hidden: new Set(), isModel: false, types: {} };
   }
-  const isModelItem = isModel(await dataStore.item(dataId));
+  const dataItem = await dataStore.item(dataId);
+  const isModelItem = isModel(dataItem);
   const [lightViewables, hidden, types] = await Promise.all([
     lightViewablesOf(dataId, isModelItem),
     entryStyler().hiddenComponentIds(dataId),
     componentTypesOf(dataId, isModelItem),
   ]);
-  return { lightViewables, hidden, isModel: isModelItem, types };
+  const sources: EntrySources = { lightViewables, hidden, isModel: isModelItem, types };
+  const crsName = wireDisplayedCrsName(dataItem);
+  if (crsName !== undefined) {
+    sources.crsName = crsName;
+  }
+  return sources;
 }
 
 // Asks the back for the simplified light viewable, stores it and rebuilds the scene actor

@@ -2,10 +2,13 @@ import type { ComputedRef, Ref } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_internal/database/tables/data";
 import type { DataName } from "@ogw_front/types/data";
+import { dataDb } from "@ogw_internal/database/accessors.js";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+import { wireDisplayedCrsName } from "@ogw_front/utils/wire";
 
 const viewerGenericSchemas = viewer_schemas.opengeodeweb_viewer.generic;
+const dataTable = dataDb();
 
 // Ids the viewer holds a pipeline for: an item is stored before it is registered, and non viewable items never are
 function useDataRegistration(items: Readonly<Ref<DataItem[]>>): {
@@ -32,6 +35,14 @@ function useDataRegistration(items: Readonly<Ref<DataItem[]>>): {
       params: { id: dataId, name },
       timeout: 0,
     });
+    // Each register builds a new pipeline: the displayed CRS is set again, on import or reload
+    const crsName = wireDisplayedCrsName(await dataTable.get(dataId));
+    if (crsName !== undefined) {
+      await viewerStore.request({
+        schema: viewer_schemas.opengeodeweb_viewer.model.display_crs,
+        params: { id: dataId, crs_name: crsName },
+      });
+    }
     registeredIds.add(dataId);
     return result;
   }

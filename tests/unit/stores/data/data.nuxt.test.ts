@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
 import { component } from "@ogw_tests/unit/helpers/data_store";
+import { getDefaultStyle } from "@ogw_front/utils/default_styles";
 import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -50,6 +51,31 @@ describe("useDataStore - collections", () => {
     const stored = await dataStore.item(dataId);
 
     expect(stored.crs).toStrictEqual(crs);
+  });
+
+  test("addItem stores default_crs", async () => {
+    const dataStore = useDataStore();
+    const dataId = "c".repeat(DATA_ID_LENGTH);
+    const defaultCrs = { name: "position_3D", dimension: 3 };
+    await dataStore.addItem({
+      data_id: dataId,
+      geode_id: "01a08187-2c4c-7e64-85c5-52c3439f0628",
+      name: "well",
+      viewer_object_type: "model" as const,
+      geode_object_type: "Well",
+      default_crs: defaultCrs,
+    });
+    const stored = await dataStore.item(dataId);
+
+    expect(stored.default_crs).toStrictEqual(defaultCrs);
+  });
+
+  test.each(["Wire", "Well"] as const)("%s default style has corners and lines only", (type) => {
+    const style = getDefaultStyle(type);
+
+    expect(style).toHaveProperty("corners");
+    expect(style).toHaveProperty("lines");
+    expect(style).not.toHaveProperty("surfaces");
   });
 
   test("getComponentRelations returns the boundaries and internals of a component", async () => {

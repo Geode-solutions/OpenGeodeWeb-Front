@@ -12,6 +12,8 @@ const modelMenus: MenusByObjectType = {
   ImplicitStructuralModel: Model_menu,
   Section: Model_menu,
   StructuralModel: Model_menu,
+  Well: Model_menu,
+  Wire: Model_menu,
 };
 
 // A component or component type menu only offers what its mesh type has.

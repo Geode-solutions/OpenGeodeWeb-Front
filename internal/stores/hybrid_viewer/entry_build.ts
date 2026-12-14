@@ -12,20 +12,36 @@ import type { LightViewable } from "@ogw_front/types/data";
 import { OPAQUE_WHITE } from "@ogw_front/utils/rgb";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { base64ToArrayBuffer } from "./base64";
+import { crsPointsArrayName } from "@ogw_front/utils/wire";
 import { entryStyler } from "./entry_styler";
 import { newHybridEntry } from "./parts";
 import type vtkPolyData from "@kitware/vtk.js/Common/DataModel/PolyData";
 import { newInstance as vtkXMLPolyDataReader } from "@kitware/vtk.js/IO/XML/XMLPolyDataReader";
 
+// A wire or a well piece holds native 1D points: its points become those of the CRS, when it has them.
+// Its bounding box is already in 3D and has no such array
+function applyCrsPoints(polydata: vtkPolyData, crsName: string): void {
+  const crsPoints = polydata.getPointData().getArrayByName(crsPointsArrayName(crsName));
+  if (!crsPoints) {
+    return;
+  }
+  polydata.getPoints().setData(crsPoints.getData(), crsPoints.getNumberOfComponents());
+  polydata.modified();
+}
+
 function createHybridPart(
   binaryLightViewable: LightViewable,
   color: ColorRGBA,
   componentVisible: boolean,
+  crsName?: string,
 ): HybridPart {
   const reader = vtkXMLPolyDataReader();
   reader.parseAsArrayBuffer(base64ToArrayBuffer(binaryLightViewable));
   // oxlint-disable-next-line no-unsafe-type-assertion -- vtk.js's algorithm interface types getOutputData as `any`; this reader always produces polydata.
   const polydata = reader.getOutputData(0) as unknown as vtkPolyData;
+  if (crsName !== undefined) {
+    applyCrsPoints(polydata, crsName);
+  }
   return { polydata, componentVisible, color };
 }
 
@@ -54,6 +70,7 @@ function createHybridEntry(
       lightViewable,
       colors[partId] ?? OPAQUE_WHITE,
       !sources.hidden.has(partId),
+      sources.crsName,
     );
   }
   const entry = newHybridEntry(parts, modelVisible, explodedBounds);

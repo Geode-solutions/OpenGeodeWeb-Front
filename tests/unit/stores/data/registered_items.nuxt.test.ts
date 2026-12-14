@@ -1,13 +1,18 @@
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local imports
+import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
 import { addItems, registeredIds } from "@ogw_tests/unit/helpers/data_store";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
-import { useDataStore } from "@ogw_front/stores/data";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 vi.setConfig({ testTimeout: 10_000 });
+
+function sentSchemas(): unknown[] {
+  return vi.mocked(useViewerStore().request).mock.calls.map(([request]) => request.schema);
+}
 
 describe("useDataStore - collections", () => {
   setupActivePinia();
@@ -57,6 +62,54 @@ describe("useDataStore - collections", () => {
       await dataStore.clear();
 
       expect(dataStore.isRegistered("registered")).toBe(false);
+    });
+  });
+
+  describe("displayed CRS", () => {
+    const WELL_ID = "well";
+
+    function wellItem(overrides: Partial<NewDataItem>): NewDataItem {
+      return {
+        data_id: WELL_ID,
+        geode_id: WELL_ID,
+        name: WELL_ID,
+        viewer_object_type: "model",
+        geode_object_type: "Well",
+        ...overrides,
+      };
+    }
+
+    beforeEach(() => {
+      const viewerStore = useViewerStore();
+      viewerStore.request = mockAs<typeof viewerStore.request>(vi.fn().mockResolvedValue({}));
+    });
+
+    test("a well with a 3D default CRS is shown in it once registered", async () => {
+      const dataStore = useDataStore();
+      await dataStore.addItem(wellItem({ default_crs: { name: "position_3D", dimension: 3 } }));
+
+      await dataStore.registerObject(WELL_ID, WELL_ID);
+
+      expect(sentSchemas()).toStrictEqual([
+        viewer_schemas.opengeodeweb_viewer.generic.register,
+        viewer_schemas.opengeodeweb_viewer.model.display_crs,
+      ]);
+      expect(vi.mocked(useViewerStore().request).mock.calls[1]?.[0].params).toStrictEqual({
+        id: WELL_ID,
+        crs_name: "position_3D",
+      });
+    });
+
+    test.each<Partial<NewDataItem>>([
+      { default_crs: { name: "measured_depth", dimension: 1 } },
+      { geode_object_type: "Section", default_crs: { name: "position_3D", dimension: 3 } },
+    ])("%o is only registered", async (overrides) => {
+      const dataStore = useDataStore();
+      await dataStore.addItem(wellItem(overrides));
+
+      await dataStore.registerObject(WELL_ID, WELL_ID);
+
+      expect(sentSchemas()).toStrictEqual([viewer_schemas.opengeodeweb_viewer.generic.register]);
     });
   });
 });

@@ -1,3 +1,4 @@
+import type { CRS, DefaultCRS } from "@geode/opengeodeweb-back/schema_types";
 import type { CreationDate, DataName } from "@ogw_front/types/data";
 import type {
   DataIdentified,
@@ -5,7 +6,6 @@ import type {
   GeodeObjectTyped,
   ViewerObjectTyped,
 } from "@ogw_front/types/identifiers";
-import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { TableDefinition } from "./table_definition";
 
 interface DataItem extends DataIdentified, GeodeIdentified, GeodeObjectTyped, ViewerObjectTyped {
@@ -14,6 +14,8 @@ interface DataItem extends DataIdentified, GeodeIdentified, GeodeObjectTyped, Vi
   created_at: CreationDate;
   is_viewable?: boolean;
   crs?: CRS;
+  // The CRS the data is shown in: for a wire or a well, the 3D one picks its trajectory
+  default_crs?: DefaultCRS;
 }
 
 const dataTable: TableDefinition = {
