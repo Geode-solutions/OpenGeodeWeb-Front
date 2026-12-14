@@ -17,15 +17,31 @@ import {
 } from "@ogw_tests/unit/helpers/project_manager_mocks";
 import { exportProject, importProject } from "@ogw_front/composables/project_manager";
 import {
+  exportedSnapshot,
+  registerCoreStoreMocks,
+} from "@ogw_tests/unit/helpers/project_manager_app";
+import {
+  notAProjectFile,
+  projectArchive,
+  projectFile,
+  storeSnapshots,
+} from "@ogw_tests/unit/helpers/project_file";
+import {
   verifyBasemap,
   verifyDataManagement,
+  verifyProjectUntouched,
   verifyRemaining,
   verifyStoreImports,
   verifyViewerCalls,
 } from "@ogw_tests/unit/helpers/project_import";
+import { NOT_A_PROJECT } from "@ogw_front/utils/project_file/check";
 import backSchemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-
 import { setupActivePinia } from "@ogw_tests/utils";
+import { snapshotMock } from "@ogw_tests/unit/helpers/project_manager_snapshot";
+
+const NEWER_PROJECT =
+  "This project was saved by a newer version of the app (project format 2); this app supports up to 1.";
+const fooExtension = { version: "1.0.0", stores: { store: { version: 1, state: { key: 1 } } } };
 
 vi.mock(import("@ogw_internal/utils/viewer_call") as Promise<unknown>, async () => {
   const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
@@ -74,40 +90,36 @@ vi.mock(import("@ogw_front/stores/crs") as Promise<unknown>, async () => {
   const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
   return replacement;
 });
-vi.mock(import("@ogw_front/stores/app") as Promise<unknown>, async () => {
-  const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
-  return replacement;
-});
-
-vi.stubGlobal("useAppStore", () => ({
-  exportStores: vi.fn(() => ({ projectName: "mockedProject" })),
-}));
-
 stubNavigatorLockProxy();
 
 describe("projectManager composable (compact)", () => {
   beforeEach(() => {
     setupActivePinia();
     clearProjectMocks();
+    registerCoreStoreMocks();
   });
 
-  test("exportProject", async () => {
+  test("exports the envelope", async () => {
     const { default: fileDownload } = await import("js-file-download");
 
     await exportProject();
 
     expect(backStoreMock.request).toHaveBeenCalledWith({
       schema: backSchemas.opengeodeweb_back.export_project,
-      params: { snapshot: { projectName: "mockedProject" }, filename: "project.vease" },
+      // oxlint-disable-next-line no-unsafe-assignment -- expect.objectContaining is untyped by design, this is a vitest matcher not a real body.
+      params: expect.objectContaining({ filename: "project.vease" }),
+    });
+    expect(exportedSnapshot()).toMatchObject({
+      projectVersion: 1,
+      stores: { data: { version: 1, state: snapshotMock.data } },
+      extensions: {},
     });
     expect(fileDownload).toHaveBeenCalledWith(exportProjectBlob, "project.vease");
     expect(feedbackStoreMock.add_success).toHaveBeenCalledWith("Project exported successfully");
   });
 
-  test("importProjectFile with snapshot - Viewer and Stores", async () => {
-    const file = new File(['{"dataBase":{"db":{}}}'], "project.vease", {
-      type: "application/json",
-    });
+  test("loads a current project - Viewer and Stores", async () => {
+    const file = await projectArchive(projectFile(storeSnapshots(snapshotMock)));
 
     await importProject(file);
 
@@ -122,14 +134,59 @@ describe("projectManager composable (compact)", () => {
     verifyBasemap(importMocks);
   });
 
-  test("importProjectFile with snapshot - Data and Rendering", async () => {
-    const file = new File(['{"dataBase":{"db":{}}}'], "project.vease", {
-      type: "application/json",
-    });
+  test("loads a current project - Data and Rendering", async () => {
+    const file = await projectArchive(projectFile(storeSnapshots(snapshotMock)));
 
     await importProject(file);
 
     verifyDataManagement(importMocks);
     verifyRemaining(importMocks);
+  });
+
+  test("refuses a newer project without touching anything", async () => {
+    const file = await projectArchive(projectFile(storeSnapshots(snapshotMock), {}, 2));
+
+    await expect(importProject(file)).rejects.toThrow(NEWER_PROJECT);
+
+    verifyProjectUntouched(importMocks);
+
+    expect(feedbackStoreMock.add_error).toHaveBeenCalledWith(
+      0,
+      "",
+      "Project import",
+      NEWER_PROJECT,
+    );
+  });
+
+  test.each([
+    ["not a zip", undefined],
+    ["a zip without snapshot.json", { "other.json": "{}" }],
+    ["a snapshot.json that is not JSON", { "snapshot.json": "{" }],
+  ])("refuses what is not a project: %s", async (_name, entries) => {
+    const file = await notAProjectFile(entries);
+
+    await expect(importProject(file)).rejects.toThrow(NOT_A_PROJECT);
+
+    verifyProjectUntouched(importMocks);
+
+    expect(feedbackStoreMock.add_error).toHaveBeenCalledWith(
+      0,
+      "",
+      "Project import",
+      NOT_A_PROJECT,
+    );
+  });
+
+  test("carries inactive extension data through load and save", async () => {
+    const extensions = { foo: fooExtension };
+    const file = await projectArchive(projectFile(storeSnapshots(snapshotMock), extensions));
+
+    await importProject(file);
+    await exportProject();
+
+    expect(exportedSnapshot()).toHaveProperty("extensions", extensions);
+    expect(feedbackStoreMock.add_warning).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('"foo"'),
+    );
   });
 });

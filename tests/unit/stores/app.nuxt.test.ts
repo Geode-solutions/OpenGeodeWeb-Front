@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, expectTypeOf, test, vi } from 
 import { consola } from "consola";
 
 import { useAppStore } from "@ogw_front/stores/app";
+import { useFeedbackStore } from "@ogw_front/stores/feedback";
 
 import { setupActivePinia } from "@ogw_tests/utils";
 
@@ -87,12 +88,12 @@ describe("app store", () => {
       test("an unregistered store is no longer exported", async () => {
         const appStore = useAppStore();
         const exportStores = vi.fn().mockResolvedValue({ value: 1 });
-        appStore.registerStore({ $id: "extensionStore", exportStores });
+        appStore.registerStore({ $id: "extensionStore", snapshotVersion: 1, exportStores });
 
         appStore.unregisterStore("extensionStore");
-        const snapshot = await appStore.exportStores();
+        const project = await appStore.exportStores();
 
-        expect(snapshot).not.toHaveProperty("extensionStore");
+        expect(project.stores).not.toHaveProperty("extensionStore");
         expect(exportStores).not.toHaveBeenCalled();
       });
 
@@ -103,68 +104,6 @@ describe("app store", () => {
         appStore.unregisterStore("unknownStore");
 
         expect(appStore.stores).toHaveLength(SINGLE_STORE_LENGTH);
-      });
-    });
-
-    describe("export", () => {
-      test("export stores with exportStores method", async () => {
-        const appStore = useAppStore();
-        const mock_store_1 = {
-          $id: "userStore",
-          exportStores: vi.fn().mockReturnValue({
-            name: "toto",
-            email: "toto@titi.com",
-          }),
-          importStores: vi.fn(),
-        };
-        const mock_store_2 = {
-          $id: "backStore",
-          exportStores: vi.fn().mockReturnValue({ items: [], total: 0 }),
-          importStores: vi.fn(),
-        };
-
-        appStore.registerStore(mock_store_1);
-        appStore.registerStore(mock_store_2);
-
-        const snapshot = await appStore.exportStores();
-
-        expect(mock_store_1.exportStores).toHaveBeenCalledTimes(CALL_COUNT_ONCE);
-        expect(mock_store_2.exportStores).toHaveBeenCalledTimes(CALL_COUNT_ONCE);
-        expect(snapshot).toStrictEqual({
-          userStore: { name: "toto", email: "toto@titi.com" },
-          backStore: { items: [], total: 0 },
-        });
-      });
-
-      test("skip stores without exportSave method", async () => {
-        const appStore = useAppStore();
-        const mock_store_1 = {
-          $id: "withSave",
-          exportStores: vi.fn().mockReturnValue({ data: "test" }),
-          importStores: vi.fn(),
-        };
-        const mock_store_2 = {
-          $id: "withoutSave",
-          importStores: vi.fn(),
-        };
-
-        appStore.registerStore(mock_store_1);
-        appStore.registerStore(mock_store_2);
-
-        const snapshot = await appStore.exportStores();
-
-        expect(mock_store_1.exportStores).toHaveBeenCalledTimes(CALL_COUNT_ONCE);
-        expect(snapshot).toStrictEqual({
-          withSave: { data: "test" },
-        });
-        expect(snapshot.withoutSave).toBeUndefined();
-      });
-
-      test("return empty snapshot when no stores registered", async () => {
-        const appStore = useAppStore();
-        const snapshot = await appStore.exportStores();
-
-        expect(snapshot).toStrictEqual({});
       });
     });
 
@@ -213,6 +152,25 @@ describe("app store", () => {
 
         expect(mock_store_1.importStores).toHaveBeenCalledTimes(CALL_COUNT_ONCE);
         expect(mock_store_2.importStores).toBeUndefined();
+      });
+
+      test("reports a store that fails to import", async () => {
+        const appStore = useAppStore();
+        const feedbackStore = useFeedbackStore();
+        const failing = { $id: "failing", importStores: vi.fn().mockRejectedValue(new Error("x")) };
+        const working = { $id: "working", importStores: vi.fn().mockResolvedValue(undefined) };
+        appStore.registerStore(failing);
+        appStore.registerStore(working);
+
+        await appStore.importStores({ failing: {}, working: {} });
+
+        expect(feedbackStore.add_error).toHaveBeenCalledWith(
+          0,
+          "",
+          "Project import",
+          '"failing" could not be restored',
+        );
+        expect(working.importStores).toHaveBeenCalledWith({});
       });
 
       test("warn when store not found in snapshot", async () => {

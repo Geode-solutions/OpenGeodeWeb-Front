@@ -1,7 +1,12 @@
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import fileDownload from "js-file-download";
 
-import type { ProjectSnapshot } from "@ogw_front/composables/project_manager_helpers/types";
+import {
+  projectFileName,
+  readProjectFile,
+} from "@ogw_front/composables/project_manager_helpers/read";
+import type { CheckedProject } from "@ogw_front/utils/project_file/types";
+import { ProjectFileError } from "@ogw_front/utils/project_file/errors";
 import { resetProject } from "@ogw_front/composables/project_manager_helpers/reset";
 import { restoreProject } from "@ogw_front/composables/project_manager_helpers/restore";
 import { useAppStore } from "@ogw_front/stores/app";
@@ -22,26 +27,39 @@ async function exportProject(): Promise<{ result: Blob }> {
   return { result };
 }
 
-async function importProject(file: File): Promise<void> {
+// Loads a checked project in place of the open one
+async function loadProject(file: File, project: CheckedProject): Promise<void> {
+  const appStore = useAppStore();
   const backStore = useBackStore();
+  const feedbackStore = useFeedbackStore();
 
   await resetProject();
 
   const importProjectSchema = back_schemas.opengeodeweb_back.import_project;
   const form = new FormData();
-  const originalFileName = file.name.length > 0 ? file.name : "project.vease";
-  if (!originalFileName.toLowerCase().endsWith(".vease")) {
-    throw new Error("Uploaded file must be a .vease");
+  form.append("file", file, projectFileName(file));
+  await backStore.request({ schema: importProjectSchema, params: form });
+
+  appStore.setCarriedExtensions(project.carried);
+  await restoreProject(project);
+
+  for (const warning of project.warnings) {
+    feedbackStore.add_warning(warning);
   }
-  form.append("file", file, originalFileName);
-
-  const result = await backStore.request({ schema: importProjectSchema, params: form });
-  const snapshot: ProjectSnapshot = result.snapshot;
-
-  await restoreProject(snapshot);
-
-  const feedbackStore = useFeedbackStore();
   feedbackStore.add_success("Project imported successfully");
 }
 
-export { exportProject, importProject };
+// Reads then loads a project: a file this app cannot open leaves the open project as is
+async function importProject(file: File): Promise<void> {
+  try {
+    const project = await readProjectFile(file);
+    await loadProject(file, project);
+  } catch (error) {
+    if (error instanceof ProjectFileError) {
+      useFeedbackStore().add_error(0, "", "Project import", error.message);
+    }
+    throw error;
+  }
+}
+
+export { exportProject, importProject, loadProject };

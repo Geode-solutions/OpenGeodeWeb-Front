@@ -14,8 +14,9 @@ interface ProjectImportMocks {
     hybridViewer: unknown;
   };
   viewerCall: MockInstance;
-  viewerStore: { ws_connect: MockInstance };
-  treeviewStore: { importStores: MockInstance; addItem: MockInstance };
+  viewerStore: { ws_connect: MockInstance; request: MockInstance };
+  backStore: { request: MockInstance };
+  treeviewStore: { clear: MockInstance; importStores: MockInstance; addItem: MockInstance };
   dataStore: { importStores: MockInstance; registerObject: MockInstance; addItem: MockInstance };
   dataStyleStore: {
     importStores: MockInstance;
@@ -31,7 +32,8 @@ interface ProjectImportMocks {
     remoteRender: MockInstance;
   };
   basemapStore: { reset: MockInstance; importStores: MockInstance };
-  feedbackStore: { add_success: MockInstance };
+  crsStore: { reset: MockInstance; importStores: MockInstance };
+  feedbackStore: { add_success: MockInstance; add_error: MockInstance };
 }
 
 function verifyViewerCalls(mocks: ProjectImportMocks): void {
@@ -84,11 +86,46 @@ function verifyRemaining(mocks: ProjectImportMocks): void {
   expect(feedbackStore.add_success).toHaveBeenCalledWith("Project imported successfully");
 }
 
+// The open project was not reset
+function verifyNotReset(mocks: ProjectImportMocks): void {
+  expect(mocks.viewerStore.ws_connect).not.toHaveBeenCalled();
+  expect(mocks.viewerStore.request).not.toHaveBeenCalled();
+  expect(mocks.treeviewStore.clear).not.toHaveBeenCalled();
+  expect(mocks.basemapStore.reset).not.toHaveBeenCalled();
+  expect(mocks.crsStore.reset).not.toHaveBeenCalled();
+}
+
+// Nothing was uploaded nor restored
+function verifyNotRestored(mocks: ProjectImportMocks): void {
+  expect(mocks.backStore.request).not.toHaveBeenCalled();
+
+  const importers = [
+    mocks.treeviewStore.importStores,
+    mocks.dataStore.importStores,
+    mocks.dataStyleStore.importStores,
+    mocks.hybridViewerStore.importStores,
+    mocks.basemapStore.importStores,
+    mocks.crsStore.importStores,
+  ];
+  for (const importer of importers) {
+    expect(importer).not.toHaveBeenCalled();
+  }
+
+  expect(mocks.feedbackStore.add_success).not.toHaveBeenCalled();
+}
+
+// A refused project leaves the open one as is: no reset, no upload, no store restored
+function verifyProjectUntouched(mocks: ProjectImportMocks): void {
+  verifyNotReset(mocks);
+  verifyNotRestored(mocks);
+}
+
 export {
   VIEWER_CALL_COUNT,
   Z_SCALE,
   verifyBasemap,
   verifyDataManagement,
+  verifyProjectUntouched,
   verifyRemaining,
   verifyStoreImports,
   verifyViewerCalls,

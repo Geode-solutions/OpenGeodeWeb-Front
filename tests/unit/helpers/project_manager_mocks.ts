@@ -2,6 +2,7 @@
 // Third party imports
 import backSchemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { vi } from "vitest";
+import { z } from "zod";
 
 // Local imports
 import type { ProjectImportMocks } from "@ogw_tests/unit/helpers/project_import";
@@ -11,7 +12,7 @@ import { snapshotMock } from "@ogw_tests/unit/helpers/project_manager_snapshot";
 const exportProjectBlob = new Blob(["veasecontent"], { type: "application/octet-stream" });
 
 const backStoreMock = {
-  request: vi.fn(async ({ schema }: { schema: { $id: string } }) => {
+  request: vi.fn(async ({ schema }: { schema: { $id: string }; params?: unknown }) => {
     await Promise.resolve();
     if (schema.$id === backSchemas.opengeodeweb_back.export_project.$id) {
       return exportProjectBlob;
@@ -27,7 +28,11 @@ const viewerStoreMock = {
   base_url: vi.fn(() => ""),
   request: vi.fn().mockResolvedValue(undefined),
 };
+// The core stores save their part of snapshotMock, at version 1
 const treeviewStoreMock = {
+  $id: "treeview",
+  snapshotVersion: 1,
+  exportStores: vi.fn().mockResolvedValue(snapshotMock.treeview),
   clear: vi.fn(),
   importStores: vi.fn().mockResolvedValue(undefined),
   finalizeImportSelection: vi.fn(),
@@ -38,6 +43,9 @@ const treeviewStoreMock = {
   }),
 };
 const dataStoreMock = {
+  $id: "data",
+  snapshotVersion: 1,
+  exportStores: vi.fn().mockResolvedValue(snapshotMock.data),
   clear: vi.fn(),
   registerObject: vi.fn().mockResolvedValue(undefined),
   addItem: vi.fn().mockResolvedValue(undefined),
@@ -46,35 +54,47 @@ const dataStoreMock = {
   fetchIsViewable: vi.fn().mockResolvedValue(true),
 };
 const dataStyleStoreMock = {
+  $id: "dataStyle",
+  snapshotVersion: 1,
+  exportStores: vi.fn().mockResolvedValue(snapshotMock.dataStyle),
   importStores: vi.fn().mockResolvedValue(undefined),
   applyAllStylesFromState: vi.fn().mockResolvedValue(undefined),
   addDataStyle: vi.fn().mockResolvedValue(undefined),
   applyDefaultStyle: vi.fn().mockResolvedValue(undefined),
 };
 const basemapStoreMock = {
+  $id: "basemap",
+  snapshotVersion: 1,
+  exportStores: vi.fn().mockResolvedValue(snapshotMock.basemap),
   reset: vi.fn(),
   importStores: vi.fn().mockResolvedValue(undefined),
 };
 const feedbackStoreMock = {
   add_success: vi.fn(),
+  add_warning: vi.fn(),
   add_error: vi.fn(),
 };
 
 const viewerCallMock = vi.fn().mockResolvedValue(undefined);
 
-interface HybridViewerSnapshot {
-  zScale?: number;
-  camera_options?: Record<string, unknown>;
-}
+// What the hybrid viewer mock reads of a snapshot
+const hybridViewerSnapshotSchema = z.object({
+  zScale: z.number().optional(),
+  camera_options: z.record(z.string(), z.unknown()).optional(),
+});
 
 const hybridViewerStoreMock = {
+  $id: "hybridViewer",
+  snapshotVersion: 1,
+  exportStores: vi.fn().mockResolvedValue(snapshotMock.hybridViewer),
   clear: vi.fn(),
   initHybridViewer: vi.fn().mockResolvedValue(undefined),
-  importStores: vi.fn((snapshot?: HybridViewerSnapshot) => {
-    if (snapshot?.zScale !== undefined) {
+  importStores: vi.fn((saved: unknown) => {
+    const snapshot = hybridViewerSnapshotSchema.parse(saved ?? {});
+    if (snapshot.zScale !== undefined) {
       hybridViewerStoreMock.setZScaling(snapshot.zScale);
     }
-    if (snapshot?.camera_options) {
+    if (snapshot.camera_options) {
       viewerCallMock({
         schema: { $id: "opengeodeweb_viewer.viewer.update_camera" },
         params: { camera_options: snapshot.camera_options },
@@ -88,11 +108,11 @@ const hybridViewerStoreMock = {
 };
 
 const crsStoreMock = {
+  $id: "crs",
+  snapshotVersion: 1,
+  exportStores: vi.fn().mockResolvedValue(snapshotMock.crs),
   reset: vi.fn(),
   importStores: vi.fn(),
-};
-const appStoreMock = {
-  exportStores: vi.fn(() => ({ projectName: "mockedProject" })),
 };
 
 const importMocks: ProjectImportMocks = {
@@ -104,13 +124,14 @@ const importMocks: ProjectImportMocks = {
   dataStyleStore: dataStyleStoreMock,
   hybridViewerStore: hybridViewerStoreMock,
   basemapStore: basemapStoreMock,
+  crsStore: crsStoreMock,
+  backStore: backStoreMock,
   feedbackStore: feedbackStoreMock,
 };
 
 // Clears the calls of every store mock between tests
 function clearProjectMocks(): void {
-  // oxlint-disable-next-line eslint/id-length -- mirrors the real ofetch/vitest API field name (`ok`/`fn`)
-  const storesList: Record<string, ReturnType<typeof vi.fn>>[] = [
+  const storesList: Record<string, unknown>[] = [
     backStoreMock,
     viewerStoreMock,
     treeviewStoreMock,
@@ -124,7 +145,7 @@ function clearProjectMocks(): void {
   for (const store of storesList) {
     const values = Object.values(store);
     for (const value of values) {
-      if (typeof value === "function" && typeof value.mockClear === "function") {
+      if (vi.isMockFunction(value)) {
         value.mockClear();
       }
     }
@@ -154,7 +175,6 @@ function stubNavigatorLockProxy(): void {
 }
 
 export {
-  appStoreMock,
   backStoreMock,
   basemapStoreMock,
   clearProjectMocks,

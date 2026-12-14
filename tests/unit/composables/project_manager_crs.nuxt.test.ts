@@ -12,7 +12,9 @@ import {
   dataStoreMock,
   stubNavigatorLockProxy,
 } from "@ogw_tests/unit/helpers/project_manager_mocks";
+import { projectArchive, projectFile, storeSnapshots } from "@ogw_tests/unit/helpers/project_file";
 import { importProject } from "@ogw_front/composables/project_manager";
+import { registerCoreStoreMocks } from "@ogw_tests/unit/helpers/project_manager_app";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { snapshotMock } from "@ogw_tests/unit/helpers/project_manager_snapshot";
 
@@ -63,27 +65,17 @@ vi.mock(import("@ogw_front/stores/crs") as Promise<unknown>, async () => {
   const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
   return replacement;
 });
-vi.mock(import("@ogw_front/stores/app") as Promise<unknown>, async () => {
-  const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
-  return replacement;
-});
-
-vi.stubGlobal("useAppStore", () => ({
-  exportStores: vi.fn(() => ({ projectName: "mockedProject" })),
-}));
-
 stubNavigatorLockProxy();
 
 describe("projectManager composable crs", () => {
   beforeEach(() => {
     setupActivePinia();
     clearProjectMocks();
+    registerCoreStoreMocks();
   });
 
   test("importProjectFile restores the project crs once the data are imported", async () => {
-    const file = new File(['{"dataBase":{"db":{}}}'], "project.vease", {
-      type: "application/json",
-    });
+    const file = await projectArchive(projectFile(storeSnapshots(snapshotMock)));
 
     await importProject(file);
 

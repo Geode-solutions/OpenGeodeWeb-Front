@@ -144,4 +144,4 @@ function checkProject(raw: unknown, owners: ProjectOwners): CheckedProject {
   return { stores, extensions, carried, warnings };
 }
 
-export { checkProject };
+export { NOT_A_PROJECT, checkProject };

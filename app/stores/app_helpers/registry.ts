@@ -1,6 +1,14 @@
-import type { Migrations, SnapshotVersion } from "@ogw_front/utils/project_file/types";
-import type { StoreId } from "@ogw_front/types/identifiers";
+import type { ExtensionId, StoreId } from "@ogw_front/types/identifiers";
+import {
+  type ExtensionSnapshot,
+  type Migrations,
+  PROJECT_VERSION,
+  type ProjectFile,
+  type SnapshotVersion,
+  type StoreSnapshot,
+} from "@ogw_front/utils/project_file/types";
 import { consola } from "consola";
+import { useFeedbackStore } from "@ogw_front/stores/feedback";
 
 interface RegisterableStore {
   $id: StoreId;
@@ -18,23 +26,42 @@ interface RegisterableStore {
 async function exportRegisteredStores(
   stores: readonly RegisterableStore[],
   params: Record<string, unknown> = {},
-): Promise<Record<StoreId, unknown>> {
-  const snapshot: Record<StoreId, unknown> = {};
+): Promise<Record<StoreId, StoreSnapshot>> {
+  const snapshot: Record<StoreId, StoreSnapshot> = {};
 
   await Promise.all(
     stores.map(async (store: RegisterableStore) => {
-      if (!store.exportStores) {
+      // A store without a version could not be read back: it is not saved
+      const version = store.snapshotVersion;
+      if (!store.exportStores || version === undefined) {
         return;
       }
       const storeId = store.$id;
       try {
-        snapshot[storeId] = await store.exportStores(params);
+        const state = await store.exportStores(params);
+        snapshot[storeId] = { version, state };
       } catch {
         // Ignore stores that fail to export; other stores still complete independently.
       }
     }),
   );
   return snapshot;
+}
+
+// The whole project file: the registered stores, then the carried extensions as they were loaded
+async function exportProjectFile(
+  stores: readonly RegisterableStore[],
+  extensions: Record<ExtensionId, ExtensionSnapshot>,
+  params: Record<string, unknown> = {},
+): Promise<ProjectFile> {
+  const { PROJECT, VERSION } = useRuntimeConfig().public;
+  const version = typeof VERSION === "string" ? VERSION : "unknown";
+  return {
+    projectVersion: PROJECT_VERSION,
+    app: { name: PROJECT, version },
+    stores: await exportRegisteredStores(stores, params),
+    extensions,
+  };
 }
 
 async function importRegisteredStores(
@@ -59,8 +86,10 @@ async function importRegisteredStores(
       }
       try {
         await store.importStores(snapshot[storeId]);
-      } catch {
-        // Ignore stores that fail to import; other stores still complete independently.
+      } catch (error) {
+        // The other stores still complete independently
+        consola.error(error);
+        useFeedbackStore().add_error(0, "", "Project import", `"${storeId}" could not be restored`);
       }
     }),
   );
@@ -70,5 +99,5 @@ async function importRegisteredStores(
   }
 }
 
-export { exportRegisteredStores, importRegisteredStores };
+export { exportProjectFile, exportRegisteredStores, importRegisteredStores };
 export type { RegisterableStore };

@@ -2,6 +2,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 import { afterViewerReset } from "@ogw_front/composables/viewer_reset";
 import { releaseViewerDatabase } from "@ogw_front/composables/project_manager_helpers/viewer_session";
+import { useAppStore } from "@ogw_front/stores/app";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -17,6 +18,7 @@ async function resetProject(): Promise<void> {
   const hybridViewerStore = useHybridViewerStore();
   const crsStore = useCrsStore();
   const basemapStore = useBasemapStore();
+  const appStore = useAppStore();
 
   await viewerStore.ws_connect();
 
@@ -31,6 +33,7 @@ async function resetProject(): Promise<void> {
   hybridViewerStore.clear();
   crsStore.reset();
   basemapStore.reset();
+  appStore.setCarriedExtensions({});
 }
 
 export { resetProject };

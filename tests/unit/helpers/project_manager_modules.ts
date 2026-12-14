@@ -1,7 +1,6 @@
 // Replacements of the modules the project manager uses, served by the vi.mock of its tests
 // Local imports
 import {
-  appStoreMock,
   backStoreMock,
   basemapStoreMock,
   crsStoreMock,
@@ -58,12 +57,7 @@ function useCrsStore(): typeof crsStoreMock {
   return crsStoreMock;
 }
 
-function useAppStore(): typeof appStoreMock {
-  return appStoreMock;
-}
-
 export {
-  useAppStore,
   useBackStore,
   useBasemapStore,
   useCrsStore,

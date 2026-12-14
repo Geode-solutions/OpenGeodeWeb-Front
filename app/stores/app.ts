@@ -1,7 +1,7 @@
 // Local imports
 import {
   type RegisterableStore,
-  exportRegisteredStores,
+  exportProjectFile,
   importRegisteredStores,
 } from "./app_helpers/registry.js";
 import { getRestApiPort, getRestApiProtocol, isCloudMode } from "@ogw_front/utils/stores.js";
@@ -11,6 +11,7 @@ import { useAppExtensions } from "./app_helpers/extension.js";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 import type { ExtensionId, StoreId } from "@ogw_front/types/identifiers";
+import type { ExtensionSnapshot, ProjectFile } from "@ogw_front/utils/project_file/types";
 import type { FilePath } from "@ogw_front/types/files";
 import type { RequestHandlers } from "@ogw_shared/utils/types.js";
 import type { StateTree } from "pinia";
@@ -79,11 +80,16 @@ export const useAppStore = defineStore("app", () => {
     }
   }
 
-  async function exportStores(
-    params: Record<string, unknown> = {},
-  ): Promise<Record<StoreId, unknown>> {
-    const snapshot = await exportRegisteredStores(stores, params);
-    return snapshot;
+  // The saved state of the inactive extensions of the open project, saved back unchanged
+  const carriedExtensions = ref<Record<ExtensionId, ExtensionSnapshot>>({});
+
+  function setCarriedExtensions(value: Record<ExtensionId, ExtensionSnapshot>): void {
+    carriedExtensions.value = value;
+  }
+
+  async function exportStores(params: Record<string, unknown> = {}): Promise<ProjectFile> {
+    const project = await exportProjectFile(stores, carriedExtensions.value, params);
+    return project;
   }
 
   async function importStores(snapshot: Record<StoreId, unknown> | undefined): Promise<void> {
@@ -154,6 +160,8 @@ export const useAppStore = defineStore("app", () => {
     unregisterStore,
     exportStores,
     importStores,
+    carriedExtensions,
+    setCarriedExtensions,
     loadedExtensions,
     extensionAPI,
     setExtensionAPI,

@@ -1,5 +1,6 @@
 // Third party imports
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
+import JSZip from "jszip";
 
 // Local imports
 import type { ExtensionId, StoreId } from "@ogw_front/types/identifiers";
@@ -73,6 +74,41 @@ function projectFile(
   return { projectVersion, app: { name: "test", version: "1.0.0" }, stores, extensions };
 }
 
+// Every state saved at the same version
+function storeSnapshots(
+  states: Record<StoreId, unknown>,
+  version = 1,
+): Record<StoreId, StoreSnapshot> {
+  return Object.fromEntries(
+    Object.entries(states).map(([storeId, state]) => [storeId, { version, state }]),
+  );
+}
+
+// A .vease archive holding the given entries
+async function zipFile(entries: Record<string, string>, name = "project.vease"): Promise<File> {
+  const zip = new JSZip();
+  for (const [path, content] of Object.entries(entries)) {
+    zip.file(path, content);
+  }
+  const content = await zip.generateAsync({ type: "blob" });
+  return new File([content], name, { type: "application/octet-stream" });
+}
+
+// A .vease file that is not a project: not a zip, or a zip of the given entries
+async function notAProjectFile(entries?: Record<string, string>): Promise<File> {
+  if (entries === undefined) {
+    return new File(["not a zip"], "project.vease");
+  }
+  const file = await zipFile(entries);
+  return file;
+}
+
+// A .vease archive whose snapshot.json is the given project
+async function projectArchive(project: unknown, name = "project.vease"): Promise<File> {
+  const file = await zipFile({ "snapshot.json": JSON.stringify(project) }, name);
+  return file;
+}
+
 // A project saved before versioning: b is in UTM, a in Lambert-93, b is the older
 function legacyProject(crs?: { projectCrs?: CRS }): Record<StoreId, unknown> {
   return {
@@ -94,8 +130,12 @@ export {
   legacyOwner,
   legacyProject,
   missingStepMigrations,
+  notAProjectFile,
+  projectArchive,
   projectFile,
   projectOwners,
   stepMigrations,
   storeOwner,
+  storeSnapshots,
+  zipFile,
 };
