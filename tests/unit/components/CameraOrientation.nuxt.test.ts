@@ -4,7 +4,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
 import CameraOrientation from "@ogw_front/components/CameraOrientation.vue";
-import { vuetify } from "@ogw_tests/utils";
+import { viewerProvide, vuetify } from "@ogw_tests/utils";
 
 vi.mock(import("@kitware/vtk.js/Rendering/Misc/GenericRenderWindow"), async (importOriginal) => {
   const actual = await importOriginal();
@@ -30,7 +30,7 @@ vi.setConfig({ testTimeout: 10_000 });
 describe("camera orientation panel", () => {
   test("the opposite view button next to close asks for the opposite view", async () => {
     const wrapper = await mountSuspended(CameraOrientation, {
-      global: { plugins: [vuetify] },
+      global: { provide: viewerProvide, plugins: [vuetify] },
       props: { panel: true, show: true },
     });
 
