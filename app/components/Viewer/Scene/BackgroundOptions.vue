@@ -17,7 +17,7 @@ const dataStyleStore = useDataStyleStore(viewerId);
 const backgroundColor = computed<ColorRGBA>({
   get: () => dataStyleStore.sceneStyle.background_color,
   set: async (color) => {
-    await dataStyleStore.setSceneBackgroundColor(color);
+    await dataStyleStore.setSceneRemoteBackgroundColor(color);
   },
 });
 </script>

@@ -1,8 +1,9 @@
+import { fromUnitRgb, toUnitRgb } from "@ogw_front/utils/rgb";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import viewer_schemas, {
   type ViewerSetBackgroundColorParams,
 } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
-import { RGB_MAX } from "./constants";
+import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { vtkGenericRenderWindow as VtkGenericRenderWindow } from "./vtk_types";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
@@ -11,8 +12,7 @@ import { newInstance as vtkGenericRenderWindow } from "@kitware/vtk.js/Rendering
 
 // The local renderer shows while the camera moves: it starts on the scene background the viewer gets after a reset
 function localBackgroundColor(): [number, number, number] {
-  const { red, green, blue } = getDefaultSceneStyle().background_color;
-  return [red / RGB_MAX, green / RGB_MAX, blue / RGB_MAX];
+  return toUnitRgb(getDefaultSceneStyle().background_color);
 }
 
 // The render window drawing the viewer locally while its camera moves
@@ -29,7 +29,7 @@ async function setBackgroundColor(
 ): Promise<void> {
   const { genericRenderWindow, remoteRender } = useHybridViewerCore(viewerId);
   const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
-  renderer.setBackground([color.red / RGB_MAX, color.green / RGB_MAX, color.blue / RGB_MAX]);
+  renderer.setBackground(toUnitRgb(color));
   const renderWindow = requireRenderWindow(genericRenderWindow).getRenderWindow();
   renderWindow.render();
   const viewerStore = useViewerStore();
@@ -45,4 +45,11 @@ async function setBackgroundColor(
   await remoteRender();
 }
 
-export { createLocalRenderWindow, localBackgroundColor, setBackgroundColor };
+// The background the light view draws, undefined before the viewer is set up
+function backgroundColor(viewerId: ViewerId): ColorRGB | undefined {
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
+  const background = genericRenderWindow.value?.getRenderer().getBackground();
+  return background && fromUnitRgb(background);
+}
+
+export { backgroundColor, createLocalRenderWindow, localBackgroundColor, setBackgroundColor };

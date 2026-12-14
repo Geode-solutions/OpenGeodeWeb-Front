@@ -7,6 +7,7 @@ import {
   viewerOrientationMarker,
   withViewerMarker,
 } from "@ogw_front/composables/orientation_overlay";
+import { recordingCapture } from "@ogw_tests/unit/helpers/orientation_marker";
 import { setOrientationOverlay } from "@ogw_tests/unit/helpers/orientation_overlay";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -51,11 +52,7 @@ describe("orientation marker sent to the viewer", () => {
       calls.push(args.params.marker);
       await Promise.resolve();
     });
-    async function capture(): Promise<string> {
-      calls.push("capture");
-      await Promise.resolve();
-      return "image";
-    }
+    const capture = recordingCapture(calls);
     setOrientationOverlay(false);
 
     await expect(withViewerMarker("viewer_1", "compass", request, capture)).resolves.toBe("image");

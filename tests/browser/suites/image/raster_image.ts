@@ -1,5 +1,7 @@
 // Local imports
 import { IMAGE_MENU_TEST_ID, openImageMenu, setImageOpacity } from "#browser_helpers/image";
+import { LIGHT_TAG } from "#browser_helpers/light_view";
+
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 import { closeAllMenus } from "#browser_helpers/app_interaction";
 import { expandMainObjectTree } from "#browser_helpers/object_trees/main_object_tree";
@@ -24,11 +26,11 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await openImageMenu(window, geodeObjectType, dataName);
   });
 
-  test("image opacity", async ({ window }) => {
+  test("image opacity", { tag: LIGHT_TAG }, async ({ window }) => {
     await setImageOpacity(window, halfOpacity);
   });
 
-  test("image hidden", async ({ window }) => {
+  test("image hidden", { tag: LIGHT_TAG }, async ({ window }) => {
     await setVisibilityGeneric(window, IMAGE_MENU_TEST_ID, "imageVisibilitySwitch", false);
   });
 

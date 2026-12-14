@@ -1,4 +1,4 @@
-import type { CreationDate, DataName, LightViewable } from "@ogw_front/types/data";
+import type { CreationDate, DataName } from "@ogw_front/types/data";
 import type {
   DataIdentified,
   GeodeIdentified,
@@ -13,14 +13,12 @@ interface DataItem extends DataIdentified, GeodeIdentified, GeodeObjectTyped, Vi
   visible: boolean;
   created_at: CreationDate;
   is_viewable?: boolean;
-  binary_light_viewable?: LightViewable;
   crs?: CRS;
 }
 
 const dataTable: TableDefinition = {
   name: "data",
-  schema:
-    "data_id, geode_id, name, viewer_object_type, geode_object_type, visible, created_at, binary_light_viewable",
+  schema: "data_id",
 };
 
 export { dataTable };

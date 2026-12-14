@@ -47,3 +47,4 @@ VTK.txt
 
 # Vitest browser mode output
 .vitest
+docs/

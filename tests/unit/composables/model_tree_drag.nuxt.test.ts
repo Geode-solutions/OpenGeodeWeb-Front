@@ -3,16 +3,8 @@ import { beforeEach, describe, expect, test } from "vitest";
 
 // Local imports
 import { runInViewer, setupActivePinia } from "@ogw_tests/utils";
+import { openTrees } from "@ogw_tests/unit/helpers/model_tree_drag";
 import { useModelTreeDrag } from "@ogw_front/composables/model_tree_drag";
-import { useTreeviewStore } from "@ogw_front/stores/treeview";
-
-function openTrees(): ReturnType<typeof useTreeviewStore> {
-  const treeviewStore = useTreeviewStore("viewer_1");
-  treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
-  treeviewStore.displayAdditionalTree("b", "cube", "BRep");
-  treeviewStore.displayAdditionalTree("c", "test", "BRep");
-  return treeviewStore;
-}
 
 describe("model tree drag", () => {
   beforeEach(() => {

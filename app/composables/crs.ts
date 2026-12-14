@@ -7,6 +7,8 @@ import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { LightViewable } from "@ogw_front/types/data";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { clearComponentLightViewables } from "@ogw_internal/stores/data/model/light_viewables";
+import { setLightViewable } from "@ogw_internal/stores/data/light_viewable";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
@@ -66,9 +68,16 @@ async function refresh(
   { binary_light_viewable, crs }: MovedData,
   focus = true,
 ): Promise<void> {
-  // The local actor is rebuilt from the stored light viewable: store the moved one first
+  // The local actor is rebuilt from the stored light viewable: store the moved one first.
+  // The previous detail no longer matches the geometry: dropped, then asked again
   const dataStore = useDataStore();
-  await dataStore.updateItem(item.data_id, { binary_light_viewable });
+  // The light viewables are shared by the viewers: every viewer showing the item drops its pending detail
+  const viewerIds = viewersShowing([item.data_id]);
+  for (const viewerId of viewerIds) {
+    useHybridViewerStore(viewerId).cancelRefine(item.data_id);
+  }
+  await clearComponentLightViewables(item.data_id);
+  await setLightViewable(item.data_id, binary_light_viewable);
   await reloadObject(item.data_id, { rebuildActor: true });
   // Only then the CRS: a basemap built for the new CRS reads the data bounds from the actors,
   // Which must no longer hold the previous coordinates
@@ -76,10 +85,19 @@ async function refresh(
   if (focus) {
     // The coordinates moved in every viewer showing the item
     await Promise.all(
-      viewersShowing([item.data_id]).map(async (viewerId) => {
+      viewerIds.map(async (viewerId) => {
         await useHybridViewerStore(viewerId).focusCameraOnObject(item.data_id);
       }),
     );
+  }
+  for (const viewerId of viewerIds) {
+    const hybridViewerStore = useHybridViewerStore(viewerId);
+    const refined = hybridViewerStore.trackRefine(async () => {
+      await hybridViewerStore.refineItem(item.data_id);
+    });
+    // A failed detail leaves the bounding box shown; the back store reports the error
+    // oxlint-disable-next-line promise/prefer-await-to-then -- fire-and-forget: the CRS change does not wait for the detail.
+    refined.catch(() => undefined);
   }
 }
 

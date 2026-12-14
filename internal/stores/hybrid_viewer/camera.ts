@@ -3,11 +3,10 @@ import {
   EASE_EXPONENT,
   applyCameraOptions,
   getImageStyle,
-  toBounds,
 } from "./camera_helpers";
+import { type LookAtOptions, flipCameraView, lookAtTarget, objectBounds } from "./camera_look_at";
 import { animateCamera, computeAnimationDuration, getCameraOptions } from "./camera_animation";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
-import type { BlockIds } from "@geode/opengeodeweb-viewer/schema_types";
 import type { CameraOptions } from "./vtk_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
@@ -29,6 +28,8 @@ interface HybridViewerCamera {
   resetCamera: () => void;
   focusCameraOnObject: (dataId: DataId, block_ids?: number[]) => Promise<void>;
   setCameraOrientation: (orientation: string) => void;
+  lookAt: (options: LookAtOptions) => Promise<void>;
+  flipView: () => void;
 }
 
 const CAMERA_OPTION_KEYS = ["focal_point", "view_up", "position", "view_angle"];
@@ -126,25 +127,12 @@ function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
     syncRemoteCamera();
   }
 
-  async function focusCameraOnObject(dataId: DataId, block_ids: BlockIds = []): Promise<void> {
-    const { genericRenderWindow } = useHybridViewerCore(viewerId);
-    const { hybridDb } = useHybridViewerScene(viewerId);
-    if (!hybridDb[dataId]) {
+  async function focusCameraOnObject(dataId: DataId, block_ids: number[] = []): Promise<void> {
+    const bounds = await objectBounds(viewerId, dataId, block_ids);
+    if (!bounds) {
       return;
     }
-    const viewerStore = useViewerStore();
-    let bounds: [number, number, number, number, number, number] =
-      hybridDb[dataId].actor.getBounds();
-    if (block_ids.length > 0) {
-      const response = await viewerStore.request({
-        schema: viewer_schemas.opengeodeweb_viewer.model.get_blocks_bounds,
-        params: {
-          id: dataId,
-          block_ids,
-        },
-      });
-      bounds = toBounds(response.bounds);
-    }
+    const { genericRenderWindow } = useHybridViewerCore(viewerId);
     const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
     const camera = renderer.getActiveCamera();
     const startOptions = getCameraOptions(camera);
@@ -158,6 +146,18 @@ function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
     animateCameraOrientation(viewerId, orientation, syncRemoteCamera);
   }
 
+  async function lookAt(options: LookAtOptions): Promise<void> {
+    await lookAtTarget(viewerId, options, setCamera);
+  }
+
+  // A flip during an animation would start from a camera on its way
+  function flipView(): void {
+    if (useHybridViewerCore(viewerId).is_moving.value) {
+      return;
+    }
+    flipCameraView(viewerId, setCamera);
+  }
+
   return {
     camera_options,
     setCameraOptions,
@@ -167,6 +167,8 @@ function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
     resetCamera,
     focusCameraOnObject,
     setCameraOrientation,
+    lookAt,
+    flipView,
   };
 }
 

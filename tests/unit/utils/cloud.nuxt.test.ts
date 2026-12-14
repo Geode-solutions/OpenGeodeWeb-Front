@@ -3,14 +3,10 @@ import { afterEach, describe, expect, test } from "vitest";
 
 // Local imports
 import { clearCloudUrlParam, getCloudUrlParam } from "@ogw_front/utils/cloud";
+import { setCloudUrlParam } from "@ogw_tests/unit/helpers/cloud_url";
 
 // CONSTANTS
 const CLOUD_RUN_HOST = "vease-abc123.europe-west1.run.app";
-
-function setCloudUrlParam(value?: string): void {
-  const search = value === undefined ? "" : `?cloud_url=${encodeURIComponent(value)}`;
-  globalThis.history.replaceState(undefined, "", `/${search}`);
-}
 
 describe("cloud_url query param parsing", () => {
   afterEach(() => {

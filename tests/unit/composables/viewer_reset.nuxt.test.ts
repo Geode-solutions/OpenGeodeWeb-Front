@@ -1,6 +1,7 @@
 // oxlint-disable vitest/require-mock-type-parameters
 import { afterEach, describe, expect, test, vi } from "vitest";
 
+import { afterViewerReset, afterViewersReset } from "@ogw_front/composables/viewer_reset";
 import {
   disposeViewerScope,
   isViewerScopeAlive,
@@ -11,9 +12,9 @@ import {
   useOrientationMarkerVisible,
 } from "@ogw_front/composables/orientation_overlay";
 import { USER_SCENE_STYLE } from "@ogw_tests/unit/helpers/scene_style";
-import { afterViewerReset } from "@ogw_front/composables/viewer_reset";
 import { mockAs } from "@ogw_tests/utils";
 import { recordRequests } from "@ogw_tests/unit/helpers/viewer_requests";
+import { setHighlightColors } from "@ogw_front/utils/highlight_colors";
 import { setOrientationOverlay } from "@ogw_tests/unit/helpers/orientation_overlay";
 import { setSceneColors } from "@ogw_front/utils/default_styles";
 import { useSceneStylePreference } from "@ogw_front/composables/scene_style_preference";
@@ -23,14 +24,24 @@ vi.setConfig({ testTimeout: 10_000 });
 
 type ViewerRequest = Parameters<typeof afterViewerReset>[0];
 
-const { set_background_color, set_orientation_widget, set_text_style } =
+const { set_background_color, set_highlight_colors, set_orientation_widget, set_text_style } =
   viewer_schemas.opengeodeweb_viewer.viewer;
 const BRAND_BACKGROUND = { red: 160, green: 180, blue: 187, alpha: 1 };
 const BRAND_TEXT = { red: 31, green: 46, blue: 51, alpha: 1 };
+const ORANGE = { red: 244, green: 136, blue: 48 };
+const AUBURN = { red: 71, green: 37, blue: 10 };
+const BRAND_HIGHLIGHT = {
+  color: ORANGE,
+  outline_color: AUBURN,
+  surfaces_color: ORANGE,
+  lines_color: { red: 30, green: 30, blue: 30 },
+  corners_color: AUBURN,
+};
 
 describe("after a viewer reset", () => {
   afterEach(() => {
     setSceneColors({});
+    setHighlightColors(undefined);
     setOrientationOverlay(false);
     useSceneStylePreference().value = {};
   });
@@ -79,6 +90,28 @@ describe("after a viewer reset", () => {
       set_background_color,
       set_orientation_widget,
     ]);
+  });
+
+  test("gives the viewers the app highlight colors once they are reset, not each viewer", async () => {
+    setHighlightColors(BRAND_HIGHLIGHT);
+    const { request, schemas } = recordRequests();
+    await afterViewerReset(request, "viewer_1");
+
+    expect(request).not.toHaveBeenCalled();
+
+    await afterViewersReset(request);
+
+    expect(schemas).toStrictEqual([set_highlight_colors]);
+    expect(request).toHaveBeenCalledWith({ schema: set_highlight_colors, params: BRAND_HIGHLIGHT });
+  });
+
+  test("the viewers reset does not fail when the viewer rejects the highlight colors", async () => {
+    setHighlightColors(BRAND_HIGHLIGHT);
+    const request = vi
+      .fn<(args: { schema: unknown }) => Promise<unknown>>()
+      .mockRejectedValueOnce(new Error("timeout"));
+
+    await expect(afterViewersReset(mockAs<ViewerRequest>(request))).resolves.toBeUndefined();
   });
 
   test("gives the viewer the whole scene style the user chose", async () => {

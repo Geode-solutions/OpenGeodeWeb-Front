@@ -21,6 +21,8 @@ import {
 } from "#browser_helpers/data/index";
 import { toggleInfoCard, viewerContextMenu } from "#browser_helpers/viewer_interaction";
 
+import { LIGHT_TAG } from "#browser_helpers/light_view";
+
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 // Constants
@@ -56,12 +58,12 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await toggleInfoCard(window);
   });
 
-  test("points visibility", async ({ window }) => {
+  test("points visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await toggleInfoCard(window);
     await setMeshPointsVisibility(window, false);
   });
 
-  test("vertex attribute", async ({ window }) => {
+  test("vertex attribute", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsVisibility(window, false);
     await setMeshPointsVertexAttribute(window, vertexAttributeName, {
       item: 1,
@@ -69,36 +71,40 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     });
   });
 
-  test("vertex attribute unmapped elements color", async ({ window }) => {
+  test("vertex attribute unmapped elements color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsNoDataColor(window);
   });
 
-  test("vertex attribute change attribute name", async ({ window }) => {
+  test("vertex attribute change attribute name", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsVertexAttribute(window, vertexAttributeName2);
   });
 
-  test("vertex attribute switch back to first attribute", async ({ window }) => {
-    await setMeshPointsVertexAttribute(window, vertexAttributeName);
-  });
+  test(
+    "vertex attribute switch back to first attribute",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await setMeshPointsVertexAttribute(window, vertexAttributeName);
+    },
+  );
 
   test("vertex attribute reopen menu", async ({ window }) => {
     await openMeshPointsMenu(window);
   });
 
-  test("points color", async ({ window }) => {
+  test("points color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsColor(window);
   });
 
-  test("points color from the screen", async ({ window }) => {
+  test("points color from the screen", { tag: LIGHT_TAG }, async ({ window }) => {
     await pickMeshPointsScreenColor(window, screenPixelColor);
     await expect(window.getByTestId("colorInput")).toHaveValue("232, 89, 12, 1");
   });
 
-  test("points opacity", async ({ window }) => {
+  test("points opacity", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsOpacity(window, pointsOpacity);
   });
 
-  test("points size", async ({ window }) => {
+  test("points size", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsSize(window, pointsSize);
   });
 }

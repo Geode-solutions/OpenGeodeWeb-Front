@@ -29,6 +29,8 @@ import {
 } from "#browser_helpers/data/index";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
+import { LIGHT_TAG } from "#browser_helpers/light_view";
+
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 // Constants
@@ -50,14 +52,18 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   // Only the visibility changes: the screenshot shows the default edges style
-  test("all components edges default style from object tree", async ({ window }) => {
-    await closeAllMenus(window);
-    await openDataContextMenu(window, brepGeodeObjectType, defaultDataName);
-    await setModelComponentsEdgesVisibility(window, "modelEdgesComponentsOptions", true);
-    await moveMouseOutOfTheWay(window);
-  });
+  test(
+    "all components edges default style from object tree",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await closeAllMenus(window);
+      await openDataContextMenu(window, brepGeodeObjectType, defaultDataName);
+      await setModelComponentsEdgesVisibility(window, "modelEdgesComponentsOptions", true);
+      await moveMouseOutOfTheWay(window);
+    },
+  );
 
-  test("all components edges from object tree", async ({ window }) => {
+  test("all components edges from object tree", { tag: LIGHT_TAG }, async ({ window }) => {
     await closeAllMenus(window);
     await openDataContextMenu(window, brepGeodeObjectType, defaultDataName);
     await setModelComponentsEdgesVisibility(window, "modelEdgesComponentsOptions", true);
@@ -70,32 +76,40 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await moveMouseOutOfTheWay(window);
   });
 
-  test("surfaces edges vertex attribute from components tree", async ({ window }) => {
-    await closeAllMenus(window);
-    await getModelComponentsObjectTree(window)
-      .locator(".tree-row-wrapper", { hasText: "Surfaces" })
-      .locator(".tree-item-label")
-      .first()
-      .click({ button: "right" });
-    await waitForActionSettled(window);
-    await setModelComponentsEdgesVertexAttribute(
-      window,
-      "modelEdgesComponentTypeOptions",
-      vertexAttributeName,
-      { colorMap: "vikO" },
-    );
-    await moveMouseOutOfTheWay(window);
-  });
+  test(
+    "surfaces edges vertex attribute from components tree",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await closeAllMenus(window);
+      await getModelComponentsObjectTree(window)
+        .locator(".tree-row-wrapper", { hasText: "Surfaces" })
+        .locator(".tree-item-label")
+        .first()
+        .click({ button: "right" });
+      await waitForActionSettled(window);
+      await setModelComponentsEdgesVertexAttribute(
+        window,
+        "modelEdgesComponentTypeOptions",
+        vertexAttributeName,
+        { colorMap: "vikO" },
+      );
+      await moveMouseOutOfTheWay(window);
+    },
+  );
 
-  test("one surface edges width and color from components tree", async ({ window }) => {
-    await expandMeshComponentType(window, "Surfaces");
-    await openModelComponentContextMenu(window, "00000000-", 0);
-    await setModelComponentsEdgesWidth(window, "modelEdgesComponentOptions", componentEdgesWidth);
-    await setModelComponentsEdgesColor(window, "modelEdgesComponentOptions");
-    await moveMouseOutOfTheWay(window);
-  });
+  test(
+    "one surface edges width and color from components tree",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await expandMeshComponentType(window, "Surfaces");
+      await openModelComponentContextMenu(window, "00000000-", 0);
+      await setModelComponentsEdgesWidth(window, "modelEdgesComponentOptions", componentEdgesWidth);
+      await setModelComponentsEdgesColor(window, "modelEdgesComponentOptions");
+      await moveMouseOutOfTheWay(window);
+    },
+  );
 
-  test("picked block edges vertex attribute", async ({ window }) => {
+  test("picked block edges vertex attribute", { tag: LIGHT_TAG }, async ({ window }) => {
     await closeAllMenus(window);
     await closeObjectsTree(window);
     const hybridViewerCanvas = getHybridViewerCanvas(window);

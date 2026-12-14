@@ -1,7 +1,7 @@
 import { type ComputedRef, type Ref, onScopeDispose } from "vue";
 import { isViewerScopeAlive, runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
-import type { ViewerOrientationWidget } from "@ogw_internal/stores/data_style/types";
+import type { ViewerOrientationWidget } from "@ogw_internal/stores/data_style/remote/types";
 import { consola } from "consola";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 

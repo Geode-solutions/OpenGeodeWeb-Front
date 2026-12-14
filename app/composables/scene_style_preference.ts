@@ -3,7 +3,7 @@ import {
   VIEWER_ORIENTATION_WIDGETS,
   type ViewerFontFamily,
   type ViewerOrientationWidget,
-} from "@ogw_internal/stores/data_style/types";
+} from "@ogw_internal/stores/data_style/remote/types";
 import { defineUserSetting, useUserSetting } from "@ogw_front/composables/user_setting";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { Ref } from "vue";

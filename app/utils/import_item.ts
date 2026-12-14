@@ -19,15 +19,37 @@ async function registerWhenViewable(item: NewDataItem, added: Promise<unknown>):
   return dataStore.registerObject(item.data_id, item.name ?? item.data_id);
 }
 
-// Nothing waits for the relations and the physical properties of a model but the end of its import
-async function addModelDetails(item: NewDataItem): Promise<unknown> {
+interface ModelDataTasks {
+  addDataComponentsTask: Promise<unknown>;
+  // The default style reads the ModelBoundary items from the relations
+  addRelationsTask: Promise<unknown>;
+  // Nothing waits for the physical properties of a model but the end of its import
+  addPhysicalPropertiesTask: Promise<unknown>;
+}
+
+// NewDataItem has mutable array fields (mesh_components, collection_components), so it can't
+// Satisfy prefer-readonly-parameter-types deeply; left unfixed (same pattern as app/plugins/auto_store_register.ts).
+function addModelData(item: NewDataItem): ModelDataTasks {
+  if (!isModel(item)) {
+    const done = Promise.resolve(undefined);
+    return { addDataComponentsTask: done, addRelationsTask: done, addPhysicalPropertiesTask: done };
+  }
   const dataStore = useDataStore();
-  const details = await Promise.all([
-    dataStore.addComponentRelations(item),
+  return {
+    addDataComponentsTask: dataStore.addComponents(item),
+    addRelationsTask: dataStore.addComponentRelations(item),
     // Read from the back for a restored project too: its snapshot does not hold them
-    dataStore.addPhysicalProperties(item.data_id),
-  ]);
-  return details;
+    addPhysicalPropertiesTask: dataStore.addPhysicalProperties(item.data_id),
+  };
+}
+
+// Waits for the task, failed or not
+async function settled(task: Promise<unknown>): Promise<void> {
+  try {
+    await task;
+  } catch {
+    // Raised by the caller, which awaits the task again
+  }
 }
 
 // The data is stored and registered in the viewer once: every viewer then adds it, with
@@ -43,14 +65,15 @@ async function importDataItem(item: NewDataItem): Promise<DataId> {
   }
   const addDataTask = dataStore.addItem(item);
   const registerTask = registerWhenViewable(item, addDataTask);
-  let addDataComponentsTask: Promise<unknown> = Promise.resolve(undefined);
-  let addModelDetailsTask: Promise<unknown> = Promise.resolve(undefined);
-  if (isModel(item)) {
-    addDataComponentsTask = dataStore.addComponents(item);
-    addModelDetailsTask = addModelDetails(item);
-  }
-  await Promise.all([addDataTask, registerTask, addDataComponentsTask]);
-  await Promise.all([addModelDetailsTask, viewersStore.addData(item.data_id)]);
+  const { addDataComponentsTask, addRelationsTask, addPhysicalPropertiesTask } = addModelData(item);
+  // The default style the viewers apply reads the ModelBoundary items from the relations. A failed relations
+  // Request still shows the data, without that style: its error is raised once the data is shown
+  await Promise.all([addDataTask, registerTask, addDataComponentsTask, settled(addRelationsTask)]);
+  await Promise.all([
+    addPhysicalPropertiesTask,
+    addRelationsTask,
+    viewersStore.addData(item.data_id),
+  ]);
   return item.data_id;
 }
 

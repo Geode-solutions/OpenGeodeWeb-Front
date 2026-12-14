@@ -96,11 +96,36 @@ async function waitForIdleAndSettled(
   }
 }
 
+// The viewer counts its refines (components/HybridRenderingView.vue): each one fetches the simplified light viewable of
+// A data, then rebuilds its actor in place of the bounding box. The fetch outlasts the busy indicator's ceiling on a slow
+// Runner, and the rebuild runs without any request: neither shows on the indicator
+const VIEWER_TEST_ID = "hybridViewer";
+const REFINES_CEILING_MS = 45_000;
+
+async function waitForRefinesDone(window: Page): Promise<void> {
+  try {
+    await window.waitForFunction(
+      (testId) => {
+        const viewer = document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+        // A page without viewer has nothing to refine
+        return (viewer?.dataset.pendingRefines ?? "0") === "0";
+      },
+      VIEWER_TEST_ID,
+      { polling: MUTATION_POLL_INTERVAL_MS, timeout: REFINES_CEILING_MS },
+    );
+  } catch (error) {
+    throw new Error(`Light viewable refines still pending after ${REFINES_CEILING_MS} ms`, {
+      cause: error,
+    });
+  }
+}
+
 async function waitForActionSettled(window: Page, ceilingMs = afterActionWait): Promise<void> {
   const startedAt = Date.now();
   const deadline = startedAt + Math.max(ceilingMs, BUSY_INDICATOR_HARD_CEILING_MS);
   await window.waitForTimeout(Math.min(REQUEST_DISPATCH_GRACE_MS, ceilingMs));
   await waitForIdleAndSettled(window, startedAt, ceilingMs, deadline);
+  await waitForRefinesDone(window);
   await waitForNextPaint(window);
 }
 

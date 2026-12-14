@@ -1,5 +1,5 @@
 // Node imports
-import child_process from "node:child_process";
+import child_process, { type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 
 // Third party imports
@@ -116,7 +116,11 @@ async function runExtension(
   }
   throw new Error(`runExtension failed to run ${extensionId}`);
 }
-async function runExtensionServer(entryPath: string, attempts = 0): Promise<number> {
+// Returns the child process with the port, so that a server started too late can be killed
+async function runExtensionServer(
+  entryPath: string,
+  attempts = 0,
+): Promise<{ port: number; child: ChildProcess }> {
   let port: number | undefined = undefined;
   try {
     port = await getAvailablePort();
@@ -129,7 +133,7 @@ async function runExtensionServer(entryPath: string, attempts = 0): Promise<numb
     });
     registerChild(child);
     await waitUntilListening(child);
-    return port;
+    return { port, child };
   } catch (error) {
     if (!isPortInUseError(error)) {
       consola.error("runExtensionServer error", error);
@@ -137,8 +141,8 @@ async function runExtensionServer(entryPath: string, attempts = 0): Promise<numb
     }
     if (attempts <= MAX_PORT_RETRIES) {
       consola.warn("Retrying runExtensionServer on conflicting port", port);
-      const newPort = await runExtensionServer(entryPath, attempts + 1);
-      return newPort;
+      const server = await runExtensionServer(entryPath, attempts + 1);
+      return server;
     }
   }
   throw new Error(`runExtensionServer failed to run ${entryPath}`);

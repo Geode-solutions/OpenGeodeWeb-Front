@@ -11,10 +11,18 @@ import { deleteViewer, openViewer } from "./open_viewer";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { PendingImport } from "./import_state";
 import type { ViewersState } from "./viewer_lifecycle";
+import { afterViewersReset } from "@ogw_front/composables/viewer_reset";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
+
+// The viewer drops every viewer, and brings back its own highlight colors, shared by every viewer
+async function resetViewerViewers(): Promise<void> {
+  const viewerStore = useViewerStore();
+  await viewerStore.request({ schema: viewerSchemas.reset_viewers, params: {} });
+  await afterViewersReset(viewerStore.request);
+}
 
 interface ViewersBulk {
   addData: (dataId: DataId) => Promise<void>;
@@ -116,7 +124,7 @@ function useViewersBulk(
   // Front start over from viewer_1 alone
   async function resetViewers(): Promise<ViewerId> {
     await closeEveryViewer();
-    await useViewerStore().request({ schema: viewerSchemas.reset_viewers, params: {} });
+    await resetViewerViewers();
     const viewerId = await newViewer();
     return viewerId;
   }

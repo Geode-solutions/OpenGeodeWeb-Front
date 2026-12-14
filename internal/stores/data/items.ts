@@ -1,23 +1,25 @@
 import type { ComputedRef, Ref } from "vue";
+import {
+  dataDb,
+  dataLightViewablesDb,
+  writeTransaction,
+} from "@ogw_internal/database/accessors.js";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_internal/database/tables/data";
 import type { NewDataItem } from "./types";
-import { dataDb } from "@ogw_internal/database/accessors.js";
 import { liveObservable } from "@ogw_front/utils/live_observable";
 import { useObservable } from "@vueuse/rxjs";
 
 const dataTable = dataDb();
+const lightViewablesTable = dataLightViewablesDb();
 
-// A missing data is not viewable. Data imported before `is_viewable` existed fall back on their viewable file
+// A missing data is not viewable. Data imported before `is_viewable` existed fall back on their type
 function isDataItemViewable(dataItem: DataItem | undefined): boolean {
   if (dataItem === undefined) {
     return false;
   }
   if (dataItem.is_viewable !== undefined) {
     return dataItem.is_viewable;
-  }
-  if (dataItem.binary_light_viewable !== undefined) {
-    return dataItem.binary_light_viewable !== "not_viewable";
   }
   return dataItem.geode_object_type !== "HorizonStack3D";
 }
@@ -67,13 +69,18 @@ async function addItem(newItem: NewDataItem): Promise<DataId> {
     created_at: new Date().toISOString(),
     is_viewable: newItem.is_viewable,
   };
-  if (newItem.binary_light_viewable !== undefined && newItem.binary_light_viewable !== null) {
-    itemData.binary_light_viewable = newItem.binary_light_viewable;
-  }
   if (newItem.crs !== undefined) {
     itemData.crs = newItem.crs;
   }
-  const dataId = await dataTable.put(itemData);
+  // Stored apart; a data the viewer does not show has none
+  const lightViewable = newItem.binary_light_viewable;
+  const dataId = await writeTransaction([dataTable, lightViewablesTable], async () => {
+    const storedId = await dataTable.put(itemData);
+    if (lightViewable !== undefined) {
+      await lightViewablesTable.put({ data_id: storedId, binary_light_viewable: lightViewable });
+    }
+    return storedId;
+  });
   return dataId;
 }
 

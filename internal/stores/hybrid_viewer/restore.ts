@@ -3,6 +3,7 @@ import { viewerContentOf, viewerRecordOf } from "@ogw_internal/stores/viewers/vi
 import type { CameraOptions } from "./vtk_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { isDetailPending } from "./detail";
 import { toRaw } from "vue";
 import { useHybridViewerFilterTools } from "./filters_apply";
 import { useHybridViewerScene } from "./scene";
@@ -30,6 +31,25 @@ function copiedCamera(viewerId: ViewerId): CameraOptions | undefined {
   return structuredClone(toRaw(camera_options));
 }
 
+// A detail still on its way, asked by the source viewer, replaces the bounding box in the copy too
+function joinPendingRefines(viewerId: ViewerId, content: readonly DataId[]): void {
+  const { refineItem, trackRefine } = useHybridViewerScene(viewerId);
+  for (const dataId of content) {
+    if (isDetailPending(dataId)) {
+      // The copy does not wait for the detail
+      void (async (): Promise<void> => {
+        try {
+          await trackRefine(async () => {
+            await refineItem(dataId);
+          });
+        } catch {
+          // A failed detail leaves the bounding box shown; the back store reports the error
+        }
+      })();
+    }
+  }
+}
+
 // A duplicated viewer shows the content, the z-scaling, the tools and the camera copied from its source viewer
 async function restoreViewer(
   viewerId: ViewerId,
@@ -42,6 +62,7 @@ async function restoreViewer(
       await addItem(dataId);
     }),
   );
+  joinPendingRefines(viewerId, content);
   if (zScale.value !== 1) {
     await setZScaling(zScale.value, false);
   }

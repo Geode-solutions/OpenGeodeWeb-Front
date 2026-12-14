@@ -9,8 +9,18 @@ interface SuiteFixtures {
   screenshotMask: { locators: Locator[] };
 }
 
+// Playwright's test details the suites use: the tag of the tests whose screenshot gets a light view twin
+interface SuiteTestDetails {
+  tag: string;
+}
+
 interface SuiteTest {
   (title: string, body: (fixtures: SuiteFixtures) => Promise<void>): void;
+  (
+    title: string,
+    details: SuiteTestDetails,
+    body: (fixtures: SuiteFixtures) => Promise<void>,
+  ): void;
   describe: { configure: (options: { mode: "serial" }) => void };
   slow: () => void;
 }
@@ -25,4 +35,4 @@ interface SuiteRuntime {
   ) => Promise<void>;
 }
 
-export type { SuiteFixtures, SuiteRuntime, SuiteTest };
+export type { SuiteFixtures, SuiteRuntime, SuiteTest, SuiteTestDetails };

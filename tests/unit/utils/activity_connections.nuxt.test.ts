@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { nextTick } from "vue";
 
 // Local imports
-import { type Microservice, useInfraStore } from "@ogw_front/stores/infra";
 import { Status } from "@ogw_front/utils/status";
+import { registerFakeMicroservice } from "@ogw_tests/unit/helpers/fake_microservice";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useActivityStore } from "@ogw_front/stores/activity";
 import { watchMicroserviceConnections } from "@ogw_front/utils/activity_connections";
@@ -13,22 +13,6 @@ vi.setConfig({ testTimeout: 10_000 });
 
 const FIRST_INDEX = 0;
 const SECOND_INDEX = 1;
-
-function registerFakeMicroservice(): Microservice {
-  const infraStore = useInfraStore();
-  infraStore.register_microservice({
-    $id: "back",
-    status: Status.NOT_CONNECTED,
-    connect: async () => {
-      await Promise.resolve();
-    },
-  });
-  const [microservice] = infraStore.microservices;
-  if (microservice === undefined) {
-    throw new Error("The fake microservice was not registered");
-  }
-  return microservice;
-}
 
 describe("watchMicroserviceConnections()", () => {
   beforeEach(() => {

@@ -25,10 +25,10 @@ interface Props {
 const { dataId, index, tooltip = "Polyhedra options" } = defineProps<Props>();
 
 const visibility = computed<Visibility>({
-  get: () => dataStyleStore.meshPolyhedraVisibility(dataId),
+  get: () => dataStyleStore.meshPolyhedraRemoteVisibility(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      dataStyleStore.setMeshPolyhedraVisibility(meshId, newValue),
+      dataStyleStore.setMeshPolyhedraRemoteVisibility(meshId, newValue),
     );
     hybridViewerStore.remoteRender();
   },

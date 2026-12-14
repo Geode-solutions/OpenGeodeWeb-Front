@@ -1,13 +1,10 @@
 // Third party imports
 import { describe, expect, test, vi } from "vitest";
-import type { VueWrapper } from "@vue/test-utils";
-import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
-import ClippingPlaneCard from "@ogw_front/components/ClippingPlaneCard.vue";
+import { axisInput, mountCard, paste } from "@ogw_tests/unit/helpers/clipping_plane_card";
 import type { ClippingPlaneGeometry } from "@ogw_front/composables/clipping_planes_widget_entries";
 import { parseCoordinates } from "@ogw_front/utils/coordinates";
-import { vuetify } from "@ogw_tests/utils";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -20,28 +17,6 @@ const SCIENTIFIC = -300;
 const FIRST = 1.5;
 const SECOND = 2;
 const PASTED_POINT = `${EASTING}, ${NORTHING}, ${DEPTH}`;
-
-async function mountCard(plane: ClippingPlaneGeometry): Promise<VueWrapper> {
-  const wrapper = await mountSuspended(ClippingPlaneCard, {
-    global: { plugins: [vuetify] },
-    props: { plane, index: 0 },
-  });
-  return wrapper;
-}
-
-function paste(field: Element, text: string): boolean {
-  const event = new Event("paste", { bubbles: true, cancelable: true });
-  Object.defineProperty(event, "clipboardData", { value: { getData: () => text } });
-  return field.dispatchEvent(event);
-}
-
-function axisInput(wrapper: VueWrapper, testId: string, axis: number): Element {
-  const element = wrapper.findAll(`[data-testid="${testId}"] input`)[axis]?.element;
-  if (!element) {
-    throw new Error(`No ${testId} input for axis ${axis}`);
-  }
-  return element;
-}
 
 describe("pasted coordinates", () => {
   test("reads the numbers whatever separates them", () => {

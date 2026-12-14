@@ -154,7 +154,7 @@ export {
 export {
   computeSceneBounds,
   computeSceneBoundsInfo,
-  resolveActiveActors,
+  resolveActiveEntries,
   alignCameraToMainCamera,
 } from "./clipping_planes_scene";
 export type { SceneBoundsInfo, MainCameraOptions } from "./clipping_planes_scene";

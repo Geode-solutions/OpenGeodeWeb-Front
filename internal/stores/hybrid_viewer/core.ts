@@ -1,5 +1,5 @@
+import type { ViewStreamLike, vtkOpenGLRenderWindow } from "./vtk_types";
 import { Status } from "@ogw_front/utils/status";
-import type { ViewStreamLike } from "./vtk_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { vtkGenericRenderWindow as VtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
@@ -16,6 +16,15 @@ function requireRenderWindow(holder: GenericRenderWindowHolder): VtkGenericRende
     throw new Error("genericRenderWindow accessed before the viewer was initialized");
   }
   return holder.value;
+}
+
+// The OpenGL render window behind the generic one: its canvas, size and named elements
+function requireOpenGLRenderWindow(holder: GenericRenderWindowHolder): vtkOpenGLRenderWindow {
+  // oxlint-disable-next-line no-unsafe-assignment -- vtk.js has no types for getApiSpecificRenderWindow(); narrowed below.
+  const apiSpecificRenderWindow = requireRenderWindow(holder).getApiSpecificRenderWindow();
+  // oxlint-disable-next-line no-unsafe-type-assertion -- trusted vtk.js OpenGL render window API boundary.
+  const openGLRenderWindow = apiSpecificRenderWindow as unknown as vtkOpenGLRenderWindow;
+  return openGLRenderWindow;
 }
 
 interface HybridViewerCore {
@@ -92,5 +101,5 @@ function useHybridViewerCore(viewerId: ViewerId): HybridViewerCore {
   return runInViewerScope(viewerId, "hybridViewerCore", () => createHybridViewerCore(viewerId));
 }
 
-export { requireRenderWindow, useHybridViewerCore };
+export { requireOpenGLRenderWindow, requireRenderWindow, useHybridViewerCore };
 export type { GenericRenderWindowHolder, HybridViewerCore };

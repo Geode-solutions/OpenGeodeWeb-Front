@@ -10,6 +10,7 @@ import type { ViewStreamLike } from "@ogw_internal/stores/hybrid_viewer/vtk_type
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { createLocalRenderWindow } from "@ogw_internal/stores/hybrid_viewer/scene";
 import { isViewerScopeAlive } from "@ogw_internal/stores/viewers/viewer_scope";
+import { skipStillFrames } from "@ogw_internal/stores/hybrid_viewer/still_frames";
 import { trackLocalCamera } from "@ogw_internal/stores/hybrid_viewer/camera_follow";
 import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -72,12 +73,22 @@ function openViewStream(
   });
 }
 
+// The camera options follow the local camera, and a held button redraws only when the camera moves
+function followLocalCamera(viewerId: ViewerId): void {
+  const renderWindow = useHybridViewerCore(viewerId).genericRenderWindow.value;
+  if (!renderWindow) {
+    return;
+  }
+  skipStillFrames(renderWindow.getInteractor(), renderWindow.getRenderer());
+  trackLocalCamera(viewerId, renderWindow.getRenderer().getActiveCamera());
+}
+
 // Creates the local render window of a viewer, its view stream, then restores its data and camera
 async function initViewer(
   viewerId: ViewerId,
   slices: { latestImage: LatestImageHolder; viewport: HybridViewerViewport },
 ): Promise<void> {
-  const { genericRenderWindow, status } = useHybridViewerCore(viewerId);
+  const { status } = useHybridViewerCore(viewerId);
   if (status.value !== Status.NOT_CREATED) {
     return;
   }
@@ -92,10 +103,7 @@ async function initViewer(
   }
   const { view_id, content } = shownViewer(viewerId);
   openViewStream(viewerId, view_id, background, slices);
-  const camera = genericRenderWindow.value?.getRenderer().getActiveCamera();
-  if (camera) {
-    trackLocalCamera(viewerId, camera);
-  }
+  followLocalCamera(viewerId);
   await slices.viewport.prepareWhile(async () => {
     await restoreViewer(viewerId, content, camera_copy);
   });

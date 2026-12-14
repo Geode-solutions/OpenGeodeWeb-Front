@@ -1,14 +1,14 @@
+import type { HybridDb, HybridDbEntry } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import type { Bounds } from "@kitware/vtk.js/types";
 import type { Coordinates } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataIdentified } from "@ogw_front/types/identifiers";
-import type vtkActor from "@kitware/vtk.js/Rendering/Core/Actor";
 import type { vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
-function computeSceneBounds(actors: readonly vtkActor[]): Bounds {
+// Each box is the bounds of one data, all its parts together
+function computeSceneBounds(boxes: readonly Bounds[]): Bounds {
   let bounds: Bounds = [Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity];
-  for (const actor of actors) {
-    const boundsOfActor = actor.getBounds();
+  for (const boundsOfActor of boxes) {
     bounds = [
       Math.min(bounds[0], boundsOfActor[0]),
       Math.max(bounds[1], boundsOfActor[1]),
@@ -26,11 +26,11 @@ interface SceneBoundsInfo {
   readonly cubicBounds: readonly number[];
 }
 
-function computeSceneBoundsInfo(actors: readonly vtkActor[]): SceneBoundsInfo {
-  if (actors.length === 0) {
+function computeSceneBoundsInfo(boxes: readonly Bounds[]): SceneBoundsInfo {
+  if (boxes.length === 0) {
     return { center: [0, 0, 0], cubicBounds: [-1, 1, -1, 1, -1, 1] };
   }
-  const [xmin, xmax, ymin, ymax, zmin, zmax] = computeSceneBounds(actors);
+  const [xmin, xmax, ymin, ymax, zmin, zmax] = computeSceneBounds(boxes);
   const center = [
     Number(((xmin + xmax) / 2).toFixed(4)),
     Number(((ymin + ymax) / 2).toFixed(4)),
@@ -38,10 +38,9 @@ function computeSceneBoundsInfo(actors: readonly vtkActor[]): SceneBoundsInfo {
   ];
 
   const maxActorExtent = Math.max(
-    ...actors.map((actor: vtkActor) => {
-      const bounds = actor.getBounds();
-      return Math.max(bounds[1] - bounds[0], bounds[3] - bounds[2], bounds[5] - bounds[4]);
-    }),
+    ...boxes.map((bounds: Readonly<Bounds>) =>
+      Math.max(bounds[1] - bounds[0], bounds[3] - bounds[2], bounds[5] - bounds[4]),
+    ),
   );
   const halfExtent = maxActorExtent / 2;
   const [centerX = 0, centerY = 0, centerZ = 0] = center;
@@ -56,35 +55,29 @@ function computeSceneBoundsInfo(actors: readonly vtkActor[]): SceneBoundsInfo {
   return { center, cubicBounds };
 }
 
-interface ActorEntry {
-  readonly actor: vtkActor;
-}
-
 interface MainCameraOptions {
   readonly focal_point?: readonly number[];
   readonly position?: Readonly<Coordinates>;
   readonly view_up?: readonly number[];
 }
 
-function resolveActiveActors(
+function resolveActiveEntries(
   targetAllVisible: boolean,
   allItems: readonly Readonly<DataIdentified>[],
   selectedDatasetIds: readonly DataId[],
-  hybridDb: Record<DataId, ActorEntry | undefined>,
-): vtkActor[] {
+  hybridDb: Readonly<HybridDb>,
+): HybridDbEntry[] {
   let targetIds: readonly DataId[] = selectedDatasetIds;
   if (targetAllVisible) {
     targetIds = allItems.map((item: Readonly<DataIdentified>) => item.data_id);
   }
   const targeted = targetIds
-    .map((dataId) => hybridDb[dataId]?.actor)
-    .filter((actor: vtkActor | undefined): actor is vtkActor => actor !== undefined);
+    .map((dataId) => hybridDb[dataId])
+    .filter((entry): entry is HybridDbEntry => entry !== undefined);
   if (targeted.length > 0) {
     return targeted;
   }
-  return Object.values(hybridDb)
-    .filter((entry: ActorEntry | undefined): entry is ActorEntry => entry !== undefined)
-    .map((entry: ActorEntry) => entry.actor);
+  return Object.values(hybridDb).filter((entry): entry is HybridDbEntry => entry !== undefined);
 }
 
 function computeNormalizedViewDirection(
@@ -130,5 +123,10 @@ function alignCameraToMainCamera(
   }
 }
 
-export { alignCameraToMainCamera, computeSceneBounds, computeSceneBoundsInfo, resolveActiveActors };
+export {
+  alignCameraToMainCamera,
+  computeSceneBounds,
+  computeSceneBoundsInfo,
+  resolveActiveEntries,
+};
 export type { MainCameraOptions, SceneBoundsInfo };

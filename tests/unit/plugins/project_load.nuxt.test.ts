@@ -13,15 +13,11 @@ import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
+import { toItemsArray } from "@ogw_tests/unit/helpers/project_load";
+
 const PANEL_WIDTH = 320;
 const Z_SCALE = 1.5;
 const STORES_SLICE_START = 1;
-
-// Normalizes the (optional) legacy `items` field read off the mock snapshot into a plain
-// Array, so the test body can `.map()` over it without branching inline.
-function toItemsArray(items: Record<string, unknown>[] | undefined): Record<string, unknown>[] {
-  return items ?? [];
-}
 
 vi.mock(import("@ogw_internal/utils/viewer_call"), () => ({
   viewer_call: vi.fn(async () => {

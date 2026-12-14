@@ -6,12 +6,8 @@ import {
   SHRINK_RANGE,
   useHybridViewerFilterState,
 } from "./filters_state";
-import {
-  computeSceneBoundsInfo,
-  getPlaneRgbaColor,
-  resolveActiveActors,
-} from "@ogw_front/utils/clipping_planes";
-import { shownItems, targetsOf } from "./filters_targets";
+import { computeSceneBoundsInfo, getPlaneRgbaColor } from "@ogw_front/utils/clipping_planes";
+import { shownItems, targetedSceneBounds, targetsOf } from "./filters_targets";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { FilterFactor } from "@ogw_front/types/ui";
 import type { ThresholdAttribute } from "./filters_thresholds";
@@ -21,7 +17,6 @@ import { createSlicesApplier } from "./filters_slices";
 import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { useHybridViewerCore } from "./core";
 import { useHybridViewerFilters } from "./filters";
-import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -71,7 +66,6 @@ function createClippingTools(
   "applyClippingPlanes" | "applySlices" | "applyClippingFilter" | "removeClippingFilter"
 > {
   const { setClippingPlanes } = useHybridViewerFilters(viewerId);
-  const { hybridDb } = useHybridViewerScene(viewerId);
   const { clippingFilter } = useHybridViewerFilterState(viewerId);
   const { applySlices, removeSlices } = createSlicesApplier(viewerId);
 
@@ -83,14 +77,7 @@ function createClippingTools(
     }
     clippingFilter.applied = true;
     const { targetIds, untargetedIds } = targetsOf(items, clippingFilter);
-    const { center } = computeSceneBoundsInfo(
-      resolveActiveActors(
-        clippingFilter.targetAllVisible,
-        items,
-        clippingFilter.selectedDatasetIds,
-        hybridDb,
-      ),
-    );
+    const { center } = computeSceneBoundsInfo(targetedSceneBounds(viewerId, items, clippingFilter));
     const planesData = clippingFilter.planes.map((plane, index) => ({
       origin: (plane.origin ?? center).map(Number),
       normal: plane.normal.map(Number),

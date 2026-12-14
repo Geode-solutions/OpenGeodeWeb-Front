@@ -14,7 +14,7 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useViewerId } from "@ogw_front/composables/viewer_id";
 
-// Components of the same type colored by the same attribute share the store methods, e.g. "modelBlocksPolyhedronAttributeName"
+// Components of the same type colored by the same attribute share the store methods, e.g. "modelBlocksRemotePolyhedronAttributeName"
 interface ComponentGroup {
   // Component type of the store methods, e.g. "Block"
   type: ModelComponentType;
@@ -27,7 +27,7 @@ function modelColoring(
   modelId: ModelId,
   { type, activeColoring, componentIds }: ComponentGroup,
 ): AttributeColoring {
-  const methodName = `${type}s${attributeType(activeColoring)}`;
+  const methodName = `${type}sRemote${attributeType(activeColoring)}`;
   return {
     // Every component of the coloring shares its style: reading the first one is enough
     read: (property): unknown =>
@@ -67,7 +67,7 @@ export function useModelAttributeStyle(
     const groups = new Map<string, ComponentGroup>();
     for (const { type, geode_id } of components) {
       const activeColoring = String(
-        storeMethod(dataStyleStore, `model${type}ActiveColoring`)(modelId, geode_id),
+        storeMethod(dataStyleStore, `model${type}RemoteActiveColoring`)(modelId, geode_id),
       );
       const key = `${type}_${activeColoring}`;
       const group = groups.get(key) ?? { type, activeColoring, componentIds: [] };

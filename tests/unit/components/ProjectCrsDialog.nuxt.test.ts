@@ -7,6 +7,7 @@ import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import type CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import type GlassCard from "@ogw_front/components/GlassCard.vue";
 import ProjectCrsDialog from "@ogw_front/components/ProjectCrsDialog.vue";
+import { clickTestId } from "@ogw_tests/unit/helpers/dom";
 import type { useCrs } from "@ogw_front/composables/crs";
 import { useCrsShortlist } from "@ogw_front/composables/crs_shortlist";
 import { useCrsStore } from "@ogw_front/stores/crs";
@@ -66,12 +67,6 @@ vi.mock(import("@ogw_front/components/CrsSelector.vue"), () => ({
 
 const LAMBERT = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
 
-function click(testId: string): void {
-  document.body
-    .querySelector(`[data-testid="${testId}"]`)
-    ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-}
-
 describe("project crs dialog", () => {
   beforeEach(() => {
     setupActivePinia();
@@ -105,9 +100,9 @@ describe("project crs dialog", () => {
       attachTo: document.body,
     });
     await flushPromises();
-    click("crsSelectorStub");
+    clickTestId("crsSelectorStub");
     await flushPromises();
-    click("projectCrsApply");
+    clickTestId("projectCrsApply");
     await flushPromises();
 
     // The composable reads the data itself
@@ -130,9 +125,9 @@ describe("project crs dialog", () => {
       attachTo: document.body,
     });
     await flushPromises();
-    click("crsSelectorStub");
+    clickTestId("crsSelectorStub");
     await flushPromises();
-    click("projectCrsApply");
+    clickTestId("projectCrsApply");
     await flushPromises();
 
     expect(adoptProjectCrs).not.toHaveBeenCalled();

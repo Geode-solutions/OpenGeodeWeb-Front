@@ -1,6 +1,7 @@
 import { type Extent, boxesExtent } from "./extent.js";
 import type { ComputedRef } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import { entryBounds } from "@ogw_internal/stores/hybrid_viewer/parts";
 import { sameCrs } from "@ogw_front/utils/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -41,7 +42,7 @@ function useGeoreferenced(): Georeferenced {
       viewersStore.viewers.flatMap((viewer) =>
         Object.entries(useHybridViewerStore(viewer.id).hybridDb)
           .filter(([id]) => georeferenced.has(id))
-          .map(([, entry]) => entry.polydata.getBounds()),
+          .map(([, entry]) => entryBounds(entry)),
       ),
     );
   }

@@ -1,12 +1,15 @@
 import { type LegacyDataId, fromLegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import {
   dataDb,
+  dataLightViewablesDb,
+  modelComponentLightViewablesDb,
   modelComponentsDb,
   modelComponentsRelationDb,
   modelPhysicalPropertiesDb,
   writeTransaction,
 } from "@ogw_internal/database/accessors.js";
 import {
+  modelComponentLightViewablesOf,
   modelComponentRelationsOf,
   modelComponentsOf,
   modelPhysicalPropertiesOf,
@@ -18,16 +21,19 @@ import type { ModelComponentRelationRecord } from "@ogw_internal/database/tables
 import type { ModelId } from "@ogw_front/types/identifiers";
 
 const dataTable = dataDb();
+const dataLightViewablesTable = dataLightViewablesDb();
 const modelComponentsTable = modelComponentsDb();
 const modelComponentsRelationTable = modelComponentsRelationDb();
 // Not in the snapshot: a restored project reads them again from the back
 const modelPhysicalPropertiesTable = modelPhysicalPropertiesDb();
+const modelComponentLightViewablesTable = modelComponentLightViewablesDb();
 const modelTables = [
   modelComponentsTable,
   modelComponentsRelationTable,
   modelPhysicalPropertiesTable,
+  modelComponentLightViewablesTable,
 ];
-const dataTables = [dataTable, ...modelTables];
+const dataTables = [dataTable, dataLightViewablesTable, ...modelTables];
 
 interface DataSnapshot {
   readonly modelComponents: readonly (LegacyDataId<ModelComponentRecord> | ModelComponentRecord)[];
@@ -42,6 +48,7 @@ async function deleteModelComponents(modelId: ModelId): Promise<void> {
     await modelComponentsOf(modelId).delete();
     await modelComponentRelationsOf(modelId).delete();
     await modelPhysicalPropertiesOf(modelId).delete();
+    await modelComponentLightViewablesOf(modelId).delete();
   });
 }
 
@@ -49,6 +56,7 @@ async function deleteModelComponents(modelId: ModelId): Promise<void> {
 async function deleteItem(dataId: DataId): Promise<void> {
   await writeTransaction(dataTables, async () => {
     await dataTable.delete(dataId);
+    await dataLightViewablesTable.delete(dataId);
     await deleteModelComponents(dataId);
   });
 }
@@ -68,9 +76,11 @@ async function exportStores(): Promise<{
 async function clearTables(): Promise<void> {
   await writeTransaction(dataTables, async () => {
     await dataTable.clear();
+    await dataLightViewablesTable.clear();
     await modelComponentsTable.clear();
     await modelComponentsRelationTable.clear();
     await modelPhysicalPropertiesTable.clear();
+    await modelComponentLightViewablesTable.clear();
   });
 }
 

@@ -27,6 +27,8 @@ import {
 } from "#browser_helpers/data/index";
 import { toggleInfoCard, viewerContextMenu } from "#browser_helpers/viewer_interaction";
 
+import { LIGHT_TAG } from "#browser_helpers/light_view";
+
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 // Constants
@@ -64,24 +66,24 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await toggleInfoCard(window);
   });
 
-  test("points visibility", async ({ window }) => {
+  test("points visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await toggleInfoCard(window);
     await setMeshPointsVisibility(window, true);
   });
 
-  test("cell attribute", async ({ window }) => {
+  test("cell attribute", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshCellsCellAttribute(window, cellAttributeName, { item: 1 });
   });
 
-  test("cell attribute change colormap", async ({ window }) => {
+  test("cell attribute change colormap", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshCellsColorMap(window, colorMapName);
   });
 
-  test("cell attribute change item to 1", async ({ window }) => {
+  test("cell attribute change item to 1", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshCellsItem(window, 0);
   });
 
-  test("cell attribute change item to 2", async ({ window }) => {
+  test("cell attribute change item to 2", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshCellsItem(window, 1);
   });
 
@@ -89,7 +91,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await openMeshCellsMenu(window);
   });
 
-  test("vertex attribute", async ({ window }) => {
+  test("vertex attribute", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsVisibility(window, false);
     await setMeshCellsVertexAttribute(window, vertexAttributeName, {
       item: 1,
@@ -97,51 +99,55 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     });
   });
 
-  test("vertex attribute unmapped elements color", async ({ window }) => {
+  test("vertex attribute unmapped elements color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshCellsNoDataColor(window);
   });
 
-  test("vertex attribute change attribute name", async ({ window }) => {
+  test("vertex attribute change attribute name", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshCellsVertexAttribute(window, vertexAttributeName2);
   });
 
-  test("vertex attribute switch back to first attribute", async ({ window }) => {
-    await setMeshCellsVertexAttribute(window, vertexAttributeName);
-  });
+  test(
+    "vertex attribute switch back to first attribute",
+    { tag: LIGHT_TAG },
+    async ({ window }) => {
+      await setMeshCellsVertexAttribute(window, vertexAttributeName);
+    },
+  );
 
   test("vertex attribute reopen menu", async ({ window }) => {
     await openMeshCellsMenu(window);
   });
 
-  test("cells color", async ({ window }) => {
+  test("cells color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshCellsColorWithSlider(window);
   });
 
-  test("points color", async ({ window }) => {
+  test("points color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsColorWithSlider(window);
   });
 
-  test("edges color", async ({ window }) => {
+  test("edges color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesColorWithSlider(window);
   });
 
-  test("cells opacity", async ({ window }) => {
+  test("cells opacity", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshCellsOpacity(window, cellsOpacity);
   });
 
-  test("points size", async ({ window }) => {
+  test("points size", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsSize(window, pointsSize);
   });
 
-  test("edges width", async ({ window }) => {
+  test("edges width", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesWidth(window, edgesWidth);
   });
 
-  test("edges visibility", async ({ window }) => {
+  test("edges visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesVisibility(window, false);
   });
 
-  test("cells visibility", async ({ window }) => {
+  test("cells visibility", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesVisibility(window, true);
     await setMeshCellsVisibility(window, false);
   });

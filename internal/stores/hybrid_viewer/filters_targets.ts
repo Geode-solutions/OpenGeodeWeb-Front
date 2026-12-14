@@ -1,9 +1,13 @@
+import type { Bounds } from "@kitware/vtk.js/types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataIdentified } from "@ogw_front/types/identifiers";
 import type { FilterTargets } from "./filters_state";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { entrySceneBounds } from "./parts";
+import { resolveActiveEntries } from "@ogw_front/utils/clipping_planes";
 import { useDataStore } from "@ogw_front/stores/data";
+import { useHybridDb } from "./hybrid_db";
 import { viewerContentOf } from "@ogw_internal/stores/viewers/viewers_port";
 
 type ShownItem = DataIdentified & { geode_object_type: GeodeObjectType };
@@ -31,5 +35,19 @@ function targetsOf(items: readonly ShownItem[], targets: Readonly<FilterTargets>
   return { allIds, targetIds, untargetedIds };
 }
 
-export { shownItems, targetsOf };
+// The scene bounds of the data a tool targets in the viewer, else of every data the viewer draws
+function targetedSceneBounds(
+  viewerId: ViewerId,
+  items: readonly ShownItem[],
+  targets: Readonly<FilterTargets>,
+): Bounds[] {
+  return resolveActiveEntries(
+    targets.targetAllVisible,
+    items,
+    targets.selectedDatasetIds,
+    useHybridDb(viewerId),
+  ).map((entry) => entrySceneBounds(entry));
+}
+
+export { shownItems, targetedSceneBounds, targetsOf };
 export type { FilterTargetIds, ShownItem };

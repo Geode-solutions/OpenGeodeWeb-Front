@@ -6,12 +6,14 @@ import type {
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import {
   modelComponent,
+  modelComponentsByBlockIds,
   modelComponentsByGeodeIds,
   modelComponentsOf,
 } from "@ogw_internal/database/queries.js";
 import { modelComponentsDb, modelComponentsRelationDb } from "@ogw_internal/database/accessors.js";
 import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ModelComponentInput } from "@ogw_internal/stores/data/model/types";
+import type { ModelComponentKey } from "@ogw_internal/database/types";
 import type { ModelComponentRecord } from "@ogw_internal/database/tables/model_components";
 import type { ModelComponentRelationRecord } from "@ogw_internal/database/tables/model_components_relation";
 import type { NewDataItem } from "@ogw_internal/stores/data/types";
@@ -48,11 +50,7 @@ async function getComponentByBlockId(
   modelId: ModelId,
   blockId: ModelComponentBlockId,
 ): Promise<ModelComponentRecord | undefined> {
-  const component = await modelComponentsTable
-    .where("block_id")
-    .equals(Number(blockId))
-    .and((candidate: ModelComponentRecord) => candidate.data_id === modelId)
-    .first();
+  const component = await modelComponentsByBlockIds(modelId, [Number(blockId)]).first();
   return component;
 }
 
@@ -60,17 +58,13 @@ async function getComponentsByBlockIds(
   modelId: ModelId,
   blockIds: BlockId[],
 ): Promise<ModelComponentRecord[]> {
-  const components = await modelComponentsTable
-    .where("block_id")
-    .anyOf(blockIds)
-    .and((candidate: ModelComponentRecord) => candidate.data_id === modelId)
-    .toArray();
+  const components = await modelComponentsByBlockIds(modelId, blockIds).toArray();
   return components;
 }
 
 // NewDataItem has mutable array fields (mesh_components, collection_components), so it can't
 // Satisfy prefer-readonly-parameter-types deeply; same pattern as app/utils/import_workflow.ts.
-async function addComponents(newItem: NewDataItem): Promise<string> {
+async function addComponents(newItem: NewDataItem): Promise<ModelComponentKey> {
   const allComponents: ModelComponentRecord[] = [];
   // ModelComponentInput has mutable array fields (boundaries, internals, items), so a readonly
   // Array of it can't satisfy prefer-readonly-parameter-types deeply; same limitation as above.

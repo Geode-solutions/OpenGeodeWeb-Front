@@ -111,9 +111,12 @@ export default defineConfig({
           alias: aliases,
           maxWorkers,
           testTimeout: TIMEOUTS.integration,
+          globalSetup: [path.resolve(__dirname, "./integration/global_setup.ts")],
+          isolate: false,
           setupFiles: [
             path.resolve(__dirname, "./setup_indexeddb.ts"),
             path.resolve(__dirname, "./fail_on_vue_warnings.ts"),
+            path.resolve(__dirname, "./integration/setup_globals.ts"),
           ],
           server: {
             deps: {

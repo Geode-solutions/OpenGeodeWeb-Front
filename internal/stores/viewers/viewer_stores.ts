@@ -7,6 +7,7 @@ import type { DataItem } from "@ogw_internal/database/tables/data";
 import { isImplicitModelType } from "@ogw_front/utils/implicit_model";
 import { toRaw } from "vue";
 import { treeviewConfigDb } from "@ogw_internal/database/accessors";
+import { useBoundarySurfacesDefaultStyle } from "@ogw_internal/stores/data_style/remote/model/boundary_surfaces";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerPreparing } from "@ogw_internal/stores/hybrid_viewer/preparing";
@@ -47,18 +48,38 @@ async function showItem(viewerId: ViewerId, item: DataItem): Promise<void> {
   await treeviewStore.untilLoaded(item.data_id, showInViewer(viewerId, item.data_id));
 }
 
-// A data added to a viewer gets the default style of that viewer
+// The simplified light viewable takes a while: nothing waits for it.
+// It counts as pending from here, so that no wait sees the data shown before the refine starts.
+// The detail is stored on the component rows: they must exist first
+function refineInViewer(viewerId: ViewerId, dataId: DataId): void {
+  const hybridViewerStore = useHybridViewerStore(viewerId);
+  void (async (): Promise<void> => {
+    try {
+      await hybridViewerStore.trackRefine(async () => {
+        await hybridViewerStore.refineItem(dataId);
+      });
+    } catch {
+      // A failed detail leaves the bounding box shown; the back store reports the error
+    }
+  })();
+}
+
+// A data added to a viewer gets the default style of that viewer. Its model components and relations are
+// Stored first: the default style of the boundary surfaces reads them
 async function addToViewerStores(viewerId: ViewerId, dataId: DataId): Promise<void> {
   const item = await useDataStore().item(dataId);
   const dataStyleStore = useDataStyleStore(viewerId);
   await dataStyleStore.addDataStyle(dataId, item.geode_object_type);
   await showItem(viewerId, item);
-  if (useDataStore().isRegistered(dataId)) {
-    if (isImplicitModelType(item.geode_object_type)) {
-      await dataStyleStore.applyImplicitDefaultStyle(dataId, item.geode_object_type);
-    }
-    await dataStyleStore.applyDefaultStyle(dataId);
+  if (!useDataStore().isRegistered(dataId)) {
+    return;
   }
+  if (isImplicitModelType(item.geode_object_type)) {
+    await dataStyleStore.applyImplicitDefaultStyle(dataId, item.geode_object_type);
+  }
+  await useBoundarySurfacesDefaultStyle(viewerId)(dataId);
+  await dataStyleStore.applyDefaultStyle(dataId);
+  refineInViewer(viewerId, dataId);
 }
 
 // The viewer no longer shows the data: its tree and its view drop it

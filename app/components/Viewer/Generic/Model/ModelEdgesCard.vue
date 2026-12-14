@@ -46,14 +46,14 @@ const { modelId, componentId, componentType, collections, targetComponentIds } =
 
 const modelEdgesVisibility = useBatchStyleModel<Visibility>(
   modelId,
-  dataStyleStore.modelEdgesVisibility,
-  dataStyleStore.setModelEdgesVisibility,
+  dataStyleStore.modelEdgesRemoteVisibility,
+  dataStyleStore.setModelEdgesRemoteVisibility,
 );
 
 const modelEdgesWidth = useBatchStyleModel<EdgeWidth>(
   modelId,
-  dataStyleStore.modelEdgesWidth,
-  dataStyleStore.setModelEdgesWidth,
+  dataStyleStore.modelEdgesRemoteWidth,
+  dataStyleStore.setModelEdgesRemoteWidth,
 );
 
 const edgesComponentType = computed<ModelEdgesComponentType | undefined>(() =>

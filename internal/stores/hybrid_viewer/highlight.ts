@@ -12,8 +12,8 @@ import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { dataDb } from "@ogw_internal/database/accessors.js";
 import { modelComponent } from "@ogw_internal/database/queries.js";
 import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
+import { useHybridDb } from "./hybrid_db";
 import { useHybridViewerCore } from "./core";
-import { useHybridViewerScene } from "./scene";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 async function lookupModelName(modelId: ModelId): Promise<DataName | undefined> {
@@ -76,7 +76,7 @@ function createHybridViewerHighlight(viewerId: ViewerId): HybridViewerHighlight 
       return;
     }
     const { genericRenderWindow } = useHybridViewerCore(viewerId);
-    const { hybridDb } = useHybridViewerScene(viewerId);
+    const hybridDb = useHybridDb(viewerId);
     const container = genericRenderWindow.value?.getContainer();
     if (!container) {
       return;
@@ -165,7 +165,7 @@ function createHybridViewerHighlight(viewerId: ViewerId): HybridViewerHighlight 
   }, HOVER_DEBOUNCE_MS);
 
   function requestClearHoverHighlight(): void {
-    const { hybridDb } = useHybridViewerScene(viewerId);
+    const hybridDb = useHybridDb(viewerId);
     const viewerStore = useViewerStore();
     const schema = viewer_schemas.opengeodeweb_viewer.viewer.highlight;
     const params = {

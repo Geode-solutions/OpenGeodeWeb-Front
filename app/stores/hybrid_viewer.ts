@@ -5,6 +5,7 @@ import {
 } from "@ogw_internal/stores/hybrid_viewer/camera";
 import {
   type HybridViewerCore,
+  requireOpenGLRenderWindow,
   useHybridViewerCore,
 } from "@ogw_internal/stores/hybrid_viewer/core";
 import {
@@ -75,14 +76,8 @@ function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
     if (!genericRenderWindow.value) {
       return;
     }
-    // oxlint-disable-next-line no-unsafe-assignment -- vtk.js has no types for getApiSpecificRenderWindow(); narrowed below.
-    const webGLRenderWindow = genericRenderWindow.value.getApiSpecificRenderWindow();
-    // oxlint-disable-next-line no-unsafe-type-assertion -- trusted vtk.js OpenGL render window API boundary.
-    const openGLRenderWindow = webGLRenderWindow as unknown as {
-      getCanvas: () => HTMLCanvasElement;
-    };
-    const canvas = openGLRenderWindow.getCanvas();
-    if (canvas.parentElement) {
+    const canvas = requireOpenGLRenderWindow(genericRenderWindow).getCanvas();
+    if (canvas?.parentElement) {
       canvas.parentElement.style.cursor = value ? "crosshair" : "default";
     }
   });

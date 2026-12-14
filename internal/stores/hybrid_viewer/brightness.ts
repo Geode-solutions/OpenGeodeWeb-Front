@@ -1,6 +1,6 @@
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { Pixels } from "@ogw_front/types/ui";
-import { RGB_MAX } from "./constants";
+import { RGB_MAX } from "@ogw_front/utils/rgb";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { useHybridViewerCore } from "./core";

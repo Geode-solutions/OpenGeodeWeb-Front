@@ -1,29 +1,22 @@
+// Third party imports
+import { describe, expect, test, vi } from "vitest";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+
 // Local imports
 import {
   IMAGE_TYPES,
   mockHybridVisibility,
   mockViewer,
   sentRequests,
-} from "@ogw_tests/unit/stores/image_style_helpers";
-// Third party imports
-import { describe, expect, test, vi } from "vitest";
+} from "@ogw_tests/unit/helpers/image_style";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { importFile } from "@ogw_front/utils/import_workflow";
+import { showViewer } from "@ogw_tests/unit/helpers/import_workflow";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewersStore } from "@ogw_front/stores/viewers";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 vi.setConfig({ testTimeout: 10_000 });
-
-// Viewer 1 is shown, without asking the viewer
-function showViewer(): void {
-  useViewersStore().$patch((state) => {
-    state.viewers = [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }];
-    state.contents = { viewer_1: [] };
-  });
-}
 
 const image_schemas = viewer_schemas.opengeodeweb_viewer.image;
 

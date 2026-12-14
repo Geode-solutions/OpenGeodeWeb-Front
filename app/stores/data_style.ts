@@ -5,7 +5,7 @@ import type {
   ObjectStyle,
   ViewerId,
   ViewerStyle,
-} from "@ogw_internal/stores/data_style/types";
+} from "@ogw_internal/stores/data_style/remote/types";
 import {
   componentDataStyleDb,
   componentTypeDataStyleDb,
@@ -19,12 +19,7 @@ import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { defineViewerStore } from "@ogw_internal/stores/viewers/viewer_scope";
 import { forViewerType } from "@ogw_internal/stores/data_style/viewer_type";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
-import { useAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/time_step";
-import { useDataStyleState } from "@ogw_internal/stores/data_style/state";
-import { useImageStyle } from "@ogw_internal/stores/data_style/image/index";
-import { useMeshStyle } from "@ogw_internal/stores/data_style/mesh/index";
-import { useModelStyle } from "@ogw_internal/stores/data_style/model/index";
-import { useSceneStyle } from "@ogw_internal/stores/data_style/scene";
+import { useDataStyles } from "@ogw_internal/stores/data_style/styles";
 
 interface DataStyleSnapshot {
   // Projects saved before data_id existed hold their styles with an `id`
@@ -62,22 +57,28 @@ interface DataStyleStoreActions {
   applyAllStylesFromState: () => Promise<void>;
 }
 
+type DataStyles = ReturnType<typeof useDataStyles>;
+
 type DataStyleStoreSetup = DataStyleStoreActions &
-  ReturnType<typeof useDataStyleState> &
-  ReturnType<typeof useAttributeTimeStepStyle> &
-  ReturnType<typeof useImageStyle> &
-  ReturnType<typeof useMeshStyle> &
-  ReturnType<typeof useModelStyle> &
-  ReturnType<typeof useSceneStyle>;
+  DataStyles["dataStyleState"] &
+  DataStyles["attributeTimeStepStyle"] &
+  DataStyles["imageStyleStore"] &
+  DataStyles["meshStyleStore"] &
+  DataStyles["modelStyleStore"] &
+  DataStyles["sceneStyleStore"] &
+  DataStyles["lightStyleStore"];
 
 // oxlint-disable-next-line max-lines-per-function
 function setupDataStyleStore(viewerId: ViewerId): DataStyleStoreSetup {
-  const dataStyleState = useDataStyleState(viewerId);
-  const imageStyleStore = useImageStyle(viewerId);
-  const meshStyleStore = useMeshStyle(viewerId);
-  const modelStyleStore = useModelStyle(viewerId);
-  const sceneStyleStore = useSceneStyle(viewerId);
-  const attributeTimeStepStyle = useAttributeTimeStepStyle(viewerId);
+  const {
+    dataStyleState,
+    imageStyleStore,
+    meshStyleStore,
+    modelStyleStore,
+    sceneStyleStore,
+    lightStyleStore,
+    attributeTimeStepStyle,
+  } = useDataStyles(viewerId);
   const dataStyleTable = dataStyleDb();
   // Keyed by [id_model, type] and [id_model, id_component]
   const componentTypeDataStyleTable = componentTypeDataStyleDb();
@@ -85,28 +86,27 @@ function setupDataStyleStore(viewerId: ViewerId): DataStyleStoreSetup {
 
   async function addDataStyle(dataId: DataId, geodeObjectType: GeodeObjectType): Promise<void> {
     const defaultStyle = getDefaultStyle(geodeObjectType);
-    await dataStyleTable.put(
-      structuredClone({
-        ...(isRecord(defaultStyle) ? defaultStyle : {}),
-        data_id: dataId,
-        viewer_id: viewerId,
-      }),
-    );
+    const style: ObjectStyle = structuredClone({
+      data_id: dataId,
+      ...(isRecord(defaultStyle) ? defaultStyle : {}),
+    });
+    dataStyleState.styles.value[dataId] = style;
+    await dataStyleTable.put(structuredClone({ ...style, viewer_id: viewerId }));
   }
 
   // A data the viewer does not show only keeps its visibility in its style
   async function setVisibility(dataId: DataId, visibility: Visibility): Promise<unknown> {
     const result = await forViewerType<unknown>(dataId, {
       image: async (id) => {
-        const image_result = await imageStyleStore.setImageVisibility(id, visibility);
+        const image_result = await imageStyleStore.setImageRemoteVisibility(id, visibility);
         return image_result;
       },
       mesh: async (id) => {
-        const mesh_result = await meshStyleStore.setMeshVisibility(id, visibility);
+        const mesh_result = await meshStyleStore.setMeshRemoteVisibility(id, visibility);
         return mesh_result;
       },
       model: async (id) => {
-        const model_result = await modelStyleStore.setModelVisibility(id, visibility);
+        const model_result = await modelStyleStore.setModelRemoteVisibility(id, visibility);
         return model_result;
       },
       notViewable: async (id) => {
@@ -119,9 +119,9 @@ function setupDataStyleStore(viewerId: ViewerId): DataStyleStoreSetup {
 
   async function applyDefaultStyle(dataId: DataId): Promise<unknown[]> {
     const result = await forViewerType(dataId, {
-      image: imageStyleStore.applyImageStyle,
-      mesh: meshStyleStore.applyMeshStyle,
-      model: modelStyleStore.applyModelStyle,
+      image: imageStyleStore.applyImageRemoteStyle,
+      mesh: meshStyleStore.applyMeshRemoteStyle,
+      model: modelStyleStore.applyModelRemoteStyle,
       notViewable: () => {
         throw new Error(`applyDefaultStyle called for non-viewable item: ${dataId}`);
       },
@@ -173,7 +173,8 @@ function setupDataStyleStore(viewerId: ViewerId): DataStyleStoreSetup {
       },
     );
     await dataStyleState.loadFromDatabase();
-    await sceneStyleStore.importSceneStyle(snapshot.sceneStyle);
+    lightStyleStore.restyleLightItems();
+    await sceneStyleStore.importSceneRemoteStyle(snapshot.sceneStyle);
   }
 
   async function applyAllStylesFromState(): Promise<void> {
@@ -181,15 +182,15 @@ function setupDataStyleStore(viewerId: ViewerId): DataStyleStoreSetup {
     // Restores what can be shown: a non viewable data or an unknown type is skipped
     const promises = ids.map(async (dataId) => {
       await forViewerType<unknown>(dataId, {
-        image: imageStyleStore.applyImageStyle,
-        mesh: meshStyleStore.applyMeshStyle,
-        model: modelStyleStore.applyModelStyle,
+        image: imageStyleStore.applyImageRemoteStyle,
+        mesh: meshStyleStore.applyMeshRemoteStyle,
+        model: modelStyleStore.applyModelRemoteStyle,
         notViewable: () => undefined,
         unknownType: () => undefined,
       });
     });
     await Promise.all(promises);
-    await sceneStyleStore.applySceneStyle();
+    await sceneStyleStore.applySceneRemoteStyle();
   }
 
   return {
@@ -205,6 +206,7 @@ function setupDataStyleStore(viewerId: ViewerId): DataStyleStoreSetup {
     ...meshStyleStore,
     ...modelStyleStore,
     ...sceneStyleStore,
+    ...lightStyleStore,
   };
 }
 

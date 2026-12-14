@@ -24,10 +24,10 @@ interface Props {
 const { dataId, index, btnImage, tooltip } = defineProps<Props>();
 
 const visibility = computed<Visibility>({
-  get: () => dataStyleStore.meshCellsVisibility(dataId),
+  get: () => dataStyleStore.meshCellsRemoteVisibility(dataId),
   set: async (newValue) => {
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      dataStyleStore.setMeshCellsVisibility(meshId, newValue),
+      dataStyleStore.setMeshCellsRemoteVisibility(meshId, newValue),
     );
     hybridViewerStore.remoteRender();
   },

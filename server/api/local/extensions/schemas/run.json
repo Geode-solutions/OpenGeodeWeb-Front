@@ -45,9 +45,25 @@
           "required": ["id", "name", "version", "frontendContent", "port"],
           "additionalProperties": false
         }
+      },
+      "failedExtensions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": ["id", "message"],
+          "additionalProperties": false
+        }
       }
     },
-    "required": ["statusCode", "extensionsArray"],
+    "required": ["statusCode", "extensionsArray", "failedExtensions"],
     "additionalProperties": false
   }
 }

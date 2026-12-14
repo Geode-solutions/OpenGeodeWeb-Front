@@ -28,6 +28,9 @@ type TreeviewConfigId = ViewerId;
 // The style tables are keyed by viewer: the same data can be styled differently in two viewers
 type ViewerKeyed<Row> = Row & { viewer_id: ViewerId };
 
+// The key of a model component row: its model and its component
+type ModelComponentKey = [ModelId, ModelComponentId];
+
 // The key of a scene style row: its viewer
 type ViewerStyleKey = ViewerId;
 
@@ -55,6 +58,7 @@ export type {
   CurrentSchema,
   DataStyleKey,
   DatabaseVersion,
+  ModelComponentKey,
   ModelComponentStyleKey,
   ModelComponentTypeStyleKey,
   ModelPhysicalPropertyKey,

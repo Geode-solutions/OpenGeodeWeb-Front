@@ -1,9 +1,11 @@
 import { Dexie } from "dexie";
 import type { TableSchemas } from "./types";
 import { cameraPositionsTable } from "./tables/camera_positions";
+import { dataLightViewablesTable } from "./tables/data_light_viewables";
 import { dataStyleTable } from "./tables/data_style";
 import { dataTable } from "./tables/data";
 import { modelComponentDataStyleTable } from "./tables/model_component_datastyle";
+import { modelComponentLightViewablesTable } from "./tables/model_component_light_viewables";
 import { modelComponentTypeDataStyleTable } from "./tables/model_component_type_datastyle";
 import { modelComponentsRelationTable } from "./tables/model_components_relation";
 import { modelComponentsTable } from "./tables/model_components";
@@ -15,7 +17,9 @@ export class BaseDatabase extends Dexie {
   public static get initialStores(): TableSchemas {
     return {
       [dataTable.name]: dataTable.schema,
+      [dataLightViewablesTable.name]: dataLightViewablesTable.schema,
       [modelComponentsTable.name]: modelComponentsTable.schema,
+      [modelComponentLightViewablesTable.name]: modelComponentLightViewablesTable.schema,
       [dataStyleTable.name]: dataStyleTable.schema,
       [modelComponentDataStyleTable.name]: modelComponentDataStyleTable.schema,
       [modelComponentTypeDataStyleTable.name]: modelComponentTypeDataStyleTable.schema,
