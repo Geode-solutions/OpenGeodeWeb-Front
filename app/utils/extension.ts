@@ -9,7 +9,9 @@ import {
   type RunExtensionsResult,
   loadRunningExtensions,
 } from "@ogw_front/utils/extension_load";
+import type { AuthToken } from "@ogw_front/types/server";
 import type { ExtensionId } from "@ogw_front/types/identifiers";
+import { authorizationHeaders } from "@ogw_front/utils/auth_headers";
 import { consola } from "consola";
 import { isCloudMode } from "@ogw_front/utils/stores";
 import opengeodeweb_front_schemas from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";
@@ -26,7 +28,8 @@ async function uploadExtension(file: File): Promise<void> {
   await appStore.upload(file);
 }
 
-async function runExtensions(): Promise<RunExtensionsResult> {
+// `authToken` is the user's Firebase ID token: running the extensions spawns their processes
+async function runExtensions(authToken?: AuthToken): Promise<RunExtensionsResult> {
   const { useAppStore } = await import("@ogw_front/stores/app");
   const appStore = useAppStore();
   const { projectFolderPath } = appStore;
@@ -41,6 +44,7 @@ async function runExtensions(): Promise<RunExtensionsResult> {
   const result = await appStore.request({
     schema,
     params,
+    headers: authorizationHeaders(authToken),
   });
   return result;
 }
@@ -66,12 +70,12 @@ async function downloadExtension({
 }
 
 // Never rejects: an extension that fails or times out is disabled, the others still load
-async function registerRunningExtensions(): Promise<RegisteredExtension[]> {
+async function registerRunningExtensions(authToken?: AuthToken): Promise<RegisteredExtension[]> {
   const { useAppStore } = await import("@ogw_front/stores/app");
   const appStore = useAppStore();
   let runResult: RunExtensionsResult | undefined = undefined;
   try {
-    runResult = await runExtensions();
+    runResult = await runExtensions(authToken);
   } catch (error) {
     consola.error("[ExtensionManager] Extensions could not be run:", error);
     useFeedbackStore().add_error(0, "", "Extension Error", "The extensions could not be started");
@@ -80,14 +84,20 @@ async function registerRunningExtensions(): Promise<RegisteredExtension[]> {
   return loadRunningExtensions(appStore, runResult);
 }
 
-async function importExtensionFile(file: File): Promise<RegisteredExtension[]> {
+async function importExtensionFile(
+  file: File,
+  authToken?: AuthToken,
+): Promise<RegisteredExtension[]> {
   await uploadExtension(file);
-  return registerRunningExtensions();
+  return registerRunningExtensions(authToken);
 }
 
-async function importExtensionURL(url: DownloadExtensionParams): Promise<RegisteredExtension[]> {
+async function importExtensionURL(
+  url: DownloadExtensionParams,
+  authToken?: AuthToken,
+): Promise<RegisteredExtension[]> {
   await downloadExtension(url);
-  return registerRunningExtensions();
+  return registerRunningExtensions(authToken);
 }
 
 async function unloadExtension(extensionId: ExtensionId): Promise<boolean> {
