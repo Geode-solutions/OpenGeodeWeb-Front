@@ -1,4 +1,3 @@
-import { type LegacyDataId, fromLegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type {
   ModelComponentStyle,
   ModelComponentTypeStyle,
@@ -16,13 +15,13 @@ import { isImage, isMesh, isModel } from "@ogw_front/utils/viewer_object_type";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
+import { dataStyleMigrations } from "@ogw_internal/stores/data_style/migrations";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyles } from "@ogw_internal/stores/data_style/styles";
 
 interface DataStyleSnapshot {
-  // Projects saved before data_id existed hold their styles with an `id`
-  readonly styles: Record<DataId, LegacyDataId<ObjectStyle> | ObjectStyle>;
+  readonly styles: Record<DataId, ObjectStyle>;
   readonly componentStyles: Record<string, ModelComponentStyle>;
   // Projects saved before the styles by component type (2026-04) have none
   readonly modelComponentTypeStyles?: Record<string, ModelComponentTypeStyle>;
@@ -145,11 +144,7 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
     const componentStylesSnapshot = snapshot.componentStyles;
     const modelComponentTypeStylesSnapshot = snapshot.modelComponentTypeStyles ?? {};
 
-    const styles = Object.entries(stylesSnapshot).map(
-      // oxlint-disable-next-line prefer-readonly-parameter-types -- same external ObjectStyle limitation as above.
-      ([dataId, style]: readonly [DataId, LegacyDataId<ObjectStyle> | ObjectStyle]) =>
-        structuredClone({ ...fromLegacyDataId<ObjectStyle>(style), data_id: dataId }),
-    );
+    const styles = structuredClone(Object.values(stylesSnapshot));
     const componentStyles = structuredClone(Object.values(componentStylesSnapshot));
     const modelComponentTypeStyles = structuredClone(
       Object.values(modelComponentTypeStylesSnapshot),
@@ -192,6 +187,8 @@ export const useDataStyleStore = defineStore("dataStyle", () => {
     setVisibility,
     exportStores,
     importStores,
+    snapshotVersion: 1,
+    migrations: dataStyleMigrations,
     applyAllStylesFromState,
     ...dataStyleState,
     ...attributeTimeStepStyle,

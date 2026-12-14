@@ -2,7 +2,11 @@ import {
   type ViewStreamLike,
   useHybridViewerViewport,
 } from "@ogw_internal/stores/hybrid_viewer/viewport";
-import { applySnapshot, useHybridViewerCamera } from "@ogw_internal/stores/hybrid_viewer/camera";
+import {
+  applySnapshot,
+  cameraSnapshotMigrations,
+  useHybridViewerCamera,
+} from "@ogw_internal/stores/hybrid_viewer/camera";
 import {
   followViewerCamera,
   getCameraOptions,
@@ -129,6 +133,8 @@ export const useHybridViewerStore = defineStore("hybridViewer", () => {
     remoteRender,
     exportStores,
     importStores: applySnapshot,
+    snapshotVersion: 1,
+    migrations: cameraSnapshotMigrations,
     ...brightnessStore,
     ...sceneStore,
     ...viewportStore,

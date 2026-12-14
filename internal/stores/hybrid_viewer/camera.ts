@@ -10,6 +10,7 @@ import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { BlockIds } from "@geode/opengeodeweb-viewer/schema_types";
 import type { CameraOptions } from "./vtk_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { Migrations } from "@ogw_front/utils/project_file/types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { animateCameraOrientation } from "./camera_orientation";
 import { useHybridViewerScene } from "./scene";
@@ -145,6 +146,9 @@ interface CameraSnapshot {
   camera_options?: CameraOptions;
 }
 
+// Version 1 is the first versioned one: a legacy state is read as is
+const cameraSnapshotMigrations: Migrations = { 0: (state) => state };
+
 async function applySnapshot(snapshot: CameraSnapshot | undefined): Promise<void> {
   if (!snapshot) {
     return;
@@ -164,5 +168,5 @@ export {
   applyCameraOptions,
   centerCameraOnPosition,
 } from "./camera_helpers";
-export { applySnapshot, useHybridViewerCamera };
+export { applySnapshot, cameraSnapshotMigrations, useHybridViewerCamera };
 export type { CameraSnapshot };

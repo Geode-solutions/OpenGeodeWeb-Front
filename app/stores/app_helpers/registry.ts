@@ -1,3 +1,4 @@
+import type { Migrations, SnapshotVersion } from "@ogw_front/utils/project_file/types";
 import type { StoreId } from "@ogw_front/types/identifiers";
 import { consola } from "consola";
 
@@ -6,6 +7,9 @@ interface RegisterableStore {
   $patch?: (partial: Record<string, unknown>) => void;
   exportStores?: (params?: Record<string, unknown>) => Promise<unknown>;
   importStores?: (snapshot: unknown) => Promise<void> | void;
+  // The version of what exportStores returns, and how older saved states upgrade to it
+  snapshotVersion?: SnapshotVersion;
+  migrations?: Migrations;
   connect?: () => Promise<void>;
   kill?: () => Promise<void>;
   [key: string]: unknown;

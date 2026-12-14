@@ -51,6 +51,7 @@ import {
   getSurfacesGeodeIds,
   refFormatedMeshComponents,
 } from "@ogw_internal/stores/data/model/mesh_components";
+import { dataMigrations } from "@ogw_internal/stores/data/migrations";
 import { useDataRegistration } from "@ogw_internal/stores/data/registration";
 
 // oxlint-disable-next-line max-lines-per-function
@@ -92,6 +93,8 @@ export const useDataStore = defineStore("data", () => {
     getComponentsByViewerIds,
     exportStores,
     importStores,
+    snapshotVersion: 1,
+    migrations: dataMigrations,
     clear,
     formatedMeshComponents,
     refFormatedMeshComponents,

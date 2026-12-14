@@ -1,0 +1,215 @@
+{
+  "treeview": {
+    "opened_views": [
+      {
+        "type": "object",
+        "id": "objects",
+        "title": "Objects",
+        "scrollTop": 0,
+        "opened": [
+          "PointSet3D",
+          "BRep"
+        ]
+      },
+      {
+        "type": "component",
+        "id": "model-1",
+        "title": "model",
+        "scrollTop": 0,
+        "opened": [
+          "Surface"
+        ],
+        "color": "#4caf50"
+      }
+    ],
+    "panelWidth": 300,
+    "additionalPanelWidth": 300,
+    "selectionIds": [
+      "mesh-1",
+      "model-1"
+    ],
+    "rowHeights": [
+      400,
+      400
+    ]
+  },
+  "data": {
+    "items": [
+      {
+        "data_id": "mesh-1",
+        "geode_id": "00000000-0000-0000-0000-000000000001",
+        "geode_object_type": "PointSet3D",
+        "viewer_object_type": "mesh",
+        "name": "points",
+        "visible": true,
+        "created_at": "2026-03-02T10:00:00.000Z",
+        "is_viewable": true,
+        "crs": {
+          "authority": "EPSG",
+          "code": "2154",
+          "name": "RGF93 v1 / Lambert-93"
+        }
+      },
+      {
+        "data_id": "model-1",
+        "geode_id": "00000000-0000-0000-0000-000000000002",
+        "geode_object_type": "BRep",
+        "viewer_object_type": "model",
+        "name": "model",
+        "visible": true,
+        "created_at": "2026-03-01T09:00:00.000Z",
+        "is_viewable": true,
+        "crs": {
+          "authority": "EPSG",
+          "code": "32631",
+          "name": "WGS 84 / UTM zone 31N"
+        }
+      }
+    ],
+    "modelComponents": [
+      {
+        "data_id": "model-1",
+        "geode_id": "00000000-0000-0000-0000-000000000011",
+        "type": "Surface",
+        "viewer_id": 1,
+        "name": "surface",
+        "is_active": true
+      },
+      {
+        "data_id": "model-1",
+        "geode_id": "00000000-0000-0000-0000-000000000012",
+        "type": "Block",
+        "viewer_id": 2,
+        "name": "block",
+        "is_active": true
+      }
+    ],
+    "modelComponentsRelations": [
+      {
+        "data_id": "model-1",
+        "parent": "00000000-0000-0000-0000-000000000012",
+        "child": "00000000-0000-0000-0000-000000000011",
+        "type": "boundary"
+      }
+    ]
+  },
+  "hybridViewer": {
+    "zScale": 1,
+    "camera_options": {
+      "focal_point": [
+        0,
+        0,
+        0
+      ],
+      "view_up": [
+        0,
+        0,
+        1
+      ],
+      "position": [
+        10,
+        10,
+        10
+      ],
+      "view_angle": 30,
+      "clipping_range": [
+        1,
+        100
+      ],
+      "distance": 17.32
+    }
+  },
+  "dataStyle": {
+    "styles": {
+      "mesh-1": {
+        "data_id": "mesh-1",
+        "visibility": true,
+        "points": {
+          "visibility": true,
+          "size": 10,
+          "coloring": {
+            "active": "color",
+            "color": {
+              "r": 0.2,
+              "g": 0.4,
+              "b": 0.8
+            }
+          }
+        }
+      },
+      "model-1": {
+        "data_id": "model-1",
+        "visibility": true,
+        "corners": {
+          "visibility": true
+        },
+        "lines": {
+          "visibility": true
+        },
+        "surfaces": {
+          "visibility": true
+        },
+        "blocks": {
+          "visibility": false
+        }
+      }
+    },
+    "componentStyles": {
+      "model-1_00000000-0000-0000-0000-000000000011": {
+        "id_model": "model-1",
+        "id_component": "00000000-0000-0000-0000-000000000011",
+        "visibility": true
+      }
+    },
+    "modelComponentTypeStyles": {
+      "model-1_Surface": {
+        "id_model": "model-1",
+        "type": "Surface",
+        "visibility": true
+      }
+    },
+    "sceneStyle": {
+      "id": "scene",
+      "background_color": {
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "alpha": 1
+      },
+      "text": {
+        "color": {
+          "red": 0,
+          "green": 0,
+          "blue": 0,
+          "alpha": 1
+        },
+        "font_family": "arial"
+      },
+      "orientation_widget": "axes"
+    }
+  },
+  "crs": {
+    "projectCrs": {
+      "authority": "EPSG",
+      "code": "2154",
+      "name": "RGF93 v1 / Lambert-93"
+    }
+  },
+  "basemap": {
+    "maps": [
+      "satellite"
+    ],
+    "opacities": {
+      "satellite": 1,
+      "plan": 1,
+      "geology": 1,
+      "routes": 1
+    },
+    "crop": {
+      "satellite": false,
+      "plan": false,
+      "geology": false,
+      "routes": false
+    }
+  }
+}

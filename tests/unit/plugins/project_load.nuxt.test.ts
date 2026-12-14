@@ -117,7 +117,7 @@ describe("project import", () => {
         selectedTree: undefined,
       },
       dataStyle: {
-        styles: { abc123: { some: "style" } },
+        styles: { abc123: { data_id: "abc123", some: "style" } },
         componentStyles: {},
       },
       hybridViewer: { zScale: Z_SCALE },
