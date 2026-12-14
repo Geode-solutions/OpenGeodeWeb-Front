@@ -8,6 +8,7 @@ export interface CloudExtensionsRunParams {
 
 export interface CloudExtensionsRunResponse {
   extensionsArray: CloudExtensionsRunResponseExtensionsArray[];
+  failedExtensions: CloudExtensionsRunResponseFailedExtension[];
   statusCode: number;
 }
 
@@ -17,6 +18,11 @@ export interface CloudExtensionsRunResponseExtensionsArray {
   name: string;
   port: number;
   version: string;
+}
+
+export interface CloudExtensionsRunResponseFailedExtension {
+  id: string;
+  message: string;
 }
 
 export interface LocalAppRunViewerParams {
@@ -82,6 +88,7 @@ export interface LocalExtensionsRunParams {
 
 export interface LocalExtensionsRunResponse {
   extensionsArray: LocalExtensionsRunResponseExtensionsArray[];
+  failedExtensions: LocalExtensionsRunResponseFailedExtension[];
   statusCode: number;
 }
 
@@ -92,6 +99,11 @@ export interface LocalExtensionsRunResponseExtensionsArray {
   port: number;
   serverPort?: number;
   version: string;
+}
+
+export interface LocalExtensionsRunResponseFailedExtension {
+  id: string;
+  message: string;
 }
 
 export interface LocalExtensionsKillParams {

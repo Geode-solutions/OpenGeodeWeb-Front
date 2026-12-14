@@ -1,5 +1,4 @@
 import type {
-  ColorRGB,
   ColorRGBA,
   EdgeWidth,
   PointSize,
@@ -16,7 +15,6 @@ import type { ModelComponentType } from "@ogw_front/types/model";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
 import { lightColorOf } from "@ogw_internal/stores/data_style/light/attribute_no_data";
 import merge from "lodash/merge";
-import { rgbOf } from "@ogw_front/utils/rgb";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 function constantOf(style: StyleValues | undefined): ColorRGBA | undefined {
@@ -49,26 +47,25 @@ function componentColoring(
   );
 }
 
-// The color the light view draws a component with: its constant color (its own, else its type group's, else
+// The color, with its opacity, the light view draws a component with: its constant color (its own, else its type group's, else
 // The model's color of its type, else its type's default), or the no-data color of the attribute coloring it
 function componentLightColors(
   modelId: ModelId,
   types: Readonly<Record<ModelComponentId, ModelComponentType>>,
-): Record<ModelComponentId, ColorRGB> {
-  const colors: Record<ModelComponentId, ColorRGB> = {};
+): Record<ModelComponentId, ColorRGBA> {
+  const colors: Record<ModelComponentId, ColorRGBA> = {};
   for (const [componentId, type] of Object.entries(types)) {
-    const color =
+    colors[componentId] =
       lightColorOf({ coloring: componentColoring(modelId, componentId, type) }) ??
       DEFAULT_MODEL_COMPONENT_TYPE_COLORS[type] ??
       MODEL_DEFAULT_COLOR;
-    colors[componentId] = rgbOf(color);
   }
   return colors;
 }
 
 // The bounding box shown before the detail stands for the model's surfaces
-function modelBoxLightColor(modelId: ModelId): ColorRGB {
-  return rgbOf(constantOf(modelTypeStyle(modelId, "Surface")) ?? SURFACES_DEFAULT_COLOR);
+function modelBoxLightColor(modelId: ModelId): ColorRGBA {
+  return constantOf(modelTypeStyle(modelId, "Surface")) ?? SURFACES_DEFAULT_COLOR;
 }
 
 // The viewer draws a model's corners with the model's points size

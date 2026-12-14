@@ -3,36 +3,23 @@
 // Third party imports
 
 // Local imports
-import type { AuthToken, ExtensionName, PackageVersion, Port } from "@ogw_front/types/server";
 import type { FileName, Url } from "@ogw_front/types/files";
-import type { RegisterableStore, useAppStore } from "@ogw_front/stores/app";
+import {
+  type RegisteredExtension,
+  type RunExtensionsResult,
+  loadRunningExtensions,
+} from "@ogw_front/utils/extension_load";
+import type { AuthToken } from "@ogw_front/types/server";
 import type { ExtensionId } from "@ogw_front/types/identifiers";
-import type { Microservice } from "@ogw_front/stores/infra";
 import { authorizationHeaders } from "@ogw_front/utils/auth_headers";
 import { consola } from "consola";
 import { isCloudMode } from "@ogw_front/utils/stores";
 import opengeodeweb_front_schemas from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";
-
-interface ExtensionDescriptor {
-  id: ExtensionId;
-  name: ExtensionName;
-  version: PackageVersion;
-  frontendContent: string;
-  port: Port;
-  serverPort?: Port;
-}
+import { useFeedbackStore } from "@ogw_front/stores/feedback";
 
 interface DownloadExtensionParams {
   url: Url;
   extensionFileName: FileName;
-}
-
-type AppStoreInstance = ReturnType<typeof useAppStore>;
-type ExtensionModuleType = Awaited<ReturnType<AppStoreInstance["loadExtension"]>>;
-interface RegisteredExtension {
-  name: ExtensionName;
-  version: PackageVersion;
-  extensionModule: ExtensionModuleType;
 }
 
 async function uploadExtension(file: File): Promise<void> {
@@ -42,9 +29,7 @@ async function uploadExtension(file: File): Promise<void> {
 }
 
 // `authToken` is the user's Firebase ID token: running the extensions spawns their processes
-async function runExtensions(
-  authToken?: AuthToken,
-): Promise<{ extensionsArray: ExtensionDescriptor[] }> {
+async function runExtensions(authToken?: AuthToken): Promise<RunExtensionsResult> {
   const { useAppStore } = await import("@ogw_front/stores/app");
   const appStore = useAppStore();
   const { projectFolderPath } = appStore;
@@ -84,48 +69,19 @@ async function downloadExtension({
   return result;
 }
 
-function isMicroservice(store: RegisterableStore): store is RegisterableStore & Microservice {
-  return typeof store.connect === "function";
-}
-
+// Never rejects: an extension that fails or times out is disabled, the others still load
 async function registerRunningExtensions(authToken?: AuthToken): Promise<RegisteredExtension[]> {
   const { useAppStore } = await import("@ogw_front/stores/app");
-  const { useInfraStore } = await import("@ogw_front/stores/infra");
   const appStore = useAppStore();
-  const infraStore = useInfraStore();
-  const { extensionsArray } = await runExtensions(authToken);
-  return Promise.all(
-    extensionsArray.map(async (extension: ExtensionDescriptor) => {
-      const { id, name, version, frontendContent, port, serverPort } = extension;
-      const blob = new Blob([frontendContent], {
-        type: "application/javascript",
-      });
-      const blobUrl = URL.createObjectURL(blob);
-      const extensionModule = await appStore.loadExtension(
-        blobUrl,
-        String(port),
-        serverPort?.toString(),
-      );
-      consola.info("[ExtensionManager] Extension loaded:", id);
-      const storeFactory = extensionModule.metadata.store;
-      const store = storeFactory();
-      appStore.registerStore(store);
-      consola.info("[ExtensionManager] Store registered:", store.$id);
-      // Extension-provided stores are expected to satisfy the fuller
-      // Microservice contract (connect, etc.) even though the loader's own
-      // RegisterableStore type only models what app.ts itself needs.
-      if (isMicroservice(store)) {
-        infraStore.register_microservice(store);
-      } else {
-        consola.warn("[ExtensionManager] Store does not implement Microservice:", store.$id);
-      }
-      return {
-        name,
-        version,
-        extensionModule,
-      };
-    }),
-  );
+  let runResult: RunExtensionsResult | undefined = undefined;
+  try {
+    runResult = await runExtensions(authToken);
+  } catch (error) {
+    consola.error("[ExtensionManager] Extensions could not be run:", error);
+    useFeedbackStore().add_error(0, "", "Extension Error", "The extensions could not be started");
+    return [];
+  }
+  return loadRunningExtensions(appStore, runResult);
 }
 
 async function importExtensionFile(

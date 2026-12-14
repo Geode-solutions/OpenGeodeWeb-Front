@@ -20,7 +20,7 @@ const LOCAL_RESPONSES: Record<string, object> = {
   "api/microservice/app/set_app_base_url": {},
   "api/local/app/run_back": { port: 5001 },
   "api/local/app/run_viewer": { port: 1234 },
-  "api/local/extensions/run": { extensionsArray: [] },
+  "api/local/extensions/run": { extensionsArray: [], failedExtensions: [] },
 };
 
 function routeOf(request: FetchRequest): string {

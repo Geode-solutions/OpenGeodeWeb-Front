@@ -20,9 +20,9 @@ vi.setConfig({ testTimeout: 10_000 });
 
 const BLUE = { red: 0, green: 0, blue: RGB_MAX, alpha: 1 };
 const GREEN = { red: 0, green: RGB_MAX, blue: 0, alpha: 1 };
-const BLUE_CELL = [0, 0, RGB_MAX];
-const GREEN_CELL = [0, RGB_MAX, 0];
-const WHITE_CELL = [RGB_MAX, RGB_MAX, RGB_MAX];
+const BLUE_CELL = [0, 0, RGB_MAX, RGB_MAX];
+const GREEN_CELL = [0, RGB_MAX, 0, RGB_MAX];
+const WHITE_CELL = [RGB_MAX, RGB_MAX, RGB_MAX, RGB_MAX];
 // Each test styles its own data: the styles cache empties only once the database is observed cleared
 const UNPUSHED_MESH = "unpushed-mesh";
 const ATTRIBUTE_MESH = "attribute-mesh";

@@ -2,6 +2,7 @@ import { type EntrySources, entrySourcesOf } from "@ogw_internal/stores/hybrid_v
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { drawnHeights, requireEntry } from "@ogw_tests/unit/helpers/hybrid_parts";
 import { lightViewableAlongZ, useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
+import { requireRenderWindow, useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { isReactive } from "vue";
 import { mergePolydata } from "@ogw_internal/stores/hybrid_viewer/merge";
 import { setEntryExplodedBounds } from "@ogw_internal/stores/hybrid_viewer/parts";
@@ -109,5 +110,18 @@ describe("hybrid scene actor builds", () => {
       [DATA_ID],
       [DATA_ID],
     ]);
+  });
+
+  test("the detail replacing the bounding box is drawn at once", async () => {
+    vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
+    const scene = useHybridViewerScene();
+    await scene.addItem(DATA_ID);
+    const { genericRenderWindow } = useHybridViewerCore();
+    const render = vi.spyOn(requireRenderWindow(genericRenderWindow).getRenderWindow(), "render");
+
+    vi.spyOn(useBackStore(), "request").mockResolvedValueOnce({ mesh_components: [] });
+    await scene.refineItem(DATA_ID);
+
+    expect(render).toHaveBeenCalledWith();
   });
 });

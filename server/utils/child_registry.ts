@@ -65,4 +65,4 @@ function registerChild(child: ChildProcess): void {
   });
 }
 
-export { killAllChildren, registerChild };
+export { killAllChildren, killChild, registerChild };

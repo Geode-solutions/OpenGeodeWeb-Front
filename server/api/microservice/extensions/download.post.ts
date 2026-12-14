@@ -6,8 +6,8 @@ import { consola } from "consola";
 
 // Local imports
 import {
+  extensionPartFilePath,
   registerExtensionFile,
-  targetExtensionFilePath,
 } from "@geode/opengeodeweb-front/server/utils/app_config.ts";
 
 import { defineTypedEventHandler } from "@geode/opengeodeweb-front/server/utils/typed_handler.ts";
@@ -19,9 +19,9 @@ export default defineTypedEventHandler(
     consola.debug({ projectName, url, extensionFileName });
     const response: Response = await fetch(url);
     const fileBuffer = await response.arrayBuffer();
-    const filePath = targetExtensionFilePath(projectName, extensionFileName);
-    await fs.writeFile(filePath, Buffer.from(fileBuffer));
-    await registerExtensionFile(projectName, filePath);
+    const partPath = extensionPartFilePath(projectName, extensionFileName);
+    await fs.writeFile(partPath, Buffer.from(fileBuffer));
+    await registerExtensionFile(projectName, partPath);
     return { statusCode: 200 };
   },
 );
