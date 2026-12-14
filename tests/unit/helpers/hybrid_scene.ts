@@ -17,17 +17,21 @@ function lightViewableAlongZ(heights: readonly number[]): string {
 }
 
 function asGenericRenderWindow(fake: object): vtkGenericRenderWindow {
-  // oxlint-disable-next-line no-unsafe-type-assertion -- the scene only calls getRenderer and getRenderWindow
+  // oxlint-disable-next-line no-unsafe-type-assertion -- the scene only calls getRenderer and getRenderWindow, the viewer close getInteractor and delete
   return fake as vtkGenericRenderWindow;
 }
 
-// The scene renders in a real vtk.js renderer, without a WebGL window
+// The scene renders in a real vtk.js renderer, without a WebGL window. The viewer may close after the test that set
+// It, e.g. on the reset of a later integration test file: its close disposes the window and its interactor
 function useFakeRenderWindow(): ReturnType<typeof vtkRenderer> {
   const renderer = vtkRenderer();
   const renderWindow = { render: (): void => undefined };
+  const interactor = { disable: (): void => undefined, delete: (): void => undefined };
   useHybridViewerCore("viewer_1").genericRenderWindow.value = asGenericRenderWindow({
     getRenderer: () => renderer,
     getRenderWindow: () => renderWindow,
+    getInteractor: () => interactor,
+    delete: (): void => undefined,
   });
   return renderer;
 }

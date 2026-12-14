@@ -3,8 +3,8 @@ import { describe, expect, test, vi } from "vitest";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
-import CameraOrientation from "@ogw_front/components/CameraOrientation.vue";
 import { viewerProvide, vuetify } from "@ogw_tests/utils";
+import CameraOrientation from "@ogw_front/components/CameraOrientation.vue";
 
 vi.mock(import("@kitware/vtk.js/Rendering/Misc/GenericRenderWindow"), async (importOriginal) => {
   const actual = await importOriginal();
