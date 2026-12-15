@@ -96,8 +96,17 @@ async function openCrsFromFeedback(window: Page, text: string): Promise<void> {
   await waitForActionSettled(window);
 }
 
+// Data without crs: only the crs fitting its coordinates are listed, unless all are asked
+async function showAllCrs(window: Page): Promise<void> {
+  const showAll = window.getByTestId("crsShowAll");
+  if ((await showAll.count()) > 0) {
+    await showAll.locator("input").check();
+  }
+}
+
 // Selecting is its own step so the dialog state is captured before the action
 async function selectCrs(window: Page, crsName: string): Promise<void> {
+  await showAllCrs(window);
   await window.getByTestId("crsSearchInput").locator("input").fill(crsName);
   // A click on the row selects it: the list has no checkbox column
   await window.locator("tbody tr").filter({ hasText: crsName }).first().click();
@@ -226,5 +235,6 @@ export {
   selectConvertMode,
   selectCrs,
   selectScope,
+  showAllCrs,
   startAlignment,
 };
