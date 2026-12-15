@@ -17,6 +17,7 @@ import {
 } from "@ogw_front/composables/orientation_overlay";
 import { MAX_VIEWERS } from "@ogw_internal/stores/viewers/types";
 import { setupActivePinia } from "@ogw_tests/utils";
+import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -69,6 +70,19 @@ describe("viewers lifecycle", () => {
     await viewersStore.closeViewer("viewer_2");
 
     expect(sent).toStrictEqual([[viewer.delete_viewer.$id, ["viewer_1"], 1]]);
+  });
+
+  test("a viewer whose disposal fails is still deleted, and the failure is reported", async () => {
+    const viewersStore = useViewersStore();
+    await viewersStore.createViewer("duplicate", "viewer_1");
+    fakeViewerStore("treeview", "viewer_2").$dispose = vi.fn<() => void>(() => {
+      throw new Error("disposal failed");
+    });
+
+    await viewersStore.closeViewer("viewer_2");
+
+    expect(sentTo(request, viewer.delete_viewer)).toStrictEqual(["viewer_2"]);
+    expect(useFeedbackStore().feedbacks).toHaveLength(1);
   });
 
   test("closing every viewer forgets their orientation markers", async () => {

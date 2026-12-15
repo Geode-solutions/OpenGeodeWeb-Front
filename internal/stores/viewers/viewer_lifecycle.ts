@@ -7,17 +7,13 @@ import {
   type ViewerRecord,
 } from "./types";
 import { copyViewerView, disposeViewerStores, duplicateViewerStores } from "./viewer_stores";
+import { deleteViewer, openViewer } from "./open_viewer";
 import { followersToSync, syncFollowers } from "./camera_link";
 import { joinLink, leaveLinks, linkedViewers } from "./links";
 // Third party imports
 import { type ComputedRef, type Ref, nextTick } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import { openViewer } from "./open_viewer";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
-import { useViewerStore } from "@ogw_front/stores/viewer";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
-
-const viewerSchemas = viewer_schemas.opengeodeweb_viewer.viewer;
 
 interface ViewersState {
   viewers: Ref<ViewerRecord[]>;
@@ -57,25 +53,31 @@ function describeError(error: unknown): string {
   return String(error);
 }
 
+// A failure is reported: the viewer is already gone from the list, and the others must go on
+async function reportCloseFailure(viewerId: ViewerId, step: () => Promise<void>): Promise<void> {
+  try {
+    await step();
+  } catch (error) {
+    const message = describeError(error);
+    useFeedbackStore().add_error(0, "", "Viewer error", `Failed to close ${viewerId}: ${message}`);
+  }
+}
+
 // Unlisted before anything is disposed: its views unmount first, and nothing asks the stores of a viewer that is
-// Being closed (a store opened again would stay registered, and be saved in the projects). A failure is reported:
-// The viewer is already gone from the list, and the others must go on
+// Being closed (a store opened again would stay registered, and be saved in the projects). The viewer deletes it
+// Even when a store failed to be disposed: nothing on the front names it anymore
 async function removeViewer(state: ViewersState, viewerId: ViewerId): Promise<void> {
   const { viewers, contents, links } = state;
   links.value = leaveLinks(links.value, viewerId);
   viewers.value = viewers.value.filter((viewer) => viewer.id !== viewerId);
   Reflect.deleteProperty(contents.value, viewerId);
   await nextTick();
-  try {
+  await reportCloseFailure(viewerId, async () => {
     await disposeViewerStores(viewerId);
-    await useViewerStore().request({
-      schema: viewerSchemas.delete_viewer,
-      params: { viewer_id: viewerId },
-    });
-  } catch (error) {
-    const message = describeError(error);
-    useFeedbackStore().add_error(0, "", "Viewer error", `Failed to close ${viewerId}: ${message}`);
-  }
+  });
+  await reportCloseFailure(viewerId, async () => {
+    await deleteViewer(viewerId);
+  });
 }
 
 // These actions are not queued: the viewers store runs them one after the other, see lifecycle_queue
