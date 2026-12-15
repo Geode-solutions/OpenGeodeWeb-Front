@@ -211,15 +211,13 @@ onMounted(fetchList);
   min-width: 0;
 }
 
-/* Same hover as the picker of overlapping objects */
 .crs-menu-item {
-  transition: all 0.2s ease;
+  transition: background 0.2s ease;
   border-radius: 8px;
   margin: 2px 6px;
 }
 
 .crs-menu-item:hover {
   background: rgba(var(--v-theme-secondary), 0.1);
-  transform: translateX(4px);
 }
 </style>
