@@ -26,7 +26,7 @@ const WELL_LIST_RESPONSE = {
     { name: "EPSG:2154", dimension: 3, active: false, crs_info: LAMBERT },
     { name: "points", dimension: 1, active: true },
   ],
-  default: { name: "position_3D", dimension: 3 },
+  default_crs: { name: "position_3D", dimension: 3 },
 };
 
 const RESPONSES: Record<string, unknown> = {

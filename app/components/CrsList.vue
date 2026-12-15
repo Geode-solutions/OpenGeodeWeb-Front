@@ -18,7 +18,7 @@ interface Emits {
 const emit = defineEmits<Emits>();
 
 // One CRS of the data, in one dimension
-interface CrsEntry {
+interface CrsListEntry {
   name: string;
   dimension: number;
   active: boolean;
@@ -32,7 +32,7 @@ const LOCAL_COORDINATES = "None (local coordinates)";
 const backStore = useBackStore();
 const crsStore = useCrsStore();
 const { setActiveCrs } = useCrs();
-const entries = ref<CrsEntry[]>([]);
+const entries = ref<CrsListEntry[]>([]);
 const defaultCrs = ref<DefaultCRS | undefined>(undefined);
 const loading = ref(false);
 const activating = ref(false);
@@ -58,11 +58,11 @@ const mismatch = computed(() => {
   return formatCrsCode(project);
 });
 
-function isDefault(entry: CrsEntry): boolean {
+function isDefault(entry: CrsListEntry): boolean {
   return entry.name === defaultCrs.value?.name && entry.dimension === defaultCrs.value.dimension;
 }
 
-function describeCrs(entry: CrsEntry): string {
+function describeCrs(entry: CrsListEntry): string {
   if (entry.crs_info === undefined) {
     return LOCAL_COORDINATES;
   }
@@ -77,13 +77,13 @@ async function fetchList(): Promise<void> {
       params: { id: itemId },
     });
     entries.value = response.crs_list;
-    defaultCrs.value = response.default;
+    defaultCrs.value = response.default_crs;
   } finally {
     loading.value = false;
   }
 }
 
-async function activate(entry: CrsEntry): Promise<void> {
+async function activate(entry: CrsListEntry): Promise<void> {
   if (activating.value) {
     return;
   }

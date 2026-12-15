@@ -50,7 +50,6 @@ describe("useCrs setActiveCrs", () => {
 
   test("activating the displayed crs reloads the data in it", async () => {
     request.mockResolvedValue({
-      crs_list: [],
       binary_light_viewable: "light",
       crs: LAMBERT,
       default_crs: LAMBERT_DEFAULT,
@@ -74,7 +73,7 @@ describe("useCrs setActiveCrs", () => {
   });
 
   test("activating a native crs only stores the default one", async () => {
-    request.mockResolvedValue({ crs_list: [], default: LOCAL_DEFAULT });
+    request.mockResolvedValue({ default_crs: LOCAL_DEFAULT });
 
     await useCrs().setActiveCrs(well.data_id, 1, "points");
 

@@ -182,7 +182,7 @@ async function setActiveCrs(dataId: DataItemId, dimension: number, crsName: stri
     await refresh({ data_id: dataId }, response, false);
     return;
   }
-  await useDataStore().updateItem(dataId, { default_crs: response.default });
+  await useDataStore().updateItem(dataId, { default_crs: response.default_crs });
 }
 
 // One request moves every georeferenced data, from its own CRS: all or nothing.
