@@ -97,6 +97,7 @@ export function useRemoteMeshStyle(viewerId: ViewerId): {
     };
   }
 
+  // The viewer shows or hides the whole mesh with the visibility of its main element: a hidden mesh is hidden last
   async function applyMeshRemoteStyle(meshId: MeshId): Promise<unknown[]> {
     const style = dataStyleState.getStyle(meshId);
     const promise_array: unknown[] = [];
@@ -141,6 +142,9 @@ export function useRemoteMeshStyle(viewerId: ViewerId): {
       }
     }
     const results = await Promise.all(promise_array);
+    if (style.visibility === false) {
+      await setMeshRemoteVisibility(meshId, false);
+    }
     return results;
   }
 
