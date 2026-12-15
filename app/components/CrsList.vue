@@ -58,6 +58,7 @@ const mismatch = computed(() => {
   return formatCrsCode(project);
 });
 
+// Each dimension has its active CRS: the default one is the one drawn in the scene
 function isDefault(entry: CrsListEntry): boolean {
   return entry.name === defaultCrs.value?.name && entry.dimension === defaultCrs.value.dimension;
 }
@@ -137,10 +138,10 @@ onMounted(fetchList);
           v-if="entry.active"
           :data-testid="`crsActive-${entry.dimension}-${entry.name}`"
           size="small"
-          color="primary"
+          :color="isDefault(entry) ? 'primary' : undefined"
           variant="tonal"
         >
-          Active
+          {{ isDefault(entry) ? "Displayed" : "Active" }}
         </v-chip>
         <v-btn
           v-else

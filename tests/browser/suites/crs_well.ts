@@ -32,8 +32,8 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   }) => {
     await openCrsFromTree(window, wellGeodeObjectType, WELL_NAME);
     await expectCurrentCrs(window, "EPSG:2154");
-    await expect(window.getByTestId("crsActive-3-position_3D")).toBeVisible();
-    await expect(window.getByTestId("crsActive-1-points")).toBeVisible();
+    await expect(window.getByTestId("crsActive-3-position_3D")).toHaveText("Displayed");
+    await expect(window.getByTestId("crsActive-1-points")).toHaveText("Active");
     await expect(window.getByTestId("crsWireHint")).toBeVisible();
     await expect(window.getByTestId("crsAssignButton")).toHaveCount(0);
   });

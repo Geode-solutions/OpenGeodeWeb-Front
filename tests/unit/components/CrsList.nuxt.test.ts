@@ -62,6 +62,16 @@ describe("crs list component", () => {
     wrapper.unmount();
   });
 
+  test("tells the displayed crs from the active one of the other dimension", async () => {
+    const wrapper = mountList();
+    await flushPromises();
+
+    expect(wrapper.find('[data-testid="crsActive-3-position_3D"]').text()).toBe("Displayed");
+    expect(wrapper.find('[data-testid="crsActive-1-points"]').text()).toBe("Active");
+
+    wrapper.unmount();
+  });
+
   test("shows local coordinates without crs, and a loader before", async () => {
     const { promise, resolve } = Promise.withResolvers<unknown>();
     vi.mocked(useBackStore().request).mockReturnValue(promise);
