@@ -179,6 +179,7 @@ onMounted(fetchList);
             v-for="entry in group.others"
             :key="entry.name"
             :data-testid="`crsActivate-${entry.dimension}-${entry.name}`"
+            class="crs-menu-item"
             @click="activate(entry)"
           >
             <span v-if="hasOwnName(entry)" class="font-weight-medium mr-2">{{ entry.name }}</span>
@@ -208,5 +209,17 @@ onMounted(fetchList);
 /* Lets a long CRS name truncate instead of pushing the menu out of the dialog */
 .active-entries {
   min-width: 0;
+}
+
+/* Same hover as the picker of overlapping objects */
+.crs-menu-item {
+  transition: all 0.2s ease;
+  border-radius: 8px;
+  margin: 2px 6px;
+}
+
+.crs-menu-item:hover {
+  background: rgba(var(--v-theme-secondary), 0.1);
+  transform: translateX(4px);
 }
 </style>
