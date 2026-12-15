@@ -187,6 +187,7 @@ const headers = computed(() => {
     color="primary"
     density="compact"
     hide-details
+    inset
   />
   <v-alert v-if="none_fits" type="info" variant="tonal" density="compact" data-testid="crsNoneFits">
     No CRS fits these coordinates: the data is probably in a local frame.
