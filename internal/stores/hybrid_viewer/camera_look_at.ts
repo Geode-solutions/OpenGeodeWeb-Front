@@ -31,7 +31,7 @@ interface LookAtOptions {
 
 type SetCamera = (target: CameraOptions) => void;
 
-// The viewer bounds of blocks are those of their data: stretch them along z like the actors
+// The viewer gives the bounds of blocks with its filters (explode, clipping...), without its z scale: stretch them along z like the actors
 function blocksSceneBounds(bounds: Bounds, zScale: number): Bounds {
   const zmin = bounds[ZMIN_INDEX] * zScale;
   const zmax = bounds[ZMAX_INDEX] * zScale;
@@ -53,7 +53,7 @@ async function objectBounds(
   }
   const response = await useViewerStore().request({
     schema: viewer_schemas.opengeodeweb_viewer.model.get_blocks_bounds,
-    params: { id: dataId, block_ids: blockIds },
+    params: { viewer_id: viewerId, id: dataId, block_ids: blockIds },
   });
   return blocksSceneBounds(toBounds(response.bounds), useHybridViewerScene(viewerId).zScale.value);
 }

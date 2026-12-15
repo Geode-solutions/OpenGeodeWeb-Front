@@ -159,6 +159,7 @@ describe("lookAt and flipView", () => {
     expect(request).toHaveBeenCalledWith(
       expect.objectContaining({
         schema: viewer_schemas.opengeodeweb_viewer.model.get_blocks_bounds,
+        params: { viewer_id: "viewer_1", id: DATA_ID, block_ids: [0] },
       }),
     );
     expect(vectorGap(camera.getFocalPoint(), BLOCK_CENTER)).toBeCloseTo(0, PRECISION);
