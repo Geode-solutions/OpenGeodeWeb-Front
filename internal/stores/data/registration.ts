@@ -35,6 +35,8 @@ function useDataRegistration(items: Readonly<Ref<DataItem[]>>): {
       params: { id: dataId, name },
       timeout: 0,
     });
+    // The pipeline exists from here: listed first, so a failed display_crs does not leak it
+    registeredIds.add(dataId);
     // Each register builds a new pipeline: the displayed CRS is set again, on import or reload
     const crsName = wireDisplayedCrsName(await dataTable.get(dataId));
     if (crsName !== undefined) {
@@ -43,7 +45,6 @@ function useDataRegistration(items: Readonly<Ref<DataItem[]>>): {
         params: { id: dataId, crs_name: crsName },
       });
     }
-    registeredIds.add(dataId);
     return result;
   }
 

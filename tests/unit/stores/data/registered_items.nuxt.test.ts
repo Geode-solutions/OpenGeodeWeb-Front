@@ -100,6 +100,19 @@ describe("useDataStore - collections", () => {
       });
     });
 
+    test("a failed display crs leaves the well registered, to be deregistered", async () => {
+      const dataStore = useDataStore();
+      await dataStore.addItem(wellItem({ default_crs: { name: "position_3D", dimension: 3 } }));
+      const viewerStore = useViewerStore();
+      viewerStore.request = mockAs<typeof viewerStore.request>(
+        vi.fn().mockResolvedValueOnce({}).mockRejectedValueOnce(new Error("display_crs")),
+      );
+
+      await expect(dataStore.registerObject(WELL_ID, WELL_ID)).rejects.toThrow("display_crs");
+
+      expect(dataStore.isRegistered(WELL_ID)).toBe(true);
+    });
+
     test.each<Partial<NewDataItem>>([
       { default_crs: { name: "measured_depth", dimension: 1 } },
       { geode_object_type: "Section", default_crs: { name: "position_3D", dimension: 3 } },
