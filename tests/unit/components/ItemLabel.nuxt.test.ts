@@ -188,7 +188,7 @@ describe("item label local coordinates", () => {
 
     expect(wrapper.find('[data-testid="crsMismatchIcon"]').exists()).toBe(true);
     expect(wrapper.text()).toContain(
-      "This data is in EPSG:32631, not in the project CRS. Wires and wells cannot be converted yet.",
+      "This data is in EPSG:32631, project in EPSG:2154. Wires and wells cannot be converted yet.",
     );
 
     await wrapper.find('[data-testid="crsMismatchIcon"]').trigger("click");

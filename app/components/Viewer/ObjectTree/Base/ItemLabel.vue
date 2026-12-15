@@ -82,13 +82,13 @@ const crsLabel = computed<Label>(
     ) ?? "",
 );
 
-// Read from the store list: one database query for the whole tree, not one per row
+// Read from the store map: one database query for the whole tree, not one per row
 const dataStore = useDataStore();
 const storedItem = computed<DataItem | undefined>(() => {
   if (!showCrs) {
     return undefined;
   }
-  return dataStore.items.find((stored) => stored.data_id === actualItem.value.id);
+  return dataStore.itemsById.get(actualItem.value.id);
 });
 const wire = computed<boolean>(() => isWireType(storedItem.value?.geode_object_type));
 
@@ -101,7 +101,7 @@ const mismatchTooltip = computed<Tooltip>(() => {
     return `No CRS, project in ${project}. Georeference it to show it on the map.`;
   }
   if (wire.value) {
-    return `This data is in ${formatCrsCode(crs)}, not in the project CRS. Wires and wells cannot be converted yet.`;
+    return `This data is in ${formatCrsCode(crs)}, project in ${project}. Wires and wells cannot be converted yet.`;
   }
   return `In ${formatCrsCode(crs)}, project in ${project}. Convert it to show it on the map.`;
 });
