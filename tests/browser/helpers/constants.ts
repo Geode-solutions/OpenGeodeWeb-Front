@@ -44,6 +44,7 @@ const tetrahedralSolidGeodeObjectType = "TetrahedralSolid3D";
 const triangulatedSurfaceGeodeObjectType = "TriangulatedSurface3D";
 const brepGeodeObjectType = "BRep";
 const structuralModelGeodeObjectType = "StructuralModel";
+const wellGeodeObjectType = "Well";
 
 // Default Data Name
 const defaultDataName = "test";
@@ -97,4 +98,5 @@ export {
   treeWaitTimeout,
   triangulatedSurfaceGeodeObjectType,
   vertexAttributeType,
+  wellGeodeObjectType,
 };
