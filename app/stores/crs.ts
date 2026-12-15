@@ -9,7 +9,7 @@ import { useProjectCrsState } from "./crs_helpers/project_crs.js";
 export const useCrsStore = defineStore("crs", () => {
   const dataStore = useDataStore();
   const crsItems = computed<CrsItem[]>(() => dataStore.items);
-  const { geographicList } = useGeographicList();
+  const { geographicList, fittingCrsList } = useGeographicList();
   const { projectCrs, mismatchedCrs, setProjectCrs } = useProjectCrsState(crsItems);
   // Edit and alignment requests, returned as they are
   const requests = useCrsRequests();
@@ -32,6 +32,7 @@ export const useCrsStore = defineStore("crs", () => {
   return {
     crsItems,
     geographicList,
+    fittingCrsList,
     projectCrs,
     mismatchedCrs,
     setProjectCrs,
