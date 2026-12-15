@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { Count, SearchQuery } from "@ogw_front/types/ui";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-import { useCrsStore } from "@ogw_front/stores/crs";
+import { useCrsSelectorList } from "@ogw_front/composables/crs_selector_list";
 
 // A column of the CRS table of the CrsSelector, by its key
 type CrsTableColumnKey = string;
@@ -14,11 +15,21 @@ interface Props {
   // Shown as chips above the search, one row each, when they are in the list of this data type
   favorites: CRS[];
   recent: CRS[];
+  // Only the CRS fitting the coordinates of all these data are listed, unless the user asks for all
+  fittedDataIds?: DataId[];
 }
-const { geodeObjectType, compact = false, favorites, recent } = defineProps<Props>();
+const {
+  geodeObjectType,
+  compact = false,
+  favorites,
+  recent,
+  fittedDataIds = [],
+} = defineProps<Props>();
 const selectedCrs = defineModel<CRS | undefined>();
 interface Emits {
   "toggle-favorite": [crs: CRS];
+  // No CRS fits: the data is probably in a local frame
+  georeference: [];
 }
 const emit = defineEmits<Emits>();
 // The star column is only shown to a parent that keeps the favorites
@@ -29,11 +40,16 @@ const search = ref<SearchQuery>("");
 const page = ref<number>(1);
 const items_per_page = ref<Count>(DEFAULT_ITEMS_PER_PAGE);
 const sortBy = ref<{ key: CrsTableColumnKey; order?: "asc" | "desc" }[]>([]);
-const data_table_loading = ref<boolean>(false);
-// Thousands of rows that are never mutated: no deep reactivity
-const crs_list = shallowRef<CRS[]>([]);
-const toggle_loading = useToggle(data_table_loading);
-const crsStore = useCrsStore();
+const {
+  crsList: crs_list,
+  loading: data_table_loading,
+  showAll: show_all,
+  canFilter: can_filter,
+  noneFits: none_fits,
+} = useCrsSelectorList(
+  () => geodeObjectType,
+  () => fittedDataIds,
+);
 
 // Codes are only unique within an authority (e.g. EPSG:4812 and ESRI:4812)
 function crs_key(crs: CRS): string {
@@ -83,14 +99,15 @@ function listed(shortlist: CRS[]): CRS[] {
   return shortlist.flatMap((crs) => listed_crs.value.get(crs_key(crs)) ?? []);
 }
 
+// A CRS left out of the list must not stay selected out of sight
+watch(listed_crs, (listed_by_key) => {
+  if (selectedCrs.value !== undefined && !listed_by_key.has(crs_key(selectedCrs.value))) {
+    selectedCrs.value = undefined;
+  }
+});
+
 const favorite_chips = computed(() => listed(favorites));
 const recent_chips = computed(() => listed(recent));
-
-async function get_crs_table(): Promise<void> {
-  toggle_loading();
-  crs_list.value = await crsStore.geographicList(geodeObjectType);
-  toggle_loading();
-}
 
 const full_headers = [
   {
@@ -121,11 +138,6 @@ const headers = computed(() => {
     return base;
   }
   return [favorite_header, ...base];
-});
-
-// Not awaited in setup: the table renders right away with its loader
-onMounted(async () => {
-  await get_crs_table();
 });
 </script>
 
@@ -167,7 +179,31 @@ onMounted(async () => {
       <v-tooltip activator="parent" :text="crs.name" location="top" />
     </v-chip>
   </div>
+  <v-switch
+    v-if="can_filter"
+    v-model="show_all"
+    data-testid="crsShowAll"
+    label="Show all CRSs"
+    color="primary"
+    density="compact"
+    hide-details
+  />
+  <v-alert v-if="none_fits" type="info" variant="tonal" density="compact" data-testid="crsNoneFits">
+    No CRS fits these coordinates: the data is probably in a local frame.
+    <div class="d-flex justify-end mt-2">
+      <v-btn
+        size="small"
+        variant="text"
+        class="text-none"
+        data-testid="crsNoneFitsGeoreference"
+        @click="emit('georeference')"
+      >
+        Georeference
+      </v-btn>
+    </div>
+  </v-alert>
   <v-text-field
+    v-if="!none_fits"
     v-model="search"
     data-testid="crsSearchInput"
     :append-icon="compact ? undefined : 'ph-magnifying-glass'"
@@ -177,6 +213,7 @@ onMounted(async () => {
     hide-details
   ></v-text-field>
   <v-data-table
+    v-if="!none_fits"
     v-model:page="page"
     v-model:items-per-page="items_per_page"
     v-model:sort-by="sortBy"

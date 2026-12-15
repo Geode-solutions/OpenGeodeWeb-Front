@@ -6,6 +6,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import {
   CREATED_AT,
   CRS_MOCKS,
+  type CRS_SELECTOR_STUB,
   changeProjectCrs,
   convertCrs,
   followProject,
@@ -13,7 +14,12 @@ import {
 } from "@ogw_tests/unit/helpers/crs_dialog_mocks";
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { LAMBERT, UTM } from "@ogw_tests/unit/helpers/crs";
-import { mockDataItems, stubRequests } from "@ogw_tests/unit/helpers/crs_dialog";
+import {
+  RESPONSES,
+  answerRequests,
+  mockDataItems,
+  stubRequests,
+} from "@ogw_tests/unit/helpers/crs_dialog";
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CrsDialog from "@ogw_front/components/CrsDialog.vue";
 import { click } from "@ogw_tests/unit/helpers/dom";
@@ -120,6 +126,27 @@ describe("crs dialog scope", () => {
     expect(warnings.map((warning) => warning.description)).toStrictEqual([
       "Wells: these coordinates do not match EPSG:2154. Georeference the data?",
     ]);
+
+    wrapper.unmount();
+  });
+
+  test("a data without crs is offered the crs fitting every data to assign", async () => {
+    mockDataItems([mockItem, { ...mockItem, data_id: "item-2" }]);
+    answerRequests(RESPONSES);
+    const wrapper = mount(CrsDialog, {
+      global: { plugins: [vuetify] },
+      props: { show: true, itemId: mockItem.data_id },
+      attachTo: document.body,
+    });
+    await flushPromises();
+    const selector = wrapper.findComponent<typeof CRS_SELECTOR_STUB>({ name: "CrsSelector" });
+
+    expect(selector.props("fittedDataIds")).toStrictEqual(["item-1"]);
+
+    click('[data-testid="crsScope-all"] input');
+    await flushPromises();
+
+    expect(selector.props("fittedDataIds")).toStrictEqual(["item-1", "item-2"]);
 
     wrapper.unmount();
   });
