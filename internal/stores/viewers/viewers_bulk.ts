@@ -102,7 +102,9 @@ function useViewersBulk(
     pendingImports.value = [];
   }
 
-  // The viewers are closed on the front before the viewer drops them: their views would still ask for renders
+  // The viewers are closed on the front before the viewer drops them: their views would still ask for renders.
+  // The viewer is not told: the caller must then have it drop its viewers (reset_viewers, or a project import),
+  // Before any viewer is opened again under the same ids
   async function closeEveryViewer(): Promise<void> {
     const closing = [...viewers.value];
     // Unlisted before anything is disposed, like a single closed viewer: one failing disposal still clears them

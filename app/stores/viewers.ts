@@ -27,7 +27,8 @@ export const useViewersStore = defineStore("viewers", () => {
   const viewers = ref<ViewerRecord[]>([]);
   const contents = ref<Record<ViewerId, DataId[]>>({});
   const links = ref<ViewerLink[]>([]);
-  // Viewer ids are never reused: viewer_<counter>
+  // Viewer ids are viewer_<counter>: a closed viewer never gives its id to the next one. The counter starts over
+  // Only once every viewer is closed
   const counter = ref(0);
   const importState = useImportState(viewers);
   const viewerIdList = computed(() => viewers.value.map((viewer) => viewer.id));
