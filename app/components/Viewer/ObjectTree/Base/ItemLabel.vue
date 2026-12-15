@@ -5,9 +5,11 @@ import { formatCrs, formatCrsCode } from "@ogw_front/utils/crs";
 import ComponentRelations from "@ogw_front/components/Viewer/ObjectTree/Base/ComponentRelations.vue";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import type { ModelComponentType } from "@ogw_front/types/model";
+import { isWireType } from "@ogw_front/utils/wire";
 import { middleTruncate } from "@ogw_front/utils/string";
 import { useClipboard } from "@vueuse/core";
 import { useCrsStore } from "@ogw_front/stores/crs";
+import { useDataStore } from "@ogw_front/stores/data";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useLiveDataItem } from "@ogw_front/composables/live_data_item";
 import { useResponsiveMiddleTruncate } from "@ogw_front/composables/responsive_middle_truncate";
@@ -50,6 +52,7 @@ const actualItem = computed<LabeledTreeItem>(
 const TOOLTIP_NAME_MAX_LENGTH = 40;
 const TOOLTIP_NAME_START_CHARS = 10;
 const TOOLTIP_NAME_END_CHARS = 8;
+const CRS_3D_DIMENSION = 3;
 
 const displayTitle = useResponsiveMiddleTruncate(() => actualItem.value.title, containerWidth);
 
@@ -87,6 +90,19 @@ const mismatchTooltip = computed<Tooltip>(() => {
   return crs === undefined
     ? `No CRS, project in ${project}. Georeference it to show it on the map.`
     : `In ${formatCrsCode(crs)}, project in ${project}. Convert it to show it on the map.`;
+});
+
+// A wire or a well without 3D CRS is drawn from its native 1D coordinates.
+// Read from the store list: one database query for the whole tree, not one per row
+const dataStore = useDataStore();
+const localCoordinates = computed<boolean>(() => {
+  if (!showCrs) {
+    return false;
+  }
+  const stored = dataStore.items.find((storedItem) => storedItem.data_id === actualItem.value.id);
+  return (
+    isWireType(stored?.geode_object_type) && stored?.default_crs?.dimension !== CRS_3D_DIMENSION
+  );
 });
 
 // The warning opens the CRS dialog of the data, when the app hosts it
@@ -212,6 +228,19 @@ async function copyToClipboard(text: DisplayText, label: Label): Promise<void> {
         />
       </template>
       {{ mismatchTooltip }}
+    </v-tooltip>
+    <v-tooltip v-if="localCoordinates" location="right">
+      <template #activator="{ props: localProps }">
+        <v-icon
+          v-bind="localProps"
+          data-testid="localCoordinatesIcon"
+          icon="ph-ruler"
+          color="warning"
+          size="14"
+          class="ml-1 flex-shrink-0"
+        />
+      </template>
+      Local coordinates (1D): this data has no 3D position
     </v-tooltip>
   </div>
 </template>

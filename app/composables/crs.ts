@@ -1,12 +1,12 @@
 import type { AssignResponse, PlausibleEntry } from "@ogw_front/composables/crs_assign";
+import type { CRS, DefaultCRS } from "@geode/opengeodeweb-back/schema_types";
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { formatCrsCode, sameCrs } from "@ogw_front/utils/crs";
-import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { Coordinate } from "@ogw_front/types/geometry";
-import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { LightViewable } from "@ogw_front/types/data";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { clearComponentLightViewables } from "@ogw_internal/stores/data/model/light_viewables";
+import { isWireType } from "@ogw_front/utils/wire";
 import { reloadObject } from "@ogw_front/utils/reload_object";
 import { setLightViewable } from "@ogw_internal/stores/data/light_viewable";
 import { useBackStore } from "@ogw_front/stores/back";
@@ -44,6 +44,7 @@ interface ConvertCrsOptions {
 interface MovedData {
   binary_light_viewable?: LightViewable;
   crs?: CRS;
+  default_crs?: DefaultCRS;
 }
 
 interface UseCrsReturn {
@@ -59,13 +60,14 @@ interface UseCrsReturn {
   ) => Promise<void>;
   alignCrs: (item: DataItem, crs: CRS, alignment: Alignment) => Promise<void>;
   changeProjectCrs: (crs: CRS) => Promise<void>;
+  setActiveCrs: (item: DataItem, dimension: number, crsName: string) => Promise<void>;
   followProject: (entries: PlausibleEntry[], project?: CRS) => Promise<void>;
 }
 
 // Converting or aligning rewrites the data coordinates: the viewer object is reloaded and the camera moved to it
 async function refresh(
   item: Pick<DataItem, "data_id">,
-  { binary_light_viewable, crs }: MovedData,
+  { binary_light_viewable, crs, default_crs }: MovedData,
   focus = true,
 ): Promise<void> {
   // The local actor is rebuilt from the stored light viewable: store the moved one first.
@@ -75,6 +77,10 @@ async function refresh(
   hybridViewerStore.cancelRefine(item.data_id);
   await clearComponentLightViewables(item.data_id);
   await setLightViewable(item.data_id, binary_light_viewable);
+  // The reload registers the data again, which shows a wire or a well in its default CRS
+  if (default_crs !== undefined) {
+    await dataStore.updateItem(item.data_id, { default_crs });
+  }
   await reloadObject(item.data_id, { rebuildActor: true });
   // Only then the CRS: a basemap built for the new CRS reads the data bounds from the actors,
   // Which must no longer hold the previous coordinates
@@ -91,7 +97,9 @@ async function refresh(
 }
 
 // Each reload rebuilds an actor: one after another, then the camera moves once on the item
-async function refreshLinked(linked: (MovedData & { id: DataId })[] | undefined): Promise<void> {
+async function refreshLinked(
+  linked: (MovedData & { id: DataItem["data_id"] })[] | undefined,
+): Promise<void> {
   for (const entry of linked ?? []) {
     // oxlint-disable-next-line no-await-in-loop
     await refresh({ data_id: entry.id }, entry, false);
@@ -161,6 +169,20 @@ async function alignCrs(
   await refresh(item, response);
 }
 
+// Activating the CRS the data is shown in moves its points: reloaded like a conversion.
+// Any other one only changes the default CRS. The project CRS is left as it is: they may differ
+async function setActiveCrs(item: DataItem, dimension: number, crsName: string): Promise<void> {
+  const response = await useBackStore().request({
+    schema: back_schemas.opengeodeweb_back.crs.set_active,
+    params: { id: item.data_id, dimension, crs_name: crsName },
+  });
+  if (response.binary_light_viewable !== undefined) {
+    await refresh(item, response, false);
+    return;
+  }
+  await useDataStore().updateItem(item.data_id, { default_crs: response.default });
+}
+
 // One request moves every georeferenced data, from its own CRS: all or nothing.
 // Data without CRS are assigned afterwards, by useProjectCrs().adoptProjectCrs.
 // The project CRS only changes once the back accepted the conversion
@@ -168,7 +190,8 @@ async function changeProjectCrs(crs: CRS): Promise<void> {
   const crsStore = useCrsStore();
   const items = crsStore.crsItems;
   const moved = items.filter((item) => item.crs !== undefined && !sameCrs(item.crs, crs));
-  const [first, ...linkedItems] = moved;
+  // Wires and wells cannot change CRS yet: they would fail the whole request
+  const [first, ...linkedItems] = moved.filter((item) => !isWireType(item.geode_object_type));
   if (first !== undefined) {
     await convertCrs(first, crs, { focus: false, linkedItems });
   }
@@ -211,7 +234,7 @@ async function followProject(
 }
 
 function useCrs(): UseCrsReturn {
-  return { assignCrs, convertCrs, alignCrs, changeProjectCrs, followProject };
+  return { assignCrs, convertCrs, alignCrs, changeProjectCrs, setActiveCrs, followProject };
 }
 
 export type { Alignment, AssignCrsOptions, ConvertCrsOptions, CrsPoint };

@@ -1,0 +1,120 @@
+// Third party imports
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { flushPromises, mount } from "@vue/test-utils";
+
+// Local imports
+import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import { LAMBERT, UTM } from "@ogw_tests/unit/helpers/crs";
+import { setupActivePinia, vuetify } from "@ogw_tests/utils";
+import CrsList from "@ogw_front/components/CrsList.vue";
+import { WELL_LIST_RESPONSE } from "@ogw_tests/unit/helpers/crs_dialog";
+import { clickTestId } from "@ogw_tests/unit/helpers/dom";
+import { mockItem } from "@ogw_tests/unit/helpers/crs_dialog_mocks";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
+import { useBackStore } from "@ogw_front/stores/back";
+import { useCrsStore } from "@ogw_front/stores/crs";
+
+vi.setConfig({ testTimeout: 10_000 });
+
+const { setActiveCrs } = vi.hoisted(() => ({
+  setActiveCrs: vi.fn<(...args: unknown[]) => Promise<void>>(),
+}));
+vi.mock(import("@ogw_front/composables/crs") as Promise<unknown>, () => ({
+  useCrs: (): unknown => ({ setActiveCrs }),
+}));
+
+const well: DataItem = { ...mockItem, name: "Well", geode_object_type: "Well" };
+const LIST_REQUEST_COUNT = 2;
+
+function mountList(): ReturnType<typeof mount> {
+  return mount(CrsList, {
+    global: { plugins: [vuetify] },
+    props: { itemId: well.data_id },
+    attachTo: document.body,
+  });
+}
+
+function testIdExists(testId: string): boolean {
+  return document.body.querySelector(`[data-testid="${testId}"]`) !== null;
+}
+
+describe("crs list component", () => {
+  beforeEach(() => {
+    setupActivePinia();
+    setDataItems([]);
+    vi.spyOn(useDataStore(), "refItem").mockReturnValue(ref(well));
+    vi.spyOn(useBackStore(), "request").mockResolvedValue(WELL_LIST_RESPONSE);
+    setActiveCrs.mockReset().mockResolvedValue(undefined);
+  });
+
+  test("lists the crs by dimension, 3D first, and marks the active ones", async () => {
+    const wrapper = mountList();
+    await flushPromises();
+
+    const titles = [
+      ...document.body.querySelectorAll<HTMLElement>('[data-testid^="crsGroup-"]'),
+    ].map((group) => group.dataset.testid);
+
+    expect(titles).toStrictEqual(["crsGroup-3", "crsGroup-1"]);
+    expect(testIdExists("crsActive-3-position_3D")).toBe(true);
+    expect(testIdExists("crsActivate-3-EPSG:2154")).toBe(true);
+    expect(document.body.textContent).toContain("EPSG:2154 — RGF93 v1 / Lambert-93");
+
+    wrapper.unmount();
+  });
+
+  test("shows local coordinates without crs, and a loader before", async () => {
+    const { promise, resolve } = Promise.withResolvers<unknown>();
+    vi.mocked(useBackStore().request).mockReturnValue(promise);
+    const wrapper = mountList();
+    await flushPromises();
+
+    expect(testIdExists("crsCurrentLoading")).toBe(true);
+
+    resolve({ crs_list: [] });
+    await flushPromises();
+
+    expect(document.body.querySelector('[data-testid="crsCurrentValue"]')?.textContent).toContain(
+      "None (local coordinates)",
+    );
+
+    wrapper.unmount();
+  });
+
+  test("activates a crs and lists them again", async () => {
+    const wrapper = mountList();
+    await flushPromises();
+    clickTestId("crsActivate-3-EPSG:2154");
+    await flushPromises();
+
+    expect(setActiveCrs).toHaveBeenCalledWith(well, 3, "EPSG:2154");
+    expect(useBackStore().request).toHaveBeenCalledTimes(LIST_REQUEST_COUNT);
+    expect(wrapper.emitted("activated")).toHaveLength(1);
+
+    wrapper.unmount();
+  });
+
+  test("warns when the activated crs differs from the project one", async () => {
+    useCrsStore().setProjectCrs(UTM);
+    const wrapper = mountList();
+    await flushPromises();
+    clickTestId("crsActivate-3-EPSG:2154");
+    await flushPromises();
+
+    expect(testIdExists("crsActiveMismatch")).toBe(true);
+
+    wrapper.unmount();
+  });
+
+  test("does not warn when the activated crs is the project one", async () => {
+    useCrsStore().setProjectCrs(LAMBERT);
+    const wrapper = mountList();
+    await flushPromises();
+    clickTestId("crsActivate-3-EPSG:2154");
+    await flushPromises();
+
+    expect(testIdExists("crsActiveMismatch")).toBe(false);
+
+    wrapper.unmount();
+  });
+});

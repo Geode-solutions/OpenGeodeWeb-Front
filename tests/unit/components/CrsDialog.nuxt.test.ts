@@ -33,6 +33,14 @@ vi.mock(import("@ogw_front/components/CrsSelector.vue") as Promise<unknown>, asy
   const { CRS_SELECTOR_STUB } = await import("@ogw_tests/unit/helpers/crs_dialog_mocks");
   return { default: CRS_SELECTOR_STUB };
 });
+vi.mock(import("@ogw_front/components/CrsList.vue") as Promise<unknown>, async () => {
+  const { CRS_LIST_STUB } = await import("@ogw_tests/unit/helpers/crs_dialog_mocks");
+  return { default: CRS_LIST_STUB };
+});
+
+function exists(testId: string): boolean {
+  return document.body.querySelector(`[data-testid="${testId}"]`) !== null;
+}
 
 // The dialog reads the data it edits live, by its id
 let storedItem = ref<DataItem>(mockItem);
@@ -68,7 +76,7 @@ describe("crs dialog component", () => {
     wrapper.unmount();
   });
 
-  test("shows current crs and assigns the selected one", async () => {
+  test("assigns the selected crs", async () => {
     vi.spyOn(useDataStore(), "updateItem").mockResolvedValue(undefined);
     const request = vi
       .spyOn(useBackStore(), "request")
@@ -85,10 +93,6 @@ describe("crs dialog component", () => {
       attachTo: document.body,
     });
     await flushPromises();
-
-    expect(document.body.querySelector('[data-testid="crsCurrentValue"]')?.textContent).toContain(
-      "None (local coordinates)",
-    );
 
     const assignButton = document.body.querySelector<HTMLButtonElement>(
       '[data-testid="crsAssignButton"]',
@@ -149,7 +153,30 @@ describe("crs dialog component", () => {
     wrapper.unmount();
   });
 
-  test("shows a loader while the current crs loads", async () => {
+  // Wires and wells cannot change CRS yet: only their CRS list is offered
+  test.each([
+    ["Well", false],
+    ["BRep", true],
+  ] as const)("%s modes and crs list", async (geodeObjectType, withModes) => {
+    stubRequests(CRS_MOCKS, {});
+    storedItem.value = { ...mockItem, geode_object_type: geodeObjectType };
+    const wrapper = mount(CrsDialog, {
+      global: { plugins: [vuetify] },
+      props: { show: true, itemId: mockItem.data_id },
+      attachTo: document.body,
+    });
+    await flushPromises();
+
+    for (const testId of ["crsModeAssign", "crsModeConvert", "crsModeAlign"]) {
+      expect(exists(testId)).toBe(withModes);
+    }
+    expect(exists("crsWireHint")).toBe(!withModes);
+    expect(exists("crsList")).toBe(true);
+
+    wrapper.unmount();
+  });
+
+  test("offers no mode while the current crs loads", async () => {
     vi.spyOn(useBackStore(), "request").mockReturnValue(Promise.withResolvers<never>().promise);
 
     const wrapper = mount(CrsDialog, {
@@ -159,7 +186,6 @@ describe("crs dialog component", () => {
     });
     await flushPromises();
 
-    expect(document.body.querySelector('[data-testid="crsCurrentLoading"]')).not.toBeNull();
     // The mode depends on the current crs: neither is offered before it is known
     expect(document.body.querySelector('[data-testid="crsModeAlign"]')).toBeNull();
     expect(document.body.querySelector('[data-testid="crsModeConvert"]')).toBeNull();

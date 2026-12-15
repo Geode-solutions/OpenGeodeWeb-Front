@@ -1,9 +1,11 @@
 import type { ComputedRef } from "vue";
 import type { CrsItem } from "@ogw_front/stores/data";
+import { isWireType } from "@ogw_front/utils/wire";
 import { sameCrsState } from "@ogw_front/utils/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
-// Data offered by "Apply also to": only data in the same CRS state can share the frame or the CRS of the item
+// Data offered by "Apply also to": only data in the same CRS state can share the frame or the CRS of the item.
+// Wires and wells cannot change CRS yet: linking one would fail the whole request
 function useCrsLinkCandidates(
   item: () => Pick<CrsItem, "data_id" | "crs"> | undefined,
 ): ComputedRef<CrsItem[]> {
@@ -14,7 +16,10 @@ function useCrsLinkCandidates(
       return [];
     }
     return crsStore.crsItems.filter(
-      (other) => other.data_id !== current.data_id && sameCrsState(other.crs, current.crs),
+      (other) =>
+        other.data_id !== current.data_id &&
+        sameCrsState(other.crs, current.crs) &&
+        !isWireType(other.geode_object_type),
     );
   });
 }

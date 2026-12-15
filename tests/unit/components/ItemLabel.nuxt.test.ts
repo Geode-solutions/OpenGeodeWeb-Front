@@ -172,3 +172,22 @@ describe("item label crs mismatch", () => {
     // oxlint-enable no-await-in-loop
   });
 });
+
+describe("item label local coordinates", () => {
+  test("marks a well without 3D position", async () => {
+    const wrapper = await mountItemLabelRow("wellLocal");
+
+    expect(wrapper.find('[data-testid="localCoordinatesIcon"]').exists()).toBe(true);
+    expect(wrapper.text()).toContain("Local coordinates (1D): this data has no 3D position");
+  });
+
+  test("no mark for a well in 3D, or for other data", async () => {
+    // oxlint-disable no-await-in-loop
+    for (const id of ["well3D", "local"]) {
+      const wrapper = await mountItemLabelRow(id);
+
+      expect(wrapper.find('[data-testid="localCoordinatesIcon"]').exists()).toBe(false);
+    }
+    // oxlint-enable no-await-in-loop
+  });
+});
