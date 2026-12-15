@@ -174,6 +174,17 @@ describe("item label crs mismatch", () => {
 });
 
 describe("item label local coordinates", () => {
+  // Wires and wells cannot change CRS yet: no warning invites to georeference or convert them
+  test("no crs warning for wells, without crs or in another one", async () => {
+    // oxlint-disable no-await-in-loop
+    for (const id of ["wellLocal", "well3D"]) {
+      const wrapper = await mountItemLabelRow(id);
+
+      expect(wrapper.find('[data-testid="crsMismatchIcon"]').exists()).toBe(false);
+    }
+    // oxlint-enable no-await-in-loop
+  });
+
   test("marks a well without 3D position", async () => {
     const wrapper = await mountItemLabelRow("wellLocal");
 

@@ -9,6 +9,7 @@ import { type FeedbackAction, useFeedbackStore } from "@ogw_front/stores/feedbac
 import { formatCrsCode, sameCrs } from "@ogw_front/utils/crs";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import { isWireType } from "@ogw_front/utils/wire";
 import { useCrs } from "@ogw_front/composables/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
@@ -71,6 +72,10 @@ async function convertImported(
   // Conversions reload the viewer object: one at a time
   // oxlint-disable no-await-in-loop
   for (const item of imported) {
+    // Wires and wells cannot change CRS yet: they would fail the batch
+    if (isWireType(item.geode_object_type)) {
+      continue;
+    }
     if (item.crs === undefined) {
       withoutCrs.push(item);
     } else if (!sameCrs(item.crs, reference)) {
@@ -120,8 +125,10 @@ async function requestAssign(
   }
 }
 
-// One request for all of them: data that cannot hold a CRS, like grids, are left out by the back
-async function assignProjectCrs(withoutCrs: CrsItem[], reference: CRS): Promise<void> {
+// One request for all of them: data that cannot hold a CRS, like grids, are left out by the back.
+// Wires and wells cannot change CRS yet: left out here, as the back would refuse the whole request
+async function assignProjectCrs(candidates: CrsItem[], reference: CRS): Promise<void> {
+  const withoutCrs = candidates.filter((item) => !isWireType(item.geode_object_type));
   const [first, ...linkedItems] = withoutCrs;
   if (first === undefined) {
     return;

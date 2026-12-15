@@ -48,6 +48,7 @@ async function mountItemLabelRow(id: string, showCrs = true): Promise<VueWrapper
     {
       data_id: "well3D",
       created_at: "5",
+      crs: UTM,
       geode_object_type: "Well",
       default_crs: { name: "position_3D", dimension: 3 },
     },
