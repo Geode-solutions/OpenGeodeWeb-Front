@@ -15,6 +15,7 @@ import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
 vi.setConfig({ testTimeout: 10_000 });
+vi.stubGlobal("visualViewport", new EventTarget());
 
 const { setActiveCrs } = vi.hoisted(() => ({
   setActiveCrs: vi.fn<(...args: unknown[]) => Promise<void>>(),
@@ -38,6 +39,14 @@ function testIdExists(testId: string): boolean {
   return document.body.querySelector(`[data-testid="${testId}"]`) !== null;
 }
 
+// The CRSs that are not active are in the menu of their dimension
+async function activateLambert(): Promise<void> {
+  clickTestId("crsOthers-3");
+  await flushPromises();
+  clickTestId("crsActivate-3-EPSG:2154");
+  await flushPromises();
+}
+
 describe("crs list component", () => {
   beforeEach(() => {
     setupActivePinia();
@@ -56,8 +65,23 @@ describe("crs list component", () => {
 
     expect(titles).toStrictEqual(["crsGroup-3", "crsGroup-1"]);
     expect(testIdExists("crsActive-3-position_3D")).toBe(true);
-    expect(testIdExists("crsActivate-3-EPSG:2154")).toBe(true);
-    expect(document.body.textContent).toContain("EPSG:2154 — RGF93 v1 / Lambert-93");
+
+    wrapper.unmount();
+  });
+
+  test("keeps the other crs of a dimension in a menu", async () => {
+    const wrapper = mountList();
+    await flushPromises();
+
+    expect(testIdExists("crsActivate-3-EPSG:2154")).toBe(false);
+    expect(testIdExists("crsOthers-1")).toBe(false);
+
+    clickTestId("crsOthers-3");
+    await flushPromises();
+
+    expect(
+      document.body.querySelector('[data-testid="crsActivate-3-EPSG:2154"]')?.textContent,
+    ).toContain("EPSG:2154 — RGF93 v1 / Lambert-93");
 
     wrapper.unmount();
   });
@@ -93,8 +117,7 @@ describe("crs list component", () => {
   test("activates a crs and lists them again", async () => {
     const wrapper = mountList();
     await flushPromises();
-    clickTestId("crsActivate-3-EPSG:2154");
-    await flushPromises();
+    await activateLambert();
 
     expect(setActiveCrs).toHaveBeenCalledWith(well.data_id, 3, "EPSG:2154");
     expect(useBackStore().request).toHaveBeenCalledTimes(LIST_REQUEST_COUNT);
@@ -107,8 +130,7 @@ describe("crs list component", () => {
     useCrsStore().setProjectCrs(UTM);
     const wrapper = mountList();
     await flushPromises();
-    clickTestId("crsActivate-3-EPSG:2154");
-    await flushPromises();
+    await activateLambert();
 
     expect(testIdExists("crsActiveMismatch")).toBe(true);
 
@@ -119,8 +141,7 @@ describe("crs list component", () => {
     useCrsStore().setProjectCrs(LAMBERT);
     const wrapper = mountList();
     await flushPromises();
-    clickTestId("crsActivate-3-EPSG:2154");
-    await flushPromises();
+    await activateLambert();
 
     expect(testIdExists("crsActiveMismatch")).toBe(false);
 
