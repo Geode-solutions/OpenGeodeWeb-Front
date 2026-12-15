@@ -174,15 +174,26 @@ describe("item label crs mismatch", () => {
 });
 
 describe("item label local coordinates", () => {
-  // Wires and wells cannot change CRS yet: no warning invites to georeference or convert them
-  test("no crs warning for wells, without crs or in another one", async () => {
-    // oxlint-disable no-await-in-loop
-    for (const id of ["wellLocal", "well3D"]) {
-      const wrapper = await mountItemLabelRow(id);
+  // Wires and wells cannot change CRS yet: nothing invites to georeference them
+  test("no crs warning for a well without crs", async () => {
+    const wrapper = await mountItemLabelRow("wellLocal");
 
-      expect(wrapper.find('[data-testid="crsMismatchIcon"]').exists()).toBe(false);
-    }
-    // oxlint-enable no-await-in-loop
+    expect(wrapper.find('[data-testid="crsMismatchIcon"]').exists()).toBe(false);
+  });
+
+  test("warns about a well in another crs, without inviting to convert it", async () => {
+    const wrapper = await mountItemLabelRow("well3D");
+    const crsStore = useCrsStore();
+    crsStore.enableCrsEdit();
+
+    expect(wrapper.find('[data-testid="crsMismatchIcon"]').exists()).toBe(true);
+    expect(wrapper.text()).toContain(
+      "This data is in EPSG:32631, not in the project CRS. Wires and wells cannot be converted yet.",
+    );
+
+    await wrapper.find('[data-testid="crsMismatchIcon"]').trigger("click");
+
+    expect(crsStore.crsEditRequest).toBeUndefined();
   });
 
   test("marks a well without 3D position", async () => {

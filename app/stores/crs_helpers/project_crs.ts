@@ -41,7 +41,7 @@ function useProjectCrsState(crsItems: Ref<CrsItem[]>): ProjectCrsState {
   );
 
   // Data without CRS are listed too (value undefined): they could not follow the project.
-  // Wires and wells cannot change CRS yet: nothing to invite the user to
+  // Wires and wells cannot change CRS yet: only listed when in another CRS, drawn elsewhere
   const mismatchedCrs = computed(() => {
     const project = projectCrs.value;
     const mismatched = new Map<DataId, CRS | undefined>();
@@ -49,7 +49,7 @@ function useProjectCrsState(crsItems: Ref<CrsItem[]>): ProjectCrsState {
       if (
         project !== undefined &&
         !sameCrs(item.crs, project) &&
-        !isWireType(item.geode_object_type)
+        !(isWireType(item.geode_object_type) && item.crs === undefined)
       ) {
         mismatched.set(item.data_id, item.crs);
       }

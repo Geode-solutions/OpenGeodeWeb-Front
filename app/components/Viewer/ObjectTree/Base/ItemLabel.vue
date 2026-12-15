@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import type { DisplayText, Label, Title, Tooltip } from "@ogw_front/types/ui";
 import type { GeodeIdentified, ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import { formatCrs, formatCrsCode } from "@ogw_front/utils/crs";
@@ -9,7 +10,6 @@ import { isWireType } from "@ogw_front/utils/wire";
 import { middleTruncate } from "@ogw_front/utils/string";
 import { useClipboard } from "@vueuse/core";
 import { useCrsStore } from "@ogw_front/stores/crs";
-import { useDataStore } from "@ogw_front/stores/data";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useLiveDataItem } from "@ogw_front/composables/live_data_item";
 import { useResponsiveMiddleTruncate } from "@ogw_front/composables/responsive_middle_truncate";
@@ -82,32 +82,40 @@ const crsLabel = computed<Label>(
     ) ?? "",
 );
 
+// Read from the store list: one database query for the whole tree, not one per row
+const dataStore = useDataStore();
+const storedItem = computed<DataItem | undefined>(() => {
+  if (!showCrs) {
+    return undefined;
+  }
+  return dataStore.items.find((stored) => stored.data_id === actualItem.value.id);
+});
+const wire = computed<boolean>(() => isWireType(storedItem.value?.geode_object_type));
+
 // Read from the store map: one database query for the whole tree, not one per row
 const mismatched = computed(() => showCrs && crsStore.mismatchedCrs.has(actualItem.value.id));
 const mismatchTooltip = computed<Tooltip>(() => {
   const project = formatCrsCode(crsStore.projectCrs);
   const crs = crsStore.mismatchedCrs.get(actualItem.value.id);
-  return crs === undefined
-    ? `No CRS, project in ${project}. Georeference it to show it on the map.`
-    : `In ${formatCrsCode(crs)}, project in ${project}. Convert it to show it on the map.`;
-});
-
-// A wire or a well without 3D CRS is drawn from its native 1D coordinates.
-// Read from the store list: one database query for the whole tree, not one per row
-const dataStore = useDataStore();
-const localCoordinates = computed<boolean>(() => {
-  if (!showCrs) {
-    return false;
+  if (crs === undefined) {
+    return `No CRS, project in ${project}. Georeference it to show it on the map.`;
   }
-  const stored = dataStore.items.find((storedItem) => storedItem.data_id === actualItem.value.id);
-  return (
-    isWireType(stored?.geode_object_type) && stored?.default_crs?.dimension !== CRS_3D_DIMENSION
-  );
+  if (wire.value) {
+    return `This data is in ${formatCrsCode(crs)}, not in the project CRS. Wires and wells cannot be converted yet.`;
+  }
+  return `In ${formatCrsCode(crs)}, project in ${project}. Convert it to show it on the map.`;
 });
 
-// The warning opens the CRS dialog of the data, when the app hosts it
+// A wire or a well without 3D CRS is drawn from its native 1D coordinates
+const localCoordinates = computed<boolean>(
+  () => wire.value && storedItem.value?.default_crs?.dimension !== CRS_3D_DIMENSION,
+);
+
+// The warning opens the CRS dialog of the data, when the app hosts it.
+// Wires and wells cannot be converted yet: nothing to edit
+const mismatchEditable = computed<boolean>(() => crsStore.crsEditEnabled && !wire.value);
 function editCrs(): void {
-  if (crsStore.crsEditEnabled) {
+  if (mismatchEditable.value) {
     crsStore.requestCrsEdit(actualItem.value.id);
   }
 }
@@ -223,7 +231,7 @@ async function copyToClipboard(text: DisplayText, label: Label): Promise<void> {
           color="warning"
           size="14"
           class="ml-1 flex-shrink-0"
-          :class="{ 'cursor-pointer': crsStore.crsEditEnabled }"
+          :class="{ 'cursor-pointer': mismatchEditable }"
           @click.stop="editCrs"
         />
       </template>

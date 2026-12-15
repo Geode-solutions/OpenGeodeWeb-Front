@@ -170,6 +170,21 @@ describe("project crs", () => {
     ]);
   });
 
+  // Wires and wells cannot change CRS yet: only flagged when they are in another one
+  test("lists the wells in another crs than the project, not those without crs", () => {
+    setDataItems(
+      mockAs<DataItem[]>([
+        { data_id: "a", created_at: "1", crs: LAMBERT },
+        { data_id: "wellSame", created_at: "2", crs: LAMBERT, geode_object_type: "Well" },
+        { data_id: "wellOther", created_at: "3", crs: UTM, geode_object_type: "Well" },
+        { data_id: "wellLocal", created_at: "4", geode_object_type: "Well" },
+      ]),
+    );
+    const crsStore = useCrsStore();
+
+    expect([...crsStore.mismatchedCrs.entries()]).toStrictEqual([["wellOther", UTM]]);
+  });
+
   test("is exported and imported with the project", () => {
     setDataItems(mockAs<DataItem[]>([{ data_id: "a", created_at: "1", crs: LAMBERT }]));
     const crsStore = useCrsStore();
