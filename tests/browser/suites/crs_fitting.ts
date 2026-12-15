@@ -27,6 +27,9 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   test("only the crs fitting the coordinates are offered", async ({ window }) => {
     await openCrsFromTree(window, pointSetGeodeObjectType, NZTM_NAME);
     await expect(window.getByTestId("crsShowAll")).toBeVisible();
+    // Smaller areas of use come first: the crs is not on the first page
+    await window.getByTestId("crsSearchInput").locator("input").fill(NZTM);
+    await waitForActionSettled(window);
     await expect(window.locator("tbody tr").filter({ hasText: NZTM }).first()).toBeVisible();
   });
 
