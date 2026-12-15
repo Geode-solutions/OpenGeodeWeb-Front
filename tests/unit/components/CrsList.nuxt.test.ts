@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 
 // Local imports
-import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { LAMBERT, UTM } from "@ogw_tests/unit/helpers/crs";
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CrsList from "@ogw_front/components/CrsList.vue";
+import type { DataItem } from "@ogw_front/stores/data";
 import { WELL_LIST_RESPONSE } from "@ogw_tests/unit/helpers/crs_dialog";
 import { clickTestId } from "@ogw_tests/unit/helpers/dom";
 import { mockItem } from "@ogw_tests/unit/helpers/crs_dialog_mocks";
@@ -42,7 +42,6 @@ describe("crs list component", () => {
   beforeEach(() => {
     setupActivePinia();
     setDataItems([]);
-    vi.spyOn(useDataStore(), "refItem").mockReturnValue(ref(well));
     vi.spyOn(useBackStore(), "request").mockResolvedValue(WELL_LIST_RESPONSE);
     setActiveCrs.mockReset().mockResolvedValue(undefined);
   });
@@ -87,7 +86,7 @@ describe("crs list component", () => {
     clickTestId("crsActivate-3-EPSG:2154");
     await flushPromises();
 
-    expect(setActiveCrs).toHaveBeenCalledWith(well, 3, "EPSG:2154");
+    expect(setActiveCrs).toHaveBeenCalledWith(well.data_id, 3, "EPSG:2154");
     expect(useBackStore().request).toHaveBeenCalledTimes(LIST_REQUEST_COUNT);
     expect(wrapper.emitted("activated")).toHaveLength(1);
 

@@ -14,6 +14,8 @@ import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
+type DataItemId = DataItem["data_id"];
+
 interface CrsPoint {
   x: Coordinate;
   y: Coordinate;
@@ -60,7 +62,7 @@ interface UseCrsReturn {
   ) => Promise<void>;
   alignCrs: (item: DataItem, crs: CRS, alignment: Alignment) => Promise<void>;
   changeProjectCrs: (crs: CRS) => Promise<void>;
-  setActiveCrs: (item: DataItem, dimension: number, crsName: string) => Promise<void>;
+  setActiveCrs: (dataId: DataItemId, dimension: number, crsName: string) => Promise<void>;
   followProject: (entries: PlausibleEntry[], project?: CRS) => Promise<void>;
 }
 
@@ -171,16 +173,16 @@ async function alignCrs(
 
 // Activating the CRS the data is shown in moves its points: reloaded like a conversion.
 // Any other one only changes the default CRS. The project CRS is left as it is: they may differ
-async function setActiveCrs(item: DataItem, dimension: number, crsName: string): Promise<void> {
+async function setActiveCrs(dataId: DataItemId, dimension: number, crsName: string): Promise<void> {
   const response = await useBackStore().request({
     schema: back_schemas.opengeodeweb_back.crs.set_active,
-    params: { id: item.data_id, dimension, crs_name: crsName },
+    params: { id: dataId, dimension, crs_name: crsName },
   });
   if (response.binary_light_viewable !== undefined) {
-    await refresh(item, response, false);
+    await refresh({ data_id: dataId }, response, false);
     return;
   }
-  await useDataStore().updateItem(item.data_id, { default_crs: response.default });
+  await useDataStore().updateItem(dataId, { default_crs: response.default });
 }
 
 // One request moves every georeferenced data, from its own CRS: all or nothing.

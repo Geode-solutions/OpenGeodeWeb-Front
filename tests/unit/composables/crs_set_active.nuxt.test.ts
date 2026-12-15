@@ -57,7 +57,7 @@ describe("useCrs setActiveCrs", () => {
     });
     const setProjectCrs = vi.spyOn(useCrsStore(), "setProjectCrs");
 
-    await useCrs().setActiveCrs(well, 3, "EPSG:2154");
+    await useCrs().setActiveCrs(well.data_id, 3, "EPSG:2154");
 
     expect(request.mock.calls.map(([call]) => call.params)).toStrictEqual([
       { id: "item-1", dimension: 3, crs_name: "EPSG:2154" },
@@ -76,7 +76,7 @@ describe("useCrs setActiveCrs", () => {
   test("activating a native crs only stores the default one", async () => {
     request.mockResolvedValue({ crs_list: [], default: LOCAL_DEFAULT });
 
-    await useCrs().setActiveCrs(well, 1, "points");
+    await useCrs().setActiveCrs(well.data_id, 1, "points");
 
     expect(reloadObject).not.toHaveBeenCalled();
     expect(vi.mocked(useDataStore().updateItem).mock.calls).toStrictEqual([

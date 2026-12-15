@@ -6,7 +6,6 @@ import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schem
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrs } from "@ogw_front/composables/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
-import { useLiveDataItem } from "@ogw_front/composables/live_data_item";
 
 interface Props {
   itemId: DataId;
@@ -33,7 +32,6 @@ const LOCAL_COORDINATES = "None (local coordinates)";
 const backStore = useBackStore();
 const crsStore = useCrsStore();
 const { setActiveCrs } = useCrs();
-const item = useLiveDataItem(() => itemId);
 const entries = ref<CrsEntry[]>([]);
 const defaultCrs = ref<DefaultCRS | undefined>(undefined);
 const loading = ref(false);
@@ -86,12 +84,13 @@ async function fetchList(): Promise<void> {
 }
 
 async function activate(entry: CrsEntry): Promise<void> {
-  if (item.value === undefined || activating.value) {
+  if (activating.value) {
     return;
   }
   activating.value = true;
   try {
-    await setActiveCrs(item.value, entry.dimension, entry.name);
+    // The id is enough: the stored item may not be read yet
+    await setActiveCrs(itemId, entry.dimension, entry.name);
     activatedCrs.value = entry.crs_info;
     emit("activated");
     await fetchList();
