@@ -7,6 +7,7 @@ import {
   useHybridViewerFilterState,
 } from "./filters_state";
 import { computeSceneBoundsInfo, getPlaneRgbaColor } from "@ogw_front/utils/clipping_planes";
+import { released, useHybridViewerCore } from "./core";
 import { shownItems, targetedSceneBounds, targetsOf } from "./filters_targets";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { FilterFactor } from "@ogw_front/types/ui";
@@ -15,7 +16,6 @@ import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { areAllGrids } from "@ogw_front/utils/slice";
 import { createSlicesApplier } from "./filters_slices";
 import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
-import { useHybridViewerCore } from "./core";
 import { useHybridViewerFilters } from "./filters";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -143,24 +143,36 @@ function createHybridViewerFilterTools(viewerId: ViewerId): HybridViewerFilterTo
 
   // The tools applied before, with the same logic as the panels: the viewer shows them again
   async function applyAllFiltersFromState(): Promise<void> {
+    const { genericRenderWindow } = useHybridViewerCore(viewerId);
+    const renderWindow = genericRenderWindow.value;
+    const tools: (() => Promise<void>)[] = [];
     if (state.clippingFilter.applied) {
-      await clippingTools.applyClippingFilter();
+      tools.push(clippingTools.applyClippingFilter);
     }
     if (isFactorActive(state.shrinkFilter, SHRINK_RANGE)) {
-      await applyShrinkFilter();
+      tools.push(applyShrinkFilter);
     }
     if (isFactorActive(state.explodeFilter, EXPLODE_RANGE)) {
-      await applyExplodeFilter();
+      tools.push(applyExplodeFilter);
     }
     const selectedId = state.thresholdFilter.selectedDatasetId;
     if (
       selectedId !== undefined &&
       state.getThresholds(selectedId).some((threshold) => threshold.thresholdAttribute)
     ) {
-      await applyThresholdFilter();
+      tools.push(applyThresholdFilter);
     }
     if (state.gridScale.value) {
-      await setGridScale(true);
+      tools.push(async () => {
+        await setGridScale(true);
+      });
+    }
+    for (const applyTool of tools) {
+      if (released(genericRenderWindow, renderWindow)) {
+        return;
+      }
+      // oxlint-disable-next-line no-await-in-loop -- the explosion moves what the next tools apply to
+      await applyTool();
     }
   }
 

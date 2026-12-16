@@ -19,6 +19,8 @@ interface HybridViewerPreparing {
 }
 
 function createHybridViewerPreparing(viewerId: ViewerId): HybridViewerPreparing {
+  // Taken once: a task ending after the viewer is closed must not open its scope again
+  const { remoteRender } = useHybridViewerCore(viewerId);
   const pendingTasks = ref(0);
   // The image shown is stretched to the old size of the viewer until the image of its new size comes
   const awaitingResize = ref(false);
@@ -54,7 +56,7 @@ function createHybridViewerPreparing(viewerId: ViewerId): HybridViewerPreparing 
       if (pendingTasks.value === 0) {
         awaitingImage.value = true;
         startTimeout();
-        await useHybridViewerCore(viewerId).remoteRender();
+        await remoteRender();
       }
     }
   }

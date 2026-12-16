@@ -6,10 +6,11 @@ import {
   type ViewerMode,
   type ViewerRecord,
 } from "./types";
-import { copyViewerView, disposeViewerStores, duplicateViewerStores } from "./viewer_stores";
+import { copyViewerView, duplicateViewerStores } from "./viewer_copy";
 import { deleteViewer, openViewer } from "./open_viewer";
 import { followersToSync, syncFollowers } from "./camera_link";
 import { joinLink, leaveLinks, linkedViewers } from "./links";
+import { disposeViewerStores } from "./viewer_stores";
 // Third party imports
 import { type ComputedRef, type Ref, nextTick } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";

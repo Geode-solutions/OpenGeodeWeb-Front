@@ -27,6 +27,15 @@ function requireOpenGLRenderWindow(holder: GenericRenderWindowHolder): vtkOpenGL
   return openGLRenderWindow;
 }
 
+// A closed viewer releases its render window: what awaits across the close stops there. The id alone does not tell it,
+// As a viewer opened after a reset takes the same id
+function released(
+  holder: GenericRenderWindowHolder,
+  renderWindow: VtkGenericRenderWindow | undefined,
+): boolean {
+  return holder.value !== renderWindow;
+}
+
 interface HybridViewerCore {
   genericRenderWindow: GenericRenderWindowHolder;
   status: Ref<string>;
@@ -42,10 +51,12 @@ function createHybridViewerCore(viewerId: ViewerId): HybridViewerCore {
   const is_moving = ref(false);
   const is_picking = ref(false);
   const viewStream = ref<ViewStreamLike | undefined>(undefined);
+  let closed = false;
 
   // A closed viewer releases its view and its local render window. The interactor may still animate a move,
   // Which must not render the deleted window, and the timers of a move find no window left
   onScopeDispose(() => {
+    closed = true;
     viewStream.value?.delete();
     const renderWindow = genericRenderWindow.value;
     genericRenderWindow.value = undefined;
@@ -61,8 +72,11 @@ function createHybridViewerCore(viewerId: ViewerId): HybridViewerCore {
   let renderPromise: Promise<void> | undefined = undefined;
   let renderPending = false;
 
-  // Renders the viewer's own view only
+  // Renders the viewer's own view only, which is gone once the viewer is closed
   async function remoteRender(): Promise<void> {
+    if (closed) {
+      return;
+    }
     if (renderPromise) {
       renderPending = true;
       await renderPromise;
@@ -101,5 +115,5 @@ function useHybridViewerCore(viewerId: ViewerId): HybridViewerCore {
   return runInViewerScope(viewerId, "hybridViewerCore", () => createHybridViewerCore(viewerId));
 }
 
-export { requireOpenGLRenderWindow, requireRenderWindow, useHybridViewerCore };
+export { released, requireOpenGLRenderWindow, requireRenderWindow, useHybridViewerCore };
 export type { GenericRenderWindowHolder, HybridViewerCore };

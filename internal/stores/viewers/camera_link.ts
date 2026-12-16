@@ -13,6 +13,10 @@ async function propagateToLinkedViewers(
   linkedViewerIds: readonly ViewerId[],
   sourceId: ViewerId,
 ): Promise<void> {
+  // A viewer closed while its camera was sent has no link left: its store must not be opened again
+  if (linkedViewerIds.length === 0) {
+    return;
+  }
   const source = useHybridViewerStore(sourceId);
   // The camera options of a viewer stay empty until its viewer has a camera
   let options: CameraOptions | undefined = undefined;

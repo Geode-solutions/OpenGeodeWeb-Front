@@ -1,6 +1,6 @@
 import type { JsonRpcSchema, ParamsOf, ResponseOf } from "@ogw_shared/utils/types.js";
 import type { SliceLayer, SliceMaxLayers } from "@ogw_front/composables/clipping_slices";
-import { requireRenderWindow, useHybridViewerCore } from "./core";
+import { released, requireRenderWindow, useHybridViewerCore } from "./core";
 import viewer_schemas, {
   type ViewerClippingPlanesParams,
 } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -81,10 +81,15 @@ function useHybridViewerFilters(viewerId: ViewerId): {
 
   async function setExplode(ids: DataId[], explode_factor: FilterFactor): Promise<void> {
     const viewerStore = useViewerStore();
+    const { genericRenderWindow } = useHybridViewerCore(viewerId);
+    const renderWindow = genericRenderWindow.value;
     const { exploded_bounds } = await viewerStore.request({
       schema: viewer_schemas.opengeodeweb_viewer.viewer.explode,
       params: { viewer_id: viewerId, ids, explode_factor },
     });
+    if (released(genericRenderWindow, renderWindow)) {
+      return;
+    }
     explodeLightViewables(viewerId, exploded_bounds);
     await useHybridViewerCamera(viewerId).syncRemoteCameraAsync();
   }

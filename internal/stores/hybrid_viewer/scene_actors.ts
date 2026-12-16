@@ -1,6 +1,6 @@
 import type { HybridDbEntry, PartId, vtkRenderer } from "./vtk_types";
 import { entrySourcesOf, forgetRefine, refineSceneItem } from "./detail";
-import { requireRenderWindow, useHybridViewerCore } from "./core";
+import { released, requireRenderWindow, useHybridViewerCore } from "./core";
 import { setEntryModelVisibility, setPartsComponentVisibility } from "./parts";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { Ref } from "vue";
@@ -83,13 +83,17 @@ async function addSceneActor(
   { zScale, keepExplode = false }: Readonly<AddOptions>,
 ): Promise<void> {
   const { genericRenderWindow } = useHybridViewerCore(viewerId);
-  if (!genericRenderWindow.value) {
+  const shownWindow = genericRenderWindow.value;
+  if (!shownWindow) {
     return;
   }
   const hybridDb = useHybridDb(viewerId);
   const generation = nextGeneration(viewerId, dataId);
   const sources = await entrySourcesOf(viewerId, dataId);
-  if (sceneGenerations.get(viewerId)?.get(dataId) !== generation) {
+  if (
+    released(genericRenderWindow, shownWindow) ||
+    sceneGenerations.get(viewerId)?.get(dataId) !== generation
+  ) {
     return;
   }
   // Nothing to draw any more, e.g. a CRS change leaving no geometry: the previous actor goes
@@ -118,12 +122,16 @@ async function refineSceneActor(
   dataId: DataId,
   zScale: Readonly<Ref<ZScale>>,
 ): Promise<void> {
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
+  const shownWindow = genericRenderWindow.value;
   async function rebuild(id: DataId): Promise<void> {
     await addSceneActor(viewerId, id, { zScale, keepExplode: true });
   }
   // Added and not removed since, drawn or not: a restored project has no light viewable to draw before the detail
   await refineSceneItem(viewerId, dataId, {
-    isInScene: (id) => sceneGenerations.get(viewerId)?.has(id) ?? false,
+    isInScene: (id) =>
+      !released(genericRenderWindow, shownWindow) &&
+      (sceneGenerations.get(viewerId)?.has(id) ?? false),
     rebuild,
   });
 }

@@ -3,16 +3,16 @@ import {
   restoreViewer,
   shownViewer,
 } from "@ogw_internal/stores/hybrid_viewer/restore";
+import { released, useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import type { DrawableImage } from "@ogw_internal/stores/hybrid_viewer/brightness";
 import type { HybridViewerViewport } from "@ogw_internal/stores/hybrid_viewer/viewport";
 import { Status } from "@ogw_front/utils/status";
 import type { ViewStreamLike } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { createLocalRenderWindow } from "@ogw_internal/stores/hybrid_viewer/scene";
-import { isViewerScopeAlive } from "@ogw_internal/stores/viewers/viewer_scope";
+import { reportError } from "@ogw_internal/utils/error_feedback";
 import { skipStillFrames } from "@ogw_internal/stores/hybrid_viewer/still_frames";
 import { trackLocalCamera } from "@ogw_internal/stores/hybrid_viewer/camera_follow";
-import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 type LatestImageHolder = Ref<DrawableImage | undefined>;
@@ -88,7 +88,7 @@ async function initViewer(
   viewerId: ViewerId,
   slices: { latestImage: LatestImageHolder; viewport: HybridViewerViewport },
 ): Promise<void> {
-  const { status } = useHybridViewerCore(viewerId);
+  const { genericRenderWindow, status } = useHybridViewerCore(viewerId);
   if (status.value !== Status.NOT_CREATED) {
     return;
   }
@@ -96,21 +96,24 @@ async function initViewer(
   // The local camera overwrites the camera options, which a duplicated viewer holds before it is shown
   const camera_copy = copiedCamera(viewerId);
   const background = backgroundRenderWindow(viewerId);
+  const renderWindow = genericRenderWindow.value;
   await useViewerStore().ws_connect();
   // The viewer may be closed while the awaits below run: its view must not be created for a viewer that is gone
-  if (!isViewerScopeAlive(viewerId)) {
+  if (released(genericRenderWindow, renderWindow)) {
     return;
   }
   const { view_id, content } = shownViewer(viewerId);
   openViewStream(viewerId, view_id, background, slices);
   followLocalCamera(viewerId);
-  await slices.viewport.prepareWhile(async () => {
-    await restoreViewer(viewerId, content, camera_copy);
-  });
-  // The scope disposal that already ran could not delete a stream created after it
-  if (!isViewerScopeAlive(viewerId)) {
-    slices.viewport.viewStream.value?.delete();
-    slices.viewport.viewStream.value = undefined;
+  try {
+    await slices.viewport.prepareWhile(async () => {
+      await restoreViewer(viewerId, content, camera_copy);
+    });
+  } catch (error) {
+    // The viewer is usable anyway: a failed render must not leave it being created forever
+    reportError(`creation of ${viewerId}`, error);
+  }
+  if (released(genericRenderWindow, renderWindow)) {
     return;
   }
   status.value = Status.CREATED;
