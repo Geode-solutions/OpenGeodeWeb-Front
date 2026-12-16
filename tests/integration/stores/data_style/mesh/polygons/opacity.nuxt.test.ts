@@ -30,7 +30,7 @@ describe("mesh polygons", () => {
 
   describe("polygons opacity", () => {
     test("opacity half", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const result = dataStyleStore.setMeshPolygonsRemoteOpacity(id, HALF_OPACITY);
@@ -39,7 +39,7 @@ describe("mesh polygons", () => {
 
       await result;
       const schema = mesh_polygons_schemas.opacity;
-      const params = { id, opacity: HALF_OPACITY };
+      const params = { viewer_id: "viewer_1", id, opacity: HALF_OPACITY };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -54,8 +54,8 @@ describe("mesh polygons", () => {
     });
 
     test("polygons opacity reaches the light view", async () => {
-      const dataStyleStore = useDataStyleStore();
-      const lightSpy = vi.spyOn(useHybridViewerStore(), "setOpacity");
+      const dataStyleStore = useDataStyleStore("viewer_1");
+      const lightSpy = vi.spyOn(useHybridViewerStore("viewer_1"), "setOpacity");
 
       await dataStyleStore.setMeshPolygonsRemoteOpacity(id, HALF_OPACITY);
 

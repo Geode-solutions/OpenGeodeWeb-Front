@@ -10,6 +10,7 @@ import type {
 } from "@ogw_internal/stores/data_style/remote/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/remote/attribute_default";
 
 // Local imports
@@ -40,8 +41,10 @@ interface UseMeshEdgesVertexAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useRemoteMeshEdgesVertexAttributeConfig(): UseMeshEdgesVertexAttributeConfigReturn {
-  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
+function useRemoteMeshEdgesVertexAttributeConfig(
+  viewerId: ViewerId,
+): UseMeshEdgesVertexAttributeConfigReturn {
+  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle(viewerId);
   function meshEdgesRemoteVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshEdgesCommonStyle.meshEdgesRemoteColoring(meshId).vertex as AttributeState;
@@ -92,12 +95,14 @@ interface UseMeshEdgesVertexAttributeConfigValuesReturn {
   meshEdgesRemoteVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useRemoteMeshEdgesVertexAttributeConfigValues(): UseMeshEdgesVertexAttributeConfigValuesReturn {
+function useRemoteMeshEdgesVertexAttributeConfigValues(
+  viewerId: ViewerId,
+): UseMeshEdgesVertexAttributeConfigValuesReturn {
   const {
     meshEdgesRemoteVertexAttributeName,
     meshEdgesRemoteVertexAttributeItem,
     meshEdgesRemoteVertexAttributeStoredConfig,
-  } = useRemoteMeshEdgesVertexAttributeConfig();
+  } = useRemoteMeshEdgesVertexAttributeConfig(viewerId);
   function meshEdgesRemoteVertexAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshEdgesRemoteVertexAttributeName(meshId);
     const item = meshEdgesRemoteVertexAttributeItem(meshId);
@@ -123,8 +128,10 @@ function useRemoteMeshEdgesVertexAttributeConfigValues(): UseMeshEdgesVertexAttr
   };
 }
 
-function useRemoteMeshEdgesVertexAttributeConfigWriter(): UseMeshEdgesVertexAttributeConfigWriterReturn {
-  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
+function useRemoteMeshEdgesVertexAttributeConfigWriter(
+  viewerId: ViewerId,
+): UseMeshEdgesVertexAttributeConfigWriterReturn {
+  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle(viewerId);
   async function mutateMeshEdgesRemoteVertexStyle(
     meshId: MeshId,
     values: StyleValues,

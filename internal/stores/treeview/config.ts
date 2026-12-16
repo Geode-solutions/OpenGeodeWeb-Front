@@ -1,5 +1,6 @@
 import type { Milliseconds } from "@ogw_front/types/time";
 import type { TreeviewState } from "./types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
 import { treeviewConfigDb } from "@ogw_internal/database/accessors";
 import { watchDebounced } from "@vueuse/core";
@@ -10,9 +11,9 @@ const CONFIG_SAVE_DELAY: Milliseconds = 300;
 
 const treeviewConfigTable = treeviewConfigDb();
 
-async function loadConfig(state: TreeviewState): Promise<void> {
+async function loadConfig(viewerId: ViewerId, state: TreeviewState): Promise<void> {
   try {
-    const config = await treeviewConfigTable.get("main");
+    const config = await treeviewConfigTable.get(viewerId);
     if (config?.opened_views) {
       state.opened_views.value = withModelTreeColors(config.opened_views);
     }
@@ -40,10 +41,10 @@ function plainCopy<Value>(value: Value): Value {
 }
 
 // Best-effort persistence: a failure is logged, not thrown.
-async function saveConfig(state: TreeviewState): Promise<void> {
+async function saveConfig(viewerId: ViewerId, state: TreeviewState): Promise<void> {
   try {
     await treeviewConfigTable.put({
-      id: "main",
+      viewer_id: viewerId,
       opened_views: plainCopy(state.opened_views.value),
       panelWidth: state.panelWidth.value,
       additionalPanelWidth: state.additionalPanelWidth.value,
@@ -55,10 +56,10 @@ async function saveConfig(state: TreeviewState): Promise<void> {
   }
 }
 
-// Loads the saved config, then saves it whenever it changes
-function useTreeviewConfigPersistence(state: TreeviewState): void {
+// Loads the saved config of the viewer, then saves it whenever it changes
+function useTreeviewConfigPersistence(viewerId: ViewerId, state: TreeviewState): void {
   // oxlint-disable-next-line typescript/no-floating-promises -- loadConfig catches its own errors internally.
-  loadConfig(state);
+  loadConfig(viewerId, state);
   watchDebounced(
     [
       state.opened_views,
@@ -68,7 +69,7 @@ function useTreeviewConfigPersistence(state: TreeviewState): void {
       state.rowHeights,
     ],
     async () => {
-      await saveConfig(state);
+      await saveConfig(viewerId, state);
     },
     { deep: true, debounce: CONFIG_SAVE_DELAY },
   );

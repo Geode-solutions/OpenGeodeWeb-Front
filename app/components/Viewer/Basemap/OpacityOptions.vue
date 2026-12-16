@@ -2,6 +2,7 @@
 import type { MenuItemIndex, Tooltip } from "@ogw_front/types/ui";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { mapStyleOf } from "@ogw_front/utils/basemap_tree";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 
@@ -10,11 +11,12 @@ import { useBasemapStore } from "@ogw_front/stores/basemap";
 type BasemapOpacityPercent = number;
 
 interface Props {
+  viewerId: ViewerId;
   dataId: DataId;
   index: MenuItemIndex;
   tooltip?: Tooltip;
 }
-const { dataId, index, tooltip = "Opacity" } = defineProps<Props>();
+const { viewerId, dataId, index, tooltip = "Opacity" } = defineProps<Props>();
 const basemapStore = useBasemapStore();
 const PERCENT = 100;
 const mapStyle = computed(() => mapStyleOf(dataId));
@@ -32,6 +34,7 @@ const opacityPercent = computed({
 <template>
   <ViewerContextMenuItem
     data-testid="basemapOpacityMenu"
+    :viewer-id="viewerId"
     :index="index"
     :tooltip="tooltip"
     btnIcon="ph-circle-half"

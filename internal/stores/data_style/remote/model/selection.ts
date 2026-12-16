@@ -3,7 +3,9 @@ import { MESH_COMPONENT_TYPES } from "@ogw_front/utils/default_styles";
 import type { ModelComponentRecord } from "@ogw_internal/stores/data/model/mesh_components";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { modelComponentsOf } from "@ogw_internal/database/queries";
+import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import type { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
 type DataStyleState = ReturnType<typeof useRemoteDataStyleState>;
@@ -110,9 +112,8 @@ function useRemoteModelComponentRecords(modelId: ModelId): Ref<ModelComponentRec
   return allComponents;
 }
 
-const selectionCache = new Map<ModelId, ComputedRef<TreeNodeId[]>>();
-
 function useRemoteModelSelection(
+  viewerId: ViewerId,
   modelId: ModelId | undefined,
   dataStyleState: DataStyleState,
 ): ComputedRef<TreeNodeId[]> {
@@ -120,6 +121,12 @@ function useRemoteModelSelection(
     return computed<TreeNodeId[]>(() => []);
   }
 
+  // Each viewer caches the selections of its own styles
+  const selectionCache = runInViewerScope(
+    viewerId,
+    "modelSelection",
+    () => new Map<ModelId, ComputedRef<TreeNodeId[]>>(),
+  );
   const cacheKey = modelId;
   const cachedSelection = selectionCache.get(cacheKey);
   if (cachedSelection !== undefined) {

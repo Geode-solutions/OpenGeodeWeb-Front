@@ -80,7 +80,7 @@ describe("basemap store", () => {
   test("data without crs is left out of the bounds", async () => {
     const store = setupBasemapStore(mocks);
     // Data still in local coordinates would stretch the basemap far from the georeferenced data
-    Object.assign(useHybridViewerStore().hybridDb, {
+    Object.assign(useHybridViewerStore("viewer_1").hybridDb, {
       [LOCAL_DATA]: entryWithBounds([0, 1e9, 0, 1e9, -1e9, 0]),
     });
     await store.setMaps(["satellite"]);
@@ -99,7 +99,7 @@ describe("basemap store", () => {
     expect(backRequest).toHaveBeenCalledTimes(ONCE);
 
     // A re-align keeps the CRS but rebuilds the local actor at the new place
-    Object.assign(useHybridViewerStore().hybridDb, {
+    Object.assign(useHybridViewerStore("viewer_1").hybridDb, {
       [FIRST_DATA]: entryWithBounds([100, 110, 100, 120, -5, 5]),
     });
     await nextTick();

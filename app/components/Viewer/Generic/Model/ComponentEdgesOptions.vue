@@ -13,6 +13,7 @@ import type {
   ModelEdgesTarget,
 } from "@ogw_front/types/props/viewer/generic_model";
 import { type NonEmptyArray, isNonEmpty } from "@ogw_front/utils/arrays";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
 import ViewerOptionsWidthSlider from "@ogw_front/components/Viewer/Options/Sliders/Width.vue";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
@@ -21,14 +22,15 @@ import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 interface Props {
+  viewerId: ViewerId;
   modelId: ModelId;
   targets: ModelEdgesTarget[];
   referenceComponentId?: ModelComponentId;
 }
-const { modelId, targets, referenceComponentId = undefined } = defineProps<Props>();
+const { viewerId, modelId, targets, referenceComponentId = undefined } = defineProps<Props>();
 
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
 
 // Each component type exposes its own edges functions in the data style store
 const EDGES_STYLES = {

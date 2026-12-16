@@ -34,11 +34,11 @@ describe("model surfaces", () => {
     test(
       "color red",
       async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surface_ids = await dataStore.getSurfacesGeodeIds(id);
-        const surface_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, surface_ids);
+        const surface_viewer_ids = await dataStore.getMeshComponentsBlockIds(id, surface_ids);
         const color = { red: 255, green: 0, blue: 0, alpha: 1 };
         const spy = vi.spyOn(viewerStore, "request");
         spy.mockClear();
@@ -49,7 +49,13 @@ describe("model surfaces", () => {
         await result;
         await sleep(SLEEP_MS);
         const schema = model_surfaces_schemas.color;
-        const params = { id, block_ids: surface_viewer_ids, color, color_mode: "constant" };
+        const params = {
+          viewer_id: "viewer_1",
+          id,
+          block_ids: surface_viewer_ids,
+          color,
+          color_mode: "constant",
+        };
 
         expect(spy).toHaveBeenCalledWith(
           { schema, params },
@@ -69,11 +75,11 @@ describe("model surfaces", () => {
     );
 
     test("surfaces color reaches the light view", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const surfaceIds = await useDataStore().getSurfacesGeodeIds(id);
       const surfaceId = firstElement(surfaceIds);
       const color = { red: 0, green: 255, blue: 0, alpha: 1 };
-      const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsColors");
+      const lightSpy = vi.spyOn(useHybridViewerStore("viewer_1"), "setComponentsColors");
 
       await dataStyleStore.setModelSurfacesRemoteColor(id, surfaceIds, color);
       await sleep(SLEEP_MS);

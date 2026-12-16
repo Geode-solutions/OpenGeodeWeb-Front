@@ -1,22 +1,22 @@
-import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type {
+  ModelComponentBlockId,
   ModelComponentRelationType,
   ModelComponentType,
-  ModelComponentViewerId,
 } from "@ogw_front/types/model";
+import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import {
   modelComponent,
+  modelComponentsByBlockIds,
   modelComponentsByGeodeIds,
-  modelComponentsByViewerIds,
   modelComponentsOf,
 } from "@ogw_internal/database/queries.js";
 import { modelComponentsDb, modelComponentsRelationDb } from "@ogw_internal/database/accessors.js";
+import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ModelComponentInput } from "@ogw_internal/stores/data/model/types";
 import type { ModelComponentKey } from "@ogw_internal/database/types";
 import type { ModelComponentRecord } from "@ogw_internal/database/tables/model_components";
 import type { ModelComponentRelationRecord } from "@ogw_internal/database/tables/model_components_relation";
 import type { NewDataItem } from "@ogw_internal/stores/data/types";
-import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
 
 const modelComponentsTable = modelComponentsDb();
 const modelComponentsRelationTable = modelComponentsRelationDb();
@@ -29,36 +29,36 @@ async function meshComponentType(
   return component?.type;
 }
 
-async function getAllModelComponentsViewerIds(modelId: ModelId): Promise<ViewerId[]> {
+async function getAllModelComponentsBlockIds(modelId: ModelId): Promise<BlockId[]> {
   const components = await modelComponentsOf(modelId).toArray();
   return components.map((component: ModelComponentRecord) =>
-    Math.trunc(Number(component.viewer_id)),
+    Math.trunc(Number(component.block_id)),
   );
 }
 
-async function getMeshComponentsViewerIds(
+async function getMeshComponentsBlockIds(
   modelId: ModelId,
   meshComponentGeodeIds: readonly ModelComponentId[],
-): Promise<ViewerId[]> {
+): Promise<BlockId[]> {
   const components = await modelComponentsByGeodeIds(modelId, meshComponentGeodeIds).toArray();
   return components.map((component: ModelComponentRecord) =>
-    Math.trunc(Number(component.viewer_id)),
+    Math.trunc(Number(component.block_id)),
   );
 }
 
-async function getComponentByViewerId(
+async function getComponentByBlockId(
   modelId: ModelId,
-  viewerId: ModelComponentViewerId,
+  blockId: ModelComponentBlockId,
 ): Promise<ModelComponentRecord | undefined> {
-  const component = await modelComponentsByViewerIds(modelId, [Number(viewerId)]).first();
+  const component = await modelComponentsByBlockIds(modelId, [Number(blockId)]).first();
   return component;
 }
 
-async function getComponentsByViewerIds(
+async function getComponentsByBlockIds(
   modelId: ModelId,
-  viewerIds: ViewerId[],
+  blockIds: BlockId[],
 ): Promise<ModelComponentRecord[]> {
-  const components = await modelComponentsByViewerIds(modelId, viewerIds).toArray();
+  const components = await modelComponentsByBlockIds(modelId, blockIds).toArray();
   return components;
 }
 
@@ -74,7 +74,7 @@ async function addComponents(newItem: NewDataItem): Promise<ModelComponentKey> {
         data_id: newItem.data_id,
         geode_id: component.geode_id,
         type: component.type,
-        viewer_id: component.viewer_id,
+        block_id: component.block_id,
         name: component.name,
         is_active: component.is_active,
       });
@@ -123,9 +123,9 @@ async function addComponentRelations(newItem: NewDataItem): Promise<string> {
 export {
   addComponentRelations,
   addComponents,
-  getAllModelComponentsViewerIds,
-  getComponentByViewerId,
-  getComponentsByViewerIds,
-  getMeshComponentsViewerIds,
+  getAllModelComponentsBlockIds,
+  getComponentByBlockId,
+  getComponentsByBlockIds,
+  getMeshComponentsBlockIds,
   meshComponentType,
 };

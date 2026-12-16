@@ -21,6 +21,7 @@ import {
   useRemoteMeshPolyhedraPolyhedronAttributeConfigWriter,
 } from "./polyhedron_config";
 import type { UseMeshPolyhedraPolyhedronAttributeStyleReturn } from "./polyhedron_attribute";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
@@ -32,27 +33,29 @@ const meshPolyhedraPolyhedronAttributeSchemas =
   viewer_schemas.opengeodeweb_viewer.mesh.polyhedra.attribute.polyhedron;
 
 // oxlint-disable-next-line max-lines-per-function
-function useRemoteMeshPolyhedraPolyhedronAttributeStyle(): UseMeshPolyhedraPolyhedronAttributeStyleReturn {
+function useRemoteMeshPolyhedraPolyhedronAttributeStyle(
+  viewerId: ViewerId,
+): UseMeshPolyhedraPolyhedronAttributeStyleReturn {
   const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
-    useRemoteAttributeTimeStepStyle();
+    useRemoteAttributeTimeStepStyle(viewerId);
   const viewerStore = useViewerStore();
-  const { restyleLightItem } = useLightRestyle();
+  const { restyleLightItem } = useLightRestyle(viewerId);
   const {
     meshPolyhedraRemotePolyhedronAttribute,
     meshPolyhedraRemotePolyhedronAttributeName,
     meshPolyhedraRemotePolyhedronAttributeLastItem,
     meshPolyhedraRemotePolyhedronAttributeItem,
     meshPolyhedraRemotePolyhedronAttributeStoredConfig,
-  } = useRemoteMeshPolyhedraPolyhedronAttributeConfig();
+  } = useRemoteMeshPolyhedraPolyhedronAttributeConfig(viewerId);
   const {
     meshPolyhedraRemotePolyhedronAttributeRange,
     meshPolyhedraRemotePolyhedronAttributeColorMap,
     meshPolyhedraRemotePolyhedronAttributeNoDataColor,
-  } = useRemoteMeshPolyhedraPolyhedronAttributeConfigValues();
+  } = useRemoteMeshPolyhedraPolyhedronAttributeConfigValues(viewerId);
   const {
     mutateMeshPolyhedraRemotePolyhedronStyle,
     setMeshPolyhedraRemotePolyhedronAttributeStoredConfig,
-  } = useRemoteMeshPolyhedraPolyhedronAttributeConfigWriter();
+  } = useRemoteMeshPolyhedraPolyhedronAttributeConfigWriter(viewerId);
   function meshPolyhedraRemotePolyhedronAttributeTimeStep(
     meshId: MeshId,
   ): AttributeTimeStep | undefined {
@@ -73,10 +76,7 @@ function useRemoteMeshPolyhedraPolyhedronAttributeStyle(): UseMeshPolyhedraPolyh
       no_data_color = DEFAULT_NO_DATA_COLOR,
     }: ValidAttributeInput,
   ): Promise<unknown> {
-    await mutateMeshPolyhedraRemotePolyhedronStyle(meshId, {
-      name,
-      item,
-    });
+    await mutateMeshPolyhedraRemotePolyhedronStyle(meshId, { name, item });
     await setMeshPolyhedraRemotePolyhedronAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
@@ -86,6 +86,7 @@ function useRemoteMeshPolyhedraPolyhedronAttributeStyle(): UseMeshPolyhedraPolyh
     const points = [...getRGBPointsFromPreset(colorMap)];
     const schema = meshPolyhedraPolyhedronAttributeSchemas.attribute;
     const params = {
+      viewer_id: viewerId,
       id: meshId,
       name: seriesArrayName(meshId, attributeNamesSchema.$id, name),
       item,
@@ -94,10 +95,7 @@ function useRemoteMeshPolyhedraPolyhedronAttributeStyle(): UseMeshPolyhedraPolyh
       maximum,
       no_data_color,
     };
-    const result = await viewerStore.request({
-      schema,
-      params,
-    });
+    const result = await viewerStore.request({ schema, params });
     // The light view shows the no-data color of the attribute
     restyleLightItem(meshId);
     return result;
@@ -125,19 +123,14 @@ function useRemoteMeshPolyhedraPolyhedronAttributeStyle(): UseMeshPolyhedraPolyh
     name: AttributeName,
   ): Promise<unknown> {
     const item = meshPolyhedraRemotePolyhedronAttributeLastItem(meshId, name);
-    await mutateMeshPolyhedraRemotePolyhedronStyle(meshId, {
-      name,
-      item,
-    });
+    await mutateMeshPolyhedraRemotePolyhedronStyle(meshId, { name, item });
     return applyPolyhedronAttribute(meshId);
   }
   async function setMeshPolyhedraRemotePolyhedronAttributeItem(
     meshId: MeshId,
     item: AttributeItem,
   ): Promise<unknown> {
-    await mutateMeshPolyhedraRemotePolyhedronStyle(meshId, {
-      item,
-    });
+    await mutateMeshPolyhedraRemotePolyhedronStyle(meshId, { item });
     return applyPolyhedronAttribute(meshId);
   }
   async function setMeshPolyhedraRemotePolyhedronAttributeTimeStep(

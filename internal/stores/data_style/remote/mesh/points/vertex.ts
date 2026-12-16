@@ -21,6 +21,7 @@ import {
   useRemoteMeshPointsVertexAttributeConfigWriter,
 } from "./vertex_config";
 import type { UseMeshPointsVertexAttributeStyleReturn } from "./vertex_attribute";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
@@ -32,25 +33,27 @@ const meshPointsVertexAttributeSchemas =
   viewer_schemas.opengeodeweb_viewer.mesh.points.attribute.vertex;
 
 // oxlint-disable-next-line max-lines-per-function
-function useRemoteMeshPointsVertexAttributeStyle(): UseMeshPointsVertexAttributeStyleReturn {
+function useRemoteMeshPointsVertexAttributeStyle(
+  viewerId: ViewerId,
+): UseMeshPointsVertexAttributeStyleReturn {
   const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
-    useRemoteAttributeTimeStepStyle();
+    useRemoteAttributeTimeStepStyle(viewerId);
   const viewerStore = useViewerStore();
-  const { restyleLightItem } = useLightRestyle();
+  const { restyleLightItem } = useLightRestyle(viewerId);
   const {
     meshPointsRemoteVertexAttribute,
     meshPointsRemoteVertexAttributeName,
     meshPointsRemoteVertexAttributeLastItem,
     meshPointsRemoteVertexAttributeItem,
     meshPointsRemoteVertexAttributeStoredConfig,
-  } = useRemoteMeshPointsVertexAttributeConfig();
+  } = useRemoteMeshPointsVertexAttributeConfig(viewerId);
   const {
     meshPointsRemoteVertexAttributeRange,
     meshPointsRemoteVertexAttributeColorMap,
     meshPointsRemoteVertexAttributeNoDataColor,
-  } = useRemoteMeshPointsVertexAttributeConfigValues();
+  } = useRemoteMeshPointsVertexAttributeConfigValues(viewerId);
   const { mutateMeshPointsRemoteVertexStyle, setMeshPointsRemoteVertexAttributeStoredConfig } =
-    useRemoteMeshPointsVertexAttributeConfigWriter();
+    useRemoteMeshPointsVertexAttributeConfigWriter(viewerId);
   function meshPointsRemoteVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
@@ -82,6 +85,7 @@ function useRemoteMeshPointsVertexAttributeStyle(): UseMeshPointsVertexAttribute
     const points = [...getRGBPointsFromPreset(colorMap)];
     const schema = meshPointsVertexAttributeSchemas.attribute;
     const params = {
+      viewer_id: viewerId,
       id: meshId,
       name: seriesArrayName(meshId, attributeNamesSchema.$id, name),
       item,

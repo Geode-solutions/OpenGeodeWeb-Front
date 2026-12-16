@@ -4,11 +4,12 @@ import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remot
 
 // The type style is updated too when every component of the type is targeted
 export function useRemoteElementStyleMutation({
+  viewerId,
   type,
   element,
 }: ElementStyleConfig): ElementStyleMutation {
   const dataStore = useDataStore();
-  const modelCommonStyle = useRemoteModelCommonStyle();
+  const modelCommonStyle = useRemoteModelCommonStyle(viewerId);
 
   return async (modelId, componentIds, values) => {
     const tasks = [

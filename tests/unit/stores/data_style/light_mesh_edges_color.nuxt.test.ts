@@ -18,46 +18,52 @@ describe("light mesh edges color", () => {
   setupActivePinia();
 
   beforeEach(async () => {
-    await useDataStyleStore().clear();
+    await useDataStyleStore("viewer_1").clear();
   });
 
   test("a surface's edges color colors its light edges", async () => {
-    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(SURFACE_MESH, {
       points: {},
       edges: {},
       polygons: {},
     });
-    const setEdgesColor = vi.spyOn(useHybridViewerStore(), "setEdgesColor").mockReturnValue();
+    const setEdgesColor = vi
+      .spyOn(useHybridViewerStore("viewer_1"), "setEdgesColor")
+      .mockReturnValue();
 
-    useLightMeshEdgesColor().setMeshEdgesLightColor(SURFACE_MESH, RED);
+    useLightMeshEdgesColor("viewer_1").setMeshEdgesLightColor(SURFACE_MESH, RED);
 
     expect(setEdgesColor.mock.calls).toStrictEqual([[SURFACE_MESH, RED]]);
   });
 
   test("a curve's edges color colors the whole light actor", async () => {
-    await useRemoteDataStyleState().mutateStyle(CURVE, { points: {}, edges: {} });
-    const setMeshColor = vi.spyOn(useHybridViewerStore(), "setMeshColor").mockReturnValue();
+    await useRemoteDataStyleState("viewer_1").mutateStyle(CURVE, { points: {}, edges: {} });
+    const setMeshColor = vi
+      .spyOn(useHybridViewerStore("viewer_1"), "setMeshColor")
+      .mockReturnValue();
 
-    useLightMeshEdgesColor().setMeshEdgesLightColor(CURVE, RED);
+    useLightMeshEdgesColor("viewer_1").setMeshEdgesLightColor(CURVE, RED);
 
     expect(setMeshColor.mock.calls).toStrictEqual([[CURVE, RED]]);
   });
 
   test("a surface's light edges color is the color of the edges drawn over it", async () => {
-    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(SURFACE_MESH, {
       points: {},
       edges: {},
       polygons: {},
     });
-    vi.spyOn(useHybridViewerStore(), "edgesColor").mockReturnValue(RED_RGB);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "edgesColor").mockReturnValue(RED_RGB);
 
-    expect(useLightMeshEdgesColor().meshEdgesLightColor(SURFACE_MESH)).toStrictEqual(RED_RGB);
+    expect(useLightMeshEdgesColor("viewer_1").meshEdgesLightColor(SURFACE_MESH)).toStrictEqual(
+      RED_RGB,
+    );
   });
 
   test("a curve's light edges color is the color of its whole light actor", async () => {
-    await useRemoteDataStyleState().mutateStyle(CURVE, { points: {}, edges: {} });
-    vi.spyOn(useHybridViewerStore(), "meshColor").mockReturnValue(RED_RGB);
+    await useRemoteDataStyleState("viewer_1").mutateStyle(CURVE, { points: {}, edges: {} });
+    vi.spyOn(useHybridViewerStore("viewer_1"), "meshColor").mockReturnValue(RED_RGB);
 
-    expect(useLightMeshEdgesColor().meshEdgesLightColor(CURVE)).toStrictEqual(RED_RGB);
+    expect(useLightMeshEdgesColor("viewer_1").meshEdgesLightColor(CURVE)).toStrictEqual(RED_RGB);
   });
 });

@@ -48,11 +48,16 @@ describe("viewer store", () => {
       () => {
         const viewerStore = useViewerStore();
 
-        expect(viewerStore.view_size).toStrictEqual({ width: 0, height: 0 });
+        expect(viewerStore.view_size_of("viewer_1")).toStrictEqual({ width: 0, height: 0 });
 
-        viewerStore.set_view_size(VIEW_WIDTH, VIEW_HEIGHT);
+        viewerStore.set_view_size("viewer_1", VIEW_WIDTH, VIEW_HEIGHT);
 
-        expect(viewerStore.view_size).toStrictEqual({ width: VIEW_WIDTH, height: VIEW_HEIGHT });
+        expect(viewerStore.view_size_of("viewer_1")).toStrictEqual({
+          width: VIEW_WIDTH,
+          height: VIEW_HEIGHT,
+        });
+        // The size of a viewer does not give the size of another one
+        expect(viewerStore.view_size_of("viewer_2")).toStrictEqual({ width: 0, height: 0 });
       },
       TIMEOUT,
     );

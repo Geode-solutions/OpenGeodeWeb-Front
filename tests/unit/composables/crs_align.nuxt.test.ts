@@ -24,9 +24,11 @@ describe("useCrsAlign composable", () => {
   });
 
   test("fills the first empty source point with the picked x and y", async () => {
-    const { result } = mountTool(() => useCrsAlign(), unmounts);
+    const { result } = mountTool(() => useCrsAlign("viewer_1"), unmounts);
     const viewerStore = useViewerStore();
     result.togglePickMode();
+
+    viewerStore.picked_viewer_id = "viewer_1";
 
     viewerStore.picked_point = { x: 1, y: 2, z: 3 };
     await flushPromises();
@@ -35,9 +37,23 @@ describe("useCrsAlign composable", () => {
     expect(result.sourcePoints.value[1]).toStrictEqual({ x: "", y: "" });
   });
 
-  test("a picked source point is sent as picked until edited by hand", async () => {
-    const { result } = mountTool(() => useCrsAlign(), unmounts);
+  test("a point picked in another viewer does not fill the points", async () => {
+    const { result } = mountTool(() => useCrsAlign("viewer_1"), unmounts);
+    const viewerStore = useViewerStore();
     result.togglePickMode();
+
+    viewerStore.picked_viewer_id = "viewer_2";
+    viewerStore.picked_point = { x: 1, y: 2, z: 3 };
+    await flushPromises();
+
+    expect(result.sourcePoints.value[0]).toStrictEqual({ x: "", y: "" });
+  });
+
+  test("a picked source point is sent as picked until edited by hand", async () => {
+    const { result } = mountTool(() => useCrsAlign("viewer_1"), unmounts);
+    result.togglePickMode();
+
+    useViewerStore().picked_viewer_id = "viewer_1";
 
     useViewerStore().picked_point = { x: 1, y: 2, z: 3 };
     await flushPromises();
@@ -50,7 +66,7 @@ describe("useCrsAlign composable", () => {
   });
 
   test("needs the 3 pairs", () => {
-    const { result } = mountTool(() => useCrsAlign(), unmounts);
+    const { result } = mountTool(() => useCrsAlign("viewer_1"), unmounts);
 
     expect(result.sourcePoints.value).toHaveLength(3);
 
@@ -76,10 +92,12 @@ describe("useCrsAlign composable", () => {
   });
 
   test("picking fills the third row once the first two are set", async () => {
-    const { result } = mountTool(() => useCrsAlign(), unmounts);
+    const { result } = mountTool(() => useCrsAlign("viewer_1"), unmounts);
     result.sourcePoints.value[0] = { x: 0, y: 0 };
     result.sourcePoints.value[1] = { x: 10, y: 0 };
     result.togglePickMode();
+
+    useViewerStore().picked_viewer_id = "viewer_1";
 
     useViewerStore().picked_point = { x: 1, y: 2, z: 3 };
     await flushPromises();
@@ -88,7 +106,7 @@ describe("useCrsAlign composable", () => {
   });
 
   test("a coordinate being typed is not a number yet", () => {
-    const { result } = mountTool(() => useCrsAlign(), unmounts);
+    const { result } = mountTool(() => useCrsAlign("viewer_1"), unmounts);
     result.sourcePoints.value = [
       { x: "-", y: 0 },
       { x: 10, y: 0 },
@@ -105,7 +123,7 @@ describe("useCrsAlign composable", () => {
 
   test("typing a coordinate sends one preview once the typing pauses", async () => {
     vi.useFakeTimers();
-    const { result } = mountTool(() => useCrsAlign(), unmounts);
+    const { result } = mountTool(() => useCrsAlign("viewer_1"), unmounts);
     const request = vi.mocked(useViewerStore().request);
     for (const x of ["1", "12", "123"]) {
       result.editSourcePoint(0, "x", x);
@@ -116,12 +134,14 @@ describe("useCrsAlign composable", () => {
     await vi.runAllTimersAsync();
 
     expect(request).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ params: { points: [{ x: 123, y: 4, z: 0 }], style: "points" } }),
+      expect.objectContaining({
+        params: { viewer_id: "viewer_1", points: [{ x: 123, y: 4, z: 0 }], style: "points" },
+      }),
     );
   });
 
   test("reset clears points and stops picking", () => {
-    const { result } = mountTool(() => useCrsAlign(), unmounts);
+    const { result } = mountTool(() => useCrsAlign("viewer_1"), unmounts);
     const toggleSpy = vi.spyOn(useViewerStore(), "toggle_picking_mode");
     result.sourcePoints.value[0] = { x: 1, y: 2 };
     result.togglePickMode();

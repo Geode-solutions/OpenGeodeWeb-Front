@@ -27,7 +27,7 @@ describe("mesh edges", () => {
 
   describe("edges", () => {
     test("edges color red", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
@@ -37,7 +37,7 @@ describe("mesh edges", () => {
 
       await result;
       const schema = mesh_edges_schemas.color;
-      const params = { id, color };
+      const params = { viewer_id: "viewer_1", id, color };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -52,9 +52,9 @@ describe("mesh edges", () => {
 
     // A curve's edges are its main element: their color is the color of its whole light actor
     test("edges color reaches the light view", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const color = { red: 0, green: 255, blue: 0, alpha: 1 };
-      const setMeshColor = vi.spyOn(useHybridViewerStore(), "setMeshColor");
+      const setMeshColor = vi.spyOn(useHybridViewerStore("viewer_1"), "setMeshColor");
 
       await dataStyleStore.setMeshEdgesRemoteColor(id, color);
 

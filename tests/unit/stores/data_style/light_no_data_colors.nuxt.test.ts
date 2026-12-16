@@ -35,31 +35,31 @@ describe("light no-data colors", () => {
   setupActivePinia();
 
   beforeEach(async () => {
-    await useDataStyleStore().clear();
+    await useDataStyleStore("viewer_1").clear();
   });
 
   test("a component colored by an attribute takes its no-data color, opaque without constant color", async () => {
-    await useRemoteModelComponentStyleMutations().mutateComponentStyle(MODEL_1, SURFACE, {
+    await useRemoteModelComponentStyleMutations("viewer_1").mutateComponentStyle(MODEL_1, SURFACE, {
       coloring: attributeColoring("vertex", SEE_THROUGH_BLUE),
     });
 
-    expect(componentLightColors(MODEL_1, { [SURFACE]: "Surface" })).toStrictEqual({
+    expect(componentLightColors("viewer_1", MODEL_1, { [SURFACE]: "Surface" })).toStrictEqual({
       [SURFACE]: BLUE,
     });
   });
 
   test("an attribute without stored no-data color gives the default one", async () => {
-    await useRemoteModelComponentStyleMutations().mutateComponentStyle(MODEL_2, SURFACE, {
+    await useRemoteModelComponentStyleMutations("viewer_1").mutateComponentStyle(MODEL_2, SURFACE, {
       coloring: attributeColoring("polygon"),
     });
 
-    expect(componentLightColors(MODEL_2, { [SURFACE]: "Surface" })).toStrictEqual({
+    expect(componentLightColors("viewer_1", MODEL_2, { [SURFACE]: "Surface" })).toStrictEqual({
       [SURFACE]: NO_DATA_GREY,
     });
   });
 
   test("a component of a type group colored by an attribute takes its no-data color", async () => {
-    await useRemoteModelComponentStyleMutations().mutateModelComponentTypeRemoteStyle(
+    await useRemoteModelComponentStyleMutations("viewer_1").mutateModelComponentTypeRemoteStyle(
       MODEL_3,
       "Surface",
       {
@@ -67,38 +67,42 @@ describe("light no-data colors", () => {
       },
     );
 
-    expect(componentLightColors(MODEL_3, { [SURFACE]: "Surface" })).toStrictEqual({
+    expect(componentLightColors("viewer_1", MODEL_3, { [SURFACE]: "Surface" })).toStrictEqual({
       [SURFACE]: BLUE,
     });
   });
 
   test("random colors keep the component's own color", async () => {
-    await useRemoteModelComponentStyleMutations().mutateComponentStyle(MODEL_4, SURFACE, {
+    await useRemoteModelComponentStyleMutations("viewer_1").mutateComponentStyle(MODEL_4, SURFACE, {
       coloring: { active: "random", constant: GREEN },
     });
 
-    expect(componentLightColors(MODEL_4, { [SURFACE]: "Surface" })).toStrictEqual({
+    expect(componentLightColors("viewer_1", MODEL_4, { [SURFACE]: "Surface" })).toStrictEqual({
       [SURFACE]: GREEN,
     });
   });
 
   test("a mesh colored by an attribute takes its no-data color and keeps its opacity", async () => {
-    await useRemoteDataStyleState().mutateStyle(MESH_5, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(MESH_5, {
       polygons: {
         coloring: { ...attributeColoring("polygon", BLUE), constant: SEE_THROUGH_GREEN },
       },
     });
 
-    const { color, opacity } = meshLightStyle(MESH_5);
+    const { color, opacity } = meshLightStyle("viewer_1", MESH_5);
 
     expect([color, opacity]).toStrictEqual([{ red: 0, green: 0, blue: RGB_MAX }, HALF]);
   });
 
   test("a textured mesh keeps its constant color", async () => {
-    await useRemoteDataStyleState().mutateStyle(MESH_6, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(MESH_6, {
       polygons: { coloring: { active: "textures", constant: GREEN, textures: {} } },
     });
 
-    expect(meshLightStyle(MESH_6).color).toStrictEqual({ red: 0, green: RGB_MAX, blue: 0 });
+    expect(meshLightStyle("viewer_1", MESH_6).color).toStrictEqual({
+      red: 0,
+      green: RGB_MAX,
+      blue: 0,
+    });
   });
 });

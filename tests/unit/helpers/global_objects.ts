@@ -54,15 +54,16 @@ async function mountTree(withCrs: boolean): Promise<VueWrapper> {
   useCrsStore();
   // Calls through: without displayed data, a build only clears the basemap
   vi.spyOn(useBasemapStore(), "setMaps");
-  const dataStyleStore = useDataStyleStore();
+  const dataStyleStore = useDataStyleStore("viewer_1");
   dataStyleStore.setVisibility = mockAs<typeof dataStyleStore.setVisibility>(
     vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   );
-  const hybridViewerStore = useHybridViewerStore();
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(
     vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   );
   const wrapper = await mountSuspended(GlobalObjects, {
+    props: { viewerId: "viewer_1" },
     global: {
       plugins: [vuetify, pinia],
       stubs: { CommonTreeView: BASEMAP_TREE_STUB, ObjectTreeControls: true },
@@ -82,9 +83,10 @@ function treeSelection(wrapper: VueWrapper): string[] {
 async function mountObjects(): Promise<VueWrapper> {
   const pinia = setupActivePinia();
   setDataItems([]);
-  const treeviewStore = useTreeviewStore();
+  const treeviewStore = useTreeviewStore("viewer_1");
   treeviewStore.addItem("BRep", "corbi", "a", "geode-a", "model");
   const wrapper = await mountSuspended(GlobalObjects, {
+    props: { viewerId: "viewer_1" },
     global: {
       plugins: [vuetify, pinia],
       stubs: { CommonTreeView: MODEL_TREE_STUB, ObjectTreeControls: true },

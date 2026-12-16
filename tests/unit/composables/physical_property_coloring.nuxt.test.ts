@@ -44,13 +44,13 @@ const POROSITY_NODE: PhysicalPropertyNode = {
   element_type: "polyhedron",
   component_type: "Block",
   coloring: { item: 0, minimum: 0.05, maximum: 0.3 },
-  viewer_ids: [0, 0],
+  block_ids: [0, 0],
   children: BLOCK_IDS.map((id) => ({
     id,
     geode_id: id,
     title: id,
     category: "Block",
-    viewer_id: 0,
+    block_id: 0,
     is_active: true,
     physical_value: "0.05",
   })),
@@ -65,7 +65,7 @@ describe("physical property coloring", () => {
   });
 
   test("colors the components carrying the property by its attribute", async () => {
-    const { isColoredBy, toggleColoring } = usePhysicalPropertyColoring(MODEL_ID);
+    const { isColoredBy, toggleColoring } = usePhysicalPropertyColoring("viewer_1", MODEL_ID);
 
     expect(isColoredBy(POROSITY_NODE)).toBe(false);
 
@@ -85,7 +85,7 @@ describe("physical property coloring", () => {
   test("a second click gives the components their constant color back", async () => {
     style.activeColoring = "polyhedron";
     style.attributeName = "porosity_attribute";
-    const { isColoredBy, toggleColoring } = usePhysicalPropertyColoring(MODEL_ID);
+    const { isColoredBy, toggleColoring } = usePhysicalPropertyColoring("viewer_1", MODEL_ID);
 
     expect(isColoredBy(POROSITY_NODE)).toBe(true);
 
@@ -98,7 +98,7 @@ describe("physical property coloring", () => {
   test("another attribute of the same element is not this property coloring", () => {
     style.activeColoring = "polyhedron";
     style.attributeName = "other";
-    const { isColoredBy } = usePhysicalPropertyColoring(MODEL_ID);
+    const { isColoredBy } = usePhysicalPropertyColoring("viewer_1", MODEL_ID);
 
     expect(isColoredBy(POROSITY_NODE)).toBe(false);
   });
@@ -111,7 +111,7 @@ describe("physical property coloring", () => {
         ...POROSITY_NODE,
         attribute_name: "geode_implicit_attribute",
       };
-      const { toggleColoring } = usePhysicalPropertyColoring(MODEL_ID);
+      const { toggleColoring } = usePhysicalPropertyColoring("viewer_1", MODEL_ID);
 
       await toggleColoring(implicitNode);
 

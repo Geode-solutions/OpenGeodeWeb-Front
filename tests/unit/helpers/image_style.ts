@@ -37,7 +37,7 @@ function sentRequests(request: Mock<Request>): SentRequest[] {
 }
 
 function mockHybridVisibility(): Mock<(dataId: string, visibility: boolean) => void> {
-  const hybridViewerStore = useHybridViewerStore();
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   const setVisibility = vi.fn<(dataId: string, visibility: boolean) => void>();
   hybridViewerStore.setVisibility = mockAs<typeof hybridViewerStore.setVisibility>(setVisibility);
   return setVisibility;
@@ -54,6 +54,12 @@ function mockImageItem(imageId: string, geode_object_type: GeodeImageType): void
         return image;
       }
       return { data_id: dataId, is_viewable: false };
+    }),
+  );
+  dataStore.allItems = mockAs<typeof dataStore.allItems>(
+    vi.fn(async () => {
+      await Promise.resolve();
+      return [image];
     }),
   );
   dataStore.fetchIsViewable = mockAs<typeof dataStore.fetchIsViewable>(

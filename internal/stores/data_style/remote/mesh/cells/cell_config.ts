@@ -10,6 +10,7 @@ import type {
 } from "@ogw_internal/stores/data_style/remote/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/remote/attribute_default";
 
 // Local imports
@@ -40,8 +41,10 @@ interface UseMeshCellsCellAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useRemoteMeshCellsCellAttributeConfig(): UseMeshCellsCellAttributeConfigReturn {
-  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
+function useRemoteMeshCellsCellAttributeConfig(
+  viewerId: ViewerId,
+): UseMeshCellsCellAttributeConfigReturn {
+  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle(viewerId);
   function meshCellsRemoteCellAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.cell shape is defined by the data style schema.
     return meshCellsCommonStyle.meshCellsRemoteColoring(meshId).cell as AttributeState;
@@ -92,12 +95,14 @@ interface UseMeshCellsCellAttributeConfigValuesReturn {
   meshCellsRemoteCellAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useRemoteMeshCellsCellAttributeConfigValues(): UseMeshCellsCellAttributeConfigValuesReturn {
+function useRemoteMeshCellsCellAttributeConfigValues(
+  viewerId: ViewerId,
+): UseMeshCellsCellAttributeConfigValuesReturn {
   const {
     meshCellsRemoteCellAttributeName,
     meshCellsRemoteCellAttributeItem,
     meshCellsRemoteCellAttributeStoredConfig,
-  } = useRemoteMeshCellsCellAttributeConfig();
+  } = useRemoteMeshCellsCellAttributeConfig(viewerId);
   function meshCellsRemoteCellAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshCellsRemoteCellAttributeName(meshId);
     const item = meshCellsRemoteCellAttributeItem(meshId);
@@ -123,8 +128,10 @@ function useRemoteMeshCellsCellAttributeConfigValues(): UseMeshCellsCellAttribut
   };
 }
 
-function useRemoteMeshCellsCellAttributeConfigWriter(): UseMeshCellsCellAttributeConfigWriterReturn {
-  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
+function useRemoteMeshCellsCellAttributeConfigWriter(
+  viewerId: ViewerId,
+): UseMeshCellsCellAttributeConfigWriterReturn {
+  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle(viewerId);
   async function mutateMeshCellsRemoteCellStyle(
     meshId: MeshId,
     values: StyleValues,

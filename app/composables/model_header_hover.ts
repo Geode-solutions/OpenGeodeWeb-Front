@@ -1,25 +1,26 @@
 import { releaseHoverHighlight, useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import type { ModelId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 import { viewModelId } from "@ogw_front/utils/treeview";
 
 // Hovering a model tree header shows its model in the viewer and its row in the objects tree
-export function useModelHeaderHover(): {
+export function useModelHeaderHover(viewerId: ViewerId): {
   onModelHeaderEnter: (modelId: ModelId) => void;
   onModelHeaderLeave: (modelId: ModelId) => void;
 } {
-  const treeviewStore = useTreeviewStore();
+  const treeviewStore = useTreeviewStore(viewerId);
   const dataStore = useDataStore();
-  const { onHoverEnter, onHoverLeave } = useHoverhighlight();
+  const { onHoverEnter, onHoverLeave } = useHoverhighlight(viewerId);
 
   function onModelHeaderEnter(modelId: ModelId): void {
     treeviewStore.setHoveredModel(modelId);
     onHoverEnter(
       modelId,
       async () => {
-        const viewerIds = await dataStore.getAllModelComponentsViewerIds(modelId);
-        return viewerIds;
+        const blockIds = await dataStore.getAllModelComponentsBlockIds(modelId);
+        return blockIds;
       },
       "model",
     );

@@ -6,7 +6,7 @@ import { describe, expect, test, vi } from "vitest";
 import { isLoading, mockFileImportStores } from "@ogw_tests/unit/helpers/import_workflow";
 import { importFile } from "@ogw_front/utils/import_workflow";
 import { setupActivePinia } from "@ogw_tests/utils";
-import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -17,13 +17,12 @@ describe("import progress in the object tree", () => {
 
   test("shows the file as pending in the tree until its objects arrive", async () => {
     const { request } = mockFileImportStores({ data: [SURFACE] });
-    const treeviewStore = useTreeviewStore();
     const { promise, resolve } = Promise.withResolvers<unknown>();
     request.mockReturnValueOnce(promise);
 
     const importing = importFile("folder/surface.vtp", "PolygonalSurface3D");
 
-    expect(treeviewStore.pendingImports).toStrictEqual([
+    expect(useViewersStore().pendingImports).toStrictEqual([
       expect.objectContaining({
         title: "surface.vtp",
         geode_object_type: "PolygonalSurface3D",
@@ -34,7 +33,7 @@ describe("import progress in the object tree", () => {
     resolve({ data: [SURFACE] });
     await importing;
 
-    expect(treeviewStore.pendingImports).toStrictEqual([]);
+    expect(useViewersStore().pendingImports).toStrictEqual([]);
   });
 
   test("the pending file leaves the tree when its conversion fails", async () => {
@@ -44,7 +43,7 @@ describe("import progress in the object tree", () => {
     await expect(importFile("broken.vtp", "PolygonalSurface3D")).rejects.toThrow(
       "conversion failed",
     );
-    expect(useTreeviewStore().pendingImports).toStrictEqual([]);
+    expect(useViewersStore().pendingImports).toStrictEqual([]);
   });
 
   test("an object shows as loading until it is in the viewer", async () => {

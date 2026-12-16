@@ -33,29 +33,30 @@ interface ModelComponentStyle extends StyleValues {
 }
 
 // The choices of the scene menu: the types and the user settings schema are both built from them
-const SCENE_FONT_FAMILIES = ["arial", "courier", "times"] as const;
-const SCENE_ORIENTATION_WIDGETS = ["axes", "compass"] as const;
+const VIEWER_FONT_FAMILIES = ["arial", "courier", "times"] as const;
+const VIEWER_ORIENTATION_WIDGETS = ["axes", "compass"] as const;
 
-type SceneFontFamily = (typeof SCENE_FONT_FAMILIES)[number];
-type SceneOrientationWidget = (typeof SCENE_ORIENTATION_WIDGETS)[number];
+type ViewerFontFamily = (typeof VIEWER_FONT_FAMILIES)[number];
+type ViewerOrientationWidget = (typeof VIEWER_ORIENTATION_WIDGETS)[number];
 
-interface SceneStyle {
+interface ViewerStyle {
   id: "scene";
   background_color: ColorRGBA;
   text: {
     color: ColorRGBA;
-    font_family: SceneFontFamily;
+    font_family: ViewerFontFamily;
   };
-  orientation_widget: SceneOrientationWidget;
+  orientation_widget: ViewerOrientationWidget;
 }
 
 export type {
   ModelComponentStyle,
   ModelComponentTypeStyle,
   ObjectStyle,
-  SceneFontFamily,
-  SceneOrientationWidget,
-  SceneStyle,
+  ViewerFontFamily,
+  ViewerOrientationWidget,
+  ViewerStyle,
   StyleValues,
 };
-export { SCENE_FONT_FAMILIES, SCENE_ORIENTATION_WIDGETS };
+export type { ViewerId } from "@ogw_front/types/identifiers";
+export { VIEWER_FONT_FAMILIES, VIEWER_ORIENTATION_WIDGETS };

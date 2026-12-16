@@ -17,7 +17,7 @@ describe("model corners", () => {
 
   describe("corner style", () => {
     test("corners apply style", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyModelCornersRemoteStyle(id);
 

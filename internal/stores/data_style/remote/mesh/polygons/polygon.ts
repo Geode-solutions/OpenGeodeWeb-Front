@@ -21,6 +21,7 @@ import {
   useRemoteMeshPolygonsPolygonAttributeConfigWriter,
 } from "./polygon_config";
 import type { UseMeshPolygonsPolygonAttributeStyleReturn } from "./polygon_attribute";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
@@ -32,27 +33,29 @@ const meshPolygonsPolygonAttributeSchemas =
   viewer_schemas.opengeodeweb_viewer.mesh.polygons.attribute.polygon;
 
 // oxlint-disable-next-line max-lines-per-function
-function useRemoteMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAttributeStyleReturn {
+function useRemoteMeshPolygonsPolygonAttributeStyle(
+  viewerId: ViewerId,
+): UseMeshPolygonsPolygonAttributeStyleReturn {
   const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
-    useRemoteAttributeTimeStepStyle();
+    useRemoteAttributeTimeStepStyle(viewerId);
   const viewerStore = useViewerStore();
-  const { restyleLightItem } = useLightRestyle();
+  const { restyleLightItem } = useLightRestyle(viewerId);
   const {
     meshPolygonsRemotePolygonAttribute,
     meshPolygonsRemotePolygonAttributeName,
     meshPolygonsRemotePolygonAttributeLastItem,
     meshPolygonsRemotePolygonAttributeItem,
     meshPolygonsRemotePolygonAttributeStoredConfig,
-  } = useRemoteMeshPolygonsPolygonAttributeConfig();
+  } = useRemoteMeshPolygonsPolygonAttributeConfig(viewerId);
   const {
     meshPolygonsRemotePolygonAttributeRange,
     meshPolygonsRemotePolygonAttributeColorMap,
     meshPolygonsRemotePolygonAttributeNoDataColor,
-  } = useRemoteMeshPolygonsPolygonAttributeConfigValues();
+  } = useRemoteMeshPolygonsPolygonAttributeConfigValues(viewerId);
   const {
     mutateMeshPolygonsRemotePolygonStyle,
     setMeshPolygonsRemotePolygonAttributeStoredConfig,
-  } = useRemoteMeshPolygonsPolygonAttributeConfigWriter();
+  } = useRemoteMeshPolygonsPolygonAttributeConfigWriter(viewerId);
   function meshPolygonsRemotePolygonAttributeTimeStep(
     meshId: MeshId,
   ): AttributeTimeStep | undefined {
@@ -73,10 +76,7 @@ function useRemoteMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAtt
       no_data_color = DEFAULT_NO_DATA_COLOR,
     }: ValidAttributeInput,
   ): Promise<unknown> {
-    await mutateMeshPolygonsRemotePolygonStyle(meshId, {
-      name,
-      item,
-    });
+    await mutateMeshPolygonsRemotePolygonStyle(meshId, { name, item });
     await setMeshPolygonsRemotePolygonAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
@@ -86,6 +86,7 @@ function useRemoteMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAtt
     const points = [...getRGBPointsFromPreset(colorMap)];
     const schema = meshPolygonsPolygonAttributeSchemas.attribute;
     const params = {
+      viewer_id: viewerId,
       id: meshId,
       name: seriesArrayName(meshId, attributeNamesSchema.$id, name),
       item,
@@ -94,10 +95,7 @@ function useRemoteMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAtt
       maximum,
       no_data_color,
     };
-    const result = await viewerStore.request({
-      schema,
-      params,
-    });
+    const result = await viewerStore.request({ schema, params });
     // The light view shows the no-data color of the attribute
     restyleLightItem(meshId);
     return result;
@@ -125,19 +123,14 @@ function useRemoteMeshPolygonsPolygonAttributeStyle(): UseMeshPolygonsPolygonAtt
     name: AttributeName,
   ): Promise<unknown> {
     const item = meshPolygonsRemotePolygonAttributeLastItem(meshId, name);
-    await mutateMeshPolygonsRemotePolygonStyle(meshId, {
-      name,
-      item,
-    });
+    await mutateMeshPolygonsRemotePolygonStyle(meshId, { name, item });
     return applyPolygonAttribute(meshId);
   }
   async function setMeshPolygonsRemotePolygonAttributeItem(
     meshId: MeshId,
     item: AttributeItem,
   ): Promise<unknown> {
-    await mutateMeshPolygonsRemotePolygonStyle(meshId, {
-      item,
-    });
+    await mutateMeshPolygonsRemotePolygonStyle(meshId, { item });
     return applyPolygonAttribute(meshId);
   }
   async function setMeshPolygonsRemotePolygonAttributeTimeStep(

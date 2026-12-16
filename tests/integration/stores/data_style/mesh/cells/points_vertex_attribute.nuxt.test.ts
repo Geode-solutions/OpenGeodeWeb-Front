@@ -26,7 +26,7 @@ describe("mesh cells", () => {
 
   describe("points vertex attribute", () => {
     test("points vertex attribute", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const vertex_attribute = {
@@ -38,6 +38,7 @@ describe("mesh cells", () => {
       };
       await dataStyleStore.setMeshPointsRemoteVertexAttribute(id, vertex_attribute);
       const params = {
+        viewer_id: "viewer_1",
         id,
         name: vertex_attribute.name,
         item: vertex_attribute.item,

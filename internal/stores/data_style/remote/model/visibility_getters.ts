@@ -1,6 +1,7 @@
 import type { ModelComponentId, ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import { useRemoteModelComponentTypes, useRemoteModelSelection } from "./selection";
 import type { ModelComponentType } from "@ogw_front/types/model";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
@@ -14,11 +15,13 @@ interface ModelComponentsVisibilityGetters {
 }
 
 // A component, or a component type, is visible when it is selected in the model tree
-export function useRemoteModelComponentsVisibilityGetters(): ModelComponentsVisibilityGetters {
-  const dataStyleState = useRemoteDataStyleState();
+export function useRemoteModelComponentsVisibilityGetters(
+  viewerId: ViewerId,
+): ModelComponentsVisibilityGetters {
+  const dataStyleState = useRemoteDataStyleState(viewerId);
 
   function isSelected(modelId: ModelId, id: TreeNodeId): Visibility {
-    return useRemoteModelSelection(modelId, dataStyleState).value.includes(id);
+    return useRemoteModelSelection(viewerId, modelId, dataStyleState).value.includes(id);
   }
 
   // Visible when every component of the model is

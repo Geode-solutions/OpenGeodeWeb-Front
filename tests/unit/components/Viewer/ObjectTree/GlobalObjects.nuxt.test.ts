@@ -23,7 +23,7 @@ describe("global objects basemap category", () => {
     expect(treeItems(wrapper)[0]?.id).toBe("basemap");
     expect(treeSelection(wrapper)).toStrictEqual(["basemap:satellite"]);
     // The data selection, saved with the project, never holds the basemap rows
-    expect(useTreeviewStore().selection).toStrictEqual([]);
+    expect(useTreeviewStore("viewer_1").selection).toStrictEqual([]);
   });
 
   test("is absent without data in a crs", async () => {
@@ -34,14 +34,14 @@ describe("global objects basemap category", () => {
 
   test("a map eye adds that map, never as a data visibility", async () => {
     const wrapper = await mountTree(true);
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("viewer_1");
     await wrapper.get('[data-testid="routesEye"]').trigger("click");
     await flushPromises();
 
     expect(useBasemapStore().setMaps).toHaveBeenCalledWith(["satellite", "routes"]);
     expect(treeSelection(wrapper)).toStrictEqual(["basemap:satellite", "basemap:routes"]);
     expect(treeviewStore.selection).toStrictEqual([]);
-    expect(useDataStyleStore().setVisibility).not.toHaveBeenCalled();
+    expect(useDataStyleStore("viewer_1").setVisibility).not.toHaveBeenCalled();
   });
 
   test("right click on a map opens the basemap menu", async () => {
