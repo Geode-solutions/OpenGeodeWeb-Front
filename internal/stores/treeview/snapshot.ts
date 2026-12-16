@@ -22,13 +22,13 @@ function selectionAfterImport(state: TreeviewState): DataId[] {
   return state.items.value
     .flatMap((group) => group.children)
     .map((child) => child.id)
-    .filter((dataId) => pending.length === 0 || pending.includes(dataId));
+    .filter((dataId) => pending === undefined || pending.includes(dataId));
 }
 
 // The treeview as saved in a project, and restored from it
 function useTreeviewSnapshot(state: TreeviewState): {
   importStores: (snapshot: ReadonlyTreeviewSnapshot | undefined) => void;
-  exportStores: () => Omit<TreeviewConfigRecord, "id">;
+  exportStores: () => Omit<TreeviewConfigRecord, "viewer_id">;
   finalizeImportSelection: () => void;
   clear: () => void;
 } {
@@ -37,10 +37,10 @@ function useTreeviewSnapshot(state: TreeviewState): {
     state.panelWidth.value = snapshot?.panelWidth ?? PANEL_WIDTH;
     state.additionalPanelWidth.value = snapshot?.additionalPanelWidth ?? PANEL_WIDTH;
     state.rowHeights.value = [...(snapshot?.rowHeights ?? [])];
-    state.pendingSelectionIds.value = [...(snapshot?.selectionIds ?? [])];
+    state.pendingSelectionIds.value = snapshot?.selectionIds && [...snapshot.selectionIds];
   }
 
-  function exportStores(): Omit<TreeviewConfigRecord, "id"> {
+  function exportStores(): Omit<TreeviewConfigRecord, "viewer_id"> {
     return {
       opened_views: state.opened_views.value,
       panelWidth: state.panelWidth.value,
@@ -52,15 +52,14 @@ function useTreeviewSnapshot(state: TreeviewState): {
 
   function finalizeImportSelection(): void {
     state.selection.value = selectionAfterImport(state);
-    state.pendingSelectionIds.value = [];
+    state.pendingSelectionIds.value = undefined;
   }
 
   function clear(): void {
     state.items.value = [];
     state.selection.value = [];
     state.activeItems.value = [];
-    state.pendingSelectionIds.value = [];
-    state.pendingImports.value = [];
+    state.pendingSelectionIds.value = undefined;
     state.opened_views.value = defaultOpenedViews();
   }
 

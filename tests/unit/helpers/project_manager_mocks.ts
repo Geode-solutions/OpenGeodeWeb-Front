@@ -26,13 +26,16 @@ const infraStoreMock = {
 const viewerStoreMock = {
   ws_connect: vi.fn().mockResolvedValue(undefined),
   base_url: vi.fn(() => ""),
-  request: vi.fn().mockResolvedValue(undefined),
+  // Each viewer of the project is created again in the viewer
+  request: vi.fn().mockResolvedValue({ view_id: "view" }),
+  forget_view_size: vi.fn(),
 };
 // The core stores save their part of snapshotMock, at version 1
 const treeviewStoreMock = {
-  $id: "treeview",
+  $id: "treeview-viewer_1",
   snapshotVersion: 1,
-  exportStores: vi.fn().mockResolvedValue(snapshotMock.treeview),
+  exportStores: vi.fn().mockResolvedValue(snapshotMock["treeview-viewer_1"]),
+  $dispose: vi.fn(),
   clear: vi.fn(),
   importStores: vi.fn().mockResolvedValue(undefined),
   finalizeImportSelection: vi.fn(),
@@ -51,12 +54,22 @@ const dataStoreMock = {
   addItem: vi.fn().mockResolvedValue(undefined),
   importStores: vi.fn().mockResolvedValue(undefined),
   isViewable: vi.fn().mockReturnValue(true),
+  isRegistered: vi.fn().mockReturnValue(true),
+  item: vi.fn().mockResolvedValue({
+    data_id: "abc123",
+    geode_id: "11111111-1111-1111-1111-111111111111",
+    viewer_object_type: "mesh",
+    geode_object_type: "PointSet2D",
+    name: "My Data",
+  }),
   fetchIsViewable: vi.fn().mockResolvedValue(true),
 };
 const dataStyleStoreMock = {
-  $id: "dataStyle",
+  $id: "dataStyle-viewer_1",
   snapshotVersion: 1,
-  exportStores: vi.fn().mockResolvedValue(snapshotMock.dataStyle),
+  exportStores: vi.fn().mockResolvedValue(snapshotMock["dataStyle-viewer_1"]),
+  $dispose: vi.fn(),
+  clear: vi.fn().mockResolvedValue(undefined),
   importStores: vi.fn().mockResolvedValue(undefined),
   applyAllStylesFromState: vi.fn().mockResolvedValue(undefined),
   addDataStyle: vi.fn().mockResolvedValue(undefined),
@@ -67,6 +80,13 @@ const basemapStoreMock = {
   snapshotVersion: 1,
   exportStores: vi.fn().mockResolvedValue(snapshotMock.basemap),
   reset: vi.fn(),
+  importStores: vi.fn().mockResolvedValue(undefined),
+};
+const cameraManagerStoreMock = {
+  $id: "cameraManager",
+  snapshotVersion: 1,
+  exportStores: vi.fn().mockResolvedValue(snapshotMock.cameraManager),
+  reset: vi.fn().mockResolvedValue(undefined),
   importStores: vi.fn().mockResolvedValue(undefined),
 };
 const feedbackStoreMock = {
@@ -84,9 +104,10 @@ const hybridViewerSnapshotSchema = z.object({
 });
 
 const hybridViewerStoreMock = {
-  $id: "hybridViewer",
+  $id: "hybridViewer-viewer_1",
   snapshotVersion: 1,
-  exportStores: vi.fn().mockResolvedValue(snapshotMock.hybridViewer),
+  exportStores: vi.fn().mockResolvedValue(snapshotMock["hybridViewer-viewer_1"]),
+  $dispose: vi.fn(),
   clear: vi.fn(),
   initHybridViewer: vi.fn().mockResolvedValue(undefined),
   importStores: vi.fn((saved: unknown) => {
@@ -103,6 +124,7 @@ const hybridViewerStoreMock = {
     }
   }),
   addItem: vi.fn().mockResolvedValue(undefined),
+  applyAllFiltersFromState: vi.fn().mockResolvedValue(undefined),
   remoteRender: vi.fn(),
   setZScaling: vi.fn(),
 };
@@ -126,6 +148,7 @@ const importMocks: ProjectImportMocks = {
   basemapStore: basemapStoreMock,
   crsStore: crsStoreMock,
   backStore: backStoreMock,
+  cameraManagerStore: cameraManagerStoreMock,
   feedbackStore: feedbackStoreMock,
 };
 
@@ -139,6 +162,7 @@ function clearProjectMocks(): void {
     dataStyleStoreMock,
     hybridViewerStoreMock,
     basemapStoreMock,
+    cameraManagerStoreMock,
     feedbackStoreMock,
     crsStoreMock,
   ];
@@ -177,6 +201,7 @@ function stubNavigatorLockProxy(): void {
 export {
   backStoreMock,
   basemapStoreMock,
+  cameraManagerStoreMock,
   clearProjectMocks,
   crsStoreMock,
   dataStoreMock,

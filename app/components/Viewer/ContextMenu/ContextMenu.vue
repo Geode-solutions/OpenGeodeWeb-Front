@@ -6,6 +6,7 @@ import type { Component } from "vue";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import InfoCard from "@ogw_front/components/Viewer/ContextMenu/InfoCard.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getMenuItems } from "@ogw_front/stores/menu_helpers/menus_data";
 import { provideBatchGroup } from "@ogw_front/composables/batch_style";
 import { useEventListener } from "@vueuse/core";
@@ -19,13 +20,14 @@ interface ContextMenuPosition {
 }
 
 interface Props {
+  viewerId: ViewerId;
   id: DataId;
   x: Coordinate;
   y: Coordinate;
   containerWidth: Pixels;
   containerHeight: Pixels;
 }
-const { id, x, y, containerWidth, containerHeight } = defineProps<Props>();
+const { viewerId, id, x, y, containerWidth, containerHeight } = defineProps<Props>();
 
 const MARGIN_OFFSET = 40;
 const CLOSE_DELAY = 100;
@@ -36,7 +38,7 @@ const CENTER_BUTTON_SIZE = 52;
 const CENTER_BUTTON_HALF_SIZE = 26;
 
 const menuStore = useMenuStore();
-const treeviewStore = useTreeviewStore();
+const treeviewStore = useTreeviewStore(viewerId);
 
 const meta_data = computed(() => menuStore.current_meta_data || {});
 const isSceneMenu = computed(() => meta_data.value.viewer_object_type === "scene");
@@ -142,7 +144,7 @@ const isOverTreeview = computed<boolean>(() => {
 });
 
 const isOverToolbar = computed<boolean>(() => {
-  const toolbarEl = document.querySelector(".view-toolbar");
+  const toolbarEl = document.querySelector(`[data-viewer-id="${viewerId}"] .view-toolbar`);
   if (!toolbarEl) {
     return false;
   }
@@ -186,10 +188,16 @@ function toggleShowName(): void {
         class="circular-menu-items"
         :style="{ width: `${menuStore.menuRadius * 2}px`, height: `${menuStore.menuRadius * 2}px` }"
       >
-        <CircularItems :menu-items="menu_items" :data-id="id" :menu-item-count="menuItemCount" />
+        <CircularItems
+          :viewer-id="viewerId"
+          :menu-items="menu_items"
+          :data-id="id"
+          :menu-item-count="menuItemCount"
+        />
 
         <CenterButton
           v-if="!isSceneMenu"
+          :viewer-id="viewerId"
           :is-over-treeview="isOverTreeview"
           :is-over-toolbar="isOverToolbar"
           @drag="startDrag"
@@ -199,6 +207,7 @@ function toggleShowName(): void {
         <InfoCard
           v-if="!isSceneMenu && meta_data.viewer_object_type !== 'basemap'"
           v-model:show="showName"
+          :viewer-id="viewerId"
           :meta-data="meta_data"
         />
       </div>

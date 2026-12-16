@@ -1,3 +1,8 @@
+import type { ColorRGB, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
+import type { HybridDb, PartId } from "./vtk_types";
+import { type PendingRefines, usePendingRefines } from "./pending_refines";
+import { type ViewerSceneGetters, viewerSceneGetters } from "./viewer_scene_getters";
+import { type ViewerSceneStyles, viewerSceneStyles } from "./viewer_scene_styles";
 import {
   addSceneActor,
   clear,
@@ -7,108 +12,93 @@ import {
   setVisibility,
 } from "./scene_actors";
 import { backgroundColor, setBackgroundColor } from "./scene_background";
-import {
-  componentColor,
-  componentVisibility,
-  edgesColor,
-  edgesVisibility,
-  lineWidth,
-  meshColor,
-  opacity,
-  pointSize,
-  visibility,
-} from "./scene_style_getters";
-import { pointsColor, pointsOpacity, pointsVisibility } from "./scene_overlay_getters";
-import {
-  restyleItem,
-  restyleItems,
-  setComponentsColors,
-  setEdgesColor,
-  setLineWidth,
-  setMeshColor,
-  setOpacity,
-  setPointSize,
-} from "./scene_styles";
-import {
-  setEdgesVisibility,
-  setPointsColor,
-  setPointsOpacity,
-  setPointsVisibility,
-} from "./scene_overlays";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { ZScale } from "@ogw_front/types/geometry";
-import { applyZScaling } from "./scene_z_scaling";
+import { applyZScaling } from "./viewer_z_scaling";
 import { cancelRefine } from "./detail";
+import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { useHybridDb } from "./hybrid_db";
-import { usePendingRefines } from "./pending_refines";
 
-// The styles of the scene actors: module functions, the same for every scene
-const sceneStyles = {
-  restyleItem,
-  restyleItems,
-  setComponentsColors,
-  setMeshColor,
-  setOpacity,
-  setPointSize,
-  setLineWidth,
-  setEdgesColor,
-  meshColor,
-  edgesColor,
-  visibility,
-  opacity,
-  pointSize,
-  lineWidth,
-  edgesVisibility,
-  componentColor,
-  componentVisibility,
-  pointsVisibility,
-  pointsColor,
-  pointsOpacity,
-  setPointsVisibility,
-  setPointsColor,
-  setPointsOpacity,
-  setEdgesVisibility,
-};
+type HybridViewerScene = ViewerSceneStyles &
+  ViewerSceneGetters &
+  PendingRefines & {
+    hybridDb: HybridDb;
+    zScale: Ref<number>;
+    addItem: (dataId: DataId) => Promise<void>;
+    refineItem: (dataId: DataId) => Promise<void>;
+    cancelRefine: (dataId: DataId) => void;
+    removeItem: (dataId: DataId) => void;
+    setVisibility: (dataId: DataId, visibility: Visibility) => void;
+    setComponentsVisibility: (
+      modelId: DataId,
+      componentIds: readonly PartId[],
+      visibility: Visibility,
+    ) => void;
+    setZScaling: (z_scale: ZScale, propagate?: boolean) => Promise<void>;
+    setBackgroundColor: (color: ColorRGB) => Promise<void>;
+    backgroundColor: () => ColorRGB | undefined;
+    clear: () => void;
+  };
 
-// Shared via createSharedComposable (rather than merged into the parent hybridViewer store) so sibling slices, e.g. camera.ts and ruler.ts, can read setZScaling directly without importing the parent store and creating a cycle. A Pinia store would work too but its $id/$patch/... properties would leak into the composed store's spread and collapse its inferred type.
-const useHybridViewerScene = createSharedComposable(() => {
-  const hybridDb = useHybridDb();
+function createHybridViewerScene(viewerId: ViewerId): HybridViewerScene {
+  const hybridDb = useHybridDb(viewerId);
   const zScale = ref(1);
-  const { pendingRefines, trackRefine } = usePendingRefines();
+  const { pendingRefines, trackRefine } = usePendingRefines(viewerId);
 
   async function addItem(dataId: DataId): Promise<void> {
-    await addSceneActor(dataId, { zScale });
+    await addSceneActor(viewerId, dataId, { zScale });
   }
 
   // Untracked: the caller counts it with trackRefine, from when it starts waiting for it
   async function refineItem(dataId: DataId): Promise<void> {
-    await refineSceneActor(dataId, zScale);
+    await refineSceneActor(viewerId, dataId, zScale);
   }
 
-  async function setZScaling(z_scale: ZScale): Promise<void> {
+  // Stretches the local and the viewer scenes, then the linked viewers, which do not propagate back
+  async function setZScaling(z_scale: ZScale, propagate = true): Promise<void> {
     const ratio = z_scale / zScale.value;
     zScale.value = z_scale;
-    await applyZScaling(z_scale, ratio);
+    await applyZScaling(viewerId, z_scale, ratio, propagate);
   }
 
   return {
-    ...sceneStyles,
+    ...viewerSceneStyles(viewerId),
+    ...viewerSceneGetters(viewerId),
     hybridDb,
     zScale,
     addItem,
     refineItem,
-    cancelRefine,
+    cancelRefine: (dataId): void => {
+      cancelRefine(viewerId, dataId);
+    },
     pendingRefines,
     trackRefine,
-    removeItem,
-    setVisibility,
-    setComponentsVisibility,
+    removeItem: (dataId): void => {
+      removeItem(viewerId, dataId);
+    },
+    setVisibility: (dataId, visibility): void => {
+      setVisibility(viewerId, dataId, visibility);
+    },
+    setComponentsVisibility: (modelId, componentIds, visibility): void => {
+      setComponentsVisibility(viewerId, modelId, componentIds, visibility);
+    },
     setZScaling,
-    setBackgroundColor,
-    backgroundColor,
-    clear,
+    setBackgroundColor: async (color): Promise<void> => {
+      await setBackgroundColor(viewerId, color);
+    },
+    backgroundColor: () => backgroundColor(viewerId),
+    clear: (): void => {
+      clear(viewerId);
+    },
   };
-});
+}
+
+// One instance per viewer, see runInViewerScope
+function useHybridViewerScene(viewerId: ViewerId): HybridViewerScene {
+  return runInViewerScope(viewerId, "hybridViewerScene", () => createHybridViewerScene(viewerId));
+}
 
 export { useHybridViewerScene };
-export { localBackgroundColor } from "./scene_background";
+export { createLocalRenderWindow, localBackgroundColor } from "./scene_background";
+export type { HybridViewerScene };

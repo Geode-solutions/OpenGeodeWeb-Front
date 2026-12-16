@@ -3,6 +3,7 @@
 import {
   backStoreMock,
   basemapStoreMock,
+  cameraManagerStoreMock,
   crsStoreMock,
   dataStoreMock,
   dataStyleStoreMock,
@@ -45,6 +46,10 @@ function useBasemapStore(): typeof basemapStoreMock {
   return basemapStoreMock;
 }
 
+function useCameraManagerStore(): typeof cameraManagerStoreMock {
+  return cameraManagerStoreMock;
+}
+
 function useBackStore(): typeof backStoreMock {
   return backStoreMock;
 }
@@ -60,6 +65,7 @@ function useCrsStore(): typeof crsStoreMock {
 export {
   useBackStore,
   useBasemapStore,
+  useCameraManagerStore,
   useCrsStore,
   useDataStore,
   useDataStyleStore,

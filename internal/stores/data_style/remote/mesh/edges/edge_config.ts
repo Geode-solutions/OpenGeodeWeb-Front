@@ -10,6 +10,7 @@ import type {
 } from "@ogw_internal/stores/data_style/remote/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/remote/attribute_default";
 
 // Local imports
@@ -40,8 +41,10 @@ interface UseMeshEdgesEdgeAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useRemoteMeshEdgesEdgeAttributeConfig(): UseMeshEdgesEdgeAttributeConfigReturn {
-  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
+function useRemoteMeshEdgesEdgeAttributeConfig(
+  viewerId: ViewerId,
+): UseMeshEdgesEdgeAttributeConfigReturn {
+  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle(viewerId);
   function meshEdgesRemoteEdgeAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.edge shape is defined by the data style schema.
     return meshEdgesCommonStyle.meshEdgesRemoteColoring(meshId).edge as AttributeState;
@@ -92,12 +95,14 @@ interface UseMeshEdgesEdgeAttributeConfigValuesReturn {
   meshEdgesRemoteEdgeAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useRemoteMeshEdgesEdgeAttributeConfigValues(): UseMeshEdgesEdgeAttributeConfigValuesReturn {
+function useRemoteMeshEdgesEdgeAttributeConfigValues(
+  viewerId: ViewerId,
+): UseMeshEdgesEdgeAttributeConfigValuesReturn {
   const {
     meshEdgesRemoteEdgeAttributeName,
     meshEdgesRemoteEdgeAttributeItem,
     meshEdgesRemoteEdgeAttributeStoredConfig,
-  } = useRemoteMeshEdgesEdgeAttributeConfig();
+  } = useRemoteMeshEdgesEdgeAttributeConfig(viewerId);
   function meshEdgesRemoteEdgeAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshEdgesRemoteEdgeAttributeName(meshId);
     const item = meshEdgesRemoteEdgeAttributeItem(meshId);
@@ -123,8 +128,10 @@ function useRemoteMeshEdgesEdgeAttributeConfigValues(): UseMeshEdgesEdgeAttribut
   };
 }
 
-function useRemoteMeshEdgesEdgeAttributeConfigWriter(): UseMeshEdgesEdgeAttributeConfigWriterReturn {
-  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
+function useRemoteMeshEdgesEdgeAttributeConfigWriter(
+  viewerId: ViewerId,
+): UseMeshEdgesEdgeAttributeConfigWriterReturn {
+  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle(viewerId);
   async function mutateMeshEdgesRemoteEdgeStyle(
     meshId: MeshId,
     values: StyleValues,

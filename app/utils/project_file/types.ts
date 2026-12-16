@@ -38,6 +38,8 @@ interface VersionedStore {
 // The stores able to read a project: the host ones and those of the active extensions able to read their entry
 interface ProjectOwners {
   stores: Record<StoreId, VersionedStore>;
+  // The stores the app creates on demand, as those of a viewer: they read a project without being created
+  onDemand?: (storeId: StoreId) => VersionedStore | undefined;
   extensions: Record<ExtensionId, Record<StoreId, VersionedStore>>;
 }
 

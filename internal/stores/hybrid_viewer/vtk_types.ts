@@ -1,9 +1,10 @@
 import type { AttributeName, ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
+import type { Bounds, ZScale } from "@ogw_front/types/geometry";
 import type { ModelComponentId, ModelIdentified } from "@ogw_front/types/identifiers";
 import type { ModelComponentName, ModelComponentType } from "@ogw_front/types/model";
-import type { Bounds } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataName } from "@ogw_front/types/data";
+import type { FiltersSnapshot } from "./filters_state";
 import type { Vector3 } from "@kitware/vtk.js/types";
 import type vtkActor from "@kitware/vtk.js/Rendering/Core/Actor";
 import type vtkMapper from "@kitware/vtk.js/Rendering/Core/Mapper";
@@ -17,6 +18,20 @@ interface CameraOptions {
   view_angle: number;
   clipping_range: [number, number];
   distance: number;
+}
+
+// What a project loads of the viewer: what it does not hold keeps its default state
+interface HybridViewerImportSnapshot {
+  zScale?: ZScale;
+  camera_options?: CameraOptions;
+  filters?: Partial<FiltersSnapshot>;
+}
+
+// What a project saves of the viewer: the z scale, the camera and the tools
+interface HybridViewerSnapshot {
+  zScale: ZScale;
+  camera_options: CameraOptions | Record<string, unknown>;
+  filters: FiltersSnapshot;
 }
 
 // The geometry of a whole mesh, or of one mesh component of a model, as loaded, and its color, whose alpha is its
@@ -75,8 +90,12 @@ interface HoverData extends ModelIdentified {
 
 // The image stream object returned by vtk.js's ImageStream.createViewStream(); vtk.js's own vtkViewStream type declares `onImageReady` with a zero-arg callback, which doesn't match how it's actually invoked at runtime (with the decoded image), so this describes the shape as it's actually used here.
 interface ViewStreamLike {
-  setSize: (width: number, height: number) => void;
+  setSize: (width: number, height: number) => unknown;
   onImageReady: (callback: (event: { image: unknown }) => void) => void;
+  // The images vtk.js decodes the received frames with, not exposed by its own types
+  get: (name: "imageDecodingPool") => { imageDecodingPool: Pick<HTMLImageElement, "onload">[] };
+  // Stops observing the view's images
+  delete: () => void;
 }
 
 export type { Vector3 } from "@kitware/vtk.js/types";
@@ -95,5 +114,7 @@ export type {
   PointsOverlay,
   HoverComponentInfo,
   HoverData,
+  HybridViewerImportSnapshot,
+  HybridViewerSnapshot,
   ViewStreamLike,
 };

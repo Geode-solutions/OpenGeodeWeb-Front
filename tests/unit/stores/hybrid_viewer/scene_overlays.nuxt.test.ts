@@ -38,15 +38,15 @@ describe("light points and edges overlays", () => {
 
   beforeEach(async () => {
     renderer = useFakeRenderWindow();
-    useHybridViewerScene().clear();
-    await useDataStyleStore().clear();
+    useHybridViewerScene("viewer_1").clear();
+    await useDataStyleStore("viewer_1").clear();
     vi.mocked(entrySourcesOf).mockReset();
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
-    await useHybridViewerScene().addItem(MESH_ID);
+    await useHybridViewerScene("viewer_1").addItem(MESH_ID);
   });
 
   test("showing the points adds an actor drawing the mesh as points", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     scene.setPointsVisibility(MESH_ID, true);
 
@@ -60,7 +60,7 @@ describe("light points and edges overlays", () => {
   });
 
   test("hiding the data hides its points", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     scene.setPointsVisibility(MESH_ID, true);
 
     scene.setVisibility(MESH_ID, false);
@@ -69,7 +69,7 @@ describe("light points and edges overlays", () => {
   });
 
   test("the points take their color, opacity and size", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     scene.setPointsVisibility(MESH_ID, true);
 
     scene.setPointsColor(MESH_ID, SEE_THROUGH_RED);
@@ -85,7 +85,7 @@ describe("light points and edges overlays", () => {
   });
 
   test("the points follow the merged geometry", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     scene.setPointsVisibility(MESH_ID, true);
     const entry = requireEntry(scene.hybridDb[MESH_ID]);
 
@@ -95,7 +95,7 @@ describe("light points and edges overlays", () => {
   });
 
   test("removing the data removes its points", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     scene.setPointsVisibility(MESH_ID, true);
 
     scene.removeItem(MESH_ID);
@@ -104,7 +104,7 @@ describe("light points and edges overlays", () => {
   });
 
   test("showing the edges draws them on the light actor", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     scene.setEdgesVisibility(MESH_ID, true);
 
@@ -114,11 +114,11 @@ describe("light points and edges overlays", () => {
   });
 
   test("points shown for the first time take their stored color and size", async () => {
-    await useRemoteDataStyleState().mutateStyle(STYLED_MESH, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(STYLED_MESH, {
       polygons: {},
       points: { visibility: false, size: POINT_SIZE, coloring: { constant: SEE_THROUGH_RED } },
     });
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(STYLED_MESH);
 
     scene.setPointsVisibility(STYLED_MESH, true);

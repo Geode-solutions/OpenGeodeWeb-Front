@@ -21,6 +21,7 @@ import {
   useRemoteMeshEdgesVertexAttributeConfigWriter,
 } from "./vertex_config";
 import type { UseMeshEdgesVertexAttributeStyleReturn } from "./vertex_attribute";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
@@ -32,25 +33,27 @@ const meshEdgesVertexAttributeSchemas =
   viewer_schemas.opengeodeweb_viewer.mesh.edges.attribute.vertex;
 
 // oxlint-disable-next-line max-lines-per-function
-function useRemoteMeshEdgesVertexAttributeStyle(): UseMeshEdgesVertexAttributeStyleReturn {
+function useRemoteMeshEdgesVertexAttributeStyle(
+  viewerId: ViewerId,
+): UseMeshEdgesVertexAttributeStyleReturn {
   const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
-    useRemoteAttributeTimeStepStyle();
+    useRemoteAttributeTimeStepStyle(viewerId);
   const viewerStore = useViewerStore();
-  const { restyleLightItem } = useLightRestyle();
+  const { restyleLightItem } = useLightRestyle(viewerId);
   const {
     meshEdgesRemoteVertexAttribute,
     meshEdgesRemoteVertexAttributeName,
     meshEdgesRemoteVertexAttributeLastItem,
     meshEdgesRemoteVertexAttributeItem,
     meshEdgesRemoteVertexAttributeStoredConfig,
-  } = useRemoteMeshEdgesVertexAttributeConfig();
+  } = useRemoteMeshEdgesVertexAttributeConfig(viewerId);
   const {
     meshEdgesRemoteVertexAttributeRange,
     meshEdgesRemoteVertexAttributeColorMap,
     meshEdgesRemoteVertexAttributeNoDataColor,
-  } = useRemoteMeshEdgesVertexAttributeConfigValues();
+  } = useRemoteMeshEdgesVertexAttributeConfigValues(viewerId);
   const { mutateMeshEdgesRemoteVertexStyle, setMeshEdgesRemoteVertexAttributeStoredConfig } =
-    useRemoteMeshEdgesVertexAttributeConfigWriter();
+    useRemoteMeshEdgesVertexAttributeConfigWriter(viewerId);
   function meshEdgesRemoteVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
@@ -82,6 +85,7 @@ function useRemoteMeshEdgesVertexAttributeStyle(): UseMeshEdgesVertexAttributeSt
     const points = [...getRGBPointsFromPreset(colorMap)];
     const schema = meshEdgesVertexAttributeSchemas.attribute;
     const params = {
+      viewer_id: viewerId,
       id: meshId,
       name: seriesArrayName(meshId, attributeNamesSchema.$id, name),
       item,

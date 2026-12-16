@@ -52,8 +52,9 @@ describe("viewer Store", () => {
           const schema = opengeodeweb_viewer_schemas.opengeodeweb_viewer.viewer.render;
           const viewerStore = useViewerStore();
           const timeout = 1;
+          const params = { viewer_id: "viewer_1" };
 
-          await expect(viewerStore.request({ schema, timeout })).rejects.toThrow(
+          await expect(viewerStore.request({ schema, params, timeout })).rejects.toThrow(
             `${schema.$id}: Timed out after ${timeout}ms`,
           );
         },

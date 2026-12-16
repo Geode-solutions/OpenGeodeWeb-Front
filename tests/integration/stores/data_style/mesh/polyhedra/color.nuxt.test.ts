@@ -27,7 +27,7 @@ describe("mesh polyhedra", () => {
 
   describe("polyhedra", () => {
     test("polyhedra color red", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
@@ -37,7 +37,7 @@ describe("mesh polyhedra", () => {
 
       await result;
       const schema = mesh_polyhedra_schemas.color;
-      const params = { id, color };
+      const params = { viewer_id: "viewer_1", id, color };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -51,9 +51,9 @@ describe("mesh polyhedra", () => {
     });
 
     test("polyhedra color reaches the light view", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
-      const lightSpy = vi.spyOn(useHybridViewerStore(), "setMeshColor");
+      const lightSpy = vi.spyOn(useHybridViewerStore("viewer_1"), "setMeshColor");
 
       await dataStyleStore.setMeshPolyhedraRemoteColor(id, color);
 

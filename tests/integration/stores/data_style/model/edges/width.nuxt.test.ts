@@ -34,7 +34,7 @@ describe("model edges", () => {
 
   describe("edges width", () => {
     test("model edges width overrides components", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const surface_id = firstElement(await dataStore.getSurfacesGeodeIds(id));
@@ -49,7 +49,10 @@ describe("model edges", () => {
       await sleep(SLEEP_MS);
 
       expect(spy).toHaveBeenCalledWith(
-        { schema: model_edges_schemas.width, params: { id, width: MODEL_EDGES_WIDTH } },
+        {
+          schema: model_edges_schemas.width,
+          params: { viewer_id: "viewer_1", id, width: MODEL_EDGES_WIDTH },
+        },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
           response_function: expect.any(Function),
@@ -60,8 +63,8 @@ describe("model edges", () => {
     });
 
     test("edges width reaches the light view", async () => {
-      const dataStyleStore = useDataStyleStore();
-      const lightSpy = vi.spyOn(useHybridViewerStore(), "setLineWidth");
+      const dataStyleStore = useDataStyleStore("viewer_1");
+      const lightSpy = vi.spyOn(useHybridViewerStore("viewer_1"), "setLineWidth");
 
       await dataStyleStore.setModelEdgesRemoteWidth(id, MODEL_EDGES_WIDTH);
       await sleep(SLEEP_MS);

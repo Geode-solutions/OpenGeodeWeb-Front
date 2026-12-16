@@ -2,6 +2,7 @@ import type { Count, Label, Message } from "@ogw_front/types/ui";
 import type { Milliseconds, Timestamp } from "@ogw_front/types/time";
 import type { MicroserviceId } from "@ogw_front/types/identifiers";
 import type { Route } from "@ogw_front/types/server";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { summarizeParams } from "@ogw_front/utils/activity_params";
 
 // Read-only journal of what the app is doing: microservice requests, server events, connection changes
@@ -22,6 +23,8 @@ interface ActivityEntry {
   started_at: Timestamp;
   label?: Label;
   params?: string;
+  // The viewer the request targets, when it targets one
+  viewer_id?: ViewerId;
   duration_ms?: Milliseconds;
   error?: Message;
 }
@@ -46,14 +49,25 @@ function isFailure(status: ActivityEntryStatus): boolean {
   return status === "error" || status === "timeout";
 }
 
+// The viewer requests name their viewer in their params
+function paramsViewer(params: unknown): ViewerId | undefined {
+  if (typeof params !== "object" || params === null || !("viewer_id" in params)) {
+    return undefined;
+  }
+  const { viewer_id } = params;
+  return typeof viewer_id === "string" ? viewer_id : undefined;
+}
+
 function createEntry(id: ActivityEntryId, input: ActivityLogInput): ActivityEntry {
   const { params, started_at, ...fields } = input;
   const summary = summarizeParams(params);
+  const viewer = paramsViewer(params);
   return {
     ...fields,
     id,
     started_at: started_at ?? Date.now(),
     ...(summary !== undefined && { params: summary }),
+    ...(viewer !== undefined && { viewer_id: viewer }),
   };
 }
 

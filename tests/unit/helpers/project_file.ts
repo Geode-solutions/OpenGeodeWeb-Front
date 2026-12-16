@@ -14,12 +14,6 @@ import type {
   StoreSnapshot,
   VersionedStore,
 } from "@ogw_front/utils/project_file/types";
-import { useBasemapStore } from "@ogw_front/stores/basemap";
-import { useCrsStore } from "@ogw_front/stores/crs";
-import { useDataStore } from "@ogw_front/stores/data";
-import { useDataStyleStore } from "@ogw_front/stores/data_style";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 const LAMBERT: CRS = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
 const UTM: CRS = { authority: "EPSG", code: "32631", name: "WGS 84 / UTM zone 31N" };
@@ -52,18 +46,6 @@ function projectOwners(
   extensions: Record<ExtensionId, Record<StoreId, VersionedStore>> = {},
 ): ProjectOwners {
   return { stores, extensions };
-}
-
-// The owners of a project in the running app: its core stores, no extension
-function coreProjectOwners(): ProjectOwners {
-  return projectOwners({
-    data: useDataStore(),
-    dataStyle: useDataStyleStore(),
-    crs: useCrsStore(),
-    treeview: useTreeviewStore(),
-    hybridViewer: useHybridViewerStore(),
-    basemap: useBasemapStore(),
-  });
 }
 
 // A project file at the current format, saved by a test app
@@ -134,7 +116,6 @@ function legacyProject(crs?: { projectCrs?: CRS }): Record<StoreId, unknown> {
 export {
   LAMBERT,
   UTM,
-  coreProjectOwners,
   legacyOwner,
   legacyProject,
   missingStepMigrations,

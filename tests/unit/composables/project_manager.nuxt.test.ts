@@ -30,7 +30,9 @@ import {
 } from "@ogw_tests/unit/helpers/project_file";
 import {
   verifyBasemap,
+  verifyCameraManager,
   verifyDataManagement,
+  verifyFiltersReplay,
   verifyProjectUntouched,
   verifyRemaining,
   verifyStoreImports,
@@ -77,6 +79,10 @@ vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, async () 
   return replacement;
 });
 vi.mock(import("@ogw_front/stores/basemap") as Promise<unknown>, async () => {
+  const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
+  return replacement;
+});
+vi.mock(import("@ogw_front/stores/camera_manager") as Promise<unknown>, async () => {
   const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
   return replacement;
 });
@@ -134,6 +140,8 @@ describe("projectManager composable (compact)", () => {
     verifyViewerCalls(importMocks);
     verifyStoreImports(importMocks);
     verifyBasemap(importMocks);
+    verifyCameraManager(importMocks);
+    verifyFiltersReplay(importMocks);
   });
 
   test("loads a current project - Data and Rendering", async () => {

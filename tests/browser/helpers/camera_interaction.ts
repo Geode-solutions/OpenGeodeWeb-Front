@@ -168,6 +168,7 @@ export {
   endCameraDrag,
   resetCamera,
   rotateCamera,
+  commitPointerPosition,
   startCameraDrag,
   startShortCameraDrag,
   toggleCenterOnClick,

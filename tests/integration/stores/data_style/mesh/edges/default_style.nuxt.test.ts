@@ -17,7 +17,7 @@ describe("mesh edges", () => {
 
   describe("edges", () => {
     test("edges apply style", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyMeshEdgesRemoteStyle(id);
 

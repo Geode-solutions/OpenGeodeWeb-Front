@@ -1,5 +1,6 @@
 import type { ComponentStyleFunctions } from "./visibility_dispatch";
 import type { ModelId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useLightModelVisibility } from "@ogw_internal/stores/data_style/light/model/visibility";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
@@ -17,10 +18,11 @@ type UseModelVisibilityStyleReturn = {
   ReturnType<typeof useRemoteModelComponentsVisibilityGetters>;
 
 function useRemoteModelVisibilityStyle(
+  viewerId: ViewerId,
   componentStyleFunctions: ComponentStyleFunctions,
 ): UseModelVisibilityStyleReturn {
-  const dataStyleState = useRemoteDataStyleState();
-  const modelLightVisibility = useLightModelVisibility();
+  const dataStyleState = useRemoteDataStyleState(viewerId);
+  const modelLightVisibility = useLightModelVisibility(viewerId);
   const viewerStore = useViewerStore();
   function modelRemoteVisibility(modelId: ModelId): Visibility | undefined {
     return dataStyleState.getStyle(modelId).visibility;
@@ -30,10 +32,7 @@ function useRemoteModelVisibilityStyle(
     visibility: Visibility,
   ): Promise<unknown> {
     const schema = model_schemas.visibility;
-    const params = {
-      id: modelId,
-      visibility,
-    };
+    const params = { viewer_id: viewerId, id: modelId, visibility };
     const result = await viewerStore.request(
       {
         schema,
@@ -57,8 +56,8 @@ function useRemoteModelVisibilityStyle(
   return {
     modelRemoteVisibility,
     setModelRemoteVisibility,
-    ...useRemoteModelComponentsVisibilitySetters(componentStyleFunctions),
-    ...useRemoteModelComponentsVisibilityGetters(),
+    ...useRemoteModelComponentsVisibilitySetters(viewerId, componentStyleFunctions),
+    ...useRemoteModelComponentsVisibilityGetters(viewerId),
   };
 }
 

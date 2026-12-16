@@ -29,7 +29,7 @@ describe("style changes no light setter follows restyle the light view", () => {
 
   beforeEach(async () => {
     await useDataStore().clear();
-    await useDataStyleStore().clear();
+    await useDataStyleStore("viewer_1").clear();
     await useDataStore().addItem(mesh);
     await useDataStore().addItem(model);
     await useDataStore().addComponents(model);
@@ -39,28 +39,27 @@ describe("style changes no light setter follows restyle the light view", () => {
   });
 
   test("a mesh colored by an attribute restyles its light entry once", async () => {
-    const restyleItem = vi.spyOn(useHybridViewerStore(), "restyleItem").mockReturnValue();
+    const restyleItem = vi.spyOn(useHybridViewerStore("viewer_1"), "restyleItem").mockReturnValue();
 
-    await useRemoteMeshPolygonsPolygonAttributeStyle().setMeshPolygonsRemotePolygonAttribute(
-      MESH_ID,
-      ATTRIBUTE,
-    );
+    await useRemoteMeshPolygonsPolygonAttributeStyle(
+      "viewer_1",
+    ).setMeshPolygonsRemotePolygonAttribute(MESH_ID, ATTRIBUTE);
 
     expect(restyleItem.mock.calls).toStrictEqual([[MESH_ID]]);
   });
 
   test("textures restyle the mesh's light entry, drawn in its constant color", async () => {
-    const restyleItem = vi.spyOn(useHybridViewerStore(), "restyleItem").mockReturnValue();
+    const restyleItem = vi.spyOn(useHybridViewerStore("viewer_1"), "restyleItem").mockReturnValue();
 
-    await useRemoteMeshCellsTexturesStyle().setMeshCellsRemoteTextures(MESH_ID, []);
+    await useRemoteMeshCellsTexturesStyle("viewer_1").setMeshCellsRemoteTextures(MESH_ID, []);
 
     expect(restyleItem.mock.calls).toStrictEqual([[MESH_ID]]);
   });
 
   test("components colored by an attribute restyle the model's light entry once", async () => {
-    const restyleItem = vi.spyOn(useHybridViewerStore(), "restyleItem").mockReturnValue();
+    const restyleItem = vi.spyOn(useHybridViewerStore("viewer_1"), "restyleItem").mockReturnValue();
 
-    await useRemoteModelSurfacesVertexAttribute().setModelSurfacesRemoteVertexAttribute(
+    await useRemoteModelSurfacesVertexAttribute("viewer_1").setModelSurfacesRemoteVertexAttribute(
       MODEL_ID,
       [SURFACE],
       ATTRIBUTE,
@@ -70,9 +69,9 @@ describe("style changes no light setter follows restyle the light view", () => {
   });
 
   test("components back to a constant coloring with no color restyle the model's light entry", async () => {
-    const restyleItem = vi.spyOn(useHybridViewerStore(), "restyleItem").mockReturnValue();
+    const restyleItem = vi.spyOn(useHybridViewerStore("viewer_1"), "restyleItem").mockReturnValue();
 
-    await useRemoteModelCommonStyle().setModelTypeRemoteColor(
+    await useRemoteModelCommonStyle("viewer_1").setModelTypeRemoteColor(
       MODEL_ID,
       [SURFACE],
       undefined,
@@ -83,9 +82,11 @@ describe("style changes no light setter follows restyle the light view", () => {
   });
 
   test("a loaded project restyles every light entry", async () => {
-    const restyleItems = vi.spyOn(useHybridViewerStore(), "restyleItems").mockReturnValue();
+    const restyleItems = vi
+      .spyOn(useHybridViewerStore("viewer_1"), "restyleItems")
+      .mockReturnValue();
 
-    await useDataStyleStore().importStores({
+    await useDataStyleStore("viewer_1").importStores({
       styles: {},
       componentStyles: {},
       modelComponentTypeStyles: {},

@@ -17,7 +17,7 @@ describe("mesh cells", () => {
   }, beforeAllTimeout);
 
   test("cells apply default style", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const viewerStore = useViewerStore();
     const result = dataStyleStore.applyMeshCellsRemoteStyle(id);
 

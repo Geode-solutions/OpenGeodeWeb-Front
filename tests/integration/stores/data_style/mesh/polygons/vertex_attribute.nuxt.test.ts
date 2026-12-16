@@ -25,7 +25,7 @@ describe("mesh polygons", () => {
 
   describe("polygons vertex attribute", () => {
     test("coloring vertex attribute", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const vertex_attribute = {
@@ -43,6 +43,7 @@ describe("mesh polygons", () => {
       const schema = mesh_polygons_schemas.attribute.vertex.attribute;
       const points = getRGBPointsFromPreset(vertex_attribute.colorMap);
       const params = {
+        viewer_id: "viewer_1",
         id,
         name: vertex_attribute.name,
         item: vertex_attribute.item,
@@ -58,7 +59,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 1 - select attribute points and item 2", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const vertex_attribute = { name: "points", item: 2 };
       await dataStyleStore.setMeshPolygonsRemoteVertexAttributeName(id, vertex_attribute.name);
       await dataStyleStore.setMeshPolygonsRemoteVertexAttributeItem(id, vertex_attribute.item);
@@ -68,7 +69,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.setMeshPolygonsRemoteVertexAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshPolygonsRemoteVertexAttributeColorMap(id, "budaS");
 
@@ -77,7 +78,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 3 - select polygon_arround_vertex", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.setMeshPolygonsRemoteVertexAttributeName(id, "polygon_arround_vertex");
       await dataStyleStore.setMeshPolygonsRemoteVertexAttributeItem(id, 0);
 
@@ -88,7 +89,7 @@ describe("mesh polygons", () => {
     });
 
     test("stored configs 4 - switch back to points and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const vertex_attribute = { name: "points", item: 2 };
       await dataStyleStore.setMeshPolygonsRemoteVertexAttributeName(id, vertex_attribute.name);
 

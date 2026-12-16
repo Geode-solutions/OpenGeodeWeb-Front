@@ -5,6 +5,7 @@ import backSchemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schema
 import {
   backStoreMock,
   basemapStoreMock,
+  cameraManagerStoreMock,
   crsStoreMock,
   dataStoreMock,
   dataStyleStoreMock,
@@ -34,6 +35,7 @@ function registerCoreStoreMocks(): void {
     dataStyleStoreMock,
     hybridViewerStoreMock,
     basemapStoreMock,
+    cameraManagerStoreMock,
     crsStoreMock,
   ];
   for (const store of coreStores) {

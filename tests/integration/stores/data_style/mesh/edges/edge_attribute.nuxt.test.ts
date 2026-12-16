@@ -26,7 +26,7 @@ describe("mesh edges", () => {
   describe("edges", () => {
     describe("edges edge attribute", () => {
       test("coloring edge attribute", async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
 
         const spy = vi.spyOn(viewerStore, "request");
@@ -41,6 +41,7 @@ describe("mesh edges", () => {
         const schema = mesh_edges_schemas.attribute.edge.attribute;
         const points = getRGBPointsFromPreset(edge_attribute.colorMap);
         const params = {
+          viewer_id: "viewer_1",
           id,
           name: edge_attribute.name,
           item: edge_attribute.item,
@@ -56,7 +57,7 @@ describe("mesh edges", () => {
       });
 
       test("stored configs 1 - select attribute edges and item 2", async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const edge_attribute = { name: "edges", item: 2 };
         await dataStyleStore.setMeshEdgesRemoteEdgeAttributeName(id, edge_attribute.name);
         await dataStyleStore.setMeshEdgesRemoteEdgeAttributeItem(id, edge_attribute.item);
@@ -66,7 +67,7 @@ describe("mesh edges", () => {
       });
 
       test("stored configs 2 - set range and colormap", async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         await dataStyleStore.setMeshEdgesRemoteEdgeAttributeRange(id, range[0], range[1]);
         await dataStyleStore.setMeshEdgesRemoteEdgeAttributeColorMap(id, "budaS");
 
@@ -75,7 +76,7 @@ describe("mesh edges", () => {
       });
 
       test("stored configs 3 - select cycle_id", async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         await dataStyleStore.setMeshEdgesRemoteEdgeAttributeName(id, "cycle_id");
         await dataStyleStore.setMeshEdgesRemoteEdgeAttributeItem(id, 0);
 
@@ -84,7 +85,7 @@ describe("mesh edges", () => {
       });
 
       test("stored configs 4 - switch back to edges and verify restoration", async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const edge_attribute = { name: "edges", item: 2 };
         await dataStyleStore.setMeshEdgesRemoteEdgeAttributeName(id, edge_attribute.name);
 

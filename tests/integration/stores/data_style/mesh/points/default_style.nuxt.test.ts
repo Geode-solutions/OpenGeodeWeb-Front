@@ -16,7 +16,7 @@ describe("mesh points", () => {
   }, beforeAllTimeout);
 
   test("points apply default style", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const viewerStore = useViewerStore();
     const result = dataStyleStore.applyMeshPointsRemoteStyle(id);
 

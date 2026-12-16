@@ -31,7 +31,7 @@ describe("camera orientation panel", () => {
   test("the opposite view button next to close asks for the opposite view", async () => {
     const wrapper = await mountSuspended(CameraOrientation, {
       global: { plugins: [vuetify] },
-      props: { panel: true, show: true },
+      props: { viewerId: "viewer_1", panel: true, show: true },
     });
 
     const button = wrapper.get('[data-testid="toolPanelActionButton"]');

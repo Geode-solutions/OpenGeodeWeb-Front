@@ -29,15 +29,15 @@ describe("hybrid scene component getters", () => {
 
   beforeEach(async () => {
     useFakeRenderWindow();
-    useHybridViewerScene().clear();
-    await useDataStyleStore().clear();
+    useHybridViewerScene("viewer_1").clear();
+    await useDataStyleStore("viewer_1").clear();
     vi.mocked(entrySourcesOf).mockReset();
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
-    await useHybridViewerScene().addItem(MODEL_ID);
+    await useHybridViewerScene("viewer_1").addItem(MODEL_ID);
   });
 
   test("a component's color is the one its light part is drawn in, without alpha", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     scene.setComponentsColors(MODEL_ID, { [SURFACE]: RED });
 
@@ -49,7 +49,7 @@ describe("hybrid scene component getters", () => {
   });
 
   test("a component's visibility is the one of its light part", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     scene.setComponentsVisibility(MODEL_ID, [LINE], false);
 
@@ -60,7 +60,7 @@ describe("hybrid scene component getters", () => {
   });
 
   test("components out of the light view have no light styles", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     expect([
       scene.componentColor(MODEL_ID, ABSENT_COMPONENT),

@@ -32,7 +32,7 @@ describe("mesh polyhedra", () => {
 
   describe("polyhedra", () => {
     test("coloring color", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const coloringName = "constant";
       const result = dataStyleStore.setMeshPolyhedraRemoteActiveColoring(id, coloringName);
@@ -52,7 +52,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("coloring vertex", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshPolyhedraRemoteVertexAttributeName(
         id,
@@ -74,7 +74,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("coloring polyhedron", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeName(
         id,

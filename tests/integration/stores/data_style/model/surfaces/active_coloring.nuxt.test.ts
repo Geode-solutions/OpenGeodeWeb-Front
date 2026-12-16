@@ -35,7 +35,7 @@ describe("model surfaces", () => {
     test(
       "coloring color",
       async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surface_ids = await dataStore.getSurfacesGeodeIds(id);
@@ -66,7 +66,7 @@ describe("model surfaces", () => {
     test(
       "coloring vertex",
       async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surface_ids = await dataStore.getSurfacesGeodeIds(id);
@@ -96,7 +96,7 @@ describe("model surfaces", () => {
     test(
       "coloring polygon",
       async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surface_ids = await dataStore.getSurfacesGeodeIds(id);

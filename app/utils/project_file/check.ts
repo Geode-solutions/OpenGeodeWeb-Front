@@ -96,13 +96,13 @@ function upgradeStore(storeId: StoreId, snapshot: StoreSnapshot, owner: Versione
 // The states of the stores with an owner; the ids of the others are added to skipped
 function upgradeStores(
   snapshots: Record<StoreId, StoreSnapshot>,
-  owners: Record<StoreId, VersionedStore>,
+  ownerOf: (storeId: StoreId) => VersionedStore | undefined,
   skipped: string[],
   prefix = "",
 ): Record<StoreId, unknown> {
   const states: Record<StoreId, unknown> = {};
   for (const [storeId, snapshot] of Object.entries(snapshots)) {
-    const owner = owners[storeId];
+    const owner = ownerOf(storeId);
     if (owner === undefined) {
       skipped.push(`${prefix}${storeId}`);
     } else {
@@ -119,7 +119,11 @@ function checkProject(raw: unknown, owners: ProjectOwners): CheckedProject {
   const project = upgradeProject(structuredClone(raw));
   const skipped: string[] = [];
   const warnings: string[] = [];
-  const stores = upgradeStores(project.stores, owners.stores, skipped);
+  const stores = upgradeStores(
+    project.stores,
+    (storeId) => owners.stores[storeId] ?? owners.onDemand?.(storeId),
+    skipped,
+  );
   const extensions: Record<ExtensionId, Record<StoreId, unknown>> = {};
   const saved: Record<ExtensionId, ExtensionSnapshot> = {};
   for (const [extensionId, snapshot] of Object.entries(project.extensions)) {
@@ -133,7 +137,7 @@ function checkProject(raw: unknown, owners: ProjectOwners): CheckedProject {
     } else {
       extensions[extensionId] = upgradeStores(
         snapshot.stores,
-        extensionOwners,
+        (storeId) => extensionOwners[storeId],
         skipped,
         `${extensionId}/`,
       );

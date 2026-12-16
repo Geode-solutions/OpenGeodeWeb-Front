@@ -28,7 +28,7 @@ describe("mesh cells", () => {
 
   describe("cells visibility", () => {
     test("visibility true", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
@@ -38,7 +38,7 @@ describe("mesh cells", () => {
 
       await result;
       const schema = mesh_cells_schemas.visibility;
-      const params = { id, visibility };
+      const params = { viewer_id: "viewer_1", id, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -52,9 +52,9 @@ describe("mesh cells", () => {
     });
 
     test("cells visibility reaches the light view", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const visibility = false;
-      const lightSpy = vi.spyOn(useHybridViewerStore(), "setVisibility");
+      const lightSpy = vi.spyOn(useHybridViewerStore("viewer_1"), "setVisibility");
 
       await dataStyleStore.setMeshCellsRemoteVisibility(id, visibility);
 

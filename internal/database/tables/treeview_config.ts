@@ -7,7 +7,7 @@ import type {
 } from "@ogw_front/types/identifiers";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { TableDefinition } from "./table_definition";
-import type { TreeviewConfigId } from "@ogw_internal/database/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 interface OpenedView extends Partial<GeodeObjectTyped> {
   // The objects tree, the model tree (mesh components) of a model, or its physical properties
@@ -25,7 +25,7 @@ interface OpenedView extends Partial<GeodeObjectTyped> {
 }
 
 interface TreeviewConfigRecord {
-  id: TreeviewConfigId;
+  viewer_id: ViewerId;
   opened_views: OpenedView[];
   panelWidth: Pixels;
   additionalPanelWidth: Pixels;
@@ -35,7 +35,7 @@ interface TreeviewConfigRecord {
 
 const treeviewConfigTable: TableDefinition = {
   name: "treeview_config",
-  schema: "id",
+  schema: "viewer_id",
 };
 
 export { treeviewConfigTable };

@@ -4,12 +4,12 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 // Local imports
 import {
+  BLOCK_BLOCK_ID,
   BLOCK_ID,
-  BLOCK_VIEWER_ID,
   IMPLICIT_MAX,
   IMPLICIT_MIN,
+  SURFACE_BLOCK_ID,
   SURFACE_ID,
-  SURFACE_VIEWER_ID,
   modelItemPayload,
   setupBackAndViewerMocks,
 } from "@ogw_tests/unit/helpers/implicit_model_import";
@@ -30,13 +30,13 @@ describe("implicit model default attribute style on import", () => {
 
   beforeEach(async () => {
     await useDataStore().clear();
-    await useDataStyleStore().clear();
+    await useDataStyleStore("viewer_1").clear();
   });
 
   test("activates geode_implicit_attribute with implicit colormap on ImplicitStructuralModel blocks", async () => {
     const modelId = "implicit-structural-model";
     const { viewerRequest } = setupBackAndViewerMocks({ [BLOCK_ID]: [IMPLICIT_ATTRIBUTE_NAME] });
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
 
     await importItem(modelItemPayload(modelId, "ImplicitStructuralModel", true));
 
@@ -57,8 +57,9 @@ describe("implicit model default attribute style on import", () => {
     expect(viewerRequest).toHaveBeenCalledWith({
       schema: viewerSchemas.model.blocks.attribute.vertex.attribute,
       params: {
+        viewer_id: "viewer_1",
         id: modelId,
-        block_ids: [BLOCK_VIEWER_ID],
+        block_ids: [BLOCK_BLOCK_ID],
         name: IMPLICIT_ATTRIBUTE_NAME,
         item: 0,
         points: [...getRGBPointsFromPreset("implicit")],
@@ -74,7 +75,7 @@ describe("implicit model default attribute style on import", () => {
     const { viewerRequest } = setupBackAndViewerMocks({
       [SURFACE_ID]: [IMPLICIT_ATTRIBUTE_NAME],
     });
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
 
     await importItem(modelItemPayload(modelId, "ImplicitCrossSection", false));
 
@@ -91,8 +92,9 @@ describe("implicit model default attribute style on import", () => {
     expect(viewerRequest).toHaveBeenCalledWith({
       schema: viewerSchemas.model.surfaces.attribute.vertex.attribute,
       params: {
+        viewer_id: "viewer_1",
         id: modelId,
-        block_ids: [SURFACE_VIEWER_ID],
+        block_ids: [SURFACE_BLOCK_ID],
         name: IMPLICIT_ATTRIBUTE_NAME,
         item: 0,
         points: [...getRGBPointsFromPreset("implicit")],
@@ -106,7 +108,7 @@ describe("implicit model default attribute style on import", () => {
   test("keeps constant coloring when an implicit model has no geode_implicit_attribute", async () => {
     const modelId = "implicit-without-attribute";
     setupBackAndViewerMocks({ [SURFACE_ID]: ["unique vertices"] });
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
 
     await importItem(modelItemPayload(modelId, "ImplicitCrossSection", false));
 
@@ -119,7 +121,7 @@ describe("implicit model default attribute style on import", () => {
   test("keeps constant coloring on non-implicit models even if they carry geode_implicit_attribute", async () => {
     const modelId = "explicit-brep";
     const { backRequest } = setupBackAndViewerMocks({ [BLOCK_ID]: [IMPLICIT_ATTRIBUTE_NAME] });
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
 
     await importItem(modelItemPayload(modelId, "BRep", true));
 

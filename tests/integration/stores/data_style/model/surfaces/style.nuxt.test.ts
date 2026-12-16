@@ -23,7 +23,7 @@ describe("model surfaces", () => {
     test(
       "surfaces apply style",
       async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const result = dataStyleStore.applyModelSurfacesRemoteStyle(id);
 

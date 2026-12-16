@@ -32,7 +32,7 @@ describe("mesh edges", () => {
 
   describe("edges", () => {
     test("coloring color", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const coloringName = "constant";
       const result = dataStyleStore.setMeshEdgesRemoteActiveColoring(id, coloringName);
@@ -52,7 +52,7 @@ describe("mesh edges", () => {
     });
 
     test("coloring vertex", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshEdgesRemoteVertexAttributeName(id, default_vertex_attribute.name);
       const coloringName = "vertex";
@@ -71,7 +71,7 @@ describe("mesh edges", () => {
     });
 
     test("coloring edge", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshEdgesRemoteEdgeAttributeName(id, default_edge_attribute.name);
       const coloringName = "edge";

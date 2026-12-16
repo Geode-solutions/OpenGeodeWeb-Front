@@ -24,6 +24,7 @@ import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 const DELETE_ROUTE = back_schemas.opengeodeweb_back.basemap.delete.$id;
 const BASE_BOX = [-HALF_BASE, HALF_BASE, -HALF_BASE, HALF_BASE, 0, 0];
@@ -106,7 +107,11 @@ function mockBasemapBack(mocks: BasemapDetailMocks, options: BasemapDetailOption
 
 // The data seen from the top, on a 1000 x 800 screen
 function mockTopView(): void {
-  const hybridViewerStore = useHybridViewerStore();
+  // Viewer 1 is shown, without asking the viewer
+  useViewersStore().$patch({
+    viewers: [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }],
+  });
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(
     vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   );
@@ -143,7 +148,7 @@ async function setupBasemapDetail(
   mockBasemapBack(mocks, options);
   mockTopView();
   const basemap = useBasemapStore();
-  const detail = useBasemapDetailStore();
+  const detail = useBasemapDetailStore("viewer_1");
   await basemap.setMaps(["satellite"]);
   await flush();
   mocks.backRequest.mockClear();

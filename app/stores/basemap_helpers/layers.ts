@@ -1,5 +1,5 @@
 import type { ComputedRef, Ref } from "vue";
-import { type Layer, useBasemapViewer } from "./viewer.js";
+import { type DetailOf, type Layer, useBasemapViewer } from "./viewer.js";
 import type { BasemapBuildResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { BasemapId } from "@ogw_front/types/identifiers";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
@@ -29,7 +29,7 @@ interface BasemapLayers {
   applyBasemap: (
     response: BasemapBuildResponse,
     name: DataName,
-    detailOf?: BasemapId,
+    detailOf?: DetailOf,
   ) => Promise<SentLayers>;
 }
 
@@ -59,7 +59,7 @@ function useBasemapLayers(georeferencedIds: () => DataId[]): BasemapLayers {
   async function applyBasemap(
     response: BasemapBuildResponse,
     name: DataName,
-    detailOf?: BasemapId,
+    detailOf?: DetailOf,
   ): Promise<SentLayers> {
     const layers = layersParams();
     await showMap({ response, name, layers, dataIds: georeferencedIds() }, detailOf);

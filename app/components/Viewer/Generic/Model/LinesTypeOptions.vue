@@ -6,6 +6,7 @@ import type { CollectionComponent } from "@ogw_internal/stores/data/model/collec
 import type { ColoringType } from "@ogw_front/types/attribute";
 import { MODEL_LINE_COLORING } from "@ogw_front/utils/model_component_coloring";
 import type { TabName } from "@ogw_front/types/ui";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { useComponentsAttributeStyle } from "@ogw_front/composables/components_attribute_style";
@@ -13,15 +14,16 @@ import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 interface Props {
+  viewerId: ViewerId;
   modelId: ModelId;
   targetLineIds: NonEmptyArray<LineId>;
   collections: CollectionComponent[] | undefined;
   activeTab: TabName | undefined;
 }
-const { modelId, targetLineIds, collections, activeTab } = defineProps<Props>();
+const { viewerId, modelId, targetLineIds, collections, activeTab } = defineProps<Props>();
 
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
 
 const referenceLineId = computed<LineId | undefined>(() =>
   collections ? targetLineIds[0] : undefined,
@@ -88,7 +90,7 @@ const target = {
   componentIds: (): NonEmptyArray<LineId> => targetLineIds,
   referenceId: referenceLineId,
 };
-const linesVertexAttribute = useComponentsAttributeStyle(target, {
+const linesVertexAttribute = useComponentsAttributeStyle(viewerId, target, {
   name: dataStyleStore.modelLinesRemoteVertexAttributeName,
   setName: dataStyleStore.setModelLinesRemoteVertexAttributeName,
   timeStep: dataStyleStore.modelLinesRemoteVertexAttributeTimeStep,
@@ -102,7 +104,7 @@ const linesVertexAttribute = useComponentsAttributeStyle(target, {
   noDataColor: dataStyleStore.modelLinesRemoteVertexAttributeNoDataColor,
   setNoDataColor: dataStyleStore.setModelLinesRemoteVertexAttributeNoDataColor,
 });
-const linesEdgeAttribute = useComponentsAttributeStyle(target, {
+const linesEdgeAttribute = useComponentsAttributeStyle(viewerId, target, {
   name: dataStyleStore.modelLinesRemoteEdgeAttributeName,
   setName: dataStyleStore.setModelLinesRemoteEdgeAttributeName,
   timeStep: dataStyleStore.modelLinesRemoteEdgeAttributeTimeStep,
