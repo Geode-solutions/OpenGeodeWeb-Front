@@ -82,12 +82,13 @@ async function addToViewerStores(viewerId: ViewerId, dataId: DataId): Promise<vo
   refineInViewer(viewerId, dataId);
 }
 
-// The viewer no longer shows the data: its tree and its view drop it
-function removeFromViewerStores(viewerId: ViewerId, dataId: DataId): void {
+// The viewer no longer shows the data: its tree, its view and its styles drop it
+async function removeFromViewerStores(viewerId: ViewerId, dataId: DataId): Promise<void> {
   useHybridViewerStore(viewerId).removeItem(dataId);
   const treeviewStore = useTreeviewStore(viewerId);
   treeviewStore.removeItem(dataId);
   treeviewStore.closeView(dataId);
+  await useDataStyleStore(viewerId).removeDataStyle(dataId);
 }
 
 // Copies what the source viewer shows, its styles and its tree

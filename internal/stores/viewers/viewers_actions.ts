@@ -11,9 +11,8 @@ import type { ViewerId } from "./types";
 // Other: each checks and changes the state across several awaits
 interface ViewersActions extends Pick<
   ViewersBulk,
-  "addData" | "clear" | "closeEveryViewer" | "importStores" | "resetViewers"
+  "addData" | "clear" | "closeEveryViewer" | "importStores" | "removeData" | "resetViewers"
 > {
-  removeData: (...args: Parameters<ViewersBulk["removeData"]>) => Promise<void>;
   createViewer: ReturnType<typeof useViewerLifecycle>["createViewer"];
   closeViewer: ReturnType<typeof useViewerLifecycle>["closeViewer"];
   // The same actions, for what runs inside a queued task: waiting for the queue from there would never end

@@ -56,6 +56,12 @@ function mockImageItem(imageId: string, geode_object_type: GeodeImageType): void
       return { data_id: dataId, is_viewable: false };
     }),
   );
+  dataStore.allItems = mockAs<typeof dataStore.allItems>(
+    vi.fn(async () => {
+      await Promise.resolve();
+      return [image];
+    }),
+  );
   dataStore.fetchIsViewable = mockAs<typeof dataStore.fetchIsViewable>(
     vi.fn(async (dataId: string) => {
       await Promise.resolve();

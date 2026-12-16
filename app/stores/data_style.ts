@@ -19,6 +19,7 @@ import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { defineViewerStore } from "@ogw_internal/stores/viewers/viewer_scope";
 import { forViewerType } from "@ogw_internal/stores/data_style/viewer_type";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
+import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyles } from "@ogw_internal/stores/data_style/styles";
 
 interface DataStyleSnapshot {
@@ -178,7 +179,10 @@ function setupDataStyleStore(viewerId: ViewerId): DataStyleStoreSetup {
   }
 
   async function applyAllStylesFromState(): Promise<void> {
-    const ids = Object.keys(dataStyleState.styles.value);
+    const items = await useDataStore().allItems();
+    const storedIds = new Set(items.map((item) => item.data_id));
+    // A project saved before the styles were removed with their data may hold styles without data
+    const ids = Object.keys(dataStyleState.styles.value).filter((dataId) => storedIds.has(dataId));
     // Restores what can be shown: a non viewable data or an unknown type is skipped
     const promises = ids.map(async (dataId) => {
       await forViewerType<unknown>(dataId, {

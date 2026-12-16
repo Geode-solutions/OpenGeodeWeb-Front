@@ -28,7 +28,17 @@ interface DataStyleStateApi extends SharedState {
   mutateStyle: (objectId: DataId, styleValues: StyleValues) => Promise<DataId>;
   objectVisibility: ComputedRef<(objectId: DataId) => boolean | undefined>;
   selectedObjects: ComputedRef<DataId[]>;
+  removeDataStyle: (dataId: DataId) => Promise<void>;
   clear: () => Promise<void>;
+}
+
+function withoutModel<Style extends { id_model: ModelId }>(
+  styles: Record<string, Style>,
+  modelId: ModelId,
+): Record<string, Style> {
+  return Object.fromEntries(
+    Object.entries(styles).filter(([, style]) => style.id_model !== modelId),
+  );
 }
 
 // oxlint-disable-next-line max-lines-per-function
@@ -89,6 +99,24 @@ export function useRemoteDataStyleState(viewerId: ViewerId): DataStyleStateApi {
     return merge({ coloring: {} }, modelComponentTypeStyles.value[cacheKey]);
   }
 
+  // The styles of a removed data: its own, and those of its components when it is a model
+  async function removeDataStyle(dataId: DataId): Promise<void> {
+    Reflect.deleteProperty(styles.value, dataId);
+    componentStyles.value = withoutModel(componentStyles.value, dataId);
+    modelComponentTypeStyles.value = withoutModel(modelComponentTypeStyles.value, dataId);
+    await Promise.all([
+      dataStyleTable.delete([viewerId, dataId]),
+      modelComponentDataStyleTable
+        .where("[viewer_id+id_model]")
+        .equals([viewerId, dataId])
+        .delete(),
+      modelComponentTypeDataStyleTable
+        .where("[viewer_id+id_model]")
+        .equals([viewerId, dataId])
+        .delete(),
+    ]);
+  }
+
   // Deletes the styles of this viewer only: the other viewers keep theirs
   async function clear(): Promise<void> {
     await Promise.all([
@@ -111,6 +139,7 @@ export function useRemoteDataStyleState(viewerId: ViewerId): DataStyleStateApi {
     mutateStyle,
     objectVisibility,
     selectedObjects,
+    removeDataStyle,
     clear,
   };
 }

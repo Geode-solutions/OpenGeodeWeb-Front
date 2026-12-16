@@ -12,6 +12,7 @@ import { mockViewer, sentRequests } from "@ogw_tests/unit/helpers/image_style";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
+import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -87,6 +88,39 @@ describe("data style store by viewer", () => {
       undefined,
       undefined,
     ]);
+  });
+
+  test("a removed data leaves no style in its viewer, the other data keep theirs", async () => {
+    const keptId = crypto.randomUUID();
+    await seedStyles("viewer_1", meshId);
+    await seedStyles("viewer_1", keptId);
+    const store = useDataStyleStore("viewer_1");
+    await store.loadFromDatabase();
+
+    await store.removeDataStyle(meshId);
+
+    expect(store.styles[meshId]).toBeUndefined();
+    expect(Object.keys(store.componentStyles)).not.toContain(`${meshId}_c`);
+    expect(Object.keys(store.componentStyles)).toContain(`${keptId}_c`);
+
+    const [style, componentStyle, typeStyle] = await storedRows("viewer_1", meshId);
+
+    expect([style, componentStyle, typeStyle]).toStrictEqual([undefined, undefined, undefined]);
+
+    const kept = await storedRows("viewer_1", keptId);
+
+    expect(kept.every((row) => row !== undefined)).toBe(true);
+  });
+
+  test("a style left without data is not applied", async () => {
+    const request = mockViewer();
+    useFakeRenderWindow();
+    const store = useDataStyleStore("viewer_1");
+    await store.addDataStyle(meshId, "PointSet3D");
+
+    await expect(store.applyAllStylesFromState()).resolves.toBeUndefined();
+
+    expect(JSON.stringify(sentRequests(request))).not.toContain(meshId);
   });
 
   test("a duplicated viewer styles its own copy", async () => {

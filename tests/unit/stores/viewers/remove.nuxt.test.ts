@@ -48,6 +48,7 @@ describe("viewers data removal", () => {
       expect(fakeViewerStore("hybridViewer", viewerId).removeItem).toHaveBeenCalledWith(DATA_ID);
       expect(fakeViewerStore("treeview", viewerId).removeItem).toHaveBeenCalledWith(DATA_ID);
       expect(fakeViewerStore("treeview", viewerId).closeView).toHaveBeenCalledWith(DATA_ID);
+      expect(fakeViewerStore("dataStyle", viewerId).removeDataStyle).toHaveBeenCalledWith(DATA_ID);
     }
   });
 

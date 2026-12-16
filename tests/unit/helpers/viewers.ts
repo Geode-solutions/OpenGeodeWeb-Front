@@ -34,6 +34,7 @@ function fakeViewerStore(storeId: string, viewerId: string): Record<string, unkn
     closeView: vi.fn<() => void>(),
     untilLoaded: vi.fn<typeof untilLoaded>(untilLoaded),
     addDataStyle: resolves(),
+    removeDataStyle: resolves(),
     applyDefaultStyle: resolves(),
     applyAllStylesFromState: resolves(),
     exportStores: vi.fn<() => object>(() => ({})),

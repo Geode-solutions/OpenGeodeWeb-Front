@@ -29,7 +29,7 @@ interface ViewersBulk {
   clear: () => void;
   closeEveryViewer: () => Promise<void>;
   importStores: (snapshot: ViewersSnapshot) => Promise<void>;
-  removeData: (dataId: DataId) => void;
+  removeData: (dataId: DataId) => Promise<void>;
   resetViewers: () => Promise<ViewerId>;
 }
 
@@ -61,7 +61,7 @@ async function openSnapshotViewers(snapshot: ViewersSnapshot): Promise<ViewerRec
   throw new Error("A viewer of the project failed to open");
 }
 
-// The actions on every viewer at once. They are not queued: the viewers store runs them one after the other
+// The actions on every viewer at once. They are not queued: the viewers store does it, see viewers_actions
 function useViewersBulk(
   state: ViewersState,
   pendingImports: Ref<PendingImport[]>,
@@ -84,14 +84,18 @@ function useViewersBulk(
   }
 
   // Every viewer that shows the data drops it
-  function removeData(dataId: DataId): void {
-    for (const viewerId of viewerIdList.value) {
-      const shown = contents.value[viewerId] ?? [];
-      if (shown.includes(dataId)) {
-        removeFromViewerStores(viewerId, dataId);
-        contents.value[viewerId] = shown.filter((shownId) => shownId !== dataId);
-      }
-    }
+  async function removeData(dataId: DataId): Promise<void> {
+    const showing = viewerIdList.value.filter((viewerId) =>
+      (contents.value[viewerId] ?? []).includes(dataId),
+    );
+    await Promise.all(
+      showing.map(async (viewerId) => {
+        contents.value[viewerId] = (contents.value[viewerId] ?? []).filter(
+          (shownId) => shownId !== dataId,
+        );
+        await removeFromViewerStores(viewerId, dataId);
+      }),
+    );
   }
 
   function clear(): void {
