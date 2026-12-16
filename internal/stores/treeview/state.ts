@@ -32,7 +32,7 @@ function useTreeviewState(): TreeviewState {
     opened_views: ref<OpenedView[]>(defaultOpenedViews()),
     panelWidth: ref(PANEL_WIDTH),
     additionalPanelWidth: ref(PANEL_WIDTH),
-    pendingSelectionIds: ref<DataId[]>([]),
+    pendingSelectionIds: ref<DataId[] | undefined>(undefined),
     rowHeights: ref<Pixels[]>([]),
     hoveredModelId: ref<ModelId | undefined>(undefined),
   };

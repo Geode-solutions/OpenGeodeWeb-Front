@@ -6,11 +6,13 @@ import { PANEL_WIDTH, defaultOpenedViews, withModelTreeColors } from "./state";
 import type { ReadonlyTreeviewSnapshot, TreeviewState } from "./types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 
-function snapshotSelectionIds(snapshot: ReadonlyTreeviewSnapshot | undefined): DataId[] {
+function snapshotSelectionIds(
+  snapshot: ReadonlyTreeviewSnapshot | undefined,
+): DataId[] | undefined {
   if (snapshot?.selectionIds) {
     return [...snapshot.selectionIds];
   }
-  return (snapshot?.selection ?? []).map((selectionItem: DataId | { id: DataId }) =>
+  return snapshot?.selection?.map((selectionItem: DataId | { id: DataId }) =>
     typeof selectionItem === "string" ? selectionItem : selectionItem.id,
   );
 }
@@ -31,7 +33,7 @@ function selectionAfterImport(state: TreeviewState): DataId[] {
   return state.items.value
     .flatMap((group) => group.children)
     .map((child) => child.id)
-    .filter((dataId) => pending.length === 0 || pending.includes(dataId));
+    .filter((dataId) => pending === undefined || pending.includes(dataId));
 }
 
 // The treeview as saved in a project, and restored from it
@@ -61,14 +63,14 @@ function useTreeviewSnapshot(state: TreeviewState): {
 
   function finalizeImportSelection(): void {
     state.selection.value = selectionAfterImport(state);
-    state.pendingSelectionIds.value = [];
+    state.pendingSelectionIds.value = undefined;
   }
 
   function clear(): void {
     state.items.value = [];
     state.selection.value = [];
     state.activeItems.value = [];
-    state.pendingSelectionIds.value = [];
+    state.pendingSelectionIds.value = undefined;
     state.opened_views.value = defaultOpenedViews();
   }
 

@@ -7,6 +7,10 @@ function openedView(id: string): OpenedView | undefined {
   return useTreeviewStore("viewer_1").opened_views.find((view) => view.id === id);
 }
 
+function addMesh(dataId: string): void {
+  useTreeviewStore("viewer_1").addItem("PointSet3D", dataId, dataId, dataId, "mesh");
+}
+
 function sortByTitle(itemA: { title: string }, itemB: { title: string }): number {
   return itemA.title.localeCompare(itemB.title, undefined, {
     numeric: true,
@@ -14,4 +18,4 @@ function sortByTitle(itemA: { title: string }, itemB: { title: string }): number
   });
 }
 
-export { openedView, sortByTitle };
+export { addMesh, openedView, sortByTitle };

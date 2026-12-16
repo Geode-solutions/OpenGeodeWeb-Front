@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, expectTypeOf, test, vi } from "vitest";
 
 // Local imports
-import { openedView, sortByTitle } from "@ogw_tests/unit/helpers/treeview_store";
+import { addMesh, openedView, sortByTitle } from "@ogw_tests/unit/helpers/treeview_store";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { treeviewConfigDb } from "@ogw_internal/database/accessors";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
@@ -42,7 +42,7 @@ describe("treeview store actions", () => {
       {
         geode_object_type: "EdgedCurve2D" as const,
         name: "test_edgedcurve.og_edc2d",
-        id: "2",
+        id: "3",
         geode_id: "00000000-0000-0000-0000-000000000003",
         viewer_object_type: "mesh" as const,
       },
@@ -74,6 +74,41 @@ describe("treeview store actions", () => {
     expect(children.map((child) => child.geode_id).toSorted()).toStrictEqual(
       testItems.map((testItem) => testItem.geode_id).toSorted(),
     );
+  });
+});
+
+describe("treeview store selection restored from a snapshot", () => {
+  beforeEach(() => {
+    setupActivePinia();
+  });
+
+  test("every data stays hidden when the saved selection is empty", () => {
+    const treeviewStore = useTreeviewStore("viewer_1");
+    addMesh("a");
+
+    treeviewStore.importStores({ selectionIds: [] });
+    treeviewStore.finalizeImportSelection();
+
+    expect(treeviewStore.selection).toStrictEqual([]);
+  });
+
+  test("every data is shown when no selection was saved", () => {
+    const treeviewStore = useTreeviewStore("viewer_1");
+    addMesh("a");
+
+    treeviewStore.importStores({});
+    treeviewStore.finalizeImportSelection();
+
+    expect(treeviewStore.selection).toStrictEqual(["a"]);
+  });
+
+  test("a data added again keeps a single row", () => {
+    const treeviewStore = useTreeviewStore("viewer_1");
+    addMesh("a");
+    addMesh("a");
+
+    expect(treeviewStore.items.flatMap((group) => group.children)).toHaveLength(1);
+    expect(treeviewStore.selection).toStrictEqual(["a"]);
   });
 });
 
