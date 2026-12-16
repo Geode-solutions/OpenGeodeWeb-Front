@@ -28,9 +28,11 @@ interface Props {
   item: DisplayItem;
   isLeaf: boolean;
   showCrs?: boolean;
+  // Imported last and not seen yet
+  isNew?: boolean;
   modelId?: ModelId;
 }
-const { item, isLeaf, showCrs = false, modelId = "" } = defineProps<Props>();
+const { item, isLeaf, showCrs = false, isNew = false, modelId = "" } = defineProps<Props>();
 
 interface Emits {
   contextmenu: [event: MouseEvent];
@@ -198,6 +200,13 @@ async function copyToClipboard(text: DisplayText, label: Label): Promise<void> {
         />
       </div>
     </v-tooltip>
+    <span
+      v-if="isNew"
+      data-testid="newDataDot"
+      class="new-data-dot flex-shrink-0"
+      role="img"
+      aria-label="New"
+    />
     <v-tooltip v-if="mismatched" location="right">
       <template #activator="{ props: warningProps }">
         <v-icon
@@ -234,6 +243,14 @@ async function copyToClipboard(text: DisplayText, label: Label): Promise<void> {
   align-items: center;
   cursor: pointer;
   font-size: 0.8rem;
+}
+
+.new-data-dot {
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background-color: rgb(var(--v-theme-accent));
 }
 
 .inactive-item {

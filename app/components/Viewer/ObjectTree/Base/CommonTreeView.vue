@@ -3,6 +3,7 @@ import { type DisplayItem, type EmitFn, useVirtualTree } from "@ogw_front/compos
 import type { LinkedTreeRow, TreeRowHoverPayload } from "@ogw_front/types/props/viewer/object_tree";
 import type { Pixels } from "@ogw_front/types/ui";
 import StickyHeader from "@ogw_front/components/Viewer/ObjectTree/Base/StickyHeader.vue";
+import type { TreeNodeId } from "@ogw_front/types/identifiers";
 import TreeRow from "@ogw_front/components/Viewer/ObjectTree/Base/TreeRow.vue";
 import type { TreeRowIndex } from "@ogw_front/types/tree";
 import type { VirtualTreeProps } from "@ogw_front/composables/virtual_tree_types";
@@ -48,6 +49,9 @@ interface Emits {
   "update:scrollTop": [scrollTop: Pixels];
   "hover:enter": [payload: TreeRowHoverPayload];
   "hover:leave": [payload: TreeRowHoverPayload];
+  // The whole row, its eye button included, and loading or not: hover:* are for the highlight in the viewer
+  "row:enter": [item: DisplayItem["raw"]];
+  "row:leave": [item: DisplayItem["raw"]];
   contextmenu: [payload: TreeRowContextMenuPayload];
 }
 const emit = defineEmits<Emits>();
@@ -186,6 +190,21 @@ function focusOnHover(): void {
   treeWrapper.value?.focus();
 }
 
+async function nextFrame(): Promise<void> {
+  const { promise, resolve } = Promise.withResolvers<number>();
+  requestAnimationFrame(resolve);
+  await promise;
+}
+
+// Does nothing for a row that is not displayed, in a folded group or filtered out.
+// The virtual scroll makes room for rows just added one frame later: scrolled to before, they are out of its reach
+async function scrollToRow(id: TreeNodeId): Promise<void> {
+  await nextFrame();
+  await nextFrame();
+  scrollToIndex(displayItems.value.findIndex((rowItem) => rowItem.id === id));
+}
+defineExpose({ scrollToRow });
+
 const { handleKeyDown } = useTreeKeyboardNav(
   displayItems,
   emit as EmitFn,
@@ -260,8 +279,14 @@ const { handleKeyDown } = useTreeKeyboardNav(
             item.raw.loading !== true && emit('contextmenu', { event: $event, item: item.raw });
             treeWrapper?.focus();
           "
-          @mouseenter="item.raw.loading !== true && emit('hover:enter', { item })"
-          @mouseleave="item.raw.loading !== true && emit('hover:leave', { item })"
+          @mouseenter="
+            emit('row:enter', item.raw);
+            item.raw.loading !== true && emit('hover:enter', { item });
+          "
+          @mouseleave="
+            emit('row:leave', item.raw);
+            item.raw.loading !== true && emit('hover:leave', { item });
+          "
         >
           <TreeRow
             :item="item"

@@ -32,6 +32,7 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useNewDataSeen } from "@ogw_front/composables/new_data_seen";
 import { useTreeFilter } from "@ogw_front/composables/tree_filter";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
@@ -51,6 +52,8 @@ const dataStyleStore = useDataStyleStore();
 const hybridViewerStore = useHybridViewerStore();
 const basemapStore = useBasemapStore();
 const { onHoverEnter, onHoverLeave } = useHoverhighlight();
+const { onRowEnter, onRowLeave, onRowClick } = useNewDataSeen();
+const tree = useTemplateRef("tree");
 
 interface Emits {
   "show-menu": [payload: TreeMenuPayload];
@@ -138,6 +141,17 @@ watch(
     await Promise.all(updates);
     hybridViewerStore.remoteRender();
   },
+);
+
+// The first row of an import is scrolled to once it is rendered, in its unfolded group
+watch(
+  () => treeviewStore.rowToReveal,
+  async (rowId) => {
+    if (rowId !== undefined) {
+      await tree.value?.scrollToRow(rowId);
+    }
+  },
+  { flush: "post" },
 );
 
 function showMenu(event: MouseEvent, item: GlobalObjectsTreeItem): void {
@@ -244,6 +258,7 @@ function expandAll(): void {
     />
 
     <CommonTreeView
+      ref="tree"
       :selected="visibleSelection"
       v-model:opened="opened"
       v-model:active="treeviewStore.activeItems"
@@ -266,6 +281,9 @@ function expandAll(): void {
       @hover:leave="
         ({ item }) => handleHoverLeave({ item: item as unknown as GlobalObjectsTreeItem })
       "
+      @row:enter="onRowEnter($event.id as string)"
+      @row:leave="onRowLeave"
+      @click:item="onRowClick($event.id as string)"
       @contextmenu="showMenu($event.event, $event.item as unknown as GlobalObjectsTreeItem)"
     >
       <template #title="{ item, isLeaf }">
@@ -273,6 +291,7 @@ function expandAll(): void {
           :item="item as unknown as DisplayItem"
           :is-leaf="isLeaf"
           :show-crs="isLeaf && !isBasemapId(item.id as string)"
+          :is-new="treeviewStore.newDataIds.includes(item.id as string)"
           @contextmenu="showMenu($event, item as unknown as GlobalObjectsTreeItem)"
         />
       </template>
