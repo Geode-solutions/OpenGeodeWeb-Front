@@ -122,11 +122,27 @@ async function importDataItem(item: NewDataItem): Promise<DataId> {
   refineWhenShown(item, Promise.all([addViewerTask, addDataComponentsTask])).catch(() => undefined);
   return item.data_id;
 }
-// Every item comes through here: from the back-end, which still names its data id `id`, or from a project
-async function importItem(imported: LegacyDataId<NewDataItem> | NewDataItem): Promise<DataId> {
+
+// An item of a project being opened: its data are not new, and the tree keeps the state it was saved with
+async function importRestoredItem(
+  imported: LegacyDataId<NewDataItem> | NewDataItem,
+): Promise<DataId> {
   const item = fromLegacyDataId(imported);
   const dataId = await useTreeviewStore().untilLoaded(item.data_id, importDataItem(item));
   return dataId;
 }
 
-export { importItem };
+// An item from the back-end, which still names its data id `id`: the tree shows where it lands, then marks it as new
+async function importItem(imported: LegacyDataId<NewDataItem> | NewDataItem): Promise<DataId> {
+  const treeviewStore = useTreeviewStore();
+  const item = fromLegacyDataId(imported);
+  const dataId = await treeviewStore.whileImporting(async () => {
+    treeviewStore.revealImport(item.geode_object_type, item.data_id);
+    const importedId = await importRestoredItem(item);
+    treeviewStore.markAsNew(importedId);
+    return importedId;
+  });
+  return dataId;
+}
+
+export { importItem, importRestoredItem };

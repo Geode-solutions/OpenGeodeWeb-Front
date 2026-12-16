@@ -4,13 +4,13 @@ import { consola } from "consola";
 
 // Local imports
 import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
+import { importItem, importRestoredItem } from "@ogw_front/utils/import_item";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { FileName } from "@ogw_front/types/files";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { GeodeObjectTyped } from "@ogw_front/types/identifiers";
 import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
-import { importItem } from "@ogw_front/utils/import_item";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -25,7 +25,7 @@ interface FileToImport extends Readonly<GeodeObjectTyped> {
 }
 
 // A single file can hold several objects: every one of them is imported, ids are returned in the response order
-async function importFile(
+async function importFileObjects(
   filename: FileName,
   geode_object_type: GeodeObjectType,
 ): Promise<DataId[]> {
@@ -46,6 +46,17 @@ async function importFile(
       return dataId;
     }),
   );
+  return dataIds;
+}
+
+async function importFile(
+  filename: FileName,
+  geode_object_type: GeodeObjectType,
+): Promise<DataId[]> {
+  const dataIds = await useTreeviewStore().whileImporting(async () => {
+    const ids = await importFileObjects(filename, geode_object_type);
+    return ids;
+  });
   return dataIds;
 }
 
@@ -110,7 +121,11 @@ async function importWorkflow(files: readonly FileToImport[]): Promise<DataId[]>
   const existingItems = await useDataStore().allItems();
   const existingIds = new Set(existingItems.map((item) => item.data_id));
   try {
-    const ids = await importFiles(files);
+    // The files of a workflow are one import, all its chunks included
+    const ids = await useTreeviewStore().whileImporting(async () => {
+      const importedIds = await importFiles(files);
+      return importedIds;
+    });
     return ids;
   } finally {
     const items = await useDataStore().allItems();
@@ -139,7 +154,7 @@ async function importWorkflowFromSnapshot(
     const chunk = chunks[chunkIndex] ?? [];
     const chunk_ids = await Promise.all(
       chunk.map(async (item) => {
-        const dataId = await importItem(item);
+        const dataId = await importRestoredItem(item);
         return dataId;
       }),
     );
