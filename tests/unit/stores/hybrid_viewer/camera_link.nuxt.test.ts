@@ -11,13 +11,17 @@ import {
   linkViewers,
 } from "@ogw_tests/unit/helpers/camera_link";
 import { mockViewer, sentTo } from "@ogw_tests/unit/helpers/viewers";
+import type { Vector3 } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import { disposeViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 import { setupActivePinia } from "@ogw_tests/utils";
+import { trackLocalCamera } from "@ogw_internal/stores/hybrid_viewer/camera_follow";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 const Z_SCALE = 3;
+const NEWER_POSITION: Vector3 = [1, 2, 3];
 
 describe("camera link", () => {
   beforeEach(async () => {
@@ -64,6 +68,61 @@ describe("camera link", () => {
     });
 
     expect(linkedCamera.getPosition()).toStrictEqual(LINKED_POSITION);
+  });
+
+  test("a camera moved again while it is sent keeps its last position", async () => {
+    const request = mockViewer();
+    const sourceCamera = createdViewer("viewer_1");
+    const linkedCamera = createdViewer("viewer_2");
+    trackLocalCamera("viewer_1", sourceCamera);
+
+    const sending = useHybridViewerStore("viewer_1").setCameraOptions(CAMERA_OPTIONS);
+    sourceCamera.setPosition(...NEWER_POSITION);
+    await sending;
+
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        schema: viewer_schemas.opengeodeweb_viewer.viewer.update_camera,
+      }),
+    );
+    expect(useHybridViewerStore("viewer_1").camera_options.position).toStrictEqual(NEWER_POSITION);
+    expect(linkedCamera.getPosition()).toStrictEqual(NEWER_POSITION);
+  });
+
+  test("a move draws the linked viewers once per frame, with its last position", () => {
+    const requestFrame = vi.fn<typeof requestAnimationFrame>(() => 1);
+    vi.stubGlobal("requestAnimationFrame", requestFrame);
+    const sourceCamera = createdViewer("viewer_1");
+    const linkedCamera = createdViewer("viewer_2");
+    trackLocalCamera("viewer_1", sourceCamera);
+    useHybridViewerStore("viewer_1").is_moving = true;
+
+    sourceCamera.setPosition(...LINKED_POSITION);
+    sourceCamera.setPosition(...NEWER_POSITION);
+
+    expect(requestFrame).toHaveBeenCalledExactlyOnceWith(expect.any(Function));
+    expect(linkedCamera.getPosition()).not.toStrictEqual(NEWER_POSITION);
+
+    requestFrame.mock.calls[0]?.[0](0);
+
+    expect(linkedCamera.getPosition()).toStrictEqual(NEWER_POSITION);
+
+    useHybridViewerStore("viewer_1").is_moving = false;
+    vi.unstubAllGlobals();
+  });
+
+  test("a closed viewer no longer listens to its container", () => {
+    mockViewer();
+    createdViewer("viewer_1");
+    const { is_moving } = useHybridViewerCore("viewer_1");
+    const container = document.createElement("div");
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    useHybridViewerStore("viewer_1").setContainer({ value: { $el: container } } as never);
+
+    disposeViewerScope("viewer_1");
+    container.dispatchEvent(new MouseEvent("mousedown", { button: 0 }));
+
+    expect(is_moving.value).toBe(false);
   });
 
   test("a failing linked viewer is reported, not ignored", async () => {

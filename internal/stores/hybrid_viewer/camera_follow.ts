@@ -43,9 +43,6 @@ function followCamera(viewerId: ViewerId, options: CameraOptions): void {
 // While the camera of a viewer moves, the viewers linked to it on camera follow it locally: the viewer cameras are
 // Synced once the move ends
 function previewLinkedCameras(viewerId: ViewerId, options: CameraOptions): void {
-  if (following.has(viewerId)) {
-    return;
-  }
   try {
     for (const targetId of linkedViewersOf(viewerId)) {
       followCamera(targetId, options);
@@ -62,14 +59,33 @@ function trackLocalCamera(viewerId: ViewerId, camera: vtkCamera): void {
   const { is_moving } = useHybridViewerCore(viewerId);
   Object.assign(camera_options, getCameraOptions(camera));
   stopTracking(viewerId);
+  let frame: number | undefined = undefined;
+
+  // One mouse move changes the camera several times: the linked viewers are drawn once per frame, with the last change.
+  // The end of the move syncs them itself: a preview coming after it would hide the image of their viewer
+  function schedulePreview(): void {
+    frame ??= requestAnimationFrame(() => {
+      frame = undefined;
+      if (is_moving.value) {
+        previewLinkedCameras(viewerId, getCameraOptions(camera));
+      }
+    });
+  }
+
   const tracking = camera.onModified(() => {
-    const options = getCameraOptions(camera);
-    Object.assign(camera_options, options);
-    if (is_moving.value) {
-      previewLinkedCameras(viewerId, options);
+    Object.assign(camera_options, getCameraOptions(camera));
+    if (is_moving.value && !following.has(viewerId)) {
+      schedulePreview();
     }
   });
-  trackings.set(viewerId, tracking);
+  trackings.set(viewerId, {
+    unsubscribe: (): void => {
+      tracking.unsubscribe();
+      if (frame !== undefined) {
+        cancelAnimationFrame(frame);
+      }
+    },
+  });
   runInViewerScope(viewerId, "localCameraTracking", () => {
     onScopeDispose(() => {
       stopTracking(viewerId);
