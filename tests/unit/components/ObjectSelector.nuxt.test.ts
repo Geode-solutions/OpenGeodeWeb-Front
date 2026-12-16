@@ -7,6 +7,7 @@ import { flushPromises } from "@vue/test-utils";
 
 import { setupActivePinia, toHTTPMethod, vuetify } from "@ogw_tests/utils";
 import ObjectSelector from "@ogw_front/components/ObjectSelector.vue";
+import { geodeObjectImage } from "@ogw_front/assets/geode_objects";
 import schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { useBackStore } from "@ogw_front/stores/back";
 
@@ -77,7 +78,7 @@ describe("object selector", () => {
     const v_card = wrapper.findComponent(components.VCard);
     const v_img = v_card.findComponent(components.VImg);
 
-    expect(v_img.vm.src).toContain(`${geode_object_1}.svg`);
+    expect(v_img.vm.src).toBe(geodeObjectImage(geode_object_1));
 
     await flushPromises();
     await v_card.trigger("click");
@@ -85,7 +86,7 @@ describe("object selector", () => {
     const emitted = wrapper.emitted<unknown[]>();
     wrapper.unmount();
 
-    expect(v_img.vm.src).toContain(`${geode_object_1}.svg`);
+    expect(v_img.vm.src).toBe(geodeObjectImage(geode_object_1));
     expect(emitted).toHaveProperty("update_values");
     expect(emitted.update_values).toHaveLength(EXPECTED_LENGTH);
     expect(emitted.update_values?.[FIRST_INDEX]?.[FIRST_INDEX]).toStrictEqual({
