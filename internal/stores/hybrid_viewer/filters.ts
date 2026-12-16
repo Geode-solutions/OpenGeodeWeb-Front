@@ -53,7 +53,7 @@ function explodeLightViewables(
 function useHybridViewerFilters(viewerId: ViewerId): {
   setClippingPlanes: (ids: DataId[], planes: ViewerClippingPlanesParams["planes"]) => Promise<void>;
   setShrink: (ids: DataId[], shrink_factor: FilterFactor) => Promise<void>;
-  setExplode: (ids: DataId[], explode_factor: FilterFactor) => Promise<void>;
+  setExplode: (ids: DataId[], explode_factor: FilterFactor, propagate?: boolean) => Promise<void>;
   setSlice: (
     ids: DataId[],
     slices: { axis: SliceAxis; index: SliceLayer }[],
@@ -79,7 +79,12 @@ function useHybridViewerFilters(viewerId: ViewerId): {
     });
   }
 
-  async function setExplode(ids: DataId[], explode_factor: FilterFactor): Promise<void> {
+  // The camera follows the explosion, and the linked viewers follow the camera unless propagate is false
+  async function setExplode(
+    ids: DataId[],
+    explode_factor: FilterFactor,
+    propagate = true,
+  ): Promise<void> {
     const viewerStore = useViewerStore();
     const { genericRenderWindow } = useHybridViewerCore(viewerId);
     const renderWindow = genericRenderWindow.value;
@@ -91,7 +96,7 @@ function useHybridViewerFilters(viewerId: ViewerId): {
       return;
     }
     explodeLightViewables(viewerId, exploded_bounds);
-    await useHybridViewerCamera(viewerId).syncRemoteCameraAsync();
+    await useHybridViewerCamera(viewerId).syncRemoteCameraAsync(propagate);
   }
 
   async function setSlice(

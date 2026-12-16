@@ -4,6 +4,8 @@ import { DATA_ID, mockViewer, sentTo } from "@ogw_tests/unit/helpers/viewers";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { assertDefined, mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { disposeViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
+import { useDataStore } from "@ogw_front/stores/data";
+import { useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerFilters } from "@ogw_internal/stores/hybrid_viewer/filters";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -114,6 +116,34 @@ describe("hybrid viewer filters", () => {
     expect(useHybridViewerStore("viewer_2").exportStores().filters).toStrictEqual(filters);
     expect(filters.clipping.slices).toHaveLength(2);
     expect(useHybridViewerStore("viewer_2").getThresholds(DATA_ID)).toHaveLength(1);
+  });
+
+  test("restoring an explosion leaves the cameras of the linked viewers", async () => {
+    const request = mockViewer();
+    const viewersStore = useViewersStore();
+    await viewersStore.importStores({
+      viewers: VIEWERS.map((id) => ({ id, name: id, view_id: id })),
+      links: [{ id: "link_2", viewerIds: ["viewer_1", "viewer_2"] }],
+      counter: VIEWERS.length,
+    });
+    viewersStore.contents = { viewer_1: [DATA_ID], viewer_2: [DATA_ID], viewer_3: [] };
+    const dataStore: { registeredItems: unknown } = useDataStore();
+    dataStore.registeredItems = [{ data_id: DATA_ID, geode_object_type: "BRep" }];
+    useFakeRenderWindow();
+    request.mockImplementation(async () => {
+      await Promise.resolve();
+      return { exploded_bounds: [] };
+    });
+    const store = useHybridViewerStore("viewer_1");
+    store.explodeFilter.factor = 1;
+    store.explodeFilter.appliedFactor = 1;
+
+    await store.applyAllFiltersFromState();
+
+    const { viewer } = viewer_schemas.opengeodeweb_viewer;
+
+    expect(sentTo(request, viewer.explode)).toStrictEqual(["viewer_1"]);
+    expect(sentTo(request, viewer.update_camera)).toStrictEqual(["viewer_1"]);
   });
 
   test("a project saved without tools loads with their default state", async () => {

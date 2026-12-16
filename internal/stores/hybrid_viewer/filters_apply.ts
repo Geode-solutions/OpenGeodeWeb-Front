@@ -116,6 +116,13 @@ function createHybridViewerFilterTools(viewerId: ViewerId): HybridViewerFilterTo
     await applyFactorFilter(viewerId, state.shrinkFilter, SHRINK_RANGE, setShrink);
   }
 
+  // Each restored viewer has its own camera: following its explosion must not move the linked viewers
+  async function restoreExplodeFilter(): Promise<void> {
+    await applyFactorFilter(viewerId, state.explodeFilter, EXPLODE_RANGE, async (ids, factor) => {
+      await setExplode(ids, factor, false);
+    });
+  }
+
   async function applyExplodeFilter(): Promise<void> {
     await applyFactorFilter(viewerId, state.explodeFilter, EXPLODE_RANGE, setExplode);
   }
@@ -153,7 +160,7 @@ function createHybridViewerFilterTools(viewerId: ViewerId): HybridViewerFilterTo
       tools.push(applyShrinkFilter);
     }
     if (isFactorActive(state.explodeFilter, EXPLODE_RANGE)) {
-      tools.push(applyExplodeFilter);
+      tools.push(restoreExplodeFilter);
     }
     const selectedId = state.thresholdFilter.selectedDatasetId;
     if (

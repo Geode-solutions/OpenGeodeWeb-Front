@@ -23,7 +23,7 @@ interface HybridViewerCamera {
   camera_options: Record<string, unknown>;
   setCameraOptions: (options: CameraOptions, propagate?: boolean) => Promise<void>;
   syncRemoteCamera: () => void;
-  syncRemoteCameraAsync: () => Promise<void>;
+  syncRemoteCameraAsync: (propagate?: boolean) => Promise<void>;
   setCamera: (targetCameraOptions: CameraOptions) => void;
   resetCamera: () => void;
   focusCameraOnObject: (dataId: DataId, block_ids?: number[]) => Promise<void>;
@@ -67,10 +67,10 @@ function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
     }
   }
 
-  async function syncRemoteCameraAsync(): Promise<void> {
+  async function syncRemoteCameraAsync(propagate = true): Promise<void> {
     const { genericRenderWindow } = useHybridViewerCore(viewerId);
     const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
-    await setCameraOptions(getCameraOptions(renderer.getActiveCamera()));
+    await setCameraOptions(getCameraOptions(renderer.getActiveCamera()), propagate);
   }
 
   function syncRemoteCamera(): void {
