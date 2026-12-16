@@ -71,7 +71,7 @@ function useViewersBulk(
 
   // The data is added to every viewer that does not show it yet. It is listed in a viewer once the viewer holds it:
   // A filter sent before would name a data the viewer does not know
-  async function addData(dataId: DataId): Promise<void> {
+  async function addToEveryViewer(dataId: DataId): Promise<void> {
     const targets = viewerIdList.value.filter(
       (targetId) => !(contents.value[targetId] ?? []).includes(dataId),
     );
@@ -81,6 +81,23 @@ function useViewersBulk(
         contents.value[targetId] = [...(contents.value[targetId] ?? []), dataId];
       }),
     );
+  }
+
+  // Several data are added at the same time, but each one once: asked again meanwhile, its add is shared
+  const adding = new Map<DataId, Promise<void>>();
+  async function addData(dataId: DataId): Promise<void> {
+    const pending = adding.get(dataId);
+    if (pending !== undefined) {
+      await pending;
+      return;
+    }
+    const started = addToEveryViewer(dataId);
+    adding.set(dataId, started);
+    try {
+      await started;
+    } finally {
+      adding.delete(dataId);
+    }
   }
 
   // Every viewer that shows the data drops it

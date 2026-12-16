@@ -7,8 +7,8 @@ import type { PendingImport } from "./import_state";
 import type { Ref } from "vue";
 import type { ViewerId } from "./types";
 
-// The actions of the viewers store that change the list of viewers (and the data a viewer holds) run one after the
-// Other: each checks and changes the state across several awaits
+// The actions of the viewers store that change the list of viewers (or take a data out of them) run one after the
+// Other: each checks and changes the state across several awaits. Data are added together
 interface ViewersActions extends Pick<
   ViewersBulk,
   "addData" | "clear" | "closeEveryViewer" | "importStores" | "removeData" | "resetViewers"
@@ -31,7 +31,7 @@ function useViewersActions(
     return viewerId;
   });
   return {
-    addData: queue.queued(bulk.addData),
+    addData: queue.queuedTogether(bulk.addData),
     clear: bulk.clear,
     closeEveryViewer: queue.queued(bulk.closeEveryViewer),
     importStores: queue.queued(bulk.importStores),
