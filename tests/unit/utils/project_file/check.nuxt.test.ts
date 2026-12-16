@@ -68,6 +68,21 @@ describe("check project stores", () => {
     ]);
   });
 
+  test("upgrades the state of a store created on demand", () => {
+    const raw = projectFile({
+      stack: { version: 1, state: { alpha: 0 } },
+      notes: { version: 1, state: {} },
+    });
+    const onDemand = new Map([["stack", storeOwner(3, stepMigrations)]]);
+    const checked = checkProject(raw, {
+      ...projectOwners(),
+      onDemand: (storeId) => onDemand.get(storeId),
+    });
+
+    expect(checked.stores).toStrictEqual({ stack: { alpha: 0, beta: 1, gamma: 2 } });
+    expect(checked.warnings).toStrictEqual(["Skipped project data this app doesn't know: notes."]);
+  });
+
   test("never changes the raw project", () => {
     const raw = projectFile({ stack: { version: 1, state: { alpha: 0 } } });
     const saved = structuredClone(raw);
@@ -104,7 +119,12 @@ describe("check project format", () => {
 });
 
 describe("check legacy project", () => {
-  const owners = projectOwners({ data: legacyOwner, treeview: legacyOwner, crs: legacyOwner });
+  const owners = projectOwners({
+    data: legacyOwner,
+    "treeview-viewer_1": legacyOwner,
+    viewers: legacyOwner,
+    crs: legacyOwner,
+  });
 
   test("upgrades a legacy project", () => {
     const raw = legacyProject();
@@ -112,7 +132,7 @@ describe("check legacy project", () => {
 
     expect(checked.stores.crs).toStrictEqual({ projectCrs: UTM });
     expect(checked.stores.data).toStrictEqual(raw.data);
-    expect(checked.stores.treeview).toStrictEqual(raw.treeview);
+    expect(checked.stores["treeview-viewer_1"]).toStrictEqual(raw.treeview);
     expect(checked.warnings).toStrictEqual([]);
   });
 

@@ -9,8 +9,10 @@ import {
 } from "@ogw_tests/unit/helpers/viewers";
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { resetProject } from "@ogw_front/composables/project_manager_helpers/reset";
 import { restoreProject } from "@ogw_front/composables/project_manager_helpers/restore";
 import { setupActivePinia } from "@ogw_tests/utils";
+import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -89,6 +91,24 @@ describe("viewers of a project", () => {
     await viewersStore.resetViewers();
 
     expect(pinia.state.value).not.toHaveProperty("hybridViewer-viewer_1");
+  });
+
+  test("resetting the project leaves viewer_1 alone, and empty", async () => {
+    mockViewer();
+    mockData();
+    const viewersStore = useViewersStore();
+    await viewersStore.resetViewers();
+    await viewersStore.addData(DATA_ID);
+    await viewersStore.createViewer("duplicate_linked", "viewer_1");
+    useViewerStore().ws_connect = vi.fn<() => Promise<void>>();
+    fakeViewerStore("basemap", "project").reset = vi.fn<() => void>();
+
+    await resetProject();
+
+    expect(viewersStore.viewers.map((viewer) => viewer.id)).toStrictEqual(["viewer_1"]);
+    expect(viewersStore.contents).toStrictEqual({ viewer_1: [] });
+    expect(viewersStore.links).toStrictEqual([]);
+    expect(fakeViewerStore("treeview", "viewer_2").$dispose).toHaveBeenCalledWith();
   });
 
   test("a project without its viewers opens in viewer_1", async () => {

@@ -19,6 +19,12 @@ const legacyDataSchema = z.looseObject({
   modelComponentsRelations: z.array(savedRowSchema),
 });
 
+// Projects saved with a single viewer name the block_id of their components `viewer_id`
+function componentFromLegacy(component: z.infer<typeof savedRowSchema>): SavedRow {
+  const { viewer_id, ...row } = fromLegacyDataId<SavedRow>(component);
+  return { ...row, block_id: row.block_id ?? viewer_id };
+}
+
 function dataFromLegacy(state: unknown): unknown {
   const legacy = legacyDataSchema.safeParse(state);
   if (!legacy.success) {
@@ -28,7 +34,7 @@ function dataFromLegacy(state: unknown): unknown {
   return {
     ...legacy.data,
     items: items.map((row) => fromLegacyDataId<SavedRow>(row)),
-    modelComponents: modelComponents.map((row) => fromLegacyDataId<SavedRow>(row)),
+    modelComponents: modelComponents.map((component) => componentFromLegacy(component)),
     modelComponentsRelations: modelComponentsRelations.map((row) =>
       fromLegacyDataId<SavedRow>(row),
     ),

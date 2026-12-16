@@ -35,6 +35,7 @@ import {
   verifyFiltersReplay,
   verifyProjectUntouched,
   verifyRemaining,
+  verifyRestoredOnce,
   verifyStoreImports,
   verifyViewerCalls,
 } from "@ogw_tests/unit/helpers/project_import";
@@ -142,6 +143,7 @@ describe("projectManager composable (compact)", () => {
     verifyBasemap(importMocks);
     verifyCameraManager(importMocks);
     verifyFiltersReplay(importMocks);
+    verifyRestoredOnce(importMocks);
   });
 
   test("loads a current project - Data and Rendering", async () => {

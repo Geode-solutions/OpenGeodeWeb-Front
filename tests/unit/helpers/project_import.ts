@@ -4,6 +4,7 @@ import { type MockInstance, expect } from "vitest";
 // Local constants
 const Z_SCALE = 1.5;
 const VIEWER_CALL_COUNT = 1;
+const RESTORE_COUNT = 1;
 
 interface ProjectImportMocks {
   snapshot: {
@@ -121,11 +122,8 @@ function verifyNotReset(mocks: ProjectImportMocks): void {
   }
 }
 
-// Nothing was uploaded nor restored
-function verifyNotRestored(mocks: ProjectImportMocks): void {
-  expect(mocks.backStore.request).not.toHaveBeenCalled();
-
-  const importers = [
+function storeImporters(mocks: ProjectImportMocks): MockInstance[] {
+  return [
     mocks.treeviewStore.importStores,
     mocks.dataStore.importStores,
     mocks.dataStyleStore.importStores,
@@ -134,7 +132,20 @@ function verifyNotRestored(mocks: ProjectImportMocks): void {
     mocks.cameraManagerStore.importStores,
     mocks.crsStore.importStores,
   ];
-  for (const importer of importers) {
+}
+
+// The stores restored in order are not imported again with the other stores
+function verifyRestoredOnce(mocks: ProjectImportMocks): void {
+  for (const importer of storeImporters(mocks)) {
+    expect(importer).toHaveBeenCalledTimes(RESTORE_COUNT);
+  }
+}
+
+// Nothing was uploaded nor restored
+function verifyNotRestored(mocks: ProjectImportMocks): void {
+  expect(mocks.backStore.request).not.toHaveBeenCalled();
+
+  for (const importer of storeImporters(mocks)) {
     expect(importer).not.toHaveBeenCalled();
   }
 
@@ -156,6 +167,7 @@ export {
   verifyFiltersReplay,
   verifyProjectUntouched,
   verifyRemaining,
+  verifyRestoredOnce,
   verifyStoreImports,
   verifyViewerCalls,
 };
