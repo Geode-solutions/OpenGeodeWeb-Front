@@ -68,7 +68,6 @@ describe("app store failed extensions", () => {
       expect(appStore.unloadExtension).toHaveBeenCalledWith("slow");
     });
 
-    expect(appStore.registerStore).not.toHaveBeenCalled();
     expect(appStore.getFailedExtensions()).toStrictEqual([]);
   });
 

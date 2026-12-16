@@ -101,9 +101,7 @@ export const useAppStore = defineStore("app", () => {
 
   const {
     loadedExtensions,
-    extensionAPI,
-    setExtensionAPI,
-    setCodeTransformer,
+    setExtensionHost,
     getExtension,
     loadExtension,
     getLoadedExtensions,
@@ -166,9 +164,7 @@ export const useAppStore = defineStore("app", () => {
     carriedExtensions,
     setCarriedExtensions,
     loadedExtensions,
-    extensionAPI,
-    setExtensionAPI,
-    setCodeTransformer,
+    setExtensionHost,
     loadExtension,
     getLoadedExtensions,
     getExtension,
@@ -195,3 +191,8 @@ export const useAppStore = defineStore("app", () => {
 
 export type { RegisterableStore } from "./app_helpers/registry.js";
 export type { FailedExtension } from "./app_helpers/failed_extensions.js";
+export type {
+  ExtensionContext,
+  ExtensionHost,
+  ExtensionRuntime,
+} from "./app_helpers/extension_host.js";
