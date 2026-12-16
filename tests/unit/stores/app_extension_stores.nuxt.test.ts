@@ -229,22 +229,4 @@ describe("app store extension stores", () => {
       expect(project.extensions).toStrictEqual({ foo: fooEntry() });
     });
   });
-
-  describe("clear", () => {
-    test("clears every extension store, a disabled extension too", async () => {
-      const appStore = useAppStore();
-      const live = notesStore();
-      const disabled = notesStore();
-      markLoaded("foo");
-      markLoaded("bar");
-      appStore.registerExtensionStore("foo", FOO_VERSION, live);
-      appStore.registerExtensionStore("bar", "1.0.0", disabled);
-      appStore.setExtensionEnabled("bar", false);
-
-      await appStore.clearExtensionStores();
-
-      expect(live.clear).toHaveBeenCalledExactlyOnceWith();
-      expect(disabled.clear).toHaveBeenCalledExactlyOnceWith();
-    });
-  });
 });

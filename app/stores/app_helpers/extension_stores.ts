@@ -10,6 +10,8 @@ import {
 } from "./registry.js";
 import type { ExtensionId } from "@ogw_front/types/identifiers";
 import type { PackageVersion } from "@ogw_front/types/server";
+import { consola } from "consola";
+import { useFeedbackStore } from "@ogw_front/stores/feedback";
 
 interface ExtensionStores {
   version: PackageVersion;
@@ -143,7 +145,13 @@ async function clearExtensionStores({ registered }: ExtensionStoresState): Promi
   const stores = [...registered.values()].flatMap((extension) => extension.stores);
   await Promise.all(
     stores.map(async (store) => {
-      await store.clear?.();
+      // The other stores are still cleared, and the project still resets
+      try {
+        await store.clear?.();
+      } catch (error) {
+        consola.error(error);
+        useFeedbackStore().add_error(0, "", "Project reset", `"${store.$id}" could not be cleared`);
+      }
     }),
   );
 }

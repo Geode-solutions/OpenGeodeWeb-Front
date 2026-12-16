@@ -23,6 +23,7 @@ import {
 import { projectArchive, projectFile, storeSnapshots } from "@ogw_tests/unit/helpers/project_file";
 import { ProjectFileError } from "@ogw_front/utils/project_file/errors";
 import { markLoaded } from "@ogw_tests/unit/helpers/loaded_extensions";
+import { resetProject } from "@ogw_front/composables/project_manager_helpers/reset";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { snapshotMock } from "@ogw_tests/unit/helpers/project_manager_snapshot";
 import { useAppStore } from "@ogw_front/stores/app";
@@ -173,5 +174,25 @@ describe("projectManager composable extension stores", () => {
     await importProject(withoutExtensions);
 
     expect(notes.clear).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  test("resets the saved entries of the previous project when a store cannot be cleared", async () => {
+    const notes = notesStore();
+    notes.clear.mockRejectedValue(new Error("broken"));
+    vi.spyOn(consola, "error").mockReturnValue(undefined);
+    useAppStore().registerExtensionStore("bar", FOO_VERSION, notes);
+    await importProject(await projectWithFoo());
+
+    await expect(resetProject()).resolves.toBeUndefined();
+
+    await exportProject();
+
+    expect(feedbackStoreMock.add_error).toHaveBeenCalledWith(
+      0,
+      "",
+      "Project reset",
+      '"notes" could not be cleared',
+    );
+    expect(exportedSnapshot()).toHaveProperty("extensions", {});
   });
 });
