@@ -10,11 +10,11 @@ import viewer_schemas, {
   type ViewerTakeScreenshotParams,
 } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import fileDownload from "js-file-download";
 import { useClipboardItems } from "@vueuse/core";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { withViewerMarker } from "@ogw_front/composables/orientation_overlay";
 
@@ -30,10 +30,11 @@ const EXTENSION_SELECT_WIDTH = 80;
 const show = defineModel<boolean>({ default: false });
 
 interface Props {
+  viewerId: ViewerId;
   width?: Pixels;
   escapeFunction: () => void;
 }
-const { width = DEFAULT_PANEL_WIDTH, escapeFunction } = defineProps<Props>();
+const { viewerId, width = DEFAULT_PANEL_WIDTH, escapeFunction } = defineProps<Props>();
 
 function getErrorMessage(error: unknown): Message {
   if (error instanceof Error) {
@@ -49,7 +50,6 @@ const output_extension = ref<ViewerTakeScreenshotParams["output_extension"]>("pn
 const include_background = ref<boolean>(true);
 const include_ui = ref<boolean>(false);
 const screenshot_type = ref<string>("file");
-const viewerId = useViewerId();
 const { screenshot_size, displayed_size, resetSize, setWidth, setHeight } = useScreenshotSize(
   viewerId,
   include_ui,

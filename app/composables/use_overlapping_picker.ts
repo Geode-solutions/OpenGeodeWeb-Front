@@ -8,11 +8,11 @@ import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataIdentified } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { computeMenuPosition } from "@ogw_front/composables/overlapping_picker_menu";
 import { isImage } from "@ogw_front/utils/viewer_object_type";
 import { ref } from "vue";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -61,9 +61,8 @@ interface UseOverlappingPickerReturn {
   get_block_id: (params: GetBlockIdParams) => Promise<BlockIdResult>;
 }
 
-export function useOverlappingPicker(): UseOverlappingPickerReturn {
+export function useOverlappingPicker(viewerId: ViewerId): UseOverlappingPickerReturn {
   const dataStore = useDataStore();
-  const viewerId = useViewerId();
   const dataStyleStore = useDataStyleStore(viewerId);
   const viewerStore = useViewerStore();
 

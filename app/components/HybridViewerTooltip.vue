@@ -2,18 +2,18 @@
 import type { Index, Label, Pixels } from "@ogw_front/types/ui";
 import type { Coordinates } from "@ogw_front/types/geometry";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 const TOOLTIP_SCREEN_MARGIN = 10;
 
 interface Props {
+  viewerId: ViewerId;
   containerWidth: Pixels;
   containerHeight: Pixels;
 }
-const { containerWidth, containerHeight } = defineProps<Props>();
+const { viewerId, containerWidth, containerHeight } = defineProps<Props>();
 
-const viewerId = useViewerId();
 const hybridViewerStore = useHybridViewerStore(viewerId);
 
 const tooltipRef = useTemplateRef("tooltip");

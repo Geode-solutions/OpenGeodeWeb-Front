@@ -5,21 +5,21 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import { MODEL_BLOCK_COLORING } from "@ogw_front/utils/model_component_coloring";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { TabName } from "@ogw_front/types/ui";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { useComponentsAttributeStyle } from "@ogw_front/composables/components_attribute_style";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
+  viewerId: ViewerId;
   modelId: ModelId;
   blockGeodeId: BlockGeodeId;
   activeTab: TabName | undefined;
 }
-const { modelId, blockGeodeId, activeTab } = defineProps<Props>();
+const { viewerId, modelId, blockGeodeId, activeTab } = defineProps<Props>();
 
-const viewerId = useViewerId();
 const dataStyleStore = useDataStyleStore(viewerId);
 const hybridViewerStore = useHybridViewerStore(viewerId);
 
@@ -65,7 +65,7 @@ const target = {
   componentIds: (): NonEmptyArray<BlockGeodeId> => blockComponentIds.value,
   referenceId: (): BlockGeodeId => blockGeodeId,
 };
-const vertexAttribute = useComponentsAttributeStyle(target, {
+const vertexAttribute = useComponentsAttributeStyle(viewerId, target, {
   name: dataStyleStore.modelBlocksRemoteVertexAttributeName,
   setName: dataStyleStore.setModelBlocksRemoteVertexAttributeName,
   timeStep: dataStyleStore.modelBlocksRemoteVertexAttributeTimeStep,
@@ -79,7 +79,7 @@ const vertexAttribute = useComponentsAttributeStyle(target, {
   noDataColor: dataStyleStore.modelBlocksRemoteVertexAttributeNoDataColor,
   setNoDataColor: dataStyleStore.setModelBlocksRemoteVertexAttributeNoDataColor,
 });
-const polyhedronAttribute = useComponentsAttributeStyle(target, {
+const polyhedronAttribute = useComponentsAttributeStyle(viewerId, target, {
   name: dataStyleStore.modelBlocksRemotePolyhedronAttributeName,
   setName: dataStyleStore.setModelBlocksRemotePolyhedronAttributeName,
   timeStep: dataStyleStore.modelBlocksRemotePolyhedronAttributeTimeStep,

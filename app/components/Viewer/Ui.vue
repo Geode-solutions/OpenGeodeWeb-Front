@@ -10,21 +10,22 @@ import type { Pixels } from "@ogw_front/types/ui";
 import ToolActiveChip from "@ogw_front/components/Viewer/ToolActiveChip.vue";
 import type { TreeMenuPayload } from "@ogw_front/utils/treeview";
 import ViewerContextMenu from "@ogw_front/components/Viewer/ContextMenu/ContextMenu.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerObjectTreeLayout from "@ogw_front/components/Viewer/ObjectTree/Layout.vue";
 import { useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMenuStore } from "@ogw_front/stores/menu";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Props of the interface laid over the viewer
 interface ViewerUiProps {
+  viewerId: ViewerId;
   displayMenu: boolean;
   containerWidth: Pixels;
   containerHeight: Pixels;
 }
-const { displayMenu, containerWidth, containerHeight } = defineProps<ViewerUiProps>();
+const { viewerId, displayMenu, containerWidth, containerHeight } = defineProps<ViewerUiProps>();
 
 // Events of the interface laid over the viewer
 interface ViewerUiEmits {
@@ -35,7 +36,6 @@ const emit = defineEmits<ViewerUiEmits>();
 const menuStore = useMenuStore();
 const crsStore = useCrsStore();
 const viewerStore = useViewerStore();
-const viewerId = useViewerId();
 const hybridViewerStore = useHybridViewerStore(viewerId);
 // The sharper map of the visible area follows the camera of this viewer. It is disposed with the viewer
 useBasemapDetailStore(viewerId);
@@ -80,7 +80,7 @@ const {
   selectIntermediateItem,
   handleIntermediateMenuUpdate,
   get_block_id: trigger_picker,
-} = useOverlappingPicker();
+} = useOverlappingPicker(viewerId);
 
 function get_block_id(x: Coordinate, y: Coordinate): Promise<BlockIdResult> {
   const instance = getCurrentInstance();
@@ -108,11 +108,13 @@ defineExpose({ get_block_id });
 
 <template>
   <ViewerObjectTreeLayout
+    :viewer-id="viewerId"
     :container-width="containerWidth"
     @show-menu="(args) => emit('show-menu', args)"
   />
   <ViewerContextMenu
     v-if="displayMenu && menuStore.current_viewer_id === viewerId"
+    :viewer-id="viewerId"
     :id="menuStore.current_id ?? ''"
     :x="menuStore.menuX"
     :y="menuStore.menuY"

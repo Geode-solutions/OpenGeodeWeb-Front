@@ -5,13 +5,13 @@ import { formatCrs, formatCrsCode } from "@ogw_front/utils/crs";
 import ComponentRelations from "@ogw_front/components/Viewer/ObjectTree/Base/ComponentRelations.vue";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import type { ModelComponentType } from "@ogw_front/types/model";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { middleTruncate } from "@ogw_front/utils/string";
 import { useClipboard } from "@vueuse/core";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useLiveDataItem } from "@ogw_front/composables/live_data_item";
 import { useResponsiveMiddleTruncate } from "@ogw_front/composables/responsive_middle_truncate";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // The domain object a label shows: a data, a group or a model component
 interface LabeledTreeItem extends Partial<GeodeIdentified> {
@@ -26,12 +26,13 @@ const feedbackStore = useFeedbackStore();
 const { copy } = useClipboard();
 
 interface Props {
+  viewerId: ViewerId;
   item: DisplayItem;
   isLeaf: boolean;
   showCrs?: boolean;
   modelId?: ModelId;
 }
-const { item, isLeaf, showCrs = false, modelId = "" } = defineProps<Props>();
+const { viewerId, item, isLeaf, showCrs = false, modelId = "" } = defineProps<Props>();
 
 interface Emits {
   contextmenu: [event: MouseEvent];
@@ -64,7 +65,6 @@ const tooltipTitle = computed<Title>(() =>
 );
 
 const crsStore = useCrsStore();
-const viewerId = useViewerId();
 const tooltipOpen = ref(false);
 // Only top-level data carry a CRS: their stored item is read live, and only while the
 // Tooltip is open, so the rows of a long tree do not each keep a database query

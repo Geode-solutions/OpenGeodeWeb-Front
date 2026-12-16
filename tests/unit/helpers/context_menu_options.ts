@@ -5,7 +5,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { vi } from "vitest";
 
 // Local imports
-import { mockAs, setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
+import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import ImageOptions from "@ogw_front/components/Viewer/Image/ImageOptions.vue";
 import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
@@ -32,9 +32,8 @@ async function mountBasemapOptions(component: Component, id: string): Promise<Vu
   basemapStore.setCrop = mockAs<typeof basemapStore.setCrop>(resolvedMock());
   basemapStore.opacities = { satellite: 1, plan: 1, geology: 1, routes: ROUTES_OPACITY };
   const wrapper = await mountSuspended(component, {
-    props: { dataId: id, index: 0 },
+    props: { viewerId: "viewer_1", dataId: id, index: 0 },
     global: {
-      provide: viewerProvide,
       plugins: [vuetify, pinia],
       stubs: { ViewerContextMenuItem: MENU_ITEM_STUB },
     },
@@ -58,9 +57,8 @@ async function mountImageOptions(visibility: boolean): Promise<VueWrapper> {
   const hybridViewerStore = useHybridViewerStore("viewer_1");
   hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(resolvedMock());
   const wrapper = await mountSuspended(ImageOptions, {
-    props: { dataId: IMAGE_ID, index: 0 },
+    props: { viewerId: "viewer_1", dataId: IMAGE_ID, index: 0 },
     global: {
-      provide: viewerProvide,
       plugins: [vuetify, pinia],
       stubs: { ViewerContextMenuItem: MENU_ITEM_STUB },
     },

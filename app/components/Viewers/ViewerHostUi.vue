@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { onMounted, shallowRef, useTemplateRef } from "vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerUI from "@ogw_front/components/Viewer/Ui.vue";
 import { useEventListener } from "@vueuse/core";
 import { useMenuStore } from "@ogw_front/stores/menu";
 import { useViewerContextMenu } from "@ogw_front/composables/viewer_context_menu";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
+
+interface Props {
+  viewerId: ViewerId;
+}
+const { viewerId } = defineProps<Props>();
 
 // The UI of a viewer, with its circular menu: the right click on it opens the menu for this viewer only
-const viewerId = useViewerId();
 const menuStore = useMenuStore();
 const { display_menu } = storeToRefs(menuStore);
 const anchor = useTemplateRef<HTMLElement>("anchor");
@@ -34,6 +38,7 @@ useEventListener(viewerElement, "contextmenu", async (event: MouseEvent) => {
   <div ref="anchor" class="viewer-host-ui">
     <ViewerUI
       ref="viewerUI"
+      :viewer-id="viewerId"
       :display-menu="display_menu"
       :container-width="containerWidth"
       :container-height="containerHeight"

@@ -2,13 +2,13 @@
 import { describe, expect, test, vi } from "vitest";
 
 // Local imports
-import { viewerProvide, vuetify } from "@ogw_tests/utils";
 import type { ThresholdAttribute } from "@ogw_internal/stores/hybrid_viewer/filters";
 import ThresholdCard from "@ogw_front/components/ThresholdCard.vue";
 import ThresholdFilter from "@ogw_front/components/ThresholdFilter.vue";
 import { flushPromises } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { settle } from "@ogw_tests/unit/helpers/settle";
+import { vuetify } from "@ogw_tests/utils";
 
 const DEBOUNCE_WAIT = 200;
 const LAST_STEP = 2;
@@ -67,8 +67,8 @@ vi.mock(import("@ogw_front/stores/hybrid_viewer") as Promise<unknown>, async () 
 describe("thresholdFilter time steps", () => {
   test("applies the threshold again on the new array when the stored step changes", async () => {
     const wrapper = await mountSuspended(ThresholdFilter, {
-      global: { provide: viewerProvide, plugins: [vuetify] },
-      props: { show: true, escapeFunction: vi.fn<() => void>() },
+      global: { plugins: [vuetify] },
+      props: { viewerId: "viewer_1", show: true, escapeFunction: vi.fn<() => void>() },
     });
     // oxlint-disable-next-line no-unsafe-type-assertion -- script setup refs are not typed on vm
     const state = wrapper.vm as unknown as Record<string, unknown>;
@@ -97,8 +97,8 @@ describe("thresholdFilter time steps", () => {
 
   test("restores the card state when the panel is reopened", async () => {
     const wrapper = await mountSuspended(ThresholdFilter, {
-      global: { provide: viewerProvide, plugins: [vuetify] },
-      props: { show: true, escapeFunction: vi.fn<() => void>() },
+      global: { plugins: [vuetify] },
+      props: { viewerId: "viewer_1", show: true, escapeFunction: vi.fn<() => void>() },
     });
     // oxlint-disable-next-line no-unsafe-type-assertion -- script setup refs are not typed on vm
     const state = wrapper.vm as unknown as Record<string, unknown>;

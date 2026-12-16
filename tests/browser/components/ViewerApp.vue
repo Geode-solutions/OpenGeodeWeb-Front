@@ -16,8 +16,8 @@ const { layoutSwitcher = false } = defineProps<Props>();
   <v-app data-testid="ogwApp">
     <v-main>
       <ViewersLayout>
-        <template #ui>
-          <ViewerHostUi />
+        <template #ui="{ viewerId }">
+          <ViewerHostUi :viewer-id="viewerId" />
         </template>
       </ViewersLayout>
       <!-- Where an app puts it in its bar: above the viewers, clear of their tree views and tool bars -->

@@ -1,11 +1,7 @@
 // Third party imports
 import { createApp, effectScope } from "vue";
 
-// Local imports
-import { VIEWER_ID_KEY } from "@ogw_front/composables/viewer_id";
-import { runInViewer } from "@ogw_tests/utils";
-
-// Runs the composable in a real component under viewer_1, as its onUnmounted and onKeyStroke need one.
+// Runs the composable in a real component, as its onUnmounted and onKeyStroke need one.
 // Its unmount is pushed to `unmounts`, for unmountAll to run after the test
 function mountTool<Result>(composable: () => Result, unmounts: (() => void)[]): { result: Result } {
   let result: Result | undefined = undefined;
@@ -15,7 +11,6 @@ function mountTool<Result>(composable: () => Result, unmounts: (() => void)[]): 
       return () => undefined;
     },
   });
-  app.provide(VIEWER_ID_KEY, "viewer_1");
   app.mount(document.createElement("div"));
   unmounts.push(() => {
     app.unmount();
@@ -33,10 +28,10 @@ function unmountAll(unmounts: (() => void)[]): void {
   unmounts.length = 0;
 }
 
-// Runs a composable in its own scope under viewer_1, as a component would: stop() unmounts it
+// Runs a composable in its own scope, as a component would: stop() unmounts it
 function mount<Result>(setup: () => Result): { result: Result; stop: () => void } {
   const scope = effectScope();
-  const result = runInViewer(() => scope.run(setup));
+  const result = scope.run(setup);
   if (result === undefined) {
     throw new Error("setup returned nothing");
   }

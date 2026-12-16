@@ -11,8 +11,8 @@ import type {
   ColorRGBA,
 } from "@geode/opengeodeweb-viewer/schema_types";
 import { type WritableComputedRef, computed } from "vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // How a coloring by attribute (of the vertices, the polygons, the lines...) reads its style, and writes it
 interface AttributeStyleAccess {
@@ -65,8 +65,7 @@ function styleModel<Value>(
 }
 
 // Each change is written, then rendered
-function useAttributeStyle(access: AttributeStyleAccess): AttributeStyle {
-  const viewerId = useViewerId();
+function useAttributeStyle(viewerId: ViewerId, access: AttributeStyleAccess): AttributeStyle {
   const hybridViewerStore = useHybridViewerStore(viewerId);
 
   async function render(): Promise<void> {

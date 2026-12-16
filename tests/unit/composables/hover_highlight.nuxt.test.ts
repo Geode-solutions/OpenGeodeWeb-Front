@@ -1,7 +1,6 @@
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { flushPromises } from "@vue/test-utils";
-import { runInViewer } from "@ogw_tests/utils";
 
 // Local imports
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
@@ -27,7 +26,7 @@ describe("hover highlight", () => {
 
   test("highlights then unhighlights a viewable item", async () => {
     isViewable.mockReturnValue(true);
-    const { onHoverEnter, onHoverLeave } = runInViewer(() => useHoverhighlight());
+    const { onHoverEnter, onHoverLeave } = useHoverhighlight("viewer_1");
     onHoverEnter(VIEWABLE_ID, [], "model", true);
     await flushPromises();
     onHoverLeave(VIEWABLE_ID);
@@ -40,7 +39,7 @@ describe("hover highlight", () => {
 
   test("sends nothing to the viewer for a non viewable item", async () => {
     isViewable.mockReturnValue(false);
-    const { onHoverEnter, onHoverLeave } = runInViewer(() => useHoverhighlight());
+    const { onHoverEnter, onHoverLeave } = useHoverhighlight("viewer_1");
     onHoverEnter(NON_VIEWABLE_ID, [], "model", true);
     await flushPromises();
     onHoverLeave(NON_VIEWABLE_ID);
@@ -52,7 +51,7 @@ describe("hover highlight", () => {
   test("sends nothing when left before the block ids resolve", async () => {
     const { promise, resolve } = Promise.withResolvers<readonly number[]>();
     isViewable.mockReturnValue(true);
-    const { onHoverEnter, onHoverLeave } = runInViewer(() => useHoverhighlight());
+    const { onHoverEnter, onHoverLeave } = useHoverhighlight("viewer_1");
     onHoverEnter(
       VIEWABLE_ID,
       async () => {

@@ -3,7 +3,6 @@ import { type ViewerId, useViewersStore } from "@ogw_front/stores/viewers";
 import HybridRenderingView from "@ogw_front/components/HybridRenderingView.vue";
 import ViewerOverlay from "@ogw_front/components/Viewers/ViewerOverlay.vue";
 import { computed } from "vue";
-import { provideViewerId } from "@ogw_front/composables/viewer_id";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 interface Props {
@@ -11,8 +10,6 @@ interface Props {
 }
 
 const { viewerId } = defineProps<Props>();
-
-provideViewerId(viewerId);
 
 const viewersStore = useViewersStore();
 // The viewers of a sync group wear its color around them
@@ -37,7 +34,7 @@ const style = computed((): Record<string, string> => {
     data-testid="viewerView"
   >
     <div class="viewer-body">
-      <HybridRenderingView>
+      <HybridRenderingView :viewer-id="viewerId">
         <template #ui>
           <slot name="ui" :viewer-id="viewerId"></slot>
         </template>
@@ -51,7 +48,7 @@ const style = computed((): Record<string, string> => {
           <v-progress-circular indeterminate color="primary" />
         </div>
       </Transition>
-      <ViewerOverlay />
+      <ViewerOverlay :viewer-id="viewerId" />
     </div>
   </div>
 </template>

@@ -3,9 +3,9 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { HighlightableObjectType } from "@ogw_front/types/identifiers";
 import type { Milliseconds } from "@ogw_front/types/time";
 import type { ParamsOf } from "@ogw_shared/utils/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import vtk_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -28,11 +28,10 @@ function releaseHoverHighlight(dataId: DataId): void {
   }
 }
 
-function useHoverhighlight(): {
+function useHoverhighlight(viewerId: ViewerId): {
   onHoverEnter: typeof onHoverEnter;
   onHoverLeave: typeof onHoverLeave;
 } {
-  const viewerId = useViewerId();
   const viewerStore = useViewerStore();
   const dataStore = useDataStore();
   let timer: ReturnType<typeof setTimeout> | undefined = undefined;

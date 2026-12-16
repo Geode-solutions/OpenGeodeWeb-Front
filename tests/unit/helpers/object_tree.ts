@@ -4,7 +4,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { nextTick } from "vue";
 
 // Local imports
-import { setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
+import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import Box from "@ogw_front/components/Viewer/ObjectTree/Box.vue";
 import Controls from "@ogw_front/components/Viewer/ObjectTree/Base/Controls.vue";
 
@@ -41,8 +41,8 @@ async function openSearch(): Promise<VueWrapper> {
 async function mountBox(props: Record<string, unknown>): Promise<VueWrapper> {
   const pinia = setupActivePinia();
   const wrapper = await mountSuspended(Box, {
-    props: { title: "corbi", ...props },
-    global: { provide: viewerProvide, plugins: [vuetify, pinia] },
+    props: { viewerId: "viewer_1", title: "corbi", ...props },
+    global: { plugins: [vuetify, pinia] },
   });
   return wrapper;
 }

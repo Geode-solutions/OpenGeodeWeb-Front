@@ -14,19 +14,20 @@ import type {
 import type { AttributeItemOption } from "@ogw_front/composables/attribute_selector";
 import type { AttributeTimeStep } from "@ogw_front/types/attribute";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsAttributeRangeSelector from "@ogw_front/components/Viewer/Options/AttributeRangeSelector.vue";
 import { fetchAttributeRange } from "@ogw_front/utils/attribute_range";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
+  viewerId: ViewerId;
   datasetId: DataId;
   sources: AttributeSource[];
   index: ThresholdIndex;
   threshold: Threshold;
 }
-const { datasetId, sources, index, threshold } = defineProps<Props>();
+const { viewerId, datasetId, sources, index, threshold } = defineProps<Props>();
 
 interface Emits {
   remove: [];
@@ -34,7 +35,6 @@ interface Emits {
 const emit = defineEmits<Emits>();
 
 const backStore = useBackStore();
-const viewerId = useViewerId();
 const dataStyleStore = useDataStyleStore(viewerId);
 const {
   sourceIndex: selectedSourceIndex,

@@ -1,11 +1,11 @@
 import type { BrightnessRange } from "@ogw_internal/stores/hybrid_viewer/brightness";
 import type { MaybeComputedElementRef } from "@vueuse/core";
 import type { Opacity } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useTheme } from "vuetify";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 const LUMINANCE_THRESHOLD = 0.65;
 const ADAPTIVE_EXPONENT = 0.3;
@@ -103,11 +103,10 @@ function useGlassStyles(
 }
 
 // The stores of the viewer this component is shown in
-function useViewerStores(): {
+function useViewerStores(viewerId: ViewerId): {
   hybridViewerStore: ReturnType<typeof useHybridViewerStore>;
   treeviewStore: ReturnType<typeof useTreeviewStore>;
 } {
-  const viewerId = useViewerId();
   return {
     hybridViewerStore: useHybridViewerStore(viewerId),
     treeviewStore: useTreeviewStore(viewerId),
@@ -116,13 +115,14 @@ function useViewerStores(): {
 
 // oxlint-disable max-lines-per-function
 function useAdaptiveStyles(
+  viewerId: ViewerId,
   target: AdaptiveStylesTarget,
   options: AdaptiveStylesOptions = {},
 ): {
   adaptiveStyles: ComputedRef<GlassStyles>;
   brightness: Ref<BrightnessRange>;
 } {
-  const { hybridViewerStore, treeviewStore } = useViewerStores();
+  const { hybridViewerStore, treeviewStore } = useViewerStores(viewerId);
 
   const targetAsRefLike = isRefLike(target) ? target : undefined;
   const isCoordinates =

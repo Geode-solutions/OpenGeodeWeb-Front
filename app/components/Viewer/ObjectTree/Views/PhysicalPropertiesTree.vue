@@ -7,28 +7,28 @@ import ObjectTreeControls from "@ogw_front/components/Viewer/ObjectTree/Base/Con
 import ObjectTreeItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
 import PhysicalPropertyActions from "@ogw_front/components/Viewer/ObjectTree/Base/PhysicalPropertyActions.vue";
 import type { PhysicalPropertyRow } from "@ogw_front/types/props/viewer/object_tree";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelPhysicalProperties } from "@ogw_front/composables/model_physical_properties";
 import { useModelVisibility } from "@ogw_front/composables/model_tree";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
+  viewerId: ViewerId;
   // The model whose physical properties are listed
   modelId: ModelId;
   // This tree among the opened views
   viewId: TreeViewId;
 }
-const { modelId, viewId } = defineProps<Props>();
+const { viewerId, modelId, viewId } = defineProps<Props>();
 
-const viewerId = useViewerId();
 const treeviewStore = useTreeviewStore(viewerId);
 const dataStore = useDataStore();
 const hybridViewerStore = useHybridViewerStore(viewerId);
-const { onHoverEnter, onHoverLeave } = useHoverhighlight();
-const { selection: visibleComponents, updateVisibility } = useModelVisibility(modelId);
+const { onHoverEnter, onHoverLeave } = useHoverhighlight(viewerId);
+const { selection: visibleComponents, updateVisibility } = useModelVisibility(viewerId, modelId);
 const {
   physicalProperties,
   rows,
@@ -115,6 +115,7 @@ function expandAll(): void {
     >
       <template #title="{ item, isLeaf }">
         <ObjectTreeItemLabel
+          :viewer-id="viewerId"
           :item="item as unknown as DisplayItem"
           :is-leaf="isLeaf"
           :model-id="modelId"
@@ -125,6 +126,7 @@ function expandAll(): void {
 
       <template #append="{ item }">
         <PhysicalPropertyActions
+          :viewer-id="viewerId"
           :model-id="modelId"
           :row="actualRow(item as unknown as PhysicalPropertyRow)"
           :node="nodesById.get(actualRow(item as unknown as PhysicalPropertyRow).id)"

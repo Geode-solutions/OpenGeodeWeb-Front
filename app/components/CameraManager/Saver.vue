@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
+
+interface Props {
+  viewerId: ViewerId;
+}
+const { viewerId } = defineProps<Props>();
 
 const cameraManagerStore = useCameraManagerStore();
-const viewerId = useViewerId();
 const hybridViewerStore = useHybridViewerStore(viewerId);
 
 const newPositionName = ref<string>("");

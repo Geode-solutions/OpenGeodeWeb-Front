@@ -120,12 +120,13 @@ onMounted(async () => {
       <ColormapQuickPicker
         :key="quickColormap.data_id"
         v-model:show="quickColormap.show"
+        :viewer-id="viewerId"
         :x="quickColormap.x"
         :y="quickColormap.y"
         :data-id="quickColormap.data_id"
         :block-ids="quickColormap.block_ids"
       />
-      <ViewToolbar />
+      <ViewToolbar :viewer-id="viewerId" />
       <slot name="ui"></slot>
       <v-col
         ref="viewer"

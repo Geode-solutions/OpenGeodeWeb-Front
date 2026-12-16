@@ -8,6 +8,7 @@ import type {
 import ModelCardTabs from "./ModelCardTabs.vue";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import ViewerGenericModelComponentEdgesOptions from "@ogw_front/components/Viewer/Generic/Model/ComponentEdgesOptions.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsWidthSlider from "@ogw_front/components/Viewer/Options/Sliders/Width.vue";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { isNonEmpty } from "@ogw_front/utils/arrays";
@@ -16,7 +17,6 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useModelMenuContext } from "@ogw_front/composables/model_menu_context";
 import { useModelTabs } from "@ogw_front/composables/model_tabs";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // Lines are edges themselves and corners have none: no edges options for them
 
@@ -33,24 +33,26 @@ function isEdgesComponentType(
 }
 
 interface Props {
+  viewerId: ViewerId;
   dataId: ModelId;
 }
-const { dataId } = defineProps<Props>();
+const { viewerId, dataId } = defineProps<Props>();
 
 const dataStore = useDataStore();
-const viewerId = useViewerId();
 const dataStyleStore = useDataStyleStore(viewerId);
 
 const { modelId, componentId, componentType, collections, targetComponentIds } =
   useModelMenuContext(() => dataId);
 
 const modelEdgesVisibility = useBatchStyleModel<Visibility>(
+  viewerId,
   modelId,
   dataStyleStore.modelEdgesRemoteVisibility,
   dataStyleStore.setModelEdgesRemoteVisibility,
 );
 
 const modelEdgesWidth = useBatchStyleModel<EdgeWidth>(
+  viewerId,
   modelId,
   dataStyleStore.modelEdgesRemoteWidth,
   dataStyleStore.setModelEdgesRemoteWidth,
@@ -122,7 +124,11 @@ const { tabs, activeTab } = useModelTabs({
       v-show="activeTab === 'components'"
       data-testid="modelEdgesComponentsOptions"
     >
-      <ViewerGenericModelComponentEdgesOptions :modelId="modelId" :targets="allComponentsTargets" />
+      <ViewerGenericModelComponentEdgesOptions
+        :viewer-id="viewerId"
+        :modelId="modelId"
+        :targets="allComponentsTargets"
+      />
     </div>
 
     <div
@@ -131,6 +137,7 @@ const { tabs, activeTab } = useModelTabs({
       data-testid="modelEdgesComponentTypeOptions"
     >
       <ViewerGenericModelComponentEdgesOptions
+        :viewer-id="viewerId"
         :modelId="modelId"
         :targets="typeTargets"
         :referenceComponentId="typeReferenceId"
@@ -143,6 +150,7 @@ const { tabs, activeTab } = useModelTabs({
       data-testid="modelEdgesComponentOptions"
     >
       <ViewerGenericModelComponentEdgesOptions
+        :viewer-id="viewerId"
         :modelId="modelId"
         :targets="componentTargets"
         :referenceComponentId="componentId"

@@ -10,9 +10,9 @@ import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { BlockIds } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { ModelComponentType } from "@ogw_front/types/model";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // Components of the same type colored by the same attribute share the store methods, e.g. "modelBlocksRemotePolyhedronAttributeName"
 interface ComponentGroup {
@@ -46,15 +46,15 @@ function modelColoring(
 
 // Styles the model components colored by the picked scalar bar
 export function useModelAttributeStyle(
+  viewerId: ViewerId,
   modelIdRef: Ref<ModelId>,
   componentBlockIdsRef: Ref<BlockIds>,
 ): AttributeColoringStyle {
-  const viewerId = useViewerId();
   const dataStyleStore = useDataStyleStore(viewerId);
   const dataStore = useDataStore();
 
   const colorings = shallowRef<AttributeColoring[]>([]);
-  const style = useAttributeColoringStyle(colorings);
+  const style = useAttributeColoringStyle(viewerId, colorings);
 
   async function loadColorings(): Promise<void> {
     const modelId = modelIdRef.value;

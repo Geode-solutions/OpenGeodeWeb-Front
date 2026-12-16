@@ -11,11 +11,11 @@ import type { Label, SortType, Title } from "@ogw_front/types/ui";
 import type { ModelComponentId, ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { ComponentRelations } from "@ogw_internal/stores/data/model/relations";
 import type { ModelComponentType } from "@ogw_front/types/model";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { compareSelections } from "@ogw_front/utils/treeview";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 type ModelTreeCategory = FormattedComponentGroup | CollectionComponentGroup;
 type ModelTreeCache = Record<ModelComponentType, (FormattedComponent | CollectionComponent)[]>;
@@ -54,11 +54,13 @@ function relationGroups(
 }
 
 // The visible components of a model, shown and hidden from its trees
-function useModelVisibility(modelId: ModelId): {
+function useModelVisibility(
+  viewerId: ViewerId,
+  modelId: ModelId,
+): {
   selection: typeof selection;
   updateVisibility: typeof updateVisibility;
 } {
-  const viewerId = useViewerId();
   const dataStyleStore = useDataStyleStore(viewerId);
   const hybridViewerStore = useHybridViewerStore(viewerId);
   const selection = dataStyleStore.visibleMeshComponents(modelId);
@@ -151,7 +153,10 @@ async function fetchModelTreeData(modelId: ModelId): Promise<{
   return { meshByType, collectionsByType, relations };
 }
 
-function useModelTree(modelId: ModelId): {
+function useModelTree(
+  viewerId: ViewerId,
+  modelId: ModelId,
+): {
   isLoading: ComputedRef<boolean>;
   localCategories: Ref<ModelTreeCategory[]>;
   cache: Ref<ModelTreeCache | undefined>;
@@ -202,7 +207,7 @@ function useModelTree(modelId: ModelId): {
     cache,
     collectionTypes,
     withRelations,
-    ...useModelVisibility(modelId),
+    ...useModelVisibility(viewerId, modelId),
   };
 }
 

@@ -19,8 +19,8 @@ import {
 } from "@ogw_front/composables/batch_style";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // The style of a coloring by attribute of a mesh, read and written by mesh
 interface MeshAttributeStyleAccess {
@@ -49,12 +49,12 @@ type BatchAttributeStyle = UnwrapNestedRefs<
 
 // The style of a coloring by attribute of the data, written to every mesh of its batch
 function useBatchAttributeStyle(
+  viewerId: ViewerId,
   dataId: MaybeRefOrGetter<DataId>,
   style: MeshAttributeStyleAccess,
 ): BatchAttributeStyle {
-  const viewerId = useViewerId();
   const hybridViewerStore = useHybridViewerStore(viewerId);
-  const { applyBatchStyle } = useBatchStyle();
+  const { applyBatchStyle } = useBatchStyle(viewerId);
 
   function current(): DataId {
     return toValue(dataId);
@@ -83,7 +83,7 @@ function useBatchAttributeStyle(
     await hybridViewerStore.remoteRender();
   }
 
-  const attributeStyle = useAttributeStyle({
+  const attributeStyle = useAttributeStyle(viewerId, {
     name: read(style.name),
     setName: write(style.setName),
     timeStep: read(style.timeStep),

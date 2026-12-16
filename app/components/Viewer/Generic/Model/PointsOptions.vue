@@ -4,23 +4,26 @@ import type { ModelId } from "@ogw_front/types/identifiers";
 import ModelPointsCard from "./ModelPointsCard.vue";
 import SurfacePoints from "@ogw_front/assets/viewer_svgs/surface_points.svg";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 interface Props {
+  viewerId: ViewerId;
   dataId: ModelId;
   index: MenuItemIndex;
 }
-const { dataId, index } = defineProps<Props>();
+const { viewerId, dataId, index } = defineProps<Props>();
 </script>
 
 <template>
   <ViewerContextMenuItem
     data-testid="modelPointsMenu"
+    :viewer-id="viewerId"
     :index="index"
     tooltip="Points options"
     :btnImage="SurfacePoints"
   >
     <template #options>
-      <ModelPointsCard :data-id="dataId" />
+      <ModelPointsCard :viewer-id="viewerId" :data-id="dataId" />
     </template>
   </ViewerContextMenuItem>
 </template>

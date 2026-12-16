@@ -5,21 +5,21 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import { MODEL_SURFACE_COLORING } from "@ogw_front/utils/model_component_coloring";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { TabName } from "@ogw_front/types/ui";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { useComponentsAttributeStyle } from "@ogw_front/composables/components_attribute_style";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
+  viewerId: ViewerId;
   modelId: ModelId;
   surfaceId: SurfaceId;
   activeTab: TabName | undefined;
 }
-const { modelId, surfaceId, activeTab } = defineProps<Props>();
+const { viewerId, modelId, surfaceId, activeTab } = defineProps<Props>();
 
-const viewerId = useViewerId();
 const dataStyleStore = useDataStyleStore(viewerId);
 const hybridViewerStore = useHybridViewerStore(viewerId);
 
@@ -62,7 +62,7 @@ const target = {
   componentIds: (): NonEmptyArray<SurfaceId> => surfaceComponentIds.value,
   referenceId: (): SurfaceId => surfaceId,
 };
-const vertexAttribute = useComponentsAttributeStyle(target, {
+const vertexAttribute = useComponentsAttributeStyle(viewerId, target, {
   name: dataStyleStore.modelSurfacesRemoteVertexAttributeName,
   setName: dataStyleStore.setModelSurfacesRemoteVertexAttributeName,
   timeStep: dataStyleStore.modelSurfacesRemoteVertexAttributeTimeStep,
@@ -76,7 +76,7 @@ const vertexAttribute = useComponentsAttributeStyle(target, {
   noDataColor: dataStyleStore.modelSurfacesRemoteVertexAttributeNoDataColor,
   setNoDataColor: dataStyleStore.setModelSurfacesRemoteVertexAttributeNoDataColor,
 });
-const polygonAttribute = useComponentsAttributeStyle(target, {
+const polygonAttribute = useComponentsAttributeStyle(viewerId, target, {
   name: dataStyleStore.modelSurfacesRemotePolygonAttributeName,
   setName: dataStyleStore.setModelSurfacesRemotePolygonAttributeName,
   timeStep: dataStyleStore.modelSurfacesRemotePolygonAttributeTimeStep,

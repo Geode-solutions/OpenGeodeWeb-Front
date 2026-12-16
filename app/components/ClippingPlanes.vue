@@ -13,20 +13,20 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DatasetOption } from "@ogw_front/types/props/components_tools";
 import SliceCard from "@ogw_front/components/SliceCard.vue";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { areAllGrids } from "@ogw_front/utils/slice";
 import { useClippingPlanesWidget } from "@ogw_front/composables/clipping_planes_widget";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDebounceFn } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { viewerItems } from "@ogw_front/composables/viewer_items";
 
 interface Props {
+  viewerId: ViewerId;
   escapeFunction: () => void;
 }
-const { escapeFunction } = defineProps<Props>();
+const { viewerId, escapeFunction } = defineProps<Props>();
 const show = defineModel<boolean>("show", { default: false });
-const viewerId = useViewerId();
 const hybridViewerStore = useHybridViewerStore(viewerId);
 // The state of the tool is the one of the viewer: a duplicated viewer and a saved project keep it
 const { targetAllVisible, selectedDatasetIds, planes, sliceEnabled, slices } = toRefs(

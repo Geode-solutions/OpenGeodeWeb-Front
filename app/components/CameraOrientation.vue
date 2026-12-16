@@ -13,23 +13,29 @@ import { BRAND_ORANGE } from "@ogw_front/utils/brand_colors";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
 import CameraOrientationDial from "@ogw_front/components/CameraOrientationDial.vue";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { orientationCubeStyle } from "@ogw_front/utils/orientation_cube_style";
 import { useChromeTheme } from "@ogw_front/composables/chrome_theme";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useTheme } from "vuetify";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { newInstance as vtkAnnotatedCubeActor } from "@kitware/vtk.js/Rendering/Core/AnnotatedCubeActor";
 import { newInstance as vtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 
 const DEFAULT_PANEL_WIDTH = 260;
 
 interface Props {
+  viewerId: ViewerId;
   panel: boolean;
   width?: Pixels;
   escapeFunction?: () => void;
 }
-const { panel, width = DEFAULT_PANEL_WIDTH, escapeFunction = undefined } = defineProps<Props>();
+const {
+  viewerId,
+  panel,
+  width = DEFAULT_PANEL_WIDTH,
+  escapeFunction = undefined,
+} = defineProps<Props>();
 
 interface Emits {
   select: [value: CameraOrientationKey];
@@ -41,7 +47,6 @@ const emit = defineEmits<Emits>();
 const show = defineModel<boolean>("show", { default: false });
 
 // With the compass marker, the orientations read north, east, south, west, up and down
-const viewerId = useViewerId();
 const dataStyleStore = useDataStyleStore(viewerId);
 const isCompass = computed(() => dataStyleStore.sceneStyle.orientation_widget === "compass");
 const orientations = computed(() =>
@@ -199,6 +204,7 @@ watch(hoveredFace, (newFace, oldFace) => {
     <CameraOrientationDial
       v-if="isCompass"
       v-model:hoveredFace="hoveredFace"
+      :viewer-id="viewerId"
       :orientations="orientations"
       @select="(value) => emit('select', value)"
     >

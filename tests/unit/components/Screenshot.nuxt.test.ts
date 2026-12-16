@@ -5,8 +5,8 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
 import { mountScreenshot, sizeInput } from "@ogw_tests/unit/helpers/screenshot_dialog";
-import { viewerProvide, vuetify } from "@ogw_tests/utils";
 import Screenshot from "@ogw_front/components/Screenshot.vue";
+import { vuetify } from "@ogw_tests/utils";
 
 const VIEW_WIDTH = 800;
 const VIEW_HEIGHT = 600;
@@ -46,8 +46,8 @@ describe("screenshot", () => {
 
   test("has no background color picker", async () => {
     const wrapper = await mountSuspended(Screenshot, {
-      global: { provide: viewerProvide, plugins: [vuetify] },
-      props: { modelValue: true, escapeFunction: vi.fn<() => void>() },
+      global: { plugins: [vuetify] },
+      props: { viewerId: "viewer_1", modelValue: true, escapeFunction: vi.fn<() => void>() },
     });
 
     expect(wrapper.find('[data-testid="screenshotIncludeBackgroundSwitch"]').exists()).toBe(true);
@@ -132,8 +132,8 @@ describe("screenshot", () => {
     vi.stubGlobal("devicePixelRatio", PIXEL_RATIO);
     globalThis.dispatchEvent(new Event("resize"));
     const wrapper = await mountSuspended(Screenshot, {
-      global: { provide: viewerProvide, plugins: [vuetify] },
-      props: { modelValue: true, escapeFunction: vi.fn<() => void>() },
+      global: { plugins: [vuetify] },
+      props: { viewerId: "viewer_1", modelValue: true, escapeFunction: vi.fn<() => void>() },
     });
 
     expect(sizeInput(wrapper, "screenshotWidthInput")).toBe(String(VIEW_WIDTH));

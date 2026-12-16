@@ -5,20 +5,19 @@ import LinesOptions from "./LinesOptions.vue";
 import ModelCardTabs from "./ModelCardTabs.vue";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import SurfacesOptions from "./SurfacesOptions.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { isNonEmpty } from "@ogw_front/utils/arrays";
 import { useModelMenuContext } from "@ogw_front/composables/model_menu_context";
 import { useModelTabs } from "@ogw_front/composables/model_tabs";
 import { useRemoteModelStyle } from "@ogw_front/composables/model_style";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
-
-const viewerId = useViewerId();
 
 interface Props {
+  viewerId: ViewerId;
   dataId: ModelId;
 }
-const { dataId } = defineProps<Props>();
+const { viewerId, dataId } = defineProps<Props>();
 
 const { modelId, componentId, componentType, collections, targetComponentIds } =
   useModelMenuContext(() => dataId);
@@ -61,6 +60,7 @@ const {
     <template v-if="isNonEmpty(targetComponentIds)">
       <BlocksOptions
         v-if="componentType === 'Block'"
+        :viewer-id="viewerId"
         :modelId="modelId"
         :blockGeodeId="componentId"
         :targetBlockGeodeIds="targetComponentIds"
@@ -69,6 +69,7 @@ const {
       />
       <SurfacesOptions
         v-else-if="componentType === 'Surface'"
+        :viewer-id="viewerId"
         :modelId="modelId"
         :surfaceId="componentId"
         :targetSurfaceIds="targetComponentIds"
@@ -77,6 +78,7 @@ const {
       />
       <LinesOptions
         v-else-if="componentType === 'Line'"
+        :viewer-id="viewerId"
         :modelId="modelId"
         :lineId="componentId"
         :targetLineIds="targetComponentIds"
@@ -85,6 +87,7 @@ const {
       />
       <CornersOptions
         v-else-if="componentType === 'Corner'"
+        :viewer-id="viewerId"
         :modelId="modelId"
         :cornerId="componentId"
         :targetCornerIds="targetComponentIds"

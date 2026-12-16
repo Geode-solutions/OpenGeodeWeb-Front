@@ -6,6 +6,7 @@ import type { DataName } from "@ogw_front/types/data";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { Title } from "@ogw_front/types/ui";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
 import { middleTruncate } from "@ogw_front/utils/string";
 import { useCopyToClipboard } from "@ogw_front/composables/copy_to_clipboard";
@@ -13,7 +14,6 @@ import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useLiveDataItem } from "@ogw_front/composables/live_data_item";
 import { useMenuStore } from "@ogw_front/stores/menu";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // The component of a model the context menu is opened on, as the info card shows it
 interface MeshComponentInfo {
@@ -23,11 +23,12 @@ interface MeshComponentInfo {
 }
 
 interface Props {
+  viewerId: ViewerId;
   show: boolean;
   // oxlint-disable-next-line @typescript-eslint/no-explicit-any
   metaData: Record<string, any>;
 }
-const { show, metaData } = defineProps<Props>();
+const { viewerId, show, metaData } = defineProps<Props>();
 
 interface Emits {
   "update:show": [show: boolean];
@@ -138,7 +139,6 @@ function formatId(id: DataId | ModelComponentId | undefined): string {
 const formattedId = computed<string>(() => formatId(metaData.data_id));
 
 const crsStore = useCrsStore();
-const viewerId = useViewerId();
 // A model component shares the model CRS: the CRS row is only shown for a data
 const isData = computed<boolean>(
   () => metaData.data_id !== undefined && metaData.modelId === undefined,

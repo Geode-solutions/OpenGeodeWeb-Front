@@ -4,15 +4,20 @@ import HybridViewerTooltip from "@ogw_front/components/HybridViewerTooltip.vue";
 import type { Milliseconds } from "@ogw_front/types/time";
 import OrientationOverlay from "@ogw_front/components/Viewer/OrientationOverlay.vue";
 import ViewToolbar from "@ogw_front/components/ViewToolbar.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ZoomBoxOverlay from "@ogw_front/components/ZoomBoxOverlay.vue";
 
 import { useDataStore } from "@ogw_front/stores/data";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMenuStore } from "@ogw_front/stores/menu";
 import { useQuickColormap } from "@ogw_front/composables/use_quick_colormap";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
+
+interface Props {
+  viewerId: ViewerId;
+}
+const { viewerId } = defineProps<Props>();
 
 const DEFAULT_ELEMENT_HEIGHT = 100;
 
@@ -22,7 +27,6 @@ interface Emits {
 const emit = defineEmits<Emits>();
 
 const container = useTemplateRef("viewer");
-const viewerId = useViewerId();
 const hybridViewerStore = useHybridViewerStore(viewerId);
 const viewerStore = useViewerStore();
 const menuStore = useMenuStore();
@@ -129,16 +133,21 @@ async function handleClick(event: PointerEvent): Promise<void> {
       <ColormapQuickPicker
         :key="quickColormap.data_id"
         v-model:show="quickColormap.show"
+        :viewer-id="viewerId"
         :x="quickColormap.x"
         :y="quickColormap.y"
         :data-id="quickColormap.data_id"
         :block-ids="quickColormap.block_ids"
       />
-      <ZoomBoxOverlay v-if="hybridViewerStore.is_zoom_box_active" />
-      <ViewToolbar />
-      <OrientationOverlay />
+      <ZoomBoxOverlay v-if="hybridViewerStore.is_zoom_box_active" :viewer-id="viewerId" />
+      <ViewToolbar :viewer-id="viewerId" />
+      <OrientationOverlay :viewer-id="viewerId" />
       <slot name="ui"></slot>
-      <HybridViewerTooltip :container-width="elementWidth" :container-height="elementHeight" />
+      <HybridViewerTooltip
+        :viewer-id="viewerId"
+        :container-width="elementWidth"
+        :container-height="elementHeight"
+      />
       <v-col
         class="pa-0"
         ref="viewer"

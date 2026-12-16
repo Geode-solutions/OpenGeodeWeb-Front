@@ -1,5 +1,5 @@
 // Local imports
-import { setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
+import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CameraOrientationDial from "@ogw_front/components/CameraOrientationDial.vue";
 // Third party imports
 import type { VueWrapper } from "@vue/test-utils";
@@ -38,8 +38,8 @@ async function mountCompassDial(): Promise<VueWrapper> {
     view_up: [0, 0, 1],
   });
   const wrapper = await mountSuspended(CameraOrientationDial, {
-    props: { orientations: cameraOrientations("compass") },
-    global: { provide: viewerProvide, plugins: [vuetify, pinia] },
+    props: { viewerId: "viewer_1", orientations: cameraOrientations("compass") },
+    global: { plugins: [vuetify, pinia] },
   });
   return wrapper;
 }

@@ -8,10 +8,10 @@ import type { AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { PhysicalPropertyNode } from "@ogw_front/utils/physical_properties_tree";
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/remote/attribute_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useColorMapResolver } from "@ogw_front/composables/attribute_selector";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // The coloring a component goes back to when the property coloring is removed
 const CONSTANT_COLORING: ColoringType = "constant";
@@ -98,11 +98,13 @@ function coloringMethods(
 
 // Colors the components carrying a physical property by its attribute, through the same style
 // Store methods as the coloring options, e.g. "setModelBlocksRemotePolyhedronAttribute"
-export function usePhysicalPropertyColoring(modelId: ModelId): {
+export function usePhysicalPropertyColoring(
+  viewerId: ViewerId,
+  modelId: ModelId,
+): {
   isColoredBy: (node: PhysicalPropertyNode) => boolean;
   toggleColoring: (node: PhysicalPropertyNode) => Promise<void>;
 } {
-  const viewerId = useViewerId();
   const dataStyleStore = useDataStyleStore(viewerId);
   const hybridViewerStore = useHybridViewerStore(viewerId);
   const defaultColorMapFor = useColorMapResolver(() => modelId);

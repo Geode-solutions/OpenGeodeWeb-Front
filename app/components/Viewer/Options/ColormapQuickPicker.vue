@@ -11,17 +11,19 @@ import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import TimeStepSlider from "@ogw_front/components/Viewer/Options/TimeStepSlider.vue";
 
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getPresetsWithCurrentAtTop } from "@ogw_front/utils/colormap";
 import { useGlobalAttributeStyle } from "@ogw_front/composables/global_attribute_style";
 import { useModelAttributeStyle } from "@ogw_front/composables/model_attribute_style";
 
 interface Props {
+  viewerId: ViewerId;
   dataId: DataId | undefined;
   blockIds: BlockIds | undefined;
   x: Coordinate;
   y: Coordinate;
 }
-const { dataId, blockIds, x, y } = defineProps<Props>();
+const { viewerId, dataId, blockIds, x, y } = defineProps<Props>();
 
 const show = defineModel<boolean>("show", { default: false });
 
@@ -30,9 +32,10 @@ function useAttributeStyle():
   | ReturnType<typeof useGlobalAttributeStyle>
   | ReturnType<typeof useModelAttributeStyle> {
   if (blockIds === undefined) {
-    return useGlobalAttributeStyle(dataIdRef);
+    return useGlobalAttributeStyle(viewerId, dataIdRef);
   }
   return useModelAttributeStyle(
+    viewerId,
     dataIdRef,
     computed<BlockIds>(() => blockIds),
   );
@@ -47,7 +50,7 @@ const {
   currentTimeSteps,
   currentTimeStep,
   loadTimeSteps,
-} = useAttributeStyle();
+} = useAttributeStyle(viewerId);
 
 watch(show, async (isShown) => {
   if (isShown) {

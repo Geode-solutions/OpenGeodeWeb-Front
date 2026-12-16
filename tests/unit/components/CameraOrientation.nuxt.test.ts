@@ -3,8 +3,8 @@ import { describe, expect, test, vi } from "vitest";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
-import { viewerProvide, vuetify } from "@ogw_tests/utils";
 import CameraOrientation from "@ogw_front/components/CameraOrientation.vue";
+import { vuetify } from "@ogw_tests/utils";
 
 vi.mock(import("@kitware/vtk.js/Rendering/Misc/GenericRenderWindow"), async (importOriginal) => {
   const actual = await importOriginal();
@@ -30,8 +30,8 @@ vi.setConfig({ testTimeout: 10_000 });
 describe("camera orientation panel", () => {
   test("the opposite view button next to close asks for the opposite view", async () => {
     const wrapper = await mountSuspended(CameraOrientation, {
-      global: { provide: viewerProvide, plugins: [vuetify] },
-      props: { panel: true, show: true },
+      global: { plugins: [vuetify] },
+      props: { viewerId: "viewer_1", panel: true, show: true },
     });
 
     const button = wrapper.get('[data-testid="toolPanelActionButton"]');

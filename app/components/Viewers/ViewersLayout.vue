@@ -101,7 +101,7 @@ onBeforeUnmount(() => {
       >
         <!-- Each viewer shows its UI and its own right-click menu, unless the app gives its own UI -->
         <template #ui="slotProps">
-          <slot name="ui" v-bind="slotProps"><ViewerHostUi /></slot>
+          <slot name="ui" v-bind="slotProps"><ViewerHostUi :viewer-id="viewer.id" /></slot>
         </template>
       </ViewerView>
       <div

@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { nextTick } from "vue";
 
 // Local imports
-import { setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
+import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import Layout from "@ogw_front/components/Viewer/ObjectTree/Layout.vue";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { moveMouse } from "@ogw_tests/unit/helpers/object_tree";
@@ -23,11 +23,10 @@ describe("object tree layout resize", () => {
     treeviewStore.displayAdditionalTree("b", "cube", "BRep");
     const wrapper = await mountSuspended(Layout, {
       global: {
-        provide: viewerProvide,
         plugins: [vuetify, pinia],
         stubs: { GlobalObjects: true, ModelTree: true },
       },
-      props: { containerWidth: CONTAINER_WIDTH },
+      props: { viewerId: "viewer_1", containerWidth: CONTAINER_WIDTH },
     });
     await wrapper.find(".total-resizer").trigger("mousedown", { clientX: START_X });
     moveMouse(BELOW_THRESHOLD_X);
@@ -48,11 +47,10 @@ describe("object tree layout resize", () => {
     const { panelWidth, additionalPanelWidth } = treeviewStore;
     const wrapper = await mountSuspended(Layout, {
       global: {
-        provide: viewerProvide,
         plugins: [vuetify, pinia],
         stubs: { GlobalObjects: true, ModelTree: true },
       },
-      props: { containerWidth: 0 },
+      props: { viewerId: "viewer_1", containerWidth: 0 },
     });
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     await nextTick();

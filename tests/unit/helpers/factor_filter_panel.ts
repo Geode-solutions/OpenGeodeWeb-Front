@@ -5,9 +5,9 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { reactive } from "vue";
 
 // Local imports
-import { viewerProvide, vuetify } from "@ogw_tests/utils";
 import FactorFilterPanel from "@ogw_front/components/FactorFilterPanel.vue";
 import type { FactorFilterState } from "@ogw_internal/stores/hybrid_viewer/filters_state";
+import { vuetify } from "@ogw_tests/utils";
 
 const DEFAULT_VALUE = 0.5;
 const NEUTRAL_VALUE = 0;
@@ -38,11 +38,11 @@ async function mountOpenedPanel(
   filter: FactorFilterState,
 ): Promise<VueWrapper> {
   const wrapper = await mountSuspended(FactorFilterPanel, {
-    global: { provide: viewerProvide, plugins: [vuetify] },
+    global: { plugins: [vuetify] },
     props: {
+      viewerId: "viewer_1",
       show: false,
       title: "Exploded View",
-      label: "Explode Factor",
       testIdPrefix: "explode",
       filter,
       applyFactor,

@@ -5,7 +5,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
 import { LAMBERT, UTM } from "@ogw_tests/unit/helpers/crs";
-import { setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
+import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import ItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
 import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { useCrsStore } from "@ogw_front/stores/crs";
@@ -37,11 +37,10 @@ async function mountItemLabelRow(id: string, showCrs = true): Promise<VueWrapper
   useCrsStore();
   const wrapper = await mountSuspended(ItemLabel, {
     global: {
-      provide: viewerProvide,
       plugins: [vuetify, pinia],
       stubs: { VTooltip: VTooltipStub },
     },
-    props: { item: leaf({ id, title: id }), isLeaf: true, showCrs },
+    props: { viewerId: "viewer_1", item: leaf({ id, title: id }), isLeaf: true, showCrs },
   });
   return wrapper;
 }

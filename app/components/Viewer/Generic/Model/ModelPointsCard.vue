@@ -7,6 +7,7 @@ import type {
 import ModelCardTabs from "./ModelCardTabs.vue";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import ViewerGenericModelComponentPointsOptions from "@ogw_front/components/Viewer/Generic/Model/ComponentPointsOptions.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { isNonEmpty } from "@ogw_front/utils/arrays";
@@ -16,7 +17,6 @@ import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelMenuContext } from "@ogw_front/composables/model_menu_context";
 import { useModelTabs } from "@ogw_front/composables/model_tabs";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 // Corners have no points options: their points are the corners themselves
 
@@ -34,15 +34,15 @@ function isPointsComponentType(
 }
 
 interface Props {
+  viewerId: ViewerId;
   dataId: ModelId;
 }
-const { dataId } = defineProps<Props>();
+const { viewerId, dataId } = defineProps<Props>();
 
 const dataStore = useDataStore();
-const viewerId = useViewerId();
 const dataStyleStore = useDataStyleStore(viewerId);
 const hybridViewerStore = useHybridViewerStore(viewerId);
-const { applyBatchStyle } = useBatchStyle();
+const { applyBatchStyle } = useBatchStyle(viewerId);
 
 const { modelId, componentId, componentType, collections, targetComponentIds } =
   useModelMenuContext(() => dataId);
@@ -119,6 +119,7 @@ const { tabs, activeTab } = useModelTabs({
       data-testid="modelPointsComponentsOptions"
     >
       <ViewerGenericModelComponentPointsOptions
+        :viewer-id="viewerId"
         :modelId="modelId"
         :targets="allComponentsTargets"
       />
@@ -130,6 +131,7 @@ const { tabs, activeTab } = useModelTabs({
       data-testid="modelPointsComponentTypeOptions"
     >
       <ViewerGenericModelComponentPointsOptions
+        :viewer-id="viewerId"
         :modelId="modelId"
         :targets="typeTargets"
         :referenceComponentId="typeReferenceId"
@@ -142,6 +144,7 @@ const { tabs, activeTab } = useModelTabs({
       data-testid="modelPointsComponentOptions"
     >
       <ViewerGenericModelComponentPointsOptions
+        :viewer-id="viewerId"
         :modelId="modelId"
         :targets="componentTargets"
         :referenceComponentId="componentId"

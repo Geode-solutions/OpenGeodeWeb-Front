@@ -9,15 +9,19 @@ import Ruler from "@ogw_front/components/Ruler.vue";
 import Screenshot from "@ogw_front/components/Screenshot.vue";
 import ShrinkFilter from "@ogw_front/components/ShrinkFilter.vue";
 import ThresholdFilter from "@ogw_front/components/ThresholdFilter.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ZScaling from "@ogw_front/components/ZScaling.vue";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewToolbarOptions } from "@ogw_front/composables/view_toolbar_options";
 import { useViewToolbarTools } from "@ogw_front/composables/view_toolbar_tools";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
-const viewerId = useViewerId();
+interface Props {
+  viewerId: ViewerId;
+}
+const { viewerId } = defineProps<Props>();
+
 const hybridViewerStore = useHybridViewerStore(viewerId);
-const tools = useViewToolbarTools();
+const tools = useViewToolbarTools(viewerId);
 const {
   showScreenshot,
   showCameraManager,
@@ -31,7 +35,7 @@ const {
 } = tools;
 const zScale = ref(hybridViewerStore.zScale);
 const openSubMenus = ref<Record<string, boolean>>({});
-const camera_options = useViewToolbarOptions(tools);
+const camera_options = useViewToolbarOptions(viewerId, tools);
 // The toolbar scrolls without a scrollbar when the viewer is too short: its cut edges fade instead
 const toolbar = useTemplateRef<{ $el: HTMLElement }>("toolbar");
 const { arrivedState, measure } = useScroll(() => toolbar.value?.$el);
@@ -161,12 +165,21 @@ onKeyStroke("Escape", () => {
   </div>
   <CameraOrientation
     v-model:show="showCameraOrientation"
+    :viewer-id="viewerId"
     panel
     @select="hybridViewerStore.setCameraOrientation"
     @opposite="hybridViewerStore.flipView"
   />
-  <Screenshot v-model="showScreenshot" :escapeFunction="() => (showScreenshot = false)" />
-  <CameraManager :showDialog="showCameraManager" @close="showCameraManager = false" />
+  <Screenshot
+    v-model="showScreenshot"
+    :viewer-id="viewerId"
+    :escapeFunction="() => (showScreenshot = false)"
+  />
+  <CameraManager
+    :viewer-id="viewerId"
+    :showDialog="showCameraManager"
+    @close="showCameraManager = false"
+  />
   <ZScaling
     v-model:show="showZScaling"
     v-model="zScale"
@@ -176,21 +189,29 @@ onKeyStroke("Escape", () => {
   />
   <ClippingPlanes
     v-model:show="showClippingPlanes"
+    :viewer-id="viewerId"
     :escapeFunction="() => (showClippingPlanes = false)"
   />
   <ShrinkFilter
     v-model:show="showShrinkFilter"
+    :viewer-id="viewerId"
     :escapeFunction="() => (showShrinkFilter = false)"
   />
   <ExplodeFilter
     v-model:show="showExplodeFilter"
+    :viewer-id="viewerId"
     :escapeFunction="() => (showExplodeFilter = false)"
   />
   <ThresholdFilter
     v-model:show="showThresholdFilter"
+    :viewer-id="viewerId"
     :escapeFunction="() => (showThresholdFilter = false)"
   />
-  <Ruler v-model:show="showRuler" :escapeFunction="() => (showRuler = false)" />
+  <Ruler
+    v-model:show="showRuler"
+    :viewer-id="viewerId"
+    :escapeFunction="() => (showRuler = false)"
+  />
 </template>
 
 <style module>

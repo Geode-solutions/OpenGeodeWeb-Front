@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import type { Coordinates } from "@ogw_front/types/geometry";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
+  viewerId: ViewerId;
   escapeFunction: () => void;
 }
-const { escapeFunction } = defineProps<Props>();
+const { viewerId, escapeFunction } = defineProps<Props>();
 
 const show = defineModel<boolean>("show", { default: false });
-const viewerId = useViewerId();
 const hybridViewerStore = useHybridViewerStore(viewerId);
 
 const localPoint1 = ref<Coordinates>([0, 0, 0]);

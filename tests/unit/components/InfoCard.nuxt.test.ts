@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { mockAs, setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
+import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import InfoCard from "@ogw_front/components/Viewer/ContextMenu/InfoCard.vue";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { ref } from "vue";
@@ -23,8 +23,12 @@ describe("info card crs", () => {
     const crsStore = useCrsStore();
     crsStore.enableCrsEdit();
     const wrapper = await mountSuspended(InfoCard, {
-      global: { provide: viewerProvide, plugins: [vuetify, pinia] },
-      props: { show: true, metaData: { data_id: "data-1", name: "cube", crs: LAMBERT } },
+      global: { plugins: [vuetify, pinia] },
+      props: {
+        viewerId: "viewer_1",
+        show: true,
+        metaData: { data_id: "data-1", name: "cube", crs: LAMBERT },
+      },
     });
 
     // The card is narrow: the code alone, the full name is in the tooltip
@@ -42,8 +46,8 @@ describe("info card crs", () => {
 
   test("hides the edit button when the host app cannot edit", async () => {
     const wrapper = await mountSuspended(InfoCard, {
-      global: { provide: viewerProvide, plugins: [vuetify, pinia] },
-      props: { show: true, metaData: { data_id: "data-2", name: "cube" } },
+      global: { plugins: [vuetify, pinia] },
+      props: { viewerId: "viewer_1", show: true, metaData: { data_id: "data-2", name: "cube" } },
     });
 
     expect(wrapper.get('[data-testid="infoCrsValue"]').text()).toBe("None");
@@ -52,8 +56,8 @@ describe("info card crs", () => {
 
   test("has no crs row for a model component", async () => {
     const wrapper = await mountSuspended(InfoCard, {
-      global: { provide: viewerProvide, plugins: [vuetify, pinia] },
-      props: { show: true, metaData: { modelId: "model-1", name: "Block" } },
+      global: { plugins: [vuetify, pinia] },
+      props: { viewerId: "viewer_1", show: true, metaData: { modelId: "model-1", name: "Block" } },
     });
 
     expect(wrapper.find('[data-testid="infoCrsValue"]').exists()).toBe(false);
@@ -65,8 +69,12 @@ describe("info card crs", () => {
       vi.fn<() => unknown>().mockReturnValue(ref({ data_id: "data-3", crs: UTM })),
     );
     const wrapper = await mountSuspended(InfoCard, {
-      global: { provide: viewerProvide, plugins: [vuetify, pinia] },
-      props: { show: true, metaData: { data_id: "data-3", name: "cube", crs: LAMBERT } },
+      global: { plugins: [vuetify, pinia] },
+      props: {
+        viewerId: "viewer_1",
+        show: true,
+        metaData: { data_id: "data-3", name: "cube", crs: LAMBERT },
+      },
     });
 
     expect(wrapper.get('[data-testid="infoCrsValue"]').text()).toBe("EPSG:32631");

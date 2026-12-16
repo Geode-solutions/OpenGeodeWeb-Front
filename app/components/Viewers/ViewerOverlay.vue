@@ -1,10 +1,14 @@
 <script setup lang="ts">
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { computed } from "vue";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
+interface Props {
+  viewerId: ViewerId;
+}
+const { viewerId } = defineProps<Props>();
+
 const viewersStore = useViewersStore();
-const viewerId = useViewerId();
 
 const viewer = computed(() => viewersStore.viewers.find((record) => record.id === viewerId));
 // The name tells the viewers apart, so it only shows next to another viewer

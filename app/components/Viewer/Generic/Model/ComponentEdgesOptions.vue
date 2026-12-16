@@ -13,22 +13,22 @@ import type {
   ModelEdgesTarget,
 } from "@ogw_front/types/props/viewer/generic_model";
 import { type NonEmptyArray, isNonEmpty } from "@ogw_front/utils/arrays";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
 import ViewerOptionsWidthSlider from "@ogw_front/components/Viewer/Options/Sliders/Width.vue";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
+  viewerId: ViewerId;
   modelId: ModelId;
   targets: ModelEdgesTarget[];
   referenceComponentId?: ModelComponentId;
 }
-const { modelId, targets, referenceComponentId = undefined } = defineProps<Props>();
+const { viewerId, modelId, targets, referenceComponentId = undefined } = defineProps<Props>();
 
-const viewerId = useViewerId();
 const dataStyleStore = useDataStyleStore(viewerId);
 const hybridViewerStore = useHybridViewerStore(viewerId);
 

@@ -5,8 +5,6 @@ import * as directives from "vuetify/directives";
 // Local imports
 import { type NonEmptyArray, isNonEmpty } from "@ogw_front/utils/arrays";
 import type { HTTPMethod } from "h3";
-import { VIEWER_ID_KEY } from "@ogw_front/composables/viewer_id";
-import { createApp } from "vue";
 import { createTestingPinia } from "@pinia/testing";
 import { createVuetify } from "vuetify";
 import { phosphorIconOptions } from "@ogw_front/utils/phosphor_icons";
@@ -14,16 +12,6 @@ import { setActivePinia } from "pinia";
 import { vi } from "vitest";
 
 const vuetify = createVuetify({ components, directives, icons: phosphorIconOptions() });
-
-// What a ViewerView provides to its children: the components mounted alone take it from here
-const viewerProvide = { [VIEWER_ID_KEY]: "viewer_1" };
-
-// Runs a composable the way a component under a ViewerView would
-function runInViewer<Result>(composable: () => Result): Result {
-  const app = createApp({});
-  app.provide(VIEWER_ID_KEY, "viewer_1");
-  return app.runWithContext(composable);
-}
 
 function setupActivePinia(): ReturnType<typeof createTestingPinia> {
   const pinia = createTestingPinia({
@@ -87,13 +75,4 @@ function mockAs<TTarget>(mock: unknown): TTarget {
   return mock as TTarget;
 }
 
-export {
-  runInViewer,
-  viewerProvide,
-  setupActivePinia,
-  vuetify,
-  toHTTPMethod,
-  assertDefined,
-  assertNonEmpty,
-  mockAs,
-};
+export { setupActivePinia, vuetify, toHTTPMethod, assertDefined, assertNonEmpty, mockAs };

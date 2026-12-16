@@ -6,8 +6,8 @@ import {
   rulerOption,
 } from "@ogw_front/composables/view_toolbar_tool_options";
 import type { ViewToolbarTools } from "@ogw_front/composables/view_toolbar_tools";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 type HybridViewerStore = ReturnType<typeof useHybridViewerStore>;
 
@@ -89,8 +89,10 @@ function gridScaleOption(hybridViewerStore: HybridViewerStore): CameraOptionActi
 }
 
 // The buttons of the view toolbar
-function useViewToolbarOptions(tools: ViewToolbarTools): ComputedRef<CameraOptionAction[]> {
-  const viewerId = useViewerId();
+function useViewToolbarOptions(
+  viewerId: ViewerId,
+  tools: ViewToolbarTools,
+): ComputedRef<CameraOptionAction[]> {
   const hybridViewerStore = useHybridViewerStore(viewerId);
 
   return computed<CameraOptionAction[]>(() => [

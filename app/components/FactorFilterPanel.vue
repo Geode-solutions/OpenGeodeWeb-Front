@@ -1,22 +1,22 @@
 <script setup lang="ts">
-import type { DisplayText, FilterFactor, Label, TestId, Title } from "@ogw_front/types/ui";
+import type { DisplayText, FilterFactor, TestId, Title } from "@ogw_front/types/ui";
 import type {
   FactorFilterState,
   FactorRange,
 } from "@ogw_internal/stores/hybrid_viewer/filters_state";
 import type { DatasetOption } from "@ogw_front/types/props/components_tools";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDebounceFn } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { viewerItems } from "@ogw_front/composables/viewer_items";
 
 const DEBOUNCE_DELAY = 100;
 
 interface Props {
+  viewerId: ViewerId;
   title: Title;
-  label: Label;
   testIdPrefix: TestId;
   // The state of the tool in the viewer, and what sends it to the viewer
   filter: FactorFilterState;
@@ -26,8 +26,8 @@ interface Props {
   escapeFunction: () => void;
 }
 const {
+  viewerId,
   title,
-  label,
   testIdPrefix,
   filter,
   applyFactor,
@@ -41,7 +41,6 @@ const capitalizedPrefix = computed<TestId>(
 );
 const show = defineModel<boolean>("show", { default: false });
 const dataStore = useDataStore();
-const viewerId = useViewerId();
 const hybridViewerStore = useHybridViewerStore(viewerId);
 const { targetAllVisible, selectedDatasetIds, factor } = toRefs(filter);
 
@@ -142,7 +141,7 @@ watch(
       <v-divider class="my-3" />
 
       <div class="d-flex align-center justify-space-between mb-1">
-        <span class="text-caption font-weight-bold">{{ label }}</span>
+        <span class="text-caption font-weight-bold">{{ capitalizedPrefix }} Factor</span>
         <span class="text-caption text-primary font-weight-bold">
           {{ formatValue(factor) }}
         </span>

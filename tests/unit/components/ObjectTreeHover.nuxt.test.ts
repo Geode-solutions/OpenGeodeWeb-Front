@@ -2,7 +2,7 @@
 import { describe, expect, test, vi } from "vitest";
 
 // Local imports
-import { setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
+import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
 import GlobalObjects from "@ogw_front/components/Viewer/ObjectTree/Views/GlobalObjects.vue";
 import ModelTree from "@ogw_front/components/Viewer/ObjectTree/Views/ModelTree.vue";
@@ -47,11 +47,10 @@ describe("object tree hover highlight", () => {
   test.each(cases)("$name forwards the immediate flag", async ({ component, props, item }) => {
     const wrapper = await mountSuspended(component, {
       global: {
-        provide: viewerProvide,
         plugins: [vuetify, pinia],
         stubs: { CommonTreeView: true },
       },
-      props,
+      props: { viewerId: "viewer_1", ...props },
     });
     const tree = wrapper.findComponent(CommonTreeView);
 
@@ -84,8 +83,8 @@ describe("global objects hover of an image", () => {
     "a %s is not highlighted",
     async (geode_object_type) => {
       const wrapper = await mountSuspended(GlobalObjects, {
+        props: { viewerId: "viewer_1" },
         global: {
-          provide: viewerProvide,
           plugins: [vuetify, pinia],
           stubs: { CommonTreeView: true },
         },

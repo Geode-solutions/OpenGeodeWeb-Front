@@ -4,24 +4,24 @@ import type { ColoringCapabilities } from "@ogw_front/types/props/viewer/options
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { Texture } from "@ogw_front/types/texture";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
 import { useBatchAttributeStyle } from "@ogw_front/composables/batch_attribute_style";
 import { useBatchStyle } from "@ogw_front/composables/batch_style";
 import { useBatchStyleModel } from "@ogw_front/composables/batch_style_model";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
-
-const viewerId = useViewerId();
-const dataStyleStore = useDataStyleStore(viewerId);
-const hybridViewerStore = useHybridViewerStore(viewerId);
-const { applyBatchStyle } = useBatchStyle();
 
 interface Props {
+  viewerId: ViewerId;
   dataId: MeshId;
   capabilities: ColoringCapabilities;
 }
-const { dataId, capabilities } = defineProps<Props>();
+const { viewerId, dataId, capabilities } = defineProps<Props>();
+
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
+const { applyBatchStyle } = useBatchStyle(viewerId);
 
 const coloringStyleKey = computed<ColoringType>({
   get: () => dataStyleStore.meshPolygonsRemoteActiveColoring(dataId),
@@ -33,22 +33,25 @@ const coloringStyleKey = computed<ColoringType>({
   },
 });
 const color = useBatchStyleModel<ColorRGBA>(
+  viewerId,
   () => dataId,
   (meshId) => dataStyleStore.meshPolygonsRemoteColor(meshId) as ColorRGBA | undefined,
   (meshId, value) => dataStyleStore.setMeshPolygonsRemoteColor(meshId, value),
 );
 const opacity = useBatchStyleModel<Opacity>(
+  viewerId,
   () => dataId,
   (meshId) => dataStyleStore.meshPolygonsRemoteOpacity(meshId),
   (meshId, value) => dataStyleStore.setMeshPolygonsRemoteOpacity(meshId, value),
 );
 const textures = useBatchStyleModel<Texture[]>(
+  viewerId,
   () => dataId,
   (meshId) => dataStyleStore.meshPolygonsRemoteTextures(meshId) as Texture[] | undefined,
   (meshId, value) => dataStyleStore.setMeshPolygonsRemoteTextures(meshId, value),
 );
 
-const vertexAttribute = useBatchAttributeStyle(() => dataId, {
+const vertexAttribute = useBatchAttributeStyle(viewerId, () => dataId, {
   name: dataStyleStore.meshPolygonsRemoteVertexAttributeName,
   setName: dataStyleStore.setMeshPolygonsRemoteVertexAttributeName,
   timeStep: dataStyleStore.meshPolygonsRemoteVertexAttributeTimeStep,
@@ -62,7 +65,7 @@ const vertexAttribute = useBatchAttributeStyle(() => dataId, {
   noDataColor: dataStyleStore.meshPolygonsRemoteVertexAttributeNoDataColor,
   setNoDataColor: dataStyleStore.setMeshPolygonsRemoteVertexAttributeNoDataColor,
 });
-const polygonAttribute = useBatchAttributeStyle(() => dataId, {
+const polygonAttribute = useBatchAttributeStyle(viewerId, () => dataId, {
   name: dataStyleStore.meshPolygonsRemotePolygonAttributeName,
   setName: dataStyleStore.setMeshPolygonsRemotePolygonAttributeName,
   timeStep: dataStyleStore.meshPolygonsRemotePolygonAttributeTimeStep,

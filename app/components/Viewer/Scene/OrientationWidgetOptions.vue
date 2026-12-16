@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import type { MenuItemIndex } from "@ogw_front/types/ui";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { ViewerOrientationWidget } from "@ogw_internal/stores/data_style/remote/types";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
+  viewerId: ViewerId;
   index: MenuItemIndex;
 }
-const { index } = defineProps<Props>();
+const { viewerId, index } = defineProps<Props>();
 
-const viewerId = useViewerId();
 const dataStyleStore = useDataStyleStore(viewerId);
 const hybridViewerStore = useHybridViewerStore(viewerId);
 
@@ -27,6 +27,7 @@ const orientationWidget = computed<ViewerOrientationWidget>({
 <template>
   <ViewerContextMenuItem
     data-testid="sceneOrientationWidgetMenu"
+    :viewer-id="viewerId"
     :index="index"
     tooltip="Orientation widget"
     btnIcon="ph-compass"

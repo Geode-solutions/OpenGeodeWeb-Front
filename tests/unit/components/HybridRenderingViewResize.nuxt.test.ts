@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
-import { mockAs, viewerProvide, vuetify } from "@ogw_tests/utils";
+import { mockAs, vuetify } from "@ogw_tests/utils";
 import HybridRenderingView from "@ogw_front/components/HybridRenderingView.vue";
 import { flushPromises } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
@@ -57,9 +57,9 @@ describe("hybrid rendering view resize", () => {
 
   test("a viewer resizes its remote view with its own panel when another viewer is added", async () => {
     await mountSuspended(HybridRenderingView, {
+      props: { viewerId: "viewer_1" },
       global: {
         plugins: [vuetify],
-        provide: viewerProvide,
         stubs: {
           ClientOnly: false,
           ColormapQuickPicker: true,

@@ -13,9 +13,9 @@ import {
 } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ValidAttributeRange } from "@ogw_front/types/attribute";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 type RangesPerData = ReadonlyMap<DataId, ValidAttributeRange>;
 
@@ -64,8 +64,7 @@ async function applyActionOn(
   );
 }
 
-function useBatchStyle(): { applyBatchStyle: typeof applyBatchStyle } {
-  const viewerId = useViewerId();
+function useBatchStyle(viewerId: ViewerId): { applyBatchStyle: typeof applyBatchStyle } {
   const treeviewStore = useTreeviewStore(viewerId);
   const dataStore = useDataStore();
   const group = injectBatchGroup();

@@ -27,6 +27,7 @@ import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import ObjectTreeControls from "@ogw_front/components/Viewer/ObjectTree/Base/Controls.vue";
 import ObjectTreeItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
@@ -34,8 +35,12 @@ import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useTreeFilter } from "@ogw_front/composables/tree_filter";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { useViewersStore } from "@ogw_front/stores/viewers";
+
+interface Props {
+  viewerId: ViewerId;
+}
+const { viewerId } = defineProps<Props>();
 
 // A row of the objects tree: a data, a group of data by type or a basemap
 
@@ -47,14 +52,13 @@ interface GlobalObjectsTreeItem extends Partial<GeodeObjectTyped>, Partial<Viewe
   loading?: boolean;
 }
 
-const viewerId = useViewerId();
 const treeviewStore = useTreeviewStore(viewerId);
 const viewersStore = useViewersStore();
 const dataStore = useDataStore();
 const dataStyleStore = useDataStyleStore(viewerId);
 const hybridViewerStore = useHybridViewerStore(viewerId);
 const basemapStore = useBasemapStore();
-const { onHoverEnter, onHoverLeave } = useHoverhighlight();
+const { onHoverEnter, onHoverLeave } = useHoverhighlight(viewerId);
 
 interface Emits {
   "show-menu": [payload: TreeMenuPayload];
@@ -274,6 +278,7 @@ function expandAll(): void {
     >
       <template #title="{ item, isLeaf }">
         <ObjectTreeItemLabel
+          :viewer-id="viewerId"
           :item="item as unknown as DisplayItem"
           :is-leaf="isLeaf"
           :show-crs="isLeaf && !isBasemapId(item.id as string)"
@@ -320,6 +325,7 @@ function expandAll(): void {
           <ViewerObjectTreeBasePhysicalPropertiesButton
             v-if="isModel(item as unknown as GlobalObjectsTreeItem)"
             :key="item.id as string"
+            :viewer-id="viewerId"
             :model="item as unknown as GlobalObjectsTreeItem"
           />
         </template>

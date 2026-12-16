@@ -1,7 +1,6 @@
 // Third party imports
 import { describe, expect, test, vi } from "vitest";
 import { flushPromises } from "@vue/test-utils";
-import { runInViewer } from "@ogw_tests/utils";
 
 // Local imports
 import { useModelAttributeStyle } from "@ogw_front/composables/model_attribute_style";
@@ -40,8 +39,10 @@ vi.mock(import("@ogw_front/stores/back") as Promise<unknown>, () => ({
 
 describe("model attribute style", () => {
   test("applies the colormap to the model blocks of the picked scalar bar", async () => {
-    const { currentColormap, applyGlobalColormap } = runInViewer(() =>
-      useModelAttributeStyle(ref(MODEL_ID), ref([COMPONENT_BLOCK_ID])),
+    const { currentColormap, applyGlobalColormap } = useModelAttributeStyle(
+      "viewer_1",
+      ref(MODEL_ID),
+      ref([COMPONENT_BLOCK_ID]),
     );
     await flushPromises();
 

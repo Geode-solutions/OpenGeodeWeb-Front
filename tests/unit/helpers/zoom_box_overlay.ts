@@ -5,9 +5,9 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { nextTick } from "vue";
 
 // Local imports
-import { viewerProvide, vuetify } from "@ogw_tests/utils";
 import ZoomBoxOverlay from "@ogw_front/components/ZoomBoxOverlay.vue";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { vuetify } from "@ogw_tests/utils";
 
 const WIDTH = 200;
 const HEIGHT = 100;
@@ -34,7 +34,8 @@ async function mountOverlay(): Promise<MockInstance> {
   const zoomToBox = vi.spyOn(useHybridViewerStore("viewer_1"), "zoomToBox").mockResolvedValue();
   await mountSuspended(ZoomBoxOverlay, {
     attachTo: document.body,
-    global: { provide: viewerProvide, plugins: [vuetify] },
+    props: { viewerId: "viewer_1" },
+    global: { plugins: [vuetify] },
   });
   return zoomToBox;
 }

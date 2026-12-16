@@ -12,21 +12,21 @@ import FetchingData from "@ogw_front/components/FetchingData.vue";
 import type { ModelComponentMenuPayload } from "@ogw_front/utils/treeview";
 import ObjectTreeControls from "@ogw_front/components/Viewer/ObjectTree/Base/Controls.vue";
 import ObjectTreeItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelTree } from "@ogw_front/composables/model_tree";
 import { useTreeFilter } from "@ogw_front/composables/tree_filter";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 interface Props {
+  viewerId: ViewerId;
   id: ModelId;
 }
-const { id } = defineProps<Props>();
+const { viewerId, id } = defineProps<Props>();
 
-const { onHoverEnter, onHoverLeave } = useHoverhighlight();
-const viewerId = useViewerId();
+const { onHoverEnter, onHoverLeave } = useHoverhighlight(viewerId);
 const hybridViewerStore = useHybridViewerStore(viewerId);
 interface Emits {
   "show-menu": [payload: ModelComponentMenuPayload];
@@ -44,7 +44,7 @@ const {
   withRelations,
   selection: visibleComponents,
   updateVisibility,
-} = useModelTree(id);
+} = useModelTree(viewerId, id);
 
 const currentView = computed(() => treeviewStore.opened_views.find((view) => view.id === id));
 
@@ -187,6 +187,7 @@ function expandAll(): void {
     >
       <template #title="{ item, isLeaf }">
         <ObjectTreeItemLabel
+          :viewer-id="viewerId"
           :item="item as unknown as TreeRowHoverPayload['item']"
           :is-leaf="isLeaf"
           :model-id="id"

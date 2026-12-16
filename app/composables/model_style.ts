@@ -30,6 +30,7 @@ export function useRemoteModelStyle(
   }
 
   const modelVisibility = useBatchStyleModel<Visibility>(
+    viewerId,
     modelId,
     dataStyleStore.modelRemoteVisibility,
     dataStyleStore.setModelRemoteVisibility,
@@ -37,12 +38,14 @@ export function useRemoteModelStyle(
 
   // Visible when every component of the model is
   const modelComponentsVisibility = useBatchStyleModel<Visibility>(
+    viewerId,
     modelId,
     dataStyleStore.modelComponentsRemoteVisibility,
     dataStyleStore.setModelRemoteAllComponentsVisibility,
   );
 
   const modelComponentsColor = useBatchStyleModel<ColorRGBA>(
+    viewerId,
     modelId,
     dataStyleStore.getModelRemoteColor,
     async (targetId, color) => {
@@ -57,6 +60,7 @@ export function useRemoteModelStyle(
   );
 
   const modelComponentsActiveColoring = useBatchStyleModel<ColoringType>(
+    viewerId,
     modelId,
     activeColoring,
     async (targetId, coloringType) => {

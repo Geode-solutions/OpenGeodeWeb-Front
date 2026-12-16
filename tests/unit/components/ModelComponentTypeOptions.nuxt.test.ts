@@ -1,5 +1,4 @@
 import { describe, expect, test, vi } from "vitest";
-import { viewerProvide, vuetify } from "@ogw_tests/utils";
 import BlocksOptions from "@ogw_front/components/Viewer/Generic/Model/BlocksOptions.vue";
 import SurfacesOptions from "@ogw_front/components/Viewer/Generic/Model/SurfacesOptions.vue";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
@@ -7,6 +6,7 @@ import { flushPromises } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { vuetify } from "@ogw_tests/utils";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -45,11 +45,16 @@ describe("model component options", () => {
       vi.spyOn(useHybridViewerStore("viewer_1"), "remoteRender").mockResolvedValue();
       const wrapper = await mountSuspended(component, {
         global: {
-          provide: viewerProvide,
           plugins: [vuetify],
           stubs: { ViewerOptionsColoringTypeSelector: true, VisibilitySwitch: true },
         },
-        props: { modelId: MODEL_ID, collections: undefined, activeTab: undefined, ...props },
+        props: {
+          viewerId: "viewer_1",
+          modelId: MODEL_ID,
+          collections: undefined,
+          activeTab: undefined,
+          ...props,
+        },
       });
       const [typeSelector, componentSelector] = wrapper.findAllComponents(
         ViewerOptionsColoringTypeSelector,

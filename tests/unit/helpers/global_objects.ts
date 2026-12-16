@@ -4,7 +4,7 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { vi } from "vitest";
 
 // Local imports
-import { mockAs, setupActivePinia, viewerProvide, vuetify } from "@ogw_tests/utils";
+import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import GlobalObjects from "@ogw_front/components/Viewer/ObjectTree/Views/GlobalObjects.vue";
 import { LAMBERT } from "@ogw_tests/unit/helpers/crs";
 import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
@@ -63,8 +63,8 @@ async function mountTree(withCrs: boolean): Promise<VueWrapper> {
     vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   );
   const wrapper = await mountSuspended(GlobalObjects, {
+    props: { viewerId: "viewer_1" },
     global: {
-      provide: viewerProvide,
       plugins: [vuetify, pinia],
       stubs: { CommonTreeView: BASEMAP_TREE_STUB, ObjectTreeControls: true },
     },
@@ -86,8 +86,8 @@ async function mountObjects(): Promise<VueWrapper> {
   const treeviewStore = useTreeviewStore("viewer_1");
   treeviewStore.addItem("BRep", "corbi", "a", "geode-a", "model");
   const wrapper = await mountSuspended(GlobalObjects, {
+    props: { viewerId: "viewer_1" },
     global: {
-      provide: viewerProvide,
       plugins: [vuetify, pinia],
       stubs: { CommonTreeView: MODEL_TREE_STUB, ObjectTreeControls: true },
     },

@@ -4,23 +4,23 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ImageId } from "@ogw_front/types/identifiers";
 import type { MenuItemIndex } from "@ogw_front/types/ui";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsOpacitySlider from "@ogw_front/components/Viewer/Options/Sliders/Opacity.vue";
 import ViewerOptionsVisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { useBatchStyle } from "@ogw_front/composables/batch_style";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
-
-const viewerId = useViewerId();
-const dataStyleStore = useDataStyleStore(viewerId);
-const hybridViewerStore = useHybridViewerStore(viewerId);
-const { applyBatchStyle } = useBatchStyle();
 
 interface Props {
+  viewerId: ViewerId;
   dataId: DataId;
   index: MenuItemIndex;
 }
-const { dataId, index } = defineProps<Props>();
+const { viewerId, dataId, index } = defineProps<Props>();
+
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
+const { applyBatchStyle } = useBatchStyle(viewerId);
 
 const visibility = computed<Visibility | undefined>({
   get: () => dataStyleStore.imageRemoteVisibility(dataId),
@@ -51,6 +51,7 @@ const opacity = computed<Opacity | undefined>({
 <template>
   <ViewerContextMenuItem
     data-testid="imageMenu"
+    :viewer-id="viewerId"
     :index="index"
     tooltip="Image options"
     btnIcon="ph-image"

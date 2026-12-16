@@ -9,23 +9,23 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DatasetOption } from "@ogw_front/types/props/components_tools";
 import ThresholdCard from "@ogw_front/components/ThresholdCard.vue";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { fetchSources } from "@ogw_front/utils/threshold_sources";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDebounceFn } from "@vueuse/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 import { viewerItems } from "@ogw_front/composables/viewer_items";
 
 const DEBOUNCE_DELAY = 100;
 
 interface Props {
+  viewerId: ViewerId;
   escapeFunction: () => void;
 }
-const { escapeFunction } = defineProps<Props>();
+const { viewerId, escapeFunction } = defineProps<Props>();
 
 const show = defineModel<boolean>("show", { default: false });
 const dataStore = useDataStore();
-const viewerId = useViewerId();
 const hybridViewerStore = useHybridViewerStore(viewerId);
 const selectedDatasetId = toRef(hybridViewerStore.thresholdFilter, "selectedDatasetId");
 const sources = ref<AttributeSource[]>([]);
@@ -161,6 +161,7 @@ watch(show, (visible) => {
           v-for="(threshold, idx) in thresholds"
           :key="threshold.id"
           ref="cards"
+          :viewer-id="viewerId"
           :threshold="threshold"
           :dataset-id="selectedDatasetId"
           :sources="sources"

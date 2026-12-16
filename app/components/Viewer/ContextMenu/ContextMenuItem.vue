@@ -7,11 +7,11 @@ import {
   menuItemSide,
 } from "@ogw_front/composables/circular_menu";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useAdaptiveStyles } from "@ogw_front/composables/use_adaptive_styles";
 import { useMenuStore } from "@ogw_front/stores/menu";
 import { useTheme } from "vuetify";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
-import { useViewerId } from "@ogw_front/composables/viewer_id";
 
 const CARD_WIDTH = 300;
 const CARD_HEIGHT = 500;
@@ -23,13 +23,14 @@ const theme = useTheme();
 const primaryColor = computed(() => theme.current.value.colors.primary);
 
 interface Props {
+  viewerId: ViewerId;
   index: MenuItemIndex;
   tooltip: Tooltip;
   // An image, or an icon name of the app icon set (ph-...)
   btnImage?: ImageSource;
   btnIcon?: IconName;
 }
-const { index, tooltip, btnImage = "", btnIcon = "" } = defineProps<Props>();
+const { viewerId, index, tooltip, btnImage = "", btnIcon = "" } = defineProps<Props>();
 
 const itemCount = injectMenuItemCount();
 const tooltipLocation = computed<MenuSide>(() => menuItemSide(index, itemCount.value));
@@ -47,7 +48,7 @@ const buttonCoords = computed(() => {
   };
 });
 
-const { adaptiveStyles } = useAdaptiveStyles(buttonCoords, {
+const { adaptiveStyles } = useAdaptiveStyles(viewerId, buttonCoords, {
   minOpacity: 0.35,
   maxOpacity: 1,
 });
@@ -56,7 +57,6 @@ const TREEVIEW_MARGIN_LEFT = 10;
 const TREEVIEW_MARGIN_RIGHT = 20;
 const TREEVIEW_ICON_WIDTH = 48;
 
-const viewerId = useViewerId();
 const treeviewStore = useTreeviewStore(viewerId);
 const isOverTreeview = computed<boolean>(() => {
   const hasAdditional = treeviewStore.opened_views.some((view) => view.id !== "main");
