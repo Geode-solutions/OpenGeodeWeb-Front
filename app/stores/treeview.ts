@@ -3,6 +3,7 @@ import { useTreeviewCollapse } from "@ogw_internal/stores/treeview/collapse";
 import { useTreeviewConfigPersistence } from "@ogw_internal/stores/treeview/config";
 import { useTreeviewItemUpdates } from "@ogw_internal/stores/treeview/item_updates";
 import { useTreeviewItems } from "@ogw_internal/stores/treeview/items";
+import { useTreeviewLastImport } from "@ogw_internal/stores/treeview/last_import";
 import { useTreeviewModelViews } from "@ogw_internal/stores/treeview/model_views";
 import { useTreeviewPendingImports } from "@ogw_internal/stores/treeview/pending_imports";
 import { useTreeviewSnapshot } from "@ogw_internal/stores/treeview/snapshot";
@@ -18,6 +19,7 @@ export const useTreeviewStore = defineStore("treeview", () => {
     ...useTreeviewItems(state),
     ...useTreeviewItemUpdates(state),
     ...useTreeviewPendingImports(state),
+    ...useTreeviewLastImport(state),
     ...useTreeviewViews(state),
     ...useTreeviewViewSettings(state),
     ...useTreeviewCollapse(state),

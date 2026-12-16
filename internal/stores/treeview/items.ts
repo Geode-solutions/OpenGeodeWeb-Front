@@ -7,6 +7,7 @@ import type { TreeviewChild, TreeviewState } from "./types";
 import type { DataName } from "@ogw_front/types/data";
 import type { TreeNode } from "@ogw_front/types/tree";
 import { clearHoveredModel } from "./views_shared";
+import { dropNewData } from "./last_import";
 
 // Numbers in their numeric order, case ignored
 const TITLE_ORDER: Intl.CollatorOptions = { numeric: true, sensitivity: "base" };
@@ -63,6 +64,7 @@ function useTreeviewItems(state: TreeviewState): {
   // A group left empty is removed with its last data
   function removeItem(dataId: DataId): void {
     clearHoveredModel(state, dataId);
+    dropNewData(state, dataId);
     const groupIndex = state.items.value.findIndex((group) =>
       group.children.some((child) => child.id === dataId),
     );

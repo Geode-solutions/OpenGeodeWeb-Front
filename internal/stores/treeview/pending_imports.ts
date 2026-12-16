@@ -2,6 +2,7 @@ import type { FileName } from "@ogw_front/types/files";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { TreeNodeId } from "@ogw_front/types/identifiers";
 import type { TreeviewState } from "./types";
+import { revealImportedRow } from "./last_import";
 
 function removePendingImport(state: TreeviewState, id: TreeNodeId): void {
   state.pendingImports.value = state.pendingImports.value.filter((pending) => pending.id !== id);
@@ -35,6 +36,7 @@ function useTreeviewPendingImports(state: TreeviewState): {
       geode_object_type: geodeObjectType,
       loading: true,
     });
+    revealImportedRow(state, geodeObjectType, id);
     try {
       const result = await conversion;
       return result;

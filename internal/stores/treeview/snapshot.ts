@@ -5,6 +5,7 @@ import type {
 import { PANEL_WIDTH, defaultOpenedViews, withModelTreeColors } from "./state";
 import type { ReadonlyTreeviewSnapshot, TreeviewState } from "./types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import { forgetLastImport } from "./last_import";
 
 function snapshotSelectionIds(snapshot: ReadonlyTreeviewSnapshot | undefined): DataId[] {
   if (snapshot?.selectionIds) {
@@ -70,6 +71,7 @@ function useTreeviewSnapshot(state: TreeviewState): {
     state.activeItems.value = [];
     state.pendingSelectionIds.value = [];
     state.pendingImports.value = [];
+    forgetLastImport(state);
     state.opened_views.value = defaultOpenedViews();
   }
 

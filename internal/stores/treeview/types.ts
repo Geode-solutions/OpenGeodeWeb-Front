@@ -7,6 +7,7 @@ import type {
 } from "@ogw_front/types/identifiers";
 import type { TreeGroup, TreeNode } from "@ogw_front/types/tree";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { OpenedView } from "@ogw_internal/database/tables/treeview_config";
 import type { Pixels } from "@ogw_front/types/ui";
 import type { Ref } from "vue";
@@ -56,6 +57,11 @@ interface TreeviewState {
   additionalPanelWidth: Ref<Pixels>;
   isImporting: Ref<boolean>;
   pendingImports: Ref<PendingImport[]>;
+  // The data of the last import the user has not seen yet
+  newDataIds: Ref<DataId[]>;
+  // The groups the last import unfolded, and the row the tree scrolls to
+  revealedGroups: Ref<GeodeObjectType[]>;
+  rowToReveal: Ref<TreeNodeId | undefined>;
   // The selection of a project being loaded, applied once its data are in the tree
   pendingSelectionIds: Ref<DataId[]>;
   rowHeights: Ref<Pixels[]>;

@@ -2,6 +2,7 @@ import type { CssColor, Pixels } from "@ogw_front/types/ui";
 import type { ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { PendingImport, TreeviewGroup, TreeviewState } from "./types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { OpenedView } from "@ogw_internal/database/tables/treeview_config";
 import { nextModelTreeColor } from "@ogw_front/utils/treeview";
 import { ref } from "vue";
@@ -34,6 +35,9 @@ function useTreeviewState(): TreeviewState {
     additionalPanelWidth: ref(PANEL_WIDTH),
     isImporting: ref(false),
     pendingImports: ref<PendingImport[]>([]),
+    newDataIds: ref<DataId[]>([]),
+    revealedGroups: ref<GeodeObjectType[]>([]),
+    rowToReveal: ref<TreeNodeId | undefined>(undefined),
     pendingSelectionIds: ref<DataId[]>([]),
     rowHeights: ref<Pixels[]>([]),
     hoveredModelId: ref<ModelId | undefined>(undefined),
