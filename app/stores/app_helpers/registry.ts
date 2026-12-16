@@ -10,17 +10,16 @@ import {
 import { consola } from "consola";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 
-// A class, not an interface: its methods are compared bivariantly.
-// So a store typing the snapshot of its own importStores is still accepted.
-declare class RegisterableStore {
-  public $id: StoreId;
-  public exportStores?(params?: Record<string, unknown>): Promise<unknown>;
-  public importStores?(snapshot: unknown): Promise<void> | void;
+// A store takes the snapshot of its importStores as unknown, and checks it
+interface RegisterableStore {
+  $id: StoreId;
+  exportStores?: (params?: Record<string, unknown>) => Promise<unknown>;
+  importStores?: (snapshot: unknown) => Promise<void> | void;
   // The version of what exportStores returns, and how older saved states upgrade to it
-  public snapshotVersion?: SnapshotVersion;
-  public migrations?: Migrations;
+  snapshotVersion?: SnapshotVersion;
+  migrations?: Migrations;
   // Empties the store, before a project is loaded
-  public clear?: () => Promise<void> | void;
+  clear?: () => Promise<void> | void;
 }
 
 async function exportRegisteredStores(
