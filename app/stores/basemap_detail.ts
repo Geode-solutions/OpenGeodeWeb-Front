@@ -2,15 +2,19 @@ import type { Ref } from "vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { defineViewerStore } from "@ogw_internal/stores/viewers/viewer_scope";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
+import { useBasemapViewer } from "./basemap_helpers/viewer.js";
 import { useDetailLayers } from "./basemap_helpers/detail_layers.js";
 import { useDetailMap } from "./basemap_helpers/detail_map.js";
 import { useDetailRefresh } from "./basemap_helpers/detail_refresh.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // When the camera rests, the visible area of the basemap at the zoom of the screen
 function setupBasemapDetailStore(viewerId: ViewerId): { detailId: Ref<string | undefined> } {
   const basemapStore = useBasemapStore();
   const hybridViewerStore = useHybridViewerStore(viewerId);
+  const viewersStore = useViewersStore();
+  const { discardMap } = useBasemapViewer();
   const detail = useDetailMap(viewerId);
   const { detailId, newRefresh, forget, clear } = detail;
   const layers = useDetailLayers(viewerId, detail);
@@ -47,6 +51,16 @@ function setupBasemapDetailStore(viewerId: ViewerId): { detailId: Ref<string | u
   basemapStore.$onAction(({ name }) => {
     if (name === "reset") {
       forget();
+    }
+  });
+
+  // The detail of a closed viewer is deleted with it. Every viewer closed at once (none is listed any more) means
+  // That the viewer and the back start over: nothing is requested
+  onScopeDispose(() => {
+    const id = detailId.value;
+    forget();
+    if (id !== undefined && viewersStore.viewers.length > 0) {
+      void discardMap(id, true);
     }
   });
 

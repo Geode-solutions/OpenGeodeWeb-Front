@@ -18,6 +18,7 @@ import {
   resolveDetail,
   setupBasemapDetail,
 } from "@ogw_tests/unit/helpers/basemap_detail_setup";
+import { disposeViewerStoresOf } from "@ogw_internal/stores/viewers/viewer_scope";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -233,5 +234,18 @@ describe("basemap detail store", () => {
 
     expect(detail.detailId).toBeUndefined();
     expect(deregisterObject).toHaveBeenCalledWith("detail-1");
+  });
+
+  test("closing the viewer deletes its detail", async () => {
+    await setupBasemapDetail(mocks);
+    await vi.advanceTimersByTimeAsync(REST_DELAY);
+
+    disposeViewerStoresOf("viewer_1");
+    await flush();
+
+    expect(deregisterObject).toHaveBeenCalledWith("detail-1");
+    expect(deleteRequest).toHaveBeenCalledWith(
+      expect.objectContaining({ params: { id: "detail-1" } }),
+    );
   });
 });
