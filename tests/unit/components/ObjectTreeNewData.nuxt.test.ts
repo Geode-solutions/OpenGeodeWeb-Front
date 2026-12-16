@@ -1,5 +1,5 @@
 // Third party imports
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import type { VueWrapper } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
@@ -31,9 +31,6 @@ async function mountTree(): Promise<VueWrapper> {
 }
 
 describe("new data in the objects tree", () => {
-  beforeEach(() => {
-    vi.useRealTimers();
-  });
   afterEach(() => {
     vi.useRealTimers();
   });
