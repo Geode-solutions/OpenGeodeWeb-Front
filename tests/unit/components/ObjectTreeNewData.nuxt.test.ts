@@ -12,8 +12,8 @@ import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-const SEEN_DELAY = 300;
-const CROSSING_DELAY = 100;
+const SEEN_DELAY = 100;
+const CROSSING_DELAY = 50;
 const ROWS = 50;
 const ROW_HEIGHT = 28;
 

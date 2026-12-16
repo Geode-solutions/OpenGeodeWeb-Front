@@ -4,7 +4,7 @@ import { useTimeoutFn } from "@vueuse/core";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 // The mouse crossing the tree does not count as seeing its rows
-const SEEN_DELAY: Milliseconds = 300;
+const SEEN_DELAY: Milliseconds = 100;
 
 // A new data is seen once its row is hovered for a while, or clicked
 function useNewDataSeen(): {
