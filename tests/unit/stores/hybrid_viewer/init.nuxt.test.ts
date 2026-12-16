@@ -79,7 +79,7 @@ describe("hybrid viewer init", () => {
     const request = mockViewer();
     // The close happens while the z-scaling, the first restored step, is sent
     hybridViewerStore.zScale = 2;
-    request.mockImplementation(async () => {
+    request.mockImplementationOnce(async () => {
       await Promise.resolve();
       disposeViewerScope("viewer_1");
       return {};
