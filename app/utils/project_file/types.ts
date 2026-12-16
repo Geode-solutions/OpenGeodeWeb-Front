@@ -35,7 +35,7 @@ interface VersionedStore {
   migrations?: Migrations;
 }
 
-// The stores able to read a project: the host ones and those of the active extensions
+// The stores able to read a project: the host ones and those of the active extensions able to read their entry
 interface ProjectOwners {
   stores: Record<StoreId, VersionedStore>;
   extensions: Record<ExtensionId, Record<StoreId, VersionedStore>>;
@@ -45,8 +45,8 @@ interface ProjectOwners {
 interface CheckedProject {
   stores: Record<StoreId, unknown>;
   extensions: Record<ExtensionId, Record<StoreId, unknown>>;
-  // The saved state of inactive extensions, saved back unchanged
-  carried: Record<ExtensionId, ExtensionSnapshot>;
+  // The raw entry of every extension of the file: what is saved back when its state is not restored
+  saved: Record<ExtensionId, ExtensionSnapshot>;
   warnings: string[];
 }
 

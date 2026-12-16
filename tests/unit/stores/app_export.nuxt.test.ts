@@ -86,14 +86,14 @@ describe("app store export", () => {
       expect(project.extensions).toStrictEqual({});
     });
 
-    test("saves back the carried extensions", async () => {
+    test("saves back the extensions of the loaded project that are not installed", async () => {
       const appStore = useAppStore();
-      const carried = { foo: { version: "1.0.0", stores: { store: { version: 1, state: {} } } } };
+      const saved = { foo: { version: "1.0.0", stores: { store: { version: 1, state: {} } } } };
 
-      appStore.setCarriedExtensions(carried);
+      appStore.setSavedExtensions(saved);
       const project = await appStore.exportStores();
 
-      expect(project.extensions).toStrictEqual(carried);
+      expect(project.extensions).toStrictEqual(saved);
     });
   });
 });

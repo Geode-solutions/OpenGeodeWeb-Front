@@ -40,7 +40,7 @@ async function loadProject(file: File, project: CheckedProject): Promise<void> {
   form.append("file", file, projectFileName(file));
   await backStore.request({ schema: importProjectSchema, params: form });
 
-  appStore.setCarriedExtensions(project.carried);
+  appStore.setSavedExtensions(project.saved);
   await restoreProject(project);
 
   for (const warning of project.warnings) {

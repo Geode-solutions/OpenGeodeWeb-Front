@@ -33,7 +33,8 @@ async function resetProject(): Promise<void> {
   hybridViewerStore.clear();
   crsStore.reset();
   basemapStore.reset();
-  appStore.setCarriedExtensions({});
+  await appStore.clearExtensionStores();
+  appStore.setSavedExtensions({});
 }
 
 export { resetProject };

@@ -121,11 +121,12 @@ function checkProject(raw: unknown, owners: ProjectOwners): CheckedProject {
   const warnings: string[] = [];
   const stores = upgradeStores(project.stores, owners.stores, skipped);
   const extensions: Record<ExtensionId, Record<StoreId, unknown>> = {};
-  const carried: Record<ExtensionId, ExtensionSnapshot> = {};
+  const saved: Record<ExtensionId, ExtensionSnapshot> = {};
   for (const [extensionId, snapshot] of Object.entries(project.extensions)) {
+    saved[extensionId] = snapshot;
     const extensionOwners = owners.extensions[extensionId];
-    if (extensionOwners === undefined) {
-      carried[extensionId] = snapshot;
+    // An extension without a versioned store cannot read its entry, as one not active
+    if (extensionOwners === undefined || Object.keys(extensionOwners).length === 0) {
       warnings.push(
         `This project contains data of "${extensionId}", which is not installed or is disabled: it is kept and saved back unchanged.`,
       );
@@ -141,7 +142,7 @@ function checkProject(raw: unknown, owners: ProjectOwners): CheckedProject {
   if (skipped.length > 0) {
     warnings.unshift(`Skipped project data this app doesn't know: ${skipped.join(", ")}.`);
   }
-  return { stores, extensions, carried, warnings };
+  return { stores, extensions, saved, warnings };
 }
 
 export { NOT_A_PROJECT, checkProject };

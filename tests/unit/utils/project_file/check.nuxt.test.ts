@@ -128,7 +128,7 @@ describe("check project extensions", () => {
     const foo = { version: "2.0.0", stores: { store: { version: 5, state: { kept: [1, 2] } } } };
     const checked = checkProject(projectFile({}, { foo }), projectOwners());
 
-    expect(checked.carried.foo).toStrictEqual(foo);
+    expect(checked.saved.foo).toStrictEqual(foo);
     expect(checked.extensions).toStrictEqual({});
     expect(checked.warnings).toStrictEqual([
       'This project contains data of "foo", which is not installed or is disabled: it is kept and saved back unchanged.',
@@ -141,7 +141,42 @@ describe("check project extensions", () => {
     const checked = checkProject(projectFile({}, { foo }), owners);
 
     expect(checked.extensions.foo?.store).toStrictEqual({ alpha: 0, beta: 1, gamma: 2 });
-    expect(checked.carried).toStrictEqual({});
+    expect(checked.saved.foo).toStrictEqual(foo);
     expect(checked.warnings).toStrictEqual([]);
+  });
+
+  test("keeps the saved entry of every extension of the file", () => {
+    const foo = { version: "1.0.0", stores: { store: { version: 1, state: {} } } };
+    const bar = { version: "3.0.0", stores: { other: { version: 2, state: { kept: true } } } };
+    const owners = projectOwners({}, { foo: { store: storeOwner(1) } });
+    const checked = checkProject(projectFile({}, { foo, bar }), owners);
+
+    expect(checked.saved).toStrictEqual({ foo, bar });
+    expect(Object.keys(checked.extensions)).toStrictEqual(["foo"]);
+  });
+
+  test("treats an extension without a versioned store as unable to read its entry", () => {
+    const foo = { version: "1.0.0", stores: { store: { version: 1, state: {} } } };
+    const checked = checkProject(projectFile({}, { foo }), projectOwners({}, { foo: {} }));
+
+    expect(checked.saved.foo).toStrictEqual(foo);
+    expect(checked.extensions).toStrictEqual({});
+    expect(checked.warnings).toStrictEqual([
+      'This project contains data of "foo", which is not installed or is disabled: it is kept and saved back unchanged.',
+    ]);
+  });
+
+  test("skips the stores of an active extension it has no owner for, with a warning", () => {
+    const foo = {
+      version: "1.0.0",
+      stores: { store: { version: 1, state: {} }, gone: { version: 1, state: {} } },
+    };
+    const owners = projectOwners({}, { foo: { store: storeOwner(1) } });
+    const checked = checkProject(projectFile({}, { foo }), owners);
+
+    expect(checked.extensions).toStrictEqual({ foo: { store: {} } });
+    expect(checked.warnings).toStrictEqual([
+      "Skipped project data this app doesn't know: foo/gone.",
+    ]);
   });
 });

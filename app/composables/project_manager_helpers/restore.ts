@@ -67,6 +67,7 @@ async function restoreProject(project: CheckedProject): Promise<void> {
   await restoreViews(stores);
   // The core stores are restored above: importing them twice would reset them
   await appStore.importStores(stores, CORE_STORE_IDS);
+  await appStore.importExtensionStores(project.extensions);
 
   treeviewStore.finalizeImportSelection();
   treeviewStore.isImporting = false;

@@ -8,11 +8,12 @@ import { getRestApiPort, getRestApiProtocol, isCloudMode } from "@ogw_front/util
 import { useHttpTransport, useRequestCounter } from "@ogw_internal/stores/microservice";
 import { Status } from "@ogw_front/utils/status";
 import { useAppExtensions } from "./app_helpers/extension.js";
+import { useExtensionStores } from "./app_helpers/extension_stores.js";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 import type { ExtensionId, StoreId } from "@ogw_front/types/identifiers";
-import type { ExtensionSnapshot, ProjectFile } from "@ogw_front/utils/project_file/types";
 import type { FilePath } from "@ogw_front/types/files";
+import type { ProjectFile } from "@ogw_front/utils/project_file/types";
 import type { RequestHandlers } from "@ogw_shared/utils/types.js";
 import type { StateTree } from "pinia";
 
@@ -80,18 +81,6 @@ export const useAppStore = defineStore("app", () => {
     }
   }
 
-  // The saved state of the inactive extensions of the open project, saved back unchanged
-  const carriedExtensions = ref<Record<ExtensionId, ExtensionSnapshot>>({});
-
-  function setCarriedExtensions(value: Record<ExtensionId, ExtensionSnapshot>): void {
-    carriedExtensions.value = value;
-  }
-
-  async function exportStores(params: Record<string, unknown> = {}): Promise<ProjectFile> {
-    const project = await exportProjectFile(stores, carriedExtensions.value, params);
-    return project;
-  }
-
   async function importStores(
     snapshot: Record<StoreId, unknown> | undefined,
     restoredIds: readonly StoreId[] = [],
@@ -114,6 +103,22 @@ export const useAppStore = defineStore("app", () => {
     getFailedExtensions,
     removeFailedExtension,
   } = useAppExtensions();
+
+  const {
+    registerExtensionStore,
+    unregisterExtensionStores,
+    extensionOwners,
+    setSavedExtensions,
+    exportExtensionStores,
+    importExtensionStores,
+    clearExtensionStores,
+  } = useExtensionStores(getExtensionEnabled);
+
+  async function exportStores(params: Record<string, unknown> = {}): Promise<ProjectFile> {
+    const extensions = await exportExtensionStores(params);
+    const project = await exportProjectFile(stores, extensions, params);
+    return project;
+  }
 
   const counter = useRequestCounter();
   const { request_counter, is_busy, start_request, stop_request } = counter;
@@ -161,8 +166,12 @@ export const useAppStore = defineStore("app", () => {
     unregisterStore,
     exportStores,
     importStores,
-    carriedExtensions,
-    setCarriedExtensions,
+    registerExtensionStore,
+    unregisterExtensionStores,
+    extensionOwners,
+    setSavedExtensions,
+    importExtensionStores,
+    clearExtensionStores,
     loadedExtensions,
     setExtensionHost,
     loadExtension,

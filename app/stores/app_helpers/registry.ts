@@ -18,6 +18,8 @@ interface RegisterableStore {
   // The version of what exportStores returns, and how older saved states upgrade to it
   snapshotVersion?: SnapshotVersion;
   migrations?: Migrations;
+  // Empties the store, before a project is loaded
+  clear?: () => Promise<void> | void;
   connect?: () => Promise<void>;
   kill?: () => Promise<void>;
   [key: string]: unknown;
@@ -48,7 +50,7 @@ async function exportRegisteredStores(
   return snapshot;
 }
 
-// The whole project file: the registered stores, then the carried extensions as they were loaded
+// The whole project file: the registered stores and the saved state of the extensions
 async function exportProjectFile(
   stores: readonly RegisterableStore[],
   extensions: Record<ExtensionId, ExtensionSnapshot>,
@@ -65,16 +67,18 @@ async function exportProjectFile(
 }
 
 // The stores of restoredIds were restored by the caller: neither imported nor missing
+// Resolves to false when a store could not be restored
 async function importRegisteredStores(
   stores: readonly RegisterableStore[],
   snapshot: Record<StoreId, unknown> | undefined,
   restoredIds: readonly StoreId[] = [],
-): Promise<void> {
+): Promise<boolean> {
   if (!snapshot) {
-    return;
+    return true;
   }
 
   const missingStoreIds: StoreId[] = [];
+  let allRestored = true;
 
   await Promise.all(
     stores.map(async (store: RegisterableStore) => {
@@ -91,6 +95,7 @@ async function importRegisteredStores(
       } catch (error) {
         // The other stores still complete independently
         consola.error(error);
+        allRestored = false;
         useFeedbackStore().add_error(0, "", "Project import", `"${storeId}" could not be restored`);
       }
     }),
@@ -99,6 +104,7 @@ async function importRegisteredStores(
   if (missingStoreIds.length > 0) {
     consola.warn(`Stores not found in snapshot: ${missingStoreIds.join(", ")}`);
   }
+  return allRestored;
 }
 
 export { exportProjectFile, exportRegisteredStores, importRegisteredStores };

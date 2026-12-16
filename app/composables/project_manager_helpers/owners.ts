@@ -27,7 +27,7 @@ function projectOwners(): ProjectOwners {
       stores[store.$id] = { snapshotVersion, ...(migrations !== undefined && { migrations }) };
     }
   }
-  return { stores, extensions: {} };
+  return { stores, extensions: appStore.extensionOwners() };
 }
 
 export { projectOwners };
