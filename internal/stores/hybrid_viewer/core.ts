@@ -46,6 +46,15 @@ interface HybridViewerCore {
   remoteRender: () => Promise<void>;
 }
 
+// Vtk.js leaves the images being decoded: loaded after the deletion, they would call the emptied stream
+function deleteViewStream(viewStream: ViewStreamLike): void {
+  for (const image of viewStream.get("imageDecodingPool").imageDecodingPool) {
+    // oxlint-disable-next-line prefer-add-event-listener, no-null -- removes the handler set by vtk.js
+    image.onload = null;
+  }
+  viewStream.delete();
+}
+
 function createHybridViewerCore(viewerId: ViewerId): HybridViewerCore {
   const genericRenderWindow = reactive<GenericRenderWindowHolder>({});
   const status = ref(Status.NOT_CREATED);
@@ -58,7 +67,9 @@ function createHybridViewerCore(viewerId: ViewerId): HybridViewerCore {
   // Which must not render the deleted window, and the timers of a move find no window left
   onScopeDispose(() => {
     closed = true;
-    viewStream.value?.delete();
+    if (viewStream.value) {
+      deleteViewStream(viewStream.value);
+    }
     const renderWindow = genericRenderWindow.value;
     genericRenderWindow.value = undefined;
     if (renderWindow) {

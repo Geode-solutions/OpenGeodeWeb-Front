@@ -40,6 +40,7 @@ function createdViewer(viewerId: string): Mock<SetSize> {
   core.viewStream.value = {
     setSize,
     onImageReady: vi.fn<() => void>(),
+    get: (): { imageDecodingPool: [] } => ({ imageDecodingPool: [] }),
     delete: vi.fn<() => void>(),
   };
   return setSize;
@@ -103,6 +104,7 @@ describe("hybrid viewer close", () => {
     useHybridViewerCore("viewer_1").viewStream.value = {
       setSize: vi.fn<SetSize>(),
       onImageReady: vi.fn<() => void>(),
+      get: (): { imageDecodingPool: [] } => ({ imageDecodingPool: [] }),
       delete: releaseView,
     };
 

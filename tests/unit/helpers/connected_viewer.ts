@@ -12,7 +12,11 @@ function connectedViewer(): ReturnType<typeof useHybridViewerStore> {
   viewerStore.ws_connect = mockAs<typeof viewerStore.ws_connect>(
     vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   );
-  const viewStream = { onImageReady: vi.fn<() => void>(), delete: vi.fn<() => void>() };
+  const viewStream = {
+    onImageReady: vi.fn<() => void>(),
+    get: (): object => ({ imageDecodingPool: [] }),
+    delete: vi.fn<() => void>(),
+  };
   viewerStore.client = mockAs<typeof viewerStore.client>({
     getImageStream: (): object => ({ createViewStream: (): object => viewStream }),
   });

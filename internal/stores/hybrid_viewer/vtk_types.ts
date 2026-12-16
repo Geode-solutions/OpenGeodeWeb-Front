@@ -92,6 +92,8 @@ interface HoverData extends ModelIdentified {
 interface ViewStreamLike {
   setSize: (width: number, height: number) => unknown;
   onImageReady: (callback: (event: { image: unknown }) => void) => void;
+  // The images vtk.js decodes the received frames with, not exposed by its own types
+  get: (name: "imageDecodingPool") => { imageDecodingPool: Pick<HTMLImageElement, "onload">[] };
   // Stops observing the view's images
   delete: () => void;
 }
