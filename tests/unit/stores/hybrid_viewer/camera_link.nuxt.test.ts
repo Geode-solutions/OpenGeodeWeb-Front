@@ -49,6 +49,22 @@ describe("camera link", () => {
     expect(linkedCamera.getPosition()).toStrictEqual(LINKED_POSITION);
   });
 
+  test("the synced camera has reached the linked viewers, once", async () => {
+    const request = mockViewer();
+    createdViewer("viewer_1").setPosition(...LINKED_POSITION);
+    const linkedCamera = createdViewer("viewer_2");
+    const store = useHybridViewerStore("viewer_1");
+
+    store.syncRemoteCamera();
+    await store.remoteCameraSynced();
+
+    expect(sentTo(request, viewer_schemas.opengeodeweb_viewer.viewer.update_camera)).toStrictEqual([
+      "viewer_1",
+      "viewer_2",
+    ]);
+    expect(linkedCamera.getPosition()).toStrictEqual(LINKED_POSITION);
+  });
+
   test("a camera dragged by hand turns the linked viewers", async () => {
     const request = mockViewer();
     const sourceCamera = createdViewer("viewer_1");

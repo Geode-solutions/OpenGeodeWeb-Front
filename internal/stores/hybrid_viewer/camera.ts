@@ -24,6 +24,7 @@ interface HybridViewerCamera {
   setCameraOptions: (options: CameraOptions, propagate?: boolean) => Promise<void>;
   syncRemoteCamera: () => void;
   syncRemoteCameraAsync: (propagate?: boolean) => Promise<void>;
+  remoteCameraSynced: () => Promise<void>;
   setCamera: (targetCameraOptions: CameraOptions) => void;
   resetCamera: () => void;
   focusCameraOnObject: (dataId: DataId, block_ids?: number[]) => Promise<void>;
@@ -74,11 +75,20 @@ function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
     await setCameraOptions(getCameraOptions(renderer.getActiveCamera()), propagate);
   }
 
+  let remoteSync: Promise<void> = Promise.resolve();
+
+  // Once the last camera sync reached the viewer and the linked viewers; a failed sync rejects
+  async function remoteCameraSynced(): Promise<void> {
+    await remoteSync;
+  }
+
   function syncRemoteCamera(): void {
+    const sync = syncRemoteCameraAsync();
+    remoteSync = sync;
     // Fire-and-forget inside a sync caller: a failure is reported to the user, never ignored
     void (async (): Promise<void> => {
       try {
-        await syncRemoteCameraAsync();
+        await sync;
       } catch (error) {
         reportError(`camera sync of ${viewerId}`, error);
       }
@@ -164,6 +174,7 @@ function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
     setCameraOptions,
     syncRemoteCamera,
     syncRemoteCameraAsync,
+    remoteCameraSynced,
     setCamera,
     resetCamera,
     focusCameraOnObject,
