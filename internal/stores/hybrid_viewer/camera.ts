@@ -56,12 +56,13 @@ function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
       genericRenderWindow.value.getRenderWindow().render();
       sentOptions = getCameraOptions(camera);
     }
+    // Before the awaits: the camera may move again meanwhile, and the options follow it
+    Object.assign(camera_options, sentOptions);
     await useViewerStore().request({
       schema: viewer_schemas.opengeodeweb_viewer.viewer.update_camera,
       params: { viewer_id: viewerId, camera_options: sentOptions },
     });
     await remoteRender();
-    Object.assign(camera_options, sentOptions);
     if (propagate) {
       await propagateToLinked(viewerId);
     }
