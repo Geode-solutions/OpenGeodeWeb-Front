@@ -23,6 +23,14 @@ describe("mesh style", () => {
     ).resolves.toStrictEqual([]);
   });
 
+  test("applying a style holding the time steps of its attributes", async () => {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(MESH_ID, { timeSteps: {} });
+
+    await expect(
+      useRemoteMeshStyle("viewer_1").applyMeshRemoteStyle(MESH_ID),
+    ).resolves.toStrictEqual([]);
+  });
+
   // The visibility of the polygons is the one of the whole mesh in the viewer: the last one applied wins
   test("applying the style of a hidden mesh with visible polygons leaves it hidden", async () => {
     const { request, schemas } = recordRequests();

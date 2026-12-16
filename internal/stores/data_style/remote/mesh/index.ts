@@ -132,6 +132,7 @@ export function useRemoteMeshStyle(viewerId: ViewerId): {
         key === "surfaces" ||
         key === "blocks" ||
         key === "attributes" ||
+        key === "timeSteps" ||
         key === "data_id" ||
         key === "viewer_id"
       ) {
