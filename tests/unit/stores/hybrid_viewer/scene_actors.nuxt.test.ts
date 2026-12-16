@@ -5,6 +5,7 @@ import { lightViewableAlongZ, useFakeRenderWindow } from "@ogw_tests/unit/helper
 import { setEntryExplodedBounds } from "@ogw_internal/stores/hybrid_viewer/parts";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useBackStore } from "@ogw_front/stores/back";
+import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerScene } from "@ogw_internal/stores/hybrid_viewer/scene";
 
 vi.mock(import("@ogw_internal/stores/hybrid_viewer/detail"), async (importOriginal) => ({
@@ -134,6 +135,34 @@ describe("hybrid scene actors", () => {
       ["viewer_1", DATA_ID],
       ["viewer_1", DATA_ID],
     ]);
+  });
+
+  test("a detail asked before the viewer opens replaces the bounding box", async () => {
+    const answer = Promise.withResolvers<unknown>();
+    vi.spyOn(useBackStore(), "request").mockReturnValueOnce(answer.promise);
+    vi.mocked(entrySourcesOf)
+      .mockResolvedValueOnce({
+        lightViewables: { [DATA_ID]: lightViewableAlongZ([0]) },
+        hidden: new Set(),
+        isModel: false,
+        types: {},
+      })
+      .mockResolvedValueOnce({
+        lightViewables: { [DATA_ID]: lightViewableAlongZ([0, FIRST_TOP]) },
+        hidden: new Set(),
+        isModel: false,
+        types: {},
+      });
+    const scene = useHybridViewerScene("viewer_1");
+    useHybridViewerCore("viewer_1").genericRenderWindow.value = undefined;
+
+    const refining = scene.refineItem(DATA_ID);
+    useFakeRenderWindow();
+    await scene.addItem(DATA_ID);
+    answer.resolve({ binary_light_viewable: lightViewableAlongZ([0, FIRST_TOP]) });
+    await refining;
+
+    expect(drawnHeights(scene.hybridDb[DATA_ID])).toStrictEqual([0, FIRST_TOP]);
   });
 
   test("a refine stays pending until its actor is rebuilt", async () => {

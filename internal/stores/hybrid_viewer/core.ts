@@ -27,13 +27,14 @@ function requireOpenGLRenderWindow(holder: GenericRenderWindowHolder): vtkOpenGL
   return openGLRenderWindow;
 }
 
-// A closed viewer releases its render window: what awaits across the close stops there. The id alone does not tell it,
-// As a viewer opened after a reset takes the same id
+// A closed viewer empties its holder, for good: what awaits across the close stops there. The id alone does not tell it,
+// As a viewer opened after a reset takes the same id, with its own holder. A window not opened yet is not released:
+// What started before it opens goes on in it
 function released(
   holder: GenericRenderWindowHolder,
   renderWindow: VtkGenericRenderWindow | undefined,
 ): boolean {
-  return holder.value !== renderWindow;
+  return renderWindow !== undefined && holder.value === undefined;
 }
 
 interface HybridViewerCore {
