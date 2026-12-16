@@ -4,6 +4,7 @@ import {
   applyModelSurfacesRemotePolygonColoring,
   applyModelSurfacesRemoteVertexColoring,
 } from "./apply_coloring";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useRemoteModelSurfacesColor } from "./color";
 import { useRemoteModelSurfacesCommonStyle } from "./common";
@@ -29,15 +30,15 @@ type UseModelSurfacesStyleReturn = ReturnType<typeof useRemoteModelSurfacesCommo
   };
 
 // oxlint-disable-next-line max-lines-per-function
-export function useRemoteModelSurfacesStyle(): UseModelSurfacesStyleReturn {
+export function useRemoteModelSurfacesStyle(viewerId: ViewerId): UseModelSurfacesStyleReturn {
   const dataStore = useDataStore();
-  const modelCommonStyle = useRemoteModelSurfacesCommonStyle();
-  const modelVisibilityStyle = useRemoteModelSurfacesVisibility();
-  const modelColorStyle = useRemoteModelSurfacesColor();
-  const modelSurfacesVertexAttribute = useRemoteModelSurfacesVertexAttribute();
-  const modelSurfacesPolygonAttribute = useRemoteModelSurfacesPolygonAttribute();
-  const modelSurfacesPointsStyle = useRemoteModelSurfacesPointsStyle();
-  const modelSurfacesEdgesStyle = useRemoteModelSurfacesEdgesStyle();
+  const modelCommonStyle = useRemoteModelSurfacesCommonStyle(viewerId);
+  const modelVisibilityStyle = useRemoteModelSurfacesVisibility(viewerId);
+  const modelColorStyle = useRemoteModelSurfacesColor(viewerId);
+  const modelSurfacesVertexAttribute = useRemoteModelSurfacesVertexAttribute(viewerId);
+  const modelSurfacesPolygonAttribute = useRemoteModelSurfacesPolygonAttribute(viewerId);
+  const modelSurfacesPointsStyle = useRemoteModelSurfacesPointsStyle(viewerId);
+  const modelSurfacesEdgesStyle = useRemoteModelSurfacesEdgesStyle(viewerId);
 
   async function applyModelSurfacesRemoteVisibilityStyle(
     modelId: ModelId,

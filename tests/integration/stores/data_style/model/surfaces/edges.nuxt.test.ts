@@ -39,18 +39,18 @@ describe("model surfaces edges", () => {
   test(
     "default edges color sent to the viewer without styling the surfaces",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const surface_ids = await dataStore.getSurfacesGeodeIds(id);
-      const block_ids = await dataStore.getMeshComponentsViewerIds(id, surface_ids);
+      const block_ids = await dataStore.getMeshComponentsBlockIds(id, surface_ids);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       await dataStyleStore.applyDefaultStyle(id);
 
       expect(spy).toHaveBeenCalledWith({
         schema: model_surfaces_edges_schemas.color,
-        params: { id, block_ids, color: EDGES_DEFAULT_COLOR },
+        params: { viewer_id: "viewer_1", id, block_ids, color: EDGES_DEFAULT_COLOR },
       });
 
       for (const surface_id of surface_ids) {
@@ -67,11 +67,11 @@ describe("model surfaces edges", () => {
   test(
     "surfaces edges visibility and width",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const surface_ids = await dataStore.getSurfacesGeodeIds(id);
-      const block_ids = await dataStore.getMeshComponentsViewerIds(id, surface_ids);
+      const block_ids = await dataStore.getMeshComponentsBlockIds(id, surface_ids);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       await dataStyleStore.setModelSurfacesEdgesRemoteVisibility(id, surface_ids, true);
@@ -81,7 +81,7 @@ describe("model surfaces edges", () => {
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_surfaces_edges_schemas.visibility,
-          params: { id, block_ids, visibility: true },
+          params: { viewer_id: "viewer_1", id, block_ids, visibility: true },
         },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
@@ -91,7 +91,7 @@ describe("model surfaces edges", () => {
       expect(spy).toHaveBeenCalledWith(
         {
           schema: model_surfaces_edges_schemas.width,
-          params: { id, block_ids, width: EDGES_WIDTH },
+          params: { viewer_id: "viewer_1", id, block_ids, width: EDGES_WIDTH },
         },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
@@ -112,11 +112,11 @@ describe("model surfaces edges", () => {
   test(
     "single surface edges color with opacity",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const surface_id = firstElement(await dataStore.getSurfacesGeodeIds(id));
-      const block_ids = await dataStore.getMeshComponentsViewerIds(id, [surface_id]);
+      const block_ids = await dataStore.getMeshComponentsBlockIds(id, [surface_id]);
       const color = { red: 255, green: 0, blue: 0, alpha: 0.5 };
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
@@ -124,7 +124,10 @@ describe("model surfaces edges", () => {
       await sleep(SLEEP_MS);
 
       expect(spy).toHaveBeenCalledWith(
-        { schema: model_surfaces_edges_schemas.color, params: { id, block_ids, color } },
+        {
+          schema: model_surfaces_edges_schemas.color,
+          params: { viewer_id: "viewer_1", id, block_ids, color },
+        },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
           response_function: expect.any(Function),
@@ -139,11 +142,11 @@ describe("model surfaces edges", () => {
   test(
     "surfaces edges vertex attribute",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
-      const block_ids = await dataStore.getMeshComponentsViewerIds(id, surfaceIds);
+      const block_ids = await dataStore.getMeshComponentsBlockIds(id, surfaceIds);
       const name = "points";
       const colorMap = "batlow";
       await dataStyleStore.setModelSurfacesEdgesRemoteVertexAttributeName(id, surfaceIds, name);
@@ -162,6 +165,7 @@ describe("model surfaces edges", () => {
       );
       await sleep(SLEEP_MS);
       const params = {
+        viewer_id: "viewer_1",
         id,
         block_ids,
         name,
@@ -191,7 +195,7 @@ describe("model surfaces edges", () => {
   test(
     "model edges visibility overrides components edges",
     async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const surface_id = firstElement(await dataStore.getSurfacesGeodeIds(id));
       await dataStyleStore.setModelEdgesRemoteVisibility(id, false);

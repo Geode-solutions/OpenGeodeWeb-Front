@@ -32,15 +32,18 @@ async function mountBasemapOptions(component: Component, id: string): Promise<Vu
   basemapStore.setCrop = mockAs<typeof basemapStore.setCrop>(resolvedMock());
   basemapStore.opacities = { satellite: 1, plan: 1, geology: 1, routes: ROUTES_OPACITY };
   const wrapper = await mountSuspended(component, {
-    props: { dataId: id, index: 0 },
-    global: { plugins: [vuetify, pinia], stubs: { ViewerContextMenuItem: MENU_ITEM_STUB } },
+    props: { viewerId: "viewer_1", dataId: id, index: 0 },
+    global: {
+      plugins: [vuetify, pinia],
+      stubs: { ViewerContextMenuItem: MENU_ITEM_STUB },
+    },
   });
   return wrapper;
 }
 
 async function mountImageOptions(visibility: boolean): Promise<VueWrapper> {
   const pinia = setupActivePinia();
-  const dataStyleStore = useDataStyleStore();
+  const dataStyleStore = useDataStyleStore("viewer_1");
   dataStyleStore.imageRemoteVisibility = mockAs<typeof dataStyleStore.imageRemoteVisibility>(
     () => visibility,
   );
@@ -51,11 +54,14 @@ async function mountImageOptions(visibility: boolean): Promise<VueWrapper> {
     mockAs<typeof dataStyleStore.setImageRemoteVisibility>(resolvedMock());
   dataStyleStore.setImageRemoteOpacity =
     mockAs<typeof dataStyleStore.setImageRemoteOpacity>(resolvedMock());
-  const hybridViewerStore = useHybridViewerStore();
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(resolvedMock());
   const wrapper = await mountSuspended(ImageOptions, {
-    props: { dataId: IMAGE_ID, index: 0 },
-    global: { plugins: [vuetify, pinia], stubs: { ViewerContextMenuItem: MENU_ITEM_STUB } },
+    props: { viewerId: "viewer_1", dataId: IMAGE_ID, index: 0 },
+    global: {
+      plugins: [vuetify, pinia],
+      stubs: { ViewerContextMenuItem: MENU_ITEM_STUB },
+    },
   });
   return wrapper;
 }

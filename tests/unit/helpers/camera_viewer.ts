@@ -48,7 +48,7 @@ function mountCamera(
       getReferenceByName: (): undefined => undefined,
     }),
   };
-  useHybridViewerCore().genericRenderWindow.value = mockAs(renderWindow);
+  useHybridViewerCore("viewer_1").genericRenderWindow.value = mockAs(renderWindow);
   return camera;
 }
 
@@ -58,7 +58,7 @@ function setupViewer(): MockInstance {
     animate(performance.now() + ANIMATION_END);
     return 0;
   });
-  const scene = useHybridViewerScene();
+  const scene = useHybridViewerScene("viewer_1");
   scene.zScale.value = 1;
   for (const dataId of Object.keys(scene.hybridDb)) {
     Reflect.deleteProperty(scene.hybridDb, dataId);

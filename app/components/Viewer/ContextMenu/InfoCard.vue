@@ -6,6 +6,7 @@ import type { DataName } from "@ogw_front/types/data";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { Title } from "@ogw_front/types/ui";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
 import { middleTruncate } from "@ogw_front/utils/string";
 import { useCopyToClipboard } from "@ogw_front/composables/copy_to_clipboard";
@@ -22,11 +23,12 @@ interface MeshComponentInfo {
 }
 
 interface Props {
+  viewerId: ViewerId;
   show: boolean;
   // oxlint-disable-next-line @typescript-eslint/no-explicit-any
   metaData: Record<string, any>;
 }
-const { show, metaData } = defineProps<Props>();
+const { viewerId, show, metaData } = defineProps<Props>();
 
 interface Emits {
   "update:show": [show: boolean];
@@ -202,7 +204,7 @@ const liveCrs = computed(() => liveItem.value?.crs ?? metaData.crs);
               density="compact"
               size="x-small"
               class="ml-1"
-              @click.stop="crsStore.requestCrsEdit(metaData.data_id)"
+              @click.stop="crsStore.requestCrsEdit(metaData.data_id, viewerId)"
             />
           </v-col>
 

@@ -6,6 +6,7 @@ import type {
 import { WHITE, rgbOf } from "@ogw_front/utils/rgb";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { lightColorOf } from "@ogw_internal/stores/data_style/light/attribute_no_data";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
@@ -15,8 +16,8 @@ const MAIN_ELEMENTS = ["cells", "polyhedra", "polygons", "edges", "points"] as c
 
 type MeshMainElement = (typeof MAIN_ELEMENTS)[number];
 
-function meshMainElement(meshId: MeshId): MeshMainElement | undefined {
-  const style = useRemoteDataStyleState().getStyle(meshId);
+function meshMainElement(viewerId: ViewerId, meshId: MeshId): MeshMainElement | undefined {
+  const style = useRemoteDataStyleState(viewerId).getStyle(meshId);
   return MAIN_ELEMENTS.find((element) => style[element] !== undefined);
 }
 
@@ -26,9 +27,9 @@ function numberOf(style: StyleValues | undefined, key: string): number | undefin
 }
 
 // The light actor of a mesh: its main element's color, whose alpha is the opacity, its points size and edges width
-function meshLightStyle(meshId: MeshId): MeshLightStyle {
-  const style = useRemoteDataStyleState().getStyle(meshId);
-  const element = meshMainElement(meshId);
+function meshLightStyle(viewerId: ViewerId, meshId: MeshId): MeshLightStyle {
+  const style = useRemoteDataStyleState(viewerId).getStyle(meshId);
+  const element = meshMainElement(viewerId, meshId);
   const sizes = {
     pointSize: numberOf(style.points, "size"),
     lineWidth: numberOf(style.edges, "width"),
@@ -44,19 +45,26 @@ function meshLightStyle(meshId: MeshId): MeshLightStyle {
   return { color: rgbOf(color), opacity: color.alpha, ...sizes };
 }
 
-function overlayStyle(meshId: MeshId, element: "points" | "edges"): MeshOverlayStyle {
-  if (meshMainElement(meshId) === element) {
+function overlayStyle(
+  viewerId: ViewerId,
+  meshId: MeshId,
+  element: "points" | "edges",
+): MeshOverlayStyle {
+  if (meshMainElement(viewerId, meshId) === element) {
     return { visibility: false, color: undefined };
   }
-  const style = useRemoteDataStyleState().getStyle(meshId)[element];
+  const style = useRemoteDataStyleState(viewerId).getStyle(meshId)[element];
   return {
     visibility: style?.visibility === true,
     color: lightColorOf(style),
   };
 }
 
-function meshOverlayStyles(meshId: MeshId): MeshOverlayStyles {
-  return { points: overlayStyle(meshId, "points"), edges: overlayStyle(meshId, "edges") };
+function meshOverlayStyles(viewerId: ViewerId, meshId: MeshId): MeshOverlayStyles {
+  return {
+    points: overlayStyle(viewerId, meshId, "points"),
+    edges: overlayStyle(viewerId, meshId, "edges"),
+  };
 }
 
 export { meshLightStyle, meshMainElement, meshOverlayStyles };

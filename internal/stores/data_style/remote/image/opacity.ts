@@ -1,5 +1,6 @@
 import type { ImageId } from "@ogw_front/types/identifiers";
 import type { Opacity } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 // Third party imports
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -11,13 +12,13 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.image.opacity;
 
-export function useRemoteImageOpacityStyle(): {
+export function useRemoteImageOpacityStyle(viewerId: ViewerId): {
   imageRemoteOpacity: (imageId: ImageId) => Opacity | undefined;
   setImageRemoteOpacity: (imageId: ImageId, opacity: Opacity) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const imageLightOpacity = useLightImageOpacity();
-  const dataStyleState = useRemoteDataStyleState();
+  const imageLightOpacity = useLightImageOpacity(viewerId);
+  const dataStyleState = useRemoteDataStyleState(viewerId);
 
   function imageRemoteOpacity(imageId: ImageId): Opacity | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- opacity shape is defined by the data style schema.
@@ -25,7 +26,7 @@ export function useRemoteImageOpacityStyle(): {
   }
 
   async function setImageRemoteOpacity(imageId: ImageId, opacity: Opacity): Promise<unknown> {
-    const params = { id: imageId, opacity };
+    const params = { viewer_id: viewerId, id: imageId, opacity };
     const result = await viewerStore.request(
       { schema, params },
       {

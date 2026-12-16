@@ -45,17 +45,21 @@ describe("hybrid scene styles", () => {
 
   beforeEach(async () => {
     useFakeRenderWindow();
-    useHybridViewerScene().clear();
-    await useDataStyleStore().clear();
+    useHybridViewerScene("viewer_1").clear();
+    await useDataStyleStore("viewer_1").clear();
     vi.mocked(entrySourcesOf).mockReset();
   });
 
   test("a model is drawn with the colors of its components", async () => {
-    await useRemoteModelComponentStyleMutations().mutateComponentStyle(MODEL_ID, SURFACE, {
-      coloring: { constant: RED },
-    });
+    await useRemoteModelComponentStyleMutations("viewer_1").mutateComponentStyle(
+      MODEL_ID,
+      SURFACE,
+      {
+        coloring: { constant: RED },
+      },
+    );
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     await scene.addItem(MODEL_ID);
 
@@ -66,11 +70,15 @@ describe("hybrid scene styles", () => {
   });
 
   test("a model component's opacity is drawn translucent", async () => {
-    await useRemoteModelComponentStyleMutations().mutateComponentStyle(SEE_THROUGH_MODEL, SURFACE, {
-      coloring: { constant: SEE_THROUGH_RED },
-    });
+    await useRemoteModelComponentStyleMutations("viewer_1").mutateComponentStyle(
+      SEE_THROUGH_MODEL,
+      SURFACE,
+      {
+        coloring: { constant: SEE_THROUGH_RED },
+      },
+    );
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     await scene.addItem(SEE_THROUGH_MODEL);
 
@@ -83,10 +91,10 @@ describe("hybrid scene styles", () => {
   test("a color stored while the geometry loads is drawn", async () => {
     const sources = Promise.withResolvers<EntrySources>();
     vi.mocked(entrySourcesOf).mockReturnValueOnce(sources.promise);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     const adding = scene.addItem(MODEL_ID);
-    await useRemoteModelComponentStyleMutations().mutateComponentStyle(MODEL_ID, LINE, {
+    await useRemoteModelComponentStyleMutations("viewer_1").mutateComponentStyle(MODEL_ID, LINE, {
       coloring: { constant: RED },
     });
     sources.resolve(modelSources);
@@ -102,7 +110,7 @@ describe("hybrid scene styles", () => {
 
   test("a model's corners take its points size, its lines stay one pixel wide", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     await scene.addItem(MODEL_ID);
 
@@ -115,9 +123,11 @@ describe("hybrid scene styles", () => {
   });
 
   test("a model's stored points size is drawn", async () => {
-    await useRemoteDataStyleState().mutateStyle(SIZED_MODEL, { points: { size: POINT_SIZE } });
+    await useRemoteDataStyleState("viewer_1").mutateStyle(SIZED_MODEL, {
+      points: { size: POINT_SIZE },
+    });
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     await scene.addItem(SIZED_MODEL);
 
@@ -128,7 +138,7 @@ describe("hybrid scene styles", () => {
 
   test("a points size set in the viewer applies to the model actor", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(MODEL_ID);
 
     scene.setPointSize(MODEL_ID, POINT_SIZE);
@@ -140,7 +150,7 @@ describe("hybrid scene styles", () => {
 
   test("components recolored in the viewer are recolored in the light view", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(MODEL_ID);
 
     scene.setComponentsColors(MODEL_ID, { [LINE]: RED });
@@ -155,7 +165,7 @@ describe("hybrid scene styles", () => {
 
   test("a component made translucent in the viewer is drawn translucent", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(MODEL_ID);
 
     scene.setComponentsColors(MODEL_ID, { [LINE]: SEE_THROUGH_RED });
@@ -167,7 +177,7 @@ describe("hybrid scene styles", () => {
   });
 
   test("styles of data out of the light view are ignored", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     scene.setComponentsColors(MODEL_ID, { [LINE]: RED });
     scene.setMeshColor(MESH_ID, RED);

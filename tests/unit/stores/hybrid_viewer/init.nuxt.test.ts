@@ -1,0 +1,106 @@
+// Third party imports
+import { beforeEach, describe, expect, test, vi } from "vitest";
+
+// Local imports
+import { disposeViewerScope, isViewerScopeAlive } from "@ogw_internal/stores/viewers/viewer_scope";
+import { mockAs, setupActivePinia } from "@ogw_tests/utils";
+import { Status } from "@ogw_front/utils/status";
+import { connectedViewer } from "@ogw_tests/unit/helpers/connected_viewer";
+import { mockViewer } from "@ogw_tests/unit/helpers/viewers";
+import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useViewerStore } from "@ogw_front/stores/viewer";
+
+const shownViewer = vi.hoisted(() => vi.fn<() => unknown>());
+
+vi.mock(import("@ogw_internal/stores/hybrid_viewer/scene") as Promise<unknown>, async () => {
+  const actual = await vi.importActual<Record<string, unknown>>(
+    "@ogw_internal/stores/hybrid_viewer/scene",
+  );
+  const references = { style: {} };
+  const { newInstance } = await import("@kitware/vtk.js/Rendering/Core/Camera");
+  const camera = newInstance();
+  const interactor = {
+    disable: vi.fn<() => void>(),
+    delete: vi.fn<() => void>(),
+    onStartAnimation: vi.fn<() => void>(),
+    onAnimation: vi.fn<() => void>(),
+    onRenderEvent: vi.fn<() => void>(),
+    onEndAnimation: vi.fn<() => void>(),
+  };
+  const renderer = {
+    getActiveCamera: (): object => camera,
+    getActors: (): object[] => [],
+    resetCameraClippingRange: vi.fn<() => void>(),
+  };
+  const renderWindow = {
+    getInteractor: (): object => interactor,
+    getRenderer: (): object => renderer,
+    getRenderWindow: (): object => ({ render: vi.fn<() => void>() }),
+    getApiSpecificRenderWindow: (): object => ({ getReferenceByName: (): object => references }),
+    delete: vi.fn<() => void>(),
+  };
+  return { ...actual, createLocalRenderWindow: (): object => renderWindow };
+});
+vi.mock(import("@ogw_internal/stores/hybrid_viewer/restore") as Promise<unknown>, async () => {
+  const actual = await vi.importActual<Record<string, unknown>>(
+    "@ogw_internal/stores/hybrid_viewer/restore",
+  );
+  return { ...actual, shownViewer };
+});
+
+vi.setConfig({ testTimeout: 10_000 });
+
+describe("hybrid viewer init", () => {
+  beforeEach(() => {
+    disposeViewerScope("viewer_1");
+    setupActivePinia();
+    shownViewer.mockReturnValue({ view_id: "1", content: [] });
+  });
+
+  test("a viewer closed while it connects creates no view", async () => {
+    const viewerStore = useViewerStore();
+    viewerStore.ws_connect = mockAs<typeof viewerStore.ws_connect>(
+      vi.fn<() => Promise<void>>(async () => {
+        await Promise.resolve();
+        disposeViewerScope("viewer_1");
+      }),
+    );
+    const hybridViewerStore = useHybridViewerStore("viewer_1");
+
+    await hybridViewerStore.initHybridViewer();
+
+    expect(shownViewer).not.toHaveBeenCalled();
+    expect(hybridViewerStore.viewStream).toBeUndefined();
+  });
+
+  test("a viewer closed while it is restored does not come back", async () => {
+    const hybridViewerStore = connectedViewer();
+    const request = mockViewer();
+    // The close happens while the z-scaling, the first restored step, is sent
+    hybridViewerStore.zScale = 2;
+    request.mockImplementationOnce(async () => {
+      await Promise.resolve();
+      disposeViewerScope("viewer_1");
+      return {};
+    });
+
+    await hybridViewerStore.initHybridViewer();
+
+    expect(isViewerScopeAlive("viewer_1")).toBe(false);
+    expect(hybridViewerStore.status).not.toBe(Status.CREATED);
+  });
+
+  test("a viewer whose restore fails is created anyway, and the failure is reported", async () => {
+    const hybridViewerStore = connectedViewer();
+    hybridViewerStore.zScale = 2;
+    mockViewer().mockRejectedValue(new Error("request failed"));
+
+    await hybridViewerStore.initHybridViewer();
+
+    expect(hybridViewerStore.status).toBe(Status.CREATED);
+    expect(useFeedbackStore().feedbacks.length).toBeGreaterThan(0);
+
+    disposeViewerScope("viewer_1");
+  });
+});

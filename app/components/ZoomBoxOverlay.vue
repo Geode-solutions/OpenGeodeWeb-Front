@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import { type ZoomBox, viewportShapedBox } from "@ogw_internal/stores/hybrid_viewer/zoom_box";
 import type { Position } from "@vueuse/core";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+
+interface Props {
+  viewerId: ViewerId;
+}
+const { viewerId } = defineProps<Props>();
 
 const MIN_ZOOM_BOX_PIXELS = 5;
 
-const hybridViewerStore = useHybridViewerStore();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 const overlay = useTemplateRef<HTMLDivElement>("overlay");
 const { left, top, width, height } = useElementBounding(overlay);
 const viewport = computed(() => ({ width: width.value, height: height.value }));

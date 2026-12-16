@@ -24,49 +24,53 @@ describe("light points and edges of meshes", () => {
   setupActivePinia();
 
   beforeEach(async () => {
-    await useDataStyleStore().clear();
+    await useDataStyleStore("viewer_1").clear();
   });
 
   test("the points visibility of a grid shows its light points", async () => {
-    await useRemoteDataStyleState().mutateStyle(GRID, GRID_STYLE);
+    await useRemoteDataStyleState("viewer_1").mutateStyle(GRID, GRID_STYLE);
     const setPointsVisibility = vi
-      .spyOn(useHybridViewerStore(), "setPointsVisibility")
+      .spyOn(useHybridViewerStore("viewer_1"), "setPointsVisibility")
       .mockReturnValue();
 
-    useLightMeshPointsVisibility().setMeshPointsLightVisibility(GRID, true);
+    useLightMeshPointsVisibility("viewer_1").setMeshPointsLightVisibility(GRID, true);
 
     expect(setPointsVisibility.mock.calls).toStrictEqual([[GRID, true]]);
   });
 
   test("the points color of a grid colors its light points", async () => {
-    await useRemoteDataStyleState().mutateStyle(GRID_COLORED, GRID_STYLE);
-    const setPointsColor = vi.spyOn(useHybridViewerStore(), "setPointsColor").mockReturnValue();
+    await useRemoteDataStyleState("viewer_1").mutateStyle(GRID_COLORED, GRID_STYLE);
+    const setPointsColor = vi
+      .spyOn(useHybridViewerStore("viewer_1"), "setPointsColor")
+      .mockReturnValue();
 
-    useLightMeshPointsColor().setMeshPointsLightColor(GRID_COLORED, RED);
+    useLightMeshPointsColor("viewer_1").setMeshPointsLightColor(GRID_COLORED, RED);
 
     expect(setPointsColor.mock.calls).toStrictEqual([[GRID_COLORED, RED]]);
   });
 
   test("the points opacity of a grid applies to its light points", async () => {
-    await useRemoteDataStyleState().mutateStyle(GRID_SEE_THROUGH, GRID_STYLE);
-    const setPointsOpacity = vi.spyOn(useHybridViewerStore(), "setPointsOpacity").mockReturnValue();
+    await useRemoteDataStyleState("viewer_1").mutateStyle(GRID_SEE_THROUGH, GRID_STYLE);
+    const setPointsOpacity = vi
+      .spyOn(useHybridViewerStore("viewer_1"), "setPointsOpacity")
+      .mockReturnValue();
 
-    useLightMeshPointsOpacity().setMeshPointsLightOpacity(GRID_SEE_THROUGH, HALF);
+    useLightMeshPointsOpacity("viewer_1").setMeshPointsLightOpacity(GRID_SEE_THROUGH, HALF);
 
     expect(setPointsOpacity.mock.calls).toStrictEqual([[GRID_SEE_THROUGH, HALF]]);
   });
 
   test("the edges visibility of a surface shows its light edges", async () => {
-    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(SURFACE_MESH, {
       points: {},
       edges: {},
       polygons: {},
     });
     const setEdgesVisibility = vi
-      .spyOn(useHybridViewerStore(), "setEdgesVisibility")
+      .spyOn(useHybridViewerStore("viewer_1"), "setEdgesVisibility")
       .mockReturnValue();
 
-    useLightMeshEdgesVisibility().setMeshEdgesLightVisibility(SURFACE_MESH, true);
+    useLightMeshEdgesVisibility("viewer_1").setMeshEdgesLightVisibility(SURFACE_MESH, true);
 
     expect(setEdgesVisibility.mock.calls).toStrictEqual([[SURFACE_MESH, true]]);
   });

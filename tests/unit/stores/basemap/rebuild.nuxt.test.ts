@@ -157,7 +157,7 @@ describe("basemap store rebuilds", () => {
 
   test("builds once the data gets displayed after an import without data", async () => {
     const store = setupBasemapStore(mocks);
-    const { hybridDb } = useHybridViewerStore();
+    const { hybridDb } = useHybridViewerStore("viewer_1");
     for (const key of Object.keys(hybridDb)) {
       Reflect.deleteProperty(hybridDb, key);
     }

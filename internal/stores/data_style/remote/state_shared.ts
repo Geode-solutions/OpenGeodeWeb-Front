@@ -3,8 +3,8 @@ import type {
   ModelComponentStyle,
   ModelComponentTypeStyle,
   ObjectStyle,
-  SceneStyle,
   StyleValues,
+  ViewerStyle,
 } from "./types";
 import {
   componentDataStyleDb,
@@ -14,14 +14,16 @@ import {
 } from "@ogw_internal/database/accessors";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentType } from "@ogw_front/types/model";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import merge from "lodash/merge";
+import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 
 interface SharedState {
   styles: Ref<Record<DataId, ObjectStyle>>;
   modelComponentTypeStyles: Ref<Record<string, ModelComponentTypeStyle>>;
   componentStyles: Ref<Record<string, ModelComponentStyle>>;
-  sceneStyle: Ref<SceneStyle>;
+  sceneStyle: Ref<ViewerStyle>;
   loadFromDatabase: () => Promise<void>;
   updateComponentStyleCache: (
     modelId: ModelId,
@@ -48,14 +50,8 @@ interface SharedState {
   updateStyleCache: (objectId: DataId, styleValues: StyleValues) => void;
 }
 
-let sharedState: SharedState | undefined = undefined;
-
 // oxlint-disable-next-line max-lines-per-function
-function getSharedState(): SharedState {
-  if (sharedState) {
-    return sharedState;
-  }
-
+function createSharedState(viewerId: ViewerId): SharedState {
   const dataStyleTable = dataStyleDb();
   const modelComponentDataStyleTable = componentDataStyleDb();
   const modelComponentTypeDataStyleTable = componentTypeDataStyleDb();
@@ -66,15 +62,15 @@ function getSharedState(): SharedState {
   const modelComponentTypeStyles = ref<Record<string, ModelComponentTypeStyle>>({});
   const componentStyles = ref<Record<string, ModelComponentStyle>>({});
   const sceneStyleTable = sceneStyleDb();
-  const sceneStyle = ref<SceneStyle>(getDefaultSceneStyle());
+  const sceneStyle = ref<ViewerStyle>(getDefaultSceneStyle());
 
   async function loadFromDatabase(): Promise<void> {
     const [fetchedStyles, fetchedTypeStyles, fetchedComponentStyles, fetchedSceneStyle] =
       await Promise.all([
-        dataStyleTable.toArray(),
-        modelComponentTypeDataStyleTable.toArray(),
-        modelComponentDataStyleTable.toArray(),
-        sceneStyleTable.get("scene"),
+        dataStyleTable.where("viewer_id").equals(viewerId).toArray(),
+        modelComponentTypeDataStyleTable.where("viewer_id").equals(viewerId).toArray(),
+        modelComponentDataStyleTable.where("viewer_id").equals(viewerId).toArray(),
+        sceneStyleTable.get(viewerId),
       ]);
     sceneStyle.value = fetchedSceneStyle ?? getDefaultSceneStyle();
     // A style cached while loading was written after the read: it wins
@@ -179,7 +175,7 @@ function getSharedState(): SharedState {
     );
   }
 
-  sharedState = {
+  return {
     styles,
     modelComponentTypeStyles,
     componentStyles,
@@ -191,8 +187,11 @@ function getSharedState(): SharedState {
     updateModelComponentTypeRemoteStyleCache,
     updateStyleCache,
   };
+}
 
-  return sharedState;
+// One state per viewer: the same data can be styled differently in two viewers
+function getSharedState(viewerId: ViewerId): SharedState {
+  return runInViewerScope(viewerId, "dataStyleShared", () => createSharedState(viewerId));
 }
 export { getSharedState };
 export type { SharedState };

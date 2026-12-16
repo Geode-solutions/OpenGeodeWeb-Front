@@ -58,7 +58,7 @@ function handleUpdate(displayed: boolean): void {
       <v-list class="py-1 bg-transparent" density="compact">
         <v-list-item
           v-for="item in intermediateItems"
-          :key="`${item.data_id}-${item.viewer_id}`"
+          :key="`${item.data_id}-${item.block_id}`"
           class="intermediate-picker-item px-3 py-2"
           @click="selectItem(item)"
         >

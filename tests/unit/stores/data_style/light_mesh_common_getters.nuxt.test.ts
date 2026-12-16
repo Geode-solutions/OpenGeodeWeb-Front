@@ -17,30 +17,30 @@ describe("light mesh getters", () => {
   setupActivePinia();
 
   beforeEach(async () => {
-    await useDataStyleStore().clear();
+    await useDataStyleStore("viewer_1").clear();
   });
 
   test("the light edges width is the one of the mesh's light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "lineWidth").mockReturnValue(SIZE);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "lineWidth").mockReturnValue(SIZE);
 
-    expect(useLightMeshEdgesWidth().meshEdgesLightWidth(MESH)).toBe(SIZE);
+    expect(useLightMeshEdgesWidth("viewer_1").meshEdgesLightWidth(MESH)).toBe(SIZE);
   });
 
   test("the light points size is the one of the mesh's light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "pointSize").mockReturnValue(SIZE);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "pointSize").mockReturnValue(SIZE);
 
-    expect(useLightMeshPointsSize().meshPointsLightSize(MESH)).toBe(SIZE);
+    expect(useLightMeshPointsSize("viewer_1").meshPointsLightSize(MESH)).toBe(SIZE);
   });
 
   test("the light mesh visibility is the one of its light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "visibility").mockReturnValue(false);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "visibility").mockReturnValue(false);
 
-    expect(useLightMeshBase().meshLightVisibility(MESH)).toBe(false);
+    expect(useLightMeshBase("viewer_1").meshLightVisibility(MESH)).toBe(false);
   });
 
   test("the light mesh color is the one of its light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "meshColor").mockReturnValue(RED_RGB);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "meshColor").mockReturnValue(RED_RGB);
 
-    expect(useLightMeshBase().meshLightColor(MESH)).toStrictEqual(RED_RGB);
+    expect(useLightMeshBase("viewer_1").meshLightColor(MESH)).toStrictEqual(RED_RGB);
   });
 });

@@ -28,7 +28,7 @@ describe("model surfaces", () => {
     test(
       "stored configs 1 - select attribute points and item 2",
       async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
@@ -46,7 +46,7 @@ describe("model surfaces", () => {
     test(
       "stored configs 2 - set range and colormap",
       async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
@@ -72,7 +72,7 @@ describe("model surfaces", () => {
     test(
       "stored configs 3 - select unique_vertices",
       async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);
@@ -94,7 +94,7 @@ describe("model surfaces", () => {
     test(
       "stored configs 4 - switch back to points and verify restoration",
       async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);

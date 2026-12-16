@@ -34,7 +34,7 @@ describe("mesh polygons", () => {
 
   describe("polygons active coloring", () => {
     test("coloring color", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const coloringName = "constant";
       const result = dataStyleStore.setMeshPolygonsRemoteActiveColoring(id, coloringName);
@@ -54,7 +54,7 @@ describe("mesh polygons", () => {
     });
 
     test("coloring vertex", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshPolygonsRemoteVertexAttributeName(
         id,
@@ -76,12 +76,16 @@ describe("mesh polygons", () => {
     });
 
     test("coloring vertex restores the opacity", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       await dataStyleStore.setMeshPolygonsRemoteActiveColoring(id, "vertex");
       const schema = mesh_polygons_schemas.opacity;
-      const params = { id, opacity: dataStyleStore.meshPolygonsRemoteOpacity(id) };
+      const params = {
+        viewer_id: "viewer_1",
+        id,
+        opacity: dataStyleStore.meshPolygonsRemoteOpacity(id),
+      };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -100,7 +104,7 @@ describe("mesh polygons", () => {
     });
 
     test("coloring polygon", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshPolygonsRemotePolygonAttributeName(
         id,
@@ -122,7 +126,7 @@ describe("mesh polygons", () => {
     });
 
     test("coloring textures without textures", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const coloringName = "textures";

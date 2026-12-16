@@ -5,6 +5,7 @@ import { lightViewableAlongZ, useFakeRenderWindow } from "@ogw_tests/unit/helper
 import { setEntryExplodedBounds } from "@ogw_internal/stores/hybrid_viewer/parts";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useBackStore } from "@ogw_front/stores/back";
+import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerScene } from "@ogw_internal/stores/hybrid_viewer/scene";
 
 vi.mock(import("@ogw_internal/stores/hybrid_viewer/detail"), async (importOriginal) => ({
@@ -27,15 +28,15 @@ describe("hybrid scene actors", () => {
 
   beforeEach(() => {
     renderer = useFakeRenderWindow();
-    useHybridViewerScene().clear();
-    useHybridViewerScene().zScale.value = 1;
+    useHybridViewerScene("viewer_1").clear();
+    useHybridViewerScene("viewer_1").zScale.value = 1;
     vi.mocked(entrySourcesOf).mockReset();
   });
 
   test("a data removed while its geometry loads is not added", async () => {
     const sources = Promise.withResolvers<EntrySources>();
     vi.mocked(entrySourcesOf).mockReturnValueOnce(sources.promise);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     const adding = scene.addItem(DATA_ID);
     scene.removeItem(DATA_ID);
@@ -61,7 +62,7 @@ describe("hybrid scene actors", () => {
         isModel: false,
         types: {},
       });
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     const first = scene.addItem(DATA_ID);
     await scene.addItem(DATA_ID);
@@ -80,7 +81,7 @@ describe("hybrid scene actors", () => {
   test("the z-scaling set while the geometry loads applies to the new actor", async () => {
     const sources = Promise.withResolvers<EntrySources>();
     vi.mocked(entrySourcesOf).mockReturnValueOnce(sources.promise);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     const adding = scene.addItem(DATA_ID);
     scene.zScale.value = Z_SCALE;
@@ -102,7 +103,7 @@ describe("hybrid scene actors", () => {
       isModel: false,
       types: {},
     });
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(DATA_ID);
     setEntryExplodedBounds(requireEntry(scene.hybridDb[DATA_ID]), [0, 0, 0, 0, 0, EXPLODED_TOP]);
 
@@ -121,7 +122,7 @@ describe("hybrid scene actors", () => {
       isModel: false,
       types: {},
     });
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(DATA_ID);
 
     const refining = scene.refineItem(DATA_ID);
@@ -130,7 +131,38 @@ describe("hybrid scene actors", () => {
     answer.resolve({ binary_light_viewable: lightViewableAlongZ([0, FIRST_TOP]) });
     await refining;
 
-    expect(vi.mocked(entrySourcesOf).mock.calls).toStrictEqual([[DATA_ID], [DATA_ID]]);
+    expect(vi.mocked(entrySourcesOf).mock.calls).toStrictEqual([
+      ["viewer_1", DATA_ID],
+      ["viewer_1", DATA_ID],
+    ]);
+  });
+
+  test("a detail asked before the viewer opens replaces the bounding box", async () => {
+    const answer = Promise.withResolvers<unknown>();
+    vi.spyOn(useBackStore(), "request").mockReturnValueOnce(answer.promise);
+    vi.mocked(entrySourcesOf)
+      .mockResolvedValueOnce({
+        lightViewables: { [DATA_ID]: lightViewableAlongZ([0]) },
+        hidden: new Set(),
+        isModel: false,
+        types: {},
+      })
+      .mockResolvedValueOnce({
+        lightViewables: { [DATA_ID]: lightViewableAlongZ([0, FIRST_TOP]) },
+        hidden: new Set(),
+        isModel: false,
+        types: {},
+      });
+    const scene = useHybridViewerScene("viewer_1");
+    useHybridViewerCore("viewer_1").genericRenderWindow.value = undefined;
+
+    const refining = scene.refineItem(DATA_ID);
+    useFakeRenderWindow();
+    await scene.addItem(DATA_ID);
+    answer.resolve({ binary_light_viewable: lightViewableAlongZ([0, FIRST_TOP]) });
+    await refining;
+
+    expect(drawnHeights(scene.hybridDb[DATA_ID])).toStrictEqual([0, FIRST_TOP]);
   });
 
   test("a refine stays pending until its actor is rebuilt", async () => {
@@ -145,7 +177,7 @@ describe("hybrid scene actors", () => {
         types: {},
       })
       .mockReturnValueOnce(rebuiltSources.promise);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(DATA_ID);
 
     const refining = scene.trackRefine(async () => {
@@ -185,7 +217,7 @@ describe("hybrid scene actors", () => {
         isModel: false,
         types: {},
       });
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(DATA_ID);
 
     expect(scene.hybridDb[DATA_ID]).toBeUndefined();

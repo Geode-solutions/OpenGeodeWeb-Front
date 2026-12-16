@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import type { DisplayText, FilterFactor } from "@ogw_front/types/ui";
 import FactorFilterPanel from "@ogw_front/components/FactorFilterPanel.vue";
+import { SHRINK_RANGE } from "@ogw_internal/stores/hybrid_viewer/filters_state";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
-const DEFAULT_SHRINK_VALUE = 0.8;
-const MIN_SHRINK_VALUE = 0;
-const MAX_SHRINK_VALUE = 1;
 const PERCENT = 100;
 
 interface Props {
+  viewerId: ViewerId;
   escapeFunction: () => void;
 }
-const { escapeFunction } = defineProps<Props>();
+const { viewerId, escapeFunction } = defineProps<Props>();
 
 const show = defineModel<boolean>("show", { default: false });
-const hybridViewerStore = useHybridViewerStore();
+const hybridViewerStore = useHybridViewerStore(viewerId);
 
 function formatShrinkFactor(value: FilterFactor): DisplayText {
   return `${(value * PERCENT).toFixed(0)}% (${value.toFixed(2)})`;
@@ -24,16 +24,12 @@ function formatShrinkFactor(value: FilterFactor): DisplayText {
 <template>
   <FactorFilterPanel
     v-model:show="show"
+    :viewer-id="viewerId"
     title="Shrink Filter"
-    label="Shrink Factor"
     test-id-prefix="shrink"
-    :set-factor="hybridViewerStore.setShrink"
-    :factor-range="{
-      min: MIN_SHRINK_VALUE,
-      max: MAX_SHRINK_VALUE,
-      defaultValue: DEFAULT_SHRINK_VALUE,
-      neutralValue: MAX_SHRINK_VALUE,
-    }"
+    :filter="hybridViewerStore.shrinkFilter"
+    :apply-factor="hybridViewerStore.applyShrinkFilter"
+    :factor-range="SHRINK_RANGE"
     :format-value="formatShrinkFactor"
     :escapeFunction="escapeFunction"
   />

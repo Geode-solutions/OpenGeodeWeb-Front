@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { BlockId, ModelId } from "@ogw_front/types/identifiers";
+import type { BlockGeodeId, ModelId } from "@ogw_front/types/identifiers";
 import type { ColorRGBA, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ColoringType } from "@ogw_front/types/attribute";
 import { MODEL_BLOCK_COLORING } from "@ogw_front/utils/model_component_coloring";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { TabName } from "@ogw_front/types/ui";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { useComponentsAttributeStyle } from "@ogw_front/composables/components_attribute_style";
@@ -12,44 +13,48 @@ import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 interface Props {
+  viewerId: ViewerId;
   modelId: ModelId;
-  blockId: BlockId;
+  blockGeodeId: BlockGeodeId;
   activeTab: TabName | undefined;
 }
-const { modelId, blockId, activeTab } = defineProps<Props>();
+const { viewerId, modelId, blockGeodeId, activeTab } = defineProps<Props>();
 
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
 
-const blockComponentIds = computed<NonEmptyArray<BlockId>>(() => [blockId]);
+const blockComponentIds = computed<NonEmptyArray<BlockGeodeId>>(() => [blockGeodeId]);
 
 const blockVisibility = computed<Visibility | undefined>({
-  get: () => dataStyleStore.modelBlockRemoteVisibility(modelId, blockId) as boolean | undefined,
+  get: () =>
+    dataStyleStore.modelBlockRemoteVisibility(modelId, blockGeodeId) as boolean | undefined,
   set: async (newValue) => {
     if (newValue === undefined) {
       return;
     }
-    await dataStyleStore.setModelBlocksRemoteVisibility(modelId, [blockId], newValue);
+    await dataStyleStore.setModelBlocksRemoteVisibility(modelId, [blockGeodeId], newValue);
     hybridViewerStore.remoteRender();
   },
 });
 
 const blockColor = computed<ColorRGBA | undefined>({
-  get: () => dataStyleStore.modelBlockRemoteColor(modelId, blockId) as ColorRGBA | undefined,
+  get: () => dataStyleStore.modelBlockRemoteColor(modelId, blockGeodeId) as ColorRGBA | undefined,
   set: async (color) => {
-    await dataStyleStore.setModelBlocksRemoteColor(modelId, [blockId], color);
+    await dataStyleStore.setModelBlocksRemoteColor(modelId, [blockGeodeId], color);
     hybridViewerStore.remoteRender();
   },
 });
 
 const blockActiveColoring = computed<ColoringType | undefined>({
   get: () =>
-    dataStyleStore.modelBlockRemoteActiveColoring(modelId, blockId) as ColoringType | undefined,
+    dataStyleStore.modelBlockRemoteActiveColoring(modelId, blockGeodeId) as
+      | ColoringType
+      | undefined,
   set: async (coloringType) => {
     if (typeof coloringType !== "string") {
       return;
     }
-    await dataStyleStore.setModelBlocksRemoteActiveColoring(modelId, [blockId], coloringType);
+    await dataStyleStore.setModelBlocksRemoteActiveColoring(modelId, [blockGeodeId], coloringType);
     hybridViewerStore.remoteRender();
   },
 });
@@ -57,10 +62,10 @@ const blockActiveColoring = computed<ColoringType | undefined>({
 // Individual Attributes
 const target = {
   modelId: (): ModelId => modelId,
-  componentIds: (): NonEmptyArray<BlockId> => blockComponentIds.value,
-  referenceId: (): BlockId => blockId,
+  componentIds: (): NonEmptyArray<BlockGeodeId> => blockComponentIds.value,
+  referenceId: (): BlockGeodeId => blockGeodeId,
 };
-const vertexAttribute = useComponentsAttributeStyle(target, {
+const vertexAttribute = useComponentsAttributeStyle(viewerId, target, {
   name: dataStyleStore.modelBlocksRemoteVertexAttributeName,
   setName: dataStyleStore.setModelBlocksRemoteVertexAttributeName,
   timeStep: dataStyleStore.modelBlocksRemoteVertexAttributeTimeStep,
@@ -74,7 +79,7 @@ const vertexAttribute = useComponentsAttributeStyle(target, {
   noDataColor: dataStyleStore.modelBlocksRemoteVertexAttributeNoDataColor,
   setNoDataColor: dataStyleStore.setModelBlocksRemoteVertexAttributeNoDataColor,
 });
-const polyhedronAttribute = useComponentsAttributeStyle(target, {
+const polyhedronAttribute = useComponentsAttributeStyle(viewerId, target, {
   name: dataStyleStore.modelBlocksRemotePolyhedronAttributeName,
   setName: dataStyleStore.setModelBlocksRemotePolyhedronAttributeName,
   timeStep: dataStyleStore.modelBlocksRemotePolyhedronAttributeTimeStep,

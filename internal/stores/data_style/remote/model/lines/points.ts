@@ -2,6 +2,7 @@ import {
   type ModelComponentPointsStyle,
   useRemoteModelComponentPointsStyle,
 } from "@ogw_internal/stores/data_style/remote/model/points/component";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 interface UseModelLinesPointsStyleReturn {
   modelLinePointsRemoteVisibility: ModelComponentPointsStyle["visibility"];
@@ -25,8 +26,8 @@ interface UseModelLinesPointsStyleReturn {
   applyModelLinesPointsRemoteStyle: ModelComponentPointsStyle["applyPointsStyle"];
 }
 
-export function useRemoteModelLinesPointsStyle(): UseModelLinesPointsStyleReturn {
-  const points = useRemoteModelComponentPointsStyle("Line");
+export function useRemoteModelLinesPointsStyle(viewerId: ViewerId): UseModelLinesPointsStyleReturn {
+  const points = useRemoteModelComponentPointsStyle(viewerId, "Line");
   return {
     modelLinePointsRemoteVisibility: points.visibility,
     modelLinePointsRemoteSize: points.size,

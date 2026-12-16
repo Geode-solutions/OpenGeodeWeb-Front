@@ -13,6 +13,7 @@ import {
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { lightColorOf } from "@ogw_internal/stores/data_style/light/attribute_no_data";
 import merge from "lodash/merge";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
@@ -25,23 +26,28 @@ function constantOf(style: StyleValues | undefined): ColorRGBA | undefined {
 }
 
 // The model style of a component type, e.g. its "surfaces" for a Surface
-function modelTypeStyle(modelId: ModelId, type: ModelComponentType): StyleValues | undefined {
+function modelTypeStyle(
+  viewerId: ViewerId,
+  modelId: ModelId,
+  type: ModelComponentType,
+): StyleValues | undefined {
   // oxlint-disable-next-line no-unsafe-type-assertion -- style values are loosely-typed StyleValues records.
-  return useRemoteDataStyleState().getStyle(modelId)[`${type.toLowerCase()}s`] as
+  return useRemoteDataStyleState(viewerId).getStyle(modelId)[`${type.toLowerCase()}s`] as
     | StyleValues
     | undefined;
 }
 
 // A component's coloring as the Front reads it: the model's style of its type, its type group's, then its own
 function componentColoring(
+  viewerId: ViewerId,
   modelId: ModelId,
   componentId: ModelComponentId,
   type: ModelComponentType,
 ): StyleValues {
-  const dataStyleState = useRemoteDataStyleState();
+  const dataStyleState = useRemoteDataStyleState(viewerId);
   return merge(
     {},
-    modelTypeStyle(modelId, type)?.coloring,
+    modelTypeStyle(viewerId, modelId, type)?.coloring,
     dataStyleState.getModelComponentTypeRemoteStyle(modelId, type).coloring,
     dataStyleState.getComponentStyle(modelId, componentId).coloring,
   );
@@ -50,13 +56,14 @@ function componentColoring(
 // The color, with its opacity, the light view draws a component with: its constant color (its own, else its type group's, else
 // The model's color of its type, else its type's default), or the no-data color of the attribute coloring it
 function componentLightColors(
+  viewerId: ViewerId,
   modelId: ModelId,
   types: Readonly<Record<ModelComponentId, ModelComponentType>>,
 ): Record<ModelComponentId, ColorRGBA> {
   const colors: Record<ModelComponentId, ColorRGBA> = {};
   for (const [componentId, type] of Object.entries(types)) {
     colors[componentId] =
-      lightColorOf({ coloring: componentColoring(modelId, componentId, type) }) ??
+      lightColorOf({ coloring: componentColoring(viewerId, modelId, componentId, type) }) ??
       DEFAULT_MODEL_COMPONENT_TYPE_COLORS[type] ??
       MODEL_DEFAULT_COLOR;
   }
@@ -64,19 +71,22 @@ function componentLightColors(
 }
 
 // The bounding box shown before the detail stands for the model's surfaces
-function modelBoxLightColor(modelId: ModelId): ColorRGBA {
-  return constantOf(modelTypeStyle(modelId, "Surface")) ?? SURFACES_DEFAULT_COLOR;
+function modelBoxLightColor(viewerId: ViewerId, modelId: ModelId): ColorRGBA {
+  return constantOf(modelTypeStyle(viewerId, modelId, "Surface")) ?? SURFACES_DEFAULT_COLOR;
 }
 
 // The viewer draws a model's corners with the model's points size
-function modelLightPointSize(modelId: ModelId): PointSize {
-  const size = useRemoteDataStyleState().getStyle(modelId).points?.size;
+function modelLightPointSize(viewerId: ViewerId, modelId: ModelId): PointSize {
+  const size = useRemoteDataStyleState(viewerId).getStyle(modelId).points?.size;
   return typeof size === "number" ? size : POINTS_DEFAULT_SIZE;
 }
 
 // The edges the viewer draws over a model's surfaces and blocks: hidden and one pixel wide until styled
-function modelLightEdges(modelId: ModelId): { visibility: Visibility; width: EdgeWidth } {
-  const { edges } = useRemoteDataStyleState().getStyle(modelId);
+function modelLightEdges(
+  viewerId: ViewerId,
+  modelId: ModelId,
+): { visibility: Visibility; width: EdgeWidth } {
+  const { edges } = useRemoteDataStyleState(viewerId).getStyle(modelId);
   return {
     visibility: edges?.visibility === true,
     width: typeof edges?.width === "number" ? edges.width : 1,
@@ -84,8 +94,8 @@ function modelLightEdges(modelId: ModelId): { visibility: Visibility; width: Edg
 }
 
 // The points the viewer draws over every component of a model, hidden until shown
-function modelLightPointsVisibility(modelId: ModelId): Visibility {
-  return useRemoteDataStyleState().getStyle(modelId).points?.visibility === true;
+function modelLightPointsVisibility(viewerId: ViewerId, modelId: ModelId): Visibility {
+  return useRemoteDataStyleState(viewerId).getStyle(modelId).points?.visibility === true;
 }
 
 export {

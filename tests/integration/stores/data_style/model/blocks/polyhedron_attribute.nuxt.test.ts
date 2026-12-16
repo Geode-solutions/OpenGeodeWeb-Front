@@ -28,7 +28,7 @@ describe("model blocks", () => {
 
   describe("blocks polyhedron attribute", () => {
     test("coloring polyhedron attribute — no request until range+colormap set", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
@@ -58,11 +58,11 @@ describe("model blocks", () => {
     });
 
     test("coloring polyhedron attribute — request sent when all params defined", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
-      const block_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, blockIds);
+      const block_viewer_ids = await dataStore.getMeshComponentsBlockIds(id, blockIds);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       await dataStyleStore.setModelBlocksRemotePolyhedronAttributeName(
@@ -96,7 +96,7 @@ describe("model blocks", () => {
     });
 
     test("stored configs 1 - select attribute tetrahedron_vertices and item 2", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
@@ -114,7 +114,7 @@ describe("model blocks", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
@@ -137,7 +137,7 @@ describe("model blocks", () => {
     });
 
     test("stored configs 3 - select tetrahedron_adjacents", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);
@@ -155,7 +155,7 @@ describe("model blocks", () => {
     });
 
     test("stored configs 4 - switch back to tetrahedron_vertices and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const blockIds = assertNonEmpty(await dataStore.getBlocksGeodeIds(id));
       const block_id = assertDefined(blockIds[0]);

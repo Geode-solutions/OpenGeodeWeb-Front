@@ -4,17 +4,15 @@ import type { ColoringCapabilities } from "@ogw_front/types/props/viewer/options
 import type { MeshId } from "@ogw_front/types/identifiers";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import ViewerGenericMeshPolygonsColoring from "@ogw_front/components/Viewer/Generic/Mesh/PolygonsColoring.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsVisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useBatchStyle } from "@ogw_front/composables/batch_style";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
-const { applyBatchStyle } = useBatchStyle();
-
 interface Props {
+  viewerId: ViewerId;
   dataId: MeshId;
   index: MenuItemIndex;
   btnImage: ImageSource;
@@ -22,12 +20,17 @@ interface Props {
   capabilities?: ColoringCapabilities;
 }
 const {
+  viewerId,
   dataId,
   index,
   btnImage,
   tooltip = "Polygons options",
   capabilities = {},
 } = defineProps<Props>();
+
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
+const { applyBatchStyle } = useBatchStyle(viewerId);
 
 const visibility = computed<Visibility>({
   get: () => dataStyleStore.meshPolygonsRemoteVisibility(dataId),
@@ -43,6 +46,7 @@ const visibility = computed<Visibility>({
 <template>
   <ViewerContextMenuItem
     data-testid="meshPolygonsMenu"
+    :viewer-id="viewerId"
     :index="index"
     :tooltip="tooltip"
     :btnImage="btnImage"
@@ -54,7 +58,11 @@ const visibility = computed<Visibility>({
       />
       <template v-if="visibility">
         <v-divider />
-        <ViewerGenericMeshPolygonsColoring :data-id="dataId" :capabilities="capabilities" />
+        <ViewerGenericMeshPolygonsColoring
+          :viewer-id="viewerId"
+          :data-id="dataId"
+          :capabilities="capabilities"
+        />
       </template>
     </template>
   </ViewerContextMenuItem>

@@ -2,10 +2,11 @@ import type { ColorRGB, ColorRGBA } from "@geode/opengeodeweb-viewer/schema_type
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { ModelColorSchema } from "@ogw_internal/stores/data_style/remote/model/common_schemas";
 import type { ResponseOf } from "@ogw_shared/utils/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // The light parts of the components take the colors the viewer applied, all at once (one render)
-export function useLightModelTypeColor(): {
+export function useLightModelTypeColor(viewerId: ViewerId): {
   setModelComponentsLightColor: (
     modelId: ModelId,
     componentIds: ModelComponentId[],
@@ -20,7 +21,7 @@ export function useLightModelTypeColor(): {
     componentId: ModelComponentId,
   ) => ColorRGB | undefined;
 } {
-  const hybridViewerStore = useHybridViewerStore();
+  const hybridViewerStore = useHybridViewerStore(viewerId);
 
   // One constant color for every component
   function setModelComponentsLightColor(

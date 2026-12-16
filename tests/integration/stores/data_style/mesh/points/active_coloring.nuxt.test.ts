@@ -31,7 +31,7 @@ describe("mesh points", () => {
 
   describe("points active coloring", () => {
     test("coloring color", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const coloringName = "constant";
       const result = dataStyleStore.setMeshPointsRemoteActiveColoring(id, coloringName);
@@ -51,7 +51,7 @@ describe("mesh points", () => {
     });
 
     test("coloring vertex", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshPointsRemoteVertexAttributeName(
         id,

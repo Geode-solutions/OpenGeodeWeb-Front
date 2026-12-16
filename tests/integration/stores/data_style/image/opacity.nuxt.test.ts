@@ -28,13 +28,13 @@ describe("image", () => {
 
   describe("image opacity", () => {
     test("opacity", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       await dataStyleStore.setImageRemoteOpacity(id, OPACITY);
 
       expect(spy).toHaveBeenCalledWith(
-        { schema: image_schemas.opacity, params: { id, opacity: OPACITY } },
+        { schema: image_schemas.opacity, params: { viewer_id: "viewer_1", id, opacity: OPACITY } },
         {
           // oxlint-disable-next-line no-unsafe-assignment -- expect.any(Function) is untyped by design, this is a vitest matcher not a real callback.
           response_function: expect.any(Function),
@@ -45,9 +45,9 @@ describe("image", () => {
     });
 
     test("opacity reaches the light view", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const opacity = 0.5;
-      const lightSpy = vi.spyOn(useHybridViewerStore(), "setOpacity");
+      const lightSpy = vi.spyOn(useHybridViewerStore("viewer_1"), "setOpacity");
 
       await dataStyleStore.setImageRemoteOpacity(id, opacity);
 

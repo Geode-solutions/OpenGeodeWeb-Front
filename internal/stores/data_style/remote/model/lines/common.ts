@@ -1,10 +1,11 @@
 import type { LineId, ModelId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import merge from "lodash/merge";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
 
-export function useRemoteModelLinesCommonStyle(): {
+export function useRemoteModelLinesCommonStyle(viewerId: ViewerId): {
   modelLinesRemoteStyle: (modelId: ModelId) => StyleValues;
   modelLineRemoteStyle: (modelId: ModelId, line_id?: LineId) => StyleValues;
   modelLineRemoteColoring: (modelId: ModelId, line_id?: LineId) => StyleValues;
@@ -15,8 +16,8 @@ export function useRemoteModelLinesCommonStyle(): {
   ) => Promise<void>;
   mutateModelLinesRemoteTypeColoring: (modelId: ModelId, values: StyleValues) => Promise<void>;
 } {
-  const dataStyleState = useRemoteDataStyleState();
-  const modelCommonStyle = useRemoteModelCommonStyle();
+  const dataStyleState = useRemoteDataStyleState(viewerId);
+  const modelCommonStyle = useRemoteModelCommonStyle(viewerId);
 
   function modelLinesRemoteStyle(modelId: ModelId): StyleValues {
     return dataStyleState.getStyle(modelId).lines ?? {};

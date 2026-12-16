@@ -1,3 +1,4 @@
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useLightMeshPointsColor } from "./color";
 import { useLightMeshPointsOpacity } from "./opacity";
 import { useLightMeshPointsSize } from "./size";
@@ -9,11 +10,11 @@ type LightMeshPointsStyle = ReturnType<typeof useLightMeshPointsColor> &
   ReturnType<typeof useLightMeshPointsVisibility>;
 
 // The light getters and setters of the mesh points
-export function useLightMeshPointsStyle(): LightMeshPointsStyle {
+export function useLightMeshPointsStyle(viewerId: ViewerId): LightMeshPointsStyle {
   return {
-    ...useLightMeshPointsColor(),
-    ...useLightMeshPointsOpacity(),
-    ...useLightMeshPointsSize(),
-    ...useLightMeshPointsVisibility(),
+    ...useLightMeshPointsColor(viewerId),
+    ...useLightMeshPointsOpacity(viewerId),
+    ...useLightMeshPointsSize(viewerId),
+    ...useLightMeshPointsVisibility(viewerId),
   };
 }

@@ -4,7 +4,11 @@ import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 // The tree opened in the treeview with this id, if any
 function openedView(id: string): OpenedView | undefined {
-  return useTreeviewStore().opened_views.find((view) => view.id === id);
+  return useTreeviewStore("viewer_1").opened_views.find((view) => view.id === id);
+}
+
+function addMesh(dataId: string): void {
+  useTreeviewStore("viewer_1").addItem("PointSet3D", dataId, dataId, dataId, "mesh");
 }
 
 function sortByTitle(itemA: { title: string }, itemB: { title: string }): number {
@@ -14,4 +18,4 @@ function sortByTitle(itemA: { title: string }, itemB: { title: string }): number
   });
 }
 
-export { openedView, sortByTitle };
+export { addMesh, openedView, sortByTitle };

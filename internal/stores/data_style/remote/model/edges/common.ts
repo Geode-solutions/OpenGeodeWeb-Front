@@ -1,12 +1,13 @@
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
-export function useRemoteModelEdgesCommonStyle(): {
+export function useRemoteModelEdgesCommonStyle(viewerId: ViewerId): {
   modelEdgesRemoteStyle: (modelId: ModelId) => StyleValues;
   mutateModelEdgesRemoteStyle: (modelId: ModelId, values: StyleValues) => Promise<ModelId>;
 } {
-  const dataStyleState = useRemoteDataStyleState();
+  const dataStyleState = useRemoteDataStyleState(viewerId);
 
   async function mutateModelEdgesRemoteStyle(
     modelId: ModelId,

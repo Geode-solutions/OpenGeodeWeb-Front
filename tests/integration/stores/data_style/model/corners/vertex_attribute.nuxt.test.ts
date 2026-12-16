@@ -41,7 +41,7 @@ describe("model corners", () => {
     });
 
     test("coloring vertex attribute — no request until range+colormap set", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
@@ -69,11 +69,11 @@ describe("model corners", () => {
     });
 
     test("coloring vertex attribute — request sent when all params defined", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
-      const corner_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, cornerIds);
+      const corner_block_ids = await dataStore.getMeshComponentsBlockIds(id, cornerIds);
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
       await dataStyleStore.setModelCornersRemoteVertexAttributeName(id, cornerIds, "points");
@@ -91,7 +91,7 @@ describe("model corners", () => {
       expect(lastCall[0].params).toStrictEqual(
         expect.objectContaining({
           id,
-          block_ids: corner_viewer_ids,
+          block_ids: corner_block_ids,
           name: "points",
           item: 0,
           minimum: MINIMUM_RANGE,
@@ -103,7 +103,7 @@ describe("model corners", () => {
     });
 
     test("stored configs 1 - select attribute points and item 2", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const corner_id = assertDefined(cornerIds[0]);
@@ -115,7 +115,7 @@ describe("model corners", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const corner_id = assertDefined(cornerIds[0]);
@@ -136,7 +136,7 @@ describe("model corners", () => {
     });
 
     test("stored configs 3 - select unique_vertices", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const corner_id = assertDefined(cornerIds[0]);
@@ -154,7 +154,7 @@ describe("model corners", () => {
     });
 
     test("stored configs 4 - switch back to points and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
       const cornerIds = assertNonEmpty(await dataStore.getCornersGeodeIds(id));
       const corner_id = assertDefined(cornerIds[0]);
