@@ -1,12 +1,13 @@
-import { type GenericRenderWindowHolder, useHybridViewerCore } from "./core";
 import { type HybridViewerPreparing, useHybridViewerPreparing } from "./preparing";
 import { centerCameraOnPosition, useHybridViewerCamera } from "./camera";
+import { released, useHybridViewerCore } from "./core";
 import type { Pixels } from "@ogw_front/types/ui";
 import { Status } from "@ogw_front/utils/status";
 import type { ViewStreamLike } from "./vtk_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { vtkGenericRenderWindow as VtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 import { WHEEL_TIME_OUT_MS } from "./constants";
+import { useContainerScope } from "./container_scope";
 import { useHybridViewerHighlight } from "./highlight";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -38,14 +39,6 @@ function sizeCanvas(
   canvas.width = width;
   canvas.height = height;
   return openGLRenderWindow;
-}
-
-// A viewer closed while it is resized has released its render window: the resize stops there
-function released(
-  holder: GenericRenderWindowHolder,
-  renderWindow: VtkGenericRenderWindow,
-): boolean {
-  return holder.value !== renderWindow;
 }
 
 // Resizes the viewer's own view only: its local canvas, its view stream and its remote render
@@ -191,14 +184,24 @@ function attachContainer(viewerId: ViewerId, container: ContainerRef | undefined
     }, WHEEL_TIME_OUT_MS);
   });
 }
-function useHybridViewerViewport(viewerId: ViewerId): HybridViewerViewport {
-  const { viewStream } = useHybridViewerCore(viewerId);
 
+function useHybridViewerViewport(viewerId: ViewerId): HybridViewerViewport {
+  const { genericRenderWindow, viewStream } = useHybridViewerCore(viewerId);
+  const containerScope = useContainerScope(viewerId);
+
+  // A viewer closed while it was created has no render window left to show or to resize
   function setContainer(container: ContainerRef | undefined): void {
-    attachContainer(viewerId, container);
+    if (genericRenderWindow.value) {
+      containerScope.restart().run(() => {
+        attachContainer(viewerId, container);
+      });
+    }
   }
 
   async function resize(width: number, height: number): Promise<void> {
+    if (!genericRenderWindow.value) {
+      return;
+    }
     await resizeView(viewerId, width, height);
   }
 
