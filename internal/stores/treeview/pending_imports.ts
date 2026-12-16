@@ -10,6 +10,10 @@ function removePendingImport(state: TreeviewState, id: TreeNodeId): void {
   if (state.selection.value.includes(id)) {
     state.selection.value = state.selection.value.filter((selectionId) => selectionId !== id);
   }
+  // Its data may be sorted elsewhere: the tree scrolls to the first one in its place
+  if (state.rowToReveal.value === id) {
+    state.rowToReveal.value = undefined;
+  }
 }
 
 function useTreeviewPendingImports(state: TreeviewState): {

@@ -45,6 +45,21 @@ describe("treeview store imports", () => {
     expect(treeviewStore.rowToReveal).toBe("a");
   });
 
+  test("the first data is revealed in place of its pending file", async () => {
+    const treeviewStore = useTreeviewStore();
+    await treeviewStore.whileImporting(async () => {
+      const importing = treeviewStore.whilePendingImport("BRep", "a.og_brep", Promise.resolve());
+
+      expect(treeviewStore.rowToReveal).toBe(treeviewStore.pendingImports[0]?.id);
+
+      await importing;
+      treeviewStore.revealImport("BRep", "a");
+      treeviewStore.revealImport("BRep", "b");
+    });
+
+    expect(treeviewStore.rowToReveal).toBe("a");
+  });
+
   test("a new import replaces the new data of the previous one, even failed", async () => {
     const treeviewStore = useTreeviewStore();
     const failing = treeviewStore.whileImporting(async () => {

@@ -11,7 +11,7 @@ function forgetLastImport(state: TreeviewState): void {
 }
 
 // The group of an imported type is unfolded once per import: folded again by the user meanwhile, it stays folded.
-// The tree scrolls to the first row of the import only
+// The tree scrolls to the first row of the import only: its pending file, then the data that replaces it
 function revealImportedRow(
   state: TreeviewState,
   geodeObjectType: GeodeObjectType,
