@@ -73,7 +73,7 @@ describe("import item", () => {
 
     expect(ids).toStrictEqual([DATA_ID, DATA_ID]);
     expect(dataStore.addItem).toHaveBeenCalledTimes(ONCE);
-    expect(useViewersStore().newDataIds).toStrictEqual([DATA_ID]);
+    expect(useViewersStore().newDataIds).toStrictEqual(new Set([DATA_ID]));
   });
 
   test("importOnce does not import a stored data again", async () => {
@@ -84,7 +84,7 @@ describe("import item", () => {
 
     await expect(importOnce({ ...DATA_ITEM })).resolves.toBe(DATA_ID);
     // Asked again by the back event of its creation, the data is still new
-    expect(useViewersStore().newDataIds).toStrictEqual([DATA_ID]);
+    expect(useViewersStore().newDataIds).toStrictEqual(new Set([DATA_ID]));
     expect(useDataStore().addItem).not.toHaveBeenCalled();
   });
 

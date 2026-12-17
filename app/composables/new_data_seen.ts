@@ -1,21 +1,21 @@
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { Milliseconds } from "@ogw_front/types/time";
-import type { TreeNodeId } from "@ogw_front/types/identifiers";
 import { useTimeoutFn } from "@vueuse/core";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // The mouse crossing the tree does not count as seeing its rows
 const SEEN_DELAY: Milliseconds = 100;
 
-// A new data is seen once its row is hovered for a while, or clicked
+// A new data is seen once its row is hovered for a while, or clicked. The row of a data has the id of the data
 function useNewDataSeen(): {
-  onRowEnter: (id: TreeNodeId) => void;
+  onRowEnter: (id: DataId) => void;
   onRowLeave: () => void;
-  onRowClick: (id: TreeNodeId) => void;
+  onRowClick: (id: DataId) => void;
 } {
   const viewersStore = useViewersStore();
-  const hoveredId = ref<TreeNodeId | undefined>(undefined);
+  const hoveredId = ref<DataId | undefined>(undefined);
   const { start, stop } = useTimeoutFn(
-    (id: TreeNodeId) => {
+    (id: DataId) => {
       viewersStore.markAsSeen(id);
     },
     SEEN_DELAY,
@@ -23,9 +23,10 @@ function useNewDataSeen(): {
   );
 
   // A data still loading becomes new under the mouse: its delay starts then
-  const hoveredNewId = computed(() =>
-    viewersStore.newDataIds.find((newId) => newId === hoveredId.value),
-  );
+  const hoveredNewId = computed(() => {
+    const id = hoveredId.value;
+    return id !== undefined && viewersStore.newDataIds.has(id) ? id : undefined;
+  });
   watch(
     hoveredNewId,
     (id) => {
@@ -38,7 +39,7 @@ function useNewDataSeen(): {
     { flush: "sync" },
   );
 
-  function onRowEnter(id: TreeNodeId): void {
+  function onRowEnter(id: DataId): void {
     hoveredId.value = id;
   }
 
@@ -46,7 +47,7 @@ function useNewDataSeen(): {
     hoveredId.value = undefined;
   }
 
-  function onRowClick(id: TreeNodeId): void {
+  function onRowClick(id: DataId): void {
     viewersStore.markAsSeen(id);
   }
 

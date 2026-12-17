@@ -23,6 +23,7 @@ import {
 } from "@ogw_front/utils/treeview";
 import { isImage, isModel } from "@ogw_front/utils/viewer_object_type";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import ObjectTreeControls from "@ogw_front/components/Viewer/ObjectTree/Base/Controls.vue";
@@ -154,6 +155,9 @@ watch(
 // The row to reveal, once this tree lists it: a data is added to each viewer a while after its import starts
 const listedRowToReveal = computed<TreeNodeId | undefined>(() => {
   const rowId = viewersStore.rowToReveal;
+  if (rowId === undefined) {
+    return undefined;
+  }
   const isListed = processedItems.value.some((group) =>
     group.children?.some((row) => row.id === rowId),
   );
@@ -298,9 +302,9 @@ function expandAll(): void {
       @hover:leave="
         ({ item }) => handleHoverLeave({ item: item as unknown as GlobalObjectsTreeItem })
       "
-      @row:enter="onRowEnter($event.id as string)"
+      @row:enter="onRowEnter($event.id as DataId)"
       @row:leave="onRowLeave"
-      @click:item="onRowClick($event.id as string)"
+      @click:item="onRowClick($event.id as DataId)"
       @contextmenu="showMenu($event.event, $event.item as unknown as GlobalObjectsTreeItem)"
     >
       <template #title="{ item, isLeaf }">
@@ -309,7 +313,7 @@ function expandAll(): void {
           :item="item as unknown as DisplayItem"
           :is-leaf="isLeaf"
           :show-crs="isLeaf && !isBasemapId(item.id as string)"
-          :is-new="viewersStore.newDataIds.includes(item.id as string)"
+          :is-new="viewersStore.newDataIds.has(item.id as DataId)"
           @contextmenu="showMenu($event, item as unknown as GlobalObjectsTreeItem)"
         />
       </template>

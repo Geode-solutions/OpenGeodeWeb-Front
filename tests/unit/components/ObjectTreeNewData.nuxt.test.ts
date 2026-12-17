@@ -45,11 +45,11 @@ describe("new data in the objects tree", () => {
     tree.vm.$emit("row:enter", item);
     vi.advanceTimersByTime(SEEN_DELAY - 1);
 
-    expect(useViewersStore().newDataIds).toStrictEqual([item.id]);
+    expect(useViewersStore().newDataIds).toStrictEqual(new Set([item.id]));
 
     vi.advanceTimersByTime(1);
 
-    expect(useViewersStore().newDataIds).toStrictEqual([]);
+    expect(useViewersStore().newDataIds).toStrictEqual(new Set());
   });
 
   test("a row only crossed by the mouse stays new", async () => {
@@ -60,7 +60,7 @@ describe("new data in the objects tree", () => {
     tree.vm.$emit("row:leave", item);
     vi.advanceTimersByTime(SEEN_DELAY);
 
-    expect(useViewersStore().newDataIds).toStrictEqual([item.id]);
+    expect(useViewersStore().newDataIds).toStrictEqual(new Set([item.id]));
   });
 
   test("a row that becomes new under the mouse is seen", async () => {
@@ -71,11 +71,11 @@ describe("new data in the objects tree", () => {
     vi.advanceTimersByTime(SEEN_DELAY);
     viewersStore.markAsNew(item.id);
 
-    expect(viewersStore.newDataIds).toStrictEqual([item.id]);
+    expect(viewersStore.newDataIds).toStrictEqual(new Set([item.id]));
 
     vi.advanceTimersByTime(SEEN_DELAY);
 
-    expect(viewersStore.newDataIds).toStrictEqual([]);
+    expect(viewersStore.newDataIds).toStrictEqual(new Set());
   });
 
   test("the tree scrolls to an imported data once it lists it", async () => {
@@ -114,7 +114,7 @@ describe("new data in the objects tree", () => {
     const wrapper = await mountTree();
     wrapper.findComponent(CommonTreeView).vm.$emit("click:item", item);
 
-    expect(useViewersStore().newDataIds).toStrictEqual([]);
+    expect(useViewersStore().newDataIds).toStrictEqual(new Set());
   });
 
   test("the tree scrolls to a row given by its id", async () => {

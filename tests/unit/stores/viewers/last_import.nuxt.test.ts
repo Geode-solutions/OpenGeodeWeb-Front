@@ -94,14 +94,14 @@ describe("viewers store last import", () => {
     });
 
     await expect(failing).rejects.toThrow("conversion failed");
-    expect(viewersStore.newDataIds).toStrictEqual(["a"]);
+    expect(viewersStore.newDataIds).toStrictEqual(new Set(["a"]));
 
     await viewersStore.whileImporting(async () => {
       viewersStore.markAsNew("b");
       await Promise.resolve();
     });
 
-    expect(viewersStore.newDataIds).toStrictEqual(["b"]);
+    expect(viewersStore.newDataIds).toStrictEqual(new Set(["b"]));
   });
 
   test("an import started during another one joins it", async () => {
@@ -118,7 +118,7 @@ describe("viewers store last import", () => {
     resolve("done");
     await first;
 
-    expect(viewersStore.newDataIds).toStrictEqual(["a", "b"]);
+    expect(viewersStore.newDataIds).toStrictEqual(new Set(["a", "b"]));
   });
 
   test("a data seen, removed or cleared is no longer new", async () => {
@@ -129,10 +129,10 @@ describe("viewers store last import", () => {
     viewersStore.markAsSeen("a");
     await viewersStore.removeData("b");
 
-    expect(viewersStore.newDataIds).toStrictEqual(["c"]);
+    expect(viewersStore.newDataIds).toStrictEqual(new Set(["c"]));
 
     viewersStore.clear();
 
-    expect(viewersStore.newDataIds).toStrictEqual([]);
+    expect(viewersStore.newDataIds).toStrictEqual(new Set());
   });
 });

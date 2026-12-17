@@ -8,7 +8,7 @@ import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 interface LastImport {
   // The data of the last import the user has not seen yet
-  newDataIds: Ref<DataId[]>;
+  newDataIds: Ref<Set<DataId>>;
   // The row the trees scroll to while an import runs
   rowToReveal: ComputedRef<TreeNodeId | undefined>;
   whileImporting: <Result>(work: () => Promise<Result>) => Promise<Result>;
@@ -22,7 +22,7 @@ interface LastImport {
 
 // What the objects trees highlight of the last import, the same in every viewer: not saved
 function useLastImport(viewers: Ref<readonly ViewerRecord[]>): LastImport {
-  const newDataIds = ref<DataId[]>([]);
+  const newDataIds = ref(new Set<DataId>());
   const revealedGroups = ref<GeodeObjectType[]>([]);
   const revealedPendingImport = ref<TreeNodeId | undefined>(undefined);
   const revealedData = ref<DataId | undefined>(undefined);
@@ -38,7 +38,7 @@ function useLastImport(viewers: Ref<readonly ViewerRecord[]>): LastImport {
   }
 
   function forgetLastImport(): void {
-    newDataIds.value = [];
+    newDataIds.value.clear();
     forgetRevealed();
   }
 
@@ -95,15 +95,11 @@ function useLastImport(viewers: Ref<readonly ViewerRecord[]>): LastImport {
   }
 
   function markAsNew(dataId: DataId): void {
-    if (!newDataIds.value.includes(dataId)) {
-      newDataIds.value = [...newDataIds.value, dataId];
-    }
+    newDataIds.value.add(dataId);
   }
 
   function markAsSeen(dataId: DataId): void {
-    if (newDataIds.value.includes(dataId)) {
-      newDataIds.value = newDataIds.value.filter((newId) => newId !== dataId);
-    }
+    newDataIds.value.delete(dataId);
   }
 
   return {

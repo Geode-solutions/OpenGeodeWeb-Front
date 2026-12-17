@@ -95,7 +95,7 @@ describe("imported data highlighted in the object tree", () => {
     await importFile("surface.vtp", "PolygonalSurface3D");
 
     expect(newWhileLoading).toStrictEqual([[]]);
-    expect(viewersStore.newDataIds).toStrictEqual(["surface"]);
+    expect(viewersStore.newDataIds).toStrictEqual(new Set(["surface"]));
     expect(openedView("main")?.opened).toStrictEqual(["PolygonalSurface3D"]);
   });
 
@@ -111,7 +111,7 @@ describe("imported data highlighted in the object tree", () => {
     const viewersStore = useViewersStore();
 
     expect(isLoading("surface")).toBe(false);
-    expect(viewersStore.newDataIds).toStrictEqual([]);
+    expect(viewersStore.newDataIds).toStrictEqual(new Set());
     expect(viewersStore.rowToReveal).toBeUndefined();
     expect(openedView("main")?.opened).toStrictEqual([]);
   });
