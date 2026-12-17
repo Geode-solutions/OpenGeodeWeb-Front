@@ -108,7 +108,7 @@ async function importFiles(files: readonly FileToImport[]): Promise<DataId[]> {
 }
 
 // A harmonization failure is only logged: the import outcome does not depend on it
-async function harmonize(ids: DataId[], projectCrs: CRS | undefined): Promise<void> {
+async function harmonizeCrs(ids: DataId[], projectCrs: CRS | undefined): Promise<void> {
   try {
     await useProjectCrs().harmonizeImportedCrs(ids, projectCrs);
   } catch (error) {
@@ -133,9 +133,9 @@ async function importWorkflow(files: readonly FileToImport[]): Promise<DataId[]>
     const items = await useDataStore().allItems();
     const importedIds = items.map((item) => item.data_id).filter((id) => !existingIds.has(id));
     // Conversions can be long: the caller is not kept waiting, the snackbars report the outcome
-    void harmonize(importedIds, projectCrs);
+    void harmonizeCrs(importedIds, projectCrs);
   }
 }
 
-export { importFile, importWorkflow };
+export { harmonizeCrs, importFile, importWorkflow };
 export { importItem, importOnce, importWorkflowFromSnapshot } from "@ogw_front/utils/import_item";
