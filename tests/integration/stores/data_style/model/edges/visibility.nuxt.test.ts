@@ -29,7 +29,7 @@ describe("model edges", () => {
 
   describe("edges visibility", () => {
     test("visibility true", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
@@ -41,7 +41,7 @@ describe("model edges", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_edges_schemas.visibility;
-      const params = { id, visibility };
+      const params = { viewer_id: "viewer_1", id, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -55,9 +55,9 @@ describe("model edges", () => {
     });
 
     test("edges visibility reaches the light view", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const visibility = true;
-      const lightSpy = vi.spyOn(useHybridViewerStore(), "setEdgesVisibility");
+      const lightSpy = vi.spyOn(useHybridViewerStore("viewer_1"), "setEdgesVisibility");
 
       await dataStyleStore.setModelEdgesRemoteVisibility(id, visibility);
       await sleep(SLEEP_MS);

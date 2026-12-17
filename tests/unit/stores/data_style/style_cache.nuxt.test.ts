@@ -20,7 +20,7 @@ describe("data style cache", () => {
   setupActivePinia();
 
   beforeEach(async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     await dataStyleStore.clear();
     await dataStyleStore.addDataStyle(CHANGED, MESH_TYPE);
     await dataStyleStore.addDataStyle(OTHER, MESH_TYPE);
@@ -30,7 +30,7 @@ describe("data style cache", () => {
   // Reading every style again on each change cost a read of the whole table per change, and rebuilt
   // Everything computed from the styles
   test("a style change reads no style back from the database", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     // A live query reads from a table of its own transaction: every table shares this prototype
     const readAll = vi.spyOn(currentInstance().Table.prototype, "toArray");
 
@@ -46,7 +46,7 @@ describe("data style cache", () => {
 
   // The switches read a nested style value: it must follow its changes
   test("a nested style change updates what is computed from it", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const pointsVisibility = computed(() => dataStyleStore.meshPointsRemoteVisibility(CHANGED));
 
     await dataStyleStore.mutateStyle(CHANGED, { points: { visibility: true } });
@@ -59,7 +59,7 @@ describe("data style cache", () => {
   });
 
   test("an added style is cached at once", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
 
     await dataStyleStore.addDataStyle("added-mesh", MESH_TYPE);
 
@@ -67,7 +67,7 @@ describe("data style cache", () => {
   });
 
   test("cleared styles leave the cache at once", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
 
     await dataStyleStore.clear();
 
@@ -75,7 +75,7 @@ describe("data style cache", () => {
   });
 
   test("imported styles fill the cache", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
 
     await dataStyleStore.importStores({
       styles: { "imported-mesh": { data_id: "imported-mesh", visibility: true } },

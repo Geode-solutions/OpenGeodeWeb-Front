@@ -1,9 +1,10 @@
-import type { BlockId, ModelId } from "@ogw_front/types/identifiers";
+import type { BlockGeodeId, ModelId } from "@ogw_front/types/identifiers";
 import {
   applyModelBlocksRemoteConstantColoring,
   applyModelBlocksRemotePolyhedronColoring,
   applyModelBlocksRemoteVertexColoring,
 } from "./apply_coloring";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useRemoteModelBlocksColor } from "./color";
 import { useRemoteModelBlocksCommonStyle } from "./common";
@@ -29,26 +30,26 @@ type UseModelBlocksStyleReturn = {
   ReturnType<typeof useRemoteModelBlocksPolyhedronAttribute>;
 
 // oxlint-disable-next-line max-lines-per-function
-export function useRemoteModelBlocksStyle(): UseModelBlocksStyleReturn {
+export function useRemoteModelBlocksStyle(viewerId: ViewerId): UseModelBlocksStyleReturn {
   const dataStore = useDataStore();
-  const modelCommonStyle = useRemoteModelBlocksCommonStyle();
-  const modelVisibilityStyle = useRemoteModelBlocksVisibility();
-  const modelColorStyle = useRemoteModelBlocksColor();
-  const modelBlocksVertexAttribute = useRemoteModelBlocksVertexAttribute();
-  const modelBlocksPolyhedronAttribute = useRemoteModelBlocksPolyhedronAttribute();
-  const modelBlocksPointsStyle = useRemoteModelBlocksPointsStyle();
-  const modelBlocksEdgesStyle = useRemoteModelBlocksEdgesStyle();
+  const modelCommonStyle = useRemoteModelBlocksCommonStyle(viewerId);
+  const modelVisibilityStyle = useRemoteModelBlocksVisibility(viewerId);
+  const modelColorStyle = useRemoteModelBlocksColor(viewerId);
+  const modelBlocksVertexAttribute = useRemoteModelBlocksVertexAttribute(viewerId);
+  const modelBlocksPolyhedronAttribute = useRemoteModelBlocksPolyhedronAttribute(viewerId);
+  const modelBlocksPointsStyle = useRemoteModelBlocksPointsStyle(viewerId);
+  const modelBlocksEdgesStyle = useRemoteModelBlocksEdgesStyle(viewerId);
 
   async function applyModelBlocksRemoteVisibilityStyle(
     modelId: ModelId,
-    blocks_ids: BlockId[],
+    blocks_geode_ids: BlockGeodeId[],
   ): Promise<unknown[]> {
-    const visibilityGroups: Record<string, BlockId[]> = {};
-    for (const block_id of blocks_ids) {
-      const style = modelCommonStyle.modelBlockRemoteStyle(modelId, block_id);
+    const visibilityGroups: Record<string, BlockGeodeId[]> = {};
+    for (const block_geode_id of blocks_geode_ids) {
+      const style = modelCommonStyle.modelBlockRemoteStyle(modelId, block_geode_id);
       const visibility = String(style.visibility);
       visibilityGroups[visibility] ??= [];
-      visibilityGroups[visibility].push(block_id);
+      visibilityGroups[visibility].push(block_geode_id);
     }
     const result = await Promise.all(
       Object.entries(visibilityGroups).map(async ([visibility, ids]) => {
@@ -65,33 +66,42 @@ export function useRemoteModelBlocksStyle(): UseModelBlocksStyleReturn {
 
   async function applyModelBlocksRemoteColoringStyle(
     modelId: ModelId,
-    blocks_ids: BlockId[],
+    blocks_geode_ids: BlockGeodeId[],
   ): Promise<unknown[]> {
-    const activeColoringGroups: Record<string, BlockId[]> = {};
-    for (const block_id of blocks_ids) {
+    const activeColoringGroups: Record<string, BlockGeodeId[]> = {};
+    for (const block_geode_id of blocks_geode_ids) {
       const activeColoring = String(
-        modelColorStyle.modelBlockRemoteActiveColoring(modelId, block_id),
+        modelColorStyle.modelBlockRemoteActiveColoring(modelId, block_geode_id),
       );
       activeColoringGroups[activeColoring] ??= [];
-      activeColoringGroups[activeColoring].push(block_id);
+      activeColoringGroups[activeColoring].push(block_geode_id);
     }
 
     const coloringPromises: Promise<unknown>[] = [];
 
-    for (const [type, type_blocks_ids] of Object.entries(activeColoringGroups)) {
+    for (const [type, type_blocks_geode_ids] of Object.entries(activeColoringGroups)) {
       if (type === "constant") {
         coloringPromises.push(
-          ...applyModelBlocksRemoteConstantColoring(modelId, type_blocks_ids, modelColorStyle),
+          ...applyModelBlocksRemoteConstantColoring(
+            modelId,
+            type_blocks_geode_ids,
+            modelColorStyle,
+          ),
         );
       } else if (type === "random") {
         coloringPromises.push(
-          modelColorStyle.setModelBlocksRemoteColor(modelId, type_blocks_ids, undefined, "random"),
+          modelColorStyle.setModelBlocksRemoteColor(
+            modelId,
+            type_blocks_geode_ids,
+            undefined,
+            "random",
+          ),
         );
       } else if (type === "vertex") {
         coloringPromises.push(
           ...applyModelBlocksRemoteVertexColoring(
             modelId,
-            type_blocks_ids,
+            type_blocks_geode_ids,
             modelBlocksVertexAttribute,
           ),
         );
@@ -99,7 +109,7 @@ export function useRemoteModelBlocksStyle(): UseModelBlocksStyleReturn {
         coloringPromises.push(
           ...applyModelBlocksRemotePolyhedronColoring(
             modelId,
-            type_blocks_ids,
+            type_blocks_geode_ids,
             modelBlocksPolyhedronAttribute,
           ),
         );
@@ -111,14 +121,14 @@ export function useRemoteModelBlocksStyle(): UseModelBlocksStyleReturn {
   }
 
   async function applyModelBlocksRemoteStyle(modelId: ModelId): Promise<void> {
-    const blocks_ids = await dataStore.getBlocksGeodeIds(modelId);
-    if (blocks_ids.length === 0) {
+    const blocks_geode_ids = await dataStore.getBlocksGeodeIds(modelId);
+    if (blocks_geode_ids.length === 0) {
       return;
     }
 
     await Promise.all([
-      applyModelBlocksRemoteVisibilityStyle(modelId, blocks_ids),
-      applyModelBlocksRemoteColoringStyle(modelId, blocks_ids),
+      applyModelBlocksRemoteVisibilityStyle(modelId, blocks_geode_ids),
+      applyModelBlocksRemoteColoringStyle(modelId, blocks_geode_ids),
     ]);
   }
 

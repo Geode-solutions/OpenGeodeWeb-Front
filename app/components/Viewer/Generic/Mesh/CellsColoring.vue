@@ -18,19 +18,21 @@ import {
 } from "@ogw_front/composables/batch_style";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { Texture } from "@ogw_front/types/texture";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
 import { useBatchStyleModel } from "@ogw_front/composables/batch_style_model";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
-const { applyBatchStyle } = useBatchStyle();
-
 interface Props {
+  viewerId: ViewerId;
   dataId: MeshId;
 }
-const { dataId } = defineProps<Props>();
+const { viewerId, dataId } = defineProps<Props>();
+
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
+const { applyBatchStyle } = useBatchStyle(viewerId);
 
 const coloringStyleKey = computed<ColoringType>({
   get: () => dataStyleStore.meshCellsRemoteActiveColoring(dataId),
@@ -42,16 +44,19 @@ const coloringStyleKey = computed<ColoringType>({
   },
 });
 const color = useBatchStyleModel<ColorRGBA>(
+  viewerId,
   () => dataId,
   (meshId) => dataStyleStore.meshCellsRemoteColor(meshId) as ColorRGBA | undefined,
   (meshId, value) => dataStyleStore.setMeshCellsRemoteColor(meshId, value),
 );
 const opacity = useBatchStyleModel<Opacity>(
+  viewerId,
   () => dataId,
   (meshId) => dataStyleStore.meshCellsRemoteOpacity(meshId),
   (meshId, value) => dataStyleStore.setMeshCellsRemoteOpacity(meshId, value),
 );
 const textures = useBatchStyleModel<Texture[]>(
+  viewerId,
   () => dataId,
   (meshId) => dataStyleStore.meshCellsRemoteTextures(meshId) as Texture[] | undefined,
   (meshId, value) => dataStyleStore.setMeshCellsRemoteTextures(meshId, value),
@@ -99,9 +104,7 @@ const vertex_attribute_range = computed<AttributeRange>({
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(
-        dataStyleStore.setMeshCellsRemoteVertexAttributeRange(meshId, minimum, maximum),
-      ),
+      dataStyleStore.setMeshCellsRemoteVertexAttributeRange(meshId, minimum, maximum),
     );
     hybridViewerStore.remoteRender();
   },
@@ -166,9 +169,7 @@ const cell_attribute_range = computed<AttributeRange>({
       return;
     }
     await applyBatchStyle(dataId, (meshId: MeshId) =>
-      Promise.resolve(
-        dataStyleStore.setMeshCellsRemoteCellAttributeRange(meshId, minimum, maximum),
-      ),
+      dataStyleStore.setMeshCellsRemoteCellAttributeRange(meshId, minimum, maximum),
     );
     hybridViewerStore.remoteRender();
   },

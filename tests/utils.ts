@@ -1,15 +1,15 @@
 // Third party imports
 import * as components from "vuetify/components";
 import * as directives from "vuetify/directives";
-import type { HTTPMethod } from "h3";
-import { createTestingPinia } from "@pinia/testing";
-import { createVuetify } from "vuetify";
-import { setActivePinia } from "pinia";
-import { vi } from "vitest";
 
 // Local imports
 import { type NonEmptyArray, isNonEmpty } from "@ogw_front/utils/arrays";
+import type { HTTPMethod } from "h3";
+import { createTestingPinia } from "@pinia/testing";
+import { createVuetify } from "vuetify";
 import { phosphorIconOptions } from "@ogw_front/utils/phosphor_icons";
+import { setActivePinia } from "pinia";
+import { vi } from "vitest";
 
 const vuetify = createVuetify({ components, directives, icons: phosphorIconOptions() });
 

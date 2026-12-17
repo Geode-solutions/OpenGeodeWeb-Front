@@ -28,12 +28,13 @@ describe("mesh polygons vertex time series", () => {
   }, beforeAllTimeout);
 
   test("sends the time step array name to the viewer", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const viewerStore = useViewerStore();
     const spy = vi.spyOn(viewerStore, "request");
     await dataStyleStore.setMeshPolygonsRemoteVertexAttribute(id, vertex_attribute);
     await dataStyleStore.setMeshPolygonsRemoteVertexAttributeTimeStep(id, LAST_TIME_STEP);
     const params = {
+      viewer_id: "viewer_1",
       id,
       name: `${vertex_attribute.name}@${LAST_TIME_STEP}`,
       item: vertex_attribute.item,
@@ -48,7 +49,7 @@ describe("mesh polygons vertex time series", () => {
   });
 
   test("keeps the range when the time step changes", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     await dataStyleStore.setMeshPolygonsRemoteVertexAttributeRange(
       id,
       MINIMUM_RANGE,
@@ -63,12 +64,13 @@ describe("mesh polygons vertex time series", () => {
   });
 
   test("keeps the time step when styles are re-applied", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const viewerStore = useViewerStore();
     await dataStyleStore.setMeshPolygonsRemoteActiveColoring(id, "vertex");
     const spy = vi.spyOn(viewerStore, "request");
     await dataStyleStore.applyMeshPolygonsRemoteStyle(id);
     const params = {
+      viewer_id: "viewer_1",
       id,
       name: `${vertex_attribute.name}@1`,
       item: vertex_attribute.item,
@@ -82,7 +84,7 @@ describe("mesh polygons vertex time series", () => {
   });
 
   test("shares the time step between cards showing the same series", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const viewerStore = useViewerStore();
     await dataStyleStore.setMeshPointsRemoteVertexAttribute(id, { ...vertex_attribute });
     await dataStyleStore.setMeshPointsRemoteActiveColoring(id, "vertex");
@@ -90,6 +92,7 @@ describe("mesh polygons vertex time series", () => {
     await dataStyleStore.setMeshPolygonsRemoteVertexAttributeTimeStep(id, LAST_TIME_STEP);
     const pointsSchema = viewer_schemas.opengeodeweb_viewer.mesh.points.attribute.vertex.attribute;
     const params = {
+      viewer_id: "viewer_1",
       id,
       name: `${vertex_attribute.name}@${LAST_TIME_STEP}`,
       item: vertex_attribute.item,
@@ -104,7 +107,7 @@ describe("mesh polygons vertex time series", () => {
   });
 
   test("sends the plain name for a non temporal attribute", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const viewerStore = useViewerStore();
     const spy = vi.spyOn(viewerStore, "request");
     await dataStyleStore.setMeshPolygonsRemoteVertexAttribute(id, {
@@ -112,6 +115,7 @@ describe("mesh polygons vertex time series", () => {
       name: "points",
     });
     const params = {
+      viewer_id: "viewer_1",
       id,
       name: "points",
       item: vertex_attribute.item,

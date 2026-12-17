@@ -29,11 +29,11 @@ describe("model time series", () => {
   }, beforeAllTimeout);
 
   test("sends the time step array name for the surfaces", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const viewerStore = useViewerStore();
     const dataStore = useDataStore();
     const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
-    const surface_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, surfaceIds);
+    const surface_block_ids = await dataStore.getMeshComponentsBlockIds(id, surfaceIds);
     const spy = vi.spyOn(viewerStore, "request");
     await dataStyleStore.setModelSurfacesRemotePolygonAttribute(id, surfaceIds, temperature);
     await dataStyleStore.setModelSurfacesRemotePolygonAttributeTimeStep(
@@ -42,8 +42,9 @@ describe("model time series", () => {
       SURFACES_TIME_STEP,
     );
     const params = {
+      viewer_id: "viewer_1",
       id,
-      block_ids: surface_viewer_ids,
+      block_ids: surface_block_ids,
       name: `${temperature.name}@${SURFACES_TIME_STEP}`,
       item: temperature.item,
       points,
@@ -56,7 +57,7 @@ describe("model time series", () => {
   });
 
   test("keeps one time step per component type", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const dataStore = useDataStore();
     const surface_ids = await dataStore.getSurfacesGeodeIds(id);
     const lineIds = assertNonEmpty(await dataStore.getLinesGeodeIds(id));

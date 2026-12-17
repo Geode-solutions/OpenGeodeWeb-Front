@@ -30,8 +30,15 @@ describe("item label tooltip", () => {
 
   test("shows the geode id, not the data id", async () => {
     const wrapper = await mountSuspended(ItemLabel, {
-      global: { plugins: [vuetify, pinia], stubs: { VTooltip: VTooltipStub } },
-      props: { item: leaf({ id: DATA_ID, geode_id: GEODE_ID, title: "cube" }), isLeaf: true },
+      global: {
+        plugins: [vuetify, pinia],
+        stubs: { VTooltip: VTooltipStub },
+      },
+      props: {
+        viewerId: "viewer_1",
+        item: leaf({ id: DATA_ID, geode_id: GEODE_ID, title: "cube" }),
+        isLeaf: true,
+      },
     });
 
     expect(wrapper.get('[data-testid="tooltipIdValue"]').text()).toBe(GEODE_ID);
@@ -40,8 +47,12 @@ describe("item label tooltip", () => {
 
   test("a group node has no ID row", async () => {
     const wrapper = await mountSuspended(ItemLabel, {
-      global: { plugins: [vuetify, pinia], stubs: { VTooltip: VTooltipStub } },
+      global: {
+        plugins: [vuetify, pinia],
+        stubs: { VTooltip: VTooltipStub },
+      },
       props: {
+        viewerId: "viewer_1",
         item: leaf({ id: "EdgedCurve3D", title: "EdgedCurve3D", children: [] }),
         isLeaf: true,
       },
@@ -59,8 +70,12 @@ describe("item label tooltip", () => {
     const crsStore = useCrsStore();
     crsStore.enableCrsEdit();
     const wrapper = await mountSuspended(ItemLabel, {
-      global: { plugins: [vuetify, pinia], stubs: { VTooltip: OpenTooltipStub } },
+      global: {
+        plugins: [vuetify, pinia],
+        stubs: { VTooltip: OpenTooltipStub },
+      },
       props: {
+        viewerId: "viewer_1",
         item: leaf({ id: DATA_ID, geode_id: GEODE_ID, title: "cube" }),
         isLeaf: true,
         showCrs: true,
@@ -79,8 +94,12 @@ describe("item label tooltip", () => {
     const refItem = vi.fn<() => unknown>().mockReturnValue(ref({ data_id: DATA_ID }));
     dataStore.refItem = mockAs<typeof dataStore.refItem>(refItem);
     await mountSuspended(ItemLabel, {
-      global: { plugins: [vuetify, pinia], stubs: { VTooltip: VTooltipStub } },
+      global: {
+        plugins: [vuetify, pinia],
+        stubs: { VTooltip: VTooltipStub },
+      },
       props: {
+        viewerId: "viewer_1",
         item: leaf({ id: DATA_ID, geode_id: GEODE_ID, title: "cube" }),
         isLeaf: true,
         showCrs: true,
@@ -92,8 +111,15 @@ describe("item label tooltip", () => {
 
   test("has no crs row without showCrs", async () => {
     const wrapper = await mountSuspended(ItemLabel, {
-      global: { plugins: [vuetify, pinia], stubs: { VTooltip: VTooltipStub } },
-      props: { item: leaf({ id: DATA_ID, geode_id: GEODE_ID, title: "cube" }), isLeaf: true },
+      global: {
+        plugins: [vuetify, pinia],
+        stubs: { VTooltip: VTooltipStub },
+      },
+      props: {
+        viewerId: "viewer_1",
+        item: leaf({ id: DATA_ID, geode_id: GEODE_ID, title: "cube" }),
+        isLeaf: true,
+      },
     });
 
     expect(wrapper.find('[data-testid="tooltipCrsValue"]').exists()).toBe(false);
@@ -111,8 +137,16 @@ describe("item label tooltip", () => {
       vi.fn<(id: string) => unknown>().mockImplementation((id) => ref(items[id])),
     );
     const wrapper = await mountSuspended(ItemLabel, {
-      global: { plugins: [vuetify, pinia], stubs: { VTooltip: OpenTooltipStub } },
-      props: { item: leaf({ id: DATA_ID, title: "group" }), isLeaf: false, showCrs: false },
+      global: {
+        plugins: [vuetify, pinia],
+        stubs: { VTooltip: OpenTooltipStub },
+      },
+      props: {
+        viewerId: "viewer_1",
+        item: leaf({ id: DATA_ID, title: "group" }),
+        isLeaf: false,
+        showCrs: false,
+      },
     });
     // The virtual tree reuses this label for another row
     await wrapper.setProps({

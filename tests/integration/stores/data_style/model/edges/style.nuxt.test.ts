@@ -17,7 +17,7 @@ describe("model edges", () => {
 
   describe("edges style", () => {
     test("edges apply style", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyModelEdgesRemoteStyle(id);
 

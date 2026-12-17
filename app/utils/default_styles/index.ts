@@ -23,7 +23,7 @@ import {
 } from "./meshes";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-import type { SceneStyle } from "@ogw_internal/stores/data_style/remote/types";
+import type { ViewerStyle } from "@ogw_internal/stores/data_style/remote/types";
 import { imageDefaultStyle } from "./images";
 import { useSceneStylePreference } from "@ogw_front/composables/scene_style_preference";
 
@@ -82,7 +82,7 @@ function getSceneColors(): Readonly<SceneColors> {
 }
 
 // Each value the user chose (user settings) wins over the app's scene colors
-function getDefaultSceneStyle(): SceneStyle {
+function getDefaultSceneStyle(): ViewerStyle {
   const preference = useSceneStylePreference().value;
   const background =
     preference.background_color ?? appSceneColors.background ?? SCENE_DEFAULT_BACKGROUND_COLOR;

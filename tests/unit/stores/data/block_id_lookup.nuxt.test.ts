@@ -8,14 +8,14 @@ import { useDataStore } from "@ogw_front/stores/data";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-// Every model numbers its components from 1: the other models hold the same viewer ids
+// Every model numbers its components from 1: the other models hold the same block ids
 const OTHER_MODELS = [MODEL_ID, "model-2", "model-3"];
 // Sorted after the others: a scan of every model meets it last
 const PICKED_MODEL = "model-9";
-const SURFACE_VIEWER_ID = 1;
-const LINE_VIEWER_ID = 2;
+const SURFACE_BLOCK_ID = 1;
+const LINE_BLOCK_ID = 2;
 
-describe("component lookup by viewer id", () => {
+describe("component lookup by block id", () => {
   setupActivePinia();
 
   beforeEach(async () => {
@@ -32,7 +32,7 @@ describe("component lookup by viewer id", () => {
   test("a picked component reads only the components of its model", async () => {
     const walked = vi.spyOn(IDBCursor.prototype, "continue");
 
-    const component = await useDataStore().getComponentByViewerId(PICKED_MODEL, SURFACE_VIEWER_ID);
+    const component = await useDataStore().getComponentByBlockId(PICKED_MODEL, SURFACE_BLOCK_ID);
     const steps = walked.mock.calls.length;
     walked.mockRestore();
 
@@ -43,9 +43,9 @@ describe("component lookup by viewer id", () => {
   test("picked components read only the components of their model", async () => {
     const walked = vi.spyOn(IDBCursor.prototype, "continue");
 
-    const components = await useDataStore().getComponentsByViewerIds(PICKED_MODEL, [
-      SURFACE_VIEWER_ID,
-      LINE_VIEWER_ID,
+    const components = await useDataStore().getComponentsByBlockIds(PICKED_MODEL, [
+      SURFACE_BLOCK_ID,
+      LINE_BLOCK_ID,
     ]);
     const steps = walked.mock.calls.length;
     walked.mockRestore();

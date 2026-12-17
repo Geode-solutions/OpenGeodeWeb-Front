@@ -2,8 +2,8 @@
 import { describe, expect, test, vi } from "vitest";
 
 // Local imports
+import { applyCrsPoints, createHybridPart } from "@ogw_internal/stores/hybrid_viewer/entry_build";
 import { OPAQUE_WHITE } from "@ogw_front/utils/rgb";
-import { createHybridPart } from "@ogw_internal/stores/hybrid_viewer/entry_build";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -28,22 +28,24 @@ const WELL_PIECE = `<?xml version="1.0"?>
   </PolyData>
 </VTKFile>`;
 
-function pointsOf(crsName?: string): string {
-  const part = createHybridPart(
+// The parsed geometry is shared by part: each test has its own
+function pointsOf(partId: string, crsName: string): string {
+  const { polydata } = createHybridPart(
+    partId,
     Buffer.from(WELL_PIECE).toString("base64"),
     OPAQUE_WHITE,
     true,
-    crsName,
   );
-  return [...part.polydata.getPoints().getData()].join(" ");
+  applyCrsPoints(polydata, crsName);
+  return [...polydata.getPoints().getData()].join(" ");
 }
 
 describe("hybrid part of a wire or a well", () => {
   test("is drawn on the points of its displayed CRS", () => {
-    expect(pointsOf("position_3D")).toBe(TRAJECTORY);
+    expect(pointsOf("with_crs", "position_3D")).toBe(TRAJECTORY);
   });
 
-  test("keeps its points without a displayed CRS", () => {
-    expect(pointsOf()).toBe(NATIVE_POINTS);
+  test("keeps its points without the displayed CRS", () => {
+    expect(pointsOf("without_crs", "missing")).toBe(NATIVE_POINTS);
   });
 });

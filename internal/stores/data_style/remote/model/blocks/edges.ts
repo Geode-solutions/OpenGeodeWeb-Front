@@ -2,6 +2,7 @@ import {
   type ModelComponentEdgesStyle,
   useRemoteModelComponentEdgesStyle,
 } from "@ogw_internal/stores/data_style/remote/model/edges/component";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 interface UseModelBlocksEdgesStyleReturn {
   modelBlockEdgesRemoteVisibility: ModelComponentEdgesStyle["visibility"];
@@ -25,8 +26,8 @@ interface UseModelBlocksEdgesStyleReturn {
   applyModelBlocksEdgesRemoteStyle: ModelComponentEdgesStyle["applyEdgesStyle"];
 }
 
-export function useRemoteModelBlocksEdgesStyle(): UseModelBlocksEdgesStyleReturn {
-  const edges = useRemoteModelComponentEdgesStyle("Block");
+export function useRemoteModelBlocksEdgesStyle(viewerId: ViewerId): UseModelBlocksEdgesStyleReturn {
+  const edges = useRemoteModelComponentEdgesStyle(viewerId, "Block");
   return {
     modelBlockEdgesRemoteVisibility: edges.visibility,
     modelBlockEdgesRemoteWidth: edges.width,

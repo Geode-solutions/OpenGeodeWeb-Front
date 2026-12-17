@@ -16,7 +16,7 @@ describe("mesh polygons", () => {
   }, beforeAllTimeout);
 
   test("polygons apply default style", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const viewerStore = useViewerStore();
     const result = dataStyleStore.applyMeshPolygonsRemoteStyle(id);
 

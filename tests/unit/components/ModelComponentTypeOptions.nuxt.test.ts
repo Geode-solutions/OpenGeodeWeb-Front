@@ -19,7 +19,7 @@ const cases = [
   {
     name: "blocks",
     component: BlocksOptions,
-    props: { blockId: FIRST, targetBlockIds: [FIRST, SECOND] },
+    props: { blockGeodeId: FIRST, targetBlockGeodeIds: [FIRST, SECOND] },
     setVertexName: "setModelBlocksRemoteVertexAttributeName",
     setElementName: "setModelBlocksRemotePolyhedronAttributeName",
     elementModel: "update:polyhedron_attribute_name",
@@ -38,17 +38,23 @@ describe("model component options", () => {
   test.each(cases)(
     "the $name type options color the targeted components, the component options their component",
     async ({ component, props, setVertexName, setElementName, elementModel }) => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.addDataStyle(MODEL_ID, "BRep");
       const setVertex = vi.spyOn(dataStyleStore, setVertexName).mockResolvedValue(true);
       const setElement = vi.spyOn(dataStyleStore, setElementName).mockResolvedValue(true);
-      vi.spyOn(useHybridViewerStore(), "remoteRender").mockResolvedValue();
+      vi.spyOn(useHybridViewerStore("viewer_1"), "remoteRender").mockResolvedValue();
       const wrapper = await mountSuspended(component, {
         global: {
           plugins: [vuetify],
           stubs: { ViewerOptionsColoringTypeSelector: true, VisibilitySwitch: true },
         },
-        props: { modelId: MODEL_ID, collections: undefined, activeTab: undefined, ...props },
+        props: {
+          viewerId: "viewer_1",
+          modelId: MODEL_ID,
+          collections: undefined,
+          activeTab: undefined,
+          ...props,
+        },
       });
       const [typeSelector, componentSelector] = wrapper.findAllComponents(
         ViewerOptionsColoringTypeSelector,

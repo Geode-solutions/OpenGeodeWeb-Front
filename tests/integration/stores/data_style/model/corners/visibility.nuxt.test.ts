@@ -31,11 +31,11 @@ describe("model corners", () => {
 
   describe("corners visibility", () => {
     test("visibility false", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const corner_ids = await dataStore.getCornersGeodeIds(id);
-      const corner_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, corner_ids);
+      const corner_viewer_ids = await dataStore.getMeshComponentsBlockIds(id, corner_ids);
       const visibility = false;
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
@@ -46,7 +46,7 @@ describe("model corners", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_corners_schemas.visibility;
-      const params = { id, block_ids: corner_viewer_ids, visibility };
+      const params = { viewer_id: "viewer_1", id, block_ids: corner_viewer_ids, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -64,11 +64,11 @@ describe("model corners", () => {
     });
 
     test("corners visibility reaches the light view", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const cornerIds = await useDataStore().getCornersGeodeIds(id);
       const cornerId = firstElement(cornerIds);
       const visibility = false;
-      const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsVisibility");
+      const lightSpy = vi.spyOn(useHybridViewerStore("viewer_1"), "setComponentsVisibility");
 
       await dataStyleStore.setModelCornersRemoteVisibility(id, cornerIds, visibility);
       await sleep(SLEEP_MS);

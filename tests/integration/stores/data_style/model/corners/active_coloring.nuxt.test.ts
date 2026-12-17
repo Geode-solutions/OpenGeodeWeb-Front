@@ -29,7 +29,7 @@ describe("model corners", () => {
 
   describe("corner component active coloring", () => {
     test("coloring color", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const corner_ids = await dataStore.getCornersGeodeIds(id);
@@ -56,7 +56,7 @@ describe("model corners", () => {
     });
 
     test("coloring vertex", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const corner_ids = await dataStore.getCornersGeodeIds(id);

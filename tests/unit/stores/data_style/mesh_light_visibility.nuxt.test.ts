@@ -22,7 +22,7 @@ describe("mesh visibility changes reach the light view", () => {
 
   beforeEach(async () => {
     await useDataStore().clear();
-    await useDataStyleStore().clear();
+    await useDataStyleStore("viewer_1").clear();
     await useDataStore().addItem(mesh);
     viewerResponse = {};
     vi.spyOn(useViewerStore(), "request").mockImplementation(async (_request, callbacks) => {
@@ -31,33 +31,48 @@ describe("mesh visibility changes reach the light view", () => {
   });
 
   test("hiding the polygons of a surface hides its light actor", async () => {
-    const setVisibility = vi.spyOn(useHybridViewerStore(), "setVisibility").mockReturnValue();
+    const setVisibility = vi
+      .spyOn(useHybridViewerStore("viewer_1"), "setVisibility")
+      .mockReturnValue();
 
-    await useRemoteMeshPolygonsVisibilityStyle().setMeshPolygonsRemoteVisibility(MESH_ID, false);
+    await useRemoteMeshPolygonsVisibilityStyle("viewer_1").setMeshPolygonsRemoteVisibility(
+      MESH_ID,
+      false,
+    );
 
     expect(setVisibility.mock.calls).toStrictEqual([[MESH_ID, false]]);
   });
 
   test("hiding the points of a surface leaves its light actor alone", async () => {
-    await useRemoteDataStyleState().mutateStyle(SURFACE_MESH, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(SURFACE_MESH, {
       points: {},
       edges: {},
       polygons: {},
     });
-    const setVisibility = vi.spyOn(useHybridViewerStore(), "setVisibility").mockReturnValue();
+    const setVisibility = vi
+      .spyOn(useHybridViewerStore("viewer_1"), "setVisibility")
+      .mockReturnValue();
     viewerResponse = { id: SURFACE_MESH, visibility: false };
 
-    await useRemoteMeshPointsVisibilityStyle().setMeshPointsRemoteVisibility(SURFACE_MESH, false);
+    await useRemoteMeshPointsVisibilityStyle("viewer_1").setMeshPointsRemoteVisibility(
+      SURFACE_MESH,
+      false,
+    );
 
     expect(setVisibility).not.toHaveBeenCalled();
   });
 
   test("hiding the points of a point set hides its light actor", async () => {
-    await useRemoteDataStyleState().mutateStyle(POINT_SET, { points: {} });
-    const setVisibility = vi.spyOn(useHybridViewerStore(), "setVisibility").mockReturnValue();
+    await useRemoteDataStyleState("viewer_1").mutateStyle(POINT_SET, { points: {} });
+    const setVisibility = vi
+      .spyOn(useHybridViewerStore("viewer_1"), "setVisibility")
+      .mockReturnValue();
     viewerResponse = { id: POINT_SET, visibility: false };
 
-    await useRemoteMeshPointsVisibilityStyle().setMeshPointsRemoteVisibility(POINT_SET, false);
+    await useRemoteMeshPointsVisibilityStyle("viewer_1").setMeshPointsRemoteVisibility(
+      POINT_SET,
+      false,
+    );
 
     expect(setVisibility.mock.calls).toStrictEqual([[POINT_SET, false]]);
   });

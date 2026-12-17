@@ -1,0 +1,71 @@
+import type { CRS, DefaultCRS } from "@geode/opengeodeweb-back/schema_types";
+import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import { reloadObject, viewersShowing } from "@ogw_front/utils/reload_object";
+import type { LightViewable } from "@ogw_front/types/data";
+import { clearComponentLightViewables } from "@ogw_internal/stores/data/model/light_viewables";
+import { setLightViewable } from "@ogw_internal/stores/data/light_viewable";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+
+// What the back returns for a data whose CRS it changed: a light viewable when the data must be reloaded.
+// The viewables of wires and wells name their points after the CRS: the renamed ones are returned
+interface AssignedData {
+  crs?: CRS;
+  default_crs?: DefaultCRS;
+  binary_light_viewable?: LightViewable;
+}
+
+// Converting or aligning rewrites the data coordinates: the viewer object is reloaded and the camera moved to it
+async function refresh(
+  item: Pick<DataItem, "data_id">,
+  { binary_light_viewable, crs, default_crs }: AssignedData,
+  focus = true,
+): Promise<void> {
+  // The local actor is rebuilt from the stored light viewable: store the moved one first.
+  // The previous detail no longer matches the geometry: dropped, then asked again
+  const dataStore = useDataStore();
+  // The light viewables are shared by the viewers: every viewer showing the item drops its pending detail
+  const viewerIds = viewersShowing([item.data_id]);
+  for (const viewerId of viewerIds) {
+    useHybridViewerStore(viewerId).cancelRefine(item.data_id);
+  }
+  await clearComponentLightViewables(item.data_id);
+  await setLightViewable(item.data_id, binary_light_viewable);
+  // The reload registers the data again, which shows a wire or a well in its default CRS
+  if (default_crs !== undefined) {
+    await dataStore.updateItem(item.data_id, { default_crs });
+  }
+  await reloadObject(item.data_id, { rebuildActor: true });
+  // Only then the CRS: a basemap built for the new CRS reads the data bounds from the actors,
+  // Which must no longer hold the previous coordinates
+  await dataStore.updateItem(item.data_id, { crs });
+  if (focus) {
+    // The coordinates moved in every viewer showing the item
+    await Promise.all(
+      viewerIds.map(async (viewerId) => {
+        await useHybridViewerStore(viewerId).focusCameraOnObject(item.data_id);
+      }),
+    );
+  }
+  for (const viewerId of viewerIds) {
+    const hybridViewerStore = useHybridViewerStore(viewerId);
+    const refined = hybridViewerStore.trackRefine(async () => {
+      await hybridViewerStore.refineItem(item.data_id);
+    });
+    // A failed detail leaves the bounding box shown; the back store reports the error
+    // oxlint-disable-next-line promise/prefer-await-to-then -- fire-and-forget: the CRS change does not wait for the detail.
+    refined.catch(() => undefined);
+  }
+}
+
+// Each reload rebuilds an actor: one after another, then the camera moves once on the item
+async function refreshLinked(
+  linked: (AssignedData & { id: DataItem["data_id"] })[] | undefined,
+): Promise<void> {
+  for (const entry of linked ?? []) {
+    // oxlint-disable-next-line no-await-in-loop
+    await refresh({ data_id: entry.id }, entry, false);
+  }
+}
+
+export type { AssignedData };
+export { refresh, refreshLinked };

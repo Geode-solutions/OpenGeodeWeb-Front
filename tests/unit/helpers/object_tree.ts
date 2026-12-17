@@ -41,7 +41,7 @@ async function openSearch(): Promise<VueWrapper> {
 async function mountBox(props: Record<string, unknown>): Promise<VueWrapper> {
   const pinia = setupActivePinia();
   const wrapper = await mountSuspended(Box, {
-    props: { title: "corbi", ...props },
+    props: { viewerId: "viewer_1", title: "corbi", ...props },
     global: { plugins: [vuetify, pinia] },
   });
   return wrapper;

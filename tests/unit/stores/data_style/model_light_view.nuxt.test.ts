@@ -23,7 +23,7 @@ describe("model style changes reach the light view", () => {
 
   beforeEach(async () => {
     await useDataStore().clear();
-    await useDataStyleStore().clear();
+    await useDataStyleStore("viewer_1").clear();
     await useDataStore().addItem(model);
     await useDataStore().addComponents(model);
     viewerResponse = {};
@@ -34,11 +34,11 @@ describe("model style changes reach the light view", () => {
 
   test("a constant color of components recolors their light parts", async () => {
     const setComponentsColors = vi
-      .spyOn(useHybridViewerStore(), "setComponentsColors")
+      .spyOn(useHybridViewerStore("viewer_1"), "setComponentsColors")
       .mockReturnValue();
     viewerResponse = { colors: [] };
 
-    await useRemoteModelCommonStyle().setModelTypeRemoteColor(
+    await useRemoteModelCommonStyle("viewer_1").setModelTypeRemoteColor(
       MODEL_ID,
       [SURFACE],
       RED,
@@ -50,7 +50,7 @@ describe("model style changes reach the light view", () => {
 
   test("random colors recolor each component with its own color", async () => {
     const setComponentsColors = vi
-      .spyOn(useHybridViewerStore(), "setComponentsColors")
+      .spyOn(useHybridViewerStore("viewer_1"), "setComponentsColors")
       .mockReturnValue();
     viewerResponse = {
       colors: [
@@ -59,7 +59,7 @@ describe("model style changes reach the light view", () => {
       ],
     };
 
-    await useRemoteModelCommonStyle().setModelTypeRemoteColor(
+    await useRemoteModelCommonStyle("viewer_1").setModelTypeRemoteColor(
       MODEL_ID,
       [SURFACE, LINE],
       undefined,
@@ -74,9 +74,11 @@ describe("model style changes reach the light view", () => {
   });
 
   test("a model points size resizes the model's light corners", async () => {
-    const setPointSize = vi.spyOn(useHybridViewerStore(), "setPointSize").mockReturnValue();
+    const setPointSize = vi
+      .spyOn(useHybridViewerStore("viewer_1"), "setPointSize")
+      .mockReturnValue();
 
-    await useRemoteModelPointsSizeStyle().setModelPointsRemoteSize(MODEL_ID, POINT_SIZE);
+    await useRemoteModelPointsSizeStyle("viewer_1").setModelPointsRemoteSize(MODEL_ID, POINT_SIZE);
 
     expect(setPointSize.mock.calls).toStrictEqual([[MODEL_ID, POINT_SIZE]]);
   });

@@ -4,6 +4,7 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
@@ -14,7 +15,7 @@ import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed
 
 const schema = viewer_schemas.opengeodeweb_viewer.model.surfaces.color;
 
-export function useRemoteModelSurfacesColor(): {
+export function useRemoteModelSurfacesColor(viewerId: ViewerId): {
   setModelSurfacesRemoteColor: (
     modelId: ModelId,
     surfaceIds: SurfaceId[],
@@ -33,10 +34,10 @@ export function useRemoteModelSurfacesColor(): {
   ) => Promise<unknown>;
 } {
   const dataStore = useDataStore();
-  const modelCommonStyle = useRemoteModelCommonStyle();
-  const modelSurfacesCommonStyle = useRemoteModelSurfacesCommonStyle();
-  const modelSurfacesVertexAttribute = useRemoteModelSurfacesVertexAttribute();
-  const modelSurfacesPolygonAttribute = useRemoteModelSurfacesPolygonAttribute();
+  const modelCommonStyle = useRemoteModelCommonStyle(viewerId);
+  const modelSurfacesCommonStyle = useRemoteModelSurfacesCommonStyle(viewerId);
+  const modelSurfacesVertexAttribute = useRemoteModelSurfacesVertexAttribute(viewerId);
+  const modelSurfacesPolygonAttribute = useRemoteModelSurfacesPolygonAttribute(viewerId);
 
   function modelSurfaceRemoteColoring(modelId: ModelId, surface_id?: SurfaceId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring shape is defined by the data style schema.

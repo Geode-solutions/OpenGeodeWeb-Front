@@ -10,6 +10,7 @@ import type {
 } from "@ogw_internal/stores/data_style/remote/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/remote/attribute_default";
 
 // Local imports
@@ -43,8 +44,10 @@ interface UseMeshPolyhedraPolyhedronAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useRemoteMeshPolyhedraPolyhedronAttributeConfig(): UseMeshPolyhedraPolyhedronAttributeConfigReturn {
-  const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
+function useRemoteMeshPolyhedraPolyhedronAttributeConfig(
+  viewerId: ViewerId,
+): UseMeshPolyhedraPolyhedronAttributeConfigReturn {
+  const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle(viewerId);
   function meshPolyhedraRemotePolyhedronAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.polyhedron shape is defined by the data style schema.
     return meshPolyhedraCommonStyle.meshPolyhedraRemoteColoring(meshId)
@@ -96,12 +99,14 @@ interface UseMeshPolyhedraPolyhedronAttributeConfigValuesReturn {
   meshPolyhedraRemotePolyhedronAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useRemoteMeshPolyhedraPolyhedronAttributeConfigValues(): UseMeshPolyhedraPolyhedronAttributeConfigValuesReturn {
+function useRemoteMeshPolyhedraPolyhedronAttributeConfigValues(
+  viewerId: ViewerId,
+): UseMeshPolyhedraPolyhedronAttributeConfigValuesReturn {
   const {
     meshPolyhedraRemotePolyhedronAttributeName,
     meshPolyhedraRemotePolyhedronAttributeItem,
     meshPolyhedraRemotePolyhedronAttributeStoredConfig,
-  } = useRemoteMeshPolyhedraPolyhedronAttributeConfig();
+  } = useRemoteMeshPolyhedraPolyhedronAttributeConfig(viewerId);
   function meshPolyhedraRemotePolyhedronAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshPolyhedraRemotePolyhedronAttributeName(meshId);
     const item = meshPolyhedraRemotePolyhedronAttributeItem(meshId);
@@ -129,8 +134,10 @@ function useRemoteMeshPolyhedraPolyhedronAttributeConfigValues(): UseMeshPolyhed
   };
 }
 
-function useRemoteMeshPolyhedraPolyhedronAttributeConfigWriter(): UseMeshPolyhedraPolyhedronAttributeConfigWriterReturn {
-  const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
+function useRemoteMeshPolyhedraPolyhedronAttributeConfigWriter(
+  viewerId: ViewerId,
+): UseMeshPolyhedraPolyhedronAttributeConfigWriterReturn {
+  const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle(viewerId);
   async function mutateMeshPolyhedraRemotePolyhedronStyle(
     meshId: MeshId,
     values: StyleValues,

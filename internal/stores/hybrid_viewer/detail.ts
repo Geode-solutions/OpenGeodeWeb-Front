@@ -9,6 +9,7 @@ import type { LightViewable } from "@ogw_front/types/data";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { PartId } from "./vtk_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { entryStyler } from "./entry_styler";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
@@ -21,25 +22,93 @@ interface RefineOptions {
   rebuild: (dataId: DataId) => Promise<void>;
 }
 
-// The latest request of each data: an older answer must not replace a newer geometry.
+// The latest request of each data, in each viewer: an older answer must not replace a newer geometry.
 // Tokens only grow, so a data forgotten then asked again never meets one of its old tokens
-const requestTokens = new Map<DataId, number>();
+const requestTokens = new Map<ViewerId, Map<DataId, number>>();
 let lastToken = 0;
 
-function nextToken(dataId: DataId): number {
+function viewerTokens(viewerId: ViewerId): Map<DataId, number> {
+  let tokens = requestTokens.get(viewerId);
+  if (!tokens) {
+    tokens = new Map();
+    requestTokens.set(viewerId, tokens);
+  }
+  return tokens;
+}
+
+function nextToken(viewerId: ViewerId, dataId: DataId): number {
   lastToken += 1;
-  requestTokens.set(dataId, lastToken);
+  viewerTokens(viewerId).set(dataId, lastToken);
   return lastToken;
 }
 
-// A pending answer for dataId is ignored, e.g. once its geometry moved
-function cancelRefine(dataId: DataId): void {
-  nextToken(dataId);
+// The light viewables are shared by the viewers: one request per data, whatever the number of viewers
+// Showing it. Each viewer waits for it, then rebuilds its own scene actor
+interface PendingDetail {
+  request: number;
+  stored: Promise<boolean>;
+}
+const pendingDetails = new Map<DataId, PendingDetail>();
+let lastDetailRequest = 0;
+
+// False if the request was dropped meanwhile (its geometry moved): nothing is stored then
+async function requestDetail(dataId: DataId, request: number): Promise<boolean> {
+  function isCurrent(): boolean {
+    return pendingDetails.get(dataId)?.request === request;
+  }
+  try {
+    const response = await useBackStore().request({
+      schema: back_schemas.opengeodeweb_back.light_viewable,
+      params: { id: dataId },
+    });
+    if (!isCurrent()) {
+      return false;
+    }
+    if (response.mesh_components) {
+      await setComponentLightViewables(dataId, response.mesh_components);
+    } else if (response.binary_light_viewable !== undefined) {
+      await setLightViewable(dataId, response.binary_light_viewable);
+    }
+    return true;
+  } finally {
+    if (isCurrent()) {
+      pendingDetails.delete(dataId);
+    }
+  }
 }
 
-// A data out of the scene: its pending answer is ignored and its token dropped
-function forgetRefine(dataId: DataId): void {
-  requestTokens.delete(dataId);
+// Resolves once the detail is stored: a request already pending for the data is shared
+async function fetchDetail(dataId: DataId): Promise<boolean> {
+  let pending = pendingDetails.get(dataId);
+  if (!pending) {
+    lastDetailRequest += 1;
+    const request = lastDetailRequest;
+    pending = { request, stored: requestDetail(dataId, request) };
+    pendingDetails.set(dataId, pending);
+  }
+  const stored = await pending.stored;
+  return stored;
+}
+
+// A detail is being fetched for the data, e.g. for a viewer duplicated meanwhile to wait for it too
+function isDetailPending(dataId: DataId): boolean {
+  return pendingDetails.has(dataId);
+}
+
+// A pending answer for dataId in the viewer is ignored, e.g. once its geometry moved.
+// The pending request is dropped too: a later refine asks the back again
+function cancelRefine(viewerId: ViewerId, dataId: DataId): void {
+  nextToken(viewerId, dataId);
+  pendingDetails.delete(dataId);
+}
+
+// A data out of the scene of the viewer: its pending answer is ignored and its token dropped
+function forgetRefine(viewerId: ViewerId, dataId: DataId): void {
+  const tokens = requestTokens.get(viewerId);
+  tokens?.delete(dataId);
+  if (tokens?.size === 0) {
+    requestTokens.delete(viewerId);
+  }
 }
 
 // The light viewables to build the scene actor from: the stored detail, else the bounding box
@@ -84,7 +153,7 @@ interface EntrySources {
 
 // One light viewable per part (the stored detail of each model component, else the item's own),
 // The components already hidden by their style, and the component types
-async function entrySourcesOf(dataId: DataId): Promise<EntrySources> {
+async function entrySourcesOf(viewerId: ViewerId, dataId: DataId): Promise<EntrySources> {
   const dataStore = useDataStore();
   const isViewable = await dataStore.fetchIsViewable(dataId);
   if (!isViewable) {
@@ -94,7 +163,7 @@ async function entrySourcesOf(dataId: DataId): Promise<EntrySources> {
   const isModelItem = isModel(dataItem);
   const [lightViewables, hidden, types] = await Promise.all([
     lightViewablesOf(dataId, isModelItem),
-    entryStyler().hiddenComponentIds(dataId),
+    entryStyler(viewerId).hiddenComponentIds(dataId),
     componentTypesOf(dataId, isModelItem),
   ]);
   const sources: EntrySources = { lightViewables, hidden, isModel: isModelItem, types };
@@ -105,33 +174,27 @@ async function entrySourcesOf(dataId: DataId): Promise<EntrySources> {
   return sources;
 }
 
-// Asks the back for the simplified light viewable, stores it and rebuilds the scene actor
+// Waits for the simplified light viewable, shared by the viewers, then rebuilds the scene actor of the viewer
 async function refineSceneItem(
+  viewerId: ViewerId,
   dataId: DataId,
   { isInScene, rebuild }: RefineOptions,
 ): Promise<void> {
-  const token = nextToken(dataId);
-  function isCurrent(): boolean {
-    return requestTokens.get(dataId) === token && isInScene(dataId);
-  }
-  const response = await useBackStore().request({
-    schema: back_schemas.opengeodeweb_back.light_viewable,
-    params: { id: dataId },
-  });
-  if (!isCurrent()) {
-    return;
-  }
-  if (response.mesh_components) {
-    await setComponentLightViewables(dataId, response.mesh_components);
-  } else if (response.binary_light_viewable !== undefined) {
-    await setLightViewable(dataId, response.binary_light_viewable);
-  }
-  // Cancelled while stored, e.g. a CRS change started: its bounding box stays
-  if (!isCurrent()) {
+  const token = nextToken(viewerId, dataId);
+  const stored = await fetchDetail(dataId);
+  // Cancelled meanwhile, e.g. a CRS change started: its bounding box stays
+  if (!stored || requestTokens.get(viewerId)?.get(dataId) !== token || !isInScene(dataId)) {
     return;
   }
   await rebuild(dataId);
 }
 
-export { cancelRefine, entrySourcesOf, forgetRefine, lightViewablesOf, refineSceneItem };
+export {
+  cancelRefine,
+  entrySourcesOf,
+  forgetRefine,
+  isDetailPending,
+  lightViewablesOf,
+  refineSceneItem,
+};
 export type { EntrySources };

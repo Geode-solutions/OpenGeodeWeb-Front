@@ -2,6 +2,7 @@
 import viewer_schemas, {
   type MeshApplyTexturesParams,
 } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 // Local imports
 import type { MeshId } from "@ogw_front/types/identifiers";
@@ -12,7 +13,7 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.apply_textures;
 
-export function useRemoteMeshCellsTexturesStyle(): {
+export function useRemoteMeshCellsTexturesStyle(viewerId: ViewerId): {
   meshCellsRemoteTextures: (meshId: MeshId) => MeshApplyTexturesParams["textures"] | undefined;
   setMeshCellsRemoteTextures: (
     meshId: MeshId,
@@ -20,8 +21,8 @@ export function useRemoteMeshCellsTexturesStyle(): {
   ) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const { restyleLightItem } = useLightRestyle();
-  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
+  const { restyleLightItem } = useLightRestyle(viewerId);
+  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle(viewerId);
 
   function meshCellsRemoteTextures(
     meshId: MeshId,
@@ -35,7 +36,7 @@ export function useRemoteMeshCellsTexturesStyle(): {
     meshId: MeshId,
     textures: MeshApplyTexturesParams["textures"],
   ): Promise<unknown> {
-    const params = { id: meshId, textures };
+    const params = { viewer_id: viewerId, id: meshId, textures };
     const result = await viewerStore.request(
       {
         schema,

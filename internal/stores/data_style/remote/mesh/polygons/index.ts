@@ -4,6 +4,7 @@
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteMeshPolygonsColorStyle } from "./color";
@@ -149,16 +150,16 @@ type UseMeshPolygonsStyleReturn = ReturnType<typeof useRemoteMeshPolygonsCommonS
   ReturnType<typeof useRemoteMeshPolygonsVertexAttributeStyle> &
   ReturnType<typeof useRemoteMeshPolygonsPolygonAttributeStyle>;
 
-export function useRemoteMeshPolygonsStyle(): UseMeshPolygonsStyleReturn {
-  const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle();
-  const meshPolygonsRemoteVisibility = useRemoteMeshPolygonsVisibilityStyle();
-  const meshPolygonsColorStyle = useRemoteMeshPolygonsColorStyle();
-  const meshPolygonsTexturesStore = useRemoteMeshPolygonsTexturesStyle();
-  const meshPolygonsVertexAttributeStyle = useRemoteMeshPolygonsVertexAttributeStyle();
-  const meshPolygonsPolygonAttributeStyle = useRemoteMeshPolygonsPolygonAttributeStyle();
+export function useRemoteMeshPolygonsStyle(viewerId: ViewerId): UseMeshPolygonsStyleReturn {
+  const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle(viewerId);
+  const meshPolygonsRemoteVisibility = useRemoteMeshPolygonsVisibilityStyle(viewerId);
+  const meshPolygonsColorStyle = useRemoteMeshPolygonsColorStyle(viewerId);
+  const meshPolygonsTexturesStore = useRemoteMeshPolygonsTexturesStyle(viewerId);
+  const meshPolygonsVertexAttributeStyle = useRemoteMeshPolygonsVertexAttributeStyle(viewerId);
+  const meshPolygonsPolygonAttributeStyle = useRemoteMeshPolygonsPolygonAttributeStyle(viewerId);
 
   const activeColoringDeps: MeshPolygonsActiveColoringDeps = {
-    restyleLightItem: useLightRestyle().restyleLightItem,
+    restyleLightItem: useLightRestyle(viewerId).restyleLightItem,
     commonStyle: meshPolygonsCommonStyle,
     colorStyle: meshPolygonsColorStyle,
     texturesStyle: meshPolygonsTexturesStore,

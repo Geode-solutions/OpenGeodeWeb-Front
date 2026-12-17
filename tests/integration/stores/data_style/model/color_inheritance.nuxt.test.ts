@@ -28,7 +28,7 @@ describe("model", () => {
 
   describe("model color inheritance", () => {
     test("inheritance workflow model > surfaces > surface", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const dataStore = useDataStore();
 
       const surface_ids = await dataStore.getSurfacesGeodeIds(id);

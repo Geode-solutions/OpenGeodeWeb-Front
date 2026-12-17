@@ -1,22 +1,22 @@
-// Third party imports
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
-
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useLightMeshEdgesVisibility } from "@ogw_internal/stores/data_style/light/mesh/edges/visibility";
 import { useRemoteMeshEdgesCommonStyle } from "./common";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+// Third party imports
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.mesh.edges.visibility;
 
-export function useRemoteMeshEdgesVisibilityStyle(): {
+export function useRemoteMeshEdgesVisibilityStyle(viewerId: ViewerId): {
   meshEdgesRemoteVisibility: (meshId: MeshId) => Visibility | undefined;
   setMeshEdgesRemoteVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const meshEdgesLightVisibility = useLightMeshEdgesVisibility();
-  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
+  const meshEdgesLightVisibility = useLightMeshEdgesVisibility(viewerId);
+  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle(viewerId);
 
   function meshEdgesRemoteVisibility(meshId: MeshId): Visibility | undefined {
     // oxlint-disable-next-line no-unsafe-type-assertion -- visibility is defined as boolean in the data style schema.
@@ -26,7 +26,7 @@ export function useRemoteMeshEdgesVisibilityStyle(): {
     meshId: MeshId,
     visibility: Visibility,
   ): Promise<unknown> {
-    const params = { id: meshId, visibility };
+    const params = { viewer_id: viewerId, id: meshId, visibility };
     const result = await viewerStore.request(
       {
         schema,

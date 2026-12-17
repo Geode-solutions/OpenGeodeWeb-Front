@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
-import type { DisplayText, Label, Title, Tooltip } from "@ogw_front/types/ui";
 import type { GeodeIdentified, ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
+import type { Label, Title, Tooltip } from "@ogw_front/types/ui";
 import { formatCrs, formatCrsCode } from "@ogw_front/utils/crs";
 import ComponentRelations from "@ogw_front/components/Viewer/ObjectTree/Base/ComponentRelations.vue";
+import CopyButton from "@ogw_front/components/CopyButton.vue";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import type { ModelComponentType } from "@ogw_front/types/model";
-import { isWireType } from "@ogw_front/utils/wire";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { isLocalWire } from "@ogw_front/utils/wire";
 import { middleTruncate } from "@ogw_front/utils/string";
-import { useClipboard } from "@vueuse/core";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useLiveDataItem } from "@ogw_front/composables/live_data_item";
@@ -24,15 +25,15 @@ interface LabeledTreeItem extends Partial<GeodeIdentified> {
 }
 
 const feedbackStore = useFeedbackStore();
-const { copy } = useClipboard();
 
 interface Props {
+  viewerId: ViewerId;
   item: DisplayItem;
   isLeaf: boolean;
   showCrs?: boolean;
   modelId?: ModelId;
 }
-const { item, isLeaf, showCrs = false, modelId = "" } = defineProps<Props>();
+const { viewerId, item, isLeaf, showCrs = false, modelId = "" } = defineProps<Props>();
 
 interface Emits {
   contextmenu: [event: MouseEvent];
@@ -52,7 +53,6 @@ const actualItem = computed<LabeledTreeItem>(
 const TOOLTIP_NAME_MAX_LENGTH = 40;
 const TOOLTIP_NAME_START_CHARS = 10;
 const TOOLTIP_NAME_END_CHARS = 8;
-const CRS_3D_DIMENSION = 3;
 
 const displayTitle = useResponsiveMiddleTruncate(() => actualItem.value.title, containerWidth);
 
@@ -90,7 +90,6 @@ const storedItem = computed<DataItem | undefined>(() => {
   }
   return dataStore.itemsById.get(actualItem.value.id);
 });
-const wire = computed<boolean>(() => isWireType(storedItem.value?.geode_object_type));
 
 // Read from the store map: one database query for the whole tree, not one per row
 const mismatched = computed(() => showCrs && crsStore.mismatchedCrs.has(actualItem.value.id));
@@ -100,23 +99,16 @@ const mismatchTooltip = computed<Tooltip>(() => {
   if (crs === undefined) {
     return `No CRS, project in ${project}. Georeference it to show it on the map.`;
   }
-  if (wire.value) {
-    return `This data is in ${formatCrsCode(crs)}, project in ${project}. Wires and wells cannot be converted yet.`;
-  }
   return `In ${formatCrsCode(crs)}, project in ${project}. Convert it to show it on the map.`;
 });
 
 // A wire or a well without 3D CRS is drawn from its native 1D coordinates
-const localCoordinates = computed<boolean>(
-  () => wire.value && storedItem.value?.default_crs?.dimension !== CRS_3D_DIMENSION,
-);
+const localCoordinates = computed<boolean>(() => isLocalWire(storedItem.value));
 
-// The warning opens the CRS dialog of the data, when the app hosts it.
-// Wires and wells cannot be converted yet: nothing to edit
-const mismatchEditable = computed<boolean>(() => crsStore.crsEditEnabled && !wire.value);
+// The warning opens the CRS dialog of the data, when the app hosts it
 function editCrs(): void {
-  if (mismatchEditable.value) {
-    crsStore.requestCrsEdit(actualItem.value.id);
+  if (crsStore.crsEditEnabled) {
+    crsStore.requestCrsEdit(actualItem.value.id, viewerId);
   }
 }
 
@@ -130,8 +122,7 @@ const tooltipDisabled = computed<boolean>(() => {
   return actualItem.value.children && actualItem.value.children.length > 0;
 });
 
-async function copyToClipboard(text: DisplayText, label: Label): Promise<void> {
-  await copy(text);
+function notifyCopied(label: Label): void {
   feedbackStore.add_success(`${label} copied to clipboard`);
 }
 </script>
@@ -168,32 +159,32 @@ async function copyToClipboard(text: DisplayText, label: Label): Promise<void> {
         <span v-if="actualItem.geode_id" class="text-caption d-flex align-center">
           <strong class="mr-1">ID:</strong>
           <span data-testid="tooltipIdValue">{{ actualItem.geode_id }}</span>
-          <v-btn
+          <CopyButton
             data-testid="copyIdBtn"
-            icon
-            variant="text"
+            :text="actualItem.geode_id"
+            label="Copy ID"
+            :icon-size="12"
+            hide-tooltip
             density="compact"
             class="ml-1"
             style="width: 18px; height: 18px; min-width: 18px; min-height: 18px"
-            @click.stop="copyToClipboard(actualItem.geode_id, 'ID')"
-          >
-            <v-icon size="12">ph-copy</v-icon>
-          </v-btn>
+            @copied="notifyCopied('ID')"
+          />
         </span>
         <span v-if="actualItem.title" class="text-caption d-flex align-center">
           <strong class="mr-1">Name:</strong>
           <span>{{ tooltipTitle }}</span>
-          <v-btn
+          <CopyButton
             data-testid="copyNameBtn"
-            icon
-            variant="text"
+            :text="actualItem.title"
+            label="Copy Name"
+            :icon-size="12"
+            hide-tooltip
             density="compact"
             class="ml-1"
             style="width: 18px; height: 18px; min-width: 18px; min-height: 18px"
-            @click.stop="copyToClipboard(actualItem.title, 'Name')"
-          >
-            <v-icon size="12">ph-copy</v-icon>
-          </v-btn>
+            @copied="notifyCopied('Name')"
+          />
         </span>
         <span v-if="showCrs" class="text-caption d-flex align-center">
           <strong class="mr-1">CRS:</strong>
@@ -206,7 +197,7 @@ async function copyToClipboard(text: DisplayText, label: Label): Promise<void> {
             density="compact"
             class="ml-1"
             style="width: 18px; height: 18px; min-width: 18px; min-height: 18px"
-            @click.stop="crsStore.requestCrsEdit(actualItem.id)"
+            @click.stop="crsStore.requestCrsEdit(actualItem.id, viewerId)"
           >
             <v-icon size="12">ph-pencil-simple</v-icon>
           </v-btn>
@@ -231,7 +222,7 @@ async function copyToClipboard(text: DisplayText, label: Label): Promise<void> {
           color="warning"
           size="14"
           class="ml-1 flex-shrink-0"
-          :class="{ 'cursor-pointer': mismatchEditable }"
+          :class="{ 'cursor-pointer': crsStore.crsEditEnabled }"
           @click.stop="editCrs"
         />
       </template>

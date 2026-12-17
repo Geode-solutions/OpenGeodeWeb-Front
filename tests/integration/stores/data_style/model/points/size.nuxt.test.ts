@@ -29,7 +29,7 @@ describe("model points", () => {
 
   describe("points size", () => {
     test("size 20", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const size = 20;
       const spy = vi.spyOn(viewerStore, "request");
@@ -41,7 +41,7 @@ describe("model points", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_points_schemas.size;
-      const params = { id, size };
+      const params = { viewer_id: "viewer_1", id, size };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -55,9 +55,9 @@ describe("model points", () => {
     });
 
     test("points size reaches the light view", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const size = 20;
-      const lightSpy = vi.spyOn(useHybridViewerStore(), "setPointSize");
+      const lightSpy = vi.spyOn(useHybridViewerStore("viewer_1"), "setPointSize");
 
       await dataStyleStore.setModelPointsRemoteSize(id, size);
       await sleep(SLEEP_MS);

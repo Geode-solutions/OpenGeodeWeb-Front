@@ -42,21 +42,21 @@ describe("light view styles", () => {
   setupActivePinia();
 
   beforeEach(async () => {
-    await useDataStyleStore().clear();
+    await useDataStyleStore("viewer_1").clear();
   });
 
   test("a component takes its own color, with its alpha", async () => {
-    await useRemoteModelComponentStyleMutations().mutateComponentStyle(MODEL_1, SURFACE, {
+    await useRemoteModelComponentStyleMutations("viewer_1").mutateComponentStyle(MODEL_1, SURFACE, {
       coloring: { constant: SEE_THROUGH_RED },
     });
 
-    expect(componentLightColors(MODEL_1, { [SURFACE]: "Surface" })).toStrictEqual({
+    expect(componentLightColors("viewer_1", MODEL_1, { [SURFACE]: "Surface" })).toStrictEqual({
       [SURFACE]: SEE_THROUGH_RED,
     });
   });
 
   test("a component without its own color takes its type group's", async () => {
-    await useRemoteModelComponentStyleMutations().mutateModelComponentTypeRemoteStyle(
+    await useRemoteModelComponentStyleMutations("viewer_1").mutateModelComponentTypeRemoteStyle(
       MODEL_2,
       "Surface",
       {
@@ -64,74 +64,76 @@ describe("light view styles", () => {
       },
     );
 
-    expect(componentLightColors(MODEL_2, { [SURFACE]: "Surface" })).toStrictEqual({
+    expect(componentLightColors("viewer_1", MODEL_2, { [SURFACE]: "Surface" })).toStrictEqual({
       [SURFACE]: GREEN,
     });
   });
 
   test("a component without group color takes the model's color of its type", async () => {
-    await useRemoteDataStyleState().mutateStyle(MODEL_3, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(MODEL_3, {
       surfaces: { coloring: { constant: BLUE } },
     });
 
-    expect(componentLightColors(MODEL_3, { [SURFACE]: "Surface" })).toStrictEqual({
+    expect(componentLightColors("viewer_1", MODEL_3, { [SURFACE]: "Surface" })).toStrictEqual({
       [SURFACE]: BLUE,
     });
   });
 
   test("a component without any stored color takes its type's default", () => {
-    expect(componentLightColors(MODEL_4, { [SURFACE]: "Surface", [LINE]: "Line" })).toStrictEqual({
+    expect(
+      componentLightColors("viewer_1", MODEL_4, { [SURFACE]: "Surface", [LINE]: "Line" }),
+    ).toStrictEqual({
       [SURFACE]: SURFACES_DEFAULT_COLOR,
       [LINE]: LINES_DEFAULT_COLOR,
     });
   });
 
   test("a model bounding box takes the model's surfaces color", async () => {
-    expect(modelBoxLightColor(MODEL_5)).toStrictEqual(SURFACES_DEFAULT_COLOR);
+    expect(modelBoxLightColor("viewer_1", MODEL_5)).toStrictEqual(SURFACES_DEFAULT_COLOR);
 
-    await useRemoteDataStyleState().mutateStyle(MODEL_5, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(MODEL_5, {
       surfaces: { coloring: { constant: BLUE } },
     });
 
-    expect(modelBoxLightColor(MODEL_5)).toStrictEqual(BLUE);
+    expect(modelBoxLightColor("viewer_1", MODEL_5)).toStrictEqual(BLUE);
   });
 
   test("the main element of a mesh is the first of cells, polyhedra, polygons, edges, points", async () => {
-    const dataStyleState = useRemoteDataStyleState();
+    const dataStyleState = useRemoteDataStyleState("viewer_1");
     await dataStyleState.mutateStyle(MESH_6, { points: {}, edges: {}, polygons: {} });
 
-    expect(meshMainElement(MESH_6)).toBe("polygons");
+    expect(meshMainElement("viewer_1", MESH_6)).toBe("polygons");
 
     await dataStyleState.mutateStyle(MESH_6, { polyhedra: {} });
 
-    expect(meshMainElement(MESH_6)).toBe("polyhedra");
+    expect(meshMainElement("viewer_1", MESH_6)).toBe("polyhedra");
   });
 
   test("a grid's main element is its cells, even with a polyhedra style", async () => {
-    await useRemoteDataStyleState().mutateStyle(GRID_10, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(GRID_10, {
       points: {},
       edges: {},
       cells: {},
       polyhedra: {},
     });
 
-    expect(meshMainElement(GRID_10)).toBe("cells");
+    expect(meshMainElement("viewer_1", GRID_10)).toBe("cells");
   });
 
   test("a point set's main element is its points", async () => {
-    await useRemoteDataStyleState().mutateStyle(MESH_7, { points: {} });
+    await useRemoteDataStyleState("viewer_1").mutateStyle(MESH_7, { points: {} });
 
-    expect(meshMainElement(MESH_7)).toBe("points");
+    expect(meshMainElement("viewer_1", MESH_7)).toBe("points");
   });
 
   test("a mesh takes the color and opacity of its main element, its points size and edges width", async () => {
-    await useRemoteDataStyleState().mutateStyle(MESH_8, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(MESH_8, {
       points: { size: POINT_SIZE },
       edges: { width: LINE_WIDTH },
       polygons: { coloring: { constant: SEE_THROUGH_RED } },
     });
 
-    expect(meshLightStyle(MESH_8)).toStrictEqual({
+    expect(meshLightStyle("viewer_1", MESH_8)).toStrictEqual({
       color: { red: RGB_MAX, green: 0, blue: 0 },
       opacity: HALF,
       pointSize: POINT_SIZE,
@@ -140,7 +142,7 @@ describe("light view styles", () => {
   });
 
   test("a mesh without stored style is opaque white", () => {
-    expect(meshLightStyle(MESH_9)).toStrictEqual({
+    expect(meshLightStyle("viewer_1", MESH_9)).toStrictEqual({
       color: { red: RGB_MAX, green: RGB_MAX, blue: RGB_MAX },
       opacity: 1,
       pointSize: undefined,

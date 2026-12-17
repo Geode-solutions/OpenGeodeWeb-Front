@@ -1,18 +1,17 @@
-import type { AssignResponse, PlausibleEntry } from "@ogw_front/composables/crs_assign";
-import type { CRS, DefaultCRS } from "@geode/opengeodeweb-back/schema_types";
+import {
+  type AssignResponse,
+  type PlausibleEntry,
+  storeAssigned,
+} from "@ogw_front/composables/crs_assign";
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { formatCrsCode, sameCrs } from "@ogw_front/utils/crs";
+import { refresh, refreshLinked } from "@ogw_front/composables/crs_refresh";
+import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { Coordinate } from "@ogw_front/types/geometry";
-import type { LightViewable } from "@ogw_front/types/data";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { clearComponentLightViewables } from "@ogw_internal/stores/data/model/light_viewables";
-import { isWireType } from "@ogw_front/utils/wire";
-import { reloadObject } from "@ogw_front/utils/reload_object";
-import { setLightViewable } from "@ogw_internal/stores/data/light_viewable";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 type DataItemId = DataItem["data_id"];
 
@@ -42,13 +41,6 @@ interface ConvertCrsOptions {
   linkedItems?: Pick<DataItem, "data_id">[];
 }
 
-// What the back returns for a data whose coordinates it moved
-interface MovedData {
-  binary_light_viewable?: LightViewable;
-  crs?: CRS;
-  default_crs?: DefaultCRS;
-}
-
 interface UseCrsReturn {
   assignCrs: (
     item: Pick<DataItem, "data_id">,
@@ -66,48 +58,6 @@ interface UseCrsReturn {
   followProject: (entries: PlausibleEntry[], project?: CRS) => Promise<void>;
 }
 
-// Converting or aligning rewrites the data coordinates: the viewer object is reloaded and the camera moved to it
-async function refresh(
-  item: Pick<DataItem, "data_id">,
-  { binary_light_viewable, crs, default_crs }: MovedData,
-  focus = true,
-): Promise<void> {
-  // The local actor is rebuilt from the stored light viewable: store the moved one first.
-  // The previous detail no longer matches the geometry: dropped, then asked again
-  const dataStore = useDataStore();
-  const hybridViewerStore = useHybridViewerStore();
-  hybridViewerStore.cancelRefine(item.data_id);
-  await clearComponentLightViewables(item.data_id);
-  await setLightViewable(item.data_id, binary_light_viewable);
-  // The reload registers the data again, which shows a wire or a well in its default CRS
-  if (default_crs !== undefined) {
-    await dataStore.updateItem(item.data_id, { default_crs });
-  }
-  await reloadObject(item.data_id, { rebuildActor: true });
-  // Only then the CRS: a basemap built for the new CRS reads the data bounds from the actors,
-  // Which must no longer hold the previous coordinates
-  await dataStore.updateItem(item.data_id, { crs });
-  if (focus) {
-    await hybridViewerStore.focusCameraOnObject(item.data_id);
-  }
-  const refined = hybridViewerStore.trackRefine(async () => {
-    await hybridViewerStore.refineItem(item.data_id);
-  });
-  // A failed detail leaves the bounding box shown; the back store reports the error
-  // oxlint-disable-next-line promise/prefer-await-to-then -- fire-and-forget: the CRS change does not wait for the detail.
-  refined.catch(() => undefined);
-}
-
-// Each reload rebuilds an actor: one after another, then the camera moves once on the item
-async function refreshLinked(
-  linked: (MovedData & { id: DataItem["data_id"] })[] | undefined,
-): Promise<void> {
-  for (const entry of linked ?? []) {
-    // oxlint-disable-next-line no-await-in-loop
-    await refresh({ data_id: entry.id }, entry, false);
-  }
-}
-
 async function convertCrs(
   item: Pick<DataItem, "data_id">,
   crs: CRS,
@@ -122,7 +72,6 @@ async function convertCrs(
   await refresh(item, response, focus);
 }
 
-// Assigning only relabels the coordinates: nothing to reload, the stored CRS follows the back.
 // With onlyPlausible, data whose coordinates miss the CRS area are left as they are
 async function assignCrs(
   item: Pick<DataItem, "data_id">,
@@ -139,13 +88,13 @@ async function assignCrs(
       ...crs,
     },
   });
-  for (const { id, crs: assigned } of [
+  for (const { id, crs: assignedCrs, default_crs, binary_light_viewable } of [
     { id: item.data_id, ...response },
     ...(response.linked ?? []),
   ]) {
-    if (assigned !== undefined) {
+    if (assignedCrs !== undefined) {
       // oxlint-disable-next-line no-await-in-loop
-      await useDataStore().updateItem(id, { crs: assigned });
+      await storeAssigned({ data_id: id, crs: assignedCrs, default_crs, binary_light_viewable });
     }
   }
   return response;
@@ -192,8 +141,7 @@ async function changeProjectCrs(crs: CRS): Promise<void> {
   const crsStore = useCrsStore();
   const items = crsStore.crsItems;
   const moved = items.filter((item) => item.crs !== undefined && !sameCrs(item.crs, crs));
-  // Wires and wells cannot change CRS yet: they would fail the whole request
-  const [first, ...linkedItems] = moved.filter((item) => !isWireType(item.geode_object_type));
+  const [first, ...linkedItems] = moved;
   if (first !== undefined) {
     await convertCrs(first, crs, { focus: false, linkedItems });
   }
@@ -236,7 +184,14 @@ async function followProject(
 }
 
 function useCrs(): UseCrsReturn {
-  return { assignCrs, convertCrs, alignCrs, changeProjectCrs, setActiveCrs, followProject };
+  return {
+    assignCrs,
+    convertCrs,
+    alignCrs,
+    changeProjectCrs,
+    setActiveCrs,
+    followProject,
+  };
 }
 
 export type { Alignment, AssignCrsOptions, ConvertCrsOptions, CrsPoint };

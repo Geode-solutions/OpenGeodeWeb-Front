@@ -123,7 +123,7 @@ describe("useDataStore - collections", () => {
         geode_id: "corner",
         title: "corner",
         category: "Corner",
-        viewer_id: 4,
+        block_id: 4,
         is_active: true,
       },
     ]);

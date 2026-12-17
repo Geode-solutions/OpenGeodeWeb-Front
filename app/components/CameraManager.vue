@@ -3,6 +3,7 @@ import List from "@ogw_front/components/CameraManager/List.vue";
 import type { Pixels } from "@ogw_front/types/ui";
 import Saver from "@ogw_front/components/CameraManager/Saver.vue";
 import ToolPanel from "@ogw_front/components/ToolPanel.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 const DEFAULT_PANEL_WIDTH = 260;
 
@@ -12,11 +13,13 @@ interface Emits {
 const emit = defineEmits<Emits>();
 
 interface Props {
+  viewerId: ViewerId;
   showDialog: boolean;
   width?: Pixels;
   escapeFunction?: () => void;
 }
 const {
+  viewerId,
   showDialog,
   width = DEFAULT_PANEL_WIDTH,
   escapeFunction = undefined,
@@ -43,9 +46,9 @@ const show = computed<boolean>({
 <template>
   <ToolPanel v-model="show" title="Camera Positions" :width="width" :escapeFunction="handleClose">
     <v-card-text class="pa-0">
-      <Saver />
+      <Saver :viewer-id="viewerId" />
       <v-divider />
-      <List />
+      <List :viewer-id="viewerId" />
     </v-card-text>
 
     <template #actions>

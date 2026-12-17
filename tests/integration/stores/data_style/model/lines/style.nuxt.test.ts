@@ -17,7 +17,7 @@ describe("model lines", () => {
 
   describe("lines style", () => {
     test("lines apply style", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyModelLinesRemoteStyle(id);
 

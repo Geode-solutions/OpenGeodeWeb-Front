@@ -1,13 +1,19 @@
 <script setup lang="ts">
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useAdaptiveStyles } from "@ogw_front/composables/use_adaptive_styles";
 import { useMenuStore } from "@ogw_front/stores/menu";
 
 // Props of the button at the center of the context menu
 interface ContextMenuCenterButtonProps {
+  viewerId: ViewerId;
   isOverTreeview: boolean;
   isOverToolbar?: boolean;
 }
-const { isOverTreeview, isOverToolbar = false } = defineProps<ContextMenuCenterButtonProps>();
+const {
+  viewerId,
+  isOverTreeview,
+  isOverToolbar = false,
+} = defineProps<ContextMenuCenterButtonProps>();
 
 // Events of the button at the center of the context menu
 interface ContextMenuCenterButtonEmits {
@@ -33,7 +39,7 @@ const centerButtonCoords = computed(() => {
   };
 });
 
-const { adaptiveStyles } = useAdaptiveStyles(centerButtonCoords, {
+const { adaptiveStyles } = useAdaptiveStyles(viewerId, centerButtonCoords, {
   minOpacity: 0.35,
   maxOpacity: 1,
 });

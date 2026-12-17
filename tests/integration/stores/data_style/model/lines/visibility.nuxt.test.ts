@@ -31,11 +31,11 @@ describe("model lines", () => {
 
   describe("lines visibility", () => {
     test("visibility false", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const line_ids = await dataStore.getLinesGeodeIds(id);
-      const lines_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, line_ids);
+      const lines_viewer_ids = await dataStore.getMeshComponentsBlockIds(id, line_ids);
       const visibility = false;
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
@@ -46,7 +46,7 @@ describe("model lines", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_lines_schemas.visibility;
-      const params = { id, block_ids: lines_viewer_ids, visibility };
+      const params = { viewer_id: "viewer_1", id, block_ids: lines_viewer_ids, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -64,11 +64,11 @@ describe("model lines", () => {
     });
 
     test("lines visibility reaches the light view", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const lineIds = await useDataStore().getLinesGeodeIds(id);
       const lineId = firstElement(lineIds);
       const visibility = false;
-      const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsVisibility");
+      const lightSpy = vi.spyOn(useHybridViewerStore("viewer_1"), "setComponentsVisibility");
 
       await dataStyleStore.setModelLinesRemoteVisibility(id, lineIds, visibility);
       await sleep(SLEEP_MS);

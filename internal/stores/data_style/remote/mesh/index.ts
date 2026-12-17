@@ -1,6 +1,7 @@
 import type { ColorRGBA, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { AttributeTimeStep } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 // Local imports
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
@@ -13,7 +14,7 @@ import { useRemoteMeshPolyhedraStyle } from "./polyhedra";
 import { whenDefined } from "@ogw_internal/stores/data_style/remote/when_defined";
 
 // oxlint-disable-next-line max-lines-per-function
-export function useRemoteMeshStyle(): {
+export function useRemoteMeshStyle(viewerId: ViewerId): {
   meshRemoteVisibility: (meshId: MeshId) => Visibility | undefined;
   setMeshRemoteVisibility: (meshId: MeshId, visibility: Visibility) => Promise<unknown>;
   meshRemoteColor: (meshId: MeshId) => ColorRGBA | undefined;
@@ -24,14 +25,14 @@ export function useRemoteMeshStyle(): {
   ReturnType<typeof useRemoteMeshCellsStyle> &
   ReturnType<typeof useRemoteMeshPolygonsStyle> &
   ReturnType<typeof useRemoteMeshPolyhedraStyle> {
-  const dataStyleState = useRemoteDataStyleState();
+  const dataStyleState = useRemoteDataStyleState(viewerId);
   const { meshRemoteVisibility, setMeshRemoteVisibility, meshRemoteColor, setMeshRemoteColor } =
-    useRemoteMeshBaseStyle();
-  const meshPointsRemoteStyle = useRemoteMeshPointsStyle();
-  const meshEdgesRemoteStyle = useRemoteMeshEdgesStyle();
-  const meshCellsRemoteStyle = useRemoteMeshCellsStyle();
-  const meshPolygonsRemoteStyle = useRemoteMeshPolygonsStyle();
-  const meshPolyhedraRemoteStyle = useRemoteMeshPolyhedraStyle();
+    useRemoteMeshBaseStyle(viewerId);
+  const meshPointsRemoteStyle = useRemoteMeshPointsStyle(viewerId);
+  const meshEdgesRemoteStyle = useRemoteMeshEdgesStyle(viewerId);
+  const meshCellsRemoteStyle = useRemoteMeshCellsStyle(viewerId);
+  const meshPolygonsRemoteStyle = useRemoteMeshPolygonsStyle(viewerId);
+  const meshPolyhedraRemoteStyle = useRemoteMeshPolyhedraStyle(viewerId);
 
   const pointsCard = {
     key: "points",
@@ -96,6 +97,7 @@ export function useRemoteMeshStyle(): {
     };
   }
 
+  // The viewer shows or hides the whole mesh with the visibility of its main element: a hidden mesh is hidden last
   async function applyMeshRemoteStyle(meshId: MeshId): Promise<unknown[]> {
     const style = dataStyleState.getStyle(meshId);
     const promise_array: unknown[] = [];
@@ -130,7 +132,9 @@ export function useRemoteMeshStyle(): {
         key === "surfaces" ||
         key === "blocks" ||
         key === "attributes" ||
-        key === "data_id"
+        key === "timeSteps" ||
+        key === "data_id" ||
+        key === "viewer_id"
       ) {
         // These keys are either handled elsewhere or not applicable to mesh objects
         continue;
@@ -139,6 +143,9 @@ export function useRemoteMeshStyle(): {
       }
     }
     const results = await Promise.all(promise_array);
+    if (style.visibility === false) {
+      await setMeshRemoteVisibility(meshId, false);
+    }
     return results;
   }
 

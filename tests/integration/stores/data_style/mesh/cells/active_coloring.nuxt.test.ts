@@ -33,7 +33,7 @@ describe("mesh cells", () => {
 
   describe("cells active coloring", () => {
     test("coloring color", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const coloringName = "constant";
       const result = dataStyleStore.setMeshCellsRemoteActiveColoring(id, coloringName);
@@ -53,7 +53,7 @@ describe("mesh cells", () => {
     });
 
     test("coloring vertex", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshCellsRemoteVertexAttribute(id, {
         name: default_vertex_attribute.name,
@@ -78,7 +78,7 @@ describe("mesh cells", () => {
     });
 
     test("coloring cell", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.setMeshCellsRemoteCellAttributeName(id, default_cell_attribute.name);
       const coloringName = "cell";

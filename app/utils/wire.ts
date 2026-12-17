@@ -9,17 +9,23 @@ function isWireType(geodeObjectType: GeodeObjectType | undefined): boolean {
   return geodeObjectType !== undefined && WIRE_TYPES.has(geodeObjectType);
 }
 
+// A wire or a well without 3D CRS is only known by its 1D coordinates: it has no CRS to change
+function isLocalWire(
+  dataItem: Partial<Pick<DataItem, "geode_object_type" | "default_crs">> | undefined,
+): boolean {
+  return (
+    isWireType(dataItem?.geode_object_type) && dataItem?.default_crs?.dimension !== CRS_3D_DIMENSION
+  );
+}
+
 // The 3D CRS a wire or a well is drawn in, if its default CRS is one
 function wireDisplayedCrsName(
   dataItem: Pick<DataItem, "geode_object_type" | "default_crs"> | undefined,
 ): string | undefined {
-  if (!isWireType(dataItem?.geode_object_type)) {
+  if (!isWireType(dataItem?.geode_object_type) || isLocalWire(dataItem)) {
     return undefined;
   }
-  if (dataItem?.default_crs?.dimension !== CRS_3D_DIMENSION) {
-    return undefined;
-  }
-  return dataItem.default_crs.name;
+  return dataItem?.default_crs?.name;
 }
 
 // The point data array holding the points of a 3D CRS, as the viewables write it
@@ -27,4 +33,4 @@ function crsPointsArrayName(crsName: string): string {
   return `CRS3D_${crsName}`;
 }
 
-export { crsPointsArrayName, isWireType, wireDisplayedCrsName };
+export { crsPointsArrayName, isLocalWire, wireDisplayedCrsName };

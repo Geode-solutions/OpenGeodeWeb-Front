@@ -7,6 +7,7 @@ import type {
 import ModelCardTabs from "./ModelCardTabs.vue";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import ViewerGenericModelComponentPointsOptions from "@ogw_front/components/Viewer/Generic/Model/ComponentPointsOptions.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { isNonEmpty } from "@ogw_front/utils/arrays";
@@ -33,14 +34,15 @@ function isPointsComponentType(
 }
 
 interface Props {
+  viewerId: ViewerId;
   dataId: ModelId;
 }
-const { dataId } = defineProps<Props>();
+const { viewerId, dataId } = defineProps<Props>();
 
 const dataStore = useDataStore();
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
-const { applyBatchStyle } = useBatchStyle();
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
+const { applyBatchStyle } = useBatchStyle(viewerId);
 
 const { modelId, componentId, componentType, collections, targetComponentIds } =
   useModelMenuContext(() => dataId);
@@ -117,6 +119,7 @@ const { tabs, activeTab } = useModelTabs({
       data-testid="modelPointsComponentsOptions"
     >
       <ViewerGenericModelComponentPointsOptions
+        :viewer-id="viewerId"
         :modelId="modelId"
         :targets="allComponentsTargets"
       />
@@ -128,6 +131,7 @@ const { tabs, activeTab } = useModelTabs({
       data-testid="modelPointsComponentTypeOptions"
     >
       <ViewerGenericModelComponentPointsOptions
+        :viewer-id="viewerId"
         :modelId="modelId"
         :targets="typeTargets"
         :referenceComponentId="typeReferenceId"
@@ -140,6 +144,7 @@ const { tabs, activeTab } = useModelTabs({
       data-testid="modelPointsComponentOptions"
     >
       <ViewerGenericModelComponentPointsOptions
+        :viewer-id="viewerId"
         :modelId="modelId"
         :targets="componentTargets"
         :referenceComponentId="componentId"

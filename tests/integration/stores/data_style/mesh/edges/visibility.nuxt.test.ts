@@ -27,7 +27,7 @@ describe("mesh edges", () => {
 
   describe("edges", () => {
     test("edges visibility", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
@@ -37,7 +37,7 @@ describe("mesh edges", () => {
 
       await result;
       const schema = mesh_edges_schemas.visibility;
-      const params = { id, visibility };
+      const params = { viewer_id: "viewer_1", id, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -52,9 +52,9 @@ describe("mesh edges", () => {
 
     // A curve's edges are its main element: their visibility is the one of its whole light actor
     test("edges visibility reaches the light view", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const visibility = false;
-      const lightSpy = vi.spyOn(useHybridViewerStore(), "setVisibility");
+      const lightSpy = vi.spyOn(useHybridViewerStore("viewer_1"), "setVisibility");
 
       await dataStyleStore.setMeshEdgesRemoteVisibility(id, visibility);
 

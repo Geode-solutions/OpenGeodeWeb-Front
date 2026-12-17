@@ -55,8 +55,11 @@ async function mountItemLabelRow(id: string, showCrs = true): Promise<VueWrapper
   ]);
   useCrsStore();
   const wrapper = await mountSuspended(ItemLabel, {
-    global: { plugins: [vuetify, pinia], stubs: { VTooltip: VTooltipStub } },
-    props: { item: leaf({ id, title: id }), isLeaf: true, showCrs },
+    global: {
+      plugins: [vuetify, pinia],
+      stubs: { VTooltip: VTooltipStub },
+    },
+    props: { viewerId: "viewer_1", item: leaf({ id, title: id }), isLeaf: true, showCrs },
   });
   return wrapper;
 }

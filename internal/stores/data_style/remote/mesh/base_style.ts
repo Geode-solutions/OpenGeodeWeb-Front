@@ -1,5 +1,6 @@
 import type { ColorRGBA, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 // Third party imports
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
@@ -19,17 +20,17 @@ interface MeshBaseStyle {
   setMeshRemoteColor: (meshId: MeshId, color: ColorRGBA) => Promise<unknown>;
 }
 
-export function useRemoteMeshBaseStyle(): MeshBaseStyle {
+export function useRemoteMeshBaseStyle(viewerId: ViewerId): MeshBaseStyle {
   const viewerStore = useViewerStore();
-  const lightMeshBase = useLightMeshBase();
-  const dataStyleState = useRemoteDataStyleState();
+  const lightMeshBase = useLightMeshBase(viewerId);
+  const dataStyleState = useRemoteDataStyleState(viewerId);
 
   function meshRemoteVisibility(meshId: MeshId): Visibility | undefined {
     return dataStyleState.getStyle(meshId).visibility;
   }
   async function setMeshRemoteVisibility(meshId: MeshId, visibility: Visibility): Promise<unknown> {
     const schema = meshSchemas.visibility;
-    const params = { id: meshId, visibility };
+    const params = { viewer_id: viewerId, id: meshId, visibility };
     const result = await viewerStore.request(
       {
         schema,
@@ -53,7 +54,7 @@ export function useRemoteMeshBaseStyle(): MeshBaseStyle {
 
   async function setMeshRemoteColor(meshId: MeshId, color: ColorRGBA): Promise<unknown> {
     const schema = meshSchemas.color;
-    const params = { id: meshId, color };
+    const params = { viewer_id: viewerId, id: meshId, color };
     const result = await viewerStore.request(
       {
         schema,
