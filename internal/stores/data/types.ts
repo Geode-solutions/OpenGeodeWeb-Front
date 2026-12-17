@@ -11,9 +11,9 @@ import type { DataItem } from "@ogw_internal/database/tables/data";
 import type { ModelComponentInput } from "@ogw_internal/stores/data/model/types";
 
 // What the CRS features read of a data: light to copy on each change.
-// The type tells the wires and wells apart: they cannot change CRS yet
+// The type and the default CRS tell the wires and wells without 3D position: they have no CRS to change
 type CrsItem = Pick<DataItem, "data_id" | "name" | "crs" | "created_at"> &
-  Partial<Pick<DataItem, "geode_object_type">>;
+  Partial<Pick<DataItem, "geode_object_type" | "default_crs">>;
 
 interface NewDataItem extends DataIdentified, GeodeIdentified, GeodeObjectTyped, ViewerObjectTyped {
   name?: DataName;

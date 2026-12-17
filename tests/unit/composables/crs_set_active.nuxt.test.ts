@@ -7,7 +7,7 @@ import {
 } from "@ogw_tests/unit/helpers/crs";
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { reloadObject } from "@ogw_front/utils/reload_object";
+import { reloadObject, type viewersShowing } from "@ogw_front/utils/reload_object";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useCrs } from "@ogw_front/composables/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
@@ -33,6 +33,7 @@ vi.mock(import("@ogw_front/utils/reload_object"), () => ({
     calls.push("reload");
     await Promise.resolve();
   }),
+  viewersShowing: vi.fn<typeof viewersShowing>().mockReturnValue(["viewer_1"]),
 }));
 
 const well: DataItem = { ...item, name: "Well", geode_object_type: "Well" };
@@ -81,5 +82,21 @@ describe("useCrs setActiveCrs", () => {
     expect(vi.mocked(useDataStore().updateItem).mock.calls).toStrictEqual([
       ["item-1", { default_crs: LOCAL_DEFAULT }],
     ]);
+  });
+
+  // The viewables of a well name its points after the crs, which assigning renames
+  test("an assigned well is reloaded in the renamed crs", async () => {
+    request.mockResolvedValue({
+      binary_light_viewable: "light",
+      crs: LAMBERT,
+      default_crs: LAMBERT_DEFAULT,
+    });
+    const updateItem = vi.spyOn(useDataStore(), "updateItem");
+
+    await useCrs().assignCrs(well, LAMBERT);
+
+    expect(updateItem).toHaveBeenCalledWith(well.data_id, { default_crs: LAMBERT_DEFAULT });
+    expect(reloadObject).toHaveBeenCalledExactlyOnceWith(well.data_id, { rebuildActor: true });
+    expect(updateItem).toHaveBeenLastCalledWith(well.data_id, { crs: LAMBERT });
   });
 });

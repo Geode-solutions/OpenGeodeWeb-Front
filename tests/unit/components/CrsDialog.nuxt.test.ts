@@ -153,13 +153,18 @@ describe("crs dialog component", () => {
     wrapper.unmount();
   });
 
-  // Wires and wells cannot change CRS yet: only their CRS list is offered
+  // A well without 3D position has no CRS to change: only its CRS list is offered
   test.each([
-    ["Well", false],
-    ["BRep", true],
-  ] as const)("%s modes and crs list", async (geodeObjectType, withModes) => {
+    ["Well", 1, false],
+    ["Well", 3, true],
+    ["BRep", 3, true],
+  ] as const)("%s in %iD modes and crs list", async (geodeObjectType, dimension, withModes) => {
     stubRequests(CRS_MOCKS, {});
-    storedItem.value = { ...mockItem, geode_object_type: geodeObjectType };
+    storedItem.value = {
+      ...mockItem,
+      geode_object_type: geodeObjectType,
+      default_crs: { name: "points", dimension },
+    };
     const wrapper = mount(CrsDialog, {
       global: { plugins: [vuetify] },
       props: { show: true, itemId: mockItem.data_id },
@@ -170,7 +175,7 @@ describe("crs dialog component", () => {
     for (const testId of ["crsModeAssign", "crsModeConvert", "crsModeAlign"]) {
       expect(exists(testId)).toBe(withModes);
     }
-    expect(exists("crsWireHint")).toBe(!withModes);
+    expect(exists("crsLocalHint")).toBe(!withModes);
     expect(exists("crsList")).toBe(true);
 
     wrapper.unmount();

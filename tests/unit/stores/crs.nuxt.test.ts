@@ -170,13 +170,16 @@ describe("project crs", () => {
     ]);
   });
 
-  // Wires and wells cannot change CRS yet: only flagged when they are in another one
-  test("lists the wells in another crs than the project, not those without crs", () => {
+  test("lists the wells in another crs than the project, not those without 3D position", () => {
+    const well3D = {
+      geode_object_type: "Well",
+      default_crs: { name: "position_3D", dimension: 3 },
+    };
     setDataItems(
       mockAs<DataItem[]>([
         { data_id: "a", created_at: "1", crs: LAMBERT },
-        { data_id: "wellSame", created_at: "2", crs: LAMBERT, geode_object_type: "Well" },
-        { data_id: "wellOther", created_at: "3", crs: UTM, geode_object_type: "Well" },
+        { data_id: "wellSame", created_at: "2", crs: LAMBERT, ...well3D },
+        { data_id: "wellOther", created_at: "3", crs: UTM, ...well3D },
         { data_id: "wellLocal", created_at: "4", geode_object_type: "Well" },
       ]),
     );

@@ -1,11 +1,11 @@
 import type { ComputedRef } from "vue";
 import type { CrsItem } from "@ogw_front/stores/data";
-import { isWireType } from "@ogw_front/utils/wire";
+import { isLocalWire } from "@ogw_front/utils/wire";
 import { sameCrsState } from "@ogw_front/utils/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
 // Data offered by "Apply also to": only data in the same CRS state can share the frame or the CRS of the item.
-// Wires and wells cannot change CRS yet: linking one would fail the whole request
+// A wire or a well without 3D position has no CRS to change: linking one would fail the whole request
 function useCrsLinkCandidates(
   item: () => Pick<CrsItem, "data_id" | "crs"> | undefined,
 ): ComputedRef<CrsItem[]> {
@@ -19,7 +19,7 @@ function useCrsLinkCandidates(
       (other) =>
         other.data_id !== current.data_id &&
         sameCrsState(other.crs, current.crs) &&
-        !isWireType(other.geode_object_type),
+        !isLocalWire(other),
     );
   });
 }

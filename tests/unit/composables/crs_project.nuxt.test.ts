@@ -53,14 +53,13 @@ describe("useCrs composable project", () => {
     expect(useCrsStore().projectCrs).toStrictEqual(UTM);
   });
 
-  // Wires and wells cannot change CRS yet: converting one would fail the whole request
-  test("changeProjectCrs leaves out wires and wells", async () => {
+  test("changeProjectCrs converts the wells too", async () => {
     const well = { ...item, data_id: "well", crs: LAMBERT, geode_object_type: "Well" as const };
     mockCrsItems([...projectItems(), well]);
     await useCrs().changeProjectCrs(UTM);
 
     expect(request.mock.calls.map(([call]) => call.params)).toStrictEqual([
-      { id: "a", linked_ids: ["c"], ...UTM },
+      { id: "a", linked_ids: ["c", "well"], ...UTM },
     ]);
   });
 

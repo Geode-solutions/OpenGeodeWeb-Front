@@ -2,8 +2,9 @@
 import { expect } from "@playwright/test";
 
 // Local imports
+import { closeCrsDialog, convertAloneTo } from "#browser_helpers/crs_flows";
 import { expectCrsMismatch, expectCurrentCrs, openCrsFromTree } from "#browser_helpers/crs";
-import { closeCrsDialog } from "#browser_helpers/crs_flows";
+import { UTM_31N } from "#browser_helpers/crs_test_data";
 import { resetCamera } from "#browser_helpers/camera_interaction";
 import { wellGeodeObjectType } from "#browser_helpers/constants";
 
@@ -27,19 +28,23 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await expect(window.getByTestId("projectCrs")).toContainText("EPSG:2154");
   });
 
-  test("the crs dialog lists the crs of the well without offering to change them", async ({
-    window,
-  }) => {
+  test("the crs dialog lists the crs of the well", async ({ window }) => {
     await openCrsFromTree(window, wellGeodeObjectType, WELL_NAME);
     await expectCurrentCrs(window, "EPSG:2154");
     await expect(window.getByTestId("crsActive-3-position_3D")).toHaveText("Displayed");
     await expect(window.getByTestId("crsActive-1-points")).toHaveText("Active");
-    await expect(window.getByTestId("crsWireHint")).toBeVisible();
-    await expect(window.getByTestId("crsAssignButton")).toHaveCount(0);
+    await expect(window.getByTestId("crsModeConvert")).toBeVisible();
   });
 
   test("close the crs dialog", async ({ window }) => {
     await closeCrsDialog(window);
+  });
+
+  // Alone in its project, the well takes the project to its new CRS
+  test("convert the well", async ({ window }) => {
+    await convertAloneTo(window, wellGeodeObjectType, WELL_NAME, UTM_31N);
+    await expectCrsMismatch(window, wellGeodeObjectType, WELL_NAME, false);
+    await expect(window.getByTestId("projectCrs")).toContainText("EPSG:32631");
   });
 }
 

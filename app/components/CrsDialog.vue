@@ -3,6 +3,7 @@ import {
   type AssignResponse,
   buildAssignedEntries,
   plausibleEntries,
+  storeAssigned,
   useImplausibleWarning,
   useOpenCrsAlignment,
 } from "@ogw_front/composables/crs_assign";
@@ -12,7 +13,7 @@ import CrsList from "@ogw_front/components/CrsList.vue";
 import CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { isWireType } from "@ogw_front/utils/wire";
+import { isLocalWire } from "@ogw_front/utils/wire";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrs } from "@ogw_front/composables/crs";
 import { useCrsLinkCandidates } from "@ogw_front/composables/crs_link";
@@ -31,8 +32,8 @@ const { show, itemId } = defineProps<Props>();
 const liveItem = useLiveDataItem(() => itemId);
 // The live query starts with an empty placeholder: the item is ready once it is the asked one
 const item = computed(() => (liveItem.value?.data_id === itemId ? liveItem.value : undefined));
-// Wires and wells cannot change CRS yet: only one of their CRS can be activated
-const isWire = computed(() => isWireType(item.value?.geode_object_type));
+// A wire or a well without 3D position has no CRS to change: its CRSs are only listed
+const isLocal = computed(() => isLocalWire(item.value));
 
 interface Emits {
   "update:show": [value: boolean];
@@ -133,7 +134,7 @@ async function onAssigned(
   // A data left out by the check keeps its CRS: nothing to store
   for (const entry of entries.filter((assigned) => assigned.crs !== undefined)) {
     // oxlint-disable-next-line no-await-in-loop
-    await dataStore.updateItem(entry.data_id, { crs: entry.crs });
+    await storeAssigned(entry);
   }
   // The plausible data join the project CRS; the others keep it and get the warning
   await followProject(plausibleEntries(entries), projectCrs);
@@ -252,11 +253,11 @@ async function startAlignment(): Promise<void> {
       </div>
 
       <p
-        v-if="isWire"
+        v-if="isLocal"
         class="text-caption text-medium-emphasis mt-4 mb-0"
-        data-testid="crsWireHint"
+        data-testid="crsLocalHint"
       >
-        Assigning, converting and aligning CRSs is not available for wires and wells yet
+        This data has no 3D position: its CRS cannot be changed
       </p>
       <!-- flex-shrink-0: the scrollable dialog card would otherwise squash the toggle to 0 height -->
       <div v-else class="mt-4 flex-shrink-0">
@@ -278,7 +279,7 @@ async function startAlignment(): Promise<void> {
       </div>
       <!-- Next to the mode: what gets assigned or converted stays visible without scrolling -->
       <v-radio-group
-        v-if="item && !isWire && mode !== 'align'"
+        v-if="item && !isLocal && mode !== 'align'"
         v-model="scope"
         inline
         hide-details
@@ -290,7 +291,7 @@ async function startAlignment(): Promise<void> {
         <v-radio label="This data only" value="one" data-testid="crsScope-one" />
       </v-radio-group>
       <p
-        v-if="!isWire && mode !== 'align'"
+        v-if="!isLocal && mode !== 'align'"
         class="text-caption text-medium-emphasis mt-2 mb-0"
         data-testid="crsModeHint"
       >
@@ -333,7 +334,7 @@ async function startAlignment(): Promise<void> {
 
       <v-card-text class="pt-8 px-0">
         <CrsSelector
-          v-if="item && !isWire && mode !== 'align'"
+          v-if="item && !isLocal && mode !== 'align'"
           :key="item.data_id"
           v-model="selectedCrs"
           :geode-object-type="item.geode_object_type"
@@ -341,7 +342,7 @@ async function startAlignment(): Promise<void> {
           :recent="recent"
           @toggle-favorite="toggleFavorite"
         />
-        <div v-if="!isWire && mode === 'align'">
+        <div v-if="!isLocal && mode === 'align'">
           <p class="mb-4">
             Pick 3 points on the data and type their real coordinates in the target CRS.
           </p>
@@ -373,7 +374,7 @@ async function startAlignment(): Promise<void> {
         <v-spacer />
 
         <v-btn
-          v-if="!isWire && mode === 'assign'"
+          v-if="!isLocal && mode === 'assign'"
           color="accent"
           size="large"
           variant="flat"
@@ -387,7 +388,7 @@ async function startAlignment(): Promise<void> {
           Assign
         </v-btn>
         <v-btn
-          v-if="!isWire && mode === 'convert'"
+          v-if="!isLocal && mode === 'convert'"
           color="accent"
           size="large"
           variant="flat"

@@ -27,18 +27,25 @@ describe("useProjectCrs composable wires and wells", () => {
     assignCrs.mockReset().mockResolvedValue({ crs: LAMBERT, implausible: false });
   });
 
-  // Wires and wells cannot change CRS yet: in a batch, the back would refuse the whole request
-  test("imported wires and wells are left out of the project crs", async () => {
+  test("imported wires and wells follow the project crs, except those without 3D position", async () => {
     const { addWarning } = spyFeedback();
     setItems([
       dataItem("a", "1", LAMBERT),
       { ...dataItem("well", "2"), geode_object_type: "Well" },
-      { ...dataItem("wire", "3", UTM), geode_object_type: "Wire" },
+      {
+        ...dataItem("wire", "3", UTM),
+        geode_object_type: "Wire",
+        default_crs: { name: "trajectory", dimension: 3 },
+      },
       dataItem("b", "4"),
     ]);
     await useProjectCrs().harmonizeImportedCrs(["well", "wire", "b"]);
 
-    expect(convertCrs).not.toHaveBeenCalled();
+    expect(convertCrs).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ data_id: "wire" }),
+      LAMBERT,
+      { focus: false },
+    );
     expect(assignCrs).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ data_id: "b" }),
       LAMBERT,
