@@ -34,7 +34,7 @@ export const useViewersStore = defineStore("viewers", () => {
   const viewerIdList = computed(() => viewers.value.map((viewer) => viewer.id));
   const actions = useViewersActions(
     { viewers, viewerIdList, contents, links, counter },
-    importState.pendingImports,
+    importState,
   );
   const {
     addData,

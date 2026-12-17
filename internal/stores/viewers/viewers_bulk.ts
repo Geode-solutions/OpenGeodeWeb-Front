@@ -5,11 +5,11 @@ import {
   removeFromViewerStores,
 } from "./viewer_stores";
 // Third party imports
-import { type Ref, nextTick, toRaw } from "vue";
 import type { ViewerId, ViewerRecord, ViewersSnapshot } from "./types";
 import { deleteViewer, openViewer } from "./open_viewer";
+import { nextTick, toRaw } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { PendingImport } from "./import_state";
+import type { ImportState } from "./import_state";
 import type { ViewersState } from "./viewer_lifecycle";
 import { afterViewersReset } from "@ogw_front/composables/viewer_reset";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -64,7 +64,7 @@ async function openSnapshotViewers(snapshot: ViewersSnapshot): Promise<ViewerRec
 // The actions on every viewer at once. They are not queued: the viewers store does it, see viewers_actions
 function useViewersBulk(
   state: ViewersState,
-  pendingImports: Ref<PendingImport[]>,
+  importState: ImportState,
   newViewer: () => Promise<ViewerId>,
 ): ViewersBulk {
   const { viewers, viewerIdList, contents, links, counter } = state;
@@ -102,6 +102,7 @@ function useViewersBulk(
 
   // Every viewer that shows the data drops it
   async function removeData(dataId: DataId): Promise<void> {
+    importState.markAsSeen(dataId);
     const showing = viewerIdList.value.filter((viewerId) =>
       (contents.value[viewerId] ?? []).includes(dataId),
     );
@@ -120,7 +121,8 @@ function useViewersBulk(
     contents.value = {};
     links.value = [];
     counter.value = 0;
-    pendingImports.value = [];
+    importState.pendingImports.value = [];
+    importState.forgetLastImport();
   }
 
   // The viewers are closed on the front before the viewer drops them: their views would still ask for renders.
