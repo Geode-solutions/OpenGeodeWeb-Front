@@ -1,4 +1,5 @@
 import {
+  BLOCK,
   LINE,
   MESH_ID,
   MODEL_ID,
@@ -14,8 +15,11 @@ import {
   lightViewablesOf,
   refineSceneItem,
 } from "@ogw_internal/stores/hybrid_viewer/detail";
+import {
+  getComponentLightViewables,
+  setComponentLightViewables,
+} from "@ogw_internal/stores/data/model/light_viewables";
 import { dataLightViewablesDb } from "@ogw_internal/database/accessors.js";
-import { getComponentLightViewables } from "@ogw_internal/stores/data/model/light_viewables";
 import { getLightViewable } from "@ogw_internal/stores/data/light_viewable";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useBackStore } from "@ogw_front/stores/back";
@@ -133,6 +137,18 @@ describe("detailed light viewables", () => {
     dataLightViewablesDb().hook("updating").unsubscribe(cancelWhileStored);
 
     expect(rebuild).not.toHaveBeenCalled();
+  });
+
+  // The last part drawn shows where a block lies on its surfaces: the block, as in the viewer
+  test("the parts of a model are drawn by type, its blocks last", async () => {
+    await setComponentLightViewables(MODEL_ID, [
+      { geode_id: BLOCK, binary_light_viewable: "block light" },
+      ...modelDetail.mesh_components,
+    ]);
+
+    const { lightViewables } = await entrySourcesOf("viewer_1", MODEL_ID);
+
+    expect(Object.keys(lightViewables)).toStrictEqual([LINE, SURFACE, BLOCK]);
   });
 
   test("the sources of an entry read its item once", async () => {
