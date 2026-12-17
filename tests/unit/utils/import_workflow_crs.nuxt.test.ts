@@ -3,8 +3,8 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
+import { harmonizeCrs, importWorkflow } from "@ogw_front/utils/import_workflow";
 import { mockImportStores, stubData } from "@ogw_tests/unit/helpers/import_workflow";
-import { importWorkflow } from "@ogw_front/utils/import_workflow";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
@@ -58,6 +58,12 @@ describe("import workflow crs harmonization", () => {
     ).rejects.toThrow("1 file(s) could not be imported");
 
     expect(harmonizeImportedCrs).toHaveBeenCalledWith(["ok"], undefined);
+  });
+
+  test("a failed harmonization is only logged", async () => {
+    harmonizeImportedCrs.mockRejectedValueOnce(new Error("crs"));
+
+    await expect(harmonizeCrs(["new"], undefined)).resolves.toBeUndefined();
   });
 
   test("does nothing without a project crs", async () => {
