@@ -42,7 +42,7 @@ describe("new data in the objects tree", () => {
   test("a row hovered long enough is seen", async () => {
     const wrapper = await mountTree();
     const tree = wrapper.findComponent(CommonTreeView);
-    tree.vm.$emit("row:enter", item);
+    tree.vm.$emit("mouseenter:item", item);
     vi.advanceTimersByTime(SEEN_DELAY - 1);
 
     expect(useViewersStore().newDataIds).toStrictEqual(new Set([item.id]));
@@ -55,9 +55,9 @@ describe("new data in the objects tree", () => {
   test("a row only crossed by the mouse stays new", async () => {
     const wrapper = await mountTree();
     const tree = wrapper.findComponent(CommonTreeView);
-    tree.vm.$emit("row:enter", item);
+    tree.vm.$emit("mouseenter:item", item);
     vi.advanceTimersByTime(CROSSING_DELAY);
-    tree.vm.$emit("row:leave", item);
+    tree.vm.$emit("mouseleave:item", item);
     vi.advanceTimersByTime(SEEN_DELAY);
 
     expect(useViewersStore().newDataIds).toStrictEqual(new Set([item.id]));
@@ -67,7 +67,7 @@ describe("new data in the objects tree", () => {
     const wrapper = await mountTree();
     const viewersStore = useViewersStore();
     viewersStore.markAsSeen(item.id);
-    wrapper.findComponent(CommonTreeView).vm.$emit("row:enter", item);
+    wrapper.findComponent(CommonTreeView).vm.$emit("mouseenter:item", item);
     vi.advanceTimersByTime(SEEN_DELAY);
     viewersStore.markAsNew(item.id);
 

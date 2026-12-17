@@ -302,8 +302,8 @@ function expandAll(): void {
       @hover:leave="
         ({ item }) => handleHoverLeave({ item: item as unknown as GlobalObjectsTreeItem })
       "
-      @row:enter="onRowEnter($event.id as DataId)"
-      @row:leave="onRowLeave"
+      @mouseenter:item="onRowEnter($event.id as DataId)"
+      @mouseleave:item="onRowLeave"
       @click:item="onRowClick($event.id as DataId)"
       @contextmenu="showMenu($event.event, $event.item as unknown as GlobalObjectsTreeItem)"
     >
