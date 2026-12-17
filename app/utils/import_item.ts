@@ -56,7 +56,7 @@ async function settled(task: Promise<unknown>): Promise<void> {
 // The model components their style needs
 // NewDataItem has mutable array fields (mesh_components, collection_components), so it can't
 // Satisfy prefer-readonly-parameter-types deeply; left unfixed (same pattern as app/plugins/auto_store_register.ts).
-async function importDataItem(item: NewDataItem): Promise<DataId> {
+async function loadDataItem(item: NewDataItem): Promise<DataId> {
   const dataStore = useDataStore();
   const viewersStore = useViewersStore();
   if (item.nb_vertices === 0) {
@@ -77,21 +77,16 @@ async function importDataItem(item: NewDataItem): Promise<DataId> {
   return item.data_id;
 }
 
-// The trees show where the data lands, then mark it as new
-async function importNewDataItem(item: NewDataItem): Promise<DataId> {
+// The back-end still names the data id of an item `id`. The trees show where the data lands, then mark it as new
+async function importItem(imported: LegacyDataId<NewDataItem> | NewDataItem): Promise<DataId> {
+  const item = fromLegacyDataId(imported);
   const viewersStore = useViewersStore();
   const dataId = await viewersStore.whileImporting(async () => {
     viewersStore.revealData(item.geode_object_type, item.data_id);
-    const importedId = await importDataItem(item);
+    const importedId = await loadDataItem(item);
     viewersStore.markAsNew(importedId);
     return importedId;
   });
-  return dataId;
-}
-
-// An item from the back-end, which still names its data id `id`: it shows in every viewer
-async function importItem(imported: LegacyDataId<NewDataItem> | NewDataItem): Promise<DataId> {
-  const dataId = await importNewDataItem(fromLegacyDataId(imported));
   return dataId;
 }
 
@@ -105,7 +100,7 @@ async function importIfMissing(item: NewDataItem): Promise<DataId> {
   if (stored !== undefined) {
     return item.data_id;
   }
-  const dataId = await importNewDataItem(item);
+  const dataId = await importItem(item);
   return dataId;
 }
 
@@ -126,8 +121,8 @@ async function importOnce(imported: LegacyDataId<NewDataItem> | NewDataItem): Pr
   }
 }
 
-// Each data is registered once, then added to every viewer of the project. The data of a project are not new, and
-// The trees keep the state they were saved with
+// Each data is registered once, then added to every viewer of the project.
+// It is loaded without importItem: the data of a project are not new, and the trees keep their saved state.
 // NewDataItem has mutable array fields (mesh_components, collection_components), so a readonly array of it can't satisfy prefer-readonly-parameter-types deeply; left unfixed (same pattern as app/plugins/auto_store_register.ts).
 async function importWorkflowFromSnapshot(
   items: readonly (LegacyDataId<NewDataItem> | NewDataItem)[],
@@ -146,7 +141,7 @@ async function importWorkflowFromSnapshot(
     const chunk = chunks[chunkIndex] ?? [];
     const chunk_ids = await Promise.all(
       chunk.map(async (item) => {
-        const dataId = await importDataItem(fromLegacyDataId(item));
+        const dataId = await loadDataItem(fromLegacyDataId(item));
         return dataId;
       }),
     );
