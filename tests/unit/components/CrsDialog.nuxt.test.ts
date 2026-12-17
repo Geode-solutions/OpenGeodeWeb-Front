@@ -175,6 +175,7 @@ describe("crs dialog component", () => {
     for (const testId of ["crsModeAssign", "crsModeConvert", "crsModeAlign"]) {
       expect(exists(testId)).toBe(withModes);
     }
+
     expect(exists("crsLocalHint")).toBe(!withModes);
     expect(exists("crsList")).toBe(true);
 
