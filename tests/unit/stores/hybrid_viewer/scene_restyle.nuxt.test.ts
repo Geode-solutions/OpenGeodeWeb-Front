@@ -51,17 +51,17 @@ describe("light view restyled from the stored styles when pushed", () => {
 
   beforeEach(async () => {
     useFakeRenderWindow();
-    useHybridViewerScene().clear();
-    await useDataStyleStore().clear();
+    useHybridViewerScene("viewer_1").clear();
+    await useDataStyleStore("viewer_1").clear();
     vi.mocked(entrySourcesOf).mockReset();
   });
 
   test("a stored style no setter pushes leaves the light entry as drawn", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(UNPUSHED_MESH);
 
-    await useRemoteDataStyleState().mutateStyle(UNPUSHED_MESH, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(UNPUSHED_MESH, {
       polygons: { coloring: attributeColoring("polygon", BLUE) },
     });
     await nextTick();
@@ -73,9 +73,9 @@ describe("light view restyled from the stored styles when pushed", () => {
 
   test("a restyled mesh colored by an attribute is drawn in its no-data color", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(ATTRIBUTE_MESH);
-    await useRemoteDataStyleState().mutateStyle(ATTRIBUTE_MESH, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(ATTRIBUTE_MESH, {
       polygons: { coloring: attributeColoring("polygon", BLUE) },
     });
 
@@ -88,11 +88,15 @@ describe("light view restyled from the stored styles when pushed", () => {
 
   test("a restyled model component colored by an attribute is drawn in its no-data color", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(ATTRIBUTE_MODEL);
-    await useRemoteModelComponentStyleMutations().mutateComponentStyle(ATTRIBUTE_MODEL, SURFACE, {
-      coloring: attributeColoring("vertex", BLUE),
-    });
+    await useRemoteModelComponentStyleMutations("viewer_1").mutateComponentStyle(
+      ATTRIBUTE_MODEL,
+      SURFACE,
+      {
+        coloring: attributeColoring("vertex", BLUE),
+      },
+    );
 
     scene.restyleItem(ATTRIBUTE_MODEL);
 
@@ -103,9 +107,9 @@ describe("light view restyled from the stored styles when pushed", () => {
 
   test("a restyled component back to a constant color is drawn in it", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(RECOLORED_MODEL);
-    const mutations = useRemoteModelComponentStyleMutations();
+    const mutations = useRemoteModelComponentStyleMutations("viewer_1");
     await mutations.mutateComponentStyle(RECOLORED_MODEL, SURFACE, {
       coloring: attributeColoring("vertex", BLUE),
     });
@@ -123,10 +127,10 @@ describe("light view restyled from the stored styles when pushed", () => {
 
   test("restyling every item draws each entry with its stored style", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(LOADED_MESH);
     await scene.addItem(OTHER_LOADED_MESH);
-    const dataStyleState = useRemoteDataStyleState();
+    const dataStyleState = useRemoteDataStyleState("viewer_1");
     await dataStyleState.mutateStyle(LOADED_MESH, {
       polygons: { coloring: { active: "constant", constant: GREEN } },
     });
@@ -144,7 +148,7 @@ describe("light view restyled from the stored styles when pushed", () => {
 
   test("a restyled model uploads the colors of all its parts once", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(UPLOADED_MODEL);
     const modified = vi.fn<() => void>();
     requireEntry(scene.hybridDb[UPLOADED_MODEL]).polydata.onModified(modified);

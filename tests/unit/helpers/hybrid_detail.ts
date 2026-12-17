@@ -6,8 +6,8 @@ const SURFACE = "00000000-0000-0000-0000-00000000000a";
 const LINE = "00000000-0000-0000-0000-00000000000b";
 const BLOCK = "00000000-0000-0000-0000-00000000000c";
 
-function component(geodeId: string, type: string, viewerId: number): ModelComponentInput {
-  return { geode_id: geodeId, name: geodeId, type, viewer_id: viewerId, is_active: true };
+function component(geodeId: string, type: string, blockId: number): ModelComponentInput {
+  return { geode_id: geodeId, name: geodeId, type, block_id: blockId, is_active: true };
 }
 
 const model: NewDataItem = {

@@ -25,9 +25,9 @@ const add_error = vi.fn<(...args: unknown[]) => void>();
 const view_size = { width: VIEW_WIDTH, height: VIEW_HEIGHT };
 
 vi.mock(import("@ogw_front/stores/viewer") as Promise<unknown>, () => ({
-  useViewerStore: (): { request: typeof request; view_size: typeof view_size } => ({
+  useViewerStore: (): { request: typeof request; view_size_of: () => typeof view_size } => ({
     request,
-    view_size,
+    view_size_of: (): typeof view_size => view_size,
   }),
 }));
 vi.mock(import("@ogw_front/stores/feedback") as Promise<unknown>, () => ({
@@ -47,7 +47,7 @@ describe("screenshot", () => {
   test("has no background color picker", async () => {
     const wrapper = await mountSuspended(Screenshot, {
       global: { plugins: [vuetify] },
-      props: { modelValue: true, escapeFunction: vi.fn<() => void>() },
+      props: { viewerId: "viewer_1", modelValue: true, escapeFunction: vi.fn<() => void>() },
     });
 
     expect(wrapper.find('[data-testid="screenshotIncludeBackgroundSwitch"]').exists()).toBe(true);
@@ -133,7 +133,7 @@ describe("screenshot", () => {
     globalThis.dispatchEvent(new Event("resize"));
     const wrapper = await mountSuspended(Screenshot, {
       global: { plugins: [vuetify] },
-      props: { modelValue: true, escapeFunction: vi.fn<() => void>() },
+      props: { viewerId: "viewer_1", modelValue: true, escapeFunction: vi.fn<() => void>() },
     });
 
     expect(sizeInput(wrapper, "screenshotWidthInput")).toBe(String(VIEW_WIDTH));

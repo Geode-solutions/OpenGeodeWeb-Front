@@ -1,28 +1,22 @@
+// Local imports
+import type { FileName, FileToImport } from "@ogw_front/types/files";
+import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
+import { type ViewerId, useViewersStore } from "@ogw_front/stores/viewers";
+import type { CRS } from "@geode/opengeodeweb-back/schema_types";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 // Third party imports
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { consola } from "consola";
-
-// Local imports
-import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
-import { importItem, importRestoredItem } from "@ogw_front/utils/import_item";
-import type { CRS } from "@geode/opengeodeweb-back/schema_types";
-import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { FileName } from "@ogw_front/types/files";
-import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
-import type { GeodeObjectTyped } from "@ogw_front/types/identifiers";
-import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
+import { importItem } from "@ogw_front/utils/import_item";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useProjectCrs } from "@ogw_front/composables/project_crs";
-import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 // A chunk of the files imported together, by its index
 type ChunkIndex = number;
-
-interface FileToImport extends Readonly<GeodeObjectTyped> {
-  readonly filename: FileName;
-}
 
 // A single file can hold several objects: every one of them is imported, ids are returned in the response order
 async function importFileObjects(
@@ -33,7 +27,7 @@ async function importFileObjects(
   const schema = back_schemas.opengeodeweb_back.save_viewable_file;
   const params = { geode_object_type, filename };
   // The conversion can be long: the file shows in the tree meanwhile, then is replaced by its objects
-  const response = await useTreeviewStore().whilePendingImport(
+  const response = await useViewersStore().whilePendingImport(
     geode_object_type,
     filename,
     backStore.request({ schema, params }),
@@ -53,17 +47,21 @@ async function importFile(
   filename: FileName,
   geode_object_type: GeodeObjectType,
 ): Promise<DataId[]> {
-  const dataIds = await useTreeviewStore().whileImporting(async () => {
+  const dataIds = await useViewersStore().whileImporting(async () => {
     const ids = await importFileObjects(filename, geode_object_type);
     return ids;
   });
   return dataIds;
 }
 
+function isViewerEmpty(viewerId: ViewerId): boolean {
+  return Object.keys(useHybridViewerStore(viewerId).hybridDb).length === 0;
+}
+
 async function importFiles(files: readonly FileToImport[]): Promise<DataId[]> {
-  const hybridViewerStore = useHybridViewerStore();
   // Files are imported concurrently and the viewer only frames the first actor to arrive, so the camera is reset once everything is loaded
-  const wasSceneEmpty = Object.keys(hybridViewerStore.hybridDb).length === 0;
+  // Every viewer gets the data: the emptiness is taken for every viewer before the import
+  const emptyViewers = new Set(useViewersStore().viewerIdList.filter((id) => isViewerEmpty(id)));
   const chunk_size = 5;
   const chunks: FileToImport[][] = [];
   for (let i = 0; i < files.length; i += chunk_size) {
@@ -94,11 +92,15 @@ async function importFiles(files: readonly FileToImport[]): Promise<DataId[]> {
     await processChunk(chunkIndex + 1);
   }
   await processChunk(0);
-  const isSceneFilled = Object.keys(hybridViewerStore.hybridDb).length > 0;
-  if (wasSceneEmpty && isSceneFilled) {
-    hybridViewerStore.resetCamera();
-  }
-  await hybridViewerStore.remoteRender();
+  await Promise.all(
+    useViewersStore().viewerIdList.map(async (id) => {
+      const hybridViewerStore = useHybridViewerStore(id);
+      if (emptyViewers.has(id) && !isViewerEmpty(id)) {
+        hybridViewerStore.resetCamera();
+      }
+      await hybridViewerStore.remoteRender();
+    }),
+  );
   if (errors.length > 0) {
     throw new AggregateError(errors, `${errors.length} file(s) could not be imported`);
   }
@@ -122,7 +124,7 @@ async function importWorkflow(files: readonly FileToImport[]): Promise<DataId[]>
   const existingIds = new Set(existingItems.map((item) => item.data_id));
   try {
     // The files of a workflow are one import, all its chunks included
-    const ids = await useTreeviewStore().whileImporting(async () => {
+    const ids = await useViewersStore().whileImporting(async () => {
       const importedIds = await importFiles(files);
       return importedIds;
     });
@@ -135,39 +137,5 @@ async function importWorkflow(files: readonly FileToImport[]): Promise<DataId[]>
   }
 }
 
-// NewDataItem has mutable array fields (mesh_components, collection_components), so a readonly array of it can't satisfy prefer-readonly-parameter-types deeply; left unfixed (same pattern as app/plugins/auto_store_register.ts).
-async function importWorkflowFromSnapshot(
-  items: readonly (LegacyDataId<NewDataItem> | NewDataItem)[],
-): Promise<DataId[]> {
-  consola.debug("[importWorkflowFromSnapshot] start", { count: items?.length });
-  const hybridViewerStore = useHybridViewerStore();
-  const chunk_size = 5;
-  const chunks: (LegacyDataId<NewDataItem> | NewDataItem)[][] = [];
-  for (let i = 0; i < items.length; i += chunk_size) {
-    chunks.push(items.slice(i, i + chunk_size));
-  }
-  const ids: DataId[] = [];
-  async function processChunk(chunkIndex: ChunkIndex): Promise<void> {
-    if (chunkIndex >= chunks.length) {
-      return;
-    }
-    const chunk = chunks[chunkIndex] ?? [];
-    const chunk_ids = await Promise.all(
-      chunk.map(async (item) => {
-        const dataId = await importRestoredItem(item);
-        return dataId;
-      }),
-    );
-    ids.push(...chunk_ids);
-    await processChunk(chunkIndex + 1);
-  }
-  await processChunk(0);
-  await hybridViewerStore.remoteRender();
-  consola.debug("[importWorkflowFromSnapshot] done", {
-    ids,
-  });
-  return ids;
-}
-
-export { importFile, importWorkflow, importWorkflowFromSnapshot };
-export { importItem } from "@ogw_front/utils/import_item";
+export { importFile, importWorkflow };
+export { importItem, importOnce, importWorkflowFromSnapshot } from "@ogw_front/utils/import_item";

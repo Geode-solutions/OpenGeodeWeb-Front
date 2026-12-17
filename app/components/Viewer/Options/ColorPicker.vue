@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // oxlint-disable id-length since vuetify require { r,g,b} format to work
+import type { ColorMode, DisplayText } from "@ogw_front/types/ui";
 import { formatColorString, parseColorString, parseHexColor } from "@ogw_front/utils/color_picker";
-import type { ColorMode } from "@ogw_front/types/ui";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
-import { useCopyToClipboard } from "@ogw_front/composables/copy_to_clipboard";
+import CopyButton from "@ogw_front/components/CopyButton.vue";
 
 // A color as the vuetify color picker gives it, with 0-255 channels and a 0-1 alpha
 interface VuetifyColor {
@@ -22,7 +22,6 @@ const colorPickerWrapperRef = useTemplateRef<HTMLElement>("colorPickerWrapperRef
 const { pressed } = useMousePressed({ target: colorPickerWrapperRef });
 
 const model = defineModel<ColorRGBA>();
-const { copy, copied } = useCopyToClipboard();
 // Browser eye dropper: picks the color of any pixel on the screen (Chromium, Electron)
 const { isSupported: isEyeDropperSupported, open: openEyeDropper } = useEyeDropper();
 
@@ -74,10 +73,10 @@ function toggleMode(): void {
   updateInputTextFromColor(red, green, blue, alpha);
 }
 
-async function copyToClipboard(): Promise<void> {
+const colorText = computed<DisplayText>(() => {
   const { r: red, g: green, b: blue, a: alpha } = vuetifyColor.value;
-  await copy(formatColorString({ red, green, blue, alpha }, currentMode.value));
-}
+  return formatColorString({ red, green, blue, alpha }, currentMode.value);
+});
 
 async function pickScreenColor(): Promise<void> {
   let result: { sRGBHex: string } | undefined = undefined;
@@ -227,21 +226,14 @@ watch(
           >
             <v-icon icon="ph-eyedropper" size="18" />
           </v-btn>
-          <v-btn
+          <CopyButton
             data-testid="copyColorBtn"
-            icon
+            :text="colorText"
+            label="Copy to clipboard"
+            :icon-size="18"
             density="compact"
-            variant="text"
             size="small"
-            @click="copyToClipboard"
-            v-tooltip="'Copy to clipboard'"
-          >
-            <v-icon
-              :icon="copied ? 'ph-check' : 'ph-copy'"
-              size="18"
-              :color="copied ? 'success' : undefined"
-            />
-          </v-btn>
+          />
         </div>
       </div>
 

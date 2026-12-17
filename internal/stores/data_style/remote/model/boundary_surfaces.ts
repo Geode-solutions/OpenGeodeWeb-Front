@@ -8,6 +8,7 @@ import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_type
 import type { ModelComponentRecord } from "@ogw_internal/database/tables/model_components";
 import type { ModelComponentRelationRecord } from "@ogw_internal/database/tables/model_components_relation";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { dataDb } from "@ogw_internal/database/accessors";
 import { isImplicitModelType } from "@ogw_front/utils/implicit_model";
 import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
@@ -49,8 +50,8 @@ function boundarySurfacesStyle(geodeObjectType: GeodeObjectType): StyleValues | 
 }
 
 // Needs the model's item, components and relations stored first
-function useBoundarySurfacesDefaultStyle(): (modelId: ModelId) => Promise<void> {
-  const modelCommonStyle = useRemoteModelCommonStyle();
+function useBoundarySurfacesDefaultStyle(viewerId: ViewerId): (modelId: ModelId) => Promise<void> {
+  const modelCommonStyle = useRemoteModelCommonStyle(viewerId);
 
   return async (modelId): Promise<void> => {
     const dataItem = await dataDb().get(modelId);

@@ -29,15 +29,15 @@ describe("hybrid scene overlay getters", () => {
 
   beforeEach(async () => {
     useFakeRenderWindow();
-    useHybridViewerScene().clear();
-    await useDataStyleStore().clear();
+    useHybridViewerScene("viewer_1").clear();
+    await useDataStyleStore("viewer_1").clear();
     vi.mocked(entrySourcesOf).mockReset();
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
-    await useHybridViewerScene().addItem(MESH_ID);
+    await useHybridViewerScene("viewer_1").addItem(MESH_ID);
   });
 
   test("points never shown are not visible and have no light color", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     expect([
       scene.pointsVisibility(MESH_ID),
@@ -47,7 +47,7 @@ describe("hybrid scene overlay getters", () => {
   });
 
   test("shown points have the visibility, color and opacity of their overlay", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     scene.setPointsVisibility(MESH_ID, true);
 
     scene.setPointsColor(MESH_ID, BLUE);
@@ -60,7 +60,7 @@ describe("hybrid scene overlay getters", () => {
   });
 
   test("the points opacity is the one set on their overlay", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     scene.setPointsVisibility(MESH_ID, true);
 
     scene.setPointsOpacity(MESH_ID, OPACITY);
@@ -69,7 +69,7 @@ describe("hybrid scene overlay getters", () => {
   });
 
   test("data out of the light view has no points", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     expect(scene.pointsVisibility("absent-mesh")).toBeUndefined();
   });

@@ -9,13 +9,13 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Stores the attribute coloring of components, and sends it to the viewer
 export function useRemoteComponentAttributeSend(
-  { schema }: ComponentAttributeConfig,
+  { viewerId, schema }: ComponentAttributeConfig,
   { mutateStyle, mutateStoredConfig }: ReturnType<typeof useRemoteComponentAttributeMutations>,
 ): ComponentAttribute["setAttribute"] {
-  const { seriesArrayName } = useRemoteAttributeTimeStepStyle();
+  const { seriesArrayName } = useRemoteAttributeTimeStepStyle(viewerId);
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
-  const { restyleLightItem } = useLightRestyle();
+  const { restyleLightItem } = useLightRestyle(viewerId);
 
   return async (modelId, componentIds, input) => {
     const { name, item, minimum, maximum, colorMap } = input;
@@ -27,10 +27,11 @@ export function useRemoteComponentAttributeSend(
       { name, item },
       { minimum, maximum, colorMap, no_data_color },
     );
-    const block_ids = await dataStore.getMeshComponentsViewerIds(modelId, componentIds);
+    const block_ids = await dataStore.getMeshComponentsBlockIds(modelId, componentIds);
     const result = await viewerStore.request({
       schema,
       params: {
+        viewer_id: viewerId,
         id: modelId,
         block_ids,
         name: seriesArrayName(modelId, schema.$id, name),

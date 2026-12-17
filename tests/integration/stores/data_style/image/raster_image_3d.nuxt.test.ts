@@ -18,7 +18,7 @@ describe("image", () => {
 
   describe("raster image 3d", () => {
     test("is imported and styled as an image", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const [imported] = await importFile("test.og_img3d", "RasterImage3D");
       const id3d = assertDefined(imported, "No object imported from test.og_img3d");

@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import type { DisplayText, Label, Title, Tooltip } from "@ogw_front/types/ui";
 import type { GeodeIdentified, ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
+import type { Label, Title, Tooltip } from "@ogw_front/types/ui";
 import { formatCrs, formatCrsCode } from "@ogw_front/utils/crs";
 import ComponentRelations from "@ogw_front/components/Viewer/ObjectTree/Base/ComponentRelations.vue";
+import CopyButton from "@ogw_front/components/CopyButton.vue";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import type { ModelComponentType } from "@ogw_front/types/model";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { middleTruncate } from "@ogw_front/utils/string";
-import { useClipboard } from "@vueuse/core";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useLiveDataItem } from "@ogw_front/composables/live_data_item";
@@ -22,9 +23,9 @@ interface LabeledTreeItem extends Partial<GeodeIdentified> {
 }
 
 const feedbackStore = useFeedbackStore();
-const { copy } = useClipboard();
 
 interface Props {
+  viewerId: ViewerId;
   item: DisplayItem;
   isLeaf: boolean;
   showCrs?: boolean;
@@ -32,7 +33,14 @@ interface Props {
   isNew?: boolean;
   modelId?: ModelId;
 }
-const { item, isLeaf, showCrs = false, isNew = false, modelId = "" } = defineProps<Props>();
+const {
+  viewerId,
+  item,
+  isLeaf,
+  showCrs = false,
+  isNew = false,
+  modelId = "",
+} = defineProps<Props>();
 
 interface Emits {
   contextmenu: [event: MouseEvent];
@@ -94,7 +102,7 @@ const mismatchTooltip = computed<Tooltip>(() => {
 // The warning opens the CRS dialog of the data, when the app hosts it
 function editCrs(): void {
   if (crsStore.crsEditEnabled) {
-    crsStore.requestCrsEdit(actualItem.value.id);
+    crsStore.requestCrsEdit(actualItem.value.id, viewerId);
   }
 }
 
@@ -108,8 +116,7 @@ const tooltipDisabled = computed<boolean>(() => {
   return actualItem.value.children && actualItem.value.children.length > 0;
 });
 
-async function copyToClipboard(text: DisplayText, label: Label): Promise<void> {
-  await copy(text);
+function notifyCopied(label: Label): void {
   feedbackStore.add_success(`${label} copied to clipboard`);
 }
 </script>
@@ -146,32 +153,32 @@ async function copyToClipboard(text: DisplayText, label: Label): Promise<void> {
         <span v-if="actualItem.geode_id" class="text-caption d-flex align-center">
           <strong class="mr-1">ID:</strong>
           <span data-testid="tooltipIdValue">{{ actualItem.geode_id }}</span>
-          <v-btn
+          <CopyButton
             data-testid="copyIdBtn"
-            icon
-            variant="text"
+            :text="actualItem.geode_id"
+            label="Copy ID"
+            :icon-size="12"
+            hide-tooltip
             density="compact"
             class="ml-1"
             style="width: 18px; height: 18px; min-width: 18px; min-height: 18px"
-            @click.stop="copyToClipboard(actualItem.geode_id, 'ID')"
-          >
-            <v-icon size="12">ph-copy</v-icon>
-          </v-btn>
+            @copied="notifyCopied('ID')"
+          />
         </span>
         <span v-if="actualItem.title" class="text-caption d-flex align-center">
           <strong class="mr-1">Name:</strong>
           <span>{{ tooltipTitle }}</span>
-          <v-btn
+          <CopyButton
             data-testid="copyNameBtn"
-            icon
-            variant="text"
+            :text="actualItem.title"
+            label="Copy Name"
+            :icon-size="12"
+            hide-tooltip
             density="compact"
             class="ml-1"
             style="width: 18px; height: 18px; min-width: 18px; min-height: 18px"
-            @click.stop="copyToClipboard(actualItem.title, 'Name')"
-          >
-            <v-icon size="12">ph-copy</v-icon>
-          </v-btn>
+            @copied="notifyCopied('Name')"
+          />
         </span>
         <span v-if="showCrs" class="text-caption d-flex align-center">
           <strong class="mr-1">CRS:</strong>
@@ -184,7 +191,7 @@ async function copyToClipboard(text: DisplayText, label: Label): Promise<void> {
             density="compact"
             class="ml-1"
             style="width: 18px; height: 18px; min-width: 18px; min-height: 18px"
-            @click.stop="crsStore.requestCrsEdit(actualItem.id)"
+            @click.stop="crsStore.requestCrsEdit(actualItem.id, viewerId)"
           >
             <v-icon size="12">ph-pencil-simple</v-icon>
           </v-btn>
@@ -200,12 +207,14 @@ async function copyToClipboard(text: DisplayText, label: Label): Promise<void> {
         />
       </div>
     </v-tooltip>
-    <span
+    <v-badge
       v-if="isNew"
       data-testid="newDataDot"
-      class="new-data-dot flex-shrink-0"
-      role="img"
-      aria-label="New"
+      class="flex-shrink-0"
+      color="accent"
+      label="New"
+      dot
+      inline
     />
     <v-tooltip v-if="mismatched" location="right">
       <template #activator="{ props: warningProps }">
@@ -243,14 +252,6 @@ async function copyToClipboard(text: DisplayText, label: Label): Promise<void> {
   align-items: center;
   cursor: pointer;
   font-size: 0.8rem;
-}
-
-.new-data-dot {
-  width: 8px;
-  height: 8px;
-  margin-left: 6px;
-  border-radius: 50%;
-  background-color: rgb(var(--v-theme-accent));
 }
 
 .inactive-item {

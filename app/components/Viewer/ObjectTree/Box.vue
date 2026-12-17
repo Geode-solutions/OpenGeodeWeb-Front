@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CssColor, IconName, ImageSource, Pixels, Title } from "@ogw_front/types/ui";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useAdaptiveStyles } from "@ogw_front/composables/use_adaptive_styles";
 
 // The props of the panel an object tree view is shown in
@@ -13,23 +14,23 @@ interface ObjectTreeBoxAccent {
 const SCROLL_SYNC_DELAY = 50;
 const SCROLL_THRESHOLD = 1;
 interface ObjectTreeBoxProps {
+  viewerId: ViewerId;
   title: Title;
   closable?: boolean;
   icon?: ImageSource;
   fontIcon?: IconName;
   scrollTop?: Pixels;
   borderRadius?: string;
-  borderLeft?: boolean;
   accent?: ObjectTreeBoxAccent;
 }
 const {
+  viewerId,
   title,
   closable = false,
   icon = "",
   fontIcon = "",
   scrollTop = 0,
   borderRadius = "var(--ogw-viewer-panel-radius, 16px)",
-  borderLeft = true,
   accent = undefined,
 } = defineProps<ObjectTreeBoxProps>();
 
@@ -48,7 +49,7 @@ const emit = defineEmits<ObjectTreeBoxEmits>();
 const scrollContainer = useTemplateRef("scroll-container");
 const treeviewBox = useTemplateRef("treeview-box");
 
-const { adaptiveStyles } = useAdaptiveStyles(treeviewBox);
+const { adaptiveStyles } = useAdaptiveStyles(viewerId, treeviewBox);
 
 let isApplyingScroll = false;
 let resizeObserver: ResizeObserver | undefined = undefined;
@@ -114,7 +115,7 @@ watch(
     :class="{ 'is-highlighted': accent?.highlighted, 'has-accent': accent !== undefined }"
     :style="[
       adaptiveStyles,
-      { borderRadius, borderLeft: borderLeft ? undefined : 'none' },
+      { borderRadius, borderLeft: 'none' },
       accent ? { '--tree-box-accent': accent.color } : {},
     ]"
   >

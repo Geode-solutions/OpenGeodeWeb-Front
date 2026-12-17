@@ -4,6 +4,7 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
@@ -32,11 +33,11 @@ interface ModelCornersColorApi {
   ) => Promise<unknown>;
 }
 
-export function useRemoteModelCornersColor(): ModelCornersColorApi {
+export function useRemoteModelCornersColor(viewerId: ViewerId): ModelCornersColorApi {
   const dataStore = useDataStore();
-  const modelCommonStyle = useRemoteModelCommonStyle();
-  const modelCornersCommonStyle = useRemoteModelCornersCommonStyle();
-  const modelCornersVertexAttribute = useRemoteModelCornersVertexAttribute();
+  const modelCommonStyle = useRemoteModelCommonStyle(viewerId);
+  const modelCornersCommonStyle = useRemoteModelCornersCommonStyle(viewerId);
+  const modelCornersVertexAttribute = useRemoteModelCornersVertexAttribute(viewerId);
 
   function modelCornerRemoteColoring(modelId: ModelId, corner_id?: CornerId): StyleValues {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring is a StyleValues sub-object stored under a StyleValues index signature.

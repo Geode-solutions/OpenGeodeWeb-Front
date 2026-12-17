@@ -3,9 +3,11 @@ import type { ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { PhysicalPropertyNode } from "@ogw_front/utils/physical_properties_tree";
 import type { PhysicalValue } from "@ogw_front/types/attribute";
 import type { Tooltip } from "@ogw_front/types/ui";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { usePhysicalPropertyColoring } from "@ogw_front/composables/physical_property_coloring";
 
 interface Props {
+  viewerId: ViewerId;
   modelId: ModelId;
   // A row of the physical properties tree: a component listed under a property carries its value
   row: { id: TreeNodeId; physical_value?: PhysicalValue };
@@ -13,9 +15,9 @@ interface Props {
   // On a component row
   node: PhysicalPropertyNode | undefined;
 }
-const { modelId, row, node: rowNode } = defineProps<Props>();
+const { viewerId, modelId, row, node: rowNode } = defineProps<Props>();
 
-const { isColoredBy, toggleColoring } = usePhysicalPropertyColoring(modelId);
+const { isColoredBy, toggleColoring } = usePhysicalPropertyColoring(viewerId, modelId);
 
 // Defined on the row of a property with a value to color the model with
 const node = computed<PhysicalPropertyNode | undefined>(() => {

@@ -46,8 +46,14 @@ function mountWithWells(lambert: DataItem["crs"]): {
   const wells: DataItem = { ...stored, data_id: "item-2", name: "Wells" };
   const georeferenced: DataItem = { ...stored, data_id: "item-3", name: "Map", crs: lambert };
   setDataItems([stored, wells, georeferenced]);
-  useCrsStore().openCrsAlign(item);
-  return { wrapper: mount(CrsAlign, { global: { plugins: [vuetify] } }), wells };
+  useCrsStore().openCrsAlign(item, "viewer_1");
+  return {
+    wrapper: mount(CrsAlign, {
+      props: { viewerId: "viewer_1" },
+      global: { plugins: [vuetify] },
+    }),
+    wells,
+  };
 }
 
 async function fillPoints(wrapper: VueWrapper): Promise<void> {

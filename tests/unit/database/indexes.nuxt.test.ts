@@ -14,7 +14,7 @@ vi.setConfig({ testTimeout: 10_000 });
 describe("table indexes", () => {
   test.each([
     [dataTable.name, []],
-    [modelComponentsTable.name, ["data_id", "[data_id+type]", "[data_id+viewer_id]"]],
+    [modelComponentsTable.name, ["data_id", "[data_id+type]", "[data_id+block_id]"]],
     [modelComponentsRelationTable.name, ["data_id"]],
     [cameraPositionsTable.name, []],
   ])("%s indexes only what its queries read", (tableName, expectedIndexes) => {

@@ -2,6 +2,7 @@ import {
   type ComponentAttribute,
   useRemoteComponentAttribute,
 } from "@ogw_internal/stores/data_style/remote/model/component_attribute";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useRemoteModelBlocksCommonStyle } from "./common";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -24,10 +25,13 @@ interface UseModelBlocksPolyhedronAttributeReturn {
 }
 
 // The coloring of the blocks by an attribute of their polyhedrons
-function useRemoteModelBlocksPolyhedronAttribute(): UseModelBlocksPolyhedronAttributeReturn {
+function useRemoteModelBlocksPolyhedronAttribute(
+  viewerId: ViewerId,
+): UseModelBlocksPolyhedronAttributeReturn {
   const dataStore = useDataStore();
-  const modelBlocksCommonStyle = useRemoteModelBlocksCommonStyle();
+  const modelBlocksCommonStyle = useRemoteModelBlocksCommonStyle(viewerId);
   const attribute = useRemoteComponentAttribute({
+    viewerId,
     schema: viewer_schemas.opengeodeweb_viewer.model.blocks.attribute.polyhedron.attribute,
     element: "polyhedron",
     coloring: modelBlocksCommonStyle.modelBlockRemoteColoring,

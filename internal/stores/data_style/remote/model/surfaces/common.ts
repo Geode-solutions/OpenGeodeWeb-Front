@@ -1,5 +1,6 @@
 import type { ModelId, SurfaceId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import merge from "lodash/merge";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useRemoteModelCommonStyle } from "@ogw_internal/stores/data_style/remote/model/common";
@@ -16,9 +17,11 @@ interface UseModelSurfacesCommonStyleReturn {
   mutateModelSurfacesRemoteTypeColoring: (modelId: ModelId, values: StyleValues) => Promise<void>;
 }
 
-export function useRemoteModelSurfacesCommonStyle(): UseModelSurfacesCommonStyleReturn {
-  const dataStyleState = useRemoteDataStyleState();
-  const modelCommonStyle = useRemoteModelCommonStyle();
+export function useRemoteModelSurfacesCommonStyle(
+  viewerId: ViewerId,
+): UseModelSurfacesCommonStyleReturn {
+  const dataStyleState = useRemoteDataStyleState(viewerId);
+  const modelCommonStyle = useRemoteModelCommonStyle(viewerId);
 
   function modelSurfacesRemoteStyle(modelId: ModelId): StyleValues {
     return dataStyleState.getStyle(modelId).surfaces ?? {};

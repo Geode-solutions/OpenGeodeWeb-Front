@@ -39,17 +39,19 @@ describe("image style", () => {
 
   test("applying a style holding only its data_id applies nothing", async () => {
     const request = mockViewer();
-    await useRemoteDataStyleState().mutateStyle(imageId, {});
+    await useRemoteDataStyleState("viewer_1").mutateStyle(imageId, {});
 
-    await expect(useRemoteImageStyle().applyImageRemoteStyle(imageId)).resolves.toStrictEqual([]);
+    await expect(
+      useRemoteImageStyle("viewer_1").applyImageRemoteStyle(imageId),
+    ).resolves.toStrictEqual([]);
     expect(request).not.toHaveBeenCalled();
   });
 
   test("an unknown style key is refused", async () => {
     mockViewer();
-    await useRemoteDataStyleState().mutateStyle(imageId, { points: {} });
+    await useRemoteDataStyleState("viewer_1").mutateStyle(imageId, { points: {} });
 
-    await expect(useRemoteImageStyle().applyImageRemoteStyle(imageId)).rejects.toThrow(
+    await expect(useRemoteImageStyle("viewer_1").applyImageRemoteStyle(imageId)).rejects.toThrow(
       "Unknown image key: points",
     );
   });
@@ -57,12 +59,15 @@ describe("image style", () => {
   test.each([true, false])("visibility %s is sent and stored", async (visibility) => {
     const request = mockViewer();
     const setVisibility = mockHybridVisibility();
-    const imageStyle = useRemoteImageStyle();
+    const imageStyle = useRemoteImageStyle("viewer_1");
 
     await imageStyle.setImageRemoteVisibility(imageId, visibility);
 
     expect(sentRequests(request)).toStrictEqual([
-      { schema: image_schemas.visibility, params: { id: imageId, visibility } },
+      {
+        schema: image_schemas.visibility,
+        params: { viewer_id: "viewer_1", id: imageId, visibility },
+      },
     ]);
     expect(setVisibility).toHaveBeenCalledWith(imageId, visibility);
     expect(imageStyle.imageRemoteVisibility(imageId)).toBe(visibility);
@@ -70,12 +75,12 @@ describe("image style", () => {
 
   test.each([0, HALF_OPACITY, 1])("opacity %s is sent and stored", async (opacity) => {
     const request = mockViewer();
-    const imageStyle = useRemoteImageStyle();
+    const imageStyle = useRemoteImageStyle("viewer_1");
 
     await imageStyle.setImageRemoteOpacity(imageId, opacity);
 
     expect(sentRequests(request)).toStrictEqual([
-      { schema: image_schemas.opacity, params: { id: imageId, opacity } },
+      { schema: image_schemas.opacity, params: { viewer_id: "viewer_1", id: imageId, opacity } },
     ]);
     expect(imageStyle.imageRemoteOpacity(imageId)).toBe(opacity);
   });
@@ -85,8 +90,11 @@ describe("image style", () => {
     viewerStore.request = mockAs<typeof viewerStore.request>(
       vi.fn<() => Promise<never>>().mockRejectedValue(new Error("viewer down")),
     );
-    await useRemoteDataStyleState().mutateStyle(imageId, { visibility: true, opacity: 1 });
-    const imageStyle = useRemoteImageStyle();
+    await useRemoteDataStyleState("viewer_1").mutateStyle(imageId, {
+      visibility: true,
+      opacity: 1,
+    });
+    const imageStyle = useRemoteImageStyle("viewer_1");
 
     await expect(imageStyle.setImageRemoteOpacity(imageId, LOW_OPACITY)).rejects.toThrow(
       "viewer down",
@@ -101,23 +109,23 @@ describe("image style", () => {
   test("applying the stored style sends its visibility and opacity", async () => {
     const request = mockViewer();
     mockHybridVisibility();
-    await useRemoteDataStyleState().mutateStyle(imageId, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(imageId, {
       visibility: false,
       opacity: STORED_OPACITY,
     });
 
-    await useRemoteImageStyle().applyImageRemoteStyle(imageId);
+    await useRemoteImageStyle("viewer_1").applyImageRemoteStyle(imageId);
 
     const sent = sentRequests(request);
 
     expect(sent).toHaveLength(2);
     expect(sent).toContainEqual({
       schema: image_schemas.visibility,
-      params: { id: imageId, visibility: false },
+      params: { viewer_id: "viewer_1", id: imageId, visibility: false },
     });
     expect(sent).toContainEqual({
       schema: image_schemas.opacity,
-      params: { id: imageId, opacity: STORED_OPACITY },
+      params: { viewer_id: "viewer_1", id: imageId, opacity: STORED_OPACITY },
     });
   });
 });

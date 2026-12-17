@@ -1,7 +1,7 @@
 import type { Milliseconds } from "@ogw_front/types/time";
 import type { TreeNodeId } from "@ogw_front/types/identifiers";
 import { useTimeoutFn } from "@vueuse/core";
-import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // The mouse crossing the tree does not count as seeing its rows
 const SEEN_DELAY: Milliseconds = 100;
@@ -12,25 +12,42 @@ function useNewDataSeen(): {
   onRowLeave: () => void;
   onRowClick: (id: TreeNodeId) => void;
 } {
-  const treeviewStore = useTreeviewStore();
+  const viewersStore = useViewersStore();
+  const hoveredId = ref<TreeNodeId | undefined>(undefined);
   const { start, stop } = useTimeoutFn(
     (id: TreeNodeId) => {
-      treeviewStore.markAsSeen(id);
+      viewersStore.markAsSeen(id);
     },
     SEEN_DELAY,
     { immediate: false },
   );
 
+  // A data still loading becomes new under the mouse: its delay starts then
+  const hoveredNewId = computed(() =>
+    viewersStore.newDataIds.find((newId) => newId === hoveredId.value),
+  );
+  watch(
+    hoveredNewId,
+    (id) => {
+      if (id === undefined) {
+        stop();
+      } else {
+        start(id);
+      }
+    },
+    { flush: "sync" },
+  );
+
   function onRowEnter(id: TreeNodeId): void {
-    start(id);
+    hoveredId.value = id;
   }
 
   function onRowLeave(): void {
-    stop();
+    hoveredId.value = undefined;
   }
 
   function onRowClick(id: TreeNodeId): void {
-    treeviewStore.markAsSeen(id);
+    viewersStore.markAsSeen(id);
   }
 
   return { onRowEnter, onRowLeave, onRowClick };

@@ -4,12 +4,18 @@ import type {
   ModelComponentTypeStyle,
   StyleValues,
 } from "@ogw_internal/stores/data_style/remote/types.js";
+import type {
+  ModelComponentStyleKey,
+  ModelComponentTypeStyleKey,
+  ViewerKeyed,
+} from "@ogw_internal/database/types";
 import {
   componentDataStyleDb,
   componentTypeDataStyleDb,
   writeTransaction,
 } from "@ogw_internal/database/accessors";
 import type { ModelComponentType } from "@ogw_front/types/model";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import merge from "lodash/merge";
 import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
@@ -53,9 +59,11 @@ function changesActiveColoring(values: StyleValues): boolean {
   return typeof coloring === "object" && coloring !== null && "active" in coloring;
 }
 
-function useRemoteModelComponentStyleMutations(): UseModelComponentStyleMutationsReturn {
-  const dataStyleState = useRemoteDataStyleState();
-  const { restyleLightItem } = useLightRestyle();
+function useRemoteModelComponentStyleMutations(
+  viewerId: ViewerId,
+): UseModelComponentStyleMutationsReturn {
+  const dataStyleState = useRemoteDataStyleState(viewerId);
+  const { restyleLightItem } = useLightRestyle(viewerId);
   const componentDataStyleTable = componentDataStyleDb();
   const componentTypeDataStyleTable = componentTypeDataStyleDb();
 
@@ -65,8 +73,9 @@ function useRemoteModelComponentStyleMutations(): UseModelComponentStyleMutation
     values: StyleValues,
   ): Promise<unknown> {
     dataStyleState.updateComponentStyleCache(modelId, componentId, values);
-    const key: [ModelId, ModelComponentId] = [modelId, componentId];
-    const entry: ModelComponentStyle = (await componentDataStyleTable.get(key)) ?? {
+    const key: ModelComponentStyleKey = [viewerId, modelId, componentId];
+    const entry: ViewerKeyed<ModelComponentStyle> = (await componentDataStyleTable.get(key)) ?? {
+      viewer_id: viewerId,
       id_model: modelId,
       id_component: componentId,
     };
@@ -85,8 +94,11 @@ function useRemoteModelComponentStyleMutations(): UseModelComponentStyleMutation
   ): Promise<void> {
     dataStyleState.updateModelComponentTypeRemoteStyleCache(modelId, type, values);
     await writeTransaction([componentTypeDataStyleTable], async () => {
-      const key: [ModelId, ModelComponentType] = [modelId, type];
-      const entry: ModelComponentTypeStyle = (await componentTypeDataStyleTable.get(key)) ?? {
+      const key: ModelComponentTypeStyleKey = [viewerId, modelId, type];
+      const entry: ViewerKeyed<ModelComponentTypeStyle> = (await componentTypeDataStyleTable.get(
+        key,
+      )) ?? {
+        viewer_id: viewerId,
         id_model: modelId,
         type,
       };
@@ -101,9 +113,11 @@ function useRemoteModelComponentStyleMutations(): UseModelComponentStyleMutation
   };
 }
 
-function useRemoteModelComponentsStyleMutation(): UseModelComponentsStyleMutationReturn {
-  const dataStyleState = useRemoteDataStyleState();
-  const { restyleLightItem } = useLightRestyle();
+function useRemoteModelComponentsStyleMutation(
+  viewerId: ViewerId,
+): UseModelComponentsStyleMutationReturn {
+  const dataStyleState = useRemoteDataStyleState(viewerId);
+  const { restyleLightItem } = useLightRestyle(viewerId);
   const componentDataStyleTable = componentDataStyleDb();
 
   async function mutateComponentStyles(
@@ -113,13 +127,15 @@ function useRemoteModelComponentsStyleMutation(): UseModelComponentsStyleMutatio
   ): Promise<void> {
     dataStyleState.bulkUpdateComponentStylesCache(modelId, componentIds, values);
     await writeTransaction([componentDataStyleTable], async () => {
-      const keys: [ModelId, ModelComponentId][] = componentIds.map((componentId) => [
+      const keys: ModelComponentStyleKey[] = componentIds.map((componentId) => [
+        viewerId,
         modelId,
         componentId,
       ]);
       const existing = await componentDataStyleTable.bulkGet(keys);
       const updates = componentIds.map((componentId, index) => {
-        const style: ModelComponentStyle = existing[index] ?? {
+        const style: ViewerKeyed<ModelComponentStyle> = existing[index] ?? {
+          viewer_id: viewerId,
           id_model: modelId,
           id_component: componentId,
         };
@@ -139,8 +155,10 @@ function useRemoteModelComponentsStyleMutation(): UseModelComponentsStyleMutatio
   };
 }
 
-function useRemoteModelComponentsPerComponentStyleMutation(): UseModelComponentsPerComponentStyleMutationReturn {
-  const dataStyleState = useRemoteDataStyleState();
+function useRemoteModelComponentsPerComponentStyleMutation(
+  viewerId: ViewerId,
+): UseModelComponentsPerComponentStyleMutationReturn {
+  const dataStyleState = useRemoteDataStyleState(viewerId);
   const componentDataStyleTable = componentDataStyleDb();
 
   async function bulkMutateComponentStylesPerComponent(
@@ -149,13 +167,18 @@ function useRemoteModelComponentsPerComponentStyleMutation(): UseModelComponents
   ): Promise<void> {
     dataStyleState.bulkUpdateComponentStyleCache(modelId, componentUpdates);
     await writeTransaction([componentDataStyleTable], async () => {
-      const keys: [ModelId, ModelComponentId][] = componentUpdates.map((update) => [
+      const keys: ModelComponentStyleKey[] = componentUpdates.map((update) => [
+        viewerId,
         modelId,
         update.id_component,
       ]);
       const existing = await componentDataStyleTable.bulkGet(keys);
       const updates = componentUpdates.map(({ id_component, values }, index) => {
-        const style: ModelComponentStyle = existing[index] ?? { id_model: modelId, id_component };
+        const style: ViewerKeyed<ModelComponentStyle> = existing[index] ?? {
+          viewer_id: viewerId,
+          id_model: modelId,
+          id_component,
+        };
         merge(style, values);
         return toRaw(style);
       });

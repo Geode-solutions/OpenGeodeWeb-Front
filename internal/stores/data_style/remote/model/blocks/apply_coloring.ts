@@ -1,5 +1,5 @@
 import type { AttributeGroup, ColorGroup } from "./coloring_groups";
-import type { BlockId, ModelId } from "@ogw_front/types/identifiers";
+import type { BlockGeodeId, ModelId } from "@ogw_front/types/identifiers";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import type { useRemoteModelBlocksColor } from "./color";
 import type { useRemoteModelBlocksPolyhedronAttribute } from "./polyhedron";
@@ -11,20 +11,20 @@ type PolyhedronAttributeStyle = ReturnType<typeof useRemoteModelBlocksPolyhedron
 
 function applyModelBlocksRemoteConstantColoring(
   modelId: ModelId,
-  typeBlocksIds: BlockId[],
+  typeBlocksGeodeIds: BlockGeodeId[],
   modelColorStyle: ColorStyle,
 ): Promise<unknown>[] {
   const colorGroups: Record<string, ColorGroup> = {};
-  for (const blockId of typeBlocksIds) {
-    const color = modelColorStyle.modelBlockRemoteColor(modelId, blockId);
+  for (const blockGeodeId of typeBlocksGeodeIds) {
+    const color = modelColorStyle.modelBlockRemoteColor(modelId, blockGeodeId);
     const color_key = JSON.stringify(color);
-    colorGroups[color_key] ??= { color, blockIds: [] };
-    colorGroups[color_key].blockIds.push(blockId);
+    colorGroups[color_key] ??= { color, blockGeodeIds: [] };
+    colorGroups[color_key].blockGeodeIds.push(blockGeodeId);
   }
-  return Object.values(colorGroups).map(async ({ color, blockIds }) => {
+  return Object.values(colorGroups).map(async ({ color, blockGeodeIds }) => {
     const result = await modelColorStyle.setModelBlocksRemoteColor(
       modelId,
-      blockIds,
+      blockGeodeIds,
       color,
       "constant",
     );
@@ -34,24 +34,30 @@ function applyModelBlocksRemoteConstantColoring(
 
 function groupModelBlocksVertexAttributes(
   modelId: ModelId,
-  typeBlocksIds: BlockId[],
+  typeBlocksGeodeIds: BlockGeodeId[],
   modelBlocksVertexAttribute: VertexAttributeStyle,
 ): Record<string, AttributeGroup> {
   const vertexGroups: Record<string, AttributeGroup> = {};
-  for (const blockId of typeBlocksIds) {
-    const name = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeName(modelId, blockId);
-    const item = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeItem(modelId, blockId);
+  for (const blockGeodeId of typeBlocksGeodeIds) {
+    const name = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeName(
+      modelId,
+      blockGeodeId,
+    );
+    const item = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeItem(
+      modelId,
+      blockGeodeId,
+    );
     const [minimum, maximum] = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeRange(
       modelId,
-      blockId,
+      blockGeodeId,
     );
     const colorMap = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeColorMap(
       modelId,
-      blockId,
+      blockGeodeId,
     );
     const no_data_color = modelBlocksVertexAttribute.modelBlocksRemoteVertexAttributeNoDataColor(
       modelId,
-      blockId,
+      blockGeodeId,
     );
     const attribute = {
       name,
@@ -67,9 +73,9 @@ function groupModelBlocksVertexAttributes(
     const key = [name, item, colorMap, minimum, maximum, JSON.stringify(no_data_color)].join("_");
     const group = vertexGroups[key];
     if (group === undefined) {
-      vertexGroups[key] = { ...attribute, blockIds: [blockId] };
+      vertexGroups[key] = { ...attribute, blockGeodeIds: [blockGeodeId] };
     } else {
-      group.blockIds.push(blockId);
+      group.blockGeodeIds.push(blockGeodeId);
     }
   }
   return vertexGroups;
@@ -77,19 +83,19 @@ function groupModelBlocksVertexAttributes(
 
 function applyModelBlocksRemoteVertexColoring(
   modelId: ModelId,
-  typeBlocksIds: BlockId[],
+  typeBlocksGeodeIds: BlockGeodeId[],
   modelBlocksVertexAttribute: VertexAttributeStyle,
 ): Promise<unknown>[] {
   const vertexGroups = groupModelBlocksVertexAttributes(
     modelId,
-    typeBlocksIds,
+    typeBlocksGeodeIds,
     modelBlocksVertexAttribute,
   );
   return Object.values(vertexGroups).map(
-    async ({ name, item, minimum, maximum, colorMap, no_data_color, blockIds }) => {
+    async ({ name, item, minimum, maximum, colorMap, no_data_color, blockGeodeIds }) => {
       const result = await modelBlocksVertexAttribute.setModelBlocksRemoteVertexAttribute(
         modelId,
-        blockIds,
+        blockGeodeIds,
         {
           name,
           item,
@@ -106,29 +112,32 @@ function applyModelBlocksRemoteVertexColoring(
 
 function groupModelBlocksPolyhedronAttributes(
   modelId: ModelId,
-  typeBlocksIds: BlockId[],
+  typeBlocksGeodeIds: BlockGeodeId[],
   modelBlocksPolyhedronAttribute: PolyhedronAttributeStyle,
 ): Record<string, AttributeGroup> {
   const polyhedronGroups: Record<string, AttributeGroup> = {};
-  for (const blockId of typeBlocksIds) {
+  for (const blockGeodeId of typeBlocksGeodeIds) {
     const name = modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeName(
       modelId,
-      blockId,
+      blockGeodeId,
     );
     const item = modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeItem(
       modelId,
-      blockId,
+      blockGeodeId,
     );
     const [minimum, maximum] =
-      modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeRange(modelId, blockId);
+      modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeRange(
+        modelId,
+        blockGeodeId,
+      );
     const colorMap = modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeColorMap(
       modelId,
-      blockId,
+      blockGeodeId,
     );
     const no_data_color =
       modelBlocksPolyhedronAttribute.modelBlocksRemotePolyhedronAttributeNoDataColor(
         modelId,
-        blockId,
+        blockGeodeId,
       );
     const attribute = {
       name,
@@ -144,9 +153,9 @@ function groupModelBlocksPolyhedronAttributes(
     const key = [name, item, colorMap, minimum, maximum, JSON.stringify(no_data_color)].join("_");
     const group = polyhedronGroups[key];
     if (group === undefined) {
-      polyhedronGroups[key] = { ...attribute, blockIds: [blockId] };
+      polyhedronGroups[key] = { ...attribute, blockGeodeIds: [blockGeodeId] };
     } else {
-      group.blockIds.push(blockId);
+      group.blockGeodeIds.push(blockGeodeId);
     }
   }
   return polyhedronGroups;
@@ -154,19 +163,19 @@ function groupModelBlocksPolyhedronAttributes(
 
 function applyModelBlocksRemotePolyhedronColoring(
   modelId: ModelId,
-  typeBlocksIds: BlockId[],
+  typeBlocksGeodeIds: BlockGeodeId[],
   modelBlocksPolyhedronAttribute: PolyhedronAttributeStyle,
 ): Promise<unknown>[] {
   const polyhedronGroups = groupModelBlocksPolyhedronAttributes(
     modelId,
-    typeBlocksIds,
+    typeBlocksGeodeIds,
     modelBlocksPolyhedronAttribute,
   );
   return Object.values(polyhedronGroups).map(
-    async ({ name, item, minimum, maximum, colorMap, no_data_color, blockIds }) => {
+    async ({ name, item, minimum, maximum, colorMap, no_data_color, blockGeodeIds }) => {
       const result = await modelBlocksPolyhedronAttribute.setModelBlocksRemotePolyhedronAttribute(
         modelId,
-        blockIds,
+        blockGeodeIds,
         {
           name,
           item,

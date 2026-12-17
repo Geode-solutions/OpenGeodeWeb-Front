@@ -18,20 +18,22 @@ import {
 } from "@ogw_front/composables/batch_style";
 import type { ColoringCapabilities } from "@ogw_front/types/props/viewer/options";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
 import { useBatchStyleModel } from "@ogw_front/composables/batch_style_model";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
-const { applyBatchStyle } = useBatchStyle();
-
 interface Props {
+  viewerId: ViewerId;
   dataId: MeshId;
   capabilities: ColoringCapabilities;
 }
-const { dataId, capabilities } = defineProps<Props>();
+const { viewerId, dataId, capabilities } = defineProps<Props>();
+
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
+const { applyBatchStyle } = useBatchStyle(viewerId);
 
 const coloringStyleKey = computed<ColoringType>({
   get: () => dataStyleStore.meshEdgesRemoteActiveColoring(dataId),
@@ -43,11 +45,13 @@ const coloringStyleKey = computed<ColoringType>({
   },
 });
 const color = useBatchStyleModel<ColorRGBA>(
+  viewerId,
   () => dataId,
   (meshId) => dataStyleStore.meshEdgesRemoteColor(meshId) as ColorRGBA | undefined,
   (meshId, value) => dataStyleStore.setMeshEdgesRemoteColor(meshId, value),
 );
 const opacity = useBatchStyleModel<Opacity>(
+  viewerId,
   () => dataId,
   (meshId) => dataStyleStore.meshEdgesRemoteOpacity(meshId),
   (meshId, value) => dataStyleStore.setMeshEdgesRemoteOpacity(meshId, value),

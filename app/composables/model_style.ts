@@ -2,6 +2,7 @@ import type { ColorRGBA, Visibility } from "@geode/opengeodeweb-viewer/schema_ty
 import type { MaybeRefOrGetter, WritableComputedRef } from "vue";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { ColoringType } from "@ogw_front/types/attribute";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBatchStyleModel } from "@ogw_front/composables/batch_style_model";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 
@@ -13,8 +14,11 @@ interface ModelStyle {
 }
 
 // The style of a whole model, applied to the batch of the model then rendered
-export function useRemoteModelStyle(modelId: MaybeRefOrGetter<ModelId>): ModelStyle {
-  const dataStyleStore = useDataStyleStore();
+export function useRemoteModelStyle(
+  viewerId: ViewerId,
+  modelId: MaybeRefOrGetter<ModelId>,
+): ModelStyle {
+  const dataStyleStore = useDataStyleStore(viewerId);
 
   function visibleComponents(targetId: ModelId): ModelComponentId[] {
     return dataStyleStore.visibleMeshComponents(targetId).value;
@@ -26,6 +30,7 @@ export function useRemoteModelStyle(modelId: MaybeRefOrGetter<ModelId>): ModelSt
   }
 
   const modelVisibility = useBatchStyleModel<Visibility>(
+    viewerId,
     modelId,
     dataStyleStore.modelRemoteVisibility,
     dataStyleStore.setModelRemoteVisibility,
@@ -33,12 +38,14 @@ export function useRemoteModelStyle(modelId: MaybeRefOrGetter<ModelId>): ModelSt
 
   // Visible when every component of the model is
   const modelComponentsVisibility = useBatchStyleModel<Visibility>(
+    viewerId,
     modelId,
     dataStyleStore.modelComponentsRemoteVisibility,
     dataStyleStore.setModelRemoteAllComponentsVisibility,
   );
 
   const modelComponentsColor = useBatchStyleModel<ColorRGBA>(
+    viewerId,
     modelId,
     dataStyleStore.getModelRemoteColor,
     async (targetId, color) => {
@@ -53,6 +60,7 @@ export function useRemoteModelStyle(modelId: MaybeRefOrGetter<ModelId>): ModelSt
   );
 
   const modelComponentsActiveColoring = useBatchStyleModel<ColoringType>(
+    viewerId,
     modelId,
     activeColoring,
     async (targetId, coloringType) => {

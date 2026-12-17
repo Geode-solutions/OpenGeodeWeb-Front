@@ -26,7 +26,7 @@ describe("mesh cells", () => {
 
   describe("cells cell attribute", () => {
     test("coloring cell attribute", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const cell_attribute = {
@@ -44,6 +44,7 @@ describe("mesh cells", () => {
       const schema = mesh_cells_schemas.attribute.cell.attribute;
       const points = getRGBPointsFromPreset(cell_attribute.colorMap);
       const params = {
+        viewer_id: "viewer_1",
         id,
         name: cell_attribute.name,
         item: cell_attribute.item,
@@ -59,7 +60,7 @@ describe("mesh cells", () => {
     });
 
     test("stored configs 1 - select attribute RGB_data and item 2", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const cell_attribute = { name: "RGB_data", item: 2 };
       await dataStyleStore.setMeshCellsRemoteCellAttributeName(id, cell_attribute.name);
       await dataStyleStore.setMeshCellsRemoteCellAttributeItem(id, cell_attribute.item);
@@ -69,7 +70,7 @@ describe("mesh cells", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.setMeshCellsRemoteCellAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshCellsRemoteCellAttributeColorMap(id, "budaS");
 
@@ -78,7 +79,7 @@ describe("mesh cells", () => {
     });
 
     test("stored configs 3 - select dummy_attribute", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.setMeshCellsRemoteCellAttributeName(id, "dummy_attribute");
       await dataStyleStore.setMeshCellsRemoteCellAttributeItem(id, 0);
 
@@ -87,7 +88,7 @@ describe("mesh cells", () => {
     });
 
     test("stored configs 4 - switch back to RGB_data and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const cell_attribute = { name: "RGB_data", item: 2 };
       await dataStyleStore.setMeshCellsRemoteCellAttributeName(id, cell_attribute.name);
 

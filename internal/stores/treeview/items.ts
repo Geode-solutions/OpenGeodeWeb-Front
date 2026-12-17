@@ -7,7 +7,6 @@ import type { TreeviewChild, TreeviewState } from "./types";
 import type { DataName } from "@ogw_front/types/data";
 import type { TreeNode } from "@ogw_front/types/tree";
 import { clearHoveredModel } from "./views_shared";
-import { dropNewData } from "./last_import";
 
 // Numbers in their numeric order, case ignored
 const TITLE_ORDER: Intl.CollatorOptions = { numeric: true, sensitivity: "base" };
@@ -32,6 +31,22 @@ function addToGroup(
   sortByTitle(state.items.value);
 }
 
+// A group left empty is removed with its last data. False when the data is not listed
+function dropRow(state: TreeviewState, dataId: DataId): boolean {
+  const groupIndex = state.items.value.findIndex((group) =>
+    group.children.some((child) => child.id === dataId),
+  );
+  const group = state.items.value[groupIndex];
+  if (!group) {
+    return false;
+  }
+  group.children = group.children.filter((child) => child.id !== dataId);
+  if (group.children.length === 0) {
+    state.items.value.splice(groupIndex, 1);
+  }
+  return true;
+}
+
 function useTreeviewItems(state: TreeviewState): {
   addItem: (
     geodeObjectType: GeodeObjectType,
@@ -49,6 +64,8 @@ function useTreeviewItems(state: TreeviewState): {
     geode_id: GeodeId,
     viewer_object_type: ViewerObjectType,
   ): void {
+    // A data is listed once: added again, it takes the place of its row
+    dropRow(state, dataId);
     // Loading until the import workflow has it in the viewer (see untilLoaded)
     addToGroup(state, geodeObjectType, {
       title: name,
@@ -58,26 +75,15 @@ function useTreeviewItems(state: TreeviewState): {
       geode_object_type: geodeObjectType,
       loading: true,
     });
-    state.selection.value = [...state.selection.value, dataId];
+    if (!state.selection.value.includes(dataId)) {
+      state.selection.value = [...state.selection.value, dataId];
+    }
   }
 
-  // A group left empty is removed with its last data
   function removeItem(dataId: DataId): void {
     clearHoveredModel(state, dataId);
-    dropNewData(state, dataId);
-    const groupIndex = state.items.value.findIndex((group) =>
-      group.children.some((child) => child.id === dataId),
-    );
-    const group = state.items.value[groupIndex];
-    if (!group) {
+    if (!dropRow(state, dataId)) {
       return;
-    }
-    group.children.splice(
-      group.children.findIndex((child) => child.id === dataId),
-      1,
-    );
-    if (group.children.length === 0) {
-      state.items.value.splice(groupIndex, 1);
     }
     state.selection.value = state.selection.value.filter((selectionId) => selectionId !== dataId);
   }

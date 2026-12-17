@@ -13,6 +13,7 @@ import { useBackStore } from "@ogw_front/stores/back";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 const BOX_A_MAX_X = 10;
 const BOX_A_MAX_Y = 20;
@@ -92,7 +93,11 @@ function setupBasemapStore(
   setDataItems(georeferenced());
   dataStore.registerObject = mockAs<typeof dataStore.registerObject>(mocks.registerObject);
   dataStore.deregisterObject = mockAs<typeof dataStore.deregisterObject>(mocks.deregisterObject);
-  const hybridViewerStore = useHybridViewerStore();
+  // Viewer 1 is shown, without asking the viewer
+  useViewersStore().$patch({
+    viewers: [{ id: "viewer_1", name: "Viewer 1", view_id: "view_1" }],
+  });
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   hybridViewerStore.remoteRender = mockAs<typeof hybridViewerStore.remoteRender>(
     mocks.remoteRender,
   );

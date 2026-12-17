@@ -15,20 +15,22 @@ import type { CornerId, ModelId } from "@ogw_front/types/identifiers";
 import { MODEL_VERTEX_COLORING } from "@ogw_front/utils/model_component_coloring";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { TabName } from "@ogw_front/types/ui";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 interface Props {
+  viewerId: ViewerId;
   modelId: ModelId;
   cornerId: CornerId | undefined;
   activeTab: TabName | undefined;
 }
-const { modelId, cornerId, activeTab } = defineProps<Props>();
+const { viewerId, modelId, cornerId, activeTab } = defineProps<Props>();
 
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
 
 const cornerComponentIds = computed<NonEmptyArray<CornerId> | undefined>(() => {
   if (cornerId === undefined) {

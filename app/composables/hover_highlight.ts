@@ -1,8 +1,9 @@
+import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { HighlightableObjectType } from "@ogw_front/types/identifiers";
 import type { Milliseconds } from "@ogw_front/types/time";
 import type { ParamsOf } from "@ogw_shared/utils/types";
-import type { ViewerId } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useViewerStore } from "@ogw_front/stores/viewer";
@@ -13,8 +14,8 @@ const HOVER_DELAY = 200;
 type HighlightSchema =
   (typeof vtk_schemas)["opengeodeweb_viewer"][HighlightableObjectType]["highlight"];
 type BlockIdsProvider =
-  | readonly ViewerId[]
-  | (() => readonly ViewerId[] | Promise<readonly ViewerId[]>);
+  | readonly BlockId[]
+  | (() => readonly BlockId[] | Promise<readonly BlockId[]>);
 
 // Every live instance, so a highlight can be released from outside the component that started it
 const instances = new Set<(dataId: DataId) => void>();
@@ -27,7 +28,7 @@ function releaseHoverHighlight(dataId: DataId): void {
   }
 }
 
-function useHoverhighlight(): {
+function useHoverhighlight(viewerId: ViewerId): {
   onHoverEnter: typeof onHoverEnter;
   onHoverLeave: typeof onHoverLeave;
 } {
@@ -78,6 +79,7 @@ function useHoverhighlight(): {
 
       highlighted = { dataId, type };
       const params = {
+        viewer_id: viewerId,
         id: dataId,
         visibility: true,
         ...(type === "model" && { block_ids }),
@@ -141,6 +143,7 @@ function useHoverhighlight(): {
       const { type } = highlighted;
       const schema = vtk_schemas.opengeodeweb_viewer[type].highlight;
       const params = {
+        viewer_id: viewerId,
         id: dataId,
         visibility: false,
         ...(type === "model" && { block_ids: [] }),

@@ -4,6 +4,7 @@
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteMeshCellsCellAttributeStyle } from "./cell";
@@ -142,16 +143,16 @@ type UseMeshCellsStyleReturn = ReturnType<typeof useRemoteMeshCellsCommonStyle> 
   ReturnType<typeof useRemoteMeshCellsVertexAttributeStyle> &
   ReturnType<typeof useRemoteMeshCellsCellAttributeStyle>;
 
-export function useRemoteMeshCellsStyle(): UseMeshCellsStyleReturn {
-  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
-  const meshCellsRemoteVisibility = useRemoteMeshCellsVisibilityStyle();
-  const meshCellsColorStyle = useRemoteMeshCellsColorStyle();
-  const meshCellsTexturesStore = useRemoteMeshCellsTexturesStyle();
-  const meshCellsVertexAttributeStyle = useRemoteMeshCellsVertexAttributeStyle();
-  const meshCellsCellAttributeStyle = useRemoteMeshCellsCellAttributeStyle();
+export function useRemoteMeshCellsStyle(viewerId: ViewerId): UseMeshCellsStyleReturn {
+  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle(viewerId);
+  const meshCellsRemoteVisibility = useRemoteMeshCellsVisibilityStyle(viewerId);
+  const meshCellsColorStyle = useRemoteMeshCellsColorStyle(viewerId);
+  const meshCellsTexturesStore = useRemoteMeshCellsTexturesStyle(viewerId);
+  const meshCellsVertexAttributeStyle = useRemoteMeshCellsVertexAttributeStyle(viewerId);
+  const meshCellsCellAttributeStyle = useRemoteMeshCellsCellAttributeStyle(viewerId);
 
   const activeColoringDeps: MeshCellsActiveColoringDeps = {
-    restyleLightItem: useLightRestyle().restyleLightItem,
+    restyleLightItem: useLightRestyle(viewerId).restyleLightItem,
     commonStyle: meshCellsCommonStyle,
     colorStyle: meshCellsColorStyle,
     texturesStyle: meshCellsTexturesStore,

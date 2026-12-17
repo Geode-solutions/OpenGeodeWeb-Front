@@ -11,11 +11,11 @@ type ElementAttributeApply = (
 
 // Sends the vertex attribute coloring of components, as their first one has it, to the viewer
 export function useRemoteElementAttributeApply(
-  { schemas }: ElementStyleConfig,
+  { viewerId, schemas }: ElementStyleConfig,
   getters: ReturnType<typeof useRemoteElementStyleGetters>,
   requestElement: ElementStyleRequest,
 ): ElementAttributeApply {
-  const { seriesArrayName } = useRemoteAttributeTimeStepStyle();
+  const { seriesArrayName } = useRemoteAttributeTimeStepStyle(viewerId);
 
   return async (modelId, componentIds) => {
     const [referenceId] = componentIds;

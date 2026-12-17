@@ -10,6 +10,7 @@ import type {
 } from "@ogw_internal/stores/data_style/remote/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/remote/attribute_default";
 
 // Local imports
@@ -40,8 +41,10 @@ interface UseMeshPolyhedraVertexAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useRemoteMeshPolyhedraVertexAttributeConfig(): UseMeshPolyhedraVertexAttributeConfigReturn {
-  const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
+function useRemoteMeshPolyhedraVertexAttributeConfig(
+  viewerId: ViewerId,
+): UseMeshPolyhedraVertexAttributeConfigReturn {
+  const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle(viewerId);
   function meshPolyhedraRemoteVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshPolyhedraCommonStyle.meshPolyhedraRemoteColoring(meshId).vertex as AttributeState;
@@ -92,12 +95,14 @@ interface UseMeshPolyhedraVertexAttributeConfigValuesReturn {
   meshPolyhedraRemoteVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useRemoteMeshPolyhedraVertexAttributeConfigValues(): UseMeshPolyhedraVertexAttributeConfigValuesReturn {
+function useRemoteMeshPolyhedraVertexAttributeConfigValues(
+  viewerId: ViewerId,
+): UseMeshPolyhedraVertexAttributeConfigValuesReturn {
   const {
     meshPolyhedraRemoteVertexAttributeName,
     meshPolyhedraRemoteVertexAttributeItem,
     meshPolyhedraRemoteVertexAttributeStoredConfig,
-  } = useRemoteMeshPolyhedraVertexAttributeConfig();
+  } = useRemoteMeshPolyhedraVertexAttributeConfig(viewerId);
   function meshPolyhedraRemoteVertexAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshPolyhedraRemoteVertexAttributeName(meshId);
     const item = meshPolyhedraRemoteVertexAttributeItem(meshId);
@@ -125,8 +130,10 @@ function useRemoteMeshPolyhedraVertexAttributeConfigValues(): UseMeshPolyhedraVe
   };
 }
 
-function useRemoteMeshPolyhedraVertexAttributeConfigWriter(): UseMeshPolyhedraVertexAttributeConfigWriterReturn {
-  const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
+function useRemoteMeshPolyhedraVertexAttributeConfigWriter(
+  viewerId: ViewerId,
+): UseMeshPolyhedraVertexAttributeConfigWriterReturn {
+  const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle(viewerId);
   async function mutateMeshPolyhedraRemoteVertexStyle(
     meshId: MeshId,
     values: StyleValues,

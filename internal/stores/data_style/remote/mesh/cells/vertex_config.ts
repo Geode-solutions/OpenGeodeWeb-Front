@@ -10,6 +10,7 @@ import type {
 } from "@ogw_internal/stores/data_style/remote/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/remote/attribute_default";
 
 // Local imports
@@ -40,8 +41,10 @@ interface UseMeshCellsVertexAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useRemoteMeshCellsVertexAttributeConfig(): UseMeshCellsVertexAttributeConfigReturn {
-  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
+function useRemoteMeshCellsVertexAttributeConfig(
+  viewerId: ViewerId,
+): UseMeshCellsVertexAttributeConfigReturn {
+  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle(viewerId);
   function meshCellsRemoteVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshCellsCommonStyle.meshCellsRemoteColoring(meshId).vertex as AttributeState;
@@ -92,12 +95,14 @@ interface UseMeshCellsVertexAttributeConfigValuesReturn {
   meshCellsRemoteVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useRemoteMeshCellsVertexAttributeConfigValues(): UseMeshCellsVertexAttributeConfigValuesReturn {
+function useRemoteMeshCellsVertexAttributeConfigValues(
+  viewerId: ViewerId,
+): UseMeshCellsVertexAttributeConfigValuesReturn {
   const {
     meshCellsRemoteVertexAttributeName,
     meshCellsRemoteVertexAttributeItem,
     meshCellsRemoteVertexAttributeStoredConfig,
-  } = useRemoteMeshCellsVertexAttributeConfig();
+  } = useRemoteMeshCellsVertexAttributeConfig(viewerId);
   function meshCellsRemoteVertexAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshCellsRemoteVertexAttributeName(meshId);
     const item = meshCellsRemoteVertexAttributeItem(meshId);
@@ -123,8 +128,10 @@ function useRemoteMeshCellsVertexAttributeConfigValues(): UseMeshCellsVertexAttr
   };
 }
 
-function useRemoteMeshCellsVertexAttributeConfigWriter(): UseMeshCellsVertexAttributeConfigWriterReturn {
-  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle();
+function useRemoteMeshCellsVertexAttributeConfigWriter(
+  viewerId: ViewerId,
+): UseMeshCellsVertexAttributeConfigWriterReturn {
+  const meshCellsCommonStyle = useRemoteMeshCellsCommonStyle(viewerId);
   async function mutateMeshCellsRemoteVertexStyle(
     meshId: MeshId,
     values: StyleValues,

@@ -3,23 +3,25 @@ import type { ImageSource, MenuItemIndex, Tooltip } from "@ogw_front/types/ui";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import ViewerGenericMeshCellsColoring from "@ogw_front/components/Viewer/Generic/Mesh/CellsColoring.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsVisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useBatchStyle } from "@ogw_front/composables/batch_style";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
-const { applyBatchStyle } = useBatchStyle();
-
 interface Props {
+  viewerId: ViewerId;
   dataId: MeshId;
   index: MenuItemIndex;
   btnImage: ImageSource;
   tooltip: Tooltip;
 }
-const { dataId, index, btnImage, tooltip } = defineProps<Props>();
+const { viewerId, dataId, index, btnImage, tooltip } = defineProps<Props>();
+
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
+const { applyBatchStyle } = useBatchStyle(viewerId);
 
 const visibility = computed<Visibility>({
   get: () => dataStyleStore.meshCellsRemoteVisibility(dataId),
@@ -35,6 +37,7 @@ const visibility = computed<Visibility>({
 <template>
   <ViewerContextMenuItem
     data-testid="meshCellsMenu"
+    :viewer-id="viewerId"
     :index="index"
     :tooltip="tooltip"
     :btnImage="btnImage"
@@ -43,7 +46,7 @@ const visibility = computed<Visibility>({
       <ViewerOptionsVisibilitySwitch data-testid="meshCellsVisibilitySwitch" v-model="visibility" />
       <template v-if="visibility">
         <v-divider />
-        <ViewerGenericMeshCellsColoring :data-id="dataId" />
+        <ViewerGenericMeshCellsColoring :viewer-id="viewerId" :data-id="dataId" />
       </template>
     </template>
   </ViewerContextMenuItem>

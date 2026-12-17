@@ -21,6 +21,7 @@ import {
   useRemoteMeshPolyhedraVertexAttributeConfigWriter,
 } from "./vertex_config";
 import type { UseMeshPolyhedraVertexAttributeStyleReturn } from "./vertex_attribute";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
@@ -32,27 +33,29 @@ const meshPolyhedraVertexAttributeSchemas =
   viewer_schemas.opengeodeweb_viewer.mesh.polyhedra.attribute.vertex;
 
 // oxlint-disable-next-line max-lines-per-function
-function useRemoteMeshPolyhedraVertexAttributeStyle(): UseMeshPolyhedraVertexAttributeStyleReturn {
+function useRemoteMeshPolyhedraVertexAttributeStyle(
+  viewerId: ViewerId,
+): UseMeshPolyhedraVertexAttributeStyleReturn {
   const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
-    useRemoteAttributeTimeStepStyle();
+    useRemoteAttributeTimeStepStyle(viewerId);
   const viewerStore = useViewerStore();
-  const { restyleLightItem } = useLightRestyle();
+  const { restyleLightItem } = useLightRestyle(viewerId);
   const {
     meshPolyhedraRemoteVertexAttribute,
     meshPolyhedraRemoteVertexAttributeName,
     meshPolyhedraRemoteVertexAttributeLastItem,
     meshPolyhedraRemoteVertexAttributeItem,
     meshPolyhedraRemoteVertexAttributeStoredConfig,
-  } = useRemoteMeshPolyhedraVertexAttributeConfig();
+  } = useRemoteMeshPolyhedraVertexAttributeConfig(viewerId);
   const {
     meshPolyhedraRemoteVertexAttributeRange,
     meshPolyhedraRemoteVertexAttributeColorMap,
     meshPolyhedraRemoteVertexAttributeNoDataColor,
-  } = useRemoteMeshPolyhedraVertexAttributeConfigValues();
+  } = useRemoteMeshPolyhedraVertexAttributeConfigValues(viewerId);
   const {
     mutateMeshPolyhedraRemoteVertexStyle,
     setMeshPolyhedraRemoteVertexAttributeStoredConfig,
-  } = useRemoteMeshPolyhedraVertexAttributeConfigWriter();
+  } = useRemoteMeshPolyhedraVertexAttributeConfigWriter(viewerId);
   function meshPolyhedraRemoteVertexAttributeTimeStep(
     meshId: MeshId,
   ): AttributeTimeStep | undefined {
@@ -73,10 +76,7 @@ function useRemoteMeshPolyhedraVertexAttributeStyle(): UseMeshPolyhedraVertexAtt
       no_data_color = DEFAULT_NO_DATA_COLOR,
     }: ValidAttributeInput,
   ): Promise<unknown> {
-    await mutateMeshPolyhedraRemoteVertexStyle(meshId, {
-      name,
-      item,
-    });
+    await mutateMeshPolyhedraRemoteVertexStyle(meshId, { name, item });
     await setMeshPolyhedraRemoteVertexAttributeStoredConfig(meshId, name, item, {
       minimum,
       maximum,
@@ -86,6 +86,7 @@ function useRemoteMeshPolyhedraVertexAttributeStyle(): UseMeshPolyhedraVertexAtt
     const points = [...getRGBPointsFromPreset(colorMap)];
     const schema = meshPolyhedraVertexAttributeSchemas.attribute;
     const params = {
+      viewer_id: viewerId,
       id: meshId,
       name: seriesArrayName(meshId, attributeNamesSchema.$id, name),
       item,
@@ -94,10 +95,7 @@ function useRemoteMeshPolyhedraVertexAttributeStyle(): UseMeshPolyhedraVertexAtt
       maximum,
       no_data_color,
     };
-    const result = await viewerStore.request({
-      schema,
-      params,
-    });
+    const result = await viewerStore.request({ schema, params });
     // The light view shows the no-data color of the attribute
     restyleLightItem(meshId);
     return result;
@@ -125,19 +123,14 @@ function useRemoteMeshPolyhedraVertexAttributeStyle(): UseMeshPolyhedraVertexAtt
     name: AttributeName,
   ): Promise<unknown> {
     const item = meshPolyhedraRemoteVertexAttributeLastItem(meshId, name);
-    await mutateMeshPolyhedraRemoteVertexStyle(meshId, {
-      name,
-      item,
-    });
+    await mutateMeshPolyhedraRemoteVertexStyle(meshId, { name, item });
     return applyVertexAttribute(meshId);
   }
   async function setMeshPolyhedraRemoteVertexAttributeItem(
     meshId: MeshId,
     item: AttributeItem,
   ): Promise<unknown> {
-    await mutateMeshPolyhedraRemoteVertexStyle(meshId, {
-      item,
-    });
+    await mutateMeshPolyhedraRemoteVertexStyle(meshId, { item });
     return applyVertexAttribute(meshId);
   }
   async function setMeshPolyhedraRemoteVertexAttributeTimeStep(

@@ -10,6 +10,7 @@ import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import type { BlockIds } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { ModelComponentType } from "@ogw_front/types/model";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 
@@ -45,21 +46,22 @@ function modelColoring(
 
 // Styles the model components colored by the picked scalar bar
 export function useModelAttributeStyle(
+  viewerId: ViewerId,
   modelIdRef: Ref<ModelId>,
-  blockViewerIdsRef: Ref<BlockIds>,
+  componentBlockIdsRef: Ref<BlockIds>,
 ): AttributeColoringStyle {
-  const dataStyleStore = useDataStyleStore();
+  const dataStyleStore = useDataStyleStore(viewerId);
   const dataStore = useDataStore();
 
   const colorings = shallowRef<AttributeColoring[]>([]);
-  const style = useAttributeColoringStyle(colorings);
+  const style = useAttributeColoringStyle(viewerId, colorings);
 
   async function loadColorings(): Promise<void> {
     const modelId = modelIdRef.value;
-    const blockViewerIds = blockViewerIdsRef.value;
-    const components = await dataStore.getComponentsByViewerIds(modelId, blockViewerIds);
+    const componentBlockIds = componentBlockIdsRef.value;
+    const components = await dataStore.getComponentsByBlockIds(modelId, componentBlockIds);
     // A newer pick replaced this one while the components were read
-    if (modelId !== modelIdRef.value || blockViewerIds !== blockViewerIdsRef.value) {
+    if (modelId !== modelIdRef.value || componentBlockIds !== componentBlockIdsRef.value) {
       return;
     }
     const groups = new Map<string, ComponentGroup>();
@@ -78,6 +80,6 @@ export function useModelAttributeStyle(
     await style.loadTimeSteps();
   }
 
-  watch([modelIdRef, blockViewerIdsRef], loadColorings, { immediate: true });
+  watch([modelIdRef, componentBlockIdsRef], loadColorings, { immediate: true });
   return style;
 }

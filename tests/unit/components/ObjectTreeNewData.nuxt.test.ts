@@ -1,5 +1,6 @@
 // Third party imports
 import { afterEach, describe, expect, test, vi } from "vitest";
+import type { SetupContext } from "vue";
 import type { VueWrapper } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
@@ -8,7 +9,9 @@ import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
 import GlobalObjects from "@ogw_front/components/Viewer/ObjectTree/Views/GlobalObjects.vue";
 import { alwaysViewable } from "@ogw_tests/unit/helpers/object_tree";
+import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -22,9 +25,10 @@ const item = { id: "image", viewer_object_type: "image", geode_object_type: "Ras
 
 async function mountTree(): Promise<VueWrapper> {
   const pinia = setupActivePinia();
-  useTreeviewStore().markAsNew(item.id);
+  useViewersStore().markAsNew(item.id);
   const wrapper = await mountSuspended(GlobalObjects, {
     global: { plugins: [vuetify, pinia], stubs: { CommonTreeView: true } },
+    props: { viewerId: "viewer_1" },
   });
   vi.useFakeTimers();
   return wrapper;
@@ -41,11 +45,11 @@ describe("new data in the objects tree", () => {
     tree.vm.$emit("row:enter", item);
     vi.advanceTimersByTime(SEEN_DELAY - 1);
 
-    expect(useTreeviewStore().newDataIds).toStrictEqual([item.id]);
+    expect(useViewersStore().newDataIds).toStrictEqual([item.id]);
 
     vi.advanceTimersByTime(1);
 
-    expect(useTreeviewStore().newDataIds).toStrictEqual([]);
+    expect(useViewersStore().newDataIds).toStrictEqual([]);
   });
 
   test("a row only crossed by the mouse stays new", async () => {
@@ -56,14 +60,61 @@ describe("new data in the objects tree", () => {
     tree.vm.$emit("row:leave", item);
     vi.advanceTimersByTime(SEEN_DELAY);
 
-    expect(useTreeviewStore().newDataIds).toStrictEqual([item.id]);
+    expect(useViewersStore().newDataIds).toStrictEqual([item.id]);
+  });
+
+  test("a row that becomes new under the mouse is seen", async () => {
+    const wrapper = await mountTree();
+    const viewersStore = useViewersStore();
+    viewersStore.markAsSeen(item.id);
+    wrapper.findComponent(CommonTreeView).vm.$emit("row:enter", item);
+    vi.advanceTimersByTime(SEEN_DELAY);
+    viewersStore.markAsNew(item.id);
+
+    expect(viewersStore.newDataIds).toStrictEqual([item.id]);
+
+    vi.advanceTimersByTime(SEEN_DELAY);
+
+    expect(viewersStore.newDataIds).toStrictEqual([]);
+  });
+
+  test("the tree scrolls to an imported data once it lists it", async () => {
+    const pinia = setupActivePinia();
+    const dataStyleStore = useDataStyleStore("viewer_1");
+    dataStyleStore.setVisibility = mockAs<typeof dataStyleStore.setVisibility>(
+      vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
+    );
+    const scrollToRow = vi.fn<(id: string) => void>();
+    await mountSuspended(GlobalObjects, {
+      global: {
+        plugins: [vuetify, pinia],
+        stubs: {
+          CommonTreeView: {
+            setup: (_props: unknown, { expose }: SetupContext): (() => undefined) => {
+              expose({ scrollToRow });
+              return () => undefined;
+            },
+          },
+        },
+      },
+      props: { viewerId: "viewer_1" },
+    });
+    useViewersStore().revealData("BRep", "a");
+    await nextTick();
+
+    expect(scrollToRow).not.toHaveBeenCalled();
+
+    useTreeviewStore("viewer_1").addItem("BRep", "a", "a", "geode-a", "model");
+    await nextTick();
+
+    expect(scrollToRow).toHaveBeenCalledExactlyOnceWith("a");
   });
 
   test("a clicked row is seen at once", async () => {
     const wrapper = await mountTree();
     wrapper.findComponent(CommonTreeView).vm.$emit("click:item", item);
 
-    expect(useTreeviewStore().newDataIds).toStrictEqual([]);
+    expect(useViewersStore().newDataIds).toStrictEqual([]);
   });
 
   test("the tree scrolls to a row given by its id", async () => {

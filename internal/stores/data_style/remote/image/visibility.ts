@@ -1,4 +1,5 @@
 import type { ImageId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 // Third party imports
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -11,13 +12,13 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 // Local constants
 const schema = viewer_schemas.opengeodeweb_viewer.image.visibility;
 
-export function useRemoteImageVisibilityStyle(): {
+export function useRemoteImageVisibilityStyle(viewerId: ViewerId): {
   imageRemoteVisibility: (imageId: ImageId) => Visibility | undefined;
   setImageRemoteVisibility: (imageId: ImageId, visibility: Visibility) => Promise<unknown>;
 } {
   const viewerStore = useViewerStore();
-  const imageLightVisibility = useLightImageVisibility();
-  const dataStyleState = useRemoteDataStyleState();
+  const imageLightVisibility = useLightImageVisibility(viewerId);
+  const dataStyleState = useRemoteDataStyleState(viewerId);
 
   function imageRemoteVisibility(imageId: ImageId): Visibility | undefined {
     return dataStyleState.getStyle(imageId).visibility;
@@ -27,7 +28,7 @@ export function useRemoteImageVisibilityStyle(): {
     imageId: ImageId,
     visibility: Visibility,
   ): Promise<unknown> {
-    const params = { id: imageId, visibility };
+    const params = { viewer_id: viewerId, id: imageId, visibility };
     const result = await viewerStore.request(
       { schema, params },
       {

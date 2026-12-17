@@ -17,7 +17,7 @@ describe("image", () => {
   }, beforeAllTimeout);
 
   test("a raster image is imported as an image", async () => {
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
     const item = await useDataStore().item(id);
 
     expect(item.viewer_object_type).toBe("image");
@@ -27,7 +27,7 @@ describe("image", () => {
 
   describe("apply image default style", () => {
     test("apply image default style", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       await dataStyleStore.applyImageRemoteStyle(id);
 

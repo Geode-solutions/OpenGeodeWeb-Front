@@ -1,31 +1,43 @@
-import { defineStore } from "pinia";
+import type { TreeviewState } from "@ogw_internal/stores/treeview/types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { defineViewerStore } from "@ogw_internal/stores/viewers/viewer_scope";
 import { useTreeviewCollapse } from "@ogw_internal/stores/treeview/collapse";
 import { useTreeviewConfigPersistence } from "@ogw_internal/stores/treeview/config";
 import { useTreeviewItemUpdates } from "@ogw_internal/stores/treeview/item_updates";
 import { useTreeviewItems } from "@ogw_internal/stores/treeview/items";
-import { useTreeviewLastImport } from "@ogw_internal/stores/treeview/last_import";
 import { useTreeviewModelViews } from "@ogw_internal/stores/treeview/model_views";
-import { useTreeviewPendingImports } from "@ogw_internal/stores/treeview/pending_imports";
 import { useTreeviewSnapshot } from "@ogw_internal/stores/treeview/snapshot";
 import { useTreeviewState } from "@ogw_internal/stores/treeview/state";
 import { useTreeviewViewSettings } from "@ogw_internal/stores/treeview/view_settings";
 import { useTreeviewViews } from "@ogw_internal/stores/treeview/views";
 
-export const useTreeviewStore = defineStore("treeview", () => {
+type TreeviewStoreSetup = TreeviewState &
+  ReturnType<typeof useTreeviewItems> &
+  ReturnType<typeof useTreeviewItemUpdates> &
+  ReturnType<typeof useTreeviewViews> &
+  ReturnType<typeof useTreeviewViewSettings> &
+  ReturnType<typeof useTreeviewCollapse> &
+  ReturnType<typeof useTreeviewModelViews> &
+  ReturnType<typeof useTreeviewSnapshot>;
+
+// The pending imports are not specific to a viewer: the viewers store lists them, see import_state
+function setupTreeviewStore(viewerId: ViewerId): TreeviewStoreSetup {
   const state = useTreeviewState();
-  useTreeviewConfigPersistence(state);
+  useTreeviewConfigPersistence(viewerId, state);
   return {
     ...state,
     ...useTreeviewItems(state),
     ...useTreeviewItemUpdates(state),
-    ...useTreeviewPendingImports(state),
-    ...useTreeviewLastImport(state),
     ...useTreeviewViews(state),
     ...useTreeviewViewSettings(state),
     ...useTreeviewCollapse(state),
     ...useTreeviewModelViews(state),
     ...useTreeviewSnapshot(state),
   };
-});
+}
 
+// Each viewer has its own tree view: its items, opened views and selection
+const { use: useTreeviewStore } = defineViewerStore("treeview", setupTreeviewStore);
+
+export { useTreeviewStore };
 export type { TreeviewSnapshot } from "@ogw_internal/stores/treeview/types";

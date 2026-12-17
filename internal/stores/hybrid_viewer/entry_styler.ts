@@ -12,6 +12,9 @@ import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import { POINTS_DEFAULT_SIZE } from "@ogw_front/utils/default_styles/constants";
 import type { PartId } from "./vtk_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { onScopeDispose } from "vue";
+import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
 
 // The light actor of a mesh: its color, whose alpha is the opacity, its points size and edges width
 interface MeshLightStyle {
@@ -39,8 +42,8 @@ interface ModelLightStyle {
   pointsVisibility: Visibility;
 }
 
-// What the light entries are drawn with, read from the stored styles. The data style store registers it, so the
-// Hybrid viewer reads the styles without importing the data style store
+// What the light entries of a viewer are drawn with, read from the styles stored for that viewer. The data style
+// Store of the viewer registers it, so the hybrid viewer reads the styles without importing the data style store
 interface EntryStyler {
   partColors: (
     dataId: DataId,
@@ -72,14 +75,21 @@ const DEFAULT_STYLER: EntryStyler = {
   },
 };
 
-let registeredStyler: EntryStyler = DEFAULT_STYLER;
+const registeredStylers = new Map<ViewerId, EntryStyler>();
 
-function registerEntryStyler(styler: EntryStyler): void {
-  registeredStyler = styler;
+// A closed viewer drops its styler: a viewer opened again under the same id registers its own
+function registerEntryStyler(viewerId: ViewerId, styler: EntryStyler): void {
+  registeredStylers.set(viewerId, styler);
+  runInViewerScope(viewerId, "entryStylerDisposal", () => {
+    onScopeDispose(() => {
+      registeredStylers.delete(viewerId);
+    });
+    return true;
+  });
 }
 
-function entryStyler(): EntryStyler {
-  return registeredStyler;
+function entryStyler(viewerId: ViewerId): EntryStyler {
+  return registeredStylers.get(viewerId) ?? DEFAULT_STYLER;
 }
 
 export { entryStyler, registerEntryStyler };

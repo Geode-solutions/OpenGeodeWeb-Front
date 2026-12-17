@@ -17,7 +17,7 @@ describe("mesh", () => {
 
   describe("apply mesh default style", () => {
     test("apply mesh default style", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const result = dataStyleStore.applyMeshRemoteStyle(id);
 

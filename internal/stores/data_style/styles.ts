@@ -1,3 +1,4 @@
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useLightStyle } from "@ogw_internal/stores/data_style/light/index";
 import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
@@ -16,15 +17,15 @@ interface DataStyles {
   lightStyleStore: ReturnType<typeof useLightStyle>;
 }
 
-// The remote and light styles the data style store is made of
-export function useDataStyles(): DataStyles {
+// The remote and light styles the data style store of a viewer is made of
+export function useDataStyles(viewerId: ViewerId): DataStyles {
   return {
-    dataStyleState: useRemoteDataStyleState(),
-    imageStyleStore: useRemoteImageStyle(),
-    meshStyleStore: useRemoteMeshStyle(),
-    modelStyleStore: useRemoteModelStyle(),
-    sceneStyleStore: useRemoteSceneStyle(),
-    attributeTimeStepStyle: useRemoteAttributeTimeStepStyle(),
-    lightStyleStore: useLightStyle(),
+    dataStyleState: useRemoteDataStyleState(viewerId),
+    imageStyleStore: useRemoteImageStyle(viewerId),
+    meshStyleStore: useRemoteMeshStyle(viewerId),
+    modelStyleStore: useRemoteModelStyle(viewerId),
+    sceneStyleStore: useRemoteSceneStyle(viewerId),
+    attributeTimeStepStyle: useRemoteAttributeTimeStepStyle(viewerId),
+    lightStyleStore: useLightStyle(viewerId),
   };
 }
