@@ -78,13 +78,19 @@ const {
   emit as EmitFn,
 );
 
-const { virtualScrollRef, stickyHeader, handleScroll, scrollToIndex, getScrollInfo } =
-  useTreeScroll(
-    computed(() => ({ scrollTop })),
-    emit as EmitFn,
-    displayItems,
-    actualItemProps,
-  );
+const {
+  virtualScrollRef,
+  stickyHeader,
+  handleScroll,
+  scrollToIndex,
+  scrollToNewIndex,
+  getScrollInfo,
+} = useTreeScroll(
+  computed(() => ({ scrollTop })),
+  emit as EmitFn,
+  displayItems,
+  actualItemProps,
+);
 
 const focusedIndex = ref<TreeRowIndex>(-1);
 const lastActiveIndex = ref<TreeRowIndex>(-1);
@@ -190,18 +196,9 @@ function focusOnHover(): void {
   treeWrapper.value?.focus();
 }
 
-async function nextFrame(): Promise<void> {
-  const { promise, resolve } = Promise.withResolvers<number>();
-  requestAnimationFrame(resolve);
-  await promise;
-}
-
-// Does nothing for a row that is not displayed, in a folded group or filtered out.
-// The virtual scroll makes room for rows just added one frame later: scrolled to before, they are out of its reach
-async function scrollToRow(id: TreeNodeId): Promise<void> {
-  await nextFrame();
-  await nextFrame();
-  scrollToIndex(displayItems.value.findIndex((rowItem) => rowItem.id === id));
+// Does nothing for a row that is not displayed, in a folded group or filtered out
+function scrollToRow(id: TreeNodeId): void {
+  scrollToNewIndex(displayItems.value.findIndex((rowItem) => rowItem.id === id));
 }
 defineExpose({ scrollToRow });
 

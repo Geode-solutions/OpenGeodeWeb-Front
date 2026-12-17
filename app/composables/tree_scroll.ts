@@ -13,6 +13,7 @@ interface TreeScrollProps {
 
 interface ScrollableElement {
   $el: { scrollTop: number; clientHeight: number } | undefined;
+  scrollToIndex: (index: TreeRowIndex, position: "start" | "end") => void;
 }
 
 interface ScrollInfo {
@@ -31,6 +32,7 @@ interface UseTreeScrollReturn {
   stickyHeader: ComputedRef<ReadonlyDisplayItem | undefined>;
   handleScroll: (event: ScrollEventLike) => void;
   scrollToIndex: (index: TreeRowIndex) => void;
+  scrollToNewIndex: (index: TreeRowIndex) => void;
   getScrollInfo: () => ScrollInfo;
 }
 
@@ -131,6 +133,21 @@ export function useTreeScroll(
     }
   }
 
+  // For a row just added: the virtual scroll makes room for it before it scrolls, which scrollToIndex does not
+  function scrollToNewIndex(index: TreeRowIndex): void {
+    const container = virtualScrollRef.value?.$el;
+    if (index === -1 || container === undefined) {
+      return;
+    }
+    const itemHeight = actualItemProps.value.height;
+    const itemTop = index * itemHeight;
+    if (itemTop < container.scrollTop) {
+      virtualScrollRef.value?.scrollToIndex(index, "start");
+    } else if (itemTop + itemHeight > container.scrollTop + container.clientHeight) {
+      virtualScrollRef.value?.scrollToIndex(index, "end");
+    }
+  }
+
   function getScrollInfo(): ScrollInfo {
     const container = virtualScrollRef.value?.$el;
     const containerHeight = container ? container.clientHeight : 0;
@@ -148,6 +165,7 @@ export function useTreeScroll(
     stickyHeader,
     handleScroll,
     scrollToIndex,
+    scrollToNewIndex,
     getScrollInfo,
   };
 }

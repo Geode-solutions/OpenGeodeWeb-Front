@@ -117,7 +117,7 @@ describe("new data in the objects tree", () => {
     expect(useViewersStore().newDataIds).toStrictEqual(new Set());
   });
 
-  test("the tree scrolls to a row given by its id", async () => {
+  test("the tree scrolls to a row just added, given by its id", async () => {
     const items = Array.from({ length: ROWS }, (_row, index) => ({
       id: `row${index}`,
       title: `Row ${index}`,
@@ -125,7 +125,7 @@ describe("new data in the objects tree", () => {
     const wrapper = await mountSuspended(CommonTreeView, {
       global: { plugins: [vuetify, setupActivePinia()] },
       props: {
-        items,
+        items: [],
         selected: [],
         opened: [],
         active: [],
@@ -134,9 +134,10 @@ describe("new data in the objects tree", () => {
         isRowViewable: alwaysViewable,
       },
     });
-    await mockAs<{ scrollToRow: (id: string) => Promise<void> }>(wrapper.vm).scrollToRow(
-      `row${ROWS - 1}`,
-    );
+    // Scrolled to as soon as it is added
+    await wrapper.setProps({ items });
+    mockAs<{ scrollToRow: (id: string) => void }>(wrapper.vm).scrollToRow(`row${ROWS - 1}`);
+    await nextTick();
 
     // The container has no height in the tests: the bottom of the row is the scroll
     expect(wrapper.find(".common-tree-view").element.scrollTop).toBe(ROWS * ROW_HEIGHT);

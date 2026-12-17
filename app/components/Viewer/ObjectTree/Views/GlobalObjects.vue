@@ -167,9 +167,9 @@ const listedRowToReveal = computed<TreeNodeId | undefined>(() => {
 // The first row of an import is scrolled to once it is rendered, in its unfolded group
 watch(
   listedRowToReveal,
-  async (rowId) => {
+  (rowId) => {
     if (rowId !== undefined) {
-      await tree.value?.scrollToRow(rowId);
+      tree.value?.scrollToRow(rowId);
     }
   },
   { flush: "post" },
