@@ -62,6 +62,7 @@ const snapshotMock = {
     },
   },
   basemap: { maps: ["satellite"] },
+  cameraManager: { positions: [] },
   hybridViewer: {
     zScale: Z_SCALE,
     camera_options: {

@@ -43,12 +43,12 @@ async function flush(): Promise<void> {
 
 // Changes the camera: it is not at rest until the delay has passed
 function moveCamera(): void {
-  const hybridViewerStore = useHybridViewerStore();
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   hybridViewerStore.is_moving = true;
 }
 
 function zoomCamera(factor: number): void {
-  const camera = useHybridViewerStore().camera_options;
+  const camera = useHybridViewerStore("viewer_1").camera_options;
   Object.assign(camera, {
     position: [0, 0, CAMERA_HEIGHT * factor],
     distance: CAMERA_HEIGHT * factor,
@@ -56,7 +56,7 @@ function zoomCamera(factor: number): void {
 }
 
 function panCameraSlightly(): void {
-  const camera = useHybridViewerStore().camera_options;
+  const camera = useHybridViewerStore("viewer_1").camera_options;
   Object.assign(camera, {
     position: [PAN_OFFSET, PAN_OFFSET, CAMERA_HEIGHT],
     focal_point: [PAN_OFFSET, PAN_OFFSET, 0],

@@ -25,7 +25,7 @@ describe("mesh polyhedra", () => {
 
   describe("polyhedra polyhedron attribute", () => {
     test("polyhedra polyhedron attribute", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
 
       const spy = vi.spyOn(viewerStore, "request");
@@ -40,6 +40,7 @@ describe("mesh polyhedra", () => {
       const schema = mesh_polyhedra_schemas.attribute.polyhedron.attribute;
       const points = getRGBPointsFromPreset(polyhedron_attribute.colorMap);
       const params = {
+        viewer_id: "viewer_1",
         id,
         name: polyhedron_attribute.name,
         item: polyhedron_attribute.item,
@@ -57,7 +58,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("stored configs 1 - select attribute tetrahedron_vertices and item 2", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const polyhedron_attribute = { name: "tetrahedron_vertices", item: 2 };
       await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeName(
         id,
@@ -77,7 +78,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("stored configs 2 - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeRange(id, range[0], range[1]);
       await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeColorMap(id, "budaS");
 
@@ -86,7 +87,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("stored configs 3 - select tetrahedron_adjacents", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeName(
         id,
         "tetrahedron_adjacents",
@@ -100,7 +101,7 @@ describe("mesh polyhedra", () => {
     });
 
     test("stored configs 4 - switch back to tetrahedron_vertices and verify restoration", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const polyhedron_attribute = { name: "tetrahedron_vertices", item: 2 };
       await dataStyleStore.setMeshPolyhedraRemotePolyhedronAttributeName(
         id,

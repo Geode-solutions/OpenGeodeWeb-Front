@@ -4,6 +4,7 @@
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteMeshPolyhedraColorStyle } from "./color";
@@ -147,15 +148,16 @@ type UseMeshPolyhedraStyleReturn = ReturnType<typeof useRemoteMeshPolyhedraCommo
   ReturnType<typeof useRemoteMeshPolyhedraVertexAttributeStyle> &
   ReturnType<typeof useRemoteMeshPolyhedraPolyhedronAttributeStyle>;
 
-export function useRemoteMeshPolyhedraStyle(): UseMeshPolyhedraStyleReturn {
-  const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle();
-  const meshPolyhedraRemoteVisibility = useRemoteMeshPolyhedraVisibilityStyle();
-  const meshPolyhedraColorStyle = useRemoteMeshPolyhedraColorStyle();
-  const meshPolyhedraVertexAttributeStyle = useRemoteMeshPolyhedraVertexAttributeStyle();
-  const meshPolyhedraPolyhedronAttributeStyle = useRemoteMeshPolyhedraPolyhedronAttributeStyle();
+export function useRemoteMeshPolyhedraStyle(viewerId: ViewerId): UseMeshPolyhedraStyleReturn {
+  const meshPolyhedraCommonStyle = useRemoteMeshPolyhedraCommonStyle(viewerId);
+  const meshPolyhedraRemoteVisibility = useRemoteMeshPolyhedraVisibilityStyle(viewerId);
+  const meshPolyhedraColorStyle = useRemoteMeshPolyhedraColorStyle(viewerId);
+  const meshPolyhedraVertexAttributeStyle = useRemoteMeshPolyhedraVertexAttributeStyle(viewerId);
+  const meshPolyhedraPolyhedronAttributeStyle =
+    useRemoteMeshPolyhedraPolyhedronAttributeStyle(viewerId);
 
   const activeColoringDeps: MeshPolyhedraActiveColoringDeps = {
-    restyleLightItem: useLightRestyle().restyleLightItem,
+    restyleLightItem: useLightRestyle(viewerId).restyleLightItem,
     commonStyle: meshPolyhedraCommonStyle,
     colorStyle: meshPolyhedraColorStyle,
     vertexAttributeStyle: meshPolyhedraVertexAttributeStyle,

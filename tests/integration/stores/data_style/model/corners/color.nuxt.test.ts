@@ -31,11 +31,11 @@ describe("model corners", () => {
 
   describe("corner color", () => {
     test("color red", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const corner_ids = await dataStore.getCornersGeodeIds(id);
-      const corner_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, corner_ids);
+      const corner_viewer_ids = await dataStore.getMeshComponentsBlockIds(id, corner_ids);
       const color = { red: 255, green: 0, blue: 0, alpha: 1 };
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
@@ -46,7 +46,13 @@ describe("model corners", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_corners_schemas.color;
-      const params = { id, block_ids: corner_viewer_ids, color, color_mode: "constant" };
+      const params = {
+        viewer_id: "viewer_1",
+        id,
+        block_ids: corner_viewer_ids,
+        color,
+        color_mode: "constant",
+      };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -64,11 +70,11 @@ describe("model corners", () => {
     });
 
     test("corners color reaches the light view", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const cornerIds = await useDataStore().getCornersGeodeIds(id);
       const cornerId = firstElement(cornerIds);
       const color = { red: 0, green: 255, blue: 0, alpha: 1 };
-      const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsColors");
+      const lightSpy = vi.spyOn(useHybridViewerStore("viewer_1"), "setComponentsColors");
 
       await dataStyleStore.setModelCornersRemoteColor(id, cornerIds, color);
       await sleep(SLEEP_MS);

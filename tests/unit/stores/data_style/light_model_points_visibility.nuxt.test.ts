@@ -31,33 +31,39 @@ describe("light model points visibility", () => {
 
   beforeEach(async () => {
     useFakeRenderWindow();
-    useHybridViewerScene().clear();
-    await useDataStyleStore().clear();
+    useHybridViewerScene("viewer_1").clear();
+    await useDataStyleStore("viewer_1").clear();
     vi.mocked(entrySourcesOf).mockReset();
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
   });
 
   test("the model points visibility shows the points drawn over the light actor", () => {
-    const setPointsVisibility = vi.spyOn(useHybridViewerStore(), "setPointsVisibility");
+    const setPointsVisibility = vi.spyOn(useHybridViewerStore("viewer_1"), "setPointsVisibility");
 
-    useLightModelPointsVisibility().setModelPointsLightVisibility(MODEL_ID, true);
+    useLightModelPointsVisibility("viewer_1").setModelPointsLightVisibility(MODEL_ID, true);
 
     expect(setPointsVisibility.mock.calls).toStrictEqual([[MODEL_ID, true]]);
   });
 
   test("the light model points visibility is the one of the points drawn over it", async () => {
-    await useHybridViewerScene().addItem(MODEL_ID);
+    await useHybridViewerScene("viewer_1").addItem(MODEL_ID);
 
-    useLightModelPointsVisibility().setModelPointsLightVisibility(MODEL_ID, true);
+    useLightModelPointsVisibility("viewer_1").setModelPointsLightVisibility(MODEL_ID, true);
 
-    expect(useLightModelPointsVisibility().modelPointsLightVisibility(MODEL_ID)).toBe(true);
+    expect(useLightModelPointsVisibility("viewer_1").modelPointsLightVisibility(MODEL_ID)).toBe(
+      true,
+    );
   });
 
   test("a model enters the light view with its stored points visibility", async () => {
-    await useRemoteDataStyleState().mutateStyle(POINTED_MODEL, { points: { visibility: true } });
+    await useRemoteDataStyleState("viewer_1").mutateStyle(POINTED_MODEL, {
+      points: { visibility: true },
+    });
 
-    await useHybridViewerScene().addItem(POINTED_MODEL);
+    await useHybridViewerScene("viewer_1").addItem(POINTED_MODEL);
 
-    expect(useLightModelPointsVisibility().modelPointsLightVisibility(POINTED_MODEL)).toBe(true);
+    expect(
+      useLightModelPointsVisibility("viewer_1").modelPointsLightVisibility(POINTED_MODEL),
+    ).toBe(true);
   });
 });

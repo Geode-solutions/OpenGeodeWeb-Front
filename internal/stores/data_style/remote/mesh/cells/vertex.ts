@@ -21,6 +21,7 @@ import {
   useRemoteMeshCellsVertexAttributeConfigWriter,
 } from "./vertex_config";
 import type { UseMeshCellsVertexAttributeStyleReturn } from "./vertex_attribute";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { getRGBPointsFromPreset } from "@ogw_front/utils/colormap";
 import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteAttributeTimeStepStyle } from "@ogw_internal/stores/data_style/remote/time_step";
@@ -32,25 +33,27 @@ const meshCellsVertexAttributeSchemas =
   viewer_schemas.opengeodeweb_viewer.mesh.cells.attribute.vertex;
 
 // oxlint-disable-next-line max-lines-per-function
-function useRemoteMeshCellsVertexAttributeStyle(): UseMeshCellsVertexAttributeStyleReturn {
+function useRemoteMeshCellsVertexAttributeStyle(
+  viewerId: ViewerId,
+): UseMeshCellsVertexAttributeStyleReturn {
   const { attributeTimeStep, setAttributeTimeStep, seriesArrayName } =
-    useRemoteAttributeTimeStepStyle();
+    useRemoteAttributeTimeStepStyle(viewerId);
   const viewerStore = useViewerStore();
-  const { restyleLightItem } = useLightRestyle();
+  const { restyleLightItem } = useLightRestyle(viewerId);
   const {
     meshCellsRemoteVertexAttribute,
     meshCellsRemoteVertexAttributeName,
     meshCellsRemoteVertexAttributeLastItem,
     meshCellsRemoteVertexAttributeItem,
     meshCellsRemoteVertexAttributeStoredConfig,
-  } = useRemoteMeshCellsVertexAttributeConfig();
+  } = useRemoteMeshCellsVertexAttributeConfig(viewerId);
   const {
     meshCellsRemoteVertexAttributeRange,
     meshCellsRemoteVertexAttributeColorMap,
     meshCellsRemoteVertexAttributeNoDataColor,
-  } = useRemoteMeshCellsVertexAttributeConfigValues();
+  } = useRemoteMeshCellsVertexAttributeConfigValues(viewerId);
   const { mutateMeshCellsRemoteVertexStyle, setMeshCellsRemoteVertexAttributeStoredConfig } =
-    useRemoteMeshCellsVertexAttributeConfigWriter();
+    useRemoteMeshCellsVertexAttributeConfigWriter(viewerId);
   function meshCellsRemoteVertexAttributeTimeStep(meshId: MeshId): AttributeTimeStep | undefined {
     return attributeTimeStep(
       meshId,
@@ -82,6 +85,7 @@ function useRemoteMeshCellsVertexAttributeStyle(): UseMeshCellsVertexAttributeSt
     const points = [...getRGBPointsFromPreset(colorMap)];
     const schema = meshCellsVertexAttributeSchemas.attribute;
     const params = {
+      viewer_id: viewerId,
       id: meshId,
       name: seriesArrayName(meshId, attributeNamesSchema.$id, name),
       item,

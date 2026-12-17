@@ -8,6 +8,7 @@ import {
 import { type CameraOrientation, isNorth } from "@ogw_front/utils/camera_orientations";
 import type { Pixels } from "@ogw_front/types/ui";
 import { VIEWER_ORIENTATION_COLORS } from "@geode/style";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useCompassDial } from "@ogw_front/composables/compass_dial";
 
 // Compass layout of the orientation panel, in the look of the scene compass (Viewer/OrientationCompass.vue):
@@ -15,9 +16,10 @@ import { useCompassDial } from "@ogw_front/composables/compass_dial";
 // So each one stays on its side of the cube drawn in the middle (slot). Up and down sit apart.
 
 interface Props {
+  viewerId: ViewerId;
   orientations: CameraOrientation[];
 }
-const { orientations } = defineProps<Props>();
+const { viewerId, orientations } = defineProps<Props>();
 
 interface Emits {
   select: [value: string];
@@ -34,7 +36,7 @@ const CARDINAL_TICK_INNER_RADIUS = 51;
 const VERTICAL_X = 98;
 const VERTICAL_Y = 80;
 
-const { heading, tilt } = useCompassDial();
+const { heading, tilt } = useCompassDial(viewerId);
 
 const dialTransform = computed(() => `scale(1 ${tilt.value}) rotate(${-heading.value})`);
 

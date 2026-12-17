@@ -17,11 +17,6 @@ interface TreeviewChild extends TreeNode, GeodeIdentified, GeodeObjectTyped, Vie
   loading?: boolean;
 }
 
-// A file being imported: shown in its type group while the back-end converts it, before its data exist
-interface PendingImport extends TreeNode, GeodeObjectTyped {
-  loading: true;
-}
-
 type TreeviewGroup = TreeGroup<TreeviewChild>;
 
 interface TreeviewSnapshot {
@@ -54,17 +49,15 @@ interface TreeviewState {
   opened_views: Ref<OpenedView[]>;
   panelWidth: Ref<Pixels>;
   additionalPanelWidth: Ref<Pixels>;
-  isImporting: Ref<boolean>;
-  pendingImports: Ref<PendingImport[]>;
-  // The selection of a project being loaded, applied once its data are in the tree
-  pendingSelectionIds: Ref<DataId[]>;
+  // The selection of a project being loaded, applied once its data are in the tree: empty when every data is hidden,
+  // Undefined when none was saved
+  pendingSelectionIds: Ref<DataId[] | undefined>;
   rowHeights: Ref<Pixels[]>;
   // Model hovered in the objects tree or on its model tree header: not saved
   hoveredModelId: Ref<ModelId | undefined>;
 }
 
 export type {
-  PendingImport,
   ReadonlyOpenedView,
   ReadonlyTreeviewSnapshot,
   TreeviewChild,

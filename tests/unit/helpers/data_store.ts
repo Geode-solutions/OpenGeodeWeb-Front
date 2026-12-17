@@ -42,15 +42,15 @@ async function addModel(modelId: string, componentTypes: string[]): Promise<void
       geode_id: `${type}_${index}`,
       name: `${type} ${index}`,
       type,
-      viewer_id: index + 1,
+      block_id: index + 1,
       is_active: true,
     })),
     collection_components: [],
   });
 }
 
-function component(geode_id: string, type: string, viewer_id: number): ModelComponentInput {
-  return { geode_id, name: geode_id, type, viewer_id, is_active: true };
+function component(geode_id: string, type: string, block_id: number): ModelComponentInput {
+  return { geode_id, name: geode_id, type, block_id, is_active: true };
 }
 
 export { addItems, addModel, component, registeredIds };

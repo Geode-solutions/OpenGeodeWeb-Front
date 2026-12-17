@@ -8,7 +8,7 @@ import {
   INNER,
   OUTER_0,
   OUTER_1,
-  OUTER_VIEWER_IDS,
+  OUTER_BLOCK_IDS,
   setupBoundarySurfacesMocks,
   twoBlocksModel,
 } from "@ogw_tests/unit/helpers/boundary_surfaces";
@@ -30,7 +30,7 @@ describe("boundary surfaces default style on import", () => {
 
   beforeEach(async () => {
     await useDataStore().clear();
-    await useDataStyleStore().clear();
+    await useDataStyleStore("viewer_1").clear();
   });
 
   test.each<GeodeObjectType>(["ImplicitStructuralModel", "ImplicitCrossSection"])(
@@ -38,7 +38,7 @@ describe("boundary surfaces default style on import", () => {
     async (geodeObjectType) => {
       const modelId = `implicit-${geodeObjectType}`;
       const { viewerRequest } = setupBoundarySurfacesMocks();
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
 
       await importItem(twoBlocksModel(modelId, geodeObjectType));
 
@@ -50,7 +50,12 @@ describe("boundary surfaces default style on import", () => {
       expect(viewerRequest).toHaveBeenCalledWith(
         expect.objectContaining({
           schema: viewerSchemas.model.surfaces.visibility,
-          params: { id: modelId, block_ids: OUTER_VIEWER_IDS, visibility: false },
+          params: {
+            viewer_id: "viewer_1",
+            id: modelId,
+            block_ids: OUTER_BLOCK_IDS,
+            visibility: false,
+          },
         }),
         expect.anything(),
       );
@@ -60,7 +65,7 @@ describe("boundary surfaces default style on import", () => {
   test("draws the boundary surfaces of a BRep at 0.8 opacity", async () => {
     const modelId = "brep";
     const { viewerRequest } = setupBoundarySurfacesMocks();
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
 
     await importItem(twoBlocksModel(modelId, "BRep"));
 
@@ -81,8 +86,9 @@ describe("boundary surfaces default style on import", () => {
       expect.objectContaining({
         schema: viewerSchemas.model.surfaces.color,
         params: {
+          viewer_id: "viewer_1",
           id: modelId,
-          block_ids: OUTER_VIEWER_IDS,
+          block_ids: OUTER_BLOCK_IDS,
           color_mode: "constant",
           color: translucent,
         },
@@ -94,7 +100,7 @@ describe("boundary surfaces default style on import", () => {
   test("leaves the surfaces of other models alone", async () => {
     const modelId = "structural-model";
     setupBoundarySurfacesMocks();
-    const dataStyleStore = useDataStyleStore();
+    const dataStyleStore = useDataStyleStore("viewer_1");
 
     await importItem(twoBlocksModel(modelId, "StructuralModel"));
 

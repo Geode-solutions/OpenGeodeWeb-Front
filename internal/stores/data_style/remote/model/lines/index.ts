@@ -4,6 +4,7 @@ import {
   applyModelLinesRemoteEdgeColoring,
   applyModelLinesRemoteVertexColoring,
 } from "./apply_coloring";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useRemoteModelLinesColor } from "./color";
 import { useRemoteModelLinesCommonStyle } from "./common";
@@ -17,7 +18,9 @@ async function setModelLinesRemoteDefaultStyle(_id: ModelId): Promise<void> {
 }
 
 // oxlint-disable-next-line max-lines-per-function
-export function useRemoteModelLinesStyle(): ReturnType<typeof useRemoteModelLinesCommonStyle> &
+export function useRemoteModelLinesStyle(viewerId: ViewerId): ReturnType<
+  typeof useRemoteModelLinesCommonStyle
+> &
   ReturnType<typeof useRemoteModelLinesVisibility> &
   ReturnType<typeof useRemoteModelLinesColor> &
   ReturnType<typeof useRemoteModelLinesPointsStyle> &
@@ -27,12 +30,12 @@ export function useRemoteModelLinesStyle(): ReturnType<typeof useRemoteModelLine
     setModelLinesRemoteDefaultStyle: (modelId: ModelId) => Promise<void>;
   } {
   const dataStore = useDataStore();
-  const modelCommonStyle = useRemoteModelLinesCommonStyle();
-  const modelVisibilityStyle = useRemoteModelLinesVisibility();
-  const modelColorStyle = useRemoteModelLinesColor();
-  const modelLinesVertexAttribute = useRemoteModelLinesVertexAttribute();
-  const modelLinesEdgeAttribute = useRemoteModelLinesEdgeAttribute();
-  const modelLinesPointsStyle = useRemoteModelLinesPointsStyle();
+  const modelCommonStyle = useRemoteModelLinesCommonStyle(viewerId);
+  const modelVisibilityStyle = useRemoteModelLinesVisibility(viewerId);
+  const modelColorStyle = useRemoteModelLinesColor(viewerId);
+  const modelLinesVertexAttribute = useRemoteModelLinesVertexAttribute(viewerId);
+  const modelLinesEdgeAttribute = useRemoteModelLinesEdgeAttribute(viewerId);
+  const modelLinesPointsStyle = useRemoteModelLinesPointsStyle(viewerId);
 
   async function applyModelLinesRemoteVisibilityStyle(
     modelId: ModelId,

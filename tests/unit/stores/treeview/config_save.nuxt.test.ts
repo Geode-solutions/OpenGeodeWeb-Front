@@ -20,7 +20,7 @@ describe("treeview config save", () => {
   // A resize or a scroll changes the config on every frame: one write per frame would queue every
   // Other database write behind them
   test("a burst of changes is saved once, with its last state", async () => {
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("viewer_1");
     await nextTick();
     const recorder = recordDatabaseWrites();
 
@@ -30,7 +30,7 @@ describe("treeview config save", () => {
       await nextTick();
     }
     await vi.waitFor(async () => {
-      await expect(treeviewConfigDb().get("main")).resolves.toMatchObject({
+      await expect(treeviewConfigDb().get("viewer_1")).resolves.toMatchObject({
         panelWidth: LAST_WIDTH,
       });
     });

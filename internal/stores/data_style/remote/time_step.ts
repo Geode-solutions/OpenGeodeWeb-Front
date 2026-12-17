@@ -3,6 +3,7 @@ import type { AttributeName } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { attributeArrayName } from "@ogw_front/utils/attributes";
 import { useRemoteDataStyleState } from "./state";
 
@@ -51,8 +52,8 @@ async function reapplySameSeries(
 
 // The key of a series is a schema $id: the back attribute names schema for meshes
 // (cards share a step), the viewer attribute schema for models (one step per component type)
-function useRemoteAttributeTimeStepStyle(): UseAttributeTimeStepStyleReturn {
-  const dataStyleState = useRemoteDataStyleState();
+function useRemoteAttributeTimeStepStyle(viewerId: ViewerId): UseAttributeTimeStepStyleReturn {
+  const dataStyleState = useRemoteDataStyleState(viewerId);
 
   function attributeTimeStep(
     dataId: DataId,

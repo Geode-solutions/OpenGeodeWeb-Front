@@ -20,7 +20,7 @@ const NO_DATA_RGB = lightRgb(DEFAULT_NO_DATA_COLOR);
 // A data in the light view with its simplified light viewable: the import refines it without waiting, so the
 // Scene entry is the bounding box until that refine is over
 async function addLightItem(dataId: DataId): Promise<void> {
-  const hybridViewerStore = useHybridViewerStore();
+  const hybridViewerStore = useHybridViewerStore("viewer_1");
   await hybridViewerStore.addItem(dataId);
   await until(() => hybridViewerStore.pendingRefines).toBe(0);
 }

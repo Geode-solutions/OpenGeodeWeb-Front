@@ -4,6 +4,7 @@
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
 import { useRemoteMeshEdgesColorStyle } from "./color";
@@ -137,16 +138,16 @@ type UseMeshEdgesStyleReturn = ReturnType<typeof useRemoteMeshEdgesCommonStyle> 
   ReturnType<typeof useRemoteMeshEdgesVertexAttributeStyle> &
   ReturnType<typeof useRemoteMeshEdgesEdgeAttributeStyle>;
 
-export function useRemoteMeshEdgesStyle(): UseMeshEdgesStyleReturn {
-  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle();
-  const meshEdgesRemoteVisibility = useRemoteMeshEdgesVisibilityStyle();
-  const meshEdgesColorStyle = useRemoteMeshEdgesColorStyle();
-  const meshEdgesWidthStyle = useRemoteMeshEdgesWidthStyle();
-  const meshEdgesVertexAttributeStyle = useRemoteMeshEdgesVertexAttributeStyle();
-  const meshEdgesEdgeAttributeStyle = useRemoteMeshEdgesEdgeAttributeStyle();
+export function useRemoteMeshEdgesStyle(viewerId: ViewerId): UseMeshEdgesStyleReturn {
+  const meshEdgesCommonStyle = useRemoteMeshEdgesCommonStyle(viewerId);
+  const meshEdgesRemoteVisibility = useRemoteMeshEdgesVisibilityStyle(viewerId);
+  const meshEdgesColorStyle = useRemoteMeshEdgesColorStyle(viewerId);
+  const meshEdgesWidthStyle = useRemoteMeshEdgesWidthStyle(viewerId);
+  const meshEdgesVertexAttributeStyle = useRemoteMeshEdgesVertexAttributeStyle(viewerId);
+  const meshEdgesEdgeAttributeStyle = useRemoteMeshEdgesEdgeAttributeStyle(viewerId);
 
   const activeColoringDeps: MeshEdgesActiveColoringDeps = {
-    restyleLightItem: useLightRestyle().restyleLightItem,
+    restyleLightItem: useLightRestyle(viewerId).restyleLightItem,
     commonStyle: meshEdgesCommonStyle,
     colorStyle: meshEdgesColorStyle,
     vertexAttributeStyle: meshEdgesVertexAttributeStyle,

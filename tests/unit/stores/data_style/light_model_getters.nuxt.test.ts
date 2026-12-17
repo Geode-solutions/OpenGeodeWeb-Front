@@ -22,46 +22,46 @@ describe("light model, image and scene getters", () => {
   setupActivePinia();
 
   beforeEach(async () => {
-    await useDataStyleStore().clear();
+    await useDataStyleStore("viewer_1").clear();
   });
 
   test("the light model visibility is the one of its light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "visibility").mockReturnValue(false);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "visibility").mockReturnValue(false);
 
-    expect(useLightModelVisibility().modelLightVisibility(MODEL)).toBe(false);
+    expect(useLightModelVisibility("viewer_1").modelLightVisibility(MODEL)).toBe(false);
   });
 
   test("the light model points size is the one of its light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "pointSize").mockReturnValue(SIZE);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "pointSize").mockReturnValue(SIZE);
 
-    expect(useLightModelPointsSize().modelPointsLightSize(MODEL)).toBe(SIZE);
+    expect(useLightModelPointsSize("viewer_1").modelPointsLightSize(MODEL)).toBe(SIZE);
   });
 
   test("a component's light color is the one of its light part", () => {
-    vi.spyOn(useHybridViewerStore(), "componentColor").mockReturnValue(RED_RGB);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "componentColor").mockReturnValue(RED_RGB);
 
-    expect(useLightModelTypeColor().modelComponentLightColor(MODEL, COMPONENT)).toStrictEqual(
-      RED_RGB,
-    );
+    expect(
+      useLightModelTypeColor("viewer_1").modelComponentLightColor(MODEL, COMPONENT),
+    ).toStrictEqual(RED_RGB);
   });
 
   test("a component's light visibility is the one of its light part", () => {
-    vi.spyOn(useHybridViewerStore(), "componentVisibility").mockReturnValue(false);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "componentVisibility").mockReturnValue(false);
 
-    expect(useLightModelTypeVisibility().modelComponentLightVisibility(MODEL, COMPONENT)).toBe(
-      false,
-    );
+    expect(
+      useLightModelTypeVisibility("viewer_1").modelComponentLightVisibility(MODEL, COMPONENT),
+    ).toBe(false);
   });
 
   test("the light image visibility is the one of its light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "visibility").mockReturnValue(false);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "visibility").mockReturnValue(false);
 
-    expect(useLightImageVisibility().imageLightVisibility(IMAGE)).toBe(false);
+    expect(useLightImageVisibility("viewer_1").imageLightVisibility(IMAGE)).toBe(false);
   });
 
   test("the light background color is the one of the light renderer", () => {
-    vi.spyOn(useHybridViewerStore(), "backgroundColor").mockReturnValue(RED_RGB);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "backgroundColor").mockReturnValue(RED_RGB);
 
-    expect(useLightScene().sceneLightBackgroundColor()).toStrictEqual(RED_RGB);
+    expect(useLightScene("viewer_1").sceneLightBackgroundColor()).toStrictEqual(RED_RGB);
   });
 });

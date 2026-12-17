@@ -1,5 +1,6 @@
 import type { TreeViewId } from "@ogw_front/types/identifiers";
 import type { TreeViewIndex } from "@ogw_front/types/tree";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 // A drop target has to accept the drag over it
@@ -8,7 +9,7 @@ function onDragOver(event: DragEvent): void {
 }
 
 // Model trees are reordered by dragging their panel header or their button in the activity bar
-export function useModelTreeDrag(): {
+export function useModelTreeDrag(viewerId: ViewerId): {
   draggedId: Ref<TreeViewId | undefined>;
   dropTargetId: Ref<TreeViewId | undefined>;
   onDragStart: (id: TreeViewId) => void;
@@ -17,7 +18,7 @@ export function useModelTreeDrag(): {
   onDrop: (targetId: TreeViewId) => void;
   dropSide: (targetId: TreeViewId) => string | undefined;
 } {
-  const treeviewStore = useTreeviewStore();
+  const treeviewStore = useTreeviewStore(viewerId);
   const draggedId = ref<TreeViewId | undefined>(undefined);
   // Model button hovered while dragging another one: the line shows where the dragged one lands
   const dropTargetId = ref<TreeViewId | undefined>(undefined);

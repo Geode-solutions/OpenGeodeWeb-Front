@@ -6,10 +6,11 @@ import { flushPromises } from "@vue/test-utils";
 import { useModelAttributeStyle } from "@ogw_front/composables/model_attribute_style";
 
 const MODEL_ID = "model";
-const BLOCK_VIEWER_ID = 48;
+const COMPONENT_BLOCK_ID = 48;
 const BLOCK_GEODE_ID = "block";
 
-const setColorMap = vi.fn<(modelId: string, blockIds: string[], colorMap: string) => boolean>();
+const setColorMap =
+  vi.fn<(modelId: string, blockGeodeIds: string[], colorMap: string) => boolean>();
 const remoteRender = vi.fn<() => undefined>();
 
 vi.mock(import("@ogw_front/stores/data_style") as Promise<unknown>, () => ({
@@ -22,7 +23,7 @@ vi.mock(import("@ogw_front/stores/data_style") as Promise<unknown>, () => ({
 }));
 vi.mock(import("@ogw_front/stores/data") as Promise<unknown>, () => ({
   useDataStore: (): Record<string, unknown> => ({
-    getComponentsByViewerIds: (): { type: string; geode_id: string }[] => [
+    getComponentsByBlockIds: (): { type: string; geode_id: string }[] => [
       { type: "Block", geode_id: BLOCK_GEODE_ID },
     ],
   }),
@@ -39,8 +40,9 @@ vi.mock(import("@ogw_front/stores/back") as Promise<unknown>, () => ({
 describe("model attribute style", () => {
   test("applies the colormap to the model blocks of the picked scalar bar", async () => {
     const { currentColormap, applyGlobalColormap } = useModelAttributeStyle(
+      "viewer_1",
       ref(MODEL_ID),
-      ref([BLOCK_VIEWER_ID]),
+      ref([COMPONENT_BLOCK_ID]),
     );
     await flushPromises();
 

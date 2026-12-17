@@ -31,8 +31,12 @@ async function mountOverlay(): Promise<MockInstance> {
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
     new DOMRect(0, 0, WIDTH, HEIGHT),
   );
-  const zoomToBox = vi.spyOn(useHybridViewerStore(), "zoomToBox").mockResolvedValue();
-  await mountSuspended(ZoomBoxOverlay, { attachTo: document.body, global: { plugins: [vuetify] } });
+  const zoomToBox = vi.spyOn(useHybridViewerStore("viewer_1"), "zoomToBox").mockResolvedValue();
+  await mountSuspended(ZoomBoxOverlay, {
+    attachTo: document.body,
+    props: { viewerId: "viewer_1" },
+    global: { plugins: [vuetify] },
+  });
   return zoomToBox;
 }
 

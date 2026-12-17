@@ -31,11 +31,11 @@ describe("model blocks", () => {
 
   describe("blocks visibility", () => {
     test("visibility false", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const dataStore = useDataStore();
       const block_ids = await dataStore.getBlocksGeodeIds(id);
-      const block_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, block_ids);
+      const block_viewer_ids = await dataStore.getMeshComponentsBlockIds(id, block_ids);
       const visibility = false;
       const spy = vi.spyOn(viewerStore, "request");
       spy.mockClear();
@@ -46,7 +46,7 @@ describe("model blocks", () => {
       await result;
       await sleep(SLEEP_MS);
       const schema = model_blocks_schemas.visibility;
-      const params = { id, block_ids: block_viewer_ids, visibility };
+      const params = { viewer_id: "viewer_1", id, block_ids: block_viewer_ids, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -65,11 +65,11 @@ describe("model blocks", () => {
 
     // Blocks have no light part: the light view draws the surfaces bounding them
     test("blocks visibility reaches the light view", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const blockIds = await useDataStore().getBlocksGeodeIds(id);
       const blockId = firstElement(blockIds);
       const visibility = false;
-      const lightSpy = vi.spyOn(useHybridViewerStore(), "setComponentsVisibility");
+      const lightSpy = vi.spyOn(useHybridViewerStore("viewer_1"), "setComponentsVisibility");
 
       await dataStyleStore.setModelBlocksRemoteVisibility(id, blockIds, visibility);
       await sleep(SLEEP_MS);

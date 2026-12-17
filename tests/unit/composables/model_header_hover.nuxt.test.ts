@@ -20,7 +20,7 @@ vi.mock(import("@ogw_front/stores/viewer") as Promise<unknown>, () => ({
 vi.mock(import("@ogw_front/stores/data") as Promise<unknown>, () => ({
   useDataStore: (): Record<string, unknown> => ({
     isViewable: vi.fn<() => boolean>().mockReturnValue(true),
-    getAllModelComponentsViewerIds: vi.fn<() => Promise<number[]>>().mockResolvedValue([2, 3]),
+    getAllModelComponentsBlockIds: vi.fn<() => Promise<number[]>>().mockResolvedValue([2, 3]),
   }),
 }));
 
@@ -32,8 +32,8 @@ describe("model header hover", () => {
   });
 
   test("a view closed while its header is hovered is released", async () => {
-    const treeviewStore = useTreeviewStore();
-    const scope = mount(() => useModelHeaderHover());
+    const treeviewStore = useTreeviewStore("viewer_1");
+    const scope = mount(() => useModelHeaderHover("viewer_1"));
     const { onModelHeaderEnter } = scope.result;
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     onModelHeaderEnter("a");
@@ -52,8 +52,8 @@ describe("model header hover", () => {
   });
 
   test("a view closed before the highlight delay never highlights", async () => {
-    const treeviewStore = useTreeviewStore();
-    const scope = mount(() => useModelHeaderHover());
+    const treeviewStore = useTreeviewStore("viewer_1");
+    const scope = mount(() => useModelHeaderHover("viewer_1"));
     const { onModelHeaderEnter } = scope.result;
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     await flushPromises();
@@ -69,9 +69,9 @@ describe("model header hover", () => {
   });
 
   test("a highlight started from the rows of a closed view is released", async () => {
-    const treeviewStore = useTreeviewStore();
-    const scope = mount(() => useModelHeaderHover());
-    const rowsTree = mount(() => useHoverhighlight());
+    const treeviewStore = useTreeviewStore("viewer_1");
+    const scope = mount(() => useModelHeaderHover("viewer_1"));
+    const rowsTree = mount(() => useHoverhighlight("viewer_1"));
     const { onHoverEnter } = rowsTree.result;
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     onHoverEnter("a", [2], "model", true);
@@ -89,8 +89,8 @@ describe("model header hover", () => {
   });
 
   test("closing another view leaves a hovered one highlighted", async () => {
-    const treeviewStore = useTreeviewStore();
-    const scope = mount(() => useModelHeaderHover());
+    const treeviewStore = useTreeviewStore("viewer_1");
+    const scope = mount(() => useModelHeaderHover("viewer_1"));
     const { onModelHeaderEnter } = scope.result;
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     treeviewStore.displayAdditionalTree("b", "other", "BRep");
@@ -108,7 +108,7 @@ describe("model header hover", () => {
   });
 
   test("unmounting a hovered component unhighlights", async () => {
-    const scope = mount(() => useHoverhighlight());
+    const scope = mount(() => useHoverhighlight("viewer_1"));
     const { onHoverEnter } = scope.result;
     onHoverEnter("a", [2], "model", true);
     await flushPromises();

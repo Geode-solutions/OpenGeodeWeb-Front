@@ -16,7 +16,7 @@ describe("model component visibility in the light view", () => {
 
   beforeEach(async () => {
     await useDataStore().clear();
-    await useDataStyleStore().clear();
+    await useDataStyleStore("viewer_1").clear();
     await useDataStore().addItem(model);
     await useDataStore().addComponents(model);
     vi.spyOn(useViewerStore(), "request").mockImplementation(async (_request, callbacks) => {
@@ -26,10 +26,10 @@ describe("model component visibility in the light view", () => {
 
   test("hiding components hides their light actors too", async () => {
     const setComponentsVisibility = vi
-      .spyOn(useHybridViewerStore(), "setComponentsVisibility")
+      .spyOn(useHybridViewerStore("viewer_1"), "setComponentsVisibility")
       .mockReturnValue();
 
-    await useRemoteModelCommonStyle().setModelTypeRemoteVisibility(
+    await useRemoteModelCommonStyle("viewer_1").setModelTypeRemoteVisibility(
       MODEL_ID,
       [SURFACE],
       false,
@@ -40,15 +40,17 @@ describe("model component visibility in the light view", () => {
   });
 
   test("the hidden components are read from their stored style", async () => {
-    vi.spyOn(useHybridViewerStore(), "setComponentsVisibility").mockReturnValue();
+    vi.spyOn(useHybridViewerStore("viewer_1"), "setComponentsVisibility").mockReturnValue();
 
-    await useRemoteModelCommonStyle().setModelTypeRemoteVisibility(
+    await useRemoteModelCommonStyle("viewer_1").setModelTypeRemoteVisibility(
       MODEL_ID,
       [SURFACE],
       false,
       viewer_schemas.opengeodeweb_viewer.model.surfaces.visibility,
     );
 
-    await expect(hiddenComponentIds(MODEL_ID)).resolves.toStrictEqual(new Set([SURFACE]));
+    await expect(hiddenComponentIds("viewer_1", MODEL_ID)).resolves.toStrictEqual(
+      new Set([SURFACE]),
+    );
   });
 });

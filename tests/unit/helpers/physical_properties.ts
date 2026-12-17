@@ -8,7 +8,7 @@ import { searchPhysicalProperties } from "@ogw_front/utils/physical_properties_t
 type PhysicalPropertyNodes = Parameters<typeof searchPhysicalProperties>[0];
 
 function formattedComponent(id: string, title: string, category: string): FormattedComponent {
-  return { id, geode_id: id, title, category, viewer_id: 0, is_active: true };
+  return { id, geode_id: id, title, category, block_id: 0, is_active: true };
 }
 
 function component(

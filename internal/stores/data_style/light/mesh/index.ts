@@ -1,3 +1,4 @@
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useLightMeshBase } from "./base_style";
 import { useLightMeshCellsStyle } from "./cells/index";
 import { useLightMeshEdgesStyle } from "./edges/index";
@@ -13,13 +14,13 @@ type LightMeshStyle = ReturnType<typeof useLightMeshBase> &
   ReturnType<typeof useLightMeshPolyhedraStyle>;
 
 // The light getters and setters of a mesh and of its elements
-export function useLightMeshStyle(): LightMeshStyle {
+export function useLightMeshStyle(viewerId: ViewerId): LightMeshStyle {
   return {
-    ...useLightMeshBase(),
-    ...useLightMeshCellsStyle(),
-    ...useLightMeshEdgesStyle(),
-    ...useLightMeshPointsStyle(),
-    ...useLightMeshPolygonsStyle(),
-    ...useLightMeshPolyhedraStyle(),
+    ...useLightMeshBase(viewerId),
+    ...useLightMeshCellsStyle(viewerId),
+    ...useLightMeshEdgesStyle(viewerId),
+    ...useLightMeshPointsStyle(viewerId),
+    ...useLightMeshPolygonsStyle(viewerId),
+    ...useLightMeshPolyhedraStyle(viewerId),
   };
 }

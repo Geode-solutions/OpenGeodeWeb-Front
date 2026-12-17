@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { explodeAlongZ, followCenter } from "@ogw_internal/stores/hybrid_viewer/explode";
-import { followZScaling } from "@ogw_internal/stores/hybrid_viewer/scene_z_scaling";
+import { followZScaling } from "@ogw_internal/stores/hybrid_viewer/viewer_z_scaling";
 import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
 
 const FOCAL_X = 10;

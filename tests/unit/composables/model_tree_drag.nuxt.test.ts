@@ -13,7 +13,7 @@ describe("model tree drag", () => {
 
   test("the line shows before the target when moving up, after it when moving down", () => {
     openTrees();
-    const drag = useModelTreeDrag();
+    const drag = useModelTreeDrag("viewer_1");
     drag.onDragStart("b");
     drag.dropTargetId.value = "a";
 
@@ -27,7 +27,7 @@ describe("model tree drag", () => {
 
   test("dropping moves the dragged tree to the target place", () => {
     const treeviewStore = openTrees();
-    const drag = useModelTreeDrag();
+    const drag = useModelTreeDrag("viewer_1");
     drag.onDragStart("c");
     drag.onDrop("a");
 
@@ -42,7 +42,7 @@ describe("model tree drag", () => {
 
   test("a drag ended anywhere else leaves no drop state", () => {
     openTrees();
-    const drag = useModelTreeDrag();
+    const drag = useModelTreeDrag("viewer_1");
     drag.onDragStart("a");
     drag.dropTargetId.value = "b";
     drag.onDragEnd();

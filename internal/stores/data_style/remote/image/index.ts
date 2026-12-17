@@ -1,4 +1,5 @@
 import type { ImageId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 // Local imports
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useRemoteImageOpacityStyle } from "./opacity";
@@ -11,10 +12,10 @@ type ImageStyleStore = ReturnType<typeof useRemoteImageVisibilityStyle> &
   };
 
 // An image shows its own colors: only its visibility and its opacity are styled
-export function useRemoteImageStyle(): ImageStyleStore {
-  const dataStyleState = useRemoteDataStyleState();
-  const visibilityStyle = useRemoteImageVisibilityStyle();
-  const opacityStyle = useRemoteImageOpacityStyle();
+export function useRemoteImageStyle(viewerId: ViewerId): ImageStyleStore {
+  const dataStyleState = useRemoteDataStyleState(viewerId);
+  const visibilityStyle = useRemoteImageVisibilityStyle(viewerId);
+  const opacityStyle = useRemoteImageOpacityStyle(viewerId);
 
   async function applyImageRemoteStyle(imageId: ImageId): Promise<unknown[]> {
     const style = dataStyleState.getStyle(imageId);
@@ -34,7 +35,7 @@ export function useRemoteImageStyle(): ImageStyleStore {
             return applied;
           }),
         );
-      } else if (key !== "data_id") {
+      } else if (key !== "data_id" && key !== "viewer_id") {
         throw new Error(`Unknown image key: ${key}`);
       }
     }

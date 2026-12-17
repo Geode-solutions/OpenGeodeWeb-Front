@@ -1,9 +1,10 @@
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
-export function useRemoteMeshPointsCommonStyle(): {
+export function useRemoteMeshPointsCommonStyle(viewerId: ViewerId): {
   meshPointsRemoteStyle: (meshId: MeshId) => StyleValues;
   meshPointsRemoteColoring: (meshId: MeshId) => StyleValues;
   mutateMeshPointsRemoteColoring: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
@@ -13,7 +14,7 @@ export function useRemoteMeshPointsCommonStyle(): {
     visibility: Visibility;
   }) => Promise<MeshId>;
 } {
-  const dataStyleState = useRemoteDataStyleState();
+  const dataStyleState = useRemoteDataStyleState(viewerId);
 
   async function mutateMeshPointsRemoteStyle(meshId: MeshId, values: StyleValues): Promise<MeshId> {
     const result = await dataStyleState.mutateStyle(meshId, {

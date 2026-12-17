@@ -30,7 +30,7 @@ describe("model surfaces", () => {
     test(
       "coloring polygon attribute — no request until range+colormap set",
       async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
@@ -64,11 +64,11 @@ describe("model surfaces", () => {
     test(
       "coloring polygon attribute — request sent when all params defined",
       async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
-        const surface_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, surfaceIds);
+        const surface_viewer_ids = await dataStore.getMeshComponentsBlockIds(id, surfaceIds);
         const spy = vi.spyOn(viewerStore, "request");
         spy.mockClear();
         await dataStyleStore.setModelSurfacesRemotePolygonAttributeName(

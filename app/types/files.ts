@@ -1,3 +1,5 @@
+import type { GeodeObjectTyped } from "@ogw_front/types/identifiers";
+
 // The name of a file, with its extension and without its directory
 type FileName = string;
 
@@ -16,4 +18,9 @@ type Url = string;
 // A file the user picked for upload, with what the upload dialogs record about it
 type UploadFile = File & { isConfigured?: boolean; displayName?: string; relativePath?: string };
 
-export type { FileExtension, FileName, FilePath, MimeType, UploadFile, Url };
+// A file to import, with the type of geode object it holds
+interface FileToImport extends Readonly<GeodeObjectTyped> {
+  readonly filename: FileName;
+}
+
+export type { FileExtension, FileName, FilePath, FileToImport, MimeType, UploadFile, Url };

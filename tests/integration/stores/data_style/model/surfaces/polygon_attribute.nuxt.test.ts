@@ -53,11 +53,11 @@ describe("model surfaces", () => {
     test(
       "coloring polygon attribute — direct set with full object",
       async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const viewerStore = useViewerStore();
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
-        const surface_viewer_ids = await dataStore.getMeshComponentsViewerIds(id, surfaceIds);
+        const surface_viewer_ids = await dataStore.getMeshComponentsBlockIds(id, surfaceIds);
         const spy = vi.spyOn(viewerStore, "request");
         spy.mockClear();
         const polygon_attribute = {
@@ -80,6 +80,7 @@ describe("model surfaces", () => {
         const schema = model_surfaces_schemas.attribute.polygon.attribute;
         const points = getRGBPointsFromPreset(polygon_attribute.colorMap);
         const params = {
+          viewer_id: "viewer_1",
           id,
           block_ids: surface_viewer_ids,
           name: polygon_attribute.name,
@@ -105,7 +106,7 @@ describe("model surfaces", () => {
     test(
       "coloring polygon attribute — item switching and stored configs restore",
       async () => {
-        const dataStyleStore = useDataStyleStore();
+        const dataStyleStore = useDataStyleStore("viewer_1");
         const dataStore = useDataStore();
         const surfaceIds = assertNonEmpty(await dataStore.getSurfacesGeodeIds(id));
         const surface_id = firstElement(surfaceIds);

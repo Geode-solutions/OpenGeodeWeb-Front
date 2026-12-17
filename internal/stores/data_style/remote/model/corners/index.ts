@@ -2,6 +2,7 @@ import type { CornerId, ModelId } from "@ogw_front/types/identifiers";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { ValidAttributeInput } from "@ogw_internal/stores/data_style/remote/attribute_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { isAttributeValid } from "@ogw_internal/stores/data_style/remote/attribute_valid";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useRemoteModelCornersColor } from "./color";
@@ -30,12 +31,12 @@ type ModelCornersStyleApi = ReturnType<typeof useRemoteModelCornersCommonStyle> 
     setModelCornersRemoteDefaultStyle: (modelId: ModelId) => Promise<void>;
   };
 
-export function useRemoteModelCornersStyle(): ModelCornersStyleApi {
+export function useRemoteModelCornersStyle(viewerId: ViewerId): ModelCornersStyleApi {
   const dataStore = useDataStore();
-  const modelCommonStyle = useRemoteModelCornersCommonStyle();
-  const modelVisibilityStyle = useRemoteModelCornersVisibility();
-  const modelColorStyle = useRemoteModelCornersColor();
-  const modelCornersVertexAttribute = useRemoteModelCornersVertexAttribute();
+  const modelCommonStyle = useRemoteModelCornersCommonStyle(viewerId);
+  const modelVisibilityStyle = useRemoteModelCornersVisibility(viewerId);
+  const modelColorStyle = useRemoteModelCornersColor(viewerId);
+  const modelCornersVertexAttribute = useRemoteModelCornersVertexAttribute(viewerId);
 
   async function applyModelCornersRemoteVisibilityStyle(
     modelId: ModelId,

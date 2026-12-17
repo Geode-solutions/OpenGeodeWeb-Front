@@ -33,15 +33,15 @@ describe("hybrid scene style getters", () => {
 
   beforeEach(async () => {
     useFakeRenderWindow();
-    useHybridViewerScene().clear();
-    await useDataStyleStore().clear();
+    useHybridViewerScene("viewer_1").clear();
+    await useDataStyleStore("viewer_1").clear();
     vi.mocked(entrySourcesOf).mockReset();
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
-    await useHybridViewerScene().addItem(MESH_ID);
+    await useHybridViewerScene("viewer_1").addItem(MESH_ID);
   });
 
   test("a mesh's color is the color its light actor draws", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     scene.setMeshColor(MESH_ID, GREEN);
 
@@ -49,7 +49,7 @@ describe("hybrid scene style getters", () => {
   });
 
   test("a mesh's edges color is the color its light actor draws its edges in", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     scene.setEdgesColor(MESH_ID, BLUE);
 
@@ -57,7 +57,7 @@ describe("hybrid scene style getters", () => {
   });
 
   test("data out of the light view has no light styles", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     expect([
       scene.meshColor(ABSENT_MESH),
@@ -71,7 +71,7 @@ describe("hybrid scene style getters", () => {
   });
 
   test("a data's visibility is the one set on its light actor", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     scene.setVisibility(MESH_ID, false);
 
@@ -79,7 +79,7 @@ describe("hybrid scene style getters", () => {
   });
 
   test("a hidden mesh keeps its light color", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     scene.setMeshColor(MESH_ID, GREEN);
 
     scene.setVisibility(MESH_ID, false);
@@ -88,7 +88,7 @@ describe("hybrid scene style getters", () => {
   });
 
   test("a data's opacity is the one of its light actor", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     scene.setOpacity(MESH_ID, OPACITY);
 
@@ -96,7 +96,7 @@ describe("hybrid scene style getters", () => {
   });
 
   test("a data's point size and line width are the ones of its light actor", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     scene.setPointSize(MESH_ID, POINT_SIZE);
     scene.setLineWidth(MESH_ID, LINE_WIDTH);
@@ -108,7 +108,7 @@ describe("hybrid scene style getters", () => {
   });
 
   test("a mesh's edges visibility is the one of the edges drawn over its light actor", () => {
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     scene.setEdgesVisibility(MESH_ID, true);
 
@@ -118,7 +118,7 @@ describe("hybrid scene style getters", () => {
   test("the background color is the one of the light renderer", () => {
     useFakeRenderWindow().setBackground([0, 0, 1]);
 
-    expect(useHybridViewerScene().backgroundColor()).toStrictEqual({
+    expect(useHybridViewerScene("viewer_1").backgroundColor()).toStrictEqual({
       red: 0,
       green: 0,
       blue: RGB_MAX,

@@ -74,7 +74,7 @@ const BLOCK_RADIUS = Math.hypot(1, 1, Z_SCALE);
 
 describe("lookAt and flipView", () => {
   afterEach(() => {
-    useHybridViewerCore().is_moving.value = false;
+    useHybridViewerCore("viewer_1").is_moving.value = false;
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -83,7 +83,7 @@ describe("lookAt and flipView", () => {
     const request = setupViewer();
     const camera = mountCamera();
 
-    await useHybridViewerCamera().lookAt({
+    await useHybridViewerCamera("viewer_1").lookAt({
       center: CENTER,
       direction: [1, 0, 0],
     });
@@ -107,9 +107,9 @@ describe("lookAt and flipView", () => {
   test("lookAt converts the center, direction and view up to the z-scaled scene", async () => {
     setupViewer();
     const camera = mountCamera();
-    useHybridViewerScene().zScale.value = Z_SCALE;
+    useHybridViewerScene("viewer_1").zScale.value = Z_SCALE;
 
-    await useHybridViewerCamera().lookAt({
+    await useHybridViewerCamera("viewer_1").lookAt({
       center: CENTER,
       direction: [0, 1, 1],
       viewUp: [0, -1, 1],
@@ -133,9 +133,9 @@ describe("lookAt and flipView", () => {
   test("lookAt fits the object and centers on its bounds without a center", async () => {
     setupViewer();
     const camera = mountCamera();
-    useHybridViewerScene().hybridDb[DATA_ID] = entryWithBounds(UNIT_BOUNDS);
+    useHybridViewerScene("viewer_1").hybridDb[DATA_ID] = entryWithBounds(UNIT_BOUNDS);
 
-    await useHybridViewerCamera().lookAt({
+    await useHybridViewerCamera("viewer_1").lookAt({
       direction: [0, 0, 1],
       dataId: DATA_ID,
     });
@@ -147,10 +147,10 @@ describe("lookAt and flipView", () => {
   test("lookAt fits blocks, whose viewer bounds are stretched along z", async () => {
     const request = setupViewer();
     const camera = mountCamera();
-    useHybridViewerScene().zScale.value = Z_SCALE;
-    useHybridViewerScene().hybridDb[DATA_ID] = entryWithBounds(UNIT_BOUNDS);
+    useHybridViewerScene("viewer_1").zScale.value = Z_SCALE;
+    useHybridViewerScene("viewer_1").hybridDb[DATA_ID] = entryWithBounds(UNIT_BOUNDS);
 
-    await useHybridViewerCamera().lookAt({
+    await useHybridViewerCamera("viewer_1").lookAt({
       direction: [0, 0, 1],
       dataId: DATA_ID,
       blockIds: [0],
@@ -159,6 +159,7 @@ describe("lookAt and flipView", () => {
     expect(request).toHaveBeenCalledWith(
       expect.objectContaining({
         schema: viewer_schemas.opengeodeweb_viewer.model.get_blocks_bounds,
+        params: { viewer_id: "viewer_1", id: DATA_ID, block_ids: [0] },
       }),
     );
     expect(vectorGap(camera.getFocalPoint(), BLOCK_CENTER)).toBeCloseTo(0, PRECISION);
@@ -169,9 +170,9 @@ describe("lookAt and flipView", () => {
     setupViewer();
     mountCamera();
 
-    await expect(useHybridViewerCamera().lookAt({ direction: [0, 0, 1] })).rejects.toThrow(
-      "center or a dataId",
-    );
+    await expect(
+      useHybridViewerCamera("viewer_1").lookAt({ direction: [0, 0, 1] }),
+    ).rejects.toThrow("center or a dataId");
   });
 
   test("lookAt throws on an object unknown to the viewer", async () => {
@@ -179,19 +180,21 @@ describe("lookAt and flipView", () => {
     mountCamera();
 
     await expect(
-      useHybridViewerCamera().lookAt({ direction: [0, 0, 1], dataId: DATA_ID }),
+      useHybridViewerCamera("viewer_1").lookAt({ direction: [0, 0, 1], dataId: DATA_ID }),
     ).rejects.toThrow(`No object ${DATA_ID} in the viewer`);
   });
 
   test("focusCameraOnObject frames the blocks with their bounds stretched along z", async () => {
     setupViewer();
     mountCamera();
-    useHybridViewerScene().zScale.value = Z_SCALE;
-    useHybridViewerScene().hybridDb[DATA_ID] = entryWithBounds(UNIT_BOUNDS);
-    const renderer = requireRenderWindow(useHybridViewerCore().genericRenderWindow).getRenderer();
+    useHybridViewerScene("viewer_1").zScale.value = Z_SCALE;
+    useHybridViewerScene("viewer_1").hybridDb[DATA_ID] = entryWithBounds(UNIT_BOUNDS);
+    const renderer = requireRenderWindow(
+      useHybridViewerCore("viewer_1").genericRenderWindow,
+    ).getRenderer();
     const resetCamera = vi.spyOn(renderer, "resetCamera");
 
-    await useHybridViewerCamera().focusCameraOnObject(DATA_ID, [0]);
+    await useHybridViewerCamera("viewer_1").focusCameraOnObject(DATA_ID, [0]);
 
     expect(resetCamera).toHaveBeenCalledWith(BLOCK_SCENE_BOUNDS);
   });
@@ -200,7 +203,7 @@ describe("lookAt and flipView", () => {
     setupViewer();
     const camera = mountCamera([1, 2, 3 + DISTANCE], CENTER, [0, 1, 0]);
 
-    useHybridViewerCamera().flipView();
+    useHybridViewerCamera("viewer_1").flipView();
 
     expect(vectorGap(camera.getFocalPoint(), CENTER)).toBeCloseTo(0, PRECISION);
 
@@ -213,9 +216,9 @@ describe("lookAt and flipView", () => {
   test("flipView does nothing while the camera is moving", () => {
     setupViewer();
     const camera = mountCamera([1, 2, 3 + DISTANCE], CENTER, [0, 1, 0]);
-    useHybridViewerCore().is_moving.value = true;
+    useHybridViewerCore("viewer_1").is_moving.value = true;
 
-    useHybridViewerCamera().flipView();
+    useHybridViewerCamera("viewer_1").flipView();
 
     expect(camera.getPosition()).toStrictEqual([1, 2, 3 + DISTANCE]);
     expect(camera.getFocalPoint()).toStrictEqual(CENTER);
@@ -227,11 +230,11 @@ describe("lookAt and flipView", () => {
     const viewUp: Vector3 = [0, 1, 0];
     const camera = mountCamera(start, CENTER, viewUp);
 
-    useHybridViewerCamera().flipView();
+    useHybridViewerCamera("viewer_1").flipView();
 
-    expect(useHybridViewerCore().is_moving.value).toBe(false);
+    expect(useHybridViewerCore("viewer_1").is_moving.value).toBe(false);
 
-    useHybridViewerCamera().flipView();
+    useHybridViewerCamera("viewer_1").flipView();
 
     expect(vectorGap(camera.getPosition(), start)).toBeCloseTo(0, PRECISION);
     expect(vectorGap(camera.getFocalPoint(), CENTER)).toBeCloseTo(0, PRECISION);
@@ -239,7 +242,7 @@ describe("lookAt and flipView", () => {
   });
 
   test("the hybrid viewer store exposes lookAt and flipView", () => {
-    const store = useHybridViewerStore();
+    const store = useHybridViewerStore("viewer_1");
 
     expect(store.lookAt).toBeTypeOf("function");
     expect(store.flipView).toBeTypeOf("function");

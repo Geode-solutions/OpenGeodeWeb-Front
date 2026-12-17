@@ -23,60 +23,68 @@ describe("light mesh element getters", () => {
   setupActivePinia();
 
   beforeEach(async () => {
-    await useDataStyleStore().clear();
+    await useDataStyleStore("viewer_1").clear();
   });
 
   test("the light cells color is the one of the mesh's light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "meshColor").mockReturnValue(RED_RGB);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "meshColor").mockReturnValue(RED_RGB);
 
-    expect(useLightMeshCellsColor().meshCellsLightColor(MESH)).toStrictEqual(RED_RGB);
+    expect(useLightMeshCellsColor("viewer_1").meshCellsLightColor(MESH)).toStrictEqual(RED_RGB);
   });
 
   test("the light cells opacity is the one of the mesh's light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "opacity").mockReturnValue(OPACITY);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "opacity").mockReturnValue(OPACITY);
 
-    expect(useLightMeshCellsOpacity().meshCellsLightOpacity(MESH)).toBe(OPACITY);
+    expect(useLightMeshCellsOpacity("viewer_1").meshCellsLightOpacity(MESH)).toBe(OPACITY);
   });
 
   test("the light cells visibility is the one of the mesh's light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "visibility").mockReturnValue(false);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "visibility").mockReturnValue(false);
 
-    expect(useLightMeshCellsVisibility().meshCellsLightVisibility(MESH)).toBe(false);
+    expect(useLightMeshCellsVisibility("viewer_1").meshCellsLightVisibility(MESH)).toBe(false);
   });
 
   test("the light polygons color is the one of the mesh's light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "meshColor").mockReturnValue(RED_RGB);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "meshColor").mockReturnValue(RED_RGB);
 
-    expect(useLightMeshPolygonsColor().meshPolygonsLightColor(MESH)).toStrictEqual(RED_RGB);
+    expect(useLightMeshPolygonsColor("viewer_1").meshPolygonsLightColor(MESH)).toStrictEqual(
+      RED_RGB,
+    );
   });
 
   test("the light polygons opacity is the one of the mesh's light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "opacity").mockReturnValue(OPACITY);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "opacity").mockReturnValue(OPACITY);
 
-    expect(useLightMeshPolygonsOpacity().meshPolygonsLightOpacity(MESH)).toBe(OPACITY);
+    expect(useLightMeshPolygonsOpacity("viewer_1").meshPolygonsLightOpacity(MESH)).toBe(OPACITY);
   });
 
   test("the light polygons visibility is the one of the mesh's light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "visibility").mockReturnValue(false);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "visibility").mockReturnValue(false);
 
-    expect(useLightMeshPolygonsVisibility().meshPolygonsLightVisibility(MESH)).toBe(false);
+    expect(useLightMeshPolygonsVisibility("viewer_1").meshPolygonsLightVisibility(MESH)).toBe(
+      false,
+    );
   });
 
   test("the light polyhedra color is the one of the mesh's light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "meshColor").mockReturnValue(RED_RGB);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "meshColor").mockReturnValue(RED_RGB);
 
-    expect(useLightMeshPolyhedraColor().meshPolyhedraLightColor(MESH)).toStrictEqual(RED_RGB);
+    expect(useLightMeshPolyhedraColor("viewer_1").meshPolyhedraLightColor(MESH)).toStrictEqual(
+      RED_RGB,
+    );
   });
 
   test("the light polyhedra opacity is the one of the mesh's light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "opacity").mockReturnValue(OPACITY);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "opacity").mockReturnValue(OPACITY);
 
-    expect(useLightMeshPolyhedraOpacity().meshPolyhedraLightOpacity(MESH)).toBe(OPACITY);
+    expect(useLightMeshPolyhedraOpacity("viewer_1").meshPolyhedraLightOpacity(MESH)).toBe(OPACITY);
   });
 
   test("the light polyhedra visibility is the one of the mesh's light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "visibility").mockReturnValue(false);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "visibility").mockReturnValue(false);
 
-    expect(useLightMeshPolyhedraVisibility().meshPolyhedraLightVisibility(MESH)).toBe(false);
+    expect(useLightMeshPolyhedraVisibility("viewer_1").meshPolyhedraLightVisibility(MESH)).toBe(
+      false,
+    );
   });
 });
