@@ -5,6 +5,7 @@ import type {
   ReadonlyMaybeRefOrGetter,
 } from "./virtual_tree";
 import type { Pixels } from "@ogw_front/types/ui";
+import type { TreeNodeId } from "@ogw_front/types/identifiers";
 import type { TreeRowIndex } from "@ogw_front/types/tree";
 
 interface TreeScrollProps {
@@ -32,7 +33,7 @@ interface UseTreeScrollReturn {
   stickyHeader: ComputedRef<ReadonlyDisplayItem | undefined>;
   handleScroll: (event: ScrollEventLike) => void;
   scrollToIndex: (index: TreeRowIndex) => void;
-  scrollToNewIndex: (index: TreeRowIndex) => void;
+  scrollToRow: (id: TreeNodeId) => void;
   getScrollInfo: () => ScrollInfo;
 }
 
@@ -133,8 +134,10 @@ export function useTreeScroll(
     }
   }
 
+  // Does nothing for a row that is not displayed, in a folded group or filtered out.
   // For a row just added: the virtual scroll makes room for it before it scrolls, which scrollToIndex does not
-  function scrollToNewIndex(index: TreeRowIndex): void {
+  function scrollToRow(id: TreeNodeId): void {
+    const index = displayItems.value.findIndex((rowItem) => rowItem.id === id);
     const container = virtualScrollRef.value?.$el;
     if (index === -1 || container === undefined) {
       return;
@@ -165,7 +168,7 @@ export function useTreeScroll(
     stickyHeader,
     handleScroll,
     scrollToIndex,
-    scrollToNewIndex,
+    scrollToRow,
     getScrollInfo,
   };
 }

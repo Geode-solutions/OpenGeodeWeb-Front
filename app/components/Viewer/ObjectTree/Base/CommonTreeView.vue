@@ -3,7 +3,6 @@ import { type DisplayItem, type EmitFn, useVirtualTree } from "@ogw_front/compos
 import type { LinkedTreeRow, TreeRowHoverPayload } from "@ogw_front/types/props/viewer/object_tree";
 import type { Pixels } from "@ogw_front/types/ui";
 import StickyHeader from "@ogw_front/components/Viewer/ObjectTree/Base/StickyHeader.vue";
-import type { TreeNodeId } from "@ogw_front/types/identifiers";
 import TreeRow from "@ogw_front/components/Viewer/ObjectTree/Base/TreeRow.vue";
 import type { TreeRowIndex } from "@ogw_front/types/tree";
 import type { VirtualTreeProps } from "@ogw_front/composables/virtual_tree_types";
@@ -79,19 +78,13 @@ const {
   emit as EmitFn,
 );
 
-const {
-  virtualScrollRef,
-  stickyHeader,
-  handleScroll,
-  scrollToIndex,
-  scrollToNewIndex,
-  getScrollInfo,
-} = useTreeScroll(
-  computed(() => ({ scrollTop })),
-  emit as EmitFn,
-  displayItems,
-  actualItemProps,
-);
+const { virtualScrollRef, stickyHeader, handleScroll, scrollToIndex, scrollToRow, getScrollInfo } =
+  useTreeScroll(
+    computed(() => ({ scrollTop })),
+    emit as EmitFn,
+    displayItems,
+    actualItemProps,
+  );
 
 const focusedIndex = ref<TreeRowIndex>(-1);
 const lastActiveIndex = ref<TreeRowIndex>(-1);
@@ -211,10 +204,6 @@ function handleMouseLeave(item: DisplayItem): void {
   }
 }
 
-// Does nothing for a row that is not displayed, in a folded group or filtered out
-function scrollToRow(id: TreeNodeId): void {
-  scrollToNewIndex(displayItems.value.findIndex((rowItem) => rowItem.id === id));
-}
 defineExpose({ scrollToRow });
 
 const { handleKeyDown } = useTreeKeyboardNav(
