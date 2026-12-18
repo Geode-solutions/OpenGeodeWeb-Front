@@ -45,8 +45,11 @@ describe("applyCrsPoints()", () => {
   test("shows the points of a CRS of any dimension, on the axes of the scene", () => {
     const polydata = partPolydata("crs");
     applyCrsPoints(polydata, { name: "position_3D", dimension: 3 });
+
     expect(pointsOf(polydata)).toBe(TRAJECTORY);
+
     applyCrsPoints(polydata, { name: "map", dimension: 2 });
+
     expect(pointsOf(polydata)).toBe("5 6 0 7 8 0");
   });
 
@@ -54,6 +57,7 @@ describe("applyCrsPoints()", () => {
     const polydata = partPolydata("native");
     applyCrsPoints(polydata, { name: "position_3D", dimension: 3 });
     applyCrsPoints(polydata, { name: "points", dimension: 1 });
+
     expect(pointsOf(polydata)).toBe(NATIVE_POINTS);
   });
 });
