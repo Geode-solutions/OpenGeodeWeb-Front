@@ -3,6 +3,7 @@ import type { PartId } from "./vtk_types";
 import { base64ToArrayBuffer } from "./base64";
 import type vtkPolyData from "@kitware/vtk.js/Common/DataModel/PolyData";
 import { newInstance as vtkXMLPolyDataReader } from "@kitware/vtk.js/IO/XML/XMLPolyDataReader";
+import { withoutStringArrays } from "./string_arrays";
 
 interface CachedPolydata {
   source: LightViewable;
@@ -21,7 +22,7 @@ const collected = new FinalizationRegistry<PartId>((partId) => {
 
 function parsePolydata(lightViewable: LightViewable): vtkPolyData {
   const reader = vtkXMLPolyDataReader();
-  reader.parseAsArrayBuffer(base64ToArrayBuffer(lightViewable));
+  reader.parseAsArrayBuffer(withoutStringArrays(base64ToArrayBuffer(lightViewable)));
   // oxlint-disable-next-line no-unsafe-type-assertion -- vtk.js's algorithm interface types getOutputData as `any`; this reader always produces polydata.
   const polydata = reader.getOutputData(0) as unknown as vtkPolyData;
   return polydata;
