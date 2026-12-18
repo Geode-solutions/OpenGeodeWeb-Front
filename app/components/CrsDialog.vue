@@ -7,13 +7,12 @@ import {
   useImplausibleWarning,
   useOpenCrsAlignment,
 } from "@ogw_front/composables/crs_assign";
-import { type CrsEntry, formatCrs, formatCrsCode } from "@ogw_front/utils/crs";
+import { type CrsEntry, formatCrs, formatCrsCode, hasOnly1dCrs } from "@ogw_front/utils/crs";
 import { type CrsItem, useDataStore } from "@ogw_front/stores/data";
 import CrsList from "@ogw_front/components/CrsList.vue";
 import CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { hasOnly1dCrs } from "@ogw_front/utils/crs_display";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrs } from "@ogw_front/composables/crs";
 import { useCrsLinkCandidates } from "@ogw_front/composables/crs_link";
@@ -248,6 +247,7 @@ async function startAlignment(): Promise<void> {
           v-if="show && itemId !== undefined"
           :key="itemId"
           :item-id="itemId"
+          :displayed-crs="item?.displayed_crs"
           @activated="fetchCurrentCrs"
         />
       </div>

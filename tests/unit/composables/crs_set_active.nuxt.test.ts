@@ -42,6 +42,7 @@ vi.mock(import("@ogw_front/utils/reload_object"), () => ({
 const well: DataItem = { ...item, name: "Well", geode_object_type: "Well" };
 const LAMBERT_DEFAULT = { name: "EPSG:2154", dimension: 3 };
 const MEASURED_DEPTHS = { name: "points", dimension: 1 };
+const TRAJECTORY = { name: "position_3D", dimension: 3 };
 
 describe("useCrs setActiveCrs", () => {
   let request: CrsStubs["request"] = vi.fn<BackRequest>();
@@ -56,7 +57,8 @@ describe("useCrs setActiveCrs", () => {
   });
 
   test("any dimension is shown without reloading the data", async () => {
-    request.mockResolvedValue({ default_crs: MEASURED_DEPTHS });
+    // The default CRS keeps its rule: the data can still be georeferenced
+    request.mockResolvedValue({ default_crs: TRAJECTORY });
     const setProjectCrs = vi.spyOn(useCrsStore(), "setProjectCrs");
 
     await useCrs().setActiveCrs(well.data_id, 1, "points");
@@ -65,7 +67,8 @@ describe("useCrs setActiveCrs", () => {
       { id: "item-1", dimension: 1, crs_name: "points" },
     ]);
     expect(vi.mocked(useDataStore().updateItem).mock.calls).toStrictEqual([
-      ["item-1", { default_crs: MEASURED_DEPTHS }],
+      ["item-1", { default_crs: TRAJECTORY }],
+      ["item-1", { displayed_crs: MEASURED_DEPTHS }],
     ]);
     expect(vi.mocked(useViewerStore().request).mock.calls[0]?.[0]).toMatchObject({
       schema: viewer_schemas.opengeodeweb_viewer.generic.display_crs,
@@ -88,7 +91,11 @@ describe("useCrs setActiveCrs", () => {
 
     await useCrs().assignCrs(well, LAMBERT);
 
-    expect(updateItem).toHaveBeenCalledWith(well.data_id, { default_crs: LAMBERT_DEFAULT });
+    // Shown in the georeferenced CRS again
+    expect(updateItem).toHaveBeenCalledWith(well.data_id, {
+      default_crs: LAMBERT_DEFAULT,
+      displayed_crs: undefined,
+    });
     expect(reloadObject).toHaveBeenCalledExactlyOnceWith(well.data_id, { rebuildActor: true });
     expect(updateItem).toHaveBeenLastCalledWith(well.data_id, { crs: LAMBERT });
   });

@@ -9,8 +9,10 @@ import { useCrsStore } from "@ogw_front/stores/crs";
 
 interface Props {
   itemId: DataId;
+  // The CRS chosen to show the data in, when not its default one
+  displayedCrs?: DefaultCRS;
 }
-const { itemId } = defineProps<Props>();
+const { itemId, displayedCrs = undefined } = defineProps<Props>();
 
 interface Emits {
   activated: [];
@@ -64,9 +66,11 @@ const mismatch = computed(() => {
   return formatCrsCode(project);
 });
 
-// Each dimension has its active CRS: the default one is the one drawn in the scene, any can be
-function isDefault(entry: CrsListEntry): boolean {
-  return entry.name === defaultCrs.value?.name && entry.dimension === defaultCrs.value.dimension;
+// Each dimension has its active CRS: the one drawn in the scene is the chosen one, else the default one
+const shownCrs = computed(() => displayedCrs ?? defaultCrs.value);
+
+function isDisplayed(entry: CrsListEntry): boolean {
+  return entry.name === shownCrs.value?.name && entry.dimension === shownCrs.value.dimension;
 }
 
 function describeCrs(entry: CrsListEntry): string {
@@ -143,13 +147,13 @@ onMounted(fetchList);
           <span
             class="text-medium-emphasis text-truncate"
             :title="describeCrs(entry)"
-            :data-testid="isDefault(entry) ? 'crsCurrentValue' : undefined"
+            :data-testid="isDisplayed(entry) ? 'crsCurrentValue' : undefined"
           >
             {{ describeCrs(entry) }}
           </span>
           <v-spacer />
           <v-chip
-            v-if="isDefault(entry)"
+            v-if="isDisplayed(entry)"
             :data-testid="`crsActive-${entry.dimension}-${entry.name}`"
             size="small"
             color="primary"

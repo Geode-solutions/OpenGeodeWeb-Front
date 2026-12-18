@@ -182,11 +182,22 @@ describe("project crs", () => {
           created_at: "4",
           default_crs: { name: "points", dimension: 1 },
         },
+        // Shown in its 1D CRS, it can still be georeferenced
+        {
+          data_id: "wellShown1D",
+          created_at: "5",
+          crs: UTM,
+          ...shown3D,
+          displayed_crs: { name: "points", dimension: 1 },
+        },
       ]),
     );
     const crsStore = useCrsStore();
 
-    expect([...crsStore.mismatchedCrs.entries()]).toStrictEqual([["wellOther", UTM]]);
+    expect([...crsStore.mismatchedCrs.entries()]).toStrictEqual([
+      ["wellOther", UTM],
+      ["wellShown1D", UTM],
+    ]);
   });
 
   test("is exported and imported with the project", () => {

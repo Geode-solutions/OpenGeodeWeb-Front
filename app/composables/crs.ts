@@ -3,17 +3,16 @@ import {
   type PlausibleEntry,
   storeAssigned,
 } from "@ogw_front/composables/crs_assign";
+import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { displayCrs, refresh, refreshLinked } from "@ogw_front/composables/crs_refresh";
 import { formatCrsCode, sameCrs } from "@ogw_front/utils/crs";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { Coordinate } from "@ogw_front/types/geometry";
-import type { DataItem } from "@ogw_front/stores/data";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
-
-type DataItemId = DataItem["data_id"];
 
 interface CrsPoint {
   x: Coordinate;
@@ -54,7 +53,7 @@ interface UseCrsReturn {
   ) => Promise<void>;
   alignCrs: (item: DataItem, crs: CRS, alignment: Alignment) => Promise<void>;
   changeProjectCrs: (crs: CRS) => Promise<void>;
-  setActiveCrs: (dataId: DataItemId, dimension: number, crsName: string) => Promise<void>;
+  setActiveCrs: (dataId: DataId, dimension: number, crsName: string) => Promise<void>;
   followProject: (entries: PlausibleEntry[], project?: CRS) => Promise<void>;
 }
 
@@ -122,12 +121,14 @@ async function alignCrs(
 
 // The activated CRS of any dimension is the one the data is shown in, kept with the project.
 // The project CRS is left as it is: they may differ
-async function setActiveCrs(dataId: DataItemId, dimension: number, crsName: string): Promise<void> {
+async function setActiveCrs(dataId: DataId, dimension: number, crsName: string): Promise<void> {
   const response = await useBackStore().request({
     schema: back_schemas.opengeodeweb_back.crs.set_active,
     params: { id: dataId, dimension, crs_name: crsName },
   });
-  await displayCrs(dataId, response.default_crs);
+  // Activating a 3D or 2D CRS may change the default one, which tells whether it can be georeferenced
+  await useDataStore().updateItem(dataId, { default_crs: response.default_crs });
+  await displayCrs(dataId, { name: crsName, dimension });
 }
 
 // One request moves every georeferenced data, from its own CRS: all or nothing.

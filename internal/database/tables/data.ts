@@ -14,8 +14,10 @@ interface DataItem extends DataIdentified, GeodeIdentified, GeodeObjectTyped, Vi
   created_at: CreationDate;
   is_viewable?: boolean;
   crs?: CRS;
-  // The CRS the data is shown in: its 3D one, else its 2D one, else its 1D one
+  // Its active 3D CRS, else its 2D one, else its 1D one: a 1D one tells it cannot be georeferenced
   default_crs?: DefaultCRS;
+  // The CRS chosen to show it in, kept with the project: else it is shown in its default CRS
+  displayed_crs?: DefaultCRS;
 }
 
 const dataTable: TableDefinition = {

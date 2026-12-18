@@ -12,6 +12,7 @@ import type { ModelComponentType } from "@ogw_front/types/model";
 import type { PartId } from "./vtk_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { displayedCrs } from "@ogw_front/utils/crs";
 import { entryStyler } from "./entry_styler";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { useBackStore } from "@ogw_front/stores/back";
@@ -167,8 +168,9 @@ async function entrySourcesOf(viewerId: ViewerId, dataId: DataId): Promise<Entry
     componentTypesOf(dataId, isModelItem),
   ]);
   const sources: EntrySources = { lightViewables, hidden, isModel: isModelItem, types };
-  if (dataItem.default_crs !== undefined) {
-    sources.displayedCrs = dataItem.default_crs;
+  const shown = displayedCrs(dataItem);
+  if (shown !== undefined) {
+    sources.displayedCrs = shown;
   }
   return sources;
 }

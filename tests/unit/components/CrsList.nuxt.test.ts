@@ -7,6 +7,7 @@ import { LAMBERT, UTM } from "@ogw_tests/unit/helpers/crs";
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CrsList from "@ogw_front/components/CrsList.vue";
 import type { DataItem } from "@ogw_front/stores/data";
+import type { DefaultCRS } from "@geode/opengeodeweb-back/schema_types";
 import { WELL_LIST_RESPONSE } from "@ogw_tests/unit/helpers/crs_dialog";
 import { clickTestId } from "@ogw_tests/unit/helpers/dom";
 import { mockItem } from "@ogw_tests/unit/helpers/crs_dialog_mocks";
@@ -27,10 +28,10 @@ vi.mock(import("@ogw_front/composables/crs") as Promise<unknown>, () => ({
 const well: DataItem = { ...mockItem, name: "Well" };
 const LIST_REQUEST_COUNT = 2;
 
-function mountList(): ReturnType<typeof mount> {
+function mountList(displayedCrs?: DefaultCRS): ReturnType<typeof mount> {
   return mount(CrsList, {
     global: { plugins: [vuetify] },
-    props: { itemId: well.data_id },
+    props: { itemId: well.data_id, displayedCrs },
     attachTo: document.body,
   });
 }
@@ -97,6 +98,16 @@ describe("crs list component", () => {
     await flushPromises();
 
     expect(setActiveCrs).toHaveBeenCalledWith(well.data_id, 1, "points");
+
+    wrapper.unmount();
+  });
+
+  test("marks the crs chosen to show the data rather than its default one", async () => {
+    const wrapper = mountList({ name: "points", dimension: 1 });
+    await flushPromises();
+
+    expect(wrapper.find('[data-testid="crsActive-1-points"]').text()).toBe("Displayed");
+    expect(testIdExists("crsDisplay-3-position_3D")).toBe(true);
 
     wrapper.unmount();
   });
