@@ -166,11 +166,13 @@ describe("useDataStore - collections", () => {
         { data_id: "flagged", geode_object_type: "BRep", is_viewable: false },
         { data_id: "brep", geode_object_type: "BRep" },
         { data_id: "stack", geode_object_type: "HorizonStack3D" },
+        { data_id: "problem", geode_object_type: "PhysicalProblem" },
       ]);
 
       expect(dataStore.isViewable("flagged")).toBe(false);
       expect(dataStore.isViewable("brep")).toBe(true);
       expect(dataStore.isViewable("stack")).toBe(false);
+      expect(dataStore.isViewable("problem")).toBe(false);
     });
 
     test("a missing data is not viewable", () => {

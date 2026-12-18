@@ -29,6 +29,7 @@ import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_type
 import ObjectTreeControls from "@ogw_front/components/Viewer/ObjectTree/Base/Controls.vue";
 import ObjectTreeItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { isOpenableObjectType } from "@ogw_front/utils/openable_objects";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
@@ -319,7 +320,7 @@ function expandAll(): void {
       </template>
 
       <template #append="{ item }">
-        <template v-if="item.geode_object_type !== 'HorizonStack3D' && !item.loading">
+        <template v-if="!isOpenableObjectType(item.geode_object_type) && !item.loading">
           <v-btn
             v-if="item.viewer_object_type"
             data-testid="focusObjectButton"

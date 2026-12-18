@@ -5,6 +5,7 @@ import type {
   SelectionConfig,
   TreeItem,
 } from "@ogw_front/composables/virtual_tree";
+import { openObject, openableObjectIcon } from "@ogw_front/utils/openable_objects";
 import type { Count } from "@ogw_front/types/ui";
 
 interface Props {
@@ -29,12 +30,10 @@ const emit = defineEmits<Emits>();
 
 const INDENT_STEP = 10;
 
-function triggerHorizonStackModal(rawItem: unknown): void {
-  globalThis.dispatchEvent(new CustomEvent("open-horizon-stack-modal", { detail: rawItem }));
-}
-const isHorizonStack = computed<boolean>(() => item.raw.geode_object_type === "HorizonStack3D");
-// A horizon stack row opens its modal instead of toggling a visibility
-const showEyeButton = computed<boolean>(() => !isHorizonStack.value && isRowViewable(item));
+// An object the viewer does not show (a horizon stack, a physical problem) is opened by its row
+const openIcon = computed<string | undefined>(() => openableObjectIcon(item.raw.geode_object_type));
+const isOpenable = computed<boolean>(() => openIcon.value !== undefined);
+const showEyeButton = computed<boolean>(() => !isOpenable.value && isRowViewable(item));
 
 function isLoading(child: unknown): boolean {
   return (
@@ -60,14 +59,14 @@ const showGroupSpinner = computed<boolean>(
 );
 
 function handleRowClick(event: MouseEvent): void {
-  if (isHorizonStack.value) {
+  if (isOpenable.value) {
     if (!item.isLeaf) {
       return;
     }
 
     event.stopPropagation();
     event.preventDefault();
-    triggerHorizonStackModal(item.raw);
+    openObject(item.raw);
   }
 }
 </script>
@@ -99,13 +98,14 @@ function handleRowClick(event: MouseEvent): void {
           <v-progress-circular indeterminate size="14" width="2" color="primary" />
         </div>
         <v-btn
-          v-else-if="isHorizonStack && item.isLeaf"
-          icon="ph-stack"
+          v-else-if="isOpenable && item.isLeaf"
+          data-testid="openObjectButton"
+          :icon="openIcon"
           variant="text"
           density="compact"
           class="flex-shrink-0"
           style="z-index: 4"
-          @click.stop="triggerHorizonStackModal(item.raw)"
+          @click.stop="openObject(item.raw)"
           @mousedown.stop
         />
         <v-btn
