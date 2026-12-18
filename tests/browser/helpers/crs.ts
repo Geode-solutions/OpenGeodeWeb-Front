@@ -100,6 +100,8 @@ async function openCrsFromFeedback(window: Page, text: string): Promise<void> {
 
 // Data without crs: only the crs fitting its coordinates are listed, unless all are asked
 async function showAllCrs(window: Page): Promise<void> {
+  // The switch only appears once the crs list is loaded
+  await expect(window.locator(".v-data-table-progress")).toHaveCount(0);
   const showAll = window.getByTestId("crsShowAll");
   if ((await showAll.count()) > 0) {
     await showAll.locator("input").check();
