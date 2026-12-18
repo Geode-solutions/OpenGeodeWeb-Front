@@ -11,11 +11,13 @@ import {
   joinLink,
   leaveLinks,
 } from "@ogw_internal/stores/viewers/links";
+import type { SnapshotVersion } from "@ogw_front/utils/project_file/types";
 import { assertViewer } from "@ogw_internal/stores/viewers/viewer_lifecycle";
 // Third party imports
 import { computed, ref } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { defineStore } from "pinia";
+import { migrations } from "@ogw_internal/stores/viewers/migrations";
 import { useCameraPropagation } from "@ogw_internal/stores/viewers/camera_link";
 import { useImportState } from "@ogw_internal/stores/viewers/import_state";
 import { useViewersActions } from "@ogw_internal/stores/viewers/viewers_actions";
@@ -24,6 +26,7 @@ import { viewerSyncColor } from "@ogw_internal/stores/viewers/sync_colors";
 
 // The only place that adds data to viewers: an imported data shows in every viewer
 export const useViewersStore = defineStore("viewers", () => {
+  const snapshotVersion: SnapshotVersion = 1;
   const viewers = ref<ViewerRecord[]>([]);
   const contents = ref<Record<ViewerId, DataId[]>>({});
   const links = ref<ViewerLink[]>([]);
@@ -108,6 +111,8 @@ export const useViewersStore = defineStore("viewers", () => {
     propagateCamera,
     exportStores,
     importStores,
+    snapshotVersion,
+    migrations,
     closeEveryViewer,
     resetViewers,
     clear,

@@ -216,20 +216,6 @@ describe("project crs", () => {
     expect(crsStore.projectCrs).toStrictEqual(UTM);
   });
 
-  test("a project saved without it takes the crs of its oldest georeferenced data", () => {
-    setDataItems(
-      mockAs<DataItem[]>([
-        { data_id: "b", created_at: "2", crs: UTM },
-        { data_id: "a", created_at: "1", crs: LAMBERT },
-      ]),
-    );
-    const crsStore = useCrsStore();
-    crsStore.reset();
-    crsStore.importStores(undefined);
-
-    expect(crsStore.projectCrs).toStrictEqual(LAMBERT);
-  });
-
   test("forwards a project crs edit request until it is cleared", () => {
     setDataItems([]);
     const crsStore = useCrsStore();

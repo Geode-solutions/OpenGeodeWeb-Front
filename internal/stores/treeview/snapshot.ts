@@ -6,17 +6,6 @@ import { PANEL_WIDTH, defaultOpenedViews, withModelTreeColors } from "./state";
 import type { ReadonlyTreeviewSnapshot, TreeviewState } from "./types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 
-function snapshotSelectionIds(
-  snapshot: ReadonlyTreeviewSnapshot | undefined,
-): DataId[] | undefined {
-  if (snapshot?.selectionIds) {
-    return [...snapshot.selectionIds];
-  }
-  return snapshot?.selection?.map((selectionItem: DataId | { id: DataId }) =>
-    typeof selectionItem === "string" ? selectionItem : selectionItem.id,
-  );
-}
-
 function snapshotOpenedViews(snapshot: ReadonlyTreeviewSnapshot | undefined): OpenedView[] {
   if (!snapshot?.opened_views) {
     return defaultOpenedViews();
@@ -48,7 +37,7 @@ function useTreeviewSnapshot(state: TreeviewState): {
     state.panelWidth.value = snapshot?.panelWidth ?? PANEL_WIDTH;
     state.additionalPanelWidth.value = snapshot?.additionalPanelWidth ?? PANEL_WIDTH;
     state.rowHeights.value = [...(snapshot?.rowHeights ?? [])];
-    state.pendingSelectionIds.value = snapshotSelectionIds(snapshot);
+    state.pendingSelectionIds.value = snapshot?.selectionIds && [...snapshot.selectionIds];
   }
 
   function exportStores(): Omit<TreeviewConfigRecord, "viewer_id"> {

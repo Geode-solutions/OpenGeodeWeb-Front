@@ -1,4 +1,3 @@
-import { type LegacyDataId, fromLegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import type {
   ModelComponentStyle,
   ModelComponentTypeStyle,
@@ -19,15 +18,15 @@ import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { defineViewerStore } from "@ogw_internal/stores/viewers/viewer_scope";
 import { forViewerType } from "@ogw_internal/stores/data_style/viewer_type";
 import { getDefaultStyle } from "@ogw_front/utils/default_styles";
+import { migrations } from "@ogw_internal/stores/data_style/migrations";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyles } from "@ogw_internal/stores/data_style/styles";
 
 interface DataStyleSnapshot {
-  // Projects saved before data_id existed hold their styles with an `id`
-  readonly styles: Record<DataId, LegacyDataId<ObjectStyle> | ObjectStyle>;
+  readonly styles: Record<DataId, ObjectStyle>;
   readonly componentStyles: Record<string, ModelComponentStyle>;
-  // Projects saved before the styles by component type (2026-04) have none
-  readonly modelComponentTypeStyles?: Record<string, ModelComponentTypeStyle>;
+  readonly modelComponentTypeStyles: Record<string, ModelComponentTypeStyle>;
+  // Without one, the project takes the scene style of the user who opens it
   readonly sceneStyle?: ViewerStyle;
 }
 
@@ -144,18 +143,12 @@ function setupDataStyleStore(viewerId: ViewerId): DataStyleStoreSetup {
     // The snapshot of another viewer holds its reactive styles, which IndexedDB cannot clone
     const stylesSnapshot = toRaw(snapshot.styles);
     const componentStylesSnapshot = toRaw(snapshot.componentStyles);
-    const modelComponentTypeStylesSnapshot = toRaw(snapshot.modelComponentTypeStyles ?? {});
+    const modelComponentTypeStylesSnapshot = toRaw(snapshot.modelComponentTypeStyles);
 
-    const styles = Object.entries(stylesSnapshot).map(
-      // oxlint-disable-next-line prefer-readonly-parameter-types -- same external ObjectStyle limitation as above.
-      ([dataId, style]: readonly [DataId, LegacyDataId<ObjectStyle> | ObjectStyle]) =>
-        structuredClone({
-          ...fromLegacyDataId<ObjectStyle>(style),
-          data_id: dataId,
-          viewer_id: viewerId,
-        }),
-    );
     // The rows are written under this viewer, whichever viewer the snapshot comes from
+    const styles = Object.values(stylesSnapshot).map((style) =>
+      structuredClone({ ...style, viewer_id: viewerId }),
+    );
     const componentStyles = Object.values(componentStylesSnapshot).map((style) =>
       structuredClone({ ...style, viewer_id: viewerId }),
     );
@@ -215,7 +208,10 @@ function setupDataStyleStore(viewerId: ViewerId): DataStyleStoreSetup {
 }
 
 // Each viewer has its own store: the same data can be styled differently in two viewers
-const { use: useDataStyleStore } = defineViewerStore("dataStyle", setupDataStyleStore);
+const { use: useDataStyleStore } = defineViewerStore("dataStyle", setupDataStyleStore, {
+  snapshotVersion: 1,
+  migrations,
+});
 
 export { useDataStyleStore };
 export type { DataStyleSnapshot };
