@@ -118,14 +118,19 @@ async function loadRunningExtensions(
 ): Promise<RegisteredExtension[]> {
   // The server runs every extension again after an import: those already loaded are kept as is
   for (const { id, message } of failedExtensions) {
-    if (appStore.getExtension(id) === undefined) {
+    if (appStore.isExtensionLoading(id)) {
+      consola.warn("[ExtensionManager] Ignoring server failure of loading extension:", id, message);
+    } else if (appStore.getExtension(id) === undefined) {
       recordFailedExtension(appStore, id, message);
     } else {
       // For example Windows refuses to overwrite the backend executable of a running extension
       consola.warn("[ExtensionManager] Ignoring server failure of loaded extension:", id, message);
     }
   }
-  const toLoad = extensionsArray.filter(({ id }) => appStore.getExtension(id) === undefined);
+  // One still loading, past its timeout, is settled by that load
+  const toLoad = extensionsArray.filter(
+    ({ id }) => appStore.getExtension(id) === undefined && !appStore.isExtensionLoading(id),
+  );
   const results = await Promise.allSettled(
     toLoad.map(async (extension) => {
       try {

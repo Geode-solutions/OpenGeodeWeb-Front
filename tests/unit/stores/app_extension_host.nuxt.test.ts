@@ -146,6 +146,42 @@ describe("app store extension host", () => {
     expect(createRuntime).not.toHaveBeenCalled();
   });
 
+  test("refuses an extension that is still loading", async () => {
+    const { host, createRuntime } = fakeHost(API_VERSION);
+    const appStore = useAppStore();
+    appStore.setExtensionHost(host);
+    const url = extensionModuleUrl({ id: "good", apiVersion: API_VERSION });
+
+    const firstLoad = appStore.loadExtension(url, context("good"));
+
+    expect(appStore.isExtensionLoading("good")).toBe(true);
+    await expect(appStore.loadExtension(url, context("good"))).rejects.toThrow(
+      'Extension "good" is already loaded',
+    );
+
+    await firstLoad;
+
+    expect(createRuntime).toHaveBeenCalledTimes(ONCE);
+    expect(appStore.isExtensionLoading("good")).toBe(false);
+    expect(appStore.getLoadedExtensions().map(({ id }) => id)).toStrictEqual(["good"]);
+  });
+
+  test("loads an extension again once its failed load is over", async () => {
+    const { host } = fakeHost(API_VERSION);
+    const appStore = useAppStore();
+    appStore.setExtensionHost(host);
+    const broken = extensionModuleUrl({ id: "retry", apiVersion: API_VERSION }, "install failed");
+    const fixed = extensionModuleUrl({ id: "retry", apiVersion: API_VERSION });
+
+    await expect(appStore.loadExtension(broken, context("retry"))).rejects.toThrow(
+      "install failed",
+    );
+
+    await appStore.loadExtension(fixed, context("retry"));
+
+    expect(appStore.getLoadedExtensions().map(({ id }) => id)).toStrictEqual(["retry"]);
+  });
+
   test("rejects when no host was set", async () => {
     const appStore = useAppStore();
     const url = extensionModuleUrl({ id: "good", apiVersion: API_VERSION });

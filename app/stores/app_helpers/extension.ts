@@ -19,6 +19,7 @@ export function useAppExtensions(): {
   loadedExtensions: typeof loadedExtensions;
   setExtensionHost: typeof setExtensionHost;
   getExtension: typeof getExtension;
+  isExtensionLoading: typeof isExtensionLoading;
   loadExtension: typeof loadExtension;
   getLoadedExtensions: typeof getLoadedExtensions;
   unloadExtension: typeof unloadExtension;
@@ -28,6 +29,8 @@ export function useAppExtensions(): {
 } & ReturnType<typeof useFailedExtensions> {
   const loadedExtensions = ref<Map<ExtensionId, ExtensionData>>(new Map());
   const extensionHost = shallowRef<ExtensionHost | undefined>(undefined);
+  // The ids being loaded: a second load would remove, when it fails, what the first registered
+  const loadingExtensions = new Set<ExtensionId>();
   const failures = useFailedExtensions();
 
   function setExtensionHost(host: ExtensionHost): void {
@@ -36,6 +39,10 @@ export function useAppExtensions(): {
 
   function getExtension(id: ExtensionId): ExtensionData | undefined {
     return loadedExtensions.value.get(id);
+  }
+
+  function isExtensionLoading(id: ExtensionId): boolean {
+    return loadingExtensions.has(id);
   }
 
   // An extension whose install fails is uninstalled: what it started must not keep running
@@ -76,12 +83,17 @@ export function useAppExtensions(): {
       if (host === undefined) {
         throw new Error("Extension host not initialized");
       }
-      if (loadedExtensions.value.has(context.id)) {
+      if (loadedExtensions.value.has(context.id) || loadingExtensions.has(context.id)) {
         consola.warn(`[AppStore] Extension "${context.id}" is already loaded`);
         throw new Error(`Extension "${context.id}" is already loaded.`);
       }
 
-      return await installExtension(host, path, context, backendPath);
+      loadingExtensions.add(context.id);
+      try {
+        return await installExtension(host, path, context, backendPath);
+      } finally {
+        loadingExtensions.delete(context.id);
+      }
     } catch (error) {
       consola.error(`[AppStore] Failed to load extension from ${path}:`, error);
       throw error;
@@ -135,6 +147,7 @@ export function useAppExtensions(): {
     loadedExtensions,
     setExtensionHost,
     getExtension,
+    isExtensionLoading,
     loadExtension,
     getLoadedExtensions,
     unloadExtension,
