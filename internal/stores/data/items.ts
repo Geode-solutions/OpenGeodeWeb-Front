@@ -7,6 +7,7 @@ import {
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DataItem } from "@ogw_internal/database/tables/data";
 import type { NewDataItem } from "./types";
+import { isOpenableObjectType } from "@ogw_front/utils/openable_objects";
 import { liveObservable } from "@ogw_front/utils/live_observable";
 import { useObservable } from "@vueuse/rxjs";
 
@@ -21,7 +22,7 @@ function isDataItemViewable(dataItem: DataItem | undefined): boolean {
   if (dataItem.is_viewable !== undefined) {
     return dataItem.is_viewable;
   }
-  return dataItem.geode_object_type !== "HorizonStack3D";
+  return !isOpenableObjectType(dataItem.geode_object_type);
 }
 
 async function item(dataId: DataId): Promise<DataItem> {

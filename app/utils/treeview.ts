@@ -14,6 +14,7 @@ import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_type
 import type { ModelComponentType } from "@ogw_front/types/model";
 import { geodeObjectImage } from "@ogw_front/assets/geode_objects";
 import { isBasemapId } from "@ogw_front/utils/basemap_tree";
+import { isOpenableObjectType } from "@ogw_front/utils/openable_objects";
 
 // What a new selection adds to the previous one and removes from it
 interface SelectionChanges<Item> {
@@ -147,7 +148,7 @@ function withPendingImports<Child extends TreeNode, Pending extends TreeNode & G
 }
 
 // In the objects tree, a data row follows its data. The basemap rows and the groups of data types
-// Always show their toggle, except the group of horizon stacks, which open their own modal
+// Always show their toggle, except the groups of the objects opened by their row
 function isObjectTreeRowViewable(
   row: DisplayItem,
   isDataViewable: (dataId: DataId) => boolean,
@@ -159,7 +160,7 @@ function isObjectTreeRowViewable(
   if (row.isLeaf) {
     return isDataViewable(id);
   }
-  return title !== "HorizonStack3D";
+  return !isOpenableObjectType(title);
 }
 
 export {
