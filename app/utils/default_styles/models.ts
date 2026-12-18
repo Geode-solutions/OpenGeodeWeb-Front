@@ -19,14 +19,18 @@ import {
 } from "./model_components";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 
-interface ModelWithoutBlocksStyle {
+// A wire (or well) only has corners and lines
+interface ModelWireStyle {
   visibility: Visibility;
   coloring: Pick<ComponentColoring, "active" | "constant">;
   corners: ModelCornersStyle;
   lines: ModelLinesStyle;
-  surfaces: ModelSurfacesStyle;
   points: ModelPointsStyle;
   edges: ModelEdgesStyle;
+}
+
+interface ModelWithoutBlocksStyle extends ModelWireStyle {
+  surfaces: ModelSurfacesStyle;
 }
 
 interface ModelWithBlocksStyle extends ModelWithoutBlocksStyle {
@@ -126,6 +130,20 @@ function implicitStructuralModelDefaultStyle(): ModelWithBlocksStyle {
   };
 }
 
+function wireDefaultStyle(): ModelWireStyle {
+  return {
+    visibility: true,
+    coloring: {
+      active: MODEL_DEFAULT_ACTIVE_COLORING,
+      constant: MODEL_DEFAULT_COLOR,
+    },
+    corners: modelCornersDefaultStyle(),
+    lines: modelLinesDefaultStyle(),
+    points: modelPointsDefaultStyle(false),
+    edges: modelEdgesDefaultStyle(false),
+  };
+}
+
 export {
   modelCornersDefaultStyle,
   modelLinesDefaultStyle,
@@ -142,4 +160,5 @@ export {
   sectionDefaultStyle,
   implicitCrossSectionDefaultStyle,
   implicitStructuralModelDefaultStyle,
+  wireDefaultStyle,
 };

@@ -6,6 +6,7 @@ import { closeFeedbackSnackbar, moveMouseOutOfTheWay } from "./app_interaction";
 import { expandGeodeObjectTypeInTree, getTreeRowByTextAndParent } from "./object_trees/common";
 import { getMainObjectTree } from "./object_trees/main_object_tree";
 import { waitForActionSettled } from "./wait_for_action_settled";
+import { waitForCrsList } from "./crs_list";
 
 const TOOLTIP_TIMEOUT_MS = 2000;
 const TOOLTIP_HOVER_ATTEMPTS = 3;
@@ -98,8 +99,19 @@ async function openCrsFromFeedback(window: Page, text: string): Promise<void> {
   await waitForActionSettled(window);
 }
 
+// Data without crs: only the crs fitting its coordinates are listed, unless all are asked
+async function showAllCrs(window: Page): Promise<void> {
+  // The switch only appears once the crs list is loaded
+  await waitForCrsList(window);
+  const showAll = window.getByTestId("crsShowAll");
+  if ((await showAll.count()) > 0) {
+    await showAll.locator("input").check();
+  }
+}
+
 // Selecting is its own step so the dialog state is captured before the action
 async function selectCrs(window: Page, crsName: string): Promise<void> {
+  await showAllCrs(window);
   await window.getByTestId("crsSearchInput").locator("input").fill(crsName);
   // A click on the row selects it: the list has no checkbox column
   await window.locator("tbody tr").filter({ hasText: crsName }).first().click();
@@ -232,5 +244,6 @@ export {
   selectConvertMode,
   selectCrs,
   selectScope,
+  showAllCrs,
   startAlignment,
 };

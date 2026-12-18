@@ -1,5 +1,5 @@
 import type { ComputedRef, Ref } from "vue";
-import { oldestCrs, sameCrs } from "@ogw_front/utils/crs";
+import { hasOnly1dCrs, oldestCrs, sameCrs } from "@ogw_front/utils/crs";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { CrsItem } from "@ogw_front/stores/data";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
@@ -39,12 +39,13 @@ function useProjectCrsState(crsItems: Ref<CrsItem[]>): ProjectCrsState {
     { immediate: true },
   );
 
-  // Data without CRS are listed too (value undefined): they could not follow the project
+  // Data without CRS are listed too (value undefined): they could not follow the project.
+  // Data with 1D CRSs only have no geographic CRS to change
   const mismatchedCrs = computed(() => {
     const project = projectCrs.value;
     const mismatched = new Map<DataId, CRS | undefined>();
     for (const item of crsItems.value) {
-      if (project !== undefined && !sameCrs(item.crs, project)) {
+      if (project !== undefined && !sameCrs(item.crs, project) && !hasOnly1dCrs(item)) {
         mismatched.set(item.data_id, item.crs);
       }
     }

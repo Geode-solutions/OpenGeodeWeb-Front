@@ -3,19 +3,19 @@ import {
   type AssignResponse,
   buildAssignedEntries,
   plausibleEntries,
+  storeAssigned,
   useImplausibleWarning,
   useOpenCrsAlignment,
 } from "@ogw_front/composables/crs_assign";
+import { type CrsEntry, formatCrs, formatCrsCode, hasOnly1dCrs } from "@ogw_front/utils/crs";
 import { type CrsItem, useDataStore } from "@ogw_front/stores/data";
-import { formatCrs, formatCrsCode } from "@ogw_front/utils/crs";
-import type { CRS } from "@geode/opengeodeweb-back/schema_types";
+import { useCrsLinkCandidates, useFittedDataIds } from "@ogw_front/composables/crs_link";
+import CrsList from "@ogw_front/components/CrsList.vue";
 import CrsSelector from "@ogw_front/components/CrsSelector.vue";
-import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrs } from "@ogw_front/composables/crs";
-import { useCrsLinkCandidates } from "@ogw_front/composables/crs_link";
 import { useCrsShortlist } from "@ogw_front/composables/crs_shortlist";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
@@ -23,7 +23,7 @@ import { useLiveDataItem } from "@ogw_front/composables/live_data_item";
 
 interface Props {
   show: boolean;
-  itemId: DataId | undefined;
+  itemId: CrsItem["data_id"] | undefined;
 }
 const { show, itemId } = defineProps<Props>();
 
@@ -31,6 +31,8 @@ const { show, itemId } = defineProps<Props>();
 const liveItem = useLiveDataItem(() => itemId);
 // The live query starts with an empty placeholder: the item is ready once it is the asked one
 const item = computed(() => (liveItem.value?.data_id === itemId ? liveItem.value : undefined));
+// With 1D CRSs only, no geographic CRS describes the data: its CRSs are only listed
+const cannotBeGeoreferenced = computed(() => hasOnly1dCrs(item.value));
 
 interface Emits {
   "update:show": [value: boolean];
@@ -42,10 +44,9 @@ const emit = defineEmits<Emits>();
 const backStore = useBackStore();
 const crsStore = useCrsStore();
 const dataStore = useDataStore();
-const currentCrs = ref("");
-const selectedCrs = ref<CRS | undefined>(undefined);
+// What the selector shows of the chosen CRS
+const selectedCrs = ref<CrsEntry | undefined>(undefined);
 const assigning = ref(false);
-const loadingCurrentCrs = ref(false);
 const { convertCrs, changeProjectCrs, followProject } = useCrs();
 const { favorites, recent, toggleFavorite, recordUse } = useCrsShortlist();
 const isGeographic = ref(false);
@@ -57,6 +58,8 @@ const scope = ref<"all" | "one">("one");
 // Relabeling a georeferenced data whose coordinates do not fit is usually a missed convert
 const assignMismatch = ref<string | undefined>(undefined);
 const linkCandidates = useCrsLinkCandidates(() => item.value);
+// Data without CRS: only the CRS fitting all the data to assign are offered
+const fittedDataIds = useFittedDataIds({ item, mode, scope, isGeographic, linkCandidates });
 
 // A wrong CRS is the error of one data; a CRS change usually moves the whole project
 watch(mode, (value) => {
@@ -65,7 +68,6 @@ watch(mode, (value) => {
 });
 
 async function fetchCurrentCrs(): Promise<void> {
-  currentCrs.value = "";
   selectedCrs.value = undefined;
   scope.value = "one";
   assignMismatch.value = undefined;
@@ -76,36 +78,28 @@ async function fetchCurrentCrs(): Promise<void> {
     return;
   }
   const dataId = itemId;
-  loadingCurrentCrs.value = true;
-  try {
-    await backStore.request(
-      {
-        schema: back_schemas.opengeodeweb_back.crs.active,
-        params: { id: dataId },
+  await backStore.request(
+    {
+      schema: back_schemas.opengeodeweb_back.crs.active,
+      params: { id: dataId },
+    },
+    {
+      // Without geographic info, the active CRS is OpenGeode's default local one ("points")
+      response_function: async ({ crs_info }) => {
+        isGeographic.value = crs_info !== undefined;
+        // Changing the CRS of a georeferenced data is reprojecting it
+        if (crs_info !== undefined) {
+          mode.value = "convert";
+        }
+        crsKnown.value = true;
+        // The file is the reference: refresh the stored CRS shown in the table and tree,
+        // Only when it differs, as each write refreshes every live view of the data
+        if (item.value !== undefined && formatCrs(item.value.crs) !== formatCrs(crs_info)) {
+          await dataStore.updateItem(dataId, { crs: crs_info });
+        }
       },
-      {
-        // Without geographic info, the active CRS is OpenGeode's default local one ("points")
-        response_function: async ({ crs_info }) => {
-          isGeographic.value = crs_info !== undefined;
-          // Changing the CRS of a georeferenced data is reprojecting it
-          if (crs_info !== undefined) {
-            mode.value = "convert";
-          }
-          crsKnown.value = true;
-          currentCrs.value = crs_info
-            ? `${crs_info.authority}:${crs_info.code} — ${crs_info.name}`
-            : "None (local coordinates)";
-          // The file is the reference: refresh the stored CRS shown in the table and tree,
-          // Only when it differs, as each write refreshes every live view of the data
-          if (item.value !== undefined && formatCrs(item.value.crs) !== formatCrs(crs_info)) {
-            await dataStore.updateItem(dataId, { crs: crs_info });
-          }
-        },
-      },
-    );
-  } finally {
-    loadingCurrentCrs.value = false;
-  }
+    },
+  );
 }
 
 watch(
@@ -125,7 +119,11 @@ async function onAssigned(
   assignedItem: Pick<CrsItem, "data_id" | "name">,
   linked: CrsItem[],
   response: AssignResponse,
-  { crs, guarded, projectCrs }: { crs: CRS; guarded: boolean; projectCrs: CRS | undefined },
+  {
+    crs,
+    guarded,
+    projectCrs,
+  }: { crs: CrsEntry; guarded: boolean; projectCrs: CrsEntry | undefined },
 ): Promise<void> {
   if (response.unsupported === true) {
     // Only the data with points can be georeferenced, not grids
@@ -137,7 +135,7 @@ async function onAssigned(
   // A data left out by the check keeps its CRS: nothing to store
   for (const entry of entries.filter((assigned) => assigned.crs !== undefined)) {
     // oxlint-disable-next-line no-await-in-loop
-    await dataStore.updateItem(entry.data_id, { crs: entry.crs });
+    await storeAssigned(entry);
   }
   // The plausible data join the project CRS; the others keep it and get the warning
   await followProject(plausibleEntries(entries), projectCrs);
@@ -243,20 +241,28 @@ async function startAlignment(): Promise<void> {
         Coordinate Reference System
       </v-card-title>
 
-      <v-card-subtitle class="ma-0">
-        Current CRS:
-        <v-progress-circular
-          v-if="loadingCurrentCrs"
-          data-testid="crsCurrentLoading"
-          indeterminate
-          size="16"
-          width="2"
+      <!-- Not in the card subtitle: it cuts its content to one line -->
+      <div class="mt-2 flex-shrink-0">
+        <div class="text-subtitle-2 text-medium-emphasis">CRS of the data</div>
+        <!-- Rebuilt on each opening: the CRS may have changed since -->
+        <CrsList
+          v-if="show && itemId !== undefined"
+          :key="itemId"
+          :item-id="itemId"
+          :displayed-crs="item?.displayed_crs"
+          @activated="fetchCurrentCrs"
         />
-        <span v-else data-testid="crsCurrentValue">{{ currentCrs }}</span>
-      </v-card-subtitle>
+      </div>
 
+      <p
+        v-if="cannotBeGeoreferenced"
+        class="text-caption text-medium-emphasis mt-4 mb-0"
+        data-testid="crsNotGeoreferenceableHint"
+      >
+        This data has 1D CRSs only: it cannot be georeferenced
+      </p>
       <!-- flex-shrink-0: the scrollable dialog card would otherwise squash the toggle to 0 height -->
-      <div class="mt-4 flex-shrink-0">
+      <div v-else class="mt-4 flex-shrink-0">
         <v-btn-toggle v-model="mode" mandatory density="compact" color="primary">
           <v-btn value="assign" data-testid="crsModeAssign" class="text-none">Assign</v-btn>
           <v-btn
@@ -275,7 +281,7 @@ async function startAlignment(): Promise<void> {
       </div>
       <!-- Next to the mode: what gets assigned or converted stays visible without scrolling -->
       <v-radio-group
-        v-if="item && mode !== 'align'"
+        v-if="item && !cannotBeGeoreferenced && mode !== 'align'"
         v-model="scope"
         inline
         hide-details
@@ -287,7 +293,7 @@ async function startAlignment(): Promise<void> {
         <v-radio label="This data only" value="one" data-testid="crsScope-one" />
       </v-radio-group>
       <p
-        v-if="mode !== 'align'"
+        v-if="!cannotBeGeoreferenced && mode !== 'align'"
         class="text-caption text-medium-emphasis mt-2 mb-0"
         data-testid="crsModeHint"
       >
@@ -330,15 +336,17 @@ async function startAlignment(): Promise<void> {
 
       <v-card-text class="pt-8 px-0">
         <CrsSelector
-          v-if="item && mode !== 'align'"
+          v-if="item && !cannotBeGeoreferenced && mode !== 'align' && crsKnown"
           :key="item.data_id"
           v-model="selectedCrs"
           :geode-object-type="item.geode_object_type"
           :favorites="favorites"
           :recent="recent"
+          :fitted-data-ids="fittedDataIds"
           @toggle-favorite="toggleFavorite"
+          @georeference="startAlignment"
         />
-        <div v-if="mode === 'align'">
+        <div v-if="!cannotBeGeoreferenced && mode === 'align'">
           <p class="mb-4">
             Pick 3 points on the data and type their real coordinates in the target CRS.
           </p>
@@ -370,7 +378,7 @@ async function startAlignment(): Promise<void> {
         <v-spacer />
 
         <v-btn
-          v-if="mode === 'assign'"
+          v-if="!cannotBeGeoreferenced && mode === 'assign'"
           color="accent"
           size="large"
           variant="flat"
@@ -384,7 +392,7 @@ async function startAlignment(): Promise<void> {
           Assign
         </v-btn>
         <v-btn
-          v-if="mode === 'convert'"
+          v-if="!cannotBeGeoreferenced && mode === 'convert'"
           color="accent"
           size="large"
           variant="flat"

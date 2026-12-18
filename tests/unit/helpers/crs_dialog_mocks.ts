@@ -19,11 +19,18 @@ const GLASS_CARD_STUB = {
 // The CrsSelector stub can emit LAMBERT, or UTM as another choice
 const CRS_SELECTOR_STUB = {
   name: "CrsSelector",
+  props: ["fittedDataIds"],
   emits: ["update:modelValue"],
   data: (): { crs: typeof LAMBERT; other: typeof UTM } => ({ crs: LAMBERT, other: UTM }),
   template:
     "<div><button data-testid='crsSelectorStub' @click=\"$emit('update:modelValue', crs)\" />" +
     "<button data-testid='crsSelectorOtherStub' @click=\"$emit('update:modelValue', other)\" /></div>",
+};
+
+// The CrsList stub: the list is tested on its own, it asks the back for the data CRSs
+const CRS_LIST_STUB = {
+  name: "CrsList",
+  template: "<div data-testid='crsList' />",
 };
 
 // The useCrs mocks, checked by the tests
@@ -54,6 +61,7 @@ const mockItem: DataItem = {
 
 export {
   CREATED_AT,
+  CRS_LIST_STUB,
   CRS_MOCKS,
   CRS_SELECTOR_STUB,
   EXPECTED_EVENT_COUNT,
