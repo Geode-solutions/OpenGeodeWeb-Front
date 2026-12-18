@@ -19,7 +19,7 @@ import { useProjectCrs } from "@ogw_front/composables/project_crs";
 type ChunkIndex = number;
 
 // A single file can hold several objects: every one of them is imported, ids are returned in the response order
-async function importFile(
+async function importFileObjects(
   filename: FileName,
   geode_object_type: GeodeObjectType,
 ): Promise<DataId[]> {
@@ -40,6 +40,17 @@ async function importFile(
       return dataId;
     }),
   );
+  return dataIds;
+}
+
+async function importFile(
+  filename: FileName,
+  geode_object_type: GeodeObjectType,
+): Promise<DataId[]> {
+  const dataIds = await useViewersStore().whileImporting(async () => {
+    const ids = await importFileObjects(filename, geode_object_type);
+    return ids;
+  });
   return dataIds;
 }
 
@@ -112,7 +123,11 @@ async function importWorkflow(files: readonly FileToImport[]): Promise<DataId[]>
   const existingItems = await useDataStore().allItems();
   const existingIds = new Set(existingItems.map((item) => item.data_id));
   try {
-    const ids = await importFiles(files);
+    // The files of a workflow are one import, all its chunks included
+    const ids = await useViewersStore().whileImporting(async () => {
+      const importedIds = await importFiles(files);
+      return importedIds;
+    });
     return ids;
   } finally {
     const items = await useDataStore().allItems();

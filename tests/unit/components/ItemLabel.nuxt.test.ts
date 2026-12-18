@@ -206,3 +206,24 @@ describe("item label crs mismatch", () => {
     // oxlint-enable no-await-in-loop
   });
 });
+
+describe("item label new data", () => {
+  const pinia = setupActivePinia();
+
+  test.each([
+    { isNew: true, dots: 1 },
+    { isNew: false, dots: 0 },
+  ])("isNew $isNew shows $dots dot", async ({ isNew, dots }) => {
+    const wrapper = await mountSuspended(ItemLabel, {
+      global: { plugins: [vuetify, pinia], stubs: { VTooltip: VTooltipStub } },
+      props: {
+        viewerId: "viewer_1",
+        item: leaf({ id: DATA_ID, title: "cube" }),
+        isLeaf: true,
+        isNew,
+      },
+    });
+
+    expect(wrapper.findAll('[data-testid="newDataDot"] [aria-label="New"]')).toHaveLength(dots);
+  });
+});

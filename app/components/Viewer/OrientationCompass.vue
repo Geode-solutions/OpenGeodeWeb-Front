@@ -8,9 +8,9 @@ import {
   isFacing,
 } from "@ogw_front/utils/orientation_compass";
 import type { Angle } from "@ogw_front/types/geometry";
-import { BRAND_ORANGE } from "@ogw_front/utils/brand_colors";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import type { Pixels } from "@ogw_front/types/ui";
+import { VIEWER_ORIENTATION_COLORS } from "@geode/style";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { toCameraPose } from "@ogw_front/utils/orientation_gizmo";
 import { useCompassDial } from "@ogw_front/composables/compass_dial";
@@ -167,7 +167,7 @@ function face(targetHeading: Angle): void {
 }
 
 .needle-north {
-  fill: v-bind(BRAND_ORANGE);
+  fill: v-bind("VIEWER_ORIENTATION_COLORS.north");
 }
 
 .needle-south {
@@ -202,7 +202,7 @@ function face(targetHeading: Angle): void {
 }
 
 .letter.north {
-  fill: v-bind(BRAND_ORANGE);
+  fill: v-bind("VIEWER_ORIENTATION_COLORS.north");
   font-weight: 600;
 }
 </style>
