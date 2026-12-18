@@ -6,6 +6,7 @@ import { confirmAssign, expectTreeCrs, openCrsFromTree, showAllCrs } from "#brow
 import { moveMouseOutOfTheWay } from "#browser_helpers/app_interaction";
 import { pointSetGeodeObjectType } from "#browser_helpers/constants";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
+import { waitForCrsList } from "#browser_helpers/crs_list";
 
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
@@ -26,6 +27,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("only the crs fitting the coordinates are offered", async ({ window }) => {
     await openCrsFromTree(window, pointSetGeodeObjectType, NZTM_NAME);
+    await waitForCrsList(window);
     await expect(window.getByTestId("crsShowAll")).toBeVisible();
     // Smaller areas of use come first: the crs is not on the first page
     await window.getByTestId("crsSearchInput").locator("input").fill(NZTM);

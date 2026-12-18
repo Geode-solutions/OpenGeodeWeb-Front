@@ -6,13 +6,12 @@ import { closeFeedbackSnackbar, moveMouseOutOfTheWay } from "./app_interaction";
 import { expandGeodeObjectTypeInTree, getTreeRowByTextAndParent } from "./object_trees/common";
 import { getMainObjectTree } from "./object_trees/main_object_tree";
 import { waitForActionSettled } from "./wait_for_action_settled";
+import { waitForCrsList } from "./crs_list";
 
 const TOOLTIP_TIMEOUT_MS = 2000;
 const TOOLTIP_HOVER_ATTEMPTS = 3;
 // The alignment of several data outlasts the busy indicator's ceiling on a slow runner
 const ALIGNMENT_TIMEOUT_MS = 60_000;
-// The first check of the fitting crs reads the PROJ database, the data may still be loading
-const CRS_LIST_TIMEOUT_MS = 30_000;
 
 async function getDataTreeRow(
   window: Page,
@@ -103,8 +102,7 @@ async function openCrsFromFeedback(window: Page, text: string): Promise<void> {
 // Data without crs: only the crs fitting its coordinates are listed, unless all are asked
 async function showAllCrs(window: Page): Promise<void> {
   // The switch only appears once the crs list is loaded
-  const progress = window.getByTestId("crsTable").locator(".v-data-table-progress");
-  await expect(progress).toHaveCount(0, { timeout: CRS_LIST_TIMEOUT_MS });
+  await waitForCrsList(window);
   const showAll = window.getByTestId("crsShowAll");
   if ((await showAll.count()) > 0) {
     await showAll.locator("input").check();
