@@ -55,7 +55,7 @@ import { useDataRegistration } from "@ogw_internal/stores/data/registration";
 
 // oxlint-disable-next-line max-lines-per-function
 export const useDataStore = defineStore("data", () => {
-  const { items, itemsById, isViewable } = useDataItems();
+  const { items, isViewable } = useDataItems();
   const { registeredItems, isRegistered, registerObject, deregisterObject, clearRegistrations } =
     useDataRegistration(items);
 
@@ -71,7 +71,6 @@ export const useDataStore = defineStore("data", () => {
 
   return {
     items,
-    itemsById,
     registeredItems,
     isRegistered,
     item,

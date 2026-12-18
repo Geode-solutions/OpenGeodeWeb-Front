@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import type { GeodeIdentified, ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { Label, Title, Tooltip } from "@ogw_front/types/ui";
 import { formatCrs, formatCrsCode } from "@ogw_front/utils/crs";
@@ -8,7 +7,6 @@ import CopyButton from "@ogw_front/components/CopyButton.vue";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
-import { isLocalWire } from "@ogw_front/utils/wire";
 import { middleTruncate } from "@ogw_front/utils/string";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
@@ -92,27 +90,14 @@ const crsLabel = computed<Label>(
 );
 
 // Read from the store map: one database query for the whole tree, not one per row
-const dataStore = useDataStore();
-const storedItem = computed<DataItem | undefined>(() => {
-  if (!showCrs) {
-    return undefined;
-  }
-  return dataStore.itemsById.get(actualItem.value.id);
-});
-
-// Read from the store map: one database query for the whole tree, not one per row
 const mismatched = computed(() => showCrs && crsStore.mismatchedCrs.has(actualItem.value.id));
 const mismatchTooltip = computed<Tooltip>(() => {
   const project = formatCrsCode(crsStore.projectCrs);
   const crs = crsStore.mismatchedCrs.get(actualItem.value.id);
-  if (crs === undefined) {
-    return `No CRS, project in ${project}. Georeference it to show it on the map.`;
-  }
-  return `In ${formatCrsCode(crs)}, project in ${project}. Convert it to show it on the map.`;
+  return crs === undefined
+    ? `No CRS, project in ${project}. Georeference it to show it on the map.`
+    : `In ${formatCrsCode(crs)}, project in ${project}. Convert it to show it on the map.`;
 });
-
-// A wire or a well without 3D CRS is drawn from its native 1D coordinates
-const localCoordinates = computed<boolean>(() => isLocalWire(storedItem.value));
 
 // The warning opens the CRS dialog of the data, when the app hosts it
 function editCrs(): void {
@@ -245,19 +230,6 @@ function notifyCopied(label: Label): void {
         />
       </template>
       {{ mismatchTooltip }}
-    </v-tooltip>
-    <v-tooltip v-if="localCoordinates" location="right">
-      <template #activator="{ props: localProps }">
-        <v-icon
-          v-bind="localProps"
-          data-testid="localCoordinatesIcon"
-          icon="ph-ruler"
-          color="warning"
-          size="14"
-          class="ml-1 flex-shrink-0"
-        />
-      </template>
-      Local coordinates (1D): this data has no 3D position
     </v-tooltip>
   </div>
 </template>
