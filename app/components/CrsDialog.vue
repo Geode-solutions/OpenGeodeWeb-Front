@@ -13,7 +13,7 @@ import CrsList from "@ogw_front/components/CrsList.vue";
 import CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { isLocalWire } from "@ogw_front/utils/wire";
+import { hasOnly1dCrs } from "@ogw_front/utils/crs_display";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrs } from "@ogw_front/composables/crs";
 import { useCrsLinkCandidates } from "@ogw_front/composables/crs_link";
@@ -32,8 +32,8 @@ const { show, itemId } = defineProps<Props>();
 const liveItem = useLiveDataItem(() => itemId);
 // The live query starts with an empty placeholder: the item is ready once it is the asked one
 const item = computed(() => (liveItem.value?.data_id === itemId ? liveItem.value : undefined));
-// A wire or a well without 3D position has no CRS to change: its CRSs are only listed
-const isLocal = computed(() => isLocalWire(item.value));
+// With 1D CRSs only, no geographic CRS describes the data: its CRSs are only listed
+const isLocal = computed(() => hasOnly1dCrs(item.value));
 
 interface Emits {
   "update:show": [value: boolean];
@@ -257,7 +257,7 @@ async function startAlignment(): Promise<void> {
         class="text-caption text-medium-emphasis mt-4 mb-0"
         data-testid="crsLocalHint"
       >
-        This data has no 3D position: its CRS cannot be changed
+        This data has 1D CRSs only: it cannot be georeferenced
       </p>
       <!-- flex-shrink-0: the scrollable dialog card would otherwise squash the toggle to 0 height -->
       <div v-else class="mt-4 flex-shrink-0">

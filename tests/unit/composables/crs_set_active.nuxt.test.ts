@@ -11,6 +11,9 @@ import { reloadObject, type viewersShowing } from "@ogw_front/utils/reload_objec
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useCrs } from "@ogw_front/composables/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -38,7 +41,7 @@ vi.mock(import("@ogw_front/utils/reload_object"), () => ({
 
 const well: DataItem = { ...item, name: "Well", geode_object_type: "Well" };
 const LAMBERT_DEFAULT = { name: "EPSG:2154", dimension: 3 };
-const LOCAL_DEFAULT = { name: "position_3D", dimension: 3 };
+const MEASURED_DEPTHS = { name: "points", dimension: 1 };
 
 describe("useCrs setActiveCrs", () => {
   let request: CrsStubs["request"] = vi.fn<BackRequest>();
@@ -47,45 +50,35 @@ describe("useCrs setActiveCrs", () => {
     setupActivePinia();
     ({ request } = stubCrsStores(calls));
     vi.mocked(reloadObject).mockClear();
+    vi.spyOn(useViewerStore(), "request").mockResolvedValue({});
+    vi.spyOn(useHybridViewerStore("viewer_1"), "addItem").mockResolvedValue();
+    vi.spyOn(useHybridViewerStore("viewer_1"), "remoteRender").mockResolvedValue();
   });
 
-  test("activating the displayed crs reloads the data in it", async () => {
-    request.mockResolvedValue({
-      binary_light_viewable: "light",
-      crs: LAMBERT,
-      default_crs: LAMBERT_DEFAULT,
-    });
+  test("any dimension is shown without reloading the data", async () => {
+    request.mockResolvedValue({ default_crs: MEASURED_DEPTHS });
     const setProjectCrs = vi.spyOn(useCrsStore(), "setProjectCrs");
-
-    await useCrs().setActiveCrs(well.data_id, 3, "EPSG:2154");
-
-    expect(request.mock.calls.map(([call]) => call.params)).toStrictEqual([
-      { id: "item-1", dimension: 3, crs_name: "EPSG:2154" },
-    ]);
-    expect(vi.mocked(useDataStore().updateItem).mock.calls).toStrictEqual([
-      ["item-1", { default_crs: LAMBERT_DEFAULT }],
-      ["item-1", { crs: LAMBERT }],
-    ]);
-    // The registration reads the default crs to display: stored before the reload
-    expect(calls.indexOf("update")).toBeLessThan(calls.indexOf("reload"));
-    expect(reloadObject).toHaveBeenCalledWith("item-1", { rebuildActor: true });
-    // A mismatch with the project is allowed: nothing is converted (one request), the project keeps its crs
-    expect(setProjectCrs).not.toHaveBeenCalled();
-  });
-
-  test("activating a native crs only stores the default one", async () => {
-    request.mockResolvedValue({ default_crs: LOCAL_DEFAULT });
 
     await useCrs().setActiveCrs(well.data_id, 1, "points");
 
-    expect(reloadObject).not.toHaveBeenCalled();
-    expect(vi.mocked(useDataStore().updateItem).mock.calls).toStrictEqual([
-      ["item-1", { default_crs: LOCAL_DEFAULT }],
+    expect(request.mock.calls.map(([call]) => call.params)).toStrictEqual([
+      { id: "item-1", dimension: 1, crs_name: "points" },
     ]);
+    expect(vi.mocked(useDataStore().updateItem).mock.calls).toStrictEqual([
+      ["item-1", { default_crs: MEASURED_DEPTHS }],
+    ]);
+    expect(vi.mocked(useViewerStore().request).mock.calls[0]?.[0]).toMatchObject({
+      schema: viewer_schemas.opengeodeweb_viewer.generic.display_crs,
+      params: { id: "item-1", dimension: 1, crs_name: "points" },
+    });
+    // The local actor follows, the data is not read again
+    expect(useHybridViewerStore("viewer_1").addItem).toHaveBeenCalledWith("item-1");
+    // A mismatch with the project is allowed: nothing is converted, the project keeps its crs
+    expect([vi.mocked(reloadObject).mock.calls, setProjectCrs.mock.calls]).toStrictEqual([[], []]);
   });
 
-  // The viewables of a well name its points after the crs, which assigning renames
-  test("an assigned well is reloaded in the renamed crs", async () => {
+  // The viewables name the arrays of the CRSs beside the points after them, which assigning renames
+  test("a data whose CRS beside its points is assigned is reloaded", async () => {
     request.mockResolvedValue({
       binary_light_viewable: "light",
       crs: LAMBERT,

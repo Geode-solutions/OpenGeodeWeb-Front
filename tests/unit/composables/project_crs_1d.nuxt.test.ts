@@ -20,23 +20,19 @@ vi.mock(import("@ogw_front/composables/crs"), () => ({
 const LAMBERT = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
 const UTM = { authority: "EPSG", code: "32631", name: "WGS 84 / UTM zone 31N" };
 
-describe("useProjectCrs composable wires and wells", () => {
+describe("useProjectCrs composable, data with CRSs of several dimensions", () => {
   beforeEach(() => {
     setupActivePinia();
     convertCrs.mockReset().mockResolvedValue(undefined);
     assignCrs.mockReset().mockResolvedValue({ crs: LAMBERT, implausible: false });
   });
 
-  test("imported wires and wells follow the project crs, except those without 3D position", async () => {
+  test("imported data follow the project crs, except those with 1D CRSs only", async () => {
     const { addWarning } = spyFeedback();
     setItems([
       dataItem("a", "1", LAMBERT),
-      { ...dataItem("well", "2"), geode_object_type: "Well" },
-      {
-        ...dataItem("wire", "3", UTM),
-        geode_object_type: "Wire",
-        default_crs: { name: "trajectory", dimension: 3 },
-      },
+      { ...dataItem("well", "2"), default_crs: { name: "points", dimension: 1 } },
+      { ...dataItem("wire", "3", UTM), default_crs: { name: "trajectory", dimension: 3 } },
       dataItem("b", "4"),
     ]);
     await useProjectCrs().harmonizeImportedCrs(["well", "wire", "b"]);

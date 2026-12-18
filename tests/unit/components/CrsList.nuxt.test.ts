@@ -24,7 +24,7 @@ vi.mock(import("@ogw_front/composables/crs") as Promise<unknown>, () => ({
   useCrs: (): unknown => ({ setActiveCrs }),
 }));
 
-const well: DataItem = { ...mockItem, name: "Well", geode_object_type: "Well" };
+const well: DataItem = { ...mockItem, name: "Well" };
 const LIST_REQUEST_COUNT = 2;
 
 function mountList(): ReturnType<typeof mount> {
@@ -86,12 +86,17 @@ describe("crs list component", () => {
     wrapper.unmount();
   });
 
-  test("tells the displayed crs from the active one of the other dimension", async () => {
+  test("tells the displayed crs and displays the active one of another dimension", async () => {
     const wrapper = mountList();
     await flushPromises();
 
     expect(wrapper.find('[data-testid="crsActive-3-position_3D"]').text()).toBe("Displayed");
-    expect(wrapper.find('[data-testid="crsActive-1-points"]').text()).toBe("Active");
+    expect(testIdExists("crsActive-1-points")).toBe(false);
+
+    clickTestId("crsDisplay-1-points");
+    await flushPromises();
+
+    expect(setActiveCrs).toHaveBeenCalledWith(well.data_id, 1, "points");
 
     wrapper.unmount();
   });

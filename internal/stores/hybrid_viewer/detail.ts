@@ -5,6 +5,7 @@ import {
 } from "@ogw_internal/stores/data/model/light_viewables";
 import { getLightViewable, setLightViewable } from "@ogw_internal/stores/data/light_viewable";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { DefaultCRS } from "@geode/opengeodeweb-back/schema_types";
 import type { LightViewable } from "@ogw_front/types/data";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { ModelComponentType } from "@ogw_front/types/model";
@@ -15,7 +16,6 @@ import { entryStyler } from "./entry_styler";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
-import { wireDisplayedCrsName } from "@ogw_front/utils/wire";
 
 interface RefineOptions {
   isInScene: (dataId: DataId) => boolean;
@@ -147,8 +147,8 @@ interface EntrySources {
   isModel: boolean;
   // The type of each component of a model, to style its part
   types: Record<ModelComponentId, ModelComponentType>;
-  // A wire or a well shown in a 3D CRS: its parts hold native 1D points, the 3D ones are in this CRS
-  crsName?: string;
+  // The CRS the data is shown in: its parts hold the points of one CRS, and the others as arrays
+  displayedCrs?: DefaultCRS;
 }
 
 // One light viewable per part (the stored detail of each model component, else the item's own),
@@ -167,9 +167,8 @@ async function entrySourcesOf(viewerId: ViewerId, dataId: DataId): Promise<Entry
     componentTypesOf(dataId, isModelItem),
   ]);
   const sources: EntrySources = { lightViewables, hidden, isModel: isModelItem, types };
-  const crsName = wireDisplayedCrsName(dataItem);
-  if (crsName !== undefined) {
-    sources.crsName = crsName;
+  if (dataItem.default_crs !== undefined) {
+    sources.displayedCrs = dataItem.default_crs;
   }
   return sources;
 }

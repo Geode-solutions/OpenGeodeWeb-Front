@@ -28,7 +28,7 @@ interface AssignResponse extends AssignedData {
 }
 
 // Assigning only relabels the coordinates: the stored CRS follows the back.
-// Only wires and wells are reloaded, as the array holding their displayed points is renamed
+// A data is reloaded when the back renames the array of a CRS beside its points
 async function storeAssigned({
   data_id,
   ...assigned

@@ -12,23 +12,10 @@ import type { LightViewable } from "@ogw_front/types/data";
 import { OPAQUE_WHITE } from "@ogw_front/utils/rgb";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { ZScale } from "@ogw_front/types/geometry";
-import { crsPointsArrayName } from "@ogw_front/utils/wire";
+import { applyCrsPoints } from "@ogw_front/utils/crs_display";
 import { entryStyler } from "./entry_styler";
 import { newHybridEntry } from "./parts";
 import { sharedPolydata } from "./polydata_cache";
-import type vtkPolyData from "@kitware/vtk.js/Common/DataModel/PolyData";
-
-// A wire or a well piece holds native 1D points: its points become those of the CRS, when it has them.
-// Its bounding box is already in 3D and has no such array.
-// Every viewer sharing the geometry shows the data in the same CRS
-function applyCrsPoints(polydata: vtkPolyData, crsName: string): void {
-  const crsPoints = polydata.getPointData().getArrayByName(crsPointsArrayName(crsName));
-  if (!crsPoints) {
-    return;
-  }
-  polydata.getPoints().setData(crsPoints.getData(), crsPoints.getNumberOfComponents());
-  polydata.modified();
-}
 
 function createHybridPart(
   partId: PartId,
@@ -67,8 +54,8 @@ function createHybridEntry(
       colors[partId] ?? OPAQUE_WHITE,
       !sources.hidden.has(partId),
     );
-    if (sources.crsName !== undefined) {
-      applyCrsPoints(part.polydata, sources.crsName);
+    if (sources.displayedCrs !== undefined) {
+      applyCrsPoints(part.polydata, sources.displayedCrs);
     }
     parts[partId] = part;
   }
@@ -85,4 +72,4 @@ function createHybridEntry(
   return entry;
 }
 
-export { applyCrsPoints, createHybridEntry, createHybridPart };
+export { createHybridEntry, createHybridPart };

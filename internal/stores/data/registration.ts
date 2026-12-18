@@ -5,7 +5,6 @@ import type { DataName } from "@ogw_front/types/data";
 import { dataDb } from "@ogw_internal/database/accessors.js";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
-import { wireDisplayedCrsName } from "@ogw_front/utils/wire";
 
 const viewerGenericSchemas = viewer_schemas.opengeodeweb_viewer.generic;
 const dataTable = dataDb();
@@ -38,11 +37,12 @@ function useDataRegistration(items: Readonly<Ref<DataItem[]>>): {
     // The pipeline exists from here: listed first, so a failed display_crs does not leak it
     registeredIds.add(dataId);
     // Each register builds a new pipeline: the displayed CRS is set again, on import or reload
-    const crsName = wireDisplayedCrsName(await dataTable.get(dataId));
-    if (crsName !== undefined) {
+    const stored = await dataTable.get(dataId);
+    const displayed = stored?.default_crs;
+    if (displayed !== undefined) {
       await viewerStore.request({
-        schema: viewer_schemas.opengeodeweb_viewer.model.display_crs,
-        params: { id: dataId, crs_name: crsName },
+        schema: viewerGenericSchemas.display_crs,
+        params: { id: dataId, dimension: displayed.dimension, crs_name: displayed.name },
       });
     }
     return result;

@@ -153,7 +153,7 @@ describe("crs dialog component", () => {
     wrapper.unmount();
   });
 
-  // A well without 3D position has no CRS to change: only its CRS list is offered
+  // A data with 1D CRSs only has no CRS to change: only its CRS list is offered
   test.each([
     ["Well", 1, false],
     ["Well", 3, true],

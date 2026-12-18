@@ -14,7 +14,7 @@ interface DataItem extends DataIdentified, GeodeIdentified, GeodeObjectTyped, Vi
   created_at: CreationDate;
   is_viewable?: boolean;
   crs?: CRS;
-  // The CRS the data is shown in: for a wire or a well, the 3D one picks its trajectory
+  // The CRS the data is shown in: its 3D one, else its 2D one, else its 1D one
   default_crs?: DefaultCRS;
 }
 

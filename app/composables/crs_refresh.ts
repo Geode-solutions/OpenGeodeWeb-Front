@@ -5,9 +5,11 @@ import type { LightViewable } from "@ogw_front/types/data";
 import { clearComponentLightViewables } from "@ogw_internal/stores/data/model/light_viewables";
 import { setLightViewable } from "@ogw_internal/stores/data/light_viewable";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // What the back returns for a data whose CRS it changed: a light viewable when the data must be reloaded.
-// The viewables of wires and wells name their points after the CRS: the renamed ones are returned
+// The viewables name the arrays of the CRSs beside the points after them: a renamed one is returned
 interface AssignedData {
   crs?: CRS;
   default_crs?: DefaultCRS;
@@ -30,7 +32,7 @@ async function refresh(
   }
   await clearComponentLightViewables(item.data_id);
   await setLightViewable(item.data_id, binary_light_viewable);
-  // The reload registers the data again, which shows a wire or a well in its default CRS
+  // The reload registers the data again, which shows it in its default CRS
   if (default_crs !== undefined) {
     await dataStore.updateItem(item.data_id, { default_crs });
   }
@@ -57,6 +59,25 @@ async function refresh(
   }
 }
 
+// Shows the data in another of its CRSs: the viewables hold them all, nothing is reloaded.
+// Its points move, maybe far, in every viewer showing it
+async function displayCrs(dataId: DataItem["data_id"], crs: DefaultCRS): Promise<void> {
+  await useDataStore().updateItem(dataId, { default_crs: crs });
+  await useViewerStore().request({
+    schema: viewer_schemas.opengeodeweb_viewer.generic.display_crs,
+    params: { id: dataId, dimension: crs.dimension, crs_name: crs.name },
+  });
+  await Promise.all(
+    viewersShowing([dataId]).map(async (viewerId) => {
+      const hybridViewerStore = useHybridViewerStore(viewerId);
+      // The local actor is rebuilt from the light viewable, in the new default CRS
+      await hybridViewerStore.addItem(dataId);
+      await hybridViewerStore.focusCameraOnObject(dataId);
+      await hybridViewerStore.remoteRender();
+    }),
+  );
+}
+
 // Each reload rebuilds an actor: one after another, then the camera moves once on the item
 async function refreshLinked(
   linked: (AssignedData & { id: DataItem["data_id"] })[] | undefined,
@@ -68,4 +89,4 @@ async function refreshLinked(
 }
 
 export type { AssignedData };
-export { refresh, refreshLinked };
+export { displayCrs, refresh, refreshLinked };

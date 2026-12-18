@@ -170,17 +170,18 @@ describe("project crs", () => {
     ]);
   });
 
-  test("lists the wells in another crs than the project, not those without 3D position", () => {
-    const well3D = {
-      geode_object_type: "Well",
-      default_crs: { name: "position_3D", dimension: 3 },
-    };
+  test("lists the data in another crs than the project, not those with 1D CRSs only", () => {
+    const shown3D = { default_crs: { name: "position_3D", dimension: 3 } };
     setDataItems(
       mockAs<DataItem[]>([
         { data_id: "a", created_at: "1", crs: LAMBERT },
-        { data_id: "wellSame", created_at: "2", crs: LAMBERT, ...well3D },
-        { data_id: "wellOther", created_at: "3", crs: UTM, ...well3D },
-        { data_id: "wellLocal", created_at: "4", geode_object_type: "Well" },
+        { data_id: "wellSame", created_at: "2", crs: LAMBERT, ...shown3D },
+        { data_id: "wellOther", created_at: "3", crs: UTM, ...shown3D },
+        {
+          data_id: "wellLocal",
+          created_at: "4",
+          default_crs: { name: "points", dimension: 1 },
+        },
       ]),
     );
     const crsStore = useCrsStore();

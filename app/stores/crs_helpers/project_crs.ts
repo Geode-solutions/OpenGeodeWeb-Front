@@ -3,7 +3,7 @@ import { oldestCrs, sameCrs } from "@ogw_front/utils/crs";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { CrsItem } from "@ogw_front/stores/data";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import { isLocalWire } from "@ogw_front/utils/wire";
+import { hasOnly1dCrs } from "@ogw_front/utils/crs_display";
 
 interface ProjectCrsState {
   projectCrs: Ref<CRS | undefined>;
@@ -41,12 +41,12 @@ function useProjectCrsState(crsItems: Ref<CrsItem[]>): ProjectCrsState {
   );
 
   // Data without CRS are listed too (value undefined): they could not follow the project.
-  // Wires and wells without 3D position have no CRS to change
+  // Data with 1D CRSs only have no geographic CRS to change
   const mismatchedCrs = computed(() => {
     const project = projectCrs.value;
     const mismatched = new Map<DataId, CRS | undefined>();
     for (const item of crsItems.value) {
-      if (project !== undefined && !sameCrs(item.crs, project) && !isLocalWire(item)) {
+      if (project !== undefined && !sameCrs(item.crs, project) && !hasOnly1dCrs(item)) {
         mismatched.set(item.data_id, item.crs);
       }
     }

@@ -6,8 +6,8 @@ import { useCrsLinkCandidates } from "@ogw_front/composables/crs_link";
 vi.setConfig({ testTimeout: 10_000 });
 
 describe("crs link candidates", () => {
-  // Without 3D position there is no CRS to change: linking it would fail the whole request
-  test("leaves out the wells without 3D position", () => {
+  // With 1D CRSs only there is no CRS to change: linking it would fail the whole request
+  test("leaves out the data with 1D CRSs only", () => {
     setupActivePinia();
     mockCrsItems([
       { ...item, data_id: "a", crs: LAMBERT },
@@ -16,14 +16,12 @@ describe("crs link candidates", () => {
         ...item,
         data_id: "well",
         crs: LAMBERT,
-        geode_object_type: "Well",
         default_crs: { name: "points", dimension: 1 },
       },
       {
         ...item,
         data_id: "wire",
         crs: LAMBERT,
-        geode_object_type: "Wire",
         default_crs: { name: "trajectory", dimension: 3 },
       },
     ]);

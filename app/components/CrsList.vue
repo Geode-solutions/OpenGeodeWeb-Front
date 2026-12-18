@@ -25,7 +25,7 @@ interface CrsListEntry {
   crs_info?: CRS;
 }
 
-// From the dimension of the scene down to the native coordinates of wires and wells
+// From the dimension of the scene down: a data is shown in 3D, else in 2D, else in 1D
 const DIMENSIONS = [3, 2, 1];
 const LOCAL_COORDINATES = "None (local coordinates)";
 const MENU_MAX_HEIGHT = 300;
@@ -64,7 +64,7 @@ const mismatch = computed(() => {
   return formatCrsCode(project);
 });
 
-// Each dimension has its active CRS: the default one is the one drawn in the scene
+// Each dimension has its active CRS: the default one is the one drawn in the scene, any can be
 function isDefault(entry: CrsListEntry): boolean {
   return entry.name === defaultCrs.value?.name && entry.dimension === defaultCrs.value.dimension;
 }
@@ -149,14 +149,26 @@ onMounted(fetchList);
           </span>
           <v-spacer />
           <v-chip
+            v-if="isDefault(entry)"
             :data-testid="`crsActive-${entry.dimension}-${entry.name}`"
             size="small"
-            :color="isDefault(entry) ? 'primary' : undefined"
+            color="primary"
             variant="tonal"
             class="flex-shrink-0"
           >
-            {{ isDefault(entry) ? "Displayed" : "Active" }}
+            Displayed
           </v-chip>
+          <v-btn
+            v-else
+            :data-testid="`crsDisplay-${entry.dimension}-${entry.name}`"
+            size="small"
+            variant="tonal"
+            class="text-none flex-shrink-0"
+            :disabled="activating"
+            @click="activate(entry)"
+          >
+            Display
+          </v-btn>
         </div>
       </div>
       <v-menu v-if="group.others.length > 0" location="bottom end" :max-height="MENU_MAX_HEIGHT">
@@ -174,7 +186,7 @@ onMounted(fetchList);
           </v-btn>
         </template>
         <v-list density="compact">
-          <v-list-subheader>Activate another CRS</v-list-subheader>
+          <v-list-subheader>Display another CRS</v-list-subheader>
           <v-list-item
             v-for="entry in group.others"
             :key="entry.name"
