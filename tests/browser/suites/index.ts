@@ -5,6 +5,7 @@
 
 // Local imports
 import { registerTests as crs } from "./crs";
+import { registerTests as crsFitting } from "./crs_fitting";
 import { registerTests as crsHarmonize } from "./crs_harmonize";
 import { registerTests as crsShortlist } from "./crs_shortlist";
 import { registerTests as crsWell } from "./crs_well";
@@ -22,6 +23,7 @@ import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 const suites: Record<string, (runtime: SuiteRuntime) => void> = {
   crs,
+  crs_fitting: crsFitting,
   crs_harmonize: crsHarmonize,
   crs_shortlist: crsShortlist,
   crs_well: crsWell,

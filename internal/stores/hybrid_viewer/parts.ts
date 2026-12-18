@@ -140,7 +140,7 @@ function setEntryModelVisibility(entry: HybridDbEntry, visibility: boolean): voi
   applyEntryVisibility(entry);
 }
 
-// Ids without a part (blocks, collections) are ignored
+// Ids without a part (collections, blocks without mesh) are ignored
 function setPartsComponentVisibility(
   entry: HybridDbEntry,
   componentIds: Iterable<PartId>,
