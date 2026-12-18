@@ -118,8 +118,9 @@ describe("project import", () => {
         selectedTree: undefined,
       },
       "dataStyle-viewer_1": {
-        styles: { abc123: { some: "style" } },
+        styles: { abc123: { data_id: "abc123", some: "style" } },
         componentStyles: {},
+        modelComponentTypeStyles: {},
       },
       "hybridViewer-viewer_1": { zScale: Z_SCALE },
     };

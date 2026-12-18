@@ -8,6 +8,8 @@ import {
   defineStore,
   getActivePinia,
 } from "pinia";
+import type { StoreId } from "@ogw_front/types/identifiers";
+import type { VersionedStore } from "@ogw_front/utils/project_file/types";
 import type { ViewerId } from "./types";
 import { useAppStore } from "@ogw_front/stores/app";
 
@@ -80,6 +82,10 @@ function isViewerScopeAlive(viewerId: ViewerId): boolean {
   return viewerScopes.has(viewerId);
 }
 
+function viewerStoreId(prefix: string, viewerId: ViewerId): StoreId {
+  return `${prefix}-${viewerId}`;
+}
+
 type ViewerStoreDefinition<Setup> = StoreDefinition<
   string,
   _ExtractStateFromSetupStore<Setup>,
@@ -109,19 +115,40 @@ function disposeViewerStoresOf(viewerId: ViewerId): void {
   }
 }
 
+// What reads the saved states of each per-viewer store saved in projects, by prefix: a project may hold the stores of viewers that are
+// Not open, and reading it must not open them
+const viewerStoreVersions = new Map<string, VersionedStore>();
+
+// The reader of a state saved by a store of any viewer, undefined for the other stores
+function viewerStoreOwner(storeId: StoreId): VersionedStore | undefined {
+  for (const [prefix, versioned] of viewerStoreVersions) {
+    if (storeId.startsWith(viewerStoreId(prefix, ""))) {
+      return versioned;
+    }
+  }
+  return undefined;
+}
+
 // One store per viewer, named `<prefix>-<viewerId>`. A viewer keeps the definition it was given first, and
 // Drops it with the store when the viewer closes: the definition closes over the viewer's setup, so keeping it
 // Would keep that viewer's state alive forever
 function defineViewerStore<Setup>(
   prefix: string,
   setup: (viewerId: ViewerId) => Setup,
+  versioned?: VersionedStore,
 ): ViewerStoreFactory<Setup> {
   const definitions = new Map<ViewerId, ViewerStoreDefinition<Setup>>();
+  if (versioned !== undefined) {
+    viewerStoreVersions.set(prefix, versioned);
+  }
 
   function use(viewerId: ViewerId): ReturnType<ViewerStoreDefinition<Setup>> {
     let definition = definitions.get(viewerId);
     if (!definition) {
-      definition = defineStore(`${prefix}-${viewerId}`, () => setup(viewerId));
+      definition = defineStore(viewerStoreId(prefix, viewerId), (): Setup => ({
+        ...setup(viewerId),
+        ...versioned,
+      }));
       definitions.set(viewerId, definition);
     }
     return definition();
@@ -152,5 +179,6 @@ export {
   isViewerScopeAlive,
   registerViewerStoreDisposer,
   runInViewerScope,
+  viewerStoreOwner,
 };
 export type { ViewerStoreFactory };

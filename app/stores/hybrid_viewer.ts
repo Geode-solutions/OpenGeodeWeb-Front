@@ -34,6 +34,7 @@ import {
 } from "@ogw_internal/stores/hybrid_viewer/zoom_box";
 import { defineViewerStore } from "@ogw_internal/stores/viewers/viewer_scope";
 
+import type { Migrations } from "@ogw_front/utils/project_file/types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { initViewer } from "@ogw_internal/stores/hybrid_viewer/init";
 import { useHybridViewerBrightness } from "@ogw_internal/stores/hybrid_viewer/brightness";
@@ -126,7 +127,13 @@ function setupHybridViewerStore(viewerId: ViewerId): HybridViewerStoreSetup {
   };
 }
 
+// Version 1 is the first versioned one: a legacy state is read as is, with the default tools when it has none
+const migrations: Migrations = { 0: (state) => state };
+
 // Each viewer has its own viewer: its own render window, view and camera
-const { use: useHybridViewerStore } = defineViewerStore("hybridViewer", setupHybridViewerStore);
+const { use: useHybridViewerStore } = defineViewerStore("hybridViewer", setupHybridViewerStore, {
+  snapshotVersion: 1,
+  migrations,
+});
 
 export { useHybridViewerStore };

@@ -3,8 +3,7 @@ import { type LifecycleQueue, useLifecycleQueue } from "./lifecycle_queue";
 import { type ViewersBulk, useViewersBulk } from "./viewers_bulk";
 import { type ViewersState, useViewerLifecycle } from "./viewer_lifecycle";
 // Third party imports
-import type { PendingImport } from "./import_state";
-import type { Ref } from "vue";
+import type { ImportState } from "./import_state";
 import type { ViewerId } from "./types";
 
 // The actions of the viewers store that change the list of viewers (or take a data out of them) run one after the
@@ -20,13 +19,10 @@ interface ViewersActions extends Pick<
   runExclusive: LifecycleQueue["enqueue"];
 }
 
-function useViewersActions(
-  state: ViewersState,
-  pendingImports: Ref<PendingImport[]>,
-): ViewersActions {
+function useViewersActions(state: ViewersState, importState: ImportState): ViewersActions {
   const queue = useLifecycleQueue();
   const unqueued = useViewerLifecycle(state);
-  const bulk = useViewersBulk(state, pendingImports, async (): Promise<ViewerId> => {
+  const bulk = useViewersBulk(state, importState, async (): Promise<ViewerId> => {
     const viewerId = await unqueued.newViewer();
     return viewerId;
   });

@@ -1,4 +1,3 @@
-import { type LegacyDataId, fromLegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import {
   dataDb,
   dataLightViewablesDb,
@@ -36,11 +35,8 @@ const modelTables = [
 const dataTables = [dataTable, dataLightViewablesTable, ...modelTables];
 
 interface DataSnapshot {
-  readonly modelComponents: readonly (LegacyDataId<ModelComponentRecord> | ModelComponentRecord)[];
-  readonly modelComponentsRelations: readonly (
-    | LegacyDataId<ModelComponentRelationRecord>
-    | ModelComponentRelationRecord
-  )[];
+  readonly modelComponents: readonly ModelComponentRecord[];
+  readonly modelComponentsRelations: readonly ModelComponentRelationRecord[];
 }
 
 async function deleteModelComponents(modelId: ModelId): Promise<void> {
@@ -90,16 +86,8 @@ async function clearTables(): Promise<void> {
 async function importTables(snapshot: DataSnapshot): Promise<void> {
   await writeTransaction(dataTables, async () => {
     await clearTables();
-    await modelComponentsTable.bulkPut(
-      snapshot.modelComponents.map((component) =>
-        fromLegacyDataId<ModelComponentRecord>(component),
-      ),
-    );
-    await modelComponentsRelationTable.bulkPut(
-      snapshot.modelComponentsRelations.map((relation) =>
-        fromLegacyDataId<ModelComponentRelationRecord>(relation),
-      ),
-    );
+    await modelComponentsTable.bulkPut([...snapshot.modelComponents]);
+    await modelComponentsRelationTable.bulkPut([...snapshot.modelComponentsRelations]);
   });
 }
 

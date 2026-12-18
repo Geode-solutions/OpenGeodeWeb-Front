@@ -1,6 +1,7 @@
 import { type MicroserviceStatus, Status } from "@ogw_front/utils/status";
 import type { MicroserviceId } from "@ogw_front/types/identifiers";
 import { useActivityStore } from "@ogw_front/stores/activity";
+import { useCloudStore } from "@ogw_front/stores/cloud";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 // Writes each microservice connection and disconnection to the activity panel
@@ -34,4 +35,25 @@ function watchMicroserviceConnections(): void {
   );
 }
 
-export { watchMicroserviceConnections };
+// On cloud the app server launches no microservice: the url of the cloud service it reaches is its connection
+function watchCloudConnection(): void {
+  const cloudStore = useCloudStore();
+  const infraStore = useInfraStore();
+  const activityStore = useActivityStore();
+
+  watch(
+    () => cloudStore.status,
+    (status) => {
+      if (status === Status.CONNECTED) {
+        activityStore.log({
+          source: "app",
+          kind: "connection",
+          route: infraStore.domain_name,
+          status: "info",
+        });
+      }
+    },
+  );
+}
+
+export { watchCloudConnection, watchMicroserviceConnections };

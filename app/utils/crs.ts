@@ -1,6 +1,5 @@
-import type { CrsItem, NewDataItem } from "@ogw_front/stores/data";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
-import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
+import type { CrsItem } from "@ogw_front/stores/data";
 import { z } from "zod";
 
 // Only what a CRS selector shows: the back may add other fields
@@ -38,15 +37,10 @@ function sameCrsState(left: CRS | undefined, right: CRS | undefined): boolean {
 }
 
 // The CRS of the oldest georeferenced data: the project CRS of a project saved before it was stored
-function oldestCrs(
-  items:
-    | readonly Pick<CrsItem, "crs" | "created_at">[]
-    | readonly (LegacyDataId<NewDataItem> | NewDataItem)[],
-): CRS | undefined {
+function oldestCrs(items: readonly Pick<CrsItem, "crs" | "created_at">[]): CRS | undefined {
   return items
     .filter((item) => item.crs !== undefined)
-    .toSorted((left, right) => (left.created_at ?? "").localeCompare(right.created_at ?? ""))[0]
-    ?.crs;
+    .toSorted((left, right) => left.created_at.localeCompare(right.created_at))[0]?.crs;
 }
 
 export type { CrsEntry };
