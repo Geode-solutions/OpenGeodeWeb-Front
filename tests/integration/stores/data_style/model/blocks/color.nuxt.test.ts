@@ -7,9 +7,9 @@ import {
   file_name,
   geode_object,
 } from "@ogw_tests/integration/helpers/data_style/model/common";
+import { addLightItem, lightRgb } from "@ogw_tests/integration/helpers/data_style/light";
 import { beforeAllTimeout, setupIntegrationTests } from "@ogw_tests/integration/setup";
 import { Status } from "@ogw_front/utils/status";
-import { addLightItem } from "@ogw_tests/integration/helpers/data_style/light";
 import { firstElement } from "@ogw_tests/integration/helpers/arrays";
 import { model_blocks_schemas } from "@ogw_tests/integration/helpers/data_style/model/blocks";
 import { sleep } from "@ogw_tests/integration/helpers/timing";
@@ -64,7 +64,6 @@ describe("model blocks", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
-    // Blocks have no light part: the light view draws the surfaces bounding them
     test("blocks color reaches the light view", async () => {
       const dataStyleStore = useDataStyleStore("viewer_1");
       const blockIds = await useDataStore().getBlocksGeodeIds(id);
@@ -76,7 +75,7 @@ describe("model blocks", () => {
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, expect.objectContaining({ [blockId]: color }));
-      expect(dataStyleStore.modelComponentLightColor(id, blockId)).toBeUndefined();
+      expect(dataStyleStore.modelComponentLightColor(id, blockId)).toStrictEqual(lightRgb(color));
     });
   });
 });

@@ -9,8 +9,10 @@ import {
 } from "@ogw_tests/unit/helpers/viewers";
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { resetProject } from "@ogw_front/composables/project_manager_helpers/reset";
 import { restoreProject } from "@ogw_front/composables/project_manager_helpers/restore";
 import { setupActivePinia } from "@ogw_tests/utils";
+import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -34,8 +36,6 @@ vi.mock(import("@ogw_front/stores/basemap") as Promise<unknown>, async () => {
   };
 });
 
-const PANEL_WIDTH = 320;
-const Z_SCALE = 2;
 const DATA_STYLE = {
   styles: { [DATA_ID]: { data_id: DATA_ID, visibility: true } },
   componentStyles: {},
@@ -63,9 +63,12 @@ describe("viewers of a project", () => {
     mockViewer();
     mockData();
     await restoreProject({
-      viewers: exported,
-      data: { items: [DATA_ITEM], modelComponents: [], modelComponentsRelations: [] },
-      "dataStyle-viewer_2": DATA_STYLE,
+      stores: {
+        viewers: exported,
+        data: { items: [DATA_ITEM], modelComponents: [], modelComponentsRelations: [] },
+        "dataStyle-viewer_2": DATA_STYLE,
+      },
+      extensions: {},
     });
 
     const restored = useViewersStore();
@@ -90,17 +93,34 @@ describe("viewers of a project", () => {
     expect(pinia.state.value).not.toHaveProperty("hybridViewer-viewer_1");
   });
 
-  test("importStores maps a legacy snapshot to viewer_1", async () => {
+  test("resetting the project leaves viewer_1 alone, and empty", async () => {
     mockViewer();
     mockData();
-    const treeview = { panelWidth: PANEL_WIDTH };
-    const hybridViewer = { zScale: Z_SCALE };
+    const viewersStore = useViewersStore();
+    await viewersStore.resetViewers();
+    await viewersStore.addData(DATA_ID);
+    await viewersStore.createViewer("duplicate_linked", "viewer_1");
+    useViewerStore().ws_connect = vi.fn<() => Promise<void>>();
+    fakeViewerStore("basemap", "project").reset = vi.fn<() => void>();
+
+    await resetProject();
+
+    expect(viewersStore.viewers.map((viewer) => viewer.id)).toStrictEqual(["viewer_1"]);
+    expect(viewersStore.contents).toStrictEqual({ viewer_1: [] });
+    expect(viewersStore.links).toStrictEqual([]);
+    expect(fakeViewerStore("treeview", "viewer_2").$dispose).toHaveBeenCalledWith();
+  });
+
+  test("a project without its viewers opens in viewer_1", async () => {
+    mockViewer();
+    mockData();
 
     await restoreProject({
-      data: { items: [DATA_ITEM], modelComponents: [], modelComponentsRelations: [] },
-      treeview,
-      hybridViewer,
-      dataStyle: DATA_STYLE,
+      stores: {
+        data: { items: [DATA_ITEM], modelComponents: [], modelComponentsRelations: [] },
+        "dataStyle-viewer_1": DATA_STYLE,
+      },
+      extensions: {},
     });
 
     const viewersStore = useViewersStore();
@@ -108,9 +128,5 @@ describe("viewers of a project", () => {
     expect(viewersStore.viewers.map((viewer) => viewer.id)).toStrictEqual(["viewer_1"]);
     expect(viewersStore.contents).toStrictEqual({ viewer_1: [DATA_ID] });
     expect(fakeViewerStore("dataStyle", "viewer_1").importStores).toHaveBeenCalledWith(DATA_STYLE);
-    expect(fakeViewerStore("treeview", "viewer_1").importStores).toHaveBeenCalledWith(treeview);
-    expect(fakeViewerStore("hybridViewer", "viewer_1").importStores).toHaveBeenCalledWith(
-      hybridViewer,
-    );
   });
 });

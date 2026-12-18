@@ -23,6 +23,7 @@ import {
 } from "@ogw_front/utils/treeview";
 import { isImage, isModel } from "@ogw_front/utils/viewer_object_type";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import ObjectTreeControls from "@ogw_front/components/Viewer/ObjectTree/Base/Controls.vue";
@@ -33,6 +34,7 @@ import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useNewDataSeen } from "@ogw_front/composables/new_data_seen";
 import { useTreeFilter } from "@ogw_front/composables/tree_filter";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 import { useViewersStore } from "@ogw_front/stores/viewers";
@@ -59,6 +61,8 @@ const dataStyleStore = useDataStyleStore(viewerId);
 const hybridViewerStore = useHybridViewerStore(viewerId);
 const basemapStore = useBasemapStore();
 const { onHoverEnter, onHoverLeave } = useHoverhighlight(viewerId);
+const { onRowEnter, onRowLeave, onRowClick } = useNewDataSeen();
+const tree = useTemplateRef("tree");
 
 interface Emits {
   "show-menu": [payload: TreeMenuPayload];
@@ -146,6 +150,29 @@ watch(
     await Promise.all(updates);
     hybridViewerStore.remoteRender();
   },
+);
+
+// The row to reveal, once this tree lists it: a data is added to each viewer a while after its import starts
+const listedRowToReveal = computed<TreeNodeId | undefined>(() => {
+  const rowId = viewersStore.rowToReveal;
+  if (rowId === undefined) {
+    return undefined;
+  }
+  const isListed = processedItems.value.some((group) =>
+    group.children?.some((row) => row.id === rowId),
+  );
+  return isListed ? rowId : undefined;
+});
+
+// The first row of an import is scrolled to once it is rendered, in its unfolded group
+watch(
+  listedRowToReveal,
+  (rowId) => {
+    if (rowId !== undefined) {
+      tree.value?.scrollToRow(rowId);
+    }
+  },
+  { flush: "post" },
 );
 
 function showMenu(event: MouseEvent, item: GlobalObjectsTreeItem): void {
@@ -252,6 +279,7 @@ function expandAll(): void {
     />
 
     <CommonTreeView
+      ref="tree"
       :selected="visibleSelection"
       v-model:opened="opened"
       v-model:active="treeviewStore.activeItems"
@@ -274,6 +302,9 @@ function expandAll(): void {
       @hover:leave="
         ({ item }) => handleHoverLeave({ item: item as unknown as GlobalObjectsTreeItem })
       "
+      @mouseenter:item="onRowEnter($event.id as DataId)"
+      @mouseleave:item="onRowLeave"
+      @click:item="onRowClick($event.id as DataId)"
       @contextmenu="showMenu($event.event, $event.item as unknown as GlobalObjectsTreeItem)"
     >
       <template #title="{ item, isLeaf }">
@@ -282,6 +313,7 @@ function expandAll(): void {
           :item="item as unknown as DisplayItem"
           :is-leaf="isLeaf"
           :show-crs="isLeaf && !isBasemapId(item.id as string)"
+          :is-new="viewersStore.newDataIds.has(item.id as DataId)"
           @contextmenu="showMenu($event, item as unknown as GlobalObjectsTreeItem)"
         />
       </template>

@@ -1,5 +1,6 @@
 // Local imports
 import type { CameraPositionId, CameraPositionName } from "@ogw_internal/database/types";
+import type { Migrations, SnapshotVersion } from "@ogw_front/utils/project_file/types";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
 import type { CameraPositionRecord } from "@ogw_internal/database/tables/camera_positions";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
@@ -15,6 +16,9 @@ interface CameraManagerSnapshot {
 
 // oxlint-disable-next-line max-lines-per-function
 export const useCameraManagerStore = defineStore("cameraManager", () => {
+  const snapshotVersion: SnapshotVersion = 1;
+  // Version 1 is the first versioned one: a legacy state is read as is
+  const migrations: Migrations = { 0: (state) => state };
   // Keyed by an auto-incremented number
   const cameraPositionsTable = cameraPositionsDb();
 
@@ -87,6 +91,8 @@ export const useCameraManagerStore = defineStore("cameraManager", () => {
     renameCameraPosition,
     exportStores,
     importStores,
+    snapshotVersion,
+    migrations,
     reset,
   };
 });

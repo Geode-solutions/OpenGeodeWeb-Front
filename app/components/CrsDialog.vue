@@ -8,6 +8,7 @@ import {
 } from "@ogw_front/composables/crs_assign";
 import { type CrsItem, useDataStore } from "@ogw_front/stores/data";
 import { formatCrs, formatCrsCode } from "@ogw_front/utils/crs";
+import { useCrsLinkCandidates, useFittedDataIds } from "@ogw_front/composables/crs_link";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
@@ -15,7 +16,6 @@ import GlassCard from "@ogw_front/components/GlassCard.vue";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrs } from "@ogw_front/composables/crs";
-import { useCrsLinkCandidates } from "@ogw_front/composables/crs_link";
 import { useCrsShortlist } from "@ogw_front/composables/crs_shortlist";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
@@ -57,6 +57,8 @@ const scope = ref<"all" | "one">("one");
 // Relabeling a georeferenced data whose coordinates do not fit is usually a missed convert
 const assignMismatch = ref<string | undefined>(undefined);
 const linkCandidates = useCrsLinkCandidates(() => item.value);
+// Data without CRS: only the CRS fitting all the data to assign are offered
+const fittedDataIds = useFittedDataIds({ item, mode, scope, isGeographic, linkCandidates });
 
 // A wrong CRS is the error of one data; a CRS change usually moves the whole project
 watch(mode, (value) => {
@@ -330,13 +332,15 @@ async function startAlignment(): Promise<void> {
 
       <v-card-text class="pt-8 px-0">
         <CrsSelector
-          v-if="item && mode !== 'align'"
+          v-if="item && mode !== 'align' && !loadingCurrentCrs"
           :key="item.data_id"
           v-model="selectedCrs"
           :geode-object-type="item.geode_object_type"
           :favorites="favorites"
           :recent="recent"
+          :fitted-data-ids="fittedDataIds"
           @toggle-favorite="toggleFavorite"
+          @georeference="startAlignment"
         />
         <div v-if="mode === 'align'">
           <p class="mb-4">

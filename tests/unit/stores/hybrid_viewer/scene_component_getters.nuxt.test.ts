@@ -1,5 +1,5 @@
+import { BLOCK, LINE, MODEL_ID, SURFACE } from "@ogw_tests/unit/helpers/hybrid_detail";
 import { type EntrySources, entrySourcesOf } from "@ogw_internal/stores/hybrid_viewer/detail";
-import { LINE, MODEL_ID, SURFACE } from "@ogw_tests/unit/helpers/hybrid_detail";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { lightViewableAlongZ, useFakeRenderWindow } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { RGB_MAX } from "@ogw_tests/unit/helpers/hybrid_parts";
@@ -18,10 +18,14 @@ const RED = { red: RGB_MAX, green: 0, blue: 0, alpha: 0.5 };
 const ABSENT_COMPONENT = "absent-component";
 
 const modelSources: EntrySources = {
-  lightViewables: { [SURFACE]: lightViewableAlongZ([0, 1]), [LINE]: lightViewableAlongZ([2, 3]) },
+  lightViewables: {
+    [LINE]: lightViewableAlongZ([2, 3]),
+    [SURFACE]: lightViewableAlongZ([0, 1]),
+    [BLOCK]: lightViewableAlongZ([0, 1]),
+  },
   hidden: new Set(),
   isModel: true,
-  types: { [SURFACE]: "Surface", [LINE]: "Line" },
+  types: { [SURFACE]: "Surface", [LINE]: "Line", [BLOCK]: "Block" },
 };
 
 describe("hybrid scene component getters", () => {
@@ -55,6 +59,25 @@ describe("hybrid scene component getters", () => {
 
     expect([
       scene.componentVisibility(MODEL_ID, LINE),
+      scene.componentVisibility(MODEL_ID, SURFACE),
+    ]).toStrictEqual([false, true]);
+  });
+
+  test("a block is recolored and hidden without its surfaces", () => {
+    const scene = useHybridViewerScene("viewer_1");
+    const surfaceColor = scene.componentColor(MODEL_ID, SURFACE);
+
+    scene.setComponentsColors(MODEL_ID, { [BLOCK]: RED });
+    scene.setComponentsVisibility(MODEL_ID, [BLOCK], false);
+
+    expect(scene.componentColor(MODEL_ID, BLOCK)).toStrictEqual({
+      red: RGB_MAX,
+      green: 0,
+      blue: 0,
+    });
+    expect(scene.componentColor(MODEL_ID, SURFACE)).toStrictEqual(surfaceColor);
+    expect([
+      scene.componentVisibility(MODEL_ID, BLOCK),
       scene.componentVisibility(MODEL_ID, SURFACE),
     ]).toStrictEqual([false, true]);
   });

@@ -136,13 +136,10 @@ describe("backend lifecycle with failing extensions", () => {
 
     resolve(loadedModule("slow"));
     await vi.waitFor(() => {
-      expect(
-        vi.mocked(appStore.registerStore).mock.calls.map(([store]) => store.$id),
-      ).toStrictEqual(["slow"]);
+      expect(appStore.getFailedExtensions()).toStrictEqual([]);
     });
 
     expect(appStore.unloadExtension).not.toHaveBeenCalled();
-    expect(appStore.getFailedExtensions()).toStrictEqual([]);
   });
 
   test("an extension that fails after its timeout keeps its failure", async () => {

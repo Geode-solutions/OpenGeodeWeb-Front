@@ -68,7 +68,31 @@ describe("app store failed extensions", () => {
       expect(appStore.unloadExtension).toHaveBeenCalledWith("slow");
     });
 
-    expect(appStore.registerStore).not.toHaveBeenCalled();
+    expect(appStore.getFailedExtensions()).toStrictEqual([]);
+  });
+
+  test("an extension still loading is left to that load by the next import", async () => {
+    mockRunRoute("slow");
+    const appStore = useAppStore();
+    vi.mocked(appStore.isExtensionLoading).mockReturnValue(true);
+
+    const registered = await registerRunningExtensions();
+
+    expect(registered).toStrictEqual([]);
+    expect(appStore.loadExtension).not.toHaveBeenCalled();
+    expect(appStore.getFailedExtensions()).toStrictEqual([]);
+  });
+
+  test("a server failure of an extension still loading is left to that load", async () => {
+    vi.mocked(useAppStore().request).mockResolvedValue({
+      extensionsArray: [],
+      failedExtensions: [{ id: "slow", message: "executable busy" }],
+    });
+    const appStore = useAppStore();
+    vi.mocked(appStore.isExtensionLoading).mockReturnValue(true);
+
+    await registerRunningExtensions();
+
     expect(appStore.getFailedExtensions()).toStrictEqual([]);
   });
 

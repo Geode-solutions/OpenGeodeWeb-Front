@@ -8,9 +8,9 @@ import {
   strataRings,
 } from "@ogw_front/utils/orientation_globe";
 import { cameraViewBasis, toCameraPose } from "@ogw_front/utils/orientation_gizmo";
-import { BRAND_ORANGE } from "@ogw_front/utils/brand_colors";
 import type { CssColor } from "@ogw_front/types/ui";
 import type { Opacity } from "@geode/opengeodeweb-viewer/schema_types";
+import { VIEWER_ORIENTATION_COLORS } from "@geode/style";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { compassHeading } from "@ogw_front/utils/orientation_compass";
 import { strataPixels } from "@ogw_front/utils/orientation_strata";
@@ -328,7 +328,7 @@ svg {
 }
 
 .north {
-  fill: v-bind(BRAND_ORANGE);
+  fill: v-bind("VIEWER_ORIENTATION_COLORS.north");
   stroke: #e8eef0;
   stroke-width: 1.5px;
   pointer-events: none;

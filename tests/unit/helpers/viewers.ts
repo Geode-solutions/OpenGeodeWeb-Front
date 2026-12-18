@@ -29,6 +29,7 @@ function fakeViewerStore(storeId: string, viewerId: string): Record<string, unkn
     zScale: 1,
     camera_options: {},
     selection: [],
+    opened_views: [],
     addItem: resolves(),
     removeItem: vi.fn<() => void>(),
     closeView: vi.fn<() => void>(),
