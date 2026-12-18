@@ -1,16 +1,18 @@
 import { type MaybeRefOrGetter, type WritableComputedRef, computed, toValue } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBatchStyle } from "@ogw_front/composables/batch_style";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // A style model applied to the whole batch of the data, then rendered
 function useBatchStyleModel<Value>(
+  viewerId: ViewerId,
   dataId: MaybeRefOrGetter<DataId>,
   getter: (dataId: DataId) => Value | undefined,
   setter: (dataId: DataId, value: Value) => Promise<unknown>,
 ): WritableComputedRef<Value | undefined> {
-  const hybridViewerStore = useHybridViewerStore();
-  const { applyBatchStyle } = useBatchStyle();
+  const hybridViewerStore = useHybridViewerStore(viewerId);
+  const { applyBatchStyle } = useBatchStyle(viewerId);
 
   async function applyValue(value: Value): Promise<void> {
     await applyBatchStyle(toValue(dataId), async (targetId: DataId) => {

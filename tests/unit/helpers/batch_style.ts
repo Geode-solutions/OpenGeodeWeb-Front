@@ -14,7 +14,7 @@ function batchStyleIn(targetIds: string[]): ReturnType<typeof useBatchStyle> {
     BATCH_GROUP_KEY,
     computed(() => targetIds),
   );
-  return app.runWithContext(() => useBatchStyle());
+  return app.runWithContext(() => useBatchStyle("viewer_1"));
 }
 
 function styleAction(): Mock<StyleAction> {

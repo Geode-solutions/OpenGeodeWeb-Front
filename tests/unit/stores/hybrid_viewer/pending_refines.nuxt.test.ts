@@ -5,7 +5,7 @@ vi.setConfig({ testTimeout: 10_000 });
 
 describe("pending refines", () => {
   test("a refine counts while it runs", async () => {
-    const { pendingRefines, trackRefine } = usePendingRefines();
+    const { pendingRefines, trackRefine } = usePendingRefines("viewer_1");
     const first = Promise.withResolvers<undefined>();
     const second = Promise.withResolvers<undefined>();
 
@@ -30,7 +30,7 @@ describe("pending refines", () => {
   });
 
   test("a failed refine stops counting", async () => {
-    const { pendingRefines, trackRefine } = usePendingRefines();
+    const { pendingRefines, trackRefine } = usePendingRefines("viewer_1");
     const refine = Promise.withResolvers<undefined>();
 
     const failedRefine = trackRefine(async () => {
@@ -46,7 +46,7 @@ describe("pending refines", () => {
   });
 
   test("a refine returns the result of its work", async () => {
-    const { trackRefine } = usePendingRefines();
+    const { trackRefine } = usePendingRefines("viewer_1");
 
     const refined = trackRefine(async () => {
       const detail = await Promise.resolve("detail");

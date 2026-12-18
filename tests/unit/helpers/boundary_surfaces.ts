@@ -18,37 +18,37 @@ const FREE = "00000000-0000-0000-0000-000000000023";
 const MODEL_BOUNDARY_0 = "00000000-0000-0000-0000-000000000030";
 const MODEL_BOUNDARY_1 = "00000000-0000-0000-0000-000000000031";
 const FAULT = "00000000-0000-0000-0000-000000000032";
-const OUTER_0_VIEWER_ID = 1;
-const OUTER_1_VIEWER_ID = 2;
-const INNER_VIEWER_ID = 3;
-const FREE_VIEWER_ID = 4;
-const BLOCK_0_VIEWER_ID = 5;
-const BLOCK_1_VIEWER_ID = 6;
-const OUTER_VIEWER_IDS = [OUTER_0_VIEWER_ID, OUTER_1_VIEWER_ID];
+const OUTER_0_BLOCK_ID = 1;
+const OUTER_1_BLOCK_ID = 2;
+const INNER_BLOCK_ID = 3;
+const FREE_BLOCK_ID = 4;
+const BLOCK_0_BLOCK_ID = 5;
+const BLOCK_1_BLOCK_ID = 6;
+const OUTER_BLOCK_IDS = [OUTER_0_BLOCK_ID, OUTER_1_BLOCK_ID];
 
-function surface(geodeId: string, viewerId: number): ModelComponentInput {
+function surface(geodeId: string, blockId: number): ModelComponentInput {
   return {
     geode_id: geodeId,
     name: geodeId,
     type: "Surface",
-    viewer_id: viewerId,
+    block_id: blockId,
     is_active: true,
   };
 }
 
-function block(geodeId: string, viewerId: number, boundaries: string[]): ModelComponentInput {
+function block(geodeId: string, blockId: number, boundaries: string[]): ModelComponentInput {
   return {
     geode_id: geodeId,
     name: geodeId,
     type: "Block",
-    viewer_id: viewerId,
+    block_id: blockId,
     is_active: true,
     boundaries,
   };
 }
 
 function collection(geodeId: string, type: string, items: string[]): ModelComponentInput {
-  return { geode_id: geodeId, name: geodeId, type, viewer_id: 0, is_active: true, items };
+  return { geode_id: geodeId, name: geodeId, type, block_id: 0, is_active: true, items };
 }
 
 // The default style reads the ModelBoundary items from the stored relations, which the helper mocks
@@ -72,12 +72,12 @@ function twoBlocksModel(
     geode_object_type: geodeObjectType,
     is_viewable: true,
     mesh_components: [
-      surface(OUTER_0, OUTER_0_VIEWER_ID),
-      surface(OUTER_1, OUTER_1_VIEWER_ID),
-      surface(INNER, INNER_VIEWER_ID),
-      surface(FREE, FREE_VIEWER_ID),
-      block(BLOCK_0, BLOCK_0_VIEWER_ID, [OUTER_0, INNER]),
-      block(BLOCK_1, BLOCK_1_VIEWER_ID, [OUTER_1, INNER, FREE]),
+      surface(OUTER_0, OUTER_0_BLOCK_ID),
+      surface(OUTER_1, OUTER_1_BLOCK_ID),
+      surface(INNER, INNER_BLOCK_ID),
+      surface(FREE, FREE_BLOCK_ID),
+      block(BLOCK_0, BLOCK_0_BLOCK_ID, [OUTER_0, INNER]),
+      block(BLOCK_1, BLOCK_1_BLOCK_ID, [OUTER_1, INNER, FREE]),
     ],
     collection_components: [
       collection(MODEL_BOUNDARY_0, "ModelBoundary", [OUTER_0]),
@@ -92,7 +92,7 @@ export {
   INNER,
   OUTER_0,
   OUTER_1,
-  OUTER_VIEWER_IDS,
+  OUTER_BLOCK_IDS,
   setupBoundarySurfacesMocks,
   twoBlocksModel,
 };

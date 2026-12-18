@@ -10,6 +10,7 @@ import type {
 } from "@ogw_internal/stores/data_style/remote/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/remote/attribute_default";
 
 // Local imports
@@ -40,8 +41,10 @@ interface UseMeshPointsVertexAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useRemoteMeshPointsVertexAttributeConfig(): UseMeshPointsVertexAttributeConfigReturn {
-  const meshPointsCommonStyle = useRemoteMeshPointsCommonStyle();
+function useRemoteMeshPointsVertexAttributeConfig(
+  viewerId: ViewerId,
+): UseMeshPointsVertexAttributeConfigReturn {
+  const meshPointsCommonStyle = useRemoteMeshPointsCommonStyle(viewerId);
   function meshPointsRemoteVertexAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.vertex shape is defined by the data style schema.
     return meshPointsCommonStyle.meshPointsRemoteColoring(meshId).vertex as AttributeState;
@@ -92,12 +95,14 @@ interface UseMeshPointsVertexAttributeConfigValuesReturn {
   meshPointsRemoteVertexAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useRemoteMeshPointsVertexAttributeConfigValues(): UseMeshPointsVertexAttributeConfigValuesReturn {
+function useRemoteMeshPointsVertexAttributeConfigValues(
+  viewerId: ViewerId,
+): UseMeshPointsVertexAttributeConfigValuesReturn {
   const {
     meshPointsRemoteVertexAttributeName,
     meshPointsRemoteVertexAttributeItem,
     meshPointsRemoteVertexAttributeStoredConfig,
-  } = useRemoteMeshPointsVertexAttributeConfig();
+  } = useRemoteMeshPointsVertexAttributeConfig(viewerId);
   function meshPointsRemoteVertexAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshPointsRemoteVertexAttributeName(meshId);
     const item = meshPointsRemoteVertexAttributeItem(meshId);
@@ -123,8 +128,10 @@ function useRemoteMeshPointsVertexAttributeConfigValues(): UseMeshPointsVertexAt
   };
 }
 
-function useRemoteMeshPointsVertexAttributeConfigWriter(): UseMeshPointsVertexAttributeConfigWriterReturn {
-  const meshPointsCommonStyle = useRemoteMeshPointsCommonStyle();
+function useRemoteMeshPointsVertexAttributeConfigWriter(
+  viewerId: ViewerId,
+): UseMeshPointsVertexAttributeConfigWriterReturn {
+  const meshPointsCommonStyle = useRemoteMeshPointsCommonStyle(viewerId);
   async function mutateMeshPointsRemoteVertexStyle(
     meshId: MeshId,
     values: StyleValues,

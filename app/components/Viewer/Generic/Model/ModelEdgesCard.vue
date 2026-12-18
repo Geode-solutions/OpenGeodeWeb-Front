@@ -8,13 +8,13 @@ import type {
 import ModelCardTabs from "./ModelCardTabs.vue";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import ViewerGenericModelComponentEdgesOptions from "@ogw_front/components/Viewer/Generic/Model/ComponentEdgesOptions.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsWidthSlider from "@ogw_front/components/Viewer/Options/Sliders/Width.vue";
 import VisibilitySwitch from "@ogw_front/components/Viewer/Options/VisibilitySwitch.vue";
 import { isNonEmpty } from "@ogw_front/utils/arrays";
-import { useBatchStyle } from "@ogw_front/composables/batch_style";
+import { useBatchStyleModel } from "@ogw_front/composables/batch_style_model";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useModelMenuContext } from "@ogw_front/composables/model_menu_context";
 import { useModelTabs } from "@ogw_front/composables/model_tabs";
 
@@ -33,43 +33,30 @@ function isEdgesComponentType(
 }
 
 interface Props {
+  viewerId: ViewerId;
   dataId: ModelId;
 }
-const { dataId } = defineProps<Props>();
+const { viewerId, dataId } = defineProps<Props>();
 
 const dataStore = useDataStore();
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
-const { applyBatchStyle } = useBatchStyle();
+const dataStyleStore = useDataStyleStore(viewerId);
 
 const { modelId, componentId, componentType, collections, targetComponentIds } =
   useModelMenuContext(() => dataId);
 
-const modelEdgesVisibility = computed<Visibility | undefined>({
-  get: () => dataStyleStore.modelEdgesRemoteVisibility(modelId.value),
-  set: async (newValue) => {
-    if (newValue === undefined) {
-      return;
-    }
-    await applyBatchStyle(modelId.value, (targetId: ModelId) =>
-      dataStyleStore.setModelEdgesRemoteVisibility(targetId, newValue),
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
+const modelEdgesVisibility = useBatchStyleModel<Visibility>(
+  viewerId,
+  modelId,
+  dataStyleStore.modelEdgesRemoteVisibility,
+  dataStyleStore.setModelEdgesRemoteVisibility,
+);
 
-const modelEdgesWidth = computed<EdgeWidth | undefined>({
-  get: () => dataStyleStore.modelEdgesRemoteWidth(modelId.value),
-  set: async (newValue) => {
-    if (newValue === undefined) {
-      return;
-    }
-    await applyBatchStyle(modelId.value, (targetId: ModelId) =>
-      dataStyleStore.setModelEdgesRemoteWidth(targetId, newValue),
-    );
-    hybridViewerStore.remoteRender();
-  },
-});
+const modelEdgesWidth = useBatchStyleModel<EdgeWidth>(
+  viewerId,
+  modelId,
+  dataStyleStore.modelEdgesRemoteWidth,
+  dataStyleStore.setModelEdgesRemoteWidth,
+);
 
 const edgesComponentType = computed<ModelEdgesComponentType | undefined>(() =>
   isEdgesComponentType(componentType.value) ? componentType.value : undefined,
@@ -137,7 +124,11 @@ const { tabs, activeTab } = useModelTabs({
       v-show="activeTab === 'components'"
       data-testid="modelEdgesComponentsOptions"
     >
-      <ViewerGenericModelComponentEdgesOptions :modelId="modelId" :targets="allComponentsTargets" />
+      <ViewerGenericModelComponentEdgesOptions
+        :viewer-id="viewerId"
+        :modelId="modelId"
+        :targets="allComponentsTargets"
+      />
     </div>
 
     <div
@@ -146,6 +137,7 @@ const { tabs, activeTab } = useModelTabs({
       data-testid="modelEdgesComponentTypeOptions"
     >
       <ViewerGenericModelComponentEdgesOptions
+        :viewer-id="viewerId"
         :modelId="modelId"
         :targets="typeTargets"
         :referenceComponentId="typeReferenceId"
@@ -158,6 +150,7 @@ const { tabs, activeTab } = useModelTabs({
       data-testid="modelEdgesComponentOptions"
     >
       <ViewerGenericModelComponentEdgesOptions
+        :viewer-id="viewerId"
         :modelId="modelId"
         :targets="componentTargets"
         :referenceComponentId="componentId"

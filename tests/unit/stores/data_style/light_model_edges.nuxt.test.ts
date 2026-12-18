@@ -33,50 +33,50 @@ describe("light model edges", () => {
 
   beforeEach(async () => {
     useFakeRenderWindow();
-    useHybridViewerScene().clear();
-    await useDataStyleStore().clear();
+    useHybridViewerScene("viewer_1").clear();
+    await useDataStyleStore("viewer_1").clear();
     vi.mocked(entrySourcesOf).mockReset();
     vi.mocked(entrySourcesOf).mockResolvedValue(modelSources);
   });
 
   test("the model edges visibility shows the edges of the light actor", () => {
-    const setEdgesVisibility = vi.spyOn(useHybridViewerStore(), "setEdgesVisibility");
+    const setEdgesVisibility = vi.spyOn(useHybridViewerStore("viewer_1"), "setEdgesVisibility");
 
-    useLightModelEdgesVisibility().setModelEdgesLightVisibility(MODEL_ID, true);
+    useLightModelEdgesVisibility("viewer_1").setModelEdgesLightVisibility(MODEL_ID, true);
 
     expect(setEdgesVisibility.mock.calls).toStrictEqual([[MODEL_ID, true]]);
   });
 
   test("the model edges width is the line width of the light actor", () => {
-    const setLineWidth = vi.spyOn(useHybridViewerStore(), "setLineWidth");
+    const setLineWidth = vi.spyOn(useHybridViewerStore("viewer_1"), "setLineWidth");
 
-    useLightModelEdgesWidth().setModelEdgesLightWidth(MODEL_ID, WIDTH);
+    useLightModelEdgesWidth("viewer_1").setModelEdgesLightWidth(MODEL_ID, WIDTH);
 
     expect(setLineWidth.mock.calls).toStrictEqual([[MODEL_ID, WIDTH]]);
   });
 
   test("the light model edges visibility and width are the ones of the light actor", async () => {
-    await useHybridViewerScene().addItem(MODEL_ID);
+    await useHybridViewerScene("viewer_1").addItem(MODEL_ID);
 
-    useLightModelEdgesVisibility().setModelEdgesLightVisibility(MODEL_ID, true);
-    useLightModelEdgesWidth().setModelEdgesLightWidth(MODEL_ID, WIDTH);
+    useLightModelEdgesVisibility("viewer_1").setModelEdgesLightVisibility(MODEL_ID, true);
+    useLightModelEdgesWidth("viewer_1").setModelEdgesLightWidth(MODEL_ID, WIDTH);
 
     expect([
-      useLightModelEdgesVisibility().modelEdgesLightVisibility(MODEL_ID),
-      useLightModelEdgesWidth().modelEdgesLightWidth(MODEL_ID),
+      useLightModelEdgesVisibility("viewer_1").modelEdgesLightVisibility(MODEL_ID),
+      useLightModelEdgesWidth("viewer_1").modelEdgesLightWidth(MODEL_ID),
     ]).toStrictEqual([true, WIDTH]);
   });
 
   test("a model enters the light view with its stored edges style", async () => {
-    await useRemoteDataStyleState().mutateStyle(EDGED_MODEL, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(EDGED_MODEL, {
       edges: { visibility: true, width: WIDTH },
     });
 
-    await useHybridViewerScene().addItem(EDGED_MODEL);
+    await useHybridViewerScene("viewer_1").addItem(EDGED_MODEL);
 
     expect([
-      useLightModelEdgesVisibility().modelEdgesLightVisibility(EDGED_MODEL),
-      useLightModelEdgesWidth().modelEdgesLightWidth(EDGED_MODEL),
+      useLightModelEdgesVisibility("viewer_1").modelEdgesLightVisibility(EDGED_MODEL),
+      useLightModelEdgesWidth("viewer_1").modelEdgesLightWidth(EDGED_MODEL),
     ]).toStrictEqual([true, WIDTH]);
   });
 });

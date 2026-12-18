@@ -1,6 +1,6 @@
 import type { ModelId, TreeNodeId } from "@ogw_front/types/identifiers";
 import type { ComputedRef } from "vue";
-import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 import { useRemoteImplicitModelDefaultStyle } from "./implicit";
@@ -25,22 +25,19 @@ type UseModelStyleReturn = ReturnType<typeof useRemoteModelColorStyle> &
     visibleMeshComponents: (modelId: ModelId) => ComputedRef<TreeNodeId[]>;
     applyModelRemoteStyle: (modelId: ModelId) => Promise<unknown[]>;
     setModelRemoteMeshComponentsDefaultStyle: (modelId: ModelId) => Promise<unknown[]>;
-    applyImplicitDefaultStyle: (
-      modelId: ModelId,
-      geodeObjectType: GeodeObjectType,
-    ) => Promise<void>;
+    applyImplicitDefaultStyle: ReturnType<typeof useRemoteImplicitModelDefaultStyle>;
   };
 
 // oxlint-disable-next-line max-lines-per-function, max-statements
-function useRemoteModelStyle(): UseModelStyleReturn {
+function useRemoteModelStyle(viewerId: ViewerId): UseModelStyleReturn {
   const dataStore = useDataStore();
-  const dataStyleState = useRemoteDataStyleState();
-  const modelCornersRemoteStyle = useRemoteModelCornersStyle();
-  const modelBlocksRemoteStyle = useRemoteModelBlocksStyle();
-  const modelEdgesRemoteStyle = useRemoteModelEdgesStyle();
-  const modelLinesRemoteStyle = useRemoteModelLinesStyle();
-  const modelPointsRemoteStyle = useRemoteModelPointsStyle();
-  const modelSurfacesRemoteStyle = useRemoteModelSurfacesStyle();
+  const dataStyleState = useRemoteDataStyleState(viewerId);
+  const modelCornersRemoteStyle = useRemoteModelCornersStyle(viewerId);
+  const modelBlocksRemoteStyle = useRemoteModelBlocksStyle(viewerId);
+  const modelEdgesRemoteStyle = useRemoteModelEdgesStyle(viewerId);
+  const modelLinesRemoteStyle = useRemoteModelLinesStyle(viewerId);
+  const modelPointsRemoteStyle = useRemoteModelPointsStyle(viewerId);
+  const modelSurfacesRemoteStyle = useRemoteModelSurfacesStyle(viewerId);
   const applyImplicitDefaultStyle = useRemoteImplicitModelDefaultStyle(
     modelBlocksRemoteStyle,
     modelSurfacesRemoteStyle,
@@ -53,11 +50,11 @@ function useRemoteModelStyle(): UseModelStyleReturn {
     Block: modelBlocksRemoteStyle,
   };
 
-  const modelColorStyle = useRemoteModelColorStyle(componentStyleFunctions);
-  const modelVisibilityStyle = useRemoteModelVisibilityStyle(componentStyleFunctions);
+  const modelColorStyle = useRemoteModelColorStyle(viewerId, componentStyleFunctions);
+  const modelVisibilityStyle = useRemoteModelVisibilityStyle(viewerId, componentStyleFunctions);
 
   function visibleMeshComponents(modelId: ModelId): ComputedRef<TreeNodeId[]> {
-    return useRemoteModelSelection(modelId, dataStyleState);
+    return useRemoteModelSelection(viewerId, modelId, dataStyleState);
   }
 
   async function applyModelRemoteStyle(modelId: ModelId): Promise<unknown[]> {

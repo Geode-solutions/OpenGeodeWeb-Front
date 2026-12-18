@@ -9,6 +9,7 @@ import {
 } from "@ogw_front/utils/default_styles/constants";
 import type { ElementStyle } from "@ogw_internal/stores/data_style/remote/model/element_style/types";
 import type { ModelId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 // Points of corners are the corners themselves, so only these components get their own points style
@@ -32,10 +33,14 @@ type ModelComponentPointsStyle = Omit<
   applyPointsStyle: ModelComponentElementStyle["applyStyle"];
 };
 
-function useRemoteModelComponentPointsStyle(type: PointsComponentType): ModelComponentPointsStyle {
+function useRemoteModelComponentPointsStyle(
+  viewerId: ViewerId,
+  type: PointsComponentType,
+): ModelComponentPointsStyle {
   const schemas = modelSchemas[COMPONENT_TYPE_KEYS[type]].points;
   const { size, setSize, mutateStyled, applyStyle, ...style } = useRemoteModelComponentElementStyle(
     {
+      viewerId,
       type,
       element: "points",
       sizeKey: "size",

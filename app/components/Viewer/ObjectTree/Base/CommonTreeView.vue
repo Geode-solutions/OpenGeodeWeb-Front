@@ -48,6 +48,10 @@ interface Emits {
   "update:scrollTop": [scrollTop: Pixels];
   "hover:enter": [payload: TreeRowHoverPayload];
   "hover:leave": [payload: TreeRowHoverPayload];
+  // The mouse over the whole row, its eye button included, and loading or not.
+  // The hover:* events are for the highlight in the viewer
+  "mouseenter:item": [item: DisplayItem["raw"]];
+  "mouseleave:item": [item: DisplayItem["raw"]];
   contextmenu: [payload: TreeRowContextMenuPayload];
 }
 const emit = defineEmits<Emits>();
@@ -74,7 +78,7 @@ const {
   emit as EmitFn,
 );
 
-const { virtualScrollRef, stickyHeader, handleScroll, scrollToIndex, getScrollInfo } =
+const { virtualScrollRef, stickyHeader, handleScroll, scrollToIndex, scrollToRow, getScrollInfo } =
   useTreeScroll(
     computed(() => ({ scrollTop })),
     emit as EmitFn,
@@ -186,6 +190,22 @@ function focusOnHover(): void {
   treeWrapper.value?.focus();
 }
 
+function handleMouseEnter(item: DisplayItem): void {
+  emit("mouseenter:item", item.raw);
+  if (item.raw.loading !== true) {
+    emit("hover:enter", { item });
+  }
+}
+
+function handleMouseLeave(item: DisplayItem): void {
+  emit("mouseleave:item", item.raw);
+  if (item.raw.loading !== true) {
+    emit("hover:leave", { item });
+  }
+}
+
+defineExpose({ scrollToRow });
+
 const { handleKeyDown } = useTreeKeyboardNav(
   displayItems,
   emit as EmitFn,
@@ -260,8 +280,8 @@ const { handleKeyDown } = useTreeKeyboardNav(
             item.raw.loading !== true && emit('contextmenu', { event: $event, item: item.raw });
             treeWrapper?.focus();
           "
-          @mouseenter="item.raw.loading !== true && emit('hover:enter', { item })"
-          @mouseleave="item.raw.loading !== true && emit('hover:leave', { item })"
+          @mouseenter="handleMouseEnter(item)"
+          @mouseleave="handleMouseLeave(item)"
         >
           <TreeRow
             :item="item"

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { Angle, Coordinate } from "@ogw_front/types/geometry";
-import { BRAND_ORANGE, BRAND_ORANGE_BORDER } from "@ogw_front/utils/brand_colors";
 import {
   COMPASS_TICK_ANGLES,
   compassDialPoint,
@@ -8,6 +7,8 @@ import {
 } from "@ogw_front/utils/orientation_compass";
 import { type CameraOrientation, isNorth } from "@ogw_front/utils/camera_orientations";
 import type { Pixels } from "@ogw_front/types/ui";
+import { VIEWER_ORIENTATION_COLORS } from "@geode/style";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useCompassDial } from "@ogw_front/composables/compass_dial";
 
 // Compass layout of the orientation panel, in the look of the scene compass (Viewer/OrientationCompass.vue):
@@ -15,9 +16,10 @@ import { useCompassDial } from "@ogw_front/composables/compass_dial";
 // So each one stays on its side of the cube drawn in the middle (slot). Up and down sit apart.
 
 interface Props {
+  viewerId: ViewerId;
   orientations: CameraOrientation[];
 }
-const { orientations } = defineProps<Props>();
+const { viewerId, orientations } = defineProps<Props>();
 
 interface Emits {
   select: [value: string];
@@ -34,7 +36,7 @@ const CARDINAL_TICK_INNER_RADIUS = 51;
 const VERTICAL_X = 98;
 const VERTICAL_Y = 80;
 
-const { heading, tilt } = useCompassDial();
+const { heading, tilt } = useCompassDial(viewerId);
 
 const dialTransform = computed(() => `scale(1 ${tilt.value}) rotate(${-heading.value})`);
 
@@ -146,7 +148,7 @@ function nodeStyle({ x, y }: PlacedOrientation): Record<string, string> {
 
 .tick.north,
 .tick.north.hovered {
-  stroke: v-bind(BRAND_ORANGE);
+  stroke: v-bind("VIEWER_ORIENTATION_COLORS.north");
 }
 
 .tick.hovered {
@@ -173,7 +175,7 @@ function nodeStyle({ x, y }: PlacedOrientation): Record<string, string> {
 
 .compass-node.north,
 .compass-node.north:hover {
-  border-color: v-bind(BRAND_ORANGE_BORDER);
+  border-color: v-bind("VIEWER_ORIENTATION_COLORS.northBorder");
 }
 
 .compass-letter {
@@ -185,7 +187,7 @@ function nodeStyle({ x, y }: PlacedOrientation): Record<string, string> {
 }
 
 .compass-node.north .compass-letter {
-  color: v-bind(BRAND_ORANGE);
+  color: v-bind("VIEWER_ORIENTATION_COLORS.north");
   font-weight: 600;
 }
 

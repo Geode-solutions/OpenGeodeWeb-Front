@@ -9,6 +9,7 @@ import type { ColoringType } from "@ogw_front/types/attribute";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ResponseOf } from "@ogw_shared/utils/types.js";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useLightModelTypeColor } from "@ogw_internal/stores/data_style/light/model/common_color";
 import { useLightRestyle } from "@ogw_internal/stores/data_style/light/restyle";
@@ -82,13 +83,13 @@ function colorResponseFunction(
   };
 }
 
-function useRemoteModelTypeColor(): UseModelTypeColorReturn {
+function useRemoteModelTypeColor(viewerId: ViewerId): UseModelTypeColorReturn {
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
-  const lightModelTypeColor = { ...useLightModelTypeColor(), ...useLightRestyle() };
+  const lightModelTypeColor = { ...useLightModelTypeColor(viewerId), ...useLightRestyle(viewerId) };
   const mutations: ColorMutations = {
-    ...useRemoteModelComponentsStyleMutation(),
-    ...useRemoteModelComponentsPerComponentStyleMutation(),
+    ...useRemoteModelComponentsStyleMutation(viewerId),
+    ...useRemoteModelComponentsPerComponentStyleMutation(viewerId),
   };
   async function setModelTypeRemoteColor(
     modelId: ModelId,
@@ -101,8 +102,8 @@ function useRemoteModelTypeColor(): UseModelTypeColorReturn {
     if (!componentIds?.length) {
       return undefined;
     }
-    const viewerIds = await dataStore.getMeshComponentsViewerIds(modelId, componentIds);
-    if (!viewerIds?.length) {
+    const blockIds = await dataStore.getMeshComponentsBlockIds(modelId, componentIds);
+    if (!blockIds?.length) {
       return undefined;
     }
     if (activeColoring === "constant") {
@@ -112,8 +113,9 @@ function useRemoteModelTypeColor(): UseModelTypeColorReturn {
       throw new Error(`Unknown model color mode: ${activeColoring}`);
     }
     const params = {
+      viewer_id: viewerId,
       id: modelId,
-      block_ids: viewerIds,
+      block_ids: blockIds,
       color_mode: activeColoring,
       collection_id: collectionId,
       ...(activeColoring === "constant" && { color }),

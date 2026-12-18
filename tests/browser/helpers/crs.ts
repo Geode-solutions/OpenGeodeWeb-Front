@@ -9,6 +9,8 @@ import { waitForActionSettled } from "./wait_for_action_settled";
 
 const TOOLTIP_TIMEOUT_MS = 2000;
 const TOOLTIP_HOVER_ATTEMPTS = 3;
+// The alignment of several data outlasts the busy indicator's ceiling on a slow runner
+const ALIGNMENT_TIMEOUT_MS = 60_000;
 
 async function getDataTreeRow(
   window: Page,
@@ -211,6 +213,10 @@ async function confirmProjectCrs(window: Page): Promise<void> {
 
 async function applyAlignment(window: Page): Promise<void> {
   await window.getByTestId("crsAlignApplyButton").click();
+  // The panel closes once every data is aligned and shown again
+  await window
+    .getByTestId("crsAlignPanel")
+    .waitFor({ state: "hidden", timeout: ALIGNMENT_TIMEOUT_MS });
   await waitForActionSettled(window);
   await closeFeedbackSnackbar(window);
 }

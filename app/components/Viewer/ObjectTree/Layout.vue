@@ -7,11 +7,13 @@ import type { ModelId } from "@ogw_front/types/identifiers";
 import ModelTree from "@ogw_front/components/Viewer/ObjectTree/Views/ModelTree.vue";
 import PhysicalPropertiesTree from "@ogw_front/components/Viewer/ObjectTree/Views/PhysicalPropertiesTree.vue";
 import type { TreeViewIndex } from "@ogw_front/types/tree";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerObjectTreeBox from "@ogw_front/components/Viewer/ObjectTree/Box.vue";
 import { useAdaptiveStyles } from "@ogw_front/composables/use_adaptive_styles";
 import { useModelHeaderHover } from "@ogw_front/composables/model_header_hover";
 import { useModelTreeDrag } from "@ogw_front/composables/model_tree_drag";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // The props of the layout of the objects tree and of the model trees
 
@@ -27,14 +29,16 @@ const AUTO_CLOSE_THRESHOLD = 80;
 const PANEL_RADIUS = "var(--ogw-viewer-panel-radius, 16px)";
 
 interface ObjectTreeLayoutProps {
+  viewerId: ViewerId;
   containerWidth: Pixels;
 }
-const { containerWidth } = defineProps<ObjectTreeLayoutProps>();
+const { viewerId, containerWidth } = defineProps<ObjectTreeLayoutProps>();
 
-const treeviewStore = useTreeviewStore();
-const { onModelHeaderEnter, onModelHeaderLeave } = useModelHeaderHover();
+const treeviewStore = useTreeviewStore(viewerId);
+const viewersStore = useViewersStore();
+const { onModelHeaderEnter, onModelHeaderLeave } = useModelHeaderHover(viewerId);
 const { draggedId, dropTargetId, onDragStart, onDragOver, onDragEnd, onDrop, dropSide } =
-  useModelTreeDrag();
+  useModelTreeDrag(viewerId);
 
 interface Emits {
   "show-menu": [payload: TreeMenuPayload];
@@ -42,7 +46,7 @@ interface Emits {
 const emit = defineEmits<Emits>();
 
 const activityBar = useTemplateRef("activity-bar");
-const { adaptiveStyles: activityBarAdaptiveStyles } = useAdaptiveStyles(activityBar);
+const { adaptiveStyles: activityBarAdaptiveStyles } = useAdaptiveStyles(viewerId, activityBar);
 
 const maxWidth = computed<Pixels>(() => containerWidth * MAX_PANEL_WIDTH_RATIO);
 
@@ -80,7 +84,11 @@ watch(
   { immediate: true },
 );
 
+// A container not measured yet, as a viewer shown again, gives no width: the panels keep theirs until it is
 watch([maxWidth, (): Count => shownViews.value.length], ([newMax]): void => {
+  if (newMax <= 0) {
+    return;
+  }
   const hasAdditional = shownViews.value.length > 0;
   const gap = hasAdditional ? GAP_WIDTH : 0;
   const total =
@@ -219,7 +227,7 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
 
 <template>
   <div
-    v-if="treeviewStore.items.length > 0 || treeviewStore.pendingImports.length > 0"
+    v-if="treeviewStore.items.length > 0 || viewersStore.pendingImports.length > 0"
     class="treeview-layout d-flex"
     @contextmenu.prevent
     @mousedown.stop
@@ -300,16 +308,20 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
         }"
       >
         <ViewerObjectTreeBox
+          :viewer-id="viewerId"
           :title="mainView?.title || 'Objects'"
           font-icon="ph-tree-structure"
           :scroll-top="mainView?.scrollTop || 0"
           closable
           :border-radius="shownViews.length > 0 ? '0' : `0 ${PANEL_RADIUS} ${PANEL_RADIUS} 0`"
-          :border-left="false"
           @close="treeviewStore.closeView('main')"
           @update:scroll-top="mainView && treeviewStore.setScrollTop(mainView.id, $event)"
         >
-          <GlobalObjects data-testid="mainObjectTree" @show-menu="emit('show-menu', $event)" />
+          <GlobalObjects
+            data-testid="mainObjectTree"
+            :viewer-id="viewerId"
+            @show-menu="emit('show-menu', $event)"
+          />
         </ViewerObjectTreeBox>
       </div>
 
@@ -337,13 +349,13 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
             @drop="onDrop(view.id)"
           >
             <ViewerObjectTreeBox
+              :viewer-id="viewerId"
               :title="viewHeader(view).title"
               :icon="viewHeader(view).icon"
               :font-icon="viewHeader(view).fontIcon"
               :scroll-top="view.scrollTop"
               closable
               :border-radius="`0 ${index === 0 ? PANEL_RADIUS : '0'} ${index === shownViews.length - 1 ? PANEL_RADIUS : '0'} 0`"
-              :border-left="false"
               :accent="
                 view.color
                   ? {
@@ -373,12 +385,14 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
               <PhysicalPropertiesTree
                 v-if="view.type === 'physical_properties'"
                 data-testid="physicalPropertiesObjectTree"
+                :viewer-id="viewerId"
                 :model-id="viewModelId(view)"
                 :view-id="view.id"
               />
               <ModelTree
                 v-else
                 data-testid="modelComponentsObjectTree"
+                :viewer-id="viewerId"
                 :id="view.id"
                 @show-menu="emit('show-menu', $event)"
               />

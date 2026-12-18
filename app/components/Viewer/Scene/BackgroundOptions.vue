@@ -2,15 +2,17 @@
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { MenuItemIndex } from "@ogw_front/types/ui";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsColorPicker from "@ogw_front/components/Viewer/Options/ColorPicker.vue";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 
 interface Props {
+  viewerId: ViewerId;
   index: MenuItemIndex;
 }
-const { index } = defineProps<Props>();
+const { viewerId, index } = defineProps<Props>();
 
-const dataStyleStore = useDataStyleStore();
+const dataStyleStore = useDataStyleStore(viewerId);
 
 const backgroundColor = computed<ColorRGBA>({
   get: () => dataStyleStore.sceneStyle.background_color,
@@ -23,6 +25,7 @@ const backgroundColor = computed<ColorRGBA>({
 <template>
   <ViewerContextMenuItem
     data-testid="sceneBackgroundMenu"
+    :viewer-id="viewerId"
     :index="index"
     tooltip="Background"
     btnIcon="ph-image"

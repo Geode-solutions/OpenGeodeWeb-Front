@@ -43,8 +43,8 @@ describe("hybrid scene actor builds", () => {
 
   beforeEach(() => {
     renderer = useFakeRenderWindow();
-    useHybridViewerScene().clear();
-    useHybridViewerScene().zScale.value = 1;
+    useHybridViewerScene("viewer_1").clear();
+    useHybridViewerScene("viewer_1").zScale.value = 1;
     vi.mocked(entrySourcesOf).mockReset();
   });
 
@@ -58,7 +58,7 @@ describe("hybrid scene actor builds", () => {
       isModel: false,
       types: {},
     });
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(DATA_ID);
     setEntryExplodedBounds(requireEntry(scene.hybridDb[DATA_ID]), [0, 0, 0, 0, 0, EXPLODED_TOP]);
     vi.mocked(mergePolydata).mockClear();
@@ -78,7 +78,7 @@ describe("hybrid scene actor builds", () => {
     vi.mocked(entrySourcesOf)
       .mockResolvedValueOnce(meshSources)
       .mockResolvedValueOnce({ lightViewables: {}, hidden: new Set(), isModel: false, types: {} });
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(DATA_ID);
 
     await scene.addItem(DATA_ID);
@@ -89,7 +89,7 @@ describe("hybrid scene actor builds", () => {
 
   test("the scene keeps its entries raw: their actor is the one drawn", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     await scene.addItem(DATA_ID);
 
@@ -99,7 +99,7 @@ describe("hybrid scene actor builds", () => {
 
   test("a removed data leaves the generation and request maps", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(DATA_ID);
     scene.cancelRefine(DATA_ID);
     const deleted = vi.spyOn(Map.prototype, "delete");
@@ -114,9 +114,9 @@ describe("hybrid scene actor builds", () => {
 
   test("the detail replacing the bounding box is drawn at once", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(DATA_ID);
-    const { genericRenderWindow } = useHybridViewerCore();
+    const { genericRenderWindow } = useHybridViewerCore("viewer_1");
     const render = vi.spyOn(requireRenderWindow(genericRenderWindow).getRenderWindow(), "render");
 
     vi.spyOn(useBackStore(), "request").mockResolvedValueOnce({ mesh_components: [] });

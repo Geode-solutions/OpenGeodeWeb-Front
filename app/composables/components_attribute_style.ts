@@ -5,6 +5,7 @@ import type {
 } from "@ogw_internal/stores/data_style/remote/model/component_attribute/types";
 import { type MaybeRefOrGetter, type UnwrapNestedRefs, reactive, toValue } from "vue";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 type ComponentsAttributeAccess = Pick<
   ComponentAttribute,
@@ -32,6 +33,7 @@ interface ComponentsTarget {
 
 // The style of a coloring by attribute of components of a model
 function useComponentsAttributeStyle(
+  viewerId: ViewerId,
   target: ComponentsTarget,
   attribute: ComponentsAttributeAccess,
 ): UnwrapNestedRefs<AttributeStyle> {
@@ -50,7 +52,7 @@ function useComponentsAttributeStyle(
   }
 
   return reactive(
-    useAttributeStyle({
+    useAttributeStyle(viewerId, {
       name: read(attribute.name),
       setName: write(attribute.setName),
       timeStep: read(attribute.timeStep),

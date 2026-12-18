@@ -5,19 +5,23 @@ import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import type { TabName } from "@ogw_front/types/ui";
 import ViewerGenericModelSurfaceComponentOptions from "@ogw_front/components/Viewer/Generic/Model/SurfaceComponentOptions.vue";
 import ViewerGenericModelSurfacesTypeOptions from "@ogw_front/components/Viewer/Generic/Model/SurfacesTypeOptions.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 interface Props {
+  viewerId: ViewerId;
   modelId: ModelId;
   surfaceId: SurfaceId | undefined;
   targetSurfaceIds: NonEmptyArray<SurfaceId>;
   collections: CollectionComponent[] | undefined;
   activeTab: TabName | undefined;
 }
-const { modelId, surfaceId, targetSurfaceIds, collections, activeTab } = defineProps<Props>();
+const { viewerId, modelId, surfaceId, targetSurfaceIds, collections, activeTab } =
+  defineProps<Props>();
 </script>
 
 <template>
   <ViewerGenericModelSurfacesTypeOptions
+    :viewer-id="viewerId"
     :modelId="modelId"
     :targetSurfaceIds="targetSurfaceIds"
     :collections="collections"
@@ -25,6 +29,7 @@ const { modelId, surfaceId, targetSurfaceIds, collections, activeTab } = defineP
   />
   <ViewerGenericModelSurfaceComponentOptions
     v-if="surfaceId"
+    :viewer-id="viewerId"
     :modelId="modelId"
     :surfaceId="surfaceId"
     :activeTab="activeTab"

@@ -18,7 +18,7 @@ describe("model tree link in the objects tree", () => {
 
     expect(expandButtonColor(wrapper)).toBeUndefined();
 
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("viewer_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     await flushPromises();
     const color = treeviewStore.opened_views.find((view) => view.id === "a")?.color;
@@ -29,7 +29,7 @@ describe("model tree link in the objects tree", () => {
 
   test("hovering the model row marks it as the hovered model", async () => {
     const wrapper = await mountObjects();
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("viewer_1");
     await wrapper.get('[data-testid="modelRow"]').trigger("mouseenter");
 
     expect(treeviewStore.hoveredModelId).toBe("a");
@@ -41,7 +41,7 @@ describe("model tree link in the objects tree", () => {
 
   test("the row is linked while its model tree header is hovered", async () => {
     const wrapper = await mountObjects();
-    const treeviewStore = useTreeviewStore();
+    const treeviewStore = useTreeviewStore("viewer_1");
     treeviewStore.displayAdditionalTree("a", "corbi", "BRep");
     const tree = wrapper.getComponent({ name: "CommonTreeView" });
 

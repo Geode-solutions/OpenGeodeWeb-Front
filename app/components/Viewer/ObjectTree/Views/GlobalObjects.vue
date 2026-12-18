@@ -1,18 +1,12 @@
 <script setup lang="ts">
+// oxlint-disable max-dependencies, eslint/max-lines
+import type { CssColor, Title } from "@ogw_front/types/ui";
 import type {
   GeodeObjectTyped,
   TreeNodeId,
   TreeViewId,
   ViewerObjectTyped,
 } from "@ogw_front/types/identifiers";
-import {
-  type TreeMenuPayload,
-  compareSelections,
-  isObjectTreeRowViewable,
-  withPendingImports,
-} from "@ogw_front/utils/treeview";
-// oxlint-disable max-dependencies, eslint/max-lines
-import type { CssColor, Title } from "@ogw_front/types/ui";
 import type { LinkedTreeRow, TreeRowHoverPayload } from "@ogw_front/types/props/viewer/object_tree";
 import {
   type MapStyle,
@@ -21,19 +15,34 @@ import {
   mapId,
   nextBasemapMaps,
 } from "@ogw_front/utils/basemap_tree";
+import {
+  type TreeMenuPayload,
+  compareSelections,
+  isObjectTreeRowViewable,
+  withPendingImports,
+} from "@ogw_front/utils/treeview";
 import { isImage, isModel } from "@ogw_front/utils/viewer_object_type";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import ObjectTreeControls from "@ogw_front/components/Viewer/ObjectTree/Base/Controls.vue";
 import ObjectTreeItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 import { useHoverhighlight } from "@ogw_front/composables/hover_highlight";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useNewDataSeen } from "@ogw_front/composables/new_data_seen";
 import { useTreeFilter } from "@ogw_front/composables/tree_filter";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { useViewersStore } from "@ogw_front/stores/viewers";
+
+interface Props {
+  viewerId: ViewerId;
+}
+const { viewerId } = defineProps<Props>();
 
 // A row of the objects tree: a data, a group of data by type or a basemap
 
@@ -45,12 +54,15 @@ interface GlobalObjectsTreeItem extends Partial<GeodeObjectTyped>, Partial<Viewe
   loading?: boolean;
 }
 
-const treeviewStore = useTreeviewStore();
+const treeviewStore = useTreeviewStore(viewerId);
+const viewersStore = useViewersStore();
 const dataStore = useDataStore();
-const dataStyleStore = useDataStyleStore();
-const hybridViewerStore = useHybridViewerStore();
+const dataStyleStore = useDataStyleStore(viewerId);
+const hybridViewerStore = useHybridViewerStore(viewerId);
 const basemapStore = useBasemapStore();
-const { onHoverEnter, onHoverLeave } = useHoverhighlight();
+const { onHoverEnter, onHoverLeave } = useHoverhighlight(viewerId);
+const { onRowEnter, onRowLeave, onRowClick } = useNewDataSeen();
+const tree = useTemplateRef("tree");
 
 interface Emits {
   "show-menu": [payload: TreeMenuPayload];
@@ -72,7 +84,7 @@ const {
   toggleSort,
   customFilter,
   applySearchFilter,
-} = useTreeFilter(() => withPendingImports(treeviewStore.items, treeviewStore.pendingImports), {
+} = useTreeFilter(() => withPendingImports(treeviewStore.items, viewersStore.pendingImports), {
   recursiveSort: true,
 });
 
@@ -140,6 +152,29 @@ watch(
   },
 );
 
+// The row to reveal, once this tree lists it: a data is added to each viewer a while after its import starts
+const listedRowToReveal = computed<TreeNodeId | undefined>(() => {
+  const rowId = viewersStore.rowToReveal;
+  if (rowId === undefined) {
+    return undefined;
+  }
+  const isListed = processedItems.value.some((group) =>
+    group.children?.some((row) => row.id === rowId),
+  );
+  return isListed ? rowId : undefined;
+});
+
+// The first row of an import is scrolled to once it is rendered, in its unfolded group
+watch(
+  listedRowToReveal,
+  (rowId) => {
+    if (rowId !== undefined) {
+      tree.value?.scrollToRow(rowId);
+    }
+  },
+  { flush: "post" },
+);
+
 function showMenu(event: MouseEvent, item: GlobalObjectsTreeItem): void {
   const actualItem = item.raw || item;
   if (actualItem.loading) {
@@ -195,7 +230,7 @@ function handleHoverEnter({
     actualItem.id,
     async () => {
       if (itemIsModel) {
-        return await dataStore.getAllModelComponentsViewerIds(actualItem.id);
+        return await dataStore.getAllModelComponentsBlockIds(actualItem.id);
       }
       return [];
     },
@@ -244,6 +279,7 @@ function expandAll(): void {
     />
 
     <CommonTreeView
+      ref="tree"
       :selected="visibleSelection"
       v-model:opened="opened"
       v-model:active="treeviewStore.activeItems"
@@ -266,13 +302,18 @@ function expandAll(): void {
       @hover:leave="
         ({ item }) => handleHoverLeave({ item: item as unknown as GlobalObjectsTreeItem })
       "
+      @mouseenter:item="onRowEnter($event.id as DataId)"
+      @mouseleave:item="onRowLeave"
+      @click:item="onRowClick($event.id as DataId)"
       @contextmenu="showMenu($event.event, $event.item as unknown as GlobalObjectsTreeItem)"
     >
       <template #title="{ item, isLeaf }">
         <ObjectTreeItemLabel
+          :viewer-id="viewerId"
           :item="item as unknown as DisplayItem"
           :is-leaf="isLeaf"
           :show-crs="isLeaf && !isBasemapId(item.id as string)"
+          :is-new="viewersStore.newDataIds.has(item.id as DataId)"
           @contextmenu="showMenu($event, item as unknown as GlobalObjectsTreeItem)"
         />
       </template>
@@ -316,6 +357,7 @@ function expandAll(): void {
           <ViewerObjectTreeBasePhysicalPropertiesButton
             v-if="isModel(item as unknown as GlobalObjectsTreeItem)"
             :key="item.id as string"
+            :viewer-id="viewerId"
             :model="item as unknown as GlobalObjectsTreeItem"
           />
         </template>

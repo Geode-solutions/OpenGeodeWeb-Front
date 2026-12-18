@@ -9,6 +9,7 @@ import {
 } from "@ogw_internal/stores/data_style/remote/model/element_style";
 import type { ElementStyle } from "@ogw_internal/stores/data_style/remote/model/element_style/types";
 import type { ModelId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -33,12 +34,16 @@ type ModelComponentEdgesStyle = Omit<
   applyEdgesStyle: ModelComponentElementStyle["applyStyle"];
 };
 
-function useRemoteModelComponentEdgesStyle(type: EdgesComponentType): ModelComponentEdgesStyle {
+function useRemoteModelComponentEdgesStyle(
+  viewerId: ViewerId,
+  type: EdgesComponentType,
+): ModelComponentEdgesStyle {
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
   const schemas = modelSchemas[COMPONENT_TYPE_KEYS[type]].edges;
   const { size, setSize, mutateStyled, applyStyle, ...style } = useRemoteModelComponentElementStyle(
     {
+      viewerId,
       type,
       element: "edges",
       sizeKey: "width",
@@ -60,11 +65,11 @@ function useRemoteModelComponentEdgesStyle(type: EdgesComponentType): ModelCompo
   // It is not stored as a component style: the explicit styles applied next override it
   async function applyEdgesStyle(modelId: ModelId): Promise<void> {
     const componentIds = await dataStore.getMeshComponentGeodeIds(modelId, type);
-    const block_ids = await dataStore.getMeshComponentsViewerIds(modelId, componentIds);
+    const block_ids = await dataStore.getMeshComponentsBlockIds(modelId, componentIds);
     if (block_ids?.length) {
       await viewerStore.request({
         schema: schemas.color,
-        params: { id: modelId, block_ids, color: EDGES_DEFAULT_COLOR },
+        params: { viewer_id: viewerId, id: modelId, block_ids, color: EDGES_DEFAULT_COLOR },
       });
     }
     await applyStyle(modelId);

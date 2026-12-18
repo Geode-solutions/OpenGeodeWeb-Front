@@ -53,13 +53,13 @@ function stubCrsStores(calls: string[]): CrsStubs {
     await Promise.resolve();
   });
   // The simplified light viewable is asked again once the geometry moved
-  vi.spyOn(useHybridViewerStore(), "refineItem").mockImplementation(async () => {
+  vi.spyOn(useHybridViewerStore("viewer_1"), "refineItem").mockImplementation(async () => {
     calls.push("refine");
     await Promise.resolve();
   });
-  vi.spyOn(useHybridViewerStore(), "cancelRefine").mockReturnValue();
+  vi.spyOn(useHybridViewerStore("viewer_1"), "cancelRefine").mockReturnValue();
   const focusCameraOnObject = vi
-    .spyOn(useHybridViewerStore(), "focusCameraOnObject")
+    .spyOn(useHybridViewerStore("viewer_1"), "focusCameraOnObject")
     .mockImplementation(async () => {
       calls.push("focus");
       await Promise.resolve();

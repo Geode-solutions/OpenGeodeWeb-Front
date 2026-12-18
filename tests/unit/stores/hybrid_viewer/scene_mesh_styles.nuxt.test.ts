@@ -36,17 +36,17 @@ describe("hybrid scene mesh styles", () => {
 
   beforeEach(async () => {
     useFakeRenderWindow();
-    useHybridViewerScene().clear();
-    await useDataStyleStore().clear();
+    useHybridViewerScene("viewer_1").clear();
+    await useDataStyleStore("viewer_1").clear();
     vi.mocked(entrySourcesOf).mockReset();
   });
 
   test("a mesh is drawn with the color and opacity of its main element", async () => {
-    await useRemoteDataStyleState().mutateStyle(MESH_ID, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(MESH_ID, {
       polygons: { coloring: { constant: SEE_THROUGH_RED } },
     });
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     await scene.addItem(MESH_ID);
 
@@ -58,7 +58,7 @@ describe("hybrid scene mesh styles", () => {
 
   test("a mesh takes the color, opacity, point size and line width set in the viewer", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(MESH_ID);
 
     scene.setMeshColor(MESH_ID, SEE_THROUGH_RED);
@@ -76,7 +76,7 @@ describe("hybrid scene mesh styles", () => {
 
   test("an opacity set in the viewer applies to the mesh actor", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(MESH_ID);
 
     scene.setOpacity(MESH_ID, HALF);
@@ -86,7 +86,7 @@ describe("hybrid scene mesh styles", () => {
 
   test("an edges color set in the viewer colors the mesh's light edges", async () => {
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
     await scene.addItem(MESH_ID);
 
     scene.setEdgesColor(MESH_ID, RED);
@@ -97,12 +97,12 @@ describe("hybrid scene mesh styles", () => {
   });
 
   test("a mesh built with visible points shows them in their color", async () => {
-    await useRemoteDataStyleState().mutateStyle(POINTED_MESH, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(POINTED_MESH, {
       polygons: {},
       points: { visibility: true, coloring: { constant: RED } },
     });
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     await scene.addItem(POINTED_MESH);
 
@@ -115,12 +115,12 @@ describe("hybrid scene mesh styles", () => {
   });
 
   test("a mesh built with visible edges draws them", async () => {
-    await useRemoteDataStyleState().mutateStyle(EDGED_MESH, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(EDGED_MESH, {
       polygons: {},
       edges: { visibility: true },
     });
     vi.mocked(entrySourcesOf).mockResolvedValue(meshSources);
-    const scene = useHybridViewerScene();
+    const scene = useHybridViewerScene("viewer_1");
 
     await scene.addItem(EDGED_MESH);
 

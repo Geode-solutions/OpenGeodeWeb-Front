@@ -4,8 +4,8 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { vi } from "vitest";
 
 // Local imports
+import { mockAs, vuetify } from "@ogw_tests/utils";
 import Screenshot from "@ogw_front/components/Screenshot.vue";
-import { vuetify } from "@ogw_tests/utils";
 
 function sizeInput(wrapper: VueWrapper, id: string): string {
   return wrapper.find<HTMLInputElement>(`[data-testid="${id}"] input`).element.value;
@@ -15,9 +15,10 @@ function sizeInput(wrapper: VueWrapper, id: string): string {
 async function mountScreenshot(): Promise<Record<string, unknown>> {
   const wrapper = await mountSuspended(Screenshot, {
     global: { plugins: [vuetify] },
-    props: { modelValue: true, escapeFunction: vi.fn<() => void>() },
+    props: { viewerId: "viewer_1", modelValue: true, escapeFunction: vi.fn<() => void>() },
   });
-  return wrapper.vm;
+  // The test reads and writes the dialog state through its instance
+  return mockAs<Record<string, unknown>>(wrapper.vm);
 }
 
 export { mountScreenshot, sizeInput };

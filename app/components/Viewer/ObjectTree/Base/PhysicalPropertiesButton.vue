@@ -2,19 +2,21 @@
 import type { CssColor, Title } from "@ogw_front/types/ui";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { physicalPropertiesViewId } from "@ogw_front/utils/treeview";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
 interface Props {
+  viewerId: ViewerId;
   // The row of the model in the objects tree
   model: { id: ModelId; title?: Title; geode_object_type?: GeodeObjectType };
 }
-const { model } = defineProps<Props>();
+const { viewerId, model } = defineProps<Props>();
 const modelId = model.id;
 
 const dataStore = useDataStore();
-const treeviewStore = useTreeviewStore();
+const treeviewStore = useTreeviewStore(viewerId);
 const physicalProperties = dataStore.refPhysicalProperties(modelId);
 
 // Shown only for a model carrying physical properties

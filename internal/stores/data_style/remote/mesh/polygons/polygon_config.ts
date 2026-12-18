@@ -10,6 +10,7 @@ import type {
 } from "@ogw_internal/stores/data_style/remote/attribute_types";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { defaultAttributeStoredConfig } from "@ogw_internal/stores/data_style/remote/attribute_default";
 
 // Local imports
@@ -40,8 +41,10 @@ interface UseMeshPolygonsPolygonAttributeConfigWriterReturn {
   ) => Promise<MeshId>;
 }
 
-function useRemoteMeshPolygonsPolygonAttributeConfig(): UseMeshPolygonsPolygonAttributeConfigReturn {
-  const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle();
+function useRemoteMeshPolygonsPolygonAttributeConfig(
+  viewerId: ViewerId,
+): UseMeshPolygonsPolygonAttributeConfigReturn {
+  const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle(viewerId);
   function meshPolygonsRemotePolygonAttribute(meshId: MeshId): AttributeState {
     // oxlint-disable-next-line no-unsafe-type-assertion -- coloring.polygon shape is defined by the data style schema.
     return meshPolygonsCommonStyle.meshPolygonsRemoteColoring(meshId).polygon as AttributeState;
@@ -92,12 +95,14 @@ interface UseMeshPolygonsPolygonAttributeConfigValuesReturn {
   meshPolygonsRemotePolygonAttributeNoDataColor: (meshId: MeshId) => ColorRGBA;
 }
 
-function useRemoteMeshPolygonsPolygonAttributeConfigValues(): UseMeshPolygonsPolygonAttributeConfigValuesReturn {
+function useRemoteMeshPolygonsPolygonAttributeConfigValues(
+  viewerId: ViewerId,
+): UseMeshPolygonsPolygonAttributeConfigValuesReturn {
   const {
     meshPolygonsRemotePolygonAttributeName,
     meshPolygonsRemotePolygonAttributeItem,
     meshPolygonsRemotePolygonAttributeStoredConfig,
-  } = useRemoteMeshPolygonsPolygonAttributeConfig();
+  } = useRemoteMeshPolygonsPolygonAttributeConfig(viewerId);
   function meshPolygonsRemotePolygonAttributeRange(meshId: MeshId): AttributeRange {
     const name = meshPolygonsRemotePolygonAttributeName(meshId);
     const item = meshPolygonsRemotePolygonAttributeItem(meshId);
@@ -125,8 +130,10 @@ function useRemoteMeshPolygonsPolygonAttributeConfigValues(): UseMeshPolygonsPol
   };
 }
 
-function useRemoteMeshPolygonsPolygonAttributeConfigWriter(): UseMeshPolygonsPolygonAttributeConfigWriterReturn {
-  const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle();
+function useRemoteMeshPolygonsPolygonAttributeConfigWriter(
+  viewerId: ViewerId,
+): UseMeshPolygonsPolygonAttributeConfigWriterReturn {
+  const meshPolygonsCommonStyle = useRemoteMeshPolygonsCommonStyle(viewerId);
   async function mutateMeshPolygonsRemotePolygonStyle(
     meshId: MeshId,
     values: StyleValues,

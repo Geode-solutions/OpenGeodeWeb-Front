@@ -21,7 +21,7 @@ function useRemoteModelComponentElementStyle(
 ): ModelComponentElementStyle {
   const getters = useRemoteElementStyleGetters(config);
   const mutateElement = useRemoteElementStyleMutation(config);
-  const requestElement = useRemoteElementStyleRequest(mutateElement);
+  const requestElement = useRemoteElementStyleRequest(config.viewerId, mutateElement);
   const setters = useRemoteElementStyleSetters(config, requestElement);
   const attributeSetters = useRemoteElementAttributeSetters({
     getters,

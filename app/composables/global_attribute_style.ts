@@ -8,6 +8,7 @@ import {
 } from "@ogw_front/composables/attribute_coloring_style";
 import type { ColoringType } from "@ogw_front/types/attribute";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 
 interface MeshElement {
@@ -32,9 +33,10 @@ function isColoring(value: unknown): value is { active?: ColoringType } {
 
 // Styles the mesh elements colored by an attribute
 export function useGlobalAttributeStyle(
+  viewerId: ViewerId,
   dataIdRef: Ref<DataId | undefined>,
 ): AttributeColoringStyle {
-  const dataStyleStore = useDataStyleStore();
+  const dataStyleStore = useDataStyleStore(viewerId);
 
   function meshColoring(
     dataId: DataId,
@@ -70,7 +72,7 @@ export function useGlobalAttributeStyle(
     });
   });
 
-  const style = useAttributeColoringStyle(colorings);
+  const style = useAttributeColoringStyle(viewerId, colorings);
   watch(dataIdRef, style.loadTimeSteps, { immediate: true });
   return style;
 }

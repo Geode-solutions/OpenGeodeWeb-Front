@@ -19,40 +19,40 @@ describe("light image opacity", () => {
   setupActivePinia();
 
   beforeEach(async () => {
-    await useDataStyleStore().clear();
+    await useDataStyleStore("viewer_1").clear();
   });
 
   test("the image opacity is the opacity of its light actor", () => {
-    const setOpacity = vi.spyOn(useHybridViewerStore(), "setOpacity").mockReturnValue();
+    const setOpacity = vi.spyOn(useHybridViewerStore("viewer_1"), "setOpacity").mockReturnValue();
 
-    useLightImageOpacity().setImageLightOpacity(IMAGE, OPACITY);
+    useLightImageOpacity("viewer_1").setImageLightOpacity(IMAGE, OPACITY);
 
     expect(setOpacity.mock.calls).toStrictEqual([[IMAGE, OPACITY]]);
   });
 
   test("the light image opacity is the one of its light actor", () => {
-    vi.spyOn(useHybridViewerStore(), "opacity").mockReturnValue(OPACITY);
+    vi.spyOn(useHybridViewerStore("viewer_1"), "opacity").mockReturnValue(OPACITY);
 
-    expect(useLightImageOpacity().imageLightOpacity(IMAGE)).toBe(OPACITY);
+    expect(useLightImageOpacity("viewer_1").imageLightOpacity(IMAGE)).toBe(OPACITY);
   });
 
   test("the image opacity set in the viewer reaches the light view", async () => {
     vi.spyOn(useViewerStore(), "request").mockImplementation(async (_request, callbacks) => {
       await callbacks?.response_function?.({});
     });
-    const setOpacity = vi.spyOn(useHybridViewerStore(), "setOpacity").mockReturnValue();
+    const setOpacity = vi.spyOn(useHybridViewerStore("viewer_1"), "setOpacity").mockReturnValue();
 
-    await useRemoteImageOpacityStyle().setImageRemoteOpacity(IMAGE, OPACITY);
+    await useRemoteImageOpacityStyle("viewer_1").setImageRemoteOpacity(IMAGE, OPACITY);
 
     expect(setOpacity.mock.calls).toStrictEqual([[IMAGE, OPACITY]]);
   });
 
   test("a restyled image keeps its stored opacity", async () => {
-    await useRemoteDataStyleState().mutateStyle(STYLED_IMAGE, {
+    await useRemoteDataStyleState("viewer_1").mutateStyle(STYLED_IMAGE, {
       visibility: true,
       opacity: OPACITY,
     });
 
-    expect(meshLightStyle(STYLED_IMAGE).opacity).toBe(OPACITY);
+    expect(meshLightStyle("viewer_1", STYLED_IMAGE).opacity).toBe(OPACITY);
   });
 });

@@ -2,13 +2,14 @@ import { Database, database, getTable } from "@ogw_internal/database/database.js
 import { describe, expect, test, vi } from "vitest";
 import type { Dexie } from "dexie";
 
+// The treeview config rows are keyed by viewer
 interface ConfigRecord {
-  id: string;
+  viewer_id: string;
   value: number;
 }
 
-const ROW: ConfigRecord = { id: "main", value: 1 };
-const UPDATED_ROW: ConfigRecord = { id: "main", value: 2 };
+const ROW: ConfigRecord = { viewer_id: "main", value: 1 };
+const UPDATED_ROW: ConfigRecord = { viewer_id: "main", value: 2 };
 
 vi.setConfig({ testTimeout: 5000 });
 

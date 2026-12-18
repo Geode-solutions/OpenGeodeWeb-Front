@@ -1,3 +1,4 @@
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useLightModelEdgesVisibility } from "./edges/visibility";
 import { useLightModelEdgesWidth } from "./edges/width";
 import { useLightModelPointsSize } from "./points/size";
@@ -15,14 +16,14 @@ type LightModelStyle = ReturnType<typeof useLightModelEdgesVisibility> &
   ReturnType<typeof useLightModelVisibility>;
 
 // The light getters and setters of a model and of its components
-export function useLightModelStyle(): LightModelStyle {
+export function useLightModelStyle(viewerId: ViewerId): LightModelStyle {
   return {
-    ...useLightModelEdgesVisibility(),
-    ...useLightModelEdgesWidth(),
-    ...useLightModelPointsSize(),
-    ...useLightModelPointsVisibility(),
-    ...useLightModelTypeColor(),
-    ...useLightModelTypeVisibility(),
-    ...useLightModelVisibility(),
+    ...useLightModelEdgesVisibility(viewerId),
+    ...useLightModelEdgesWidth(viewerId),
+    ...useLightModelPointsSize(viewerId),
+    ...useLightModelPointsVisibility(viewerId),
+    ...useLightModelTypeColor(viewerId),
+    ...useLightModelTypeVisibility(viewerId),
+    ...useLightModelVisibility(viewerId),
   };
 }

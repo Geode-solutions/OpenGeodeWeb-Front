@@ -1,14 +1,15 @@
 import type { MeshId } from "@ogw_front/types/identifiers";
 import type { StyleValues } from "@ogw_internal/stores/data_style/remote/types.js";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/state";
 
-export function useRemoteMeshPolyhedraCommonStyle(): {
+export function useRemoteMeshPolyhedraCommonStyle(viewerId: ViewerId): {
   meshPolyhedraRemoteStyle: (meshId: MeshId) => StyleValues;
   meshPolyhedraRemoteColoring: (meshId: MeshId) => StyleValues;
   mutateMeshPolyhedraRemoteStyle: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
   mutateMeshPolyhedraRemoteColoring: (meshId: MeshId, values: StyleValues) => Promise<MeshId>;
 } {
-  const dataStyleState = useRemoteDataStyleState();
+  const dataStyleState = useRemoteDataStyleState(viewerId);
 
   async function mutateMeshPolyhedraRemoteStyle(
     meshId: MeshId,

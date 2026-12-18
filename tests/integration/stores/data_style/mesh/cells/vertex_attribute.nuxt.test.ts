@@ -42,7 +42,7 @@ describe("mesh cells", () => {
     });
 
     test("coloring vertex attribute - set range and colormap", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const vertex_attribute = { name: "points", item: 2 };
@@ -72,7 +72,7 @@ describe("mesh cells", () => {
     });
 
     test("coloring vertex attribute - item switching", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const spy = vi.spyOn(viewerStore, "request");
       const schema = mesh_cells_schemas.attribute.vertex.attribute;
@@ -126,7 +126,7 @@ describe("mesh cells", () => {
     });
 
     test("stored configs - restore previous item config", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       await dataStyleStore.setMeshCellsRemoteVertexAttributeItem(id, 0);
       const storedConfig0 = dataStyleStore.meshCellsRemoteVertexAttributeStoredConfig(
         id,
@@ -150,7 +150,7 @@ describe("mesh cells", () => {
     });
 
     test("stored configs - select polygon_arround_vertex", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const result = dataStyleStore.setMeshCellsRemoteVertexAttribute(id, {
         name: "polygon_arround_vertex",
         item: 0,
@@ -173,7 +173,7 @@ describe("mesh cells", () => {
     });
 
     test("stored configs - switch back to points and verify state restoration", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const vertex_attribute = { name: "points", item: 2 };
       const result = dataStyleStore.setMeshCellsRemoteVertexAttribute(id, {
         name: vertex_attribute.name,

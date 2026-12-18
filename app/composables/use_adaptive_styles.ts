@@ -1,6 +1,7 @@
 import type { BrightnessRange } from "@ogw_internal/stores/hybrid_viewer/brightness";
 import type { MaybeComputedElementRef } from "@vueuse/core";
 import type { Opacity } from "@geode/opengeodeweb-viewer/schema_types";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useTheme } from "vuetify";
@@ -101,16 +102,27 @@ function useGlassStyles(
   });
 }
 
+// The stores of the viewer this component is shown in
+function useViewerStores(viewerId: ViewerId): {
+  hybridViewerStore: ReturnType<typeof useHybridViewerStore>;
+  treeviewStore: ReturnType<typeof useTreeviewStore>;
+} {
+  return {
+    hybridViewerStore: useHybridViewerStore(viewerId),
+    treeviewStore: useTreeviewStore(viewerId),
+  };
+}
+
 // oxlint-disable max-lines-per-function
 function useAdaptiveStyles(
+  viewerId: ViewerId,
   target: AdaptiveStylesTarget,
   options: AdaptiveStylesOptions = {},
 ): {
   adaptiveStyles: ComputedRef<GlassStyles>;
   brightness: Ref<BrightnessRange>;
 } {
-  const hybridViewerStore = useHybridViewerStore();
-  const treeviewStore = useTreeviewStore();
+  const { hybridViewerStore, treeviewStore } = useViewerStores(viewerId);
 
   const targetAsRefLike = isRefLike(target) ? target : undefined;
   const isCoordinates =

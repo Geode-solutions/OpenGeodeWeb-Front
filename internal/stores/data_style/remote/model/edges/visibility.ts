@@ -1,16 +1,16 @@
-// Third party imports
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
-
 import {
   EDGES_COMPONENT_TYPES,
   useRemoteModelComponentEdgesStyle,
 } from "@ogw_internal/stores/data_style/remote/model/edges/component";
 import type { ModelId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import { useLightModelEdgesVisibility } from "@ogw_internal/stores/data_style/light/model/edges/visibility";
 import { useRemoteModelEdgesCommonStyle } from "./common";
 import { useRemoteModelEdgesWidthStyle } from "./width";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+// Third party imports
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 import { whenDefined } from "@ogw_internal/stores/data_style/remote/when_defined";
 
 // Local constants
@@ -22,13 +22,15 @@ interface ModelEdgesVisibilityStyleApi {
   applyModelEdgesRemoteStyle: (modelId: ModelId) => Promise<unknown[]>;
 }
 
-export function useRemoteModelEdgesVisibilityStyle(): ModelEdgesVisibilityStyleApi {
+export function useRemoteModelEdgesVisibilityStyle(
+  viewerId: ViewerId,
+): ModelEdgesVisibilityStyleApi {
   const viewerStore = useViewerStore();
-  const modelEdgesLightVisibility = useLightModelEdgesVisibility();
-  const modelEdgesCommonStyle = useRemoteModelEdgesCommonStyle();
-  const modelEdgesWidthStyle = useRemoteModelEdgesWidthStyle();
+  const modelEdgesLightVisibility = useLightModelEdgesVisibility(viewerId);
+  const modelEdgesCommonStyle = useRemoteModelEdgesCommonStyle(viewerId);
+  const modelEdgesWidthStyle = useRemoteModelEdgesWidthStyle(viewerId);
   const componentsEdgesStyles = EDGES_COMPONENT_TYPES.map((type) =>
-    useRemoteModelComponentEdgesStyle(type),
+    useRemoteModelComponentEdgesStyle(viewerId, type),
   );
 
   function modelEdgesRemoteVisibility(modelId: ModelId): Visibility | undefined {
@@ -43,7 +45,7 @@ export function useRemoteModelEdgesVisibilityStyle(): ModelEdgesVisibilityStyleA
     modelId: ModelId,
     visibility: Visibility,
   ): Promise<unknown> {
-    const params = { id: modelId, visibility };
+    const params = { viewer_id: viewerId, id: modelId, visibility };
     const result = await viewerStore.request(
       { schema, params },
       {

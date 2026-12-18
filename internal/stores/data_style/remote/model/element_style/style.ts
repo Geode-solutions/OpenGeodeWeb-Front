@@ -4,12 +4,13 @@ import { useRemoteDataStyleState } from "@ogw_internal/stores/data_style/remote/
 
 // Without an explicit element style, components follow the model element style
 export function useRemoteElementStyle({
+  viewerId,
   type,
   element,
   sizeKey,
   defaults,
 }: ElementStyleConfig): ElementStyleGetter<ElementStyle> {
-  const dataStyleState = useRemoteDataStyleState();
+  const dataStyleState = useRemoteDataStyleState(viewerId);
 
   return (modelId, componentId) => {
     // oxlint-disable-next-line no-unsafe-type-assertion -- the element shape is defined by the data style schema.

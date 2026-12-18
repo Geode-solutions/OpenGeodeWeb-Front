@@ -2,14 +2,19 @@
 import type { CameraPositionId, CameraPositionName } from "@ogw_internal/database/types";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types.js";
 import type { CameraPositionRecord } from "@ogw_internal/database/tables/camera_positions";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { cameraPositionsDb } from "@ogw_internal/database/accessors.js";
 import { liveObservable } from "@ogw_front/utils/live_observable";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useObservable } from "@vueuse/rxjs";
-import { useViewerStore } from "@ogw_front/stores/viewer";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
+
+// What a project saves of the camera manager: the camera positions the user saved
+interface CameraManagerSnapshot {
+  positions: CameraPositionRecord[];
+}
+
 // oxlint-disable-next-line max-lines-per-function
 export const useCameraManagerStore = defineStore("cameraManager", () => {
-  const viewerStore = useViewerStore();
   // Keyed by an auto-incremented number
   const cameraPositionsTable = cameraPositionsDb();
 
@@ -40,12 +45,11 @@ export const useCameraManagerStore = defineStore("cameraManager", () => {
     });
   }
 
-  async function restoreCameraPosition(id: CameraPositionId): Promise<void> {
+  // The position applies to the given viewer, and to the viewers linked to its camera
+  async function restoreCameraPosition(viewerId: ViewerId, id: CameraPositionId): Promise<void> {
     const position = await cameraPositionsTable.get(id);
     if (position) {
-      const schema = viewer_schemas.opengeodeweb_viewer.viewer.update_camera;
-      const params = { camera_options: position.camera_options };
-      await viewerStore.request({ schema, params });
+      await useHybridViewerStore(viewerId).setCameraOptions(position.camera_options);
     }
   }
 
@@ -60,6 +64,20 @@ export const useCameraManagerStore = defineStore("cameraManager", () => {
     await cameraPositionsTable.update(id, { name: newName });
   }
 
+  async function exportStores(): Promise<CameraManagerSnapshot> {
+    return { positions: await cameraPositionsTable.toArray() };
+  }
+
+  // A project saved before the camera positions were has none: the positions of the previous project are forgotten
+  async function importStores(snapshot: CameraManagerSnapshot | undefined): Promise<void> {
+    await cameraPositionsTable.clear();
+    await cameraPositionsTable.bulkPut(snapshot?.positions ?? []);
+  }
+
+  async function reset(): Promise<void> {
+    await cameraPositionsTable.clear();
+  }
+
   return {
     refAllCameraPositions,
     getCameraPosition,
@@ -67,5 +85,10 @@ export const useCameraManagerStore = defineStore("cameraManager", () => {
     restoreCameraPosition,
     deleteCameraPosition,
     renameCameraPosition,
+    exportStores,
+    importStores,
+    reset,
   };
 });
+
+export type { CameraManagerSnapshot };

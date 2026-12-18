@@ -1,22 +1,32 @@
 import type { HybridDbEntry, PartId, vtkRenderer } from "./vtk_types";
 import { entrySourcesOf, forgetRefine, refineSceneItem } from "./detail";
-import { requireRenderWindow, useHybridViewerCore } from "./core";
+import { released, requireRenderWindow, useHybridViewerCore } from "./core";
 import { setEntryModelVisibility, setPartsComponentVisibility } from "./parts";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { Ref } from "vue";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { createHybridEntry } from "./entry_build";
 import { useHybridDb } from "./hybrid_db";
 
-// The latest add or removal of each data.
+// The latest add or removal of each data, in each viewer.
 // An add whose geometry loaded after a later add or removal of the same data is dropped.
-const sceneGenerations = new Map<DataId, number>();
+const sceneGenerations = new Map<ViewerId, Map<DataId, number>>();
 let lastGeneration = 0;
 
-function nextGeneration(dataId: DataId): number {
+function viewerGenerations(viewerId: ViewerId): Map<DataId, number> {
+  let generations = sceneGenerations.get(viewerId);
+  if (!generations) {
+    generations = new Map();
+    sceneGenerations.set(viewerId, generations);
+  }
+  return generations;
+}
+
+function nextGeneration(viewerId: ViewerId, dataId: DataId): number {
   lastGeneration += 1;
-  sceneGenerations.set(dataId, lastGeneration);
+  viewerGenerations(viewerId).set(dataId, lastGeneration);
   return lastGeneration;
 }
 
@@ -43,13 +53,13 @@ function replaceActor(
 }
 
 // The actor of a data leaves the scene, and its entry the light view
-function dropEntry(dataId: DataId): void {
-  const hybridDb = useHybridDb();
+function dropEntry(viewerId: ViewerId, dataId: DataId): void {
+  const hybridDb = useHybridDb(viewerId);
   const entry = hybridDb[dataId];
   if (!entry) {
     return;
   }
-  const { genericRenderWindow } = useHybridViewerCore();
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
   const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
   renderer.removeActor(entry.actor);
   if (entry.pointsOverlay) {
@@ -68,26 +78,31 @@ interface AddOptions {
 
 // The scene z-scaling also applies to actors added after it was set
 async function addSceneActor(
+  viewerId: ViewerId,
   dataId: DataId,
   { zScale, keepExplode = false }: Readonly<AddOptions>,
 ): Promise<void> {
-  const { genericRenderWindow } = useHybridViewerCore();
-  if (!genericRenderWindow.value) {
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
+  const shownWindow = genericRenderWindow.value;
+  if (!shownWindow) {
     return;
   }
-  const hybridDb = useHybridDb();
-  const generation = nextGeneration(dataId);
-  const sources = await entrySourcesOf(dataId);
-  if (sceneGenerations.get(dataId) !== generation) {
+  const hybridDb = useHybridDb(viewerId);
+  const generation = nextGeneration(viewerId, dataId);
+  const sources = await entrySourcesOf(viewerId, dataId);
+  if (
+    released(genericRenderWindow, shownWindow) ||
+    sceneGenerations.get(viewerId)?.get(dataId) !== generation
+  ) {
     return;
   }
   // Nothing to draw any more, e.g. a CRS change leaving no geometry: the previous actor goes
   if (Object.keys(sources.lightViewables).length === 0) {
-    dropEntry(dataId);
+    dropEntry(viewerId, dataId);
     return;
   }
   const previous = hybridDb[dataId];
-  const entry = createHybridEntry(dataId, sources, {
+  const entry = createHybridEntry(viewerId, dataId, sources, {
     zScale: zScale.value,
     // A rebuilt entry keeps the visibility of the data
     modelVisible: previous?.modelVisible ?? true,
@@ -102,24 +117,35 @@ async function addSceneActor(
 
 // The bounding box shown first is replaced by the simplified light viewable once computed.
 // Same geometry, more detail: the data stays exploded.
-async function refineSceneActor(dataId: DataId, zScale: Readonly<Ref<ZScale>>): Promise<void> {
+async function refineSceneActor(
+  viewerId: ViewerId,
+  dataId: DataId,
+  zScale: Readonly<Ref<ZScale>>,
+): Promise<void> {
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
+  const shownWindow = genericRenderWindow.value;
   async function rebuild(id: DataId): Promise<void> {
-    await addSceneActor(id, { zScale, keepExplode: true });
+    await addSceneActor(viewerId, id, { zScale, keepExplode: true });
   }
   // Added and not removed since, drawn or not: a restored project has no light viewable to draw before the detail
-  await refineSceneItem(dataId, { isInScene: (id) => sceneGenerations.has(id), rebuild });
+  await refineSceneItem(viewerId, dataId, {
+    isInScene: (id) =>
+      !released(genericRenderWindow, shownWindow) &&
+      (sceneGenerations.get(viewerId)?.has(id) ?? false),
+    rebuild,
+  });
 }
 
 // Its pending add and refine are ignored, and the data leaves both maps
-function removeItem(dataId: DataId): void {
-  sceneGenerations.delete(dataId);
-  forgetRefine(dataId);
-  dropEntry(dataId);
+function removeItem(viewerId: ViewerId, dataId: DataId): void {
+  sceneGenerations.get(viewerId)?.delete(dataId);
+  forgetRefine(viewerId, dataId);
+  dropEntry(viewerId, dataId);
 }
 
-function setVisibility(dataId: DataId, visibility: Visibility): void {
-  const { genericRenderWindow } = useHybridViewerCore();
-  const hybridDb = useHybridDb();
+function setVisibility(viewerId: ViewerId, dataId: DataId, visibility: Visibility): void {
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
+  const hybridDb = useHybridDb(viewerId);
   if (!hybridDb[dataId]) {
     return;
   }
@@ -129,12 +155,13 @@ function setVisibility(dataId: DataId, visibility: Visibility): void {
 }
 
 function setComponentsVisibility(
+  viewerId: ViewerId,
   modelId: DataId,
   componentIds: readonly PartId[],
   visibility: Visibility,
 ): void {
-  const { genericRenderWindow } = useHybridViewerCore();
-  const hybridDb = useHybridDb();
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
+  const hybridDb = useHybridDb(viewerId);
   if (!hybridDb[modelId]) {
     return;
   }
@@ -143,13 +170,13 @@ function setComponentsVisibility(
   renderWindow.render();
 }
 
-function clear(): void {
-  const { genericRenderWindow } = useHybridViewerCore();
-  const hybridDb = useHybridDb();
+function clear(viewerId: ViewerId): void {
+  const { genericRenderWindow } = useHybridViewerCore(viewerId);
+  const hybridDb = useHybridDb(viewerId);
   // Pending adds no longer match any generation, pending details are ignored
-  sceneGenerations.clear();
+  sceneGenerations.delete(viewerId);
   for (const dataId of Object.keys(hybridDb)) {
-    forgetRefine(dataId);
+    forgetRefine(viewerId, dataId);
   }
   const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
   for (const actor of renderer.getActors()) {

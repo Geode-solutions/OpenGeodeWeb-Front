@@ -11,6 +11,7 @@ interface ProjectImportMocks {
     data: { items: unknown[] };
     dataStyle: unknown;
     basemap: unknown;
+    cameraManager: unknown;
     hybridViewer: unknown;
   };
   viewerCall: MockInstance;
@@ -28,9 +29,11 @@ interface ProjectImportMocks {
     importStores: MockInstance;
     setZScaling: MockInstance;
     addItem: MockInstance;
+    applyAllFiltersFromState: MockInstance;
     remoteRender: MockInstance;
   };
   basemapStore: { reset: MockInstance; importStores: MockInstance };
+  cameraManagerStore: { reset: MockInstance; importStores: MockInstance };
   feedbackStore: { add_success: MockInstance };
 }
 
@@ -56,6 +59,23 @@ function verifyBasemap(mocks: ProjectImportMocks): void {
   expect(basemapStore.reset).toHaveBeenCalledWith();
   expect(basemapStore.reset).toHaveBeenCalledBefore(basemapStore.importStores);
   expect(basemapStore.importStores).toHaveBeenCalledWith(snapshot.basemap);
+}
+
+// The camera positions of the previous project are forgotten, then those of the project are loaded
+function verifyCameraManager(mocks: ProjectImportMocks): void {
+  const { snapshot, cameraManagerStore } = mocks;
+
+  expect(cameraManagerStore.reset).toHaveBeenCalledBefore(cameraManagerStore.importStores);
+  expect(cameraManagerStore.importStores).toHaveBeenCalledWith(snapshot.cameraManager);
+}
+
+// The tools are applied once the styles are
+function verifyFiltersReplay(mocks: ProjectImportMocks): void {
+  const { hybridViewerStore, dataStyleStore } = mocks;
+
+  expect(hybridViewerStore.applyAllFiltersFromState).toHaveBeenCalledAfter(
+    dataStyleStore.applyAllStylesFromState,
+  );
 }
 
 function verifyDataManagement(mocks: ProjectImportMocks): void {
@@ -88,7 +108,9 @@ export {
   VIEWER_CALL_COUNT,
   Z_SCALE,
   verifyBasemap,
+  verifyCameraManager,
   verifyDataManagement,
+  verifyFiltersReplay,
   verifyRemaining,
   verifyStoreImports,
   verifyViewerCalls,

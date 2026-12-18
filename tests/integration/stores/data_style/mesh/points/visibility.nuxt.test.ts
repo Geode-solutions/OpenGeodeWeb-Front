@@ -27,7 +27,7 @@ describe("mesh points", () => {
 
   describe("points visibility", () => {
     test("visibility true", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const viewerStore = useViewerStore();
       const visibility = true;
       const spy = vi.spyOn(viewerStore, "request");
@@ -37,7 +37,7 @@ describe("mesh points", () => {
 
       await result;
       const schema = mesh_points_schemas.visibility;
-      const params = { id, visibility };
+      const params = { viewer_id: "viewer_1", id, visibility };
 
       expect(spy).toHaveBeenCalledWith(
         { schema, params },
@@ -52,9 +52,9 @@ describe("mesh points", () => {
 
     // A curve's points are drawn over it
     test("points visibility reaches the light view", async () => {
-      const dataStyleStore = useDataStyleStore();
+      const dataStyleStore = useDataStyleStore("viewer_1");
       const visibility = true;
-      const lightSpy = vi.spyOn(useHybridViewerStore(), "setPointsVisibility");
+      const lightSpy = vi.spyOn(useHybridViewerStore("viewer_1"), "setPointsVisibility");
 
       await dataStyleStore.setMeshPointsRemoteVisibility(id, visibility);
 
