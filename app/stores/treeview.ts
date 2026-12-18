@@ -1,6 +1,7 @@
 import type { TreeviewState } from "@ogw_internal/stores/treeview/types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { defineViewerStore } from "@ogw_internal/stores/viewers/viewer_scope";
+import { migrations } from "@ogw_internal/stores/treeview/migrations";
 import { useTreeviewCollapse } from "@ogw_internal/stores/treeview/collapse";
 import { useTreeviewConfigPersistence } from "@ogw_internal/stores/treeview/config";
 import { useTreeviewItemUpdates } from "@ogw_internal/stores/treeview/item_updates";
@@ -37,7 +38,10 @@ function setupTreeviewStore(viewerId: ViewerId): TreeviewStoreSetup {
 }
 
 // Each viewer has its own tree view: its items, opened views and selection
-const { use: useTreeviewStore } = defineViewerStore("treeview", setupTreeviewStore);
+const { use: useTreeviewStore } = defineViewerStore("treeview", setupTreeviewStore, {
+  snapshotVersion: 1,
+  migrations,
+});
 
 export { useTreeviewStore };
 export type { TreeviewSnapshot } from "@ogw_internal/stores/treeview/types";

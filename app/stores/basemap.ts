@@ -1,3 +1,4 @@
+import type { Migrations, SnapshotVersion } from "@ogw_front/utils/project_file/types";
 import { useBasemapBuilds } from "./basemap_helpers/builds.js";
 import { useBasemapLayers } from "./basemap_helpers/layers.js";
 import { useBasemapSettings } from "./basemap_helpers/settings.js";
@@ -14,6 +15,9 @@ function readBasemapOption(appConfig: ReturnType<typeof useAppConfig>): boolean 
 }
 
 export const useBasemapStore = defineStore("basemap", () => {
+  const snapshotVersion: SnapshotVersion = 1;
+  // Version 1 is the first versioned one: a legacy state is read as is
+  const migrations: Migrations = { 0: (state) => state };
   const appConfig = useAppConfig();
   const enabled = computed(() => readBasemapOption(appConfig));
   const georeferenced = useGeoreferenced();
@@ -62,6 +66,8 @@ export const useBasemapStore = defineStore("basemap", () => {
     applyBasemap,
     exportStores,
     importStores,
+    snapshotVersion,
+    migrations,
   };
 });
 

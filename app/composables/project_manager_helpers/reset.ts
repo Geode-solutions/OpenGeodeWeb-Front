@@ -1,4 +1,5 @@
 import { releaseViewerDatabase } from "@ogw_front/composables/project_manager_helpers/viewer_session";
+import { useAppStore } from "@ogw_front/stores/app";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useCrsStore } from "@ogw_front/stores/crs";
@@ -12,6 +13,7 @@ async function resetProject(): Promise<void> {
   const dataStore = useDataStore();
   const crsStore = useCrsStore();
   const basemapStore = useBasemapStore();
+  const appStore = useAppStore();
 
   await viewerStore.ws_connect();
 
@@ -21,6 +23,8 @@ async function resetProject(): Promise<void> {
   await dataStore.clear();
   crsStore.reset();
   basemapStore.reset();
+  await appStore.clearExtensionStores();
+  appStore.setSavedExtensions({});
   await useCameraManagerStore().reset();
 }
 

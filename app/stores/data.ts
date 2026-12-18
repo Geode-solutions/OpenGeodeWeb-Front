@@ -51,10 +51,13 @@ import {
   getSurfacesGeodeIds,
   refFormatedMeshComponents,
 } from "@ogw_internal/stores/data/model/mesh_components";
+import type { SnapshotVersion } from "@ogw_front/utils/project_file/types";
+import { migrations } from "@ogw_internal/stores/data/migrations";
 import { useDataRegistration } from "@ogw_internal/stores/data/registration";
 
 // oxlint-disable-next-line max-lines-per-function
 export const useDataStore = defineStore("data", () => {
+  const snapshotVersion: SnapshotVersion = 1;
   const { items, isViewable } = useDataItems();
   const { registeredItems, isRegistered, registerObject, deregisterObject, clearRegistrations } =
     useDataRegistration(items);
@@ -92,6 +95,8 @@ export const useDataStore = defineStore("data", () => {
     getComponentsByBlockIds,
     exportStores,
     importStores,
+    snapshotVersion,
+    migrations,
     clear,
     formatedMeshComponents,
     refFormatedMeshComponents,
