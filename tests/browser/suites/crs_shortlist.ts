@@ -26,6 +26,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await confirmAssign(window);
   });
 
+  // The data has a crs now: every favorite and recent crs shows
   test("the favorite and the assigned crs come back as chips", async ({ window }) => {
     await openCrsFromTree(window, pointSetGeodeObjectType, POINTSET_NAME);
     await expectCrsChip(window, "crsFavoriteChip", "EPSG:32631");

@@ -1,10 +1,15 @@
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { useBackStore } from "@ogw_front/stores/back";
 
 interface GeographicList {
   geographicList: (geodeObjectType: GeodeObjectType) => Promise<CRS[]>;
+  fittingCrsList: (
+    geodeObjectType: GeodeObjectType,
+    dataIds: DataId[],
+  ) => Promise<CRS[] | undefined>;
 }
 
 // Session cache of the available CRS
@@ -38,7 +43,25 @@ function useGeographicList(): GeographicList {
     return list;
   }
 
-  return { geographicList };
+  // Not cached: it depends on the coordinates of the data. Undefined when the data cannot be checked
+  async function fittingCrsList(
+    geodeObjectType: GeodeObjectType,
+    dataIds: DataId[],
+  ): Promise<CRS[] | undefined> {
+    try {
+      const response = await backStore.request({
+        schema: back_schemas.opengeodeweb_back.crs.fitting_list,
+        params: { geode_object_type: geodeObjectType, ids: dataIds },
+      });
+      // No list: none of the data can hold a CRS, like grids
+      return response?.crs_list;
+    } catch {
+      // The back store already reports the error to the user
+      return undefined;
+    }
+  }
+
+  return { geographicList, fittingCrsList };
 }
 
 export { useGeographicList };

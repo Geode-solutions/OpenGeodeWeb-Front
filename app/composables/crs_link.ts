@@ -1,5 +1,6 @@
-import type { ComputedRef } from "vue";
+import type { ComputedRef, Ref } from "vue";
 import type { CrsItem } from "@ogw_front/stores/data";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { sameCrsState } from "@ogw_front/utils/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
@@ -19,4 +20,30 @@ function useCrsLinkCandidates(
   });
 }
 
-export { useCrsLinkCandidates };
+interface FittedDataOptions {
+  item: Ref<Pick<CrsItem, "data_id"> | undefined>;
+  mode: Ref<"assign" | "convert" | "align">;
+  scope: Ref<"all" | "one">;
+  isGeographic: Ref<boolean>;
+  linkCandidates: Ref<CrsItem[]>;
+}
+
+// Data whose coordinates the offered CRS must fit: the item to assign its first CRS, and its linked data when they
+// Are assigned too
+function useFittedDataIds({
+  item,
+  mode,
+  scope,
+  isGeographic,
+  linkCandidates,
+}: FittedDataOptions): ComputedRef<DataId[]> {
+  return computed(() => {
+    if (!item.value || mode.value !== "assign" || isGeographic.value) {
+      return [];
+    }
+    const linked = scope.value === "all" ? linkCandidates.value : [];
+    return [item.value.data_id, ...linked.map(({ data_id }) => data_id)];
+  });
+}
+
+export { useCrsLinkCandidates, useFittedDataIds };

@@ -93,4 +93,12 @@ async function assignAnswered(
   return useFeedbackStore().feedbacks.filter((feedback) => feedback.type === "warning");
 }
 
-export { RESPONSES, UTM_RESPONSE, assignAnswered, mockDataItems, scopeValue, stubRequests };
+export {
+  RESPONSES,
+  UTM_RESPONSE,
+  answerRequests,
+  assignAnswered,
+  mockDataItems,
+  scopeValue,
+  stubRequests,
+};

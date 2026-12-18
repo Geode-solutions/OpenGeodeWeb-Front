@@ -2,10 +2,12 @@
 import { type Page, expect } from "@playwright/test";
 
 // Local imports
+import { showAllCrs } from "./crs";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
 // The star of a CRS row adds it to the favorites, kept as a chip above the search
 async function toggleFavoriteCrs(window: Page, crsName: string): Promise<void> {
+  await showAllCrs(window);
   await window.getByTestId("crsSearchInput").locator("input").fill(crsName);
   await window
     .locator("tbody tr")
