@@ -27,6 +27,12 @@ const CRS_SELECTOR_STUB = {
     "<button data-testid='crsSelectorOtherStub' @click=\"$emit('update:modelValue', other)\" /></div>",
 };
 
+// The CrsList stub: the list is tested on its own, it asks the back for the data CRSs
+const CRS_LIST_STUB = {
+  name: "CrsList",
+  template: "<div data-testid='crsList' />",
+};
+
 // The useCrs mocks, checked by the tests
 const convertCrs = vi.fn<(...args: unknown[]) => Promise<void>>();
 const changeProjectCrs = vi.fn<(...args: unknown[]) => Promise<void>>();
@@ -55,6 +61,7 @@ const mockItem: DataItem = {
 
 export {
   CREATED_AT,
+  CRS_LIST_STUB,
   CRS_MOCKS,
   CRS_SELECTOR_STUB,
   EXPECTED_EVENT_COUNT,

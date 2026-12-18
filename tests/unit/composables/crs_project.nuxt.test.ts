@@ -4,6 +4,7 @@ import {
   type FocusCamera,
   LAMBERT,
   UTM,
+  item,
   mockCrsItems,
   projectItems,
   stubCrsStores,
@@ -50,6 +51,16 @@ describe("useCrs composable project", () => {
     // The camera stays where it is: every data moves
     expect(focusCameraOnObject).not.toHaveBeenCalled();
     expect(useCrsStore().projectCrs).toStrictEqual(UTM);
+  });
+
+  test("changeProjectCrs converts the wells too", async () => {
+    const well = { ...item, data_id: "well", crs: LAMBERT, geode_object_type: "Well" as const };
+    mockCrsItems([...projectItems(), well]);
+    await useCrs().changeProjectCrs(UTM);
+
+    expect(request.mock.calls.map(([call]) => call.params)).toStrictEqual([
+      { id: "a", linked_ids: ["c", "well"], ...UTM },
+    ]);
   });
 
   test("changeProjectCrs only changes the project crs when no data has to move", async () => {

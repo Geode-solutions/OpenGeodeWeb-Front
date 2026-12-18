@@ -42,6 +42,10 @@ vi.mock(import("@ogw_front/components/CrsSelector.vue") as Promise<unknown>, asy
   const { CRS_SELECTOR_STUB } = await import("@ogw_tests/unit/helpers/crs_dialog_mocks");
   return { default: CRS_SELECTOR_STUB };
 });
+vi.mock(import("@ogw_front/components/CrsList.vue") as Promise<unknown>, async () => {
+  const { CRS_LIST_STUB } = await import("@ogw_tests/unit/helpers/crs_dialog_mocks");
+  return { default: CRS_LIST_STUB };
+});
 
 // The dialog reads the data it edits live, by its id
 let storedItem = ref<DataItem>(mockItem);

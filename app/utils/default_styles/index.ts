@@ -11,6 +11,7 @@ import {
   implicitStructuralModelDefaultStyle,
   sectionDefaultStyle,
   structuralModelDefaultStyle,
+  wireDefaultStyle,
 } from "./models";
 import {
   edgedCurveDefaultStyle,
@@ -53,6 +54,8 @@ function default_styles(): Partial<Record<GeodeObjectType, unknown>> {
     TriangulatedSurface2D: surfaceDefaultStyle(),
     TriangulatedSurface3D: surfaceDefaultStyle(),
     VertexSet: {},
+    Well: wireDefaultStyle(),
+    Wire: wireDefaultStyle(),
   };
 }
 
