@@ -6,6 +6,7 @@ import {
 import { getLightViewable, setLightViewable } from "@ogw_internal/stores/data/light_viewable";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { LightViewable } from "@ogw_front/types/data";
+import { MESH_COMPONENT_TYPES } from "@ogw_front/utils/default_styles/constants";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { ModelComponentType } from "@ogw_front/types/model";
 import type { PartId } from "./vtk_types";
@@ -140,6 +141,20 @@ async function componentTypesOf(
   return types;
 }
 
+// The parts are drawn in this order, and the last one shows where they coincide: a block lies on its surfaces, and
+// Hides them as in the viewer
+function sortedByType(
+  lightViewables: Readonly<Record<PartId, LightViewable>>,
+  types: Readonly<Record<ModelComponentId, ModelComponentType>>,
+): Record<PartId, LightViewable> {
+  function rank(partId: PartId): number {
+    return MESH_COMPONENT_TYPES.indexOf(types[partId] ?? "");
+  }
+  return Object.fromEntries(
+    Object.entries(lightViewables).toSorted(([first], [second]) => rank(first) - rank(second)),
+  );
+}
+
 interface EntrySources {
   lightViewables: Record<PartId, LightViewable>;
   hidden: Set<PartId>;
@@ -162,7 +177,12 @@ async function entrySourcesOf(viewerId: ViewerId, dataId: DataId): Promise<Entry
     entryStyler(viewerId).hiddenComponentIds(dataId),
     componentTypesOf(dataId, isModelItem),
   ]);
-  return { lightViewables, hidden, isModel: isModelItem, types };
+  return {
+    lightViewables: sortedByType(lightViewables, types),
+    hidden,
+    isModel: isModelItem,
+    types,
+  };
 }
 
 // Waits for the simplified light viewable, shared by the viewers, then rebuilds the scene actor of the viewer

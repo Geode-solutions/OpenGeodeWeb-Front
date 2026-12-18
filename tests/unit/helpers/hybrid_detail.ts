@@ -33,7 +33,7 @@ const mesh: NewDataItem = {
   binary_light_viewable: "box",
 };
 
-// The detail answered by the back for the model: no entry for the block
+// The detail answered by the back for the model: no entry for the block, which has no mesh
 const modelDetail = {
   mesh_components: [
     { geode_id: SURFACE, binary_light_viewable: "surface light" },
