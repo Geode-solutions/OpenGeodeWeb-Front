@@ -20,14 +20,14 @@ interface CameraOptions {
   distance: number;
 }
 
-// What a project saves of the viewer: the z scale, the camera and the tools
-// What a project loads of the viewer: projects saved before the tools were have no filters
+// What a project loads of the viewer: what it does not hold keeps its default state
 interface HybridViewerImportSnapshot {
   zScale?: ZScale;
   camera_options?: CameraOptions;
   filters?: Partial<FiltersSnapshot>;
 }
 
+// What a project saves of the viewer: the z scale, the camera and the tools
 interface HybridViewerSnapshot {
   zScale: ZScale;
   camera_options: CameraOptions | Record<string, unknown>;

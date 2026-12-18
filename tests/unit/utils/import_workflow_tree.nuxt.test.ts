@@ -106,7 +106,8 @@ describe("imported data highlighted in the object tree", () => {
       vi.fn<() => void>(),
     );
 
-    await importWorkflowFromSnapshot([item]);
+    // A project holds data ids: its migrations replace the id of older projects
+    await importWorkflowFromSnapshot([{ ...item, data_id: item.id }]);
 
     const viewersStore = useViewersStore();
 

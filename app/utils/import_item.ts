@@ -124,12 +124,10 @@ async function importOnce(imported: LegacyDataId<NewDataItem> | NewDataItem): Pr
 // Each data is registered once, then added to every viewer of the project.
 // It is loaded without importItem: the data of a project are not new, and the trees keep their saved state.
 // NewDataItem has mutable array fields (mesh_components, collection_components), so a readonly array of it can't satisfy prefer-readonly-parameter-types deeply; left unfixed (same pattern as app/plugins/auto_store_register.ts).
-async function importWorkflowFromSnapshot(
-  items: readonly (LegacyDataId<NewDataItem> | NewDataItem)[],
-): Promise<DataId[]> {
+async function importWorkflowFromSnapshot(items: readonly NewDataItem[]): Promise<DataId[]> {
   consola.debug("[importWorkflowFromSnapshot] start", { count: items?.length });
   const chunk_size = 5;
-  const chunks: (LegacyDataId<NewDataItem> | NewDataItem)[][] = [];
+  const chunks: NewDataItem[][] = [];
   for (let i = 0; i < items.length; i += chunk_size) {
     chunks.push(items.slice(i, i + chunk_size));
   }

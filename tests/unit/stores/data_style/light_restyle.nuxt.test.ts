@@ -86,7 +86,11 @@ describe("style changes no light setter follows restyle the light view", () => {
       .spyOn(useHybridViewerStore("viewer_1"), "restyleItems")
       .mockReturnValue();
 
-    await useDataStyleStore("viewer_1").importStores({ styles: {}, componentStyles: {} });
+    await useDataStyleStore("viewer_1").importStores({
+      styles: {},
+      componentStyles: {},
+      modelComponentTypeStyles: {},
+    });
 
     expect(restyleItems.mock.calls).toStrictEqual([[]]);
   });

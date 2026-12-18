@@ -110,16 +110,6 @@ async function unloadExtension(extensionId: ExtensionId): Promise<boolean> {
     return false;
   }
 
-  // Get the store if it exists
-  const storeFactory = extensionData.metadata?.store;
-  if (storeFactory !== undefined) {
-    const store = storeFactory();
-    // Stop the microservice if possible
-    if (store.kill) {
-      await store.kill();
-    }
-  }
-
   // Unload from AppStore
   await appStore.unloadExtension(extensionId);
   consola.info("[ExtensionManager] Extension unloaded:", extensionId);
