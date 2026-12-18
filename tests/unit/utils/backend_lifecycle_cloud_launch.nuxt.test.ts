@@ -84,8 +84,8 @@ describe("backend lifecycle", () => {
         const feedbackStore = useFeedbackStore();
 
         const error = createError({
-          statusCode: 500,
-          statusMessage: "500 Internal Server Error",
+          status: 500,
+          statusText: "500 Internal Server Error",
         });
 
         mockedFetch.mockImplementation((_route, options) => {
