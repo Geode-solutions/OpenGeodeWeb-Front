@@ -215,6 +215,7 @@ const headers = computed(() => {
   ></v-text-field>
   <v-data-table
     v-if="!none_fits"
+    data-testid="crsTable"
     v-model:page="page"
     v-model:items-per-page="items_per_page"
     v-model:sort-by="sortBy"

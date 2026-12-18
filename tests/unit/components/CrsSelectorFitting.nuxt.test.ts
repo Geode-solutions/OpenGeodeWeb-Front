@@ -20,12 +20,20 @@ const NZTM = {
 // oxlint-disable-next-line eslint/init-declarations
 let pinia: ReturnType<typeof setupActivePinia>;
 
-// The selector of a data without crs, the back answering with the given list
-async function mountFitting(crsList: unknown[], props = {}): Promise<VueWrapper> {
+const ALL_CRS = [NZTM, LAMBERT];
+
+// The selector of a data without crs, the back answering with the given fitting crs.
+// Undefined: the data cannot be checked
+async function mountFitting(fitting: unknown[] | undefined, props = {}): Promise<VueWrapper> {
   const backStore = useBackStore();
-  backStore.request = mockAs<typeof backStore.request>(
-    vi.fn<() => Promise<unknown>>().mockResolvedValue({ crs_list: crsList }),
-  );
+  // Awaited by the store like the real request
+  function request({ schema }: { schema: { $id: string } }): unknown {
+    if (schema.$id.endsWith("fitting_list")) {
+      return { crs_list: fitting };
+    }
+    return { crs_list: ALL_CRS };
+  }
+  backStore.request = mockAs<typeof backStore.request>(vi.fn(request));
   const wrapper = await mountSuspended(CrsSelector, {
     global: { plugins: [vuetify, pinia] },
     props: {
@@ -46,13 +54,7 @@ describe("crs fitting the data", () => {
   });
 
   test("lists only the fitting crs, also as chips, until all are asked", async () => {
-    const wrapper = await mountFitting(
-      [
-        { ...NZTM, fits: true },
-        { ...LAMBERT, fits: false },
-      ],
-      { favorites: [NZTM, LAMBERT] },
-    );
+    const wrapper = await mountFitting([NZTM], { favorites: [NZTM, LAMBERT] });
 
     expect(wrapper.find("tbody").text()).toContain(NZTM.name);
     expect(wrapper.find("tbody").text()).not.toContain(LAMBERT.name);
@@ -64,15 +66,8 @@ describe("crs fitting the data", () => {
     expect(wrapper.findAll('[data-testid="crsFavoriteChip"]')).toHaveLength(2);
   });
 
-  test("the selected crs has no fits flag", async () => {
-    const wrapper = await mountFitting([{ ...NZTM, fits: true }]);
-    await wrapper.find("tbody tr").trigger("click");
-
-    expect(wrapper.emitted<unknown[]>()["update:modelValue"]?.[0]?.[0]).toStrictEqual(NZTM);
-  });
-
   test("offers to georeference the data when no crs fits", async () => {
-    const wrapper = await mountFitting([{ ...LAMBERT, fits: false }]);
+    const wrapper = await mountFitting([]);
 
     expect(wrapper.find('[data-testid="crsNoneFits"]').text()).toContain("local frame");
     expect(wrapper.find("tbody").exists()).toBe(false);
@@ -83,7 +78,7 @@ describe("crs fitting the data", () => {
   });
 
   test("lists every crs when the data cannot be checked", async () => {
-    const wrapper = await mountFitting([LAMBERT]);
+    const wrapper = await mountFitting(undefined);
 
     expect(wrapper.find('[data-testid="crsShowAll"]').exists()).toBe(false);
     expect(wrapper.find("tbody").text()).toContain(LAMBERT.name);

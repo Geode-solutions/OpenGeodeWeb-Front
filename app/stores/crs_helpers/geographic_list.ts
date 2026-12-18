@@ -4,18 +4,12 @@ import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_type
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { useBackStore } from "@ogw_front/stores/back";
 
-// The whole list, and the CRS of it whose area of use contains the data
-interface FittingCrsList {
-  all: CRS[];
-  fitting: CRS[];
-}
-
 interface GeographicList {
   geographicList: (geodeObjectType: GeodeObjectType) => Promise<CRS[]>;
   fittingCrsList: (
     geodeObjectType: GeodeObjectType,
     dataIds: DataId[],
-  ) => Promise<FittingCrsList | undefined>;
+  ) => Promise<CRS[] | undefined>;
 }
 
 // Session cache of the available CRS
@@ -53,21 +47,14 @@ function useGeographicList(): GeographicList {
   async function fittingCrsList(
     geodeObjectType: GeodeObjectType,
     dataIds: DataId[],
-  ): Promise<FittingCrsList | undefined> {
+  ): Promise<CRS[] | undefined> {
     try {
       const response = await backStore.request({
-        schema: back_schemas.opengeodeweb_back.crs.geographic_list,
+        schema: back_schemas.opengeodeweb_back.crs.fitting_list,
         params: { geode_object_type: geodeObjectType, ids: dataIds },
       });
-      // Data that cannot hold a CRS, like grids, have no flag
-      if (!response?.crs_list.some(({ fits }) => fits !== undefined)) {
-        return undefined;
-      }
-      const entries = response.crs_list.map(({ fits, ...crs }) => ({ fits, crs }));
-      return {
-        all: entries.map(({ crs }) => crs),
-        fitting: entries.filter(({ fits }) => fits === true).map(({ crs }) => crs),
-      };
+      // No list: none of the data can hold a CRS, like grids
+      return response?.crs_list;
     } catch {
       // The back store already reports the error to the user
       return undefined;
@@ -77,5 +64,4 @@ function useGeographicList(): GeographicList {
   return { geographicList, fittingCrsList };
 }
 
-export type { FittingCrsList };
 export { useGeographicList };
