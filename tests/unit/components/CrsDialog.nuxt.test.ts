@@ -176,7 +176,7 @@ describe("crs dialog component", () => {
       expect(exists(testId)).toBe(withModes);
     }
 
-    expect(exists("crsLocalHint")).toBe(!withModes);
+    expect(exists("crsNotGeoreferenceableHint")).toBe(!withModes);
     expect(exists("crsList")).toBe(true);
 
     wrapper.unmount();

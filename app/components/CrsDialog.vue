@@ -32,7 +32,7 @@ const liveItem = useLiveDataItem(() => itemId);
 // The live query starts with an empty placeholder: the item is ready once it is the asked one
 const item = computed(() => (liveItem.value?.data_id === itemId ? liveItem.value : undefined));
 // With 1D CRSs only, no geographic CRS describes the data: its CRSs are only listed
-const isLocal = computed(() => hasOnly1dCrs(item.value));
+const cannotBeGeoreferenced = computed(() => hasOnly1dCrs(item.value));
 
 interface Emits {
   "update:show": [value: boolean];
@@ -253,9 +253,9 @@ async function startAlignment(): Promise<void> {
       </div>
 
       <p
-        v-if="isLocal"
+        v-if="cannotBeGeoreferenced"
         class="text-caption text-medium-emphasis mt-4 mb-0"
-        data-testid="crsLocalHint"
+        data-testid="crsNotGeoreferenceableHint"
       >
         This data has 1D CRSs only: it cannot be georeferenced
       </p>
@@ -279,7 +279,7 @@ async function startAlignment(): Promise<void> {
       </div>
       <!-- Next to the mode: what gets assigned or converted stays visible without scrolling -->
       <v-radio-group
-        v-if="item && !isLocal && mode !== 'align'"
+        v-if="item && !cannotBeGeoreferenced && mode !== 'align'"
         v-model="scope"
         inline
         hide-details
@@ -291,7 +291,7 @@ async function startAlignment(): Promise<void> {
         <v-radio label="This data only" value="one" data-testid="crsScope-one" />
       </v-radio-group>
       <p
-        v-if="!isLocal && mode !== 'align'"
+        v-if="!cannotBeGeoreferenced && mode !== 'align'"
         class="text-caption text-medium-emphasis mt-2 mb-0"
         data-testid="crsModeHint"
       >
@@ -334,7 +334,7 @@ async function startAlignment(): Promise<void> {
 
       <v-card-text class="pt-8 px-0">
         <CrsSelector
-          v-if="item && !isLocal && mode !== 'align'"
+          v-if="item && !cannotBeGeoreferenced && mode !== 'align'"
           :key="item.data_id"
           v-model="selectedCrs"
           :geode-object-type="item.geode_object_type"
@@ -342,7 +342,7 @@ async function startAlignment(): Promise<void> {
           :recent="recent"
           @toggle-favorite="toggleFavorite"
         />
-        <div v-if="!isLocal && mode === 'align'">
+        <div v-if="!cannotBeGeoreferenced && mode === 'align'">
           <p class="mb-4">
             Pick 3 points on the data and type their real coordinates in the target CRS.
           </p>
@@ -374,7 +374,7 @@ async function startAlignment(): Promise<void> {
         <v-spacer />
 
         <v-btn
-          v-if="!isLocal && mode === 'assign'"
+          v-if="!cannotBeGeoreferenced && mode === 'assign'"
           color="accent"
           size="large"
           variant="flat"
@@ -388,7 +388,7 @@ async function startAlignment(): Promise<void> {
           Assign
         </v-btn>
         <v-btn
-          v-if="!isLocal && mode === 'convert'"
+          v-if="!cannotBeGeoreferenced && mode === 'convert'"
           color="accent"
           size="large"
           variant="flat"
