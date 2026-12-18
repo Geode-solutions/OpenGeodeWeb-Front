@@ -1,9 +1,8 @@
 import type { ComputedRef, Ref } from "vue";
-import { oldestCrs, sameCrs } from "@ogw_front/utils/crs";
+import { hasOnly1dCrs, oldestCrs, sameCrs } from "@ogw_front/utils/crs";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { CrsItem } from "@ogw_front/stores/data";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import { hasOnly1dCrs } from "@ogw_front/utils/crs_display";
 
 interface ProjectCrsState {
   projectCrs: Ref<CRS | undefined>;

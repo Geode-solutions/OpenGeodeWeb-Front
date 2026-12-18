@@ -6,10 +6,9 @@ import {
 } from "@ogw_front/composables/crs_assign";
 import { type CrsItem, type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { type FeedbackAction, useFeedbackStore } from "@ogw_front/stores/feedback";
-import { formatCrsCode, sameCrs } from "@ogw_front/utils/crs";
+import { formatCrsCode, hasOnly1dCrs, sameCrs } from "@ogw_front/utils/crs";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import { hasOnly1dCrs } from "@ogw_front/utils/crs_display";
 import { useCrs } from "@ogw_front/composables/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
