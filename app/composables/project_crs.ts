@@ -6,7 +6,7 @@ import {
 } from "@ogw_front/composables/crs_assign";
 import { type CrsItem, type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { type FeedbackAction, useFeedbackStore } from "@ogw_front/stores/feedback";
-import { formatCrsCode, sameCrs } from "@ogw_front/utils/crs";
+import { formatCrsCode, hasOnly1dCrs, sameCrs } from "@ogw_front/utils/crs";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { useCrs } from "@ogw_front/composables/crs";
@@ -71,6 +71,10 @@ async function convertImported(
   // Conversions reload the viewer object: one at a time
   // oxlint-disable no-await-in-loop
   for (const item of imported) {
+    // With 1D CRSs only: no geographic CRS to change nor to ask for
+    if (hasOnly1dCrs(item)) {
+      continue;
+    }
     if (item.crs === undefined) {
       withoutCrs.push(item);
     } else if (!sameCrs(item.crs, reference)) {
@@ -120,8 +124,10 @@ async function requestAssign(
   }
 }
 
-// One request for all of them: data that cannot hold a CRS, like grids, are left out by the back
-async function assignProjectCrs(withoutCrs: CrsItem[], reference: CRS): Promise<void> {
+// One request for all of them: data that cannot hold a CRS, like grids, are left out by the back.
+// Data with 1D CRSs only are left out here: nothing to warn about
+async function assignProjectCrs(candidates: CrsItem[], reference: CRS): Promise<void> {
+  const withoutCrs = candidates.filter((item) => !hasOnly1dCrs(item));
   const [first, ...linkedItems] = withoutCrs;
   if (first === undefined) {
     return;

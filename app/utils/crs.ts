@@ -1,9 +1,24 @@
-import type { CRS } from "@geode/opengeodeweb-back/schema_types";
+import type { CRS, DefaultCRS } from "@geode/opengeodeweb-back/schema_types";
 import type { CrsItem } from "@ogw_front/stores/data";
 import { z } from "zod";
 
 // Only what a CRS selector shows: the back may add other fields
 type CrsEntry = CRS;
+
+const LINE_DIMENSION = 1;
+
+// Its default CRS is 1D when it has no 2D or 3D CRS, like a well known by its measured depths:
+// No geographic CRS describes it
+function hasOnly1dCrs(dataItem: Partial<Pick<CrsItem, "default_crs">> | undefined): boolean {
+  return dataItem?.default_crs?.dimension === LINE_DIMENSION;
+}
+
+// The CRS the data is shown in: the one chosen in its CRS list, else its default one
+function displayedCrs(
+  dataItem: Partial<Pick<CrsItem, "default_crs" | "displayed_crs">>,
+): DefaultCRS | undefined {
+  return dataItem.displayed_crs ?? dataItem.default_crs;
+}
 
 // A stored CRS entry (favorites, history): unknown fields are dropped on read
 const crsEntrySchema = z.object({
@@ -44,4 +59,13 @@ function oldestCrs(items: readonly Pick<CrsItem, "crs" | "created_at">[]): CRS |
 }
 
 export type { CrsEntry };
-export { crsEntrySchema, formatCrs, formatCrsCode, oldestCrs, sameCrs, sameCrsState };
+export {
+  crsEntrySchema,
+  displayedCrs,
+  formatCrs,
+  formatCrsCode,
+  hasOnly1dCrs,
+  oldestCrs,
+  sameCrs,
+  sameCrsState,
+};

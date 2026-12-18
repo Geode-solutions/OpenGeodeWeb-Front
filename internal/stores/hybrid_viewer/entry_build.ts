@@ -12,6 +12,7 @@ import type { LightViewable } from "@ogw_front/types/data";
 import { OPAQUE_WHITE } from "@ogw_front/utils/rgb";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { ZScale } from "@ogw_front/types/geometry";
+import { applyCrsPoints } from "@ogw_front/utils/crs_display";
 import { entryStyler } from "./entry_styler";
 import { newHybridEntry } from "./parts";
 import { sharedPolydata } from "./polydata_cache";
@@ -47,12 +48,16 @@ function createHybridEntry(
   );
   const parts: Record<PartId, HybridPart> = {};
   for (const [partId, lightViewable] of Object.entries(sources.lightViewables)) {
-    parts[partId] = createHybridPart(
+    const part = createHybridPart(
       partId,
       lightViewable,
       colors[partId] ?? OPAQUE_WHITE,
       !sources.hidden.has(partId),
     );
+    if (sources.displayedCrs !== undefined) {
+      applyCrsPoints(part.polydata, sources.displayedCrs);
+    }
+    parts[partId] = part;
   }
   const entry = newHybridEntry(parts, modelVisible, explodedBounds);
   entry.componentTypes = componentTypes;

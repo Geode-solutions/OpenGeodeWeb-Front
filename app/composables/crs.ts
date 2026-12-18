@@ -1,18 +1,18 @@
-import type { AssignResponse, PlausibleEntry } from "@ogw_front/composables/crs_assign";
+import {
+  type AssignResponse,
+  type PlausibleEntry,
+  storeAssigned,
+} from "@ogw_front/composables/crs_assign";
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import { displayCrs, refresh, refreshLinked } from "@ogw_front/composables/crs_refresh";
 import { formatCrsCode, sameCrs } from "@ogw_front/utils/crs";
-import { reloadObject, viewersShowing } from "@ogw_front/utils/reload_object";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { LightViewable } from "@ogw_front/types/data";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { clearComponentLightViewables } from "@ogw_internal/stores/data/model/light_viewables";
-import { setLightViewable } from "@ogw_internal/stores/data/light_viewable";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
-import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 interface CrsPoint {
   x: Coordinate;
@@ -40,12 +40,6 @@ interface ConvertCrsOptions {
   linkedItems?: Pick<DataItem, "data_id">[];
 }
 
-// What the back returns for a data whose coordinates it moved
-interface MovedData {
-  binary_light_viewable?: LightViewable;
-  crs?: CRS;
-}
-
 interface UseCrsReturn {
   assignCrs: (
     item: Pick<DataItem, "data_id">,
@@ -59,54 +53,8 @@ interface UseCrsReturn {
   ) => Promise<void>;
   alignCrs: (item: DataItem, crs: CRS, alignment: Alignment) => Promise<void>;
   changeProjectCrs: (crs: CRS) => Promise<void>;
+  setActiveCrs: (dataId: DataId, dimension: number, crsName: string) => Promise<void>;
   followProject: (entries: PlausibleEntry[], project?: CRS) => Promise<void>;
-}
-
-// Converting or aligning rewrites the data coordinates: the viewer object is reloaded and the camera moved to it
-async function refresh(
-  item: Pick<DataItem, "data_id">,
-  { binary_light_viewable, crs }: MovedData,
-  focus = true,
-): Promise<void> {
-  // The local actor is rebuilt from the stored light viewable: store the moved one first.
-  // The previous detail no longer matches the geometry: dropped, then asked again
-  const dataStore = useDataStore();
-  // The light viewables are shared by the viewers: every viewer showing the item drops its pending detail
-  const viewerIds = viewersShowing([item.data_id]);
-  for (const viewerId of viewerIds) {
-    useHybridViewerStore(viewerId).cancelRefine(item.data_id);
-  }
-  await clearComponentLightViewables(item.data_id);
-  await setLightViewable(item.data_id, binary_light_viewable);
-  await reloadObject(item.data_id, { rebuildActor: true });
-  // Only then the CRS: a basemap built for the new CRS reads the data bounds from the actors,
-  // Which must no longer hold the previous coordinates
-  await dataStore.updateItem(item.data_id, { crs });
-  if (focus) {
-    // The coordinates moved in every viewer showing the item
-    await Promise.all(
-      viewerIds.map(async (viewerId) => {
-        await useHybridViewerStore(viewerId).focusCameraOnObject(item.data_id);
-      }),
-    );
-  }
-  for (const viewerId of viewerIds) {
-    const hybridViewerStore = useHybridViewerStore(viewerId);
-    const refined = hybridViewerStore.trackRefine(async () => {
-      await hybridViewerStore.refineItem(item.data_id);
-    });
-    // A failed detail leaves the bounding box shown; the back store reports the error
-    // oxlint-disable-next-line promise/prefer-await-to-then -- fire-and-forget: the CRS change does not wait for the detail.
-    refined.catch(() => undefined);
-  }
-}
-
-// Each reload rebuilds an actor: one after another, then the camera moves once on the item
-async function refreshLinked(linked: (MovedData & { id: DataId })[] | undefined): Promise<void> {
-  for (const entry of linked ?? []) {
-    // oxlint-disable-next-line no-await-in-loop
-    await refresh({ data_id: entry.id }, entry, false);
-  }
 }
 
 async function convertCrs(
@@ -123,7 +71,6 @@ async function convertCrs(
   await refresh(item, response, focus);
 }
 
-// Assigning only relabels the coordinates: nothing to reload, the stored CRS follows the back.
 // With onlyPlausible, data whose coordinates miss the CRS area are left as they are
 async function assignCrs(
   item: Pick<DataItem, "data_id">,
@@ -140,13 +87,13 @@ async function assignCrs(
       ...crs,
     },
   });
-  for (const { id, crs: assigned } of [
+  for (const { id, crs: assignedCrs, default_crs, binary_light_viewable } of [
     { id: item.data_id, ...response },
     ...(response.linked ?? []),
   ]) {
-    if (assigned !== undefined) {
+    if (assignedCrs !== undefined) {
       // oxlint-disable-next-line no-await-in-loop
-      await useDataStore().updateItem(id, { crs: assigned });
+      await storeAssigned({ data_id: id, crs: assignedCrs, default_crs, binary_light_viewable });
     }
   }
   return response;
@@ -170,6 +117,18 @@ async function alignCrs(
   });
   await refreshLinked(response.linked);
   await refresh(item, response);
+}
+
+// The activated CRS of any dimension is the one the data is shown in, kept with the project.
+// The project CRS is left as it is: they may differ
+async function setActiveCrs(dataId: DataId, dimension: number, crsName: string): Promise<void> {
+  const response = await useBackStore().request({
+    schema: back_schemas.opengeodeweb_back.crs.set_active,
+    params: { id: dataId, dimension, crs_name: crsName },
+  });
+  // Activating a 3D or 2D CRS may change the default one, which tells whether it can be georeferenced
+  await useDataStore().updateItem(dataId, { default_crs: response.default_crs });
+  await displayCrs(dataId, { name: crsName, dimension });
 }
 
 // One request moves every georeferenced data, from its own CRS: all or nothing.
@@ -222,7 +181,14 @@ async function followProject(
 }
 
 function useCrs(): UseCrsReturn {
-  return { assignCrs, convertCrs, alignCrs, changeProjectCrs, followProject };
+  return {
+    assignCrs,
+    convertCrs,
+    alignCrs,
+    changeProjectCrs,
+    setActiveCrs,
+    followProject,
+  };
 }
 
 export type { Alignment, AssignCrsOptions, ConvertCrsOptions, CrsPoint };
