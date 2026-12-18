@@ -19,6 +19,16 @@ const UTM_RESPONSE = {
   crs_info: { authority: "EPSG", code: "32631", name: "WGS 84 / UTM zone 31N" },
 };
 
+// A well: its trajectory in a local 3D CRS and in Lambert-93, its native 1D CRS
+const WELL_LIST_RESPONSE = {
+  crs_list: [
+    { name: "position_3D", dimension: 3, active: true },
+    { name: "EPSG:2154", dimension: 3, active: false, crs_info: LAMBERT },
+    { name: "points", dimension: 1, active: true },
+  ],
+  default_crs: { name: "position_3D", dimension: 3 },
+};
+
 const RESPONSES: Record<string, unknown> = {
   "opengeodeweb_back/crs/active": { crs_name: "points" },
   "opengeodeweb_back/crs/assign_geographic": {
@@ -96,6 +106,7 @@ async function assignAnswered(
 export {
   RESPONSES,
   UTM_RESPONSE,
+  WELL_LIST_RESPONSE,
   answerRequests,
   assignAnswered,
   mockDataItems,

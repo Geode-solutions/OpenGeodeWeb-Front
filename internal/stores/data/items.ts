@@ -72,6 +72,9 @@ async function addItem(newItem: NewDataItem): Promise<DataId> {
   if (newItem.crs !== undefined) {
     itemData.crs = newItem.crs;
   }
+  if (newItem.default_crs !== undefined) {
+    itemData.default_crs = newItem.default_crs;
+  }
   // Stored apart; a data the viewer does not show has none
   const lightViewable = newItem.binary_light_viewable;
   const dataId = await writeTransaction([dataTable, lightViewablesTable], async () => {

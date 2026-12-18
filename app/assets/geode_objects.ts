@@ -27,6 +27,8 @@ import TetrahedralSolid3D from "@ogw_front/assets/img/geode_objects/TetrahedralS
 import TriangulatedSurface2D from "@ogw_front/assets/img/geode_objects/TriangulatedSurface2D.svg";
 import TriangulatedSurface3D from "@ogw_front/assets/img/geode_objects/TriangulatedSurface3D.svg";
 import VertexSet from "@ogw_front/assets/img/geode_objects/VertexSet.svg";
+import Well from "@ogw_front/assets/img/geode_objects/Well.svg";
+import Wire from "@ogw_front/assets/img/geode_objects/Wire.svg";
 
 // Icon of each geode object type: every type of data_types.py must have one
 const geodeObjectImages: Record<GeodeObjectType, string> = {
@@ -56,6 +58,8 @@ const geodeObjectImages: Record<GeodeObjectType, string> = {
   TriangulatedSurface2D,
   TriangulatedSurface3D,
   VertexSet,
+  Well,
+  Wire,
 };
 
 function geodeObjectImage(geodeObjectType: GeodeObjectType): string {

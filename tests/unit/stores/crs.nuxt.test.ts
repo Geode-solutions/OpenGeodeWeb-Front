@@ -170,6 +170,36 @@ describe("project crs", () => {
     ]);
   });
 
+  test("lists the data in another crs than the project, not those with 1D CRSs only", () => {
+    const shown3D = { default_crs: { name: "position_3D", dimension: 3 } };
+    setDataItems(
+      mockAs<DataItem[]>([
+        { data_id: "a", created_at: "1", crs: LAMBERT },
+        { data_id: "wellSame", created_at: "2", crs: LAMBERT, ...shown3D },
+        { data_id: "wellOther", created_at: "3", crs: UTM, ...shown3D },
+        {
+          data_id: "wellLocal",
+          created_at: "4",
+          default_crs: { name: "points", dimension: 1 },
+        },
+        // Shown in its 1D CRS, it can still be georeferenced
+        {
+          data_id: "wellShown1D",
+          created_at: "5",
+          crs: UTM,
+          ...shown3D,
+          displayed_crs: { name: "points", dimension: 1 },
+        },
+      ]),
+    );
+    const crsStore = useCrsStore();
+
+    expect([...crsStore.mismatchedCrs.entries()]).toStrictEqual([
+      ["wellOther", UTM],
+      ["wellShown1D", UTM],
+    ]);
+  });
+
   test("is exported and imported with the project", () => {
     setDataItems(mockAs<DataItem[]>([{ data_id: "a", created_at: "1", crs: LAMBERT }]));
     const crsStore = useCrsStore();

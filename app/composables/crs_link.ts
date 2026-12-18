@@ -1,10 +1,11 @@
 import type { ComputedRef, Ref } from "vue";
+import { hasOnly1dCrs, sameCrsState } from "@ogw_front/utils/crs";
 import type { CrsItem } from "@ogw_front/stores/data";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import { sameCrsState } from "@ogw_front/utils/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
-// Data offered by "Apply also to": only data in the same CRS state can share the frame or the CRS of the item
+// Data offered by "Apply also to": only data in the same CRS state can share the frame or the CRS of the item.
+// A data with 1D CRSs only cannot be georeferenced: linking one would fail the whole request
 function useCrsLinkCandidates(
   item: () => Pick<CrsItem, "data_id" | "crs"> | undefined,
 ): ComputedRef<CrsItem[]> {
@@ -15,7 +16,10 @@ function useCrsLinkCandidates(
       return [];
     }
     return crsStore.crsItems.filter(
-      (other) => other.data_id !== current.data_id && sameCrsState(other.crs, current.crs),
+      (other) =>
+        other.data_id !== current.data_id &&
+        sameCrsState(other.crs, current.crs) &&
+        !hasOnly1dCrs(other),
     );
   });
 }

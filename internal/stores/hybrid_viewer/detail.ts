@@ -12,6 +12,7 @@ import type { ModelComponentType } from "@ogw_front/types/model";
 import type { PartId } from "./vtk_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { displayedCrs } from "@ogw_front/utils/crs";
 import { entryStyler } from "./entry_styler";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
 import { useBackStore } from "@ogw_front/stores/back";
@@ -161,6 +162,8 @@ interface EntrySources {
   isModel: boolean;
   // The type of each component of a model, to style its part
   types: Record<ModelComponentId, ModelComponentType>;
+  // The CRS the data is shown in: its parts hold the points of one CRS, and the others as arrays
+  displayedCrs?: NonNullable<ReturnType<typeof displayedCrs>>;
 }
 
 // One light viewable per part (the stored detail of each model component, else the item's own),
@@ -171,18 +174,24 @@ async function entrySourcesOf(viewerId: ViewerId, dataId: DataId): Promise<Entry
   if (!isViewable) {
     return { lightViewables: {}, hidden: new Set(), isModel: false, types: {} };
   }
-  const isModelItem = isModel(await dataStore.item(dataId));
+  const dataItem = await dataStore.item(dataId);
+  const isModelItem = isModel(dataItem);
   const [lightViewables, hidden, types] = await Promise.all([
     lightViewablesOf(dataId, isModelItem),
     entryStyler(viewerId).hiddenComponentIds(dataId),
     componentTypesOf(dataId, isModelItem),
   ]);
-  return {
+  const sources: EntrySources = {
     lightViewables: sortedByType(lightViewables, types),
     hidden,
     isModel: isModelItem,
     types,
   };
+  const shown = displayedCrs(dataItem);
+  if (shown !== undefined) {
+    sources.displayedCrs = shown;
+  }
+  return sources;
 }
 
 // Waits for the simplified light viewable, shared by the viewers, then rebuilds the scene actor of the viewer
