@@ -1,5 +1,6 @@
 // Local imports
 import type { GeodeObjectTyped, TreeNodeId } from "@ogw_front/types/identifiers";
+import { type LastImport, useLastImport } from "./last_import";
 // Third party imports
 import { type Ref, ref } from "vue";
 import type { FileName } from "@ogw_front/types/files";
@@ -13,7 +14,7 @@ interface PendingImport extends TreeNode, GeodeObjectTyped {
   loading: true;
 }
 
-interface ImportState {
+interface ImportState extends LastImport {
   pendingImports: Ref<PendingImport[]>;
   whilePendingImport: <Result>(
     geodeObjectType: GeodeObjectType,
@@ -26,10 +27,12 @@ interface ImportState {
 function useImportState(viewers: Ref<readonly ViewerRecord[]>): ImportState {
   // One list serves every viewer: an import is applied to all of them, so each tree shows the same pending files
   const pendingImports = ref<PendingImport[]>([]);
+  const lastImport = useLastImport(viewers);
   let lastPendingImport = 0;
 
   function removePendingImport(id: TreeNodeId): void {
     pendingImports.value = pendingImports.value.filter((pending) => pending.id !== id);
+    lastImport.forgetPendingImport(id);
     // Its type group shown or hidden as a whole may have selected it
     for (const viewer of viewers.value) {
       const treeviewStore = useTreeviewStore(viewer.id);
@@ -51,6 +54,7 @@ function useImportState(viewers: Ref<readonly ViewerRecord[]>): ImportState {
     const id = `pending-import-${lastPendingImport}`;
     const title = filename.split("/").pop() ?? filename;
     pendingImports.value.push({ id, title, geode_object_type: geodeObjectType, loading: true });
+    lastImport.revealPendingImport(geodeObjectType, id);
     try {
       const result = await conversion;
       return result;
@@ -59,7 +63,7 @@ function useImportState(viewers: Ref<readonly ViewerRecord[]>): ImportState {
     }
   }
 
-  return { pendingImports, whilePendingImport };
+  return { ...lastImport, pendingImports, whilePendingImport };
 }
 
 export type { ImportState, PendingImport };

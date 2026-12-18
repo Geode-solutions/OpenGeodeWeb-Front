@@ -31,9 +31,18 @@ interface Props {
   item: DisplayItem;
   isLeaf: boolean;
   showCrs?: boolean;
+  // Imported last and not seen yet
+  isNew?: boolean;
   modelId?: ModelId;
 }
-const { viewerId, item, isLeaf, showCrs = false, modelId = "" } = defineProps<Props>();
+const {
+  viewerId,
+  item,
+  isLeaf,
+  showCrs = false,
+  isNew = false,
+  modelId = "",
+} = defineProps<Props>();
 
 interface Emits {
   contextmenu: [event: MouseEvent];
@@ -213,6 +222,15 @@ function notifyCopied(label: Label): void {
         />
       </div>
     </v-tooltip>
+    <v-badge
+      v-if="isNew"
+      data-testid="newDataDot"
+      class="flex-shrink-0"
+      color="accent"
+      label="New"
+      dot
+      inline
+    />
     <v-tooltip v-if="mismatched" location="right">
       <template #activator="{ props: warningProps }">
         <v-icon
