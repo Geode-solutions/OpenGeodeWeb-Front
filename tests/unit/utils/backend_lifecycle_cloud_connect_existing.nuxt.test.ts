@@ -80,8 +80,8 @@ describe("backend lifecycle", () => {
         const previous_domain_name = infraStore.domain_name;
 
         const error = createError({
-          statusCode: 500,
-          statusMessage: "500 Internal Server Error",
+          status: 500,
+          statusText: "500 Internal Server Error",
         });
         mockedFetch.mockImplementation((_route, options) => {
           const onResponseErrorHooks = toHookArray(options?.onResponseError);

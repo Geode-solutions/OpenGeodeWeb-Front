@@ -4,19 +4,21 @@ import { type MockInstance, expect } from "vitest";
 // Local constants
 const Z_SCALE = 1.5;
 const VIEWER_CALL_COUNT = 1;
+const RESTORE_COUNT = 1;
 
 interface ProjectImportMocks {
   snapshot: {
-    treeview: unknown;
+    "treeview-viewer_1": unknown;
     data: { items: unknown[] };
-    dataStyle: unknown;
+    "dataStyle-viewer_1": unknown;
     basemap: unknown;
     cameraManager: unknown;
-    hybridViewer: unknown;
+    "hybridViewer-viewer_1": unknown;
   };
   viewerCall: MockInstance;
-  viewerStore: { ws_connect: MockInstance };
-  treeviewStore: { importStores: MockInstance; addItem: MockInstance };
+  viewerStore: { ws_connect: MockInstance; request: MockInstance };
+  backStore: { request: MockInstance };
+  treeviewStore: { clear: MockInstance; importStores: MockInstance; addItem: MockInstance };
   dataStore: { importStores: MockInstance; registerObject: MockInstance; addItem: MockInstance };
   dataStyleStore: {
     importStores: MockInstance;
@@ -33,8 +35,9 @@ interface ProjectImportMocks {
     remoteRender: MockInstance;
   };
   basemapStore: { reset: MockInstance; importStores: MockInstance };
+  crsStore: { reset: MockInstance; importStores: MockInstance };
+  feedbackStore: { add_success: MockInstance; add_error: MockInstance };
   cameraManagerStore: { reset: MockInstance; importStores: MockInstance };
-  feedbackStore: { add_success: MockInstance };
 }
 
 function verifyViewerCalls(mocks: ProjectImportMocks): void {
@@ -45,10 +48,10 @@ function verifyViewerCalls(mocks: ProjectImportMocks): void {
 function verifyStoreImports(mocks: ProjectImportMocks): void {
   const { snapshot, treeviewStore, dataStore, hybridViewerStore } = mocks;
 
-  expect(treeviewStore.importStores).toHaveBeenCalledWith(snapshot.treeview);
+  expect(treeviewStore.importStores).toHaveBeenCalledWith(snapshot["treeview-viewer_1"]);
   expect(dataStore.importStores).toHaveBeenCalledWith(snapshot.data);
   expect(hybridViewerStore.initHybridViewer).toHaveBeenCalledWith();
-  expect(hybridViewerStore.importStores).toHaveBeenCalledWith(snapshot.hybridViewer);
+  expect(hybridViewerStore.importStores).toHaveBeenCalledWith(snapshot["hybridViewer-viewer_1"]);
   expect(hybridViewerStore.setZScaling).toHaveBeenCalledWith(Z_SCALE);
 }
 
@@ -81,7 +84,7 @@ function verifyFiltersReplay(mocks: ProjectImportMocks): void {
 function verifyDataManagement(mocks: ProjectImportMocks): void {
   const { snapshot, dataStyleStore, dataStore, treeviewStore } = mocks;
 
-  expect(dataStyleStore.importStores).toHaveBeenCalledWith(snapshot.dataStyle);
+  expect(dataStyleStore.importStores).toHaveBeenCalledWith(snapshot["dataStyle-viewer_1"]);
   expect(dataStyleStore.applyAllStylesFromState).toHaveBeenCalledWith();
   expect(dataStore.registerObject).toHaveBeenCalledWith("abc123", "My Data");
   expect(dataStore.addItem).toHaveBeenCalledWith(snapshot.data.items[0]);
@@ -104,6 +107,57 @@ function verifyRemaining(mocks: ProjectImportMocks): void {
   expect(feedbackStore.add_success).toHaveBeenCalledWith("Project imported successfully");
 }
 
+// The open project was not reset
+function verifyNotReset(mocks: ProjectImportMocks): void {
+  const resets = [
+    mocks.viewerStore.ws_connect,
+    mocks.viewerStore.request,
+    mocks.treeviewStore.clear,
+    mocks.basemapStore.reset,
+    mocks.cameraManagerStore.reset,
+    mocks.crsStore.reset,
+  ];
+  for (const reset of resets) {
+    expect(reset).not.toHaveBeenCalled();
+  }
+}
+
+function storeImporters(mocks: ProjectImportMocks): MockInstance[] {
+  return [
+    mocks.treeviewStore.importStores,
+    mocks.dataStore.importStores,
+    mocks.dataStyleStore.importStores,
+    mocks.hybridViewerStore.importStores,
+    mocks.basemapStore.importStores,
+    mocks.cameraManagerStore.importStores,
+    mocks.crsStore.importStores,
+  ];
+}
+
+// The stores restored in order are not imported again with the other stores
+function verifyRestoredOnce(mocks: ProjectImportMocks): void {
+  for (const importer of storeImporters(mocks)) {
+    expect(importer).toHaveBeenCalledTimes(RESTORE_COUNT);
+  }
+}
+
+// Nothing was uploaded nor restored
+function verifyNotRestored(mocks: ProjectImportMocks): void {
+  expect(mocks.backStore.request).not.toHaveBeenCalled();
+
+  for (const importer of storeImporters(mocks)) {
+    expect(importer).not.toHaveBeenCalled();
+  }
+
+  expect(mocks.feedbackStore.add_success).not.toHaveBeenCalled();
+}
+
+// A refused project leaves the open one as is: no reset, no upload, no store restored
+function verifyProjectUntouched(mocks: ProjectImportMocks): void {
+  verifyNotReset(mocks);
+  verifyNotRestored(mocks);
+}
+
 export {
   VIEWER_CALL_COUNT,
   Z_SCALE,
@@ -111,7 +165,9 @@ export {
   verifyCameraManager,
   verifyDataManagement,
   verifyFiltersReplay,
+  verifyProjectUntouched,
   verifyRemaining,
+  verifyRestoredOnce,
   verifyStoreImports,
   verifyViewerCalls,
 };

@@ -38,7 +38,12 @@ const snapshotMock = {
       },
     ],
   },
-  treeview: {
+  viewers: {
+    viewers: [{ id: "viewer_1", name: "Viewer 1", view_id: "view" }],
+    links: [],
+    counter: 1,
+  },
+  "treeview-viewer_1": {
     isAdditionnalTreeDisplayed: false,
     panelWidth: PANEL_WIDTH,
     model_id: "",
@@ -46,7 +51,7 @@ const snapshotMock = {
     selectedTree: undefined,
     selectionIds: [],
   },
-  dataStyle: {
+  "dataStyle-viewer_1": {
     styles: {
       abc123: {
         points: {
@@ -63,7 +68,7 @@ const snapshotMock = {
   },
   basemap: { maps: ["satellite"] },
   cameraManager: { positions: [] },
-  hybridViewer: {
+  "hybridViewer-viewer_1": {
     zScale: Z_SCALE,
     camera_options: {
       focal_point: FOCAL_POINT,

@@ -73,13 +73,32 @@ describe("import item", () => {
 
     expect(ids).toStrictEqual([DATA_ID, DATA_ID]);
     expect(dataStore.addItem).toHaveBeenCalledTimes(ONCE);
+    expect(useViewersStore().newDataIds).toStrictEqual(new Set([DATA_ID]));
+  });
+
+  test("several data imported at once by importOnce are new together", async () => {
+    mockViewer();
+    mockData();
+    vi.mocked(useDataStore().item).mockRejectedValue(new Error("Item not found"));
+
+    await Promise.all(
+      ["a", "b"].map(async (dataId) => {
+        await importOnce({ ...DATA_ITEM, data_id: dataId });
+      }),
+    );
+
+    expect(useViewersStore().newDataIds).toStrictEqual(new Set(["a", "b"]));
   });
 
   test("importOnce does not import a stored data again", async () => {
     mockViewer();
     mockData();
 
+    useViewersStore().markAsNew(DATA_ID);
+
     await expect(importOnce({ ...DATA_ITEM })).resolves.toBe(DATA_ID);
+    // Asked again by the back event of its creation, the data is still new
+    expect(useViewersStore().newDataIds).toStrictEqual(new Set([DATA_ID]));
     expect(useDataStore().addItem).not.toHaveBeenCalled();
   });
 

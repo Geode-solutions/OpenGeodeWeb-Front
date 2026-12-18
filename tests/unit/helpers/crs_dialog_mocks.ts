@@ -19,6 +19,7 @@ const GLASS_CARD_STUB = {
 // The CrsSelector stub can emit LAMBERT, or UTM as another choice
 const CRS_SELECTOR_STUB = {
   name: "CrsSelector",
+  props: ["fittedDataIds"],
   emits: ["update:modelValue"],
   data: (): { crs: typeof LAMBERT; other: typeof UTM } => ({ crs: LAMBERT, other: UTM }),
   template:

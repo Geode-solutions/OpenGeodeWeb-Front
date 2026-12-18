@@ -63,7 +63,6 @@ describe("model blocks", () => {
       expect(viewerStore.status).toBe(Status.CONNECTED);
     });
 
-    // Blocks have no light part: the light view draws the surfaces bounding them
     test("blocks visibility reaches the light view", async () => {
       const dataStyleStore = useDataStyleStore("viewer_1");
       const blockIds = await useDataStore().getBlocksGeodeIds(id);
@@ -75,7 +74,7 @@ describe("model blocks", () => {
       await sleep(SLEEP_MS);
 
       expect(lightSpy).toHaveBeenCalledWith(id, blockIds, visibility);
-      expect(dataStyleStore.modelComponentLightVisibility(id, blockId)).toBeUndefined();
+      expect(dataStyleStore.modelComponentLightVisibility(id, blockId)).toBe(visibility);
     });
   });
 });

@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import {
   defineViewerStore,
   disposeViewerStoresOf,
+  viewerStoreOwner,
 } from "@ogw_internal/stores/viewers/viewer_scope";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
+import type { Migration } from "@ogw_front/utils/project_file/types";
 import type { RegisterableStore } from "@ogw_front/stores/app_helpers/registry";
 import { getActivePinia } from "pinia";
 import { useAppStore } from "@ogw_front/stores/app";
@@ -43,6 +45,16 @@ describe("per-viewer stores", () => {
     );
     expect(getActivePinia()?.state.value).not.toHaveProperty("counter-viewer_1");
     expect(counters.use("viewer_1").count).toBe(0);
+  });
+
+  test("a store saved in projects declares the version of its state, for any viewer", () => {
+    const versioned = { snapshotVersion: 2, migrations: { 1: vi.fn<Migration>() } };
+    const savedCounters = defineViewerStore("savedCounter", setupCounter, versioned);
+
+    expect(savedCounters.use("viewer_1")).toMatchObject(versioned);
+    expect(viewerStoreOwner("savedCounter-viewer_7")).toBe(versioned);
+    expect(viewerStoreOwner("savedCounter")).toBeUndefined();
+    expect(viewerStoreOwner("counter-viewer_1")).toBeUndefined();
   });
 
   test("disposing a viewer that never used the store creates nothing", () => {
