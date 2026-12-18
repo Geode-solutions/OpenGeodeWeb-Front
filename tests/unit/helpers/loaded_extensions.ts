@@ -30,6 +30,7 @@ interface InstallRecord {
 }
 
 const INSTALL_RECORDS = "extensionInstallRecords";
+const MODULE_CALLS = "extensionModuleCalls";
 const KILL_SCHEMA_ID = "api/local/extensions/kill";
 
 function descriptor(id: string): RunResponse["extensionsArray"][number] {
@@ -63,7 +64,8 @@ function fakeHost(apiVersion: string): FakeHost {
   return { host: { apiVersion, createRuntime }, runtime, createRuntime };
 }
 
-// A module `install` records the api and the back-end path it received; `installError` makes it throw
+// A module `install` records the api and the back-end path it received; `installError` makes it throw.
+// Its `uninstall` is recorded by `recordModuleCalls`.
 function extensionModuleUrl(metadata: ModuleMetadata, installError?: string): string {
   const source = `
     export const metadata = ${JSON.stringify(metadata)};
@@ -72,6 +74,9 @@ function extensionModuleUrl(metadata: ModuleMetadata, installError?: string): st
         throw new Error(${JSON.stringify(installError ?? "")});
       }
       globalThis.${INSTALL_RECORDS} = { ...globalThis.${INSTALL_RECORDS}, [metadata.id]: { api, backendPath } };
+    }
+    export async function uninstall() {
+      globalThis.${MODULE_CALLS}?.push("uninstall");
     }
   `;
   return `data:text/javascript,${encodeURIComponent(source)}`;
@@ -101,8 +106,20 @@ function recordUnloadCalls(runtime: FakeRuntime): string[] {
   return calls;
 }
 
+// Records, in the order they happen, the uninstall of a module from extensionModuleUrl and the disposal of the runtime
+function recordModuleCalls(runtime: FakeRuntime): string[] {
+  const calls: string[] = [];
+  Reflect.set(globalThis, MODULE_CALLS, calls);
+  runtime.dispose.mockImplementation(async () => {
+    calls.push("dispose");
+    await Promise.resolve();
+  });
+  return calls;
+}
+
 function clearInstallRecords(): void {
   Reflect.deleteProperty(globalThis, INSTALL_RECORDS);
+  Reflect.deleteProperty(globalThis, MODULE_CALLS);
 }
 
 function markLoaded(
@@ -133,6 +150,7 @@ export {
   installRecord,
   loadedModule,
   markLoaded,
+  recordModuleCalls,
   recordUnloadCalls,
 };
 export type { FakeHost, FakeRuntime, LoadedModule, RunResponse };

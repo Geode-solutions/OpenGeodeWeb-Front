@@ -6,6 +6,7 @@ import {
   disposeAfterFailure,
   importExtensionModule,
   releaseExtension,
+  uninstallExtension,
 } from "./extension_module.js";
 import type { ExtensionId } from "@ogw_front/types/identifiers";
 import type { FilePath } from "@ogw_front/types/files";
@@ -37,6 +38,34 @@ export function useAppExtensions(): {
     return loadedExtensions.value.get(id);
   }
 
+  // An extension whose install fails is uninstalled: what it started must not keep running
+  async function installExtension(
+    host: ExtensionHost,
+    path: FilePath,
+    context: ExtensionContext,
+    backendPath?: FilePath,
+  ): Promise<ExtensionModule> {
+    const runtime = host.createRuntime(context);
+    let installing: ExtensionModule | undefined = undefined;
+    try {
+      const extensionModule = await importExtensionModule(path, context, host.apiVersion, runtime);
+      installing = extensionModule;
+      await extensionModule.install(runtime.api, backendPath);
+      loadedExtensions.value.set(
+        context.id,
+        createExtensionData(extensionModule, path, backendPath, runtime),
+      );
+      consola.info(`[AppStore] Extension loaded successfully: ${context.id}`);
+      return extensionModule;
+    } catch (error) {
+      if (installing !== undefined) {
+        await uninstallExtension(installing, context.id);
+      }
+      await disposeAfterFailure(runtime, context.id);
+      throw error;
+    }
+  }
+
   async function loadExtension(
     path: FilePath,
     context: ExtensionContext,
@@ -52,25 +81,7 @@ export function useAppExtensions(): {
         throw new Error(`Extension "${context.id}" is already loaded.`);
       }
 
-      const runtime = host.createRuntime(context);
-      try {
-        const extensionModule = await importExtensionModule(
-          path,
-          context,
-          host.apiVersion,
-          runtime,
-        );
-        await extensionModule.install(runtime.api, backendPath);
-        loadedExtensions.value.set(
-          context.id,
-          createExtensionData(extensionModule, path, backendPath, runtime),
-        );
-        consola.info(`[AppStore] Extension loaded successfully: ${context.id}`);
-        return extensionModule;
-      } catch (error) {
-        await disposeAfterFailure(runtime, context.id);
-        throw error;
-      }
+      return await installExtension(host, path, context, backendPath);
     } catch (error) {
       consola.error(`[AppStore] Failed to load extension from ${path}:`, error);
       throw error;

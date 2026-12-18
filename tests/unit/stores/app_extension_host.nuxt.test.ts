@@ -10,6 +10,7 @@ import {
   fakeHost,
   installRecord,
   markLoaded,
+  recordModuleCalls,
   recordUnloadCalls,
 } from "@ogw_tests/unit/helpers/loaded_extensions";
 import { setupActivePinia } from "@ogw_tests/utils";
@@ -60,6 +61,7 @@ describe("app store extension host", () => {
 
   test.each(["1.0.1", "1.1.0", "2.0.0"])("refuses the API version %s", async (apiVersion) => {
     const { host, runtime } = fakeHost(API_VERSION);
+    const calls = recordModuleCalls(runtime);
     const appStore = useAppStore();
     appStore.setExtensionHost(host);
     const url = extensionModuleUrl({ id: "old", apiVersion });
@@ -68,7 +70,7 @@ describe("app store extension host", () => {
       `built for API ${apiVersion}, this app provides ${API_VERSION}`,
     );
 
-    expect(runtime.dispose).toHaveBeenCalledTimes(ONCE);
+    expect(calls).toStrictEqual(["dispose"]);
     expect(installRecord("old")).toBeUndefined();
     expect(appStore.getLoadedExtensions()).toStrictEqual([]);
   });
@@ -89,6 +91,7 @@ describe("app store extension host", () => {
 
   test("refuses a module whose id is not the one that was run", async () => {
     const { host, runtime } = fakeHost(API_VERSION);
+    const calls = recordModuleCalls(runtime);
     const appStore = useAppStore();
     appStore.setExtensionHost(host);
     const url = extensionModuleUrl({ id: "b", apiVersion: API_VERSION });
@@ -97,19 +100,20 @@ describe("app store extension host", () => {
       'Extension "a" declares the id "b"',
     );
 
-    expect(runtime.dispose).toHaveBeenCalledTimes(ONCE);
+    expect(calls).toStrictEqual(["dispose"]);
     expect(installRecord("b")).toBeUndefined();
   });
 
-  test("disposes the runtime when install fails", async () => {
+  test("uninstalls then disposes an extension whose install fails", async () => {
     const { host, runtime } = fakeHost(API_VERSION);
+    const calls = recordModuleCalls(runtime);
     const appStore = useAppStore();
     appStore.setExtensionHost(host);
     const url = extensionModuleUrl({ id: "broken", apiVersion: API_VERSION }, "install failed");
 
     await expect(appStore.loadExtension(url, context("broken"))).rejects.toThrow("install failed");
 
-    expect(runtime.dispose).toHaveBeenCalledTimes(ONCE);
+    expect(calls).toStrictEqual(["uninstall", "dispose"]);
     expect(appStore.getLoadedExtensions()).toStrictEqual([]);
   });
 

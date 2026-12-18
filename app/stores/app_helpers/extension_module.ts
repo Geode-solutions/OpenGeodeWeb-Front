@@ -128,20 +128,30 @@ async function disposeAfterFailure(runtime: ExtensionRuntime, id: ExtensionId): 
   }
 }
 
-// A failing uninstall or disposal is logged: the extension is removed all the same
-async function releaseExtension(extensionData: ExtensionData): Promise<void> {
-  const { id, module: extensionModule, runtime } = extensionData;
+// A failing uninstall is logged: the extension is removed all the same
+async function uninstallExtension(
+  extensionModule: ExtensionModule,
+  id: ExtensionId,
+): Promise<void> {
   try {
     await extensionModule.uninstall?.();
   } catch (error) {
     consola.error(`[AppStore] Extension "${id}" failed to uninstall:`, error);
   }
-  try {
-    await runtime.dispose();
-  } catch (error) {
-    consola.error(`[AppStore] Failed to dispose the runtime of extension "${id}":`, error);
-  }
 }
 
-export { createExtensionData, disposeAfterFailure, importExtensionModule, releaseExtension };
+// A failing disposal is logged too
+async function releaseExtension(extensionData: ExtensionData): Promise<void> {
+  const { id, module: extensionModule, runtime } = extensionData;
+  await uninstallExtension(extensionModule, id);
+  await disposeAfterFailure(runtime, id);
+}
+
+export {
+  createExtensionData,
+  disposeAfterFailure,
+  importExtensionModule,
+  releaseExtension,
+  uninstallExtension,
+};
 export type { ExtensionData, ExtensionMetadata, ExtensionModule };
