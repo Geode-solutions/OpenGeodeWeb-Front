@@ -5,6 +5,7 @@ import path from "node:path";
 // Third party imports
 import { defineNuxtConfig } from "nuxt/config";
 import type { Nuxt } from "nuxt/schema";
+import { iconFontCss } from "@geode/style/icons";
 
 // Local imports
 
@@ -115,11 +116,12 @@ export default defineNuxtConfig({
   },
 
   // ** Global CSS
-  // Phosphor regular and fill weights, rendered through the icon set of app/plugins/phosphor_icons.ts
+  // Phosphor regular and fill weights, pinned by @geode/style, rendered through the icon set of
+  // App/plugins/phosphor_icons.ts
   css: [
     "vuetify/lib/styles/main.sass",
-    "@phosphor-icons/web/regular",
-    "@phosphor-icons/web/fill",
+    iconFontCss("regular"),
+    iconFontCss("fill"),
     path.resolve(__dirname, "app/assets/css/main.css"),
   ],
 
