@@ -42,7 +42,7 @@ describe("backend lifecycle", () => {
         mockedFetch.mockReset();
         useInfraStore().app_mode = appMode.CLOUD;
         mockedFetch.mockImplementation(async (_route, options) => {
-          const data = { url: "test.com" };
+          const data = { url: "test.com", token: "instance-token" };
           const onResponseHooks = toHookArray(options?.onResponse);
           await Promise.all(
             onResponseHooks.map(async (hook) => {

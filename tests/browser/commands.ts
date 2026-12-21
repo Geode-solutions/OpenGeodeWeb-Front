@@ -10,6 +10,7 @@ import type { Page } from "playwright";
 import type { addMicroserviceMetadatas, runBack, runViewer } from "@ogw_server/utils/microservices";
 import type { createPath, generateProjectFolderPath } from "@ogw_server/utils/path";
 import type { cleanupBackend } from "@ogw_server/utils/cleanup";
+import type { getMicroservicesToken } from "@ogw_server/utils/microservices_token";
 
 // Browser commands: run in Node, called from the tests through `commands` of "vitest/browser"
 
@@ -25,6 +26,8 @@ interface Microservices {
   backPort: number;
   viewerPort: number;
   projectFolderPath: string;
+  // The instance token the microservices were started with: the test page sends it like the app does
+  token: string;
 }
 
 // The server utils the commands load (see importServerUtils)
@@ -41,6 +44,10 @@ interface PathUtils {
 
 interface CleanupUtils {
   cleanupBackend: typeof cleanupBackend;
+}
+
+interface TokenUtils {
+  getMicroservicesToken: typeof getMicroservicesToken;
 }
 
 type MouseAction = "move" | "down" | "up" | "wheel";
@@ -65,6 +72,7 @@ async function importServerUtils<Module>(
 async function startMicroservices(context: BrowserCommandContext): Promise<Microservices> {
   const microservices = await importServerUtils<MicroservicesUtils>(context, "microservices.ts");
   const paths = await importServerUtils<PathUtils>(context, "path.ts");
+  const tokens = await importServerUtils<TokenUtils>(context, "microservices_token.ts");
   const projectFolderPath = paths.generateProjectFolderPath(PROJECT);
   paths.createPath(projectFolderPath);
   const [backPort, viewerPort] = await Promise.all([
@@ -81,7 +89,7 @@ async function startMicroservices(context: BrowserCommandContext): Promise<Micro
     name: COMMAND_VIEWER,
     port: viewerPort,
   });
-  return { backPort, viewerPort, projectFolderPath };
+  return { backPort, viewerPort, projectFolderPath, token: tokens.getMicroservicesToken() };
 }
 
 async function stopMicroservices(
@@ -89,7 +97,8 @@ async function stopMicroservices(
   projectFolderPath: string,
 ): Promise<void> {
   const cleanup = await importServerUtils<CleanupUtils>(context, "cleanup.ts");
-  await cleanup.cleanupBackend(projectFolderPath);
+  const tokens = await importServerUtils<TokenUtils>(context, "microservices_token.ts");
+  await cleanup.cleanupBackend(projectFolderPath, tokens.getMicroservicesToken());
 }
 
 function playwrightPage(context: BrowserCommandContext): Page {

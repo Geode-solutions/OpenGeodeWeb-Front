@@ -29,6 +29,8 @@ export const useInfraStore = defineStore(
     const status = ref(Status.NOT_CREATED);
     const microservices = ref<Microservice[]>([]);
     const domain_name = ref(globalThis.location.hostname);
+    // The secret the microservices of this app instance require, given by whoever started them
+    const microservices_token = ref<string | undefined>(undefined);
 
     const microservices_connected = computed(() =>
       microservices.value.every((store: Microservice) => store.status === Status.CONNECTED),
@@ -72,6 +74,10 @@ export const useInfraStore = defineStore(
       domain_name.value = value;
     }
 
+    function set_microservices_token(token: string): void {
+      microservices_token.value = token;
+    }
+
     return {
       app_mode,
       status,
@@ -80,16 +86,18 @@ export const useInfraStore = defineStore(
       microservices_connected,
       microservices_busy,
       microservice_domain_name,
+      microservices_token,
       register_microservice,
       unregister_microservice,
       set_status,
       set_domain_name,
+      set_microservices_token,
       create_connection,
     };
   },
   {
     share: {
-      omit: ["microservices"],
+      omit: ["microservices", "microservices_token"],
     },
   },
 );

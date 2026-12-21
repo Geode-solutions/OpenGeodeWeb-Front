@@ -16,7 +16,9 @@ vi.mock(import("@ogw_front/utils/backend_lifecycle"), () => ({
   createBackend: vi.fn<typeof createBackend>().mockResolvedValue(undefined),
 }));
 
-vi.mock(import("@ogw_front/utils/cloud"), () => ({
+// The other helpers stay real: the cloud token plugin runs them when the Nuxt app starts
+vi.mock(import("@ogw_front/utils/cloud"), async (importOriginal) => ({
+  ...(await importOriginal()),
   getCloudUrlParam: vi.fn<typeof getCloudUrlParam>().mockReturnValue(undefined),
 }));
 

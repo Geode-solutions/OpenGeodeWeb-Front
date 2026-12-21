@@ -34,6 +34,7 @@ vi.mock(import("ofetch"), () => ({
 }));
 
 const mockedFetch = vi.mocked($fetch);
+const INSTANCE_TOKEN = "instance-token";
 
 describe("backend lifecycle", () => {
   beforeEach(() => {
@@ -52,7 +53,7 @@ describe("backend lifecycle", () => {
         const feedbackStore = useFeedbackStore();
 
         mockedFetch.mockImplementation(async (_route, options) => {
-          const data = { url: "test.com" };
+          const data = { url: "test.com", token: INSTANCE_TOKEN };
           const onResponseHooks = toHookArray(options?.onResponse);
           await Promise.all(
             onResponseHooks.map(async (hook) => {
@@ -76,6 +77,29 @@ describe("backend lifecycle", () => {
         expect(feedbackStore.server_error).toBe(false);
         // Viewer/back stores build their URL from domain_name right after launch resolves.
         expect(useInfraStore().domain_name).toBe("test.com");
+      });
+
+      test("launchCloud stores the token from the run reply", async () => {
+        setupConfig();
+        mockedFetch.mockImplementation(async (_route, options) => {
+          const data = { url: "test.com", token: INSTANCE_TOKEN };
+          const onResponseHooks = toHookArray(options?.onResponse);
+          await Promise.all(
+            onResponseHooks.map(async (hook) => {
+              await hook(buildFetchContext(data, RESPONSE_OK_STATUS));
+            }),
+          );
+          return data;
+        });
+
+        await launchCloud(TOKEN);
+
+        expect(useInfraStore().microservices_token).toBe(INSTANCE_TOKEN);
+        // The cloud API keeps the Firebase token of the user
+        expect(mockedFetch).toHaveBeenCalledWith(
+          "cloud_api/cloud/run",
+          expect.objectContaining({ headers: { Authorization: `Bearer ${TOKEN}` } }),
+        );
       });
 
       test("failed launch - error response", async () => {

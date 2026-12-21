@@ -8,6 +8,7 @@ import { fetchRaw } from "@ogw_shared/utils/fetch_raw.js";
 import { reportError } from "./error_feedback.js";
 import { trackRequest } from "./track_request.js";
 import { uploadPath } from "@ogw_front/utils/upload_path";
+import { withInstanceToken } from "./instance_token.js";
 
 interface UploadFileParams {
   // Always forwarded to fetchRaw via schema.methods, which is only ever set on
@@ -55,6 +56,7 @@ async function sendChunks(
   handlers: RequestHandlers,
 ): Promise<unknown> {
   let lastResponse: unknown = undefined;
+  const headers = withInstanceToken(microservice);
   for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex += 1) {
     const start = chunkIndex * CHUNK_SIZE_BYTES;
     const chunk = file.slice(start, start + CHUNK_SIZE_BYTES);
@@ -72,6 +74,7 @@ async function sendChunks(
         method,
         params: chunk,
         baseURL: microservice.base_url,
+        headers,
       },
       handlers,
     );

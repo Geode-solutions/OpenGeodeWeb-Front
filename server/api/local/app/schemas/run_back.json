@@ -30,9 +30,12 @@
       },
       "port": {
         "type": "integer"
+      },
+      "token": {
+        "type": "string"
       }
     },
-    "required": ["statusCode", "port"],
+    "required": ["statusCode", "port", "token"],
     "additionalProperties": false
   }
 }

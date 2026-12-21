@@ -33,6 +33,7 @@ async function startViewerApp(): Promise<void> {
   const viewerStore = useViewerStore();
   // The microservices run locally, on plain http/ws
   infraStore.app_mode = appMode.BROWSER;
+  infraStore.set_microservices_token(microservices.token);
   infraStore.register_microservice(backStore);
   infraStore.register_microservice(viewerStore);
   backStore.default_local_port = String(microservices.backPort);
