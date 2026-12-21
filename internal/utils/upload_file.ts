@@ -56,7 +56,7 @@ async function sendChunks(
   handlers: RequestHandlers,
 ): Promise<unknown> {
   let lastResponse: unknown = undefined;
-  const headers = withInstanceToken(microservice.$id);
+  const headers = withInstanceToken(microservice);
   for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex += 1) {
     const start = chunkIndex * CHUNK_SIZE_BYTES;
     const chunk = file.slice(start, start + CHUNK_SIZE_BYTES);

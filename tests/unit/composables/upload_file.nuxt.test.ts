@@ -1,6 +1,6 @@
 // Third party imports
 import { type H3Event, getQuery, getRequestHeader, setResponseStatus } from "h3";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { registerEndpoint } from "@nuxt/test-utils/runtime";
 import schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 
@@ -14,6 +14,7 @@ import { CHUNK_SIZE_BYTES } from "@ogw_shared/utils/file.js";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { useHttpTransport } from "@ogw_internal/stores/microservice";
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 const ZERO = 0;
@@ -137,6 +138,41 @@ describe("upload_file", () => {
       `Bearer ${INSTANCE_TOKEN}`,
       `Bearer ${INSTANCE_TOKEN}`,
     ]);
+  });
+
+  test("upload sends no instance token to a microservice not opting in", async () => {
+    useInfraStore().set_microservices_token(INSTANCE_TOKEN);
+    const receivedAuthorizations: (string | undefined)[] = [];
+    registerEndpoint(schema.$id, {
+      method: "PUT",
+      handler: (event: H3Event) => {
+        receivedAuthorizations.push(getRequestHeader(event, "authorization"));
+        return { test: "ok" };
+      },
+    });
+    const tracker = { start_request: vi.fn<() => void>(), stop_request: vi.fn<() => void>() };
+    const file = new File(["fake_file"], "fake_file.txt");
+
+    await useHttpTransport("app", "", tracker).upload({ schema, file });
+    await useHttpTransport("made_up", "", tracker).upload({ schema, file });
+    await useHttpTransport("back", "", tracker).upload({ schema, file });
+
+    expect(receivedAuthorizations).toStrictEqual([undefined, undefined, undefined]);
+  });
+
+  test("upload sends no instance token before it is known", async () => {
+    const receivedAuthorizations: (string | undefined)[] = [];
+    registerEndpoint(schema.$id, {
+      method: "PUT",
+      handler: (event: H3Event) => {
+        receivedAuthorizations.push(getRequestHeader(event, "authorization"));
+        return { test: "ok" };
+      },
+    });
+
+    await useBackStore().upload(new File(["fake_file"], "fake_file.txt"));
+
+    expect(receivedAuthorizations).toStrictEqual([undefined]);
   });
 
   test("error response shows its description", async () => {

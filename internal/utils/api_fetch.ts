@@ -1,3 +1,4 @@
+import { type InstanceTokenOptIn, withInstanceToken } from "./instance_token.js";
 import type { JsonRpcSchema, RequestHandlersWithValidation } from "@ogw_shared/utils/types.js";
 import { endRequestLog, startRequestLog } from "@ogw_front/utils/log";
 import { reportError, reportTimeout } from "./error_feedback.js";
@@ -8,10 +9,9 @@ import { consola } from "consola";
 import { fetchSchema } from "@ogw_shared/utils/fetch_schema";
 import { trackRequest } from "./track_request.js";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
-import { withInstanceToken } from "./instance_token.js";
 
 // The microservice-backed Pinia stores (back/app/...) all expose this shape; only the slice actually used here needs to be declared.
-interface Microservice {
+interface Microservice extends InstanceTokenOptIn {
   $id: StoreId;
   base_url: Url;
   start_request: () => void;
@@ -37,19 +37,20 @@ interface ApiFetchParams {
   headers?: Record<string, string>;
   // False for the requests repeated in the background (pings): the activity panel only shows their failures
   log_success?: boolean;
-  // False when the caller alone decides the Authorization header, the instance token of the store left out
+  // False when the caller alone decides the Authorization header, the instance token left out even
+  // When the microservice opted in
   send_instance_token?: boolean;
 }
 
 function requestHeaders(
-  storeId: StoreId,
+  microservice: Microservice,
   headers: Record<string, string>,
   send_instance_token: boolean,
 ): Record<string, string> {
   if (!send_instance_token) {
     return headers;
   }
-  return withInstanceToken(storeId, headers);
+  return withInstanceToken(microservice, headers);
 }
 
 // oxlint-disable-next-line max-lines-per-function
@@ -87,7 +88,7 @@ async function api_fetch(
       schema,
       params,
       baseURL: microservice.base_url,
-      headers: requestHeaders(microservice.$id, headers, send_instance_token),
+      headers: requestHeaders(microservice, headers, send_instance_token),
       timeout,
     },
     {

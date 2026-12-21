@@ -39,7 +39,7 @@ export const useBackStore = defineStore(
 
     const counter = useRequestCounter();
     const { request_counter, is_busy, start_request, stop_request } = counter;
-    const transport = useHttpTransport("back", base_url, counter);
+    const transport = useHttpTransport("back", base_url, counter, { instance_token: true });
     const { request } = transport;
     const { version, get_version } = useMicroserviceVersion(request);
 

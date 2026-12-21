@@ -116,6 +116,7 @@ async function connectExistingCloud(host: Url, token = getCloudTokenParam()): Pr
         schema: back_schemas.opengeodeweb_back.ping,
         headers,
         log_success: false,
+        // Not only the Authorization rule: without #cloud_token no header is set, and the last host's token must not go here
         send_instance_token: false,
       },
     );
