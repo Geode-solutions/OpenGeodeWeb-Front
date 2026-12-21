@@ -33,7 +33,7 @@ async function runBack(
     port = await getAvailablePort();
     const executableArgs = backArgs(args, port);
     consola.debug("runBack", execPath, execName, executableArgs);
-    await runScript(execPath, execName, executableArgs, "Serving Flask app");
+    await runScript(execPath, execName, executableArgs, "Serving on");
     return port;
   } catch (error) {
     if (!isPortInUseError(error)) {
