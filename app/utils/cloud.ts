@@ -31,26 +31,54 @@ function fragmentParams(hash: string): URLSearchParams {
   return new URLSearchParams(hash.replace(/^#/u, ""));
 }
 
-// The instance token of the running service given by `?cloud_url=`
-function getCloudTokenParam(): string | undefined {
-  const value = fragmentParams(globalThis.location.hash).get(CLOUD_TOKEN_PARAM);
+function fragmentToken(hash: string): string | undefined {
+  const value = fragmentParams(hash).get(CLOUD_TOKEN_PARAM);
   if (value === null || value === "") {
     return undefined;
   }
   return value;
 }
 
-// Drops `?cloud_url=` and `#cloud_token=` from the address bar, keeping the router's history state, so a later "Load the app" launches a new service.
-function clearCloudUrlParam(): void {
-  const url = new URL(globalThis.location.href);
+// Kept in memory once taken out of the address bar
+let capturedToken: string | undefined = undefined;
+
+// Removes `#cloud_token=` from the address bar, leaving any other fragment as it was
+function dropTokenFragment(url: URL): void {
   const fragment = fragmentParams(url.hash);
-  if (!url.searchParams.has(CLOUD_URL_PARAM) && !fragment.has(CLOUD_TOKEN_PARAM)) {
+  if (fragment.has(CLOUD_TOKEN_PARAM)) {
+    fragment.delete(CLOUD_TOKEN_PARAM);
+    url.hash = fragment.toString();
+  }
+}
+
+// Called before the router reads the address: it would take the fragment for an anchor and, in development,
+// Log it as a scroll target it cannot find
+function captureCloudTokenParam(): void {
+  const token = fragmentToken(globalThis.location.hash);
+  if (token === undefined) {
     return;
   }
-  url.searchParams.delete(CLOUD_URL_PARAM);
-  fragment.delete(CLOUD_TOKEN_PARAM);
-  url.hash = fragment.toString();
+  capturedToken = token;
+  const url = new URL(globalThis.location.href);
+  dropTokenFragment(url);
   globalThis.history.replaceState(globalThis.history.state, "", url);
 }
 
-export { clearCloudUrlParam, getCloudTokenParam, getCloudUrlParam };
+// The instance token of the running service given by `?cloud_url=`
+function getCloudTokenParam(): string | undefined {
+  return capturedToken ?? fragmentToken(globalThis.location.hash);
+}
+
+// Drops `?cloud_url=` and `#cloud_token=` from the address bar, keeping the router's history state, so a later "Load the app" launches a new service.
+function clearCloudUrlParam(): void {
+  capturedToken = undefined;
+  const url = new URL(globalThis.location.href);
+  if (!url.searchParams.has(CLOUD_URL_PARAM) && fragmentToken(url.hash) === undefined) {
+    return;
+  }
+  url.searchParams.delete(CLOUD_URL_PARAM);
+  dropTokenFragment(url);
+  globalThis.history.replaceState(globalThis.history.state, "", url);
+}
+
+export { captureCloudTokenParam, clearCloudUrlParam, getCloudTokenParam, getCloudUrlParam };

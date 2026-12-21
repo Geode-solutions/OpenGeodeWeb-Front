@@ -89,7 +89,8 @@ async function launchCloud(authToken: AuthToken): Promise<unknown> {
   return result;
 }
 
-// Without `token`, the service answers 401 and the user is back to "Load the app"
+// Only the token of the link is sent, never one the infra store holds: without it, the service answers 401
+// And the user is back to "Load the app"
 async function connectExistingCloud(host: Url, token = getCloudTokenParam()): Promise<void> {
   const cloudStore = useCloudStore();
   cloudStore.set_connecting();
@@ -115,6 +116,7 @@ async function connectExistingCloud(host: Url, token = getCloudTokenParam()): Pr
         schema: back_schemas.opengeodeweb_back.ping,
         headers,
         log_success: false,
+        send_instance_token: false,
       },
     );
   } catch (error) {

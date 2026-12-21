@@ -37,12 +37,31 @@ interface ApiFetchParams {
   headers?: Record<string, string>;
   // False for the requests repeated in the background (pings): the activity panel only shows their failures
   log_success?: boolean;
+  // False when the caller alone decides the Authorization header, the instance token of the store left out
+  send_instance_token?: boolean;
+}
+
+function requestHeaders(
+  storeId: StoreId,
+  headers: Record<string, string>,
+  send_instance_token: boolean,
+): Record<string, string> {
+  if (!send_instance_token) {
+    return headers;
+  }
+  return withInstanceToken(storeId, headers);
 }
 
 // oxlint-disable-next-line max-lines-per-function
 async function api_fetch(
   microservice: Microservice,
-  { schema, params = {}, headers = {}, log_success = true }: ApiFetchParams,
+  {
+    schema,
+    params = {},
+    headers = {},
+    log_success = true,
+    send_instance_token = true,
+  }: ApiFetchParams,
   {
     request_error_function,
     response_function,
@@ -68,7 +87,7 @@ async function api_fetch(
       schema,
       params,
       baseURL: microservice.base_url,
-      headers: withInstanceToken(microservice.$id, headers),
+      headers: requestHeaders(microservice.$id, headers, send_instance_token),
       timeout,
     },
     {

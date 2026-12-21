@@ -2,7 +2,12 @@
 import { afterEach, describe, expect, test } from "vitest";
 
 // Local imports
-import { clearCloudUrlParam, getCloudTokenParam, getCloudUrlParam } from "@ogw_front/utils/cloud";
+import {
+  captureCloudTokenParam,
+  clearCloudUrlParam,
+  getCloudTokenParam,
+  getCloudUrlParam,
+} from "@ogw_front/utils/cloud";
 import { setCloudUrlParam } from "@ogw_tests/unit/helpers/cloud_url";
 
 // CONSTANTS
@@ -97,5 +102,46 @@ describe("cloud_token fragment", () => {
     expect(globalThis.location.search).toBe("?foo=1");
     expect(globalThis.location.hash).toBe("");
     expect(getCloudTokenParam()).toBeUndefined();
+  });
+});
+
+describe("cloud_token fragment before the router", () => {
+  afterEach(() => {
+    clearCloudUrlParam();
+    setCloudUrlParam();
+  });
+
+  test("clearCloudUrlParam keeps a plain anchor", () => {
+    globalThis.history.replaceState(undefined, "", `/?cloud_url=${CLOUD_RUN_HOST}#section`);
+    clearCloudUrlParam();
+
+    expect(globalThis.location.search).toBe("");
+    expect(globalThis.location.hash).toBe("#section");
+  });
+
+  test("captureCloudTokenParam moves the token out of the address bar", () => {
+    globalThis.history.replaceState(
+      undefined,
+      "",
+      `/?cloud_url=${CLOUD_RUN_HOST}#cloud_token=${INSTANCE_TOKEN}`,
+    );
+    captureCloudTokenParam();
+
+    expect(globalThis.location.hash).toBe("");
+    expect(globalThis.location.search).toBe(`?cloud_url=${CLOUD_RUN_HOST}`);
+    expect(getCloudTokenParam()).toBe(INSTANCE_TOKEN);
+  });
+
+  test("clearCloudUrlParam forgets the captured token", () => {
+    globalThis.history.replaceState(
+      undefined,
+      "",
+      `/?cloud_url=${CLOUD_RUN_HOST}#cloud_token=${INSTANCE_TOKEN}`,
+    );
+    captureCloudTokenParam();
+    clearCloudUrlParam();
+
+    expect(getCloudTokenParam()).toBeUndefined();
+    expect(globalThis.location.search).toBe("");
   });
 });
