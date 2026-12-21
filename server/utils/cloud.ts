@@ -10,6 +10,8 @@ import path from "node:path";
 // Local imports
 
 const LOCATIONS_DIR = "/etc/nginx/locations";
+// The conf of a program may hold the instance token: read and write for the owner only
+const SUPERVISOR_CONF_MODE = 0o600;
 
 // Supervisor expands %(name)s in its values: a literal % is written %%
 function supervisorEnvironment(environment: Readonly<Record<string, string>>): string {
@@ -39,7 +41,7 @@ stderr_logfile=/dev/stderr
 stderr_logfile_maxbytes=0
 `;
   const confPath = path.join("/etc/supervisor/conf.d", `${name}.conf`);
-  fs.writeFileSync(confPath, conf);
+  fs.writeFileSync(confPath, conf, { mode: SUPERVISOR_CONF_MODE });
   execFileSync("supervisorctl", ["reread"]);
   execFileSync("supervisorctl", ["update"]);
   const stdout = execFileSync("supervisorctl", ["start", name]);

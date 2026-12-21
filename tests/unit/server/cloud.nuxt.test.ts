@@ -11,6 +11,9 @@ import { addSupervisorProgram } from "@geode/opengeodeweb-front/server/utils/clo
 
 vi.setConfig({ testTimeout: 10_000 });
 
+// Read and write for the owner only
+const OWNER_ONLY_MODE = 0o600;
+
 vi.mock(import("node:child_process") as Promise<unknown>, async () => ({
   ...(await vi.importActual("node:child_process")),
   execFileSync: vi.fn<typeof execFileSync>(),
@@ -31,6 +34,19 @@ describe("supervisor program", () => {
     expect(writeFileSync).toHaveBeenCalledWith(
       path.join("/etc/supervisor/conf.d", "extension.conf"),
       expect.stringContaining('\nenvironment=OGW_MICROSERVICES_TOKEN="t"\n'),
+      expect.anything(),
+    );
+  });
+
+  test("keeps the conf, which holds the instance token, to its owner", () => {
+    const writeFileSync = vi.spyOn(fs, "writeFileSync").mockReturnValue();
+
+    addSupervisorProgram("extension", "/bin/extension-back", [], { OGW_MICROSERVICES_TOKEN: "t" });
+
+    expect(writeFileSync).toHaveBeenCalledWith(
+      path.join("/etc/supervisor/conf.d", "extension.conf"),
+      expect.any(String),
+      { mode: OWNER_ONLY_MODE },
     );
   });
 });
