@@ -18,8 +18,8 @@ const SPAWNING_ROUTES = [
 const LOCAL_RESPONSES: Record<string, object> = {
   "api/local/app/project_folder_path": { projectFolderPath: "/project" },
   "api/microservice/app/set_app_base_url": {},
-  "api/local/app/run_back": { port: 5001 },
-  "api/local/app/run_viewer": { port: 1234 },
+  "api/local/app/run_back": { port: 5001, token: "instance-token" },
+  "api/local/app/run_viewer": { port: 1234, token: "instance-token" },
   "api/local/extensions/run": { extensionsArray: [], failedExtensions: [] },
 };
 

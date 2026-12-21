@@ -13,6 +13,7 @@ import type {
   ResponseOf,
 } from "@ogw_shared/utils/types.js";
 import type { Count } from "@ogw_front/types/ui";
+import type { InstanceTokenOptIn } from "@ogw_internal/utils/instance_token";
 import type { PackageVersion } from "@ogw_front/types/server";
 import type { StoreId } from "@ogw_front/types/identifiers";
 import type { Url } from "@ogw_front/types/files";
@@ -54,6 +55,9 @@ interface HttpUploadArgs {
 
 // What a transport needs of the counter: it only reports when a request starts and stops
 type RequestTracker = Pick<RequestCounter, "start_request" | "stop_request">;
+
+// A transport sends the instance token only when its microservice checks it and opts in
+type HttpTransportOptions = InstanceTokenOptIn;
 
 interface HttpTransport {
   request: HttpRequest;
@@ -97,9 +101,10 @@ function useHttpTransport(
   id: StoreId,
   base_url: MaybeRefOrGetter<Url>,
   { start_request, stop_request }: RequestTracker,
+  { instance_token = false }: HttpTransportOptions = {},
 ): HttpTransport {
   function microservice(): Microservice {
-    return { $id: id, base_url: toValue(base_url), start_request, stop_request };
+    return { $id: id, base_url: toValue(base_url), start_request, stop_request, instance_token };
   }
 
   async function request<Schema extends JsonRpcSchema>(
@@ -200,4 +205,11 @@ function useMicroserviceVersion(request: VersionRequest): {
 }
 
 export { useHttpTransport, useMicroserviceVersion, usePing, useRequestCounter };
-export type { HttpRequest, HttpRequestCallbacks, HttpTransport, RequestCounter, RequestTracker };
+export type {
+  HttpRequest,
+  HttpRequestCallbacks,
+  HttpTransport,
+  HttpTransportOptions,
+  RequestCounter,
+  RequestTracker,
+};

@@ -8,8 +8,10 @@ import SmartConnect from "wslink/src/SmartConnect";
 import type { Url } from "@ogw_front/types/files";
 import { consola } from "consola";
 
-interface WsClientCallbacks {
+interface WsClientOptions {
   onConnectionClose?: () => void;
+  // The instance token the viewer requires, sent in the wslink handshake
+  secret?: string;
 }
 
 // Wslink's connection event shape is untyped upstream; this describes the fields we read.
@@ -37,7 +39,7 @@ function resolveClient(initialClient: unknown): VtkWSLinkClient {
 async function initWebSocketClient(
   baseUrl: Url,
   initialClient: unknown = {},
-  { onConnectionClose }: WsClientCallbacks = {},
+  { onConnectionClose, secret }: WsClientOptions = {},
 ): Promise<VtkWSLinkClient> {
   vtkWSLinkClient.setSmartConnectClass(SmartConnect);
   const client = resolveClient(initialClient);
@@ -56,6 +58,7 @@ async function initWebSocketClient(
   await client.connect({
     application: "Viewer",
     sessionURL: baseUrl,
+    ...(secret !== undefined && { secret }),
   });
 
   return client;
