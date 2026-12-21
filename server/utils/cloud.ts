@@ -11,15 +11,27 @@ import path from "node:path";
 
 const LOCATIONS_DIR = "/etc/nginx/locations";
 
+// Supervisor expands %(name)s in its values: a literal % is written %%
+function supervisorEnvironment(environment: Readonly<Record<string, string>>): string {
+  const variables = Object.entries(environment).map(
+    ([key, value]) => `${key}="${value.replaceAll("%", "%%")}"`,
+  );
+  if (variables.length === 0) {
+    return "";
+  }
+  return `environment=${variables.join(",")}\n`;
+}
+
 function addSupervisorProgram(
   name: string,
   command: string,
   executableArgs: readonly string[],
+  environment: Readonly<Record<string, string>> = {},
 ): void {
   const conf = `
 [program:${name}]
 command=${command} ${executableArgs.join(" ")}
-autostart=true
+${supervisorEnvironment(environment)}autostart=true
 autorestart=true
 stdout_logfile=/dev/stdout
 stdout_logfile_maxbytes=0
