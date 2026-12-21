@@ -1,6 +1,7 @@
-// Vtk.js reads no String data array, and OpenGeode writes one in the field data of its files: the
-// Name of their coordinate system. The parts only draw geometry and attributes, so the String arrays
-// Are left out before vtk.js reads a light viewable.
+// OpenGeode writes the name of the coordinate system in the field data, as a String DataArray.
+// The XML reader of vtk.js reads a String array written as an Array, not as a DataArray.
+// See https://github.com/Kitware/vtk-js/issues/1229 for the String arrays it reads.
+// The parts only draw the geometry and the attributes, so the String arrays are left out.
 const APPENDED_DATA = new TextEncoder().encode("<AppendedData");
 const STRING_ARRAY = /<DataArray\b[^>]*\btype="String"[^>]*(?:\/>|>[^<]*<\/DataArray>)/gu;
 
