@@ -132,6 +132,7 @@ export const useViewerStore = defineStore(
             onConnectionClose: () => {
               status.value = Status.NOT_CONNECTED;
             },
+            secret: infraStore.microservices_token,
           });
           // oxlint-disable-next-line no-unsafe-type-assertion -- initWebSocketClient's return is not typed as RpcClient.
           client.value = wsClient as unknown as RpcClient;

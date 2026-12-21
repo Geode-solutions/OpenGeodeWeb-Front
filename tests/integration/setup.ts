@@ -22,6 +22,7 @@ function useIntegrationMicroservices(): void {
     throw new Error(`No microservices started for worker ${process.env.VITEST_POOL_ID}`);
   }
   useInfraStore().app_mode = appMode.BROWSER;
+  useInfraStore().set_microservices_token(microservices.token);
   useBackStore().default_local_port = String(microservices.backPort);
   useViewerStore().default_local_port = String(microservices.viewerPort);
 }
