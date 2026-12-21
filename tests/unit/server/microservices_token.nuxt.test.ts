@@ -44,6 +44,13 @@ describe("microservices token", () => {
     fs.rmSync(tempFolder, { recursive: true, force: true });
   });
 
+  function writeMicroservices(microservice: object): void {
+    fs.writeFileSync(
+      path.join(tempFolder, "microservices.json"),
+      JSON.stringify({ microservices: [microservice] }),
+    );
+  }
+
   describe("instance token", () => {
     test("generates 32 random bytes in base64url", () => {
       const token = generateMicroservicesToken();
@@ -99,13 +106,6 @@ describe("microservices token", () => {
       await server?.close();
       server = undefined;
     });
-
-    function writeMicroservices(microservice: object): void {
-      fs.writeFileSync(
-        path.join(tempFolder, "microservices.json"),
-        JSON.stringify({ microservices: [microservice] }),
-      );
-    }
 
     test("sends the token to the back", async () => {
       server = await startFakeHttpServer();
