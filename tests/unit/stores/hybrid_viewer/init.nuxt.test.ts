@@ -8,6 +8,7 @@ import { Status } from "@ogw_front/utils/status";
 import { connectedViewer } from "@ogw_tests/unit/helpers/connected_viewer";
 import { mockViewer } from "@ogw_tests/unit/helpers/viewers";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
@@ -18,8 +19,8 @@ vi.mock(import("@ogw_internal/stores/hybrid_viewer/scene") as Promise<unknown>, 
     "@ogw_internal/stores/hybrid_viewer/scene",
   );
   const references = { style: {} };
-  const { newInstance } = await import("@kitware/vtk.js/Rendering/Core/Camera");
-  const camera = newInstance();
+  const { newInstance } = await import("@kitware/vtk.js/Rendering/Core/Renderer");
+  const renderer = newInstance();
   const interactor = {
     disable: vi.fn<() => void>(),
     delete: vi.fn<() => void>(),
@@ -27,11 +28,6 @@ vi.mock(import("@ogw_internal/stores/hybrid_viewer/scene") as Promise<unknown>, 
     onAnimation: vi.fn<() => void>(),
     onRenderEvent: vi.fn<() => void>(),
     onEndAnimation: vi.fn<() => void>(),
-  };
-  const renderer = {
-    getActiveCamera: (): object => camera,
-    getActors: (): object[] => [],
-    resetCameraClippingRange: vi.fn<() => void>(),
   };
   const renderWindow = {
     getInteractor: (): object => interactor,
@@ -51,11 +47,27 @@ vi.mock(import("@ogw_internal/stores/hybrid_viewer/restore") as Promise<unknown>
 
 vi.setConfig({ testTimeout: 10_000 });
 
+const KIT_LIGHT_TYPES = ["CameraLight", "CameraLight", "CameraLight", "CameraLight", "CameraLight"];
+
 describe("hybrid viewer init", () => {
   beforeEach(() => {
     disposeViewerScope("viewer_1");
     setupActivePinia();
     shownViewer.mockReturnValue({ view_id: "1", content: [] });
+  });
+
+  test("the light view is lit by the light kit of the viewer", async () => {
+    const hybridViewerStore = connectedViewer();
+
+    await hybridViewerStore.initHybridViewer();
+
+    const renderer = useHybridViewerCore("viewer_1").genericRenderWindow.value?.getRenderer();
+
+    const lightTypes = renderer?.getLights().map((light) => light.getLightType());
+
+    expect(lightTypes).toStrictEqual(KIT_LIGHT_TYPES);
+
+    disposeViewerScope("viewer_1");
   });
 
   test("a viewer closed while it connects creates no view", async () => {
