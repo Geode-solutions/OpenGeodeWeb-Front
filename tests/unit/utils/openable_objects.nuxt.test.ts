@@ -35,6 +35,7 @@ describe("openable objects", () => {
     expect(openableObjectIcon("HorizonStack3D")).toBe("ph-stack");
     expect(openableObjectIcon("PhysicalProblem")).toBe("ph-tornado");
     expect(openableObjectIcon("BRep")).toBeUndefined();
+    expect(openableObjectIcon("toString")).toBeUndefined();
   });
 
   test("a physical problem is opened by the tool that opens it", () => {

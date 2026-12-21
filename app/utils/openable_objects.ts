@@ -12,13 +12,14 @@ const OPENABLE_OBJECT_ICONS: Partial<Record<GeodeObjectType, string>> = {
 const HORIZON_STACK_EVENT = "open-horizon-stack-modal";
 const OPEN_OBJECT_EVENT = "open-geode-object";
 
-function openableObjectIcon(geodeObjectType: unknown): string | undefined {
-  const entry = Object.entries(OPENABLE_OBJECT_ICONS).find(([type]) => type === geodeObjectType);
-  return entry?.[1];
+function isOpenableObjectType(geodeObjectType: unknown): geodeObjectType is GeodeObjectType {
+  return (
+    typeof geodeObjectType === "string" && Object.hasOwn(OPENABLE_OBJECT_ICONS, geodeObjectType)
+  );
 }
 
-function isOpenableObjectType(geodeObjectType: unknown): boolean {
-  return openableObjectIcon(geodeObjectType) !== undefined;
+function openableObjectIcon(geodeObjectType: unknown): string | undefined {
+  return isOpenableObjectType(geodeObjectType) ? OPENABLE_OBJECT_ICONS[geodeObjectType] : undefined;
 }
 
 function openObject(rawItem: { geode_object_type?: unknown }): void {
