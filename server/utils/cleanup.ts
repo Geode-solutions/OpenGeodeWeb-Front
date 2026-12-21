@@ -9,6 +9,7 @@ import pTimeout from "p-timeout";
 import { rimraf } from "rimraf";
 
 // Local imports
+import { getMicroservicesToken, microservicesAuthHeaders } from "./microservices_token.js";
 import { createServerWsRpcClient } from "./ws_client.js";
 
 interface Microservice {
@@ -63,7 +64,7 @@ function describeError(error: unknown): string {
   return String(error);
 }
 
-async function killHttpMicroservice(microservice: Microservice): Promise<void> {
+async function killHttpMicroservice(microservice: Microservice, token: string): Promise<void> {
   consola.debug("killHttpMicroservice", {
     ...microservice,
   });
@@ -75,6 +76,7 @@ async function killHttpMicroservice(microservice: Microservice): Promise<void> {
     try {
       await fetch(microservice.url, {
         method: microservice.method,
+        headers: microservicesAuthHeaders(token),
       });
     } catch (error) {
       const message = describeError(error);
@@ -87,7 +89,7 @@ async function killHttpMicroservice(microservice: Microservice): Promise<void> {
   });
 }
 
-async function killWebsocketMicroservice(microservice: Microservice): Promise<void> {
+async function killWebsocketMicroservice(microservice: Microservice, token: string): Promise<void> {
   consola.debug("killWebsocketMicroservice", {
     ...microservice,
   });
@@ -97,7 +99,7 @@ async function killWebsocketMicroservice(microservice: Microservice): Promise<vo
     if (microservice.url === undefined) {
       return;
     }
-    const client = createServerWsRpcClient(microservice.url);
+    const client = createServerWsRpcClient(microservice.url, token);
     // oxlint-disable-next-line promise/avoid-new
     const closed = new Promise<void>((resolve) => {
       client.onConnectionClose(resolve);
@@ -119,24 +121,31 @@ async function killWebsocketMicroservice(microservice: Microservice): Promise<vo
   });
 }
 
-async function killMicroservice(microservice: Microservice): Promise<void> {
+// The microservices only obey the token of the instance that started them
+async function killMicroservice(
+  microservice: Microservice,
+  token = getMicroservicesToken(),
+): Promise<void> {
   if (microservice.type === "back") {
-    await killHttpMicroservice(microservice);
+    await killHttpMicroservice(microservice, token);
   } else if (microservice.type === "viewer") {
-    await killWebsocketMicroservice(microservice);
+    await killWebsocketMicroservice(microservice, token);
   } else {
     const exhaustiveCheck: never = microservice.type;
     throw new Error(`Unknown microservice type: ${String(exhaustiveCheck)}`);
   }
 }
 
-async function killMicroservices(microservices: readonly Microservice[]): Promise<Microservice[]> {
+async function killMicroservices(
+  microservices: readonly Microservice[],
+  token: string,
+): Promise<Microservice[]> {
   consola.debug("killMicroservices", {
     microservices,
   });
   const results = await Promise.allSettled(
     microservices.map(async (microservice) => {
-      await killMicroservice(microservice);
+      await killMicroservice(microservice, token);
     }),
   );
   return microservices.filter((_, index) => results[index]?.status !== "fulfilled");
@@ -172,13 +181,17 @@ function projectMicroservices(projectFolderPath: string): Microservice[] {
   return parsed.microservices;
 }
 
-async function cleanupBackend(projectFolderPath: string): Promise<void> {
+// Nitro kills with its own token; the desktop app passes the token it gave the window's Nitro
+async function cleanupBackend(
+  projectFolderPath: string,
+  token = getMicroservicesToken(),
+): Promise<void> {
   if (!fs.existsSync(projectFolderPath)) {
     consola.info(`Folder ${projectFolderPath} does not exist. Skipping cleanup.`);
     return;
   }
   const microservices = projectMicroservices(projectFolderPath);
-  await killMicroservices(microservices);
+  await killMicroservices(microservices, token);
   await deleteFolderRecursive(projectFolderPath);
 }
 

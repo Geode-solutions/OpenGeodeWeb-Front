@@ -40,6 +40,7 @@ export interface LocalAppRunViewerParamsArgs {
 export interface LocalAppRunViewerResponse {
   port: number;
   statusCode: number;
+  token: string;
 }
 
 export interface LocalAppRunBackParams {
@@ -57,6 +58,7 @@ export interface LocalAppRunBackParamsArgs {
 export interface LocalAppRunBackResponse {
   port: number;
   statusCode: number;
+  token: string;
 }
 
 export interface LocalAppProjectFolderPathParams {

@@ -1,6 +1,5 @@
 // Third party imports
 import { $fetch } from "ofetch";
-import _ from "lodash";
 import pTimeout from "p-timeout";
 
 // Local imports
@@ -29,11 +28,8 @@ function resolveHeaders(
   const resolvedHeaders: Record<string, string> = { ...headers };
   if (expectEvent) {
     const value = "text/event-stream";
-    if (_.isEmpty(resolvedHeaders)) {
-      resolvedHeaders.Accept = value;
-    } else {
-      resolvedHeaders.Accept = `${resolvedHeaders.Accept}, ${value}`;
-    }
+    const accept = resolvedHeaders.Accept;
+    resolvedHeaders.Accept = accept === undefined ? value : `${accept}, ${value}`;
   }
   return resolvedHeaders;
 }
