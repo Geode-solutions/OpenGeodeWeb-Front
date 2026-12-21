@@ -63,7 +63,7 @@ describe("backend lifecycle", () => {
       infraStore.app_mode = appMode.CLOUD;
       const url = "test.com";
       vi.mocked($fetch).mockImplementation(async (_route, options) => {
-        const data = { url };
+        const data = { url, token: "instance-token" };
         await respondWithSuccess(options, _route, data);
         return data;
       });

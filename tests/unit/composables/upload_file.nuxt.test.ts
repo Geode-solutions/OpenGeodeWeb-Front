@@ -1,5 +1,5 @@
 // Third party imports
-import { type H3Event, getQuery, setResponseStatus } from "h3";
+import { type H3Event, getQuery, getRequestHeader, setResponseStatus } from "h3";
 import { beforeEach, describe, expect, test } from "vitest";
 import { registerEndpoint } from "@nuxt/test-utils/runtime";
 import schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
@@ -14,6 +14,7 @@ import { CHUNK_SIZE_BYTES } from "@ogw_shared/utils/file.js";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { useInfraStore } from "@ogw_front/stores/infra";
 
 const ZERO = 0;
 const ONE = 1;
@@ -21,6 +22,7 @@ const TWO = 2;
 const BAD_REQUEST = 400;
 const SECOND_CHUNK_EXTRA_BYTES = 1000;
 const schema = schemas.opengeodeweb_back.upload_file;
+const INSTANCE_TOKEN = "instance-token";
 
 describe("upload_file", () => {
   beforeEach(() => {
@@ -113,6 +115,28 @@ describe("upload_file", () => {
     expect(receivedChunks).toHaveLength(TWO);
     expect(receivedChunks[0]).toStrictEqual({ index: "0", total: "2", body: firstChunkContent });
     expect(receivedChunks[ONE]).toStrictEqual({ index: "1", total: "2", body: secondChunkContent });
+  });
+
+  test("upload sends the instance token", async () => {
+    useInfraStore().set_microservices_token(INSTANCE_TOKEN);
+    const backStore = useBackStore();
+    const receivedAuthorizations: (string | undefined)[] = [];
+    registerEndpoint(schema.$id, {
+      method: "PUT",
+      handler: (event: H3Event) => {
+        receivedAuthorizations.push(getRequestHeader(event, "authorization"));
+        return { test: "ok" };
+      },
+    });
+    const file = new File(["a".repeat(CHUNK_SIZE_BYTES), "b"], "big_file.bin");
+
+    await backStore.upload(file);
+
+    // Every chunk is a request of its own
+    expect(receivedAuthorizations).toStrictEqual([
+      `Bearer ${INSTANCE_TOKEN}`,
+      `Bearer ${INSTANCE_TOKEN}`,
+    ]);
   });
 
   test("error response shows its description", async () => {

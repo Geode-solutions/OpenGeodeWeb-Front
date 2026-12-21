@@ -80,6 +80,7 @@ export const useBackStore = defineStore(
         {
           response_function: (response) => {
             default_local_port.value = String(response.port);
+            useInfraStore().set_microservices_token(response.token);
           },
         },
       );

@@ -8,6 +8,7 @@ import { consola } from "consola";
 import { fetchSchema } from "@ogw_shared/utils/fetch_schema";
 import { trackRequest } from "./track_request.js";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { withInstanceToken } from "./instance_token.js";
 
 // The microservice-backed Pinia stores (back/app/...) all expose this shape; only the slice actually used here needs to be declared.
 interface Microservice {
@@ -67,7 +68,7 @@ async function api_fetch(
       schema,
       params,
       baseURL: microservice.base_url,
-      headers,
+      headers: withInstanceToken(microservice.$id, headers),
       timeout,
     },
     {

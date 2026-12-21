@@ -2,7 +2,7 @@
 // Then connects every registered microservice. It drives the stores from outside, so the stores
 // Only hold their own state and no store imports another one to orchestrate it.
 import { type LaunchArgs, type Microservice, useInfraStore } from "@ogw_front/stores/infra";
-import { clearCloudUrlParam, getCloudUrlParam } from "@ogw_front/utils/cloud";
+import { clearCloudUrlParam, getCloudTokenParam, getCloudUrlParam } from "@ogw_front/utils/cloud";
 import type { AuthToken } from "@ogw_front/types/server";
 import { Status } from "@ogw_front/utils/status";
 import type { Url } from "@ogw_front/types/files";
@@ -77,7 +77,8 @@ async function launchCloud(authToken: AuthToken): Promise<unknown> {
       request_error_function: () => {
         cloudStore.set_connected(false);
       },
-      response_function: async ({ url }) => {
+      response_function: async ({ url, token }) => {
+        useInfraStore().set_microservices_token(token);
         await onCloudConnected(url);
       },
       response_error_function: () => {
@@ -88,10 +89,15 @@ async function launchCloud(authToken: AuthToken): Promise<unknown> {
   return result;
 }
 
-async function connectExistingCloud(host: Url): Promise<void> {
+// Without `token`, the service answers 401 and the user is back to "Load the app"
+async function connectExistingCloud(host: Url, token = getCloudTokenParam()): Promise<void> {
   const cloudStore = useCloudStore();
   cloudStore.set_connecting();
   const backStore = useBackStore();
+  const headers: Record<string, string> = {};
+  if (token !== undefined) {
+    headers.Authorization = `Bearer ${token}`;
+  }
   // Probe the candidate host directly so domain_name is only updated once the service answers.
   try {
     await api_fetch(
@@ -105,11 +111,18 @@ async function connectExistingCloud(host: Url): Promise<void> {
           backStore.stop_request();
         },
       },
-      { schema: back_schemas.opengeodeweb_back.ping, log_success: false },
+      {
+        schema: back_schemas.opengeodeweb_back.ping,
+        headers,
+        log_success: false,
+      },
     );
   } catch (error) {
     cloudStore.set_connected(false);
     throw error;
+  }
+  if (token !== undefined) {
+    useInfraStore().set_microservices_token(token);
   }
   await onCloudConnected(host);
 }

@@ -31,6 +31,7 @@ vi.mock(import("ofetch"), () => ({
 }));
 
 const mockedFetch = vi.mocked($fetch);
+const INSTANCE_TOKEN = "instance-token";
 
 describe("backend lifecycle", () => {
   beforeEach(() => {
@@ -71,6 +72,35 @@ describe("backend lifecycle", () => {
         expect(cloudStore.status).toBe(Status.CONNECTED);
         expect(feedbackStore.server_error).toBe(false);
         expect(useInfraStore().domain_name).toBe(CLOUD_RUN_HOST);
+      });
+
+      test("connectExistingCloud uses #cloud_token", async () => {
+        globalThis.history.replaceState(
+          undefined,
+          "",
+          `/?cloud_url=${CLOUD_RUN_HOST}#cloud_token=${INSTANCE_TOKEN}`,
+        );
+        mockedFetch.mockImplementation(async (_route, options) => {
+          const data = {};
+          const onResponseHooks = toHookArray(options?.onResponse);
+          await Promise.all(
+            onResponseHooks.map(async (hook) => {
+              await hook(buildFetchContext(data, RESPONSE_OK_STATUS));
+            }),
+          );
+          return data;
+        });
+
+        await connectExistingCloud(CLOUD_RUN_HOST);
+        globalThis.history.replaceState(undefined, "", "/");
+
+        expect(mockedFetch).toHaveBeenCalledWith(
+          "opengeodeweb_back/ping",
+          expect.objectContaining({
+            headers: { Authorization: `Bearer ${INSTANCE_TOKEN}` },
+          }),
+        );
+        expect(useInfraStore().microservices_token).toBe(INSTANCE_TOKEN);
       });
 
       test("failed connect_existing - unreachable service", async () => {
