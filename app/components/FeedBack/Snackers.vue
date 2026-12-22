@@ -62,6 +62,8 @@ function runAction(feedback: Feedback): void {
 </script>
 
 <template>
+  <!-- Out of the global stack of Vuetify, whose top overlay is the only one to receive Escape: an open error
+    would keep it from the dialog or menu below. VSnackbar passes this attribute on to its VOverlay -->
   <v-snackbar
     v-for="(feedback, index) in feedbackStore.feedbacks"
     ref="snackbars"
@@ -76,6 +78,7 @@ function runAction(feedback: Feedback): void {
     :content-props="{ 'data-feedback-id': feedback.id }"
     timeout="-1"
     z-index="4"
+    _disable-global-stack
     @update:model-value="feedbackStore.delete_feedback(feedback.id)"
   >
     <v-row density="compact" class="flex-nowrap">

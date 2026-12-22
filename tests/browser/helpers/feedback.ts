@@ -10,8 +10,8 @@ declare global {
   var e2eFeedbackObserver: MutationObserver | undefined;
 }
 
-// The snackbar leaves after 10s: a slow basemap build (external tile servers) can outlast it while the action
-// Settles, so it is watched from before the action
+// A success or warning snackbar leaves after 10s: a slow basemap build (external tile servers) can outlast it
+// While the action settles, so it is watched from before the action
 const FEEDBACK_TIMEOUT_MS = 60_000;
 
 // Starts latching the first feedback snackbar holding the text: the observer stops once it has shown

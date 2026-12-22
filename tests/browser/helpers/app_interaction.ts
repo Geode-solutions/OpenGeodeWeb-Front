@@ -21,8 +21,9 @@ async function closeFeedbackSnackbar(window: Page): Promise<void> {
   while ((await snackbars.count()) > 0) {
     const count = await snackbars.count();
     // The snackbar may auto-dismiss between the count and the click: its button is then gone for good
+    // The newest one is always on screen, the oldest ones may be above its top
     await snackbars
-      .first()
+      .last()
       .getByTestId("feedbackCloseBtn")
       .click({ force: true, timeout: CLOSE_SNACKBAR_TIMEOUT_MS })
       .catch(() => undefined);

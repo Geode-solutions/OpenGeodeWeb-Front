@@ -1,11 +1,12 @@
 // Third party imports
 import * as components from "vuetify/components";
 import { describe, expect, test, vi } from "vitest";
-import { flushPromises } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 
 // Local imports
+import { setupActivePinia, vuetify } from "@ogw_tests/utils";
+import FeedBackSnackers from "@ogw_front/components/FeedBack/Snackers.vue";
 import { mountSnackers } from "@ogw_tests/unit/helpers/feedback_snackers";
-import { setupActivePinia } from "@ogw_tests/utils";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 
 const ERROR_500 = 500;
@@ -23,6 +24,15 @@ function openSnackbars(wrapper: ReturnType<typeof mountSnackers>): string[] {
     .findAllComponents(components.VSnackbar)
     .filter((snackbar) => snackbar.props("modelValue") === true)
     .map((snackbar) => snackbar.findComponent(components.VRow).text());
+}
+
+// Vuetify updates which overlay is on top, the one Escape closes, in a timeout
+async function waitForOverlayStack(): Promise<void> {
+  await flushPromises();
+  // oxlint-disable-next-line promise/avoid-new
+  await new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
 }
 
 describe("feedback snackers dismissal", () => {
@@ -69,6 +79,32 @@ describe("feedback snackers dismissal", () => {
     });
 
     expect(description?.text()).toBe("test error");
+    expect(openSnackbars(wrapper)).toStrictEqual([expect.stringContaining("test error")]);
+  });
+
+  test("the Escape key closes the dialog opened before an error, not the error", async () => {
+    const pinia = setupActivePinia();
+    const wrapper = mount(
+      {
+        data: () => ({ isDialogOpen: true }),
+        template: `<v-layout>
+          <v-dialog v-model="isDialogOpen">dialog</v-dialog>
+          <FeedBackSnackers />
+        </v-layout>`,
+      },
+      { global: { components: { FeedBackSnackers }, plugins: [vuetify, pinia] } },
+    );
+    const dialog = wrapper.findComponent(components.VDialog);
+    await flushPromises();
+    useFeedbackStore().add_error(ERROR_500, "/test", "test message", "test error");
+    await waitForOverlayStack();
+
+    expect(dialog.props("modelValue")).toBe(true);
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await flushPromises();
+
+    expect(dialog.props("modelValue")).toBe(false);
     expect(openSnackbars(wrapper)).toStrictEqual([expect.stringContaining("test error")]);
   });
 });
