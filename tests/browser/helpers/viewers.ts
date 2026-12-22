@@ -7,6 +7,8 @@ import { moveMouseOutOfTheWay } from "./app_interaction";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
 const ROTATE_DRAG_STEPS = 20;
+// The new viewers are duplicated one after the other: two of them take over 10 seconds on a slow runner
+const VIEWERS_READY_TIMEOUT_MS = 30_000;
 
 // The viewers in the order they are shown
 function getViewerViews(window: Page): Locator {
@@ -20,7 +22,9 @@ function getViewerView(window: Page, index: number): Locator {
 // Each viewer shows a loader until it shows its data, styles and camera at its own size
 async function waitForViewersReady(window: Page): Promise<void> {
   await waitForActionSettled(window);
-  await expect(window.getByTestId("viewerPreparing")).toHaveCount(0);
+  await expect(window.getByTestId("viewerPreparing")).toHaveCount(0, {
+    timeout: VIEWERS_READY_TIMEOUT_MS,
+  });
 }
 
 // The layout switcher sets the number of viewers: the new ones duplicate the first viewer
@@ -28,6 +32,8 @@ async function setViewersLayout(window: Page, count: number): Promise<void> {
   await window.getByTestId("viewersLayoutCurrent").click();
   await window.getByTestId(`viewersLayout_${count}`).click();
   await moveMouseOutOfTheWay(window);
+  // A viewer is listed once the server has created it: until then, no loader shows that it is still to come
+  await expect(getViewerViews(window)).toHaveCount(count, { timeout: VIEWERS_READY_TIMEOUT_MS });
   await waitForViewersReady(window);
 }
 
