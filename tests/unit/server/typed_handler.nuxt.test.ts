@@ -35,6 +35,14 @@ const typedSchema: JsonRpcSchema & TypedSchema<{ name: string }, { greeting: str
   },
 };
 
+async function postFailingWith(error: unknown): Promise<Response> {
+  const handler = defineTypedEventHandler(typedSchema, () => {
+    throw error;
+  });
+  const response = await post(handler, { name: "Geode" });
+  return response;
+}
+
 describe("typed event handler", () => {
   test(
     "returns the typed response",
@@ -124,14 +132,6 @@ describe("raw event handler", () => {
 });
 
 describe("microservice error thrown by a handler", () => {
-  async function postFailingWith(error: unknown): Promise<Response> {
-    const handler = defineTypedEventHandler(typedSchema, () => {
-      throw error;
-    });
-    const response = await post(handler, { name: "Geode" });
-    return response;
-  }
-
   test(
     "forwards the error of the back",
     async () => {
