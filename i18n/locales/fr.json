@@ -1,0 +1,81 @@
+{
+  "features": {
+    "resetCamera": {
+      "name": "Réinitialiser la caméra",
+      "description": "Remet toute la scène dans la vue.",
+      "keywords": "recentrer, revenir, tout voir, dézoomer, perdu, vue initiale"
+    },
+    "centerOnClick": {
+      "name": "Centrer au clic",
+      "description": "Cliquez un point du modèle pour faire tourner la caméra autour.",
+      "keywords": "pivot, centre de rotation, tourner autour, cibler"
+    },
+    "zoomToBox": {
+      "name": "Zoom sur une zone",
+      "description": "Dessinez un rectangle pour zoomer sur cette zone.",
+      "keywords": "agrandir, rapprocher, loupe, rectangle, détail"
+    },
+    "highlightOnHover": {
+      "name": "Surligner au survol",
+      "description": "Met en évidence la cellule ou le point sous le curseur.",
+      "keywords": "identifier, inspecter, valeur, cellule, point, curseur, souris"
+    },
+    "cameraOrientation": {
+      "name": "Orientation de la caméra",
+      "description": "Montre le modèle depuis un côté choisi, comme le dessus ou le nord.",
+      "keywords": "vue de dessus, vue de côté, nord, sud, tourner, axe, retourner, direction"
+    },
+    "cameraManager": {
+      "name": "Positions de caméra",
+      "description": "Enregistre un point de vue pour y revenir plus tard.",
+      "keywords": "sauvegarder la vue, favori, restaurer, marque-page"
+    },
+    "screenshot": {
+      "name": "Capture d'écran",
+      "description": "Enregistre la vue en image, avec ou sans le fond.",
+      "keywords": "photo, image, exporter une image, png, transparent"
+    },
+    "gridScale": {
+      "name": "Grille graduée",
+      "description": "Affiche des axes gradués autour des données.",
+      "keywords": "axes, échelle, coordonnées, graduation, dimensions, taille"
+    },
+    "zScaling": {
+      "name": "Échelle verticale",
+      "description": "Étire le modèle en hauteur pour rendre lisibles les couches fines.",
+      "keywords": "exagération verticale, étirer, hauteur, relief, altitude, couches fines"
+    },
+    "clippingPlanes": {
+      "name": "Plans de coupe",
+      "description": "Coupe le modèle par un ou plusieurs plans pour regarder à l'intérieur.",
+      "keywords": "couper, trancher, section, intérieur, dedans, plan"
+    },
+    "shrinkFilter": {
+      "name": "Rétrécir les cellules",
+      "description": "Réduit chaque cellule pour voir entre elles.",
+      "keywords": "réduire, espace, écart, maillage, plus petit"
+    },
+    "explodeFilter": {
+      "name": "Vue éclatée",
+      "description": "Écarte les parties du modèle les unes des autres.",
+      "keywords": "séparer, éclater, écarter, blocs, surfaces"
+    },
+    "thresholdFilter": {
+      "name": "Filtre par seuil",
+      "description": "Ne garde que les cellules dont la valeur est dans un intervalle.",
+      "keywords": "filtrer, intervalle, valeur, minimum, maximum, masquer, attribut, propriété"
+    },
+    "ruler": {
+      "name": "Règle",
+      "description": "Mesure la distance entre deux points.",
+      "keywords": "mesurer, distance, longueur, dimension"
+    }
+  },
+  "featureCard": {
+    "new": "Nouveau",
+    "close": "Fermer",
+    "play": "Lecture",
+    "pause": "Pause",
+    "position": "Position dans la vidéo"
+  }
+}

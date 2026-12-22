@@ -99,8 +99,20 @@ export default defineNuxtConfig({
     "vuetify-nuxt-module",
     ["@pinia/nuxt", { autoImports: ["defineStore", "storeToRefs"] }],
     "@vueuse/nuxt",
+    "@nuxtjs/i18n",
     setAppPackageConfig,
   ],
+  // The texts of i18n/locales; an app built on this layer adds its own files for the same locales.
+  // The language is a user setting (app/composables/language.ts), not a part of the url
+  i18n: {
+    strategy: "no_prefix",
+    detectBrowserLanguage: false,
+    defaultLocale: "en",
+    locales: [
+      { code: "en", name: "English", file: "en.json" },
+      { code: "fr", name: "Français", file: "fr.json" },
+    ],
+  },
   imports: {
     scan: false,
   },

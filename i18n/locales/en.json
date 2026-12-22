@@ -1,0 +1,81 @@
+{
+  "features": {
+    "resetCamera": {
+      "name": "Reset camera",
+      "description": "Brings the whole scene back into view.",
+      "keywords": "recenter, home, fit, zoom out, see everything, lost"
+    },
+    "centerOnClick": {
+      "name": "Center on click",
+      "description": "Click a point of the model to turn the camera around it.",
+      "keywords": "pivot, focus, rotate around, center of rotation, pick"
+    },
+    "zoomToBox": {
+      "name": "Zoom to box",
+      "description": "Draw a rectangle to zoom on that area.",
+      "keywords": "magnify, enlarge, closer, rectangle, area, detail"
+    },
+    "highlightOnHover": {
+      "name": "Highlight on hover",
+      "description": "Highlights the cell or point under the cursor.",
+      "keywords": "identify, inspect, value, cell, point, cursor, mouse"
+    },
+    "cameraOrientation": {
+      "name": "Camera orientation",
+      "description": "Looks at the model from a chosen side, such as top or north.",
+      "keywords": "top view, side view, north, south, rotate, axis, flip, direction"
+    },
+    "cameraManager": {
+      "name": "Camera positions",
+      "description": "Saves a point of view and returns to it later.",
+      "keywords": "save view, bookmark, restore, viewpoint, favorite"
+    },
+    "screenshot": {
+      "name": "Take a screenshot",
+      "description": "Saves the view as an image, with or without the background.",
+      "keywords": "picture, photo, image, export image, png, capture, transparent"
+    },
+    "gridScale": {
+      "name": "Grid scale",
+      "description": "Shows graduated axes around the data.",
+      "keywords": "axes, axis, ruler, coordinates, graduation, dimensions, size"
+    },
+    "zScaling": {
+      "name": "Z Scaling",
+      "description": "Stretches the model vertically to make thin layers readable.",
+      "keywords": "vertical exaggeration, stretch, height, elevation, relief, thin layers"
+    },
+    "clippingPlanes": {
+      "name": "Clipping Planes",
+      "description": "Cuts the model with one or more planes to look inside it.",
+      "keywords": "cut, slice, section, cross-section, inside, interior, plane"
+    },
+    "shrinkFilter": {
+      "name": "Shrink Filter",
+      "description": "Shrinks each cell so you can see between them.",
+      "keywords": "reduce, gap, space, cells, mesh, smaller"
+    },
+    "explodeFilter": {
+      "name": "Exploded View",
+      "description": "Moves the parts of the model away from each other.",
+      "keywords": "separate, spread, apart, blocks, surfaces, explode"
+    },
+    "thresholdFilter": {
+      "name": "Threshold Filter",
+      "description": "Keeps only the cells whose value falls within a range.",
+      "keywords": "filter, range, value, minimum, maximum, hide, attribute, property"
+    },
+    "ruler": {
+      "name": "Ruler",
+      "description": "Measures the distance between two points.",
+      "keywords": "measure, distance, length, dimension"
+    }
+  },
+  "featureCard": {
+    "new": "New",
+    "close": "Close",
+    "play": "Play",
+    "pause": "Pause",
+    "position": "Position in the video"
+  }
+}
