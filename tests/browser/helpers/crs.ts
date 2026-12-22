@@ -4,9 +4,9 @@ import { type Locator, type Page, expect } from "@playwright/test";
 // Local imports
 import { closeFeedbackSnackbar, moveMouseOutOfTheWay } from "./app_interaction";
 import { expandGeodeObjectTypeInTree, getTreeRowByTextAndParent } from "./object_trees/common";
+import { waitForCrsDialog, waitForCrsList } from "./crs_list";
 import { getMainObjectTree } from "./object_trees/main_object_tree";
 import { waitForActionSettled } from "./wait_for_action_settled";
-import { waitForCrsList } from "./crs_list";
 
 const TOOLTIP_TIMEOUT_MS = 2000;
 const TOOLTIP_HOVER_ATTEMPTS = 3;
@@ -41,12 +41,6 @@ async function hoverTreeRowTooltip(window: Page, row: Locator, target: Locator):
   }
   // oxlint-enable no-await-in-loop
   throw new Error(`The tree tooltip did not open after ${TOOLTIP_HOVER_ATTEMPTS} hovers`);
-}
-
-// The first crs list outlasts the busy indicator's ceiling on a slow runner: the dialog is only ready once it is loaded
-async function waitForCrsDialog(window: Page): Promise<void> {
-  await waitForActionSettled(window);
-  await waitForCrsList(window);
 }
 
 async function openCrsFromTree(
