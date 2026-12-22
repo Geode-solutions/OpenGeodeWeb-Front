@@ -23,8 +23,9 @@ const GENERIC_ERROR_NAME = "Error";
 
 function failureOf(error: unknown): ActivityOutcome {
   const { name, description } = toErrorResponse(error);
-  const message =
-    name === GENERIC_ERROR_NAME || description === name ? description : `${name}: ${description}`;
+  const isNamed =
+    name === GENERIC_ERROR_NAME || description === name || description.startsWith(`${name}: `);
+  const message = isNamed ? description : `${name}: ${description}`;
   return { status: error instanceof TimeoutError ? "timeout" : "error", error: message };
 }
 

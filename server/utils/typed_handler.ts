@@ -31,7 +31,7 @@ type RouteSchema = JsonRpcSchema & { readonly response?: object };
 function sendError(event: H3Event, schema: RouteSchema, error: unknown): ErrorResponse {
   consola.error(`[${schema.$id}]`, error);
   let errorResponse = toErrorResponse(error);
-  // Not every error has an HTTP error status: none when the network failed, a negative code for a viewer error
+  // Not every error has an HTTP error status: none when the network failed, a negative code for a viewer error without its own
   if (errorResponse.code < BAD_REQUEST || errorResponse.code > LAST_ERROR_STATUS) {
     errorResponse = {
       code: INTERNAL_SERVER_ERROR,

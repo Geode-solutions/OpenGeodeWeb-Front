@@ -49,6 +49,17 @@ describe("feedback snackers", () => {
     expect(findButton(wrapper, "feedbackActionBtn")).toBeUndefined();
   });
 
+  test("the close button has an accessible name", () => {
+    const pinia = setupActivePinia();
+    useFeedbackStore().$patch({
+      feedbacks: [{ id: "1", type: "warning", description: "test description" }],
+    });
+
+    const wrapper = mountSnackers(pinia);
+
+    expect(findButton(wrapper, "feedbackCloseBtn")?.attributes("aria-label")).toBe("Close");
+  });
+
   test("action button runs the action then removes the feedback", async () => {
     const pinia = setupActivePinia();
     const feedbackStore = useFeedbackStore();

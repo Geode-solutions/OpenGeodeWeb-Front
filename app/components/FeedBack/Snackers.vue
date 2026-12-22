@@ -140,6 +140,7 @@ function runAction(feedback: Feedback): void {
       <v-col cols="auto">
         <v-btn
           icon
+          aria-label="Close"
           data-testid="feedbackCloseBtn"
           variant="flat"
           size="20"
