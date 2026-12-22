@@ -60,6 +60,17 @@ describe("trackRequest()", () => {
     );
   });
 
+  test("the name of an error is not repeated when its description already starts with it", async () => {
+    const activityStore = useActivityStore();
+    const followRequest = trackRequest(request);
+    const viewerError = Object.assign(new Error("Error"), {
+      data: { exception: "KeyError('abc')" },
+    });
+
+    await expect(followRequest(Promise.reject(viewerError))).rejects.toBe(viewerError);
+    expect(activityStore.entries[FIRST_INDEX]?.error).toBe("KeyError: abc");
+  });
+
   test("a background request is not logged when it succeeds", async () => {
     const activityStore = useActivityStore();
     const followPing = trackRequest(background);
