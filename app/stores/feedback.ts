@@ -29,6 +29,8 @@ interface Feedback {
   route?: Route;
   name?: ErrorName;
   description?: Description;
+  // How many times an error came while its snackbar was open
+  occurrences?: number;
   action?: FeedbackAction;
 }
 
@@ -83,10 +85,12 @@ export const useFeedbackStore = defineStore("feedback", () => {
       // The snackbar only shows the description: never leave it empty
       description: [description, name].find((text) => text !== "") ?? DEFAULT_ERROR_DESCRIPTION,
     };
-    if (open_errors().some((openError) => isSameError(openError, error))) {
+    const openError = open_errors().find((candidate) => isSameError(candidate, error));
+    if (openError !== undefined) {
+      openError.occurrences = (openError.occurrences ?? 1) + 1;
       return;
     }
-    push_feedback(error);
+    push_feedback({ ...error, occurrences: 1 });
     for (const { id } of open_errors().slice(0, -MAX_OPEN_ERRORS)) {
       delete_feedback(id);
     }

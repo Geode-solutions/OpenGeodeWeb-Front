@@ -99,6 +99,14 @@ function runAction(feedback: Feedback): void {
         <v-tooltip v-else-if="feedback.type === 'warning'" location="left">
           <v-icon class="justify-right"> ph-warning </v-icon>
         </v-tooltip>
+        <!-- The same error came again: without a count, a failed retry would show nothing -->
+        <div
+          v-if="(feedback.occurrences ?? 1) > 1"
+          data-testid="feedbackOccurrences"
+          class="text-caption text-center"
+        >
+          ×{{ feedback.occurrences }}
+        </div>
       </v-col>
       <!-- A touch scroll of the description is not a swipe that closes the snackbar -->
       <v-col

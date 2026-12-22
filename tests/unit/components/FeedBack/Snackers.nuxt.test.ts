@@ -141,4 +141,21 @@ describe("feedback snackers description", () => {
     expect(warning?.text()).toBe("test warning");
     expect(warning?.classes()).toContain("text-no-wrap");
   });
+
+  test("only a repeated error shows its number of occurrences", () => {
+    const pinia = setupActivePinia();
+    useFeedbackStore().$patch({
+      feedbacks: [
+        { id: "1", type: "error", description: "once", occurrences: 1 },
+        { id: "2", type: "error", description: "repeated", occurrences: 3 },
+      ],
+    });
+
+    const wrapper = mountSnackers(pinia);
+    const counts = wrapper
+      .findAllComponents(components.VCol)
+      .flatMap((column) => column.findAll("[data-testid='feedbackOccurrences']"));
+
+    expect(counts.map((count) => count.text())).toStrictEqual(["×3"]);
+  });
 });

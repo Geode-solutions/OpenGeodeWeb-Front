@@ -70,6 +70,21 @@ describe("feedback store", () => {
         expect(openDescriptions()).toStrictEqual(["test description"]);
       });
 
+      test("an identical open error counts its occurrences", () => {
+        const feedbackStore = useFeedbackStore();
+        feedbackStore.add_error(ERROR_500, "/test", "name", "repeated");
+        feedbackStore.add_error(ERROR_500, "/test", "name", "other");
+        feedbackStore.add_error(ERROR_500, "/test", "name", "repeated");
+        feedbackStore.add_error(ERROR_500, "/test", "name", "repeated");
+
+        expect(
+          feedbackStore.feedbacks.map(({ description, occurrences }) => [description, occurrences]),
+        ).toStrictEqual([
+          ["repeated", 3],
+          ["other", 1],
+        ]);
+      });
+
       test("an identical open error without name nor description is not added twice", () => {
         const feedbackStore = useFeedbackStore();
         feedbackStore.add_error(ERROR_500, "/test", "", "");
