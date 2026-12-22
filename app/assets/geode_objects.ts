@@ -12,6 +12,7 @@ import ImplicitCrossSection from "@ogw_front/assets/img/geode_objects/ImplicitCr
 import ImplicitStructuralModel from "@ogw_front/assets/img/geode_objects/ImplicitStructuralModel.svg";
 import LightRegularGrid2D from "@ogw_front/assets/img/geode_objects/LightRegularGrid2D.svg";
 import LightRegularGrid3D from "@ogw_front/assets/img/geode_objects/LightRegularGrid3D.svg";
+import PhysicalProblem from "@ogw_front/assets/img/geode_objects/PhysicalProblem.svg";
 import PointSet2D from "@ogw_front/assets/img/geode_objects/PointSet2D.svg";
 import PointSet3D from "@ogw_front/assets/img/geode_objects/PointSet3D.svg";
 import PolygonalSurface2D from "@ogw_front/assets/img/geode_objects/PolygonalSurface2D.svg";
@@ -43,6 +44,7 @@ const geodeObjectImages: Record<GeodeObjectType, string> = {
   ImplicitStructuralModel,
   LightRegularGrid2D,
   LightRegularGrid3D,
+  PhysicalProblem,
   PointSet2D,
   PointSet3D,
   PolygonalSurface2D,
