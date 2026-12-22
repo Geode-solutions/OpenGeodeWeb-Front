@@ -9,12 +9,14 @@ import {
 } from "@geode/opengeodeweb-front/server/utils/typed_handler.ts";
 import type { JsonRpcSchema } from "@ogw_shared/utils/types.js";
 import type { TypedSchema } from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";
+import { fetchErrorOf } from "@ogw_tests/unit/helpers/fetch_error";
 import { post } from "@ogw_tests/unit/helpers/typed_handler";
 
 const SUCCESS = 200;
 const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
 const INTERNAL_SERVER_ERROR = 500;
+const WSLINK_EXCEPTION = -32_603;
 const TIMEOUT_MS = 5000;
 
 const typedSchema: JsonRpcSchema & TypedSchema<{ name: string }, { greeting: string }> = {
@@ -115,6 +117,71 @@ describe("raw event handler", () => {
         code: INTERNAL_SERVER_ERROR,
         name: "Internal Server Error",
         description: "boom",
+      });
+    },
+    TIMEOUT_MS,
+  );
+});
+
+describe("microservice error thrown by a handler", () => {
+  async function postFailingWith(error: unknown): Promise<Response> {
+    const handler = defineTypedEventHandler(typedSchema, () => {
+      throw error;
+    });
+    const response = await post(handler, { name: "Geode" });
+    return response;
+  }
+
+  test(
+    "forwards the error of the back",
+    async () => {
+      const body = {
+        code: BAD_REQUEST,
+        name: "Bad Request",
+        description: "Unsupported version 5, please upgrade OpenGeode",
+      };
+      const error = await fetchErrorOf(
+        Response.json(body, { status: BAD_REQUEST, statusText: "BAD REQUEST" }),
+      );
+      const response = await postFailingWith(error);
+
+      expect(response.status).toBe(BAD_REQUEST);
+      await expect(response.json()).resolves.toStrictEqual(body);
+    },
+    TIMEOUT_MS,
+  );
+
+  test(
+    "sends a 500 when the back is unreachable",
+    async () => {
+      const error = await fetchErrorOf(new TypeError("fetch failed"));
+      const response = await postFailingWith(error);
+
+      expect(response.status).toBe(INTERNAL_SERVER_ERROR);
+      await expect(response.json()).resolves.toStrictEqual({
+        code: INTERNAL_SERVER_ERROR,
+        name: "Internal Server Error",
+        description:
+          '[POST] "http://localhost:5000/save_viewable_file": <no response> fetch failed',
+      });
+    },
+    TIMEOUT_MS,
+  );
+
+  test(
+    "sends a 500 with the Python message of a viewer error",
+    async () => {
+      const response = await postFailingWith({
+        code: WSLINK_EXCEPTION,
+        message: "Exception raised",
+        data: { exception: "ValueError('No BRep object found')" },
+      });
+
+      expect(response.status).toBe(INTERNAL_SERVER_ERROR);
+      await expect(response.json()).resolves.toStrictEqual({
+        code: INTERNAL_SERVER_ERROR,
+        name: "Internal Server Error",
+        description: "No BRep object found",
       });
     },
     TIMEOUT_MS,

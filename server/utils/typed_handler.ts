@@ -5,7 +5,6 @@ import {
   createError,
   defineEventHandler,
   getQuery,
-  isError,
   readBody,
   setResponseStatus,
 } from "h3";
@@ -19,39 +18,27 @@ import type {
   ResponseOf,
 } from "@geode/opengeodeweb-front/shared/utils/types.ts";
 import type { ErrorResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { toErrorResponse } from "@geode/opengeodeweb-front/shared/utils/error_response.ts";
 import { validateSchema } from "@geode/opengeodeweb-front/shared/utils/validate_schema.ts";
 
 const BAD_REQUEST = 400;
 const INTERNAL_SERVER_ERROR = 500;
+const LAST_ERROR_STATUS = 599;
 
 type RouteSchema = JsonRpcSchema & { readonly response?: object };
 
 // Same body as the Flask microservices' errors, so the client reads every error the same way
-function describeError(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message;
-  }
-  return String(error);
-}
-
-function toErrorResponse(error: unknown): ErrorResponse {
-  if (isError(error)) {
-    return {
-      code: error.statusCode,
-      name: error.statusMessage ?? "Error",
-      description: error.message,
-    };
-  }
-  return {
-    code: INTERNAL_SERVER_ERROR,
-    name: "Internal Server Error",
-    description: describeError(error),
-  };
-}
-
 function sendError(event: H3Event, schema: RouteSchema, error: unknown): ErrorResponse {
   consola.error(`[${schema.$id}]`, error);
-  const errorResponse = toErrorResponse(error);
+  let errorResponse = toErrorResponse(error);
+  // Not every error has an HTTP error status: none when the network failed, a negative code for a viewer error
+  if (errorResponse.code < BAD_REQUEST || errorResponse.code > LAST_ERROR_STATUS) {
+    errorResponse = {
+      code: INTERNAL_SERVER_ERROR,
+      name: "Internal Server Error",
+      description: errorResponse.description,
+    };
+  }
   setResponseStatus(event, errorResponse.code, errorResponse.name);
   return errorResponse;
 }

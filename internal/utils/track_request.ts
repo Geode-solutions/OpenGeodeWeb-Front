@@ -7,7 +7,7 @@ import type { Label } from "@ogw_front/types/ui";
 import type { Route } from "@ogw_front/types/server";
 import type { StoreId } from "@ogw_front/types/identifiers";
 import { TimeoutError } from "p-timeout";
-import { toErrorFeedback } from "./error_feedback.js";
+import { toErrorResponse } from "@ogw_shared/utils/error_response";
 
 interface TrackedRequest {
   source: StoreId;
@@ -21,19 +21,8 @@ interface TrackedRequest {
 
 const GENERIC_ERROR_NAME = "Error";
 
-// An ofetch FetchError keeps the microservice ErrorResponse in its response: read it as the snackbar does
-function failedResponse(error: unknown): unknown {
-  if (typeof error === "object" && error !== null && "response" in error) {
-    const { response } = error;
-    if (typeof response === "object" && response !== null) {
-      return response;
-    }
-  }
-  return error;
-}
-
 function failureOf(error: unknown): ActivityOutcome {
-  const { name, description } = toErrorFeedback(failedResponse(error));
+  const { name, description } = toErrorResponse(error);
   const message =
     name === GENERIC_ERROR_NAME || description === name ? description : `${name}: ${description}`;
   return { status: error instanceof TimeoutError ? "timeout" : "error", error: message };
