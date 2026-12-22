@@ -8,6 +8,7 @@ import type { TestProject } from "vitest/node";
 import { addMicroserviceMetadatas, runBack, runViewer } from "@ogw_server/utils/microservices";
 import { createPath, generateProjectFolderPath } from "@ogw_server/utils/path";
 import { cleanupBackend } from "@ogw_server/utils/cleanup";
+import { getMicroservicesToken } from "@ogw_server/utils/microservices_token";
 
 // Local constants
 const COMMAND_BACK = "opengeodeweb-back";
@@ -20,6 +21,8 @@ interface IntegrationMicroservices {
   backPort: number;
   viewerPort: number;
   projectFolderPath: string;
+  // The instance token the microservices were started with: the tests send it like the app does
+  token: string;
 }
 
 declare module "vitest" {
@@ -43,7 +46,7 @@ async function startMicroservices(projectFolderPath: string): Promise<Integratio
     return port;
   }
   const [backPort, viewerPort] = await Promise.all([startBack(), startViewer()]);
-  return { backPort, viewerPort, projectFolderPath };
+  return { backPort, viewerPort, projectFolderPath, token: getMicroservicesToken() };
 }
 
 // The microservices are started once for the run instead of once per test file; each file imports its own data
@@ -55,7 +58,7 @@ async function setup(project: TestProject): Promise<() => Promise<void>> {
   async function teardown(): Promise<void> {
     await Promise.all(
       projectFolderPaths.map(async (folderPath) => {
-        await cleanupBackend(folderPath);
+        await cleanupBackend(folderPath, getMicroservicesToken());
       }),
     );
   }

@@ -1,6 +1,6 @@
+import { type LaunchArgs, useInfraStore } from "@ogw_front/stores/infra";
 import type { AuthToken } from "@ogw_front/types/server";
 import type { Coordinate } from "@ogw_front/types/geometry";
-import type { LaunchArgs } from "@ogw_front/stores/infra";
 import type { Vector3 } from "@kitware/vtk.js/types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { ViewerRequest } from "./request.js";
@@ -51,6 +51,7 @@ async function launchViewerMicroservice(
     {
       response_function: (response) => {
         onPort(String(response.port));
+        useInfraStore().set_microservices_token(response.token);
       },
     },
   );

@@ -5,9 +5,9 @@ import { WebSocket } from "ws";
 import { v4 as uuidv4 } from "uuid";
 
 // Local imports
+import { getMicroservicesToken } from "./microservices_token.js";
 
 const HELLO_ID = "system:hello";
-const HELLO_SECRET = "wslink-secret";
 // Wslink default (512 KiB), until the hello response gives the server's limit
 const DEFAULT_MAX_MSG_SIZE = 524_288;
 
@@ -62,8 +62,12 @@ interface ServerWsRpcClient {
   ready: Promise<void>;
 }
 
+// The viewer only answers clients whose hello holds its secret: the instance token by default
 //oxlint-disable-next-line max-lines-per-function
-function createServerWsRpcClient(baseUrl: string): ServerWsRpcClient {
+function createServerWsRpcClient(
+  baseUrl: string,
+  secret = getMicroservicesToken(),
+): ServerWsRpcClient {
   const socket = new WebSocket(baseUrl);
   const pending = new Map<string, PendingCall>();
   // Wslink 2 messages are msgpack-encoded and split into chunks
@@ -84,7 +88,7 @@ function createServerWsRpcClient(baseUrl: string): ServerWsRpcClient {
       send({
         id: HELLO_ID,
         method: "wslink.hello",
-        args: [{ secret: HELLO_SECRET }],
+        args: [{ secret }],
       });
     });
 

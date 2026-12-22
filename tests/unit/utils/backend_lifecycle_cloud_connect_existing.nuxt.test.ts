@@ -1,7 +1,7 @@
 // Only ever fires now that tests are .ts; asks every bare `vi.fn()` mock to carry an explicit call-signature type parameter. Real value for a handful of mocks, but for the many plain mock objects across this test suite it would mean guessing a signature that's already implied by how the mock is used (risking a type that quietly doesn't match, which defeats the point) rather than deriving it from each real function - left off rather than doing that at scale.
 // oxlint-disable vitest/require-mock-type-parameters
 // Third party imports
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { $fetch } from "ofetch";
 
 // Local imports
@@ -15,6 +15,7 @@ import {
 import { Status } from "@ogw_front/utils/status";
 import { appMode } from "@ogw_shared/app_mode";
 import { connectExistingCloud } from "@ogw_front/utils/backend_lifecycle";
+import { setCloudUrlParam } from "@ogw_tests/unit/helpers/cloud_url";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useCloudStore } from "@ogw_front/stores/cloud";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
@@ -31,6 +32,7 @@ vi.mock(import("ofetch"), () => ({
 }));
 
 const mockedFetch = vi.mocked($fetch);
+const INSTANCE_TOKEN = "instance-token";
 
 describe("backend lifecycle", () => {
   beforeEach(() => {
@@ -42,6 +44,11 @@ describe("backend lifecycle", () => {
       beforeEach(() => {
         mockedFetch.mockReset();
         useInfraStore().app_mode = appMode.CLOUD;
+      });
+
+      // A failing test must not leave its #cloud_token to the next ones
+      afterEach(() => {
+        setCloudUrlParam();
       });
 
       test("successful connect_existing", async () => {
@@ -71,6 +78,47 @@ describe("backend lifecycle", () => {
         expect(cloudStore.status).toBe(Status.CONNECTED);
         expect(feedbackStore.server_error).toBe(false);
         expect(useInfraStore().domain_name).toBe(CLOUD_RUN_HOST);
+      });
+
+      test("connectExistingCloud uses #cloud_token", async () => {
+        globalThis.history.replaceState(
+          undefined,
+          "",
+          `/?cloud_url=${CLOUD_RUN_HOST}#cloud_token=${INSTANCE_TOKEN}`,
+        );
+        mockedFetch.mockImplementation(async (_route, options) => {
+          const data = {};
+          const onResponseHooks = toHookArray(options?.onResponse);
+          await Promise.all(
+            onResponseHooks.map(async (hook) => {
+              await hook(buildFetchContext(data, RESPONSE_OK_STATUS));
+            }),
+          );
+          return data;
+        });
+
+        await connectExistingCloud(CLOUD_RUN_HOST);
+
+        expect(mockedFetch).toHaveBeenCalledWith(
+          "opengeodeweb_back/ping",
+          expect.objectContaining({
+            headers: { Authorization: `Bearer ${INSTANCE_TOKEN}` },
+          }),
+        );
+        expect(useInfraStore().microservices_token).toBe(INSTANCE_TOKEN);
+      });
+
+      test("connectExistingCloud without #cloud_token sends no stale token", async () => {
+        setCloudUrlParam(CLOUD_RUN_HOST);
+        useInfraStore().set_microservices_token("stale-token");
+        mockedFetch.mockResolvedValue({});
+
+        await connectExistingCloud(CLOUD_RUN_HOST);
+
+        expect(mockedFetch).toHaveBeenCalledWith(
+          "opengeodeweb_back/ping",
+          expect.objectContaining({ headers: {} }),
+        );
       });
 
       test("failed connect_existing - unreachable service", async () => {

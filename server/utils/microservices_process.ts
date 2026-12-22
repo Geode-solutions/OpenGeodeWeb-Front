@@ -8,6 +8,7 @@ import { consola } from "consola";
 // Local imports
 import { type NamedChildProcess, waitForReady } from "./scripts.js";
 import { executablePath } from "./path.js";
+import { microservicesTokenEnv } from "./microservices_token.js";
 import { registerChild } from "./child_registry.js";
 
 interface RunArgs {
@@ -32,6 +33,7 @@ async function runScript(
   const command = executablePath(execPath, execName);
   consola.debug("runScript", command, args);
   const child = child_process.spawn(command, args, {
+    env: { ...process.env, ...microservicesTokenEnv() },
     stdio: ["ignore", "pipe", "pipe"],
   }) as NamedChildProcess;
   registerChild(child);

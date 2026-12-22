@@ -20,6 +20,7 @@ import { type Microservice, microservicesMetadatasPath, projectMicroservices } f
 import { addNginxLocation, addSupervisorProgram } from "./cloud.js";
 import { executablePath } from "./path.js";
 import { getAvailablePort } from "./scripts.js";
+import { microservicesTokenEnv } from "./microservices_token.js";
 import { registerChild } from "./child_registry.js";
 
 async function runBack(
@@ -100,7 +101,7 @@ async function runExtension(
     const executableArgs = backArgs(args, port);
     const command = executablePath(execPath, execName);
     consola.debug("runExtension", execPath, execName, executableArgs);
-    addSupervisorProgram(extensionId, command, executableArgs);
+    addSupervisorProgram(extensionId, command, executableArgs, microservicesTokenEnv());
     addNginxLocation(extensionId, port);
     return port;
   } catch (error) {
@@ -128,6 +129,7 @@ async function runExtensionServer(
     const child = child_process.spawn("node", [entryPath], {
       env: {
         ...process.env,
+        ...microservicesTokenEnv(),
         PORT: String(port),
       },
     });
