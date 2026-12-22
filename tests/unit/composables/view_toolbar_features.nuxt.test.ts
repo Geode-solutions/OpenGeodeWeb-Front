@@ -26,6 +26,7 @@ describe("view toolbar features", () => {
     );
 
     expect(new Set(result.value.map(({ feature }) => feature))).toStrictEqual(new Set(featureIds));
+
     stop();
   });
 

@@ -33,6 +33,7 @@ describe("feature card", () => {
     expect(inPage("featureCard")?.textContent).toContain("Clipping Planes");
     expect(inPage("featureCard")?.textContent).toContain("New");
     expect(inPage("featureVideo")?.getAttribute("src")).toBe("/clip.light.webm");
+
     wrapper.unmount();
   });
 
@@ -45,6 +46,7 @@ describe("feature card", () => {
 
     expect(inPage("featureCard")?.textContent).toContain("Measures the distance");
     expect(inPage("featureVideo")).toBeNull();
+
     wrapper.unmount();
   });
 
@@ -59,6 +61,7 @@ describe("feature card", () => {
 
     expect(inPage("featureVideo")).toBeNull();
     expect(inPage("featureCard")?.textContent).toContain("Clipping Planes");
+
     wrapper.unmount();
   });
 
@@ -71,6 +74,7 @@ describe("feature card", () => {
     inPage("featureCardClose")?.click();
 
     expect(featuresStore.opened).toBeUndefined();
+
     wrapper.unmount();
   });
 });

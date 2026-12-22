@@ -33,6 +33,7 @@ describe("feature dots", () => {
     const dots = await relaunch([NEW_FEATURE]);
 
     expect(dots.isNew(NEW_FEATURE)).toBe(false);
+
     const relaunched = await relaunch([NEW_FEATURE]);
 
     expect(relaunched.isNew(NEW_FEATURE)).toBe(false);
@@ -62,6 +63,7 @@ describe("feature dots", () => {
 
     expect(dots.hasDot(NEW_FEATURE.id)).toBe(false);
     expect(dots.isNew(NEW_FEATURE)).toBe(true);
+
     const relaunched = await relaunch([NEW_FEATURE]);
 
     expect(relaunched.hasDot(NEW_FEATURE.id)).toBe(false);
@@ -75,6 +77,7 @@ describe("feature dots", () => {
     dots.markViewed(NEW_FEATURE.id);
 
     expect(dots.hasDot(NEW_FEATURE.id)).toBe(true);
+
     const relaunched = await relaunch([NEW_FEATURE]);
 
     expect(relaunched.hasDot(NEW_FEATURE.id)).toBe(false);

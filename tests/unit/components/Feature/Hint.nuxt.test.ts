@@ -39,6 +39,7 @@ describe("feature hint", () => {
 
     expect(inPage("featureHint")?.textContent).toContain("Clipping Planes");
     expect(inPage("featureHint")?.textContent).toContain("look inside it");
+
     wrapper.unmount();
   });
 
@@ -54,6 +55,7 @@ describe("feature hint", () => {
     await wait(CARD_MS);
 
     expect(featuresStore.opened).toBe(NEW_FEATURE.id);
+
     wrapper.unmount();
   });
 
@@ -67,6 +69,7 @@ describe("feature hint", () => {
     await wait(CARD_MS);
 
     expect(featuresStore.opened).toBeUndefined();
+
     wrapper.unmount();
   });
 
@@ -80,6 +83,7 @@ describe("feature hint", () => {
     await wait(CARD_MS);
 
     expect(featuresStore.opened).toBeUndefined();
+
     wrapper.unmount();
   });
 
@@ -103,6 +107,7 @@ describe("feature hint", () => {
     await wait(CARD_MS);
 
     expect(featuresStore.opened).toBe(NEW_FEATURE.id);
+
     wrapper.unmount();
   });
 
@@ -113,6 +118,7 @@ describe("feature hint", () => {
     await wait(CARD_MS);
 
     expect(useFeaturesStore().opened).toBeUndefined();
+
     wrapper.unmount();
   });
 
@@ -132,6 +138,7 @@ describe("feature hint", () => {
     await wait(VIEWED_MS);
 
     expect(wrapper.find("[data-testid='featureDot']").exists()).toBe(false);
+
     wrapper.unmount();
   });
 
@@ -140,6 +147,7 @@ describe("feature hint", () => {
     const wrapper = await mountHint(OLD_FEATURE.id);
 
     expect(wrapper.find("[data-testid='featureDot']").exists()).toBe(false);
+
     wrapper.unmount();
   });
 
