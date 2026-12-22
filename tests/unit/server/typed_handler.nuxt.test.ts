@@ -186,4 +186,25 @@ describe("microservice error thrown by a handler", () => {
     },
     TIMEOUT_MS,
   );
+
+  test(
+    "forwards the code, name and description of a viewer error",
+    async () => {
+      const response = await postFailingWith({
+        code: WSLINK_EXCEPTION,
+        message: "Exception raised",
+        data: {
+          exception: `ValueError({'code': 404, 'name': 'Not found', 'description': 'Data X is not in viewer_1'})`,
+        },
+      });
+
+      expect(response.status).toBe(NOT_FOUND);
+      await expect(response.json()).resolves.toStrictEqual({
+        code: NOT_FOUND,
+        name: "Not found",
+        description: "Data X is not in viewer_1",
+      });
+    },
+    TIMEOUT_MS,
+  );
 });

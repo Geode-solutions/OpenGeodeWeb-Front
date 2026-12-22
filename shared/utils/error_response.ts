@@ -8,6 +8,16 @@ const DEFAULT_DESCRIPTION = "An unexpected error occurred";
 const PYTHON_REPR = /^(?<name>[A-Za-z_][\w.]*)\((?<args>.*)\)$/su;
 const QUOTED_STRING = /^(?<quote>['"])(?<content>.*)\k<quote>$/su;
 const PYTHON_ESCAPE = /\\(?<escaped>[\\'"nrt])/gu;
+// The repr of a flat dict, e.g. {'code': 404, 'name': "can't"}: a quoted string is read as a whole, whatever it contains
+const PYTHON_STRING = String.raw`'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"`;
+const PYTHON_VALUE = String.raw`${PYTHON_STRING}|[\w.+\-]+`;
+const PYTHON_ITEM = String.raw`(?:${PYTHON_STRING}): (?:${PYTHON_VALUE})`;
+const PYTHON_DICT = new RegExp(String.raw`^\{${PYTHON_ITEM}(?:, ${PYTHON_ITEM})*\}$`, "su");
+const PYTHON_DICT_ITEMS = new RegExp(
+  String.raw`(?<key>${PYTHON_STRING}): (?<value>${PYTHON_VALUE})`,
+  "gsu",
+);
+const PYTHON_INTEGER = /^-?\d+$/u;
 const CONTROL_CHARACTERS = new Map([
   ["n", "\n"],
   ["r", "\r"],
@@ -41,6 +51,32 @@ function unescapePython(content: string): string {
   );
 }
 
+function parsePythonString(repr: string): string | undefined {
+  const content = QUOTED_STRING.exec(repr)?.groups?.content;
+  if (content === undefined) {
+    return undefined;
+  }
+  return unescapePython(content);
+}
+
+// The viewer raises some errors with their fields: ValueError({'code': 404, 'name': 'Not found', 'description': '...'})
+function parseErrorDict(args: string): Fields | undefined {
+  if (!PYTHON_DICT.test(args)) {
+    return undefined;
+  }
+  const values = new Map<FieldName | undefined, string>();
+  for (const { groups } of args.matchAll(PYTHON_DICT_ITEMS)) {
+    values.set(parsePythonString(groups?.key ?? ""), groups?.value ?? "");
+  }
+  const code = values.get("code") ?? "";
+  const name = parsePythonString(values.get("name") ?? "");
+  const description = parsePythonString(values.get("description") ?? "");
+  if (!PYTHON_INTEGER.test(code) || name === undefined || description === undefined) {
+    return undefined;
+  }
+  return { code: Number(code), name, description };
+}
+
 function parsePythonException(repr: string | undefined): Fields {
   if (repr === undefined) {
     return {};
@@ -51,11 +87,16 @@ function parsePythonException(repr: string | undefined): Fields {
   }
   const { name } = match.groups;
   const args = match.groups.args?.trim() ?? "";
-  const content = QUOTED_STRING.exec(args)?.groups?.content;
-  if (content === undefined) {
-    return { name, description: args };
+  const errorDict = parseErrorDict(args);
+  if (errorDict !== undefined) {
+    return errorDict;
   }
-  return { name, description: unescapePython(content) };
+  const description = parsePythonString(args) ?? args;
+  // The message of a KeyError is only the missing key, which says nothing by itself
+  if (name === "KeyError" && description !== "") {
+    return { name, description: `${name}: ${description}` };
+  }
+  return { name, description };
 }
 
 // The body of a failed microservice response, kept by ofetch in the `_data` of the response, or in the `data` of an error
@@ -88,7 +129,7 @@ function firstString(...candidates: [record: Fields, key: FieldName][]): string 
  * - an h3 error { statusCode, statusMessage, message }
  * - a wslink error { code, message, data: { exception, trace } } (viewer)
  * - any thrown Error (network failure, timeout...)
- * The code is 0 when unknown, and negative for a wslink error: it is not always an HTTP status.
+ * The code is 0 when unknown, and negative for a wslink error whose exception has no code: it is not always an HTTP status.
  */
 function toErrorResponse(value: unknown): ErrorResponse {
   if (!isRecord(value)) {
@@ -106,6 +147,7 @@ function toErrorResponse(value: unknown): ErrorResponse {
   }
   return {
     code:
+      numberField(exception, "code") ??
       numberField(response, "status") ??
       numberField(body, "code") ??
       numberField(value, "statusCode") ??

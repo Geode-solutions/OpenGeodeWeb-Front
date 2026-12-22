@@ -35,6 +35,11 @@ async function waitForOverlayStack(): Promise<void> {
   });
 }
 
+// The content of an overlay is teleported: its z-index is on the root of the overlay around it
+function overlayZIndex(contentEl: HTMLElement | undefined): number {
+  return Number(contentEl?.closest<HTMLElement>(".v-overlay")?.style.zIndex);
+}
+
 describe("feedback snackers dismissal", () => {
   test("dismissing a snackbar leaves the others open", async () => {
     const pinia = setupActivePinia();
@@ -100,6 +105,9 @@ describe("feedback snackers dismissal", () => {
     await waitForOverlayStack();
 
     expect(dialog.props("modelValue")).toBe(true);
+    expect(overlayZIndex(wrapper.findComponent(components.VSnackbar).vm.contentEl)).toBeGreaterThan(
+      overlayZIndex(dialog.vm.contentEl),
+    );
 
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await flushPromises();
