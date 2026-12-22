@@ -7,6 +7,7 @@ import {
 } from "@ogw_front/composables/view_toolbar_tool_options";
 import type { ViewToolbarTools } from "@ogw_front/composables/view_toolbar_tools";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { toolbarFeature } from "@ogw_front/utils/view_toolbar_features";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 type HybridViewerStore = ReturnType<typeof useHybridViewerStore>;
@@ -18,16 +19,14 @@ function pickingOptions(
   return [
     {
       testId: "resetCameraButton",
-      tooltip: "Reset camera",
-      icon: "ph-cube-focus",
+      ...toolbarFeature("resetCamera"),
       action: (): void => {
         hybridViewerStore.resetCamera();
       },
     },
     {
       testId: "centerOnClickButton",
-      tooltip: "Center on click",
-      icon: "ph-crosshair-simple",
+      ...toolbarFeature("centerOnClick"),
       color: hybridViewerStore.is_picking ? "primary" : undefined,
       action: (): void => {
         tools.toggleTool(tools.is_picking);
@@ -35,8 +34,7 @@ function pickingOptions(
     },
     {
       testId: "zoomToBoxButton",
-      tooltip: "Zoom to box",
-      icon: "ph-magnifying-glass-plus",
+      ...toolbarFeature("zoomToBox"),
       color: hybridViewerStore.is_zoom_box_active ? "primary" : undefined,
       action: (): void => {
         tools.toggleTool(tools.is_zoom_box_active);
@@ -51,8 +49,7 @@ function hoverHighlightOption(
 ): CameraOptionAction {
   return {
     testId: "highlightOnHoverButton",
-    tooltip: "Highlight on hover",
-    icon: "ph-cursor-click",
+    ...toolbarFeature("highlightOnHover"),
     color: hybridViewerStore.is_hover_highlight ? "primary" : undefined,
     action: hybridViewerStore.is_hover_highlight ? tools.stopHoverHighlight : undefined,
     menu: [
@@ -79,8 +76,7 @@ function hoverHighlightOption(
 function gridScaleOption(hybridViewerStore: HybridViewerStore): CameraOptionAction {
   return {
     testId: "gridScaleButton",
-    tooltip: "Toggle grid scale",
-    icon: "ph-grid-four",
+    ...toolbarFeature("gridScale"),
     color: hybridViewerStore.gridScale ? "primary" : undefined,
     action: (): void => {
       void hybridViewerStore.setGridScale(!hybridViewerStore.gridScale);

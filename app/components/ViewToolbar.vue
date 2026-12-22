@@ -109,7 +109,7 @@ onKeyStroke("Escape", () => {
                 v-bind="props"
                 :data-testid="camera_option.testId"
                 :icon="camera_option.icon"
-                :tooltip="camera_option.tooltip ?? ''"
+                :feature="camera_option.feature"
                 :color="camera_option.color"
                 :icon-size="camera_option.iconSize"
                 tooltip-location="left"
@@ -140,7 +140,7 @@ onKeyStroke("Escape", () => {
             v-else
             :data-testid="camera_option.testId"
             :icon="camera_option.icon"
-            :tooltip="camera_option.tooltip ?? ''"
+            :feature="camera_option.feature"
             :color="camera_option.color"
             :icon-size="camera_option.iconSize"
             tooltip-location="left"
