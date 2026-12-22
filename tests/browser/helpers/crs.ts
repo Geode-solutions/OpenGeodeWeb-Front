@@ -43,6 +43,12 @@ async function hoverTreeRowTooltip(window: Page, row: Locator, target: Locator):
   throw new Error(`The tree tooltip did not open after ${TOOLTIP_HOVER_ATTEMPTS} hovers`);
 }
 
+// The first crs list outlasts the busy indicator's ceiling on a slow runner: the dialog is only ready once it is loaded
+async function waitForCrsDialog(window: Page): Promise<void> {
+  await waitForActionSettled(window);
+  await waitForCrsList(window);
+}
+
 async function openCrsFromTree(
   window: Page,
   geodeObjectType: string,
@@ -52,7 +58,7 @@ async function openCrsFromTree(
   const editButton = window.locator(".v-overlay--active").getByTestId("editCrsBtn");
   await hoverTreeRowTooltip(window, row, editButton);
   await editButton.click();
-  await waitForActionSettled(window);
+  await waitForCrsDialog(window);
 }
 
 // The tooltip of the tree row shows the crs of the data
@@ -78,7 +84,7 @@ async function openCrsFromInfoCard(
   await waitForActionSettled(window);
   await window.getByTestId("circularMenuCenterButton").click();
   await window.getByTestId("infoEditCrsBtn").click();
-  await waitForActionSettled(window);
+  await waitForCrsDialog(window);
 }
 
 // The warning icon of the tree opens the crs dialog of the data
@@ -89,14 +95,14 @@ async function openCrsFromWarning(
 ): Promise<void> {
   const row = await getDataTreeRow(window, geodeObjectType, dataName);
   await row.getByTestId("crsMismatchIcon").click();
-  await waitForActionSettled(window);
+  await waitForCrsDialog(window);
 }
 
 async function openCrsFromFeedback(window: Page, text: string): Promise<void> {
   const snackbar = window.getByTestId("feedbackSnackbar").filter({ hasText: text });
   await expect(snackbar).toBeVisible();
   await snackbar.getByTestId("feedbackActionBtn").click();
-  await waitForActionSettled(window);
+  await waitForCrsDialog(window);
 }
 
 // Data without crs: only the crs fitting its coordinates are listed, unless all are asked
