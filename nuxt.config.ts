@@ -119,6 +119,12 @@ export default defineNuxtConfig({
 
   ssr: false,
 
+  // Nuxt and @nuxtjs/i18n need two versions of devalue. Nitro would copy both next to the server, with a link to one of
+  // Them that breaks the desktop apps: the link leads to the build folder, and Windows cannot extract it
+  nitro: {
+    externals: { inline: ["devalue"] },
+  },
+
   alias: {
     "@ogw_front": path.resolve(__dirname, "app"),
     "@ogw_internal": path.resolve(__dirname, "internal"),
