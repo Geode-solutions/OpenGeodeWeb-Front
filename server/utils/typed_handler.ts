@@ -17,13 +17,15 @@ import type {
   ParamsOf,
   ResponseOf,
 } from "@geode/opengeodeweb-front/shared/utils/types.ts";
+import {
+  isHttpErrorStatus,
+  toErrorResponse,
+} from "@geode/opengeodeweb-front/shared/utils/error_response.ts";
 import type { ErrorResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { toErrorResponse } from "@geode/opengeodeweb-front/shared/utils/error_response.ts";
 import { validateSchema } from "@geode/opengeodeweb-front/shared/utils/validate_schema.ts";
 
 const BAD_REQUEST = 400;
 const INTERNAL_SERVER_ERROR = 500;
-const LAST_ERROR_STATUS = 599;
 
 type RouteSchema = JsonRpcSchema & { readonly response?: object };
 
@@ -32,7 +34,7 @@ function sendError(event: H3Event, schema: RouteSchema, error: unknown): ErrorRe
   consola.error(`[${schema.$id}]`, error);
   let errorResponse = toErrorResponse(error);
   // Not every error has an HTTP error status: none when the network failed, a negative code for a viewer error without its own
-  if (errorResponse.code < BAD_REQUEST || errorResponse.code > LAST_ERROR_STATUS) {
+  if (!isHttpErrorStatus(errorResponse.code)) {
     errorResponse = {
       code: INTERNAL_SERVER_ERROR,
       name: "Internal Server Error",

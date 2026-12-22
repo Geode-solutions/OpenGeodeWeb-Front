@@ -4,8 +4,8 @@ import { TimeoutError } from "p-timeout";
 import { createError } from "h3";
 
 // Local imports
+import { isHttpErrorStatus, toErrorResponse } from "@ogw_shared/utils/error_response";
 import { fetchErrorOf } from "@ogw_tests/unit/helpers/fetch_error";
-import { toErrorResponse } from "@ogw_shared/utils/error_response";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -15,6 +15,19 @@ const BAD_GATEWAY = 502;
 const WSLINK_EXCEPTION = -32_603;
 const UNKNOWN_CODE = 0;
 const description = "No BRep object found in model.og_brep";
+
+describe("isHttpErrorStatus()", () => {
+  test.each([
+    { code: WSLINK_EXCEPTION, expected: false },
+    { code: UNKNOWN_CODE, expected: false },
+    { code: 399, expected: false },
+    { code: 400, expected: true },
+    { code: 599, expected: true },
+    { code: 600, expected: false },
+  ])("$code: $expected", ({ code, expected }) => {
+    expect(isHttpErrorStatus(code)).toBe(expected);
+  });
+});
 
 describe("toErrorResponse()", () => {
   test("ofetch response with an ErrorResponse body", () => {
