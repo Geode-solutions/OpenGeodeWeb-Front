@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { Count, Pixels } from "@ogw_front/types/ui";
+import type { ModelId, TreeViewId } from "@ogw_front/types/identifiers";
 import { type TreeMenuPayload, viewHeader, viewModelId } from "@ogw_front/utils/treeview";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import GlobalObjects from "@ogw_front/components/Viewer/ObjectTree/Views/GlobalObjects.vue";
-import type { ModelId } from "@ogw_front/types/identifiers";
 import ModelTree from "@ogw_front/components/Viewer/ObjectTree/Views/ModelTree.vue";
 import PhysicalPropertiesTree from "@ogw_front/components/Viewer/ObjectTree/Views/PhysicalPropertiesTree.vue";
 import type { TreeViewIndex } from "@ogw_front/types/tree";
@@ -118,6 +118,12 @@ function modelGeodeId(modelId: ModelId): GeodeId | undefined {
     }
   }
   return undefined;
+}
+
+// Browsers send no mouseleave to a dragged element: its hover would keep the model highlighted
+function onModelDragStart(viewId: TreeViewId, modelId: ModelId): void {
+  onModelHeaderLeave(modelId);
+  onDragStart(viewId);
 }
 
 function onResizeStart(event: MouseEvent): void {
@@ -267,7 +273,7 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
           :class="[{ 'is-collapsed': view.collapsed === true }, dropSide(view.id)]"
           :style="view.color ? { '--model-tree-color': view.color } : undefined"
           draggable="true"
-          @dragstart="onDragStart(view.id)"
+          @dragstart="onModelDragStart(view.id, viewModelId(view))"
           @dragenter.prevent="dropTargetId = view.id"
           @dragover="onDragOver"
           @drop="onDrop(view.id)"
@@ -365,7 +371,7 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
                   : undefined
               "
               @close="treeviewStore.closeView(view.id)"
-              @dragstart="onDragStart(view.id)"
+              @dragstart="onModelDragStart(view.id, viewModelId(view))"
               @dragend="onDragEnd"
               @update:scroll-top="treeviewStore.setScrollTop(view.id, $event)"
               @header-enter="onModelHeaderEnter(viewModelId(view))"
