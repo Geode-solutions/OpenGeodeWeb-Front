@@ -7,8 +7,9 @@ import { moveMouseOutOfTheWay } from "./app_interaction";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
 const ROTATE_DRAG_STEPS = 20;
-// The new viewers are duplicated one after the other: two of them take over 10 seconds on a slow runner
-const VIEWERS_READY_TIMEOUT_MS = 30_000;
+// The new viewers are duplicated one after the other: two of them take over 10 seconds on a slow runner.
+// Two of these waits follow each other in setViewersLayout: both must fit in the time limit of a test
+const VIEWERS_READY_TIMEOUT_MS = 15_000;
 
 // The viewers in the order they are shown
 function getViewerViews(window: Page): Locator {
