@@ -1,20 +1,57 @@
 <script setup lang="ts">
-import { useFeedbackStore } from "@ogw_front/stores/feedback";
+import { type FeedbackId, useFeedbackStore } from "@ogw_front/stores/feedback";
+import type { VSnackbar } from "vuetify/components";
+import { useResizeObserver } from "@vueuse/core";
+
+type Feedback = (typeof feedbackStore.feedbacks)[number];
 
 // The position of a snackbar in the stack of displayed feedbacks
 type SnackbarIndex = number;
 
-const MARGIN_BETWEEN_SNACKERS = 60;
+const GAP_BETWEEN_SNACKERS = 8;
 const FIRST_SNACKER_MARGIN = 8;
+// The minimum height of a Vuetify snackbar, until its real one is measured
+const SINGLE_LINE_SNACKER_HEIGHT = 48;
+
+const ERROR_SIZE = {
+  // Vuetify's own minimum width overflows a narrow window
+  minWidth: "min(344px, calc(100vw - 16px))",
+  maxWidth: "min(400px, calc(100vw - 16px))",
+};
+const SINGLE_LINE_SIZE = { maxWidth: "200px", height: "20px" };
 
 const feedbackStore = useFeedbackStore();
-const show = ref<boolean>(true);
+const snackbars = ref<VSnackbar[]>([]);
+const heights = ref(new Map<FeedbackId, number>());
 
-function calc_margin(index: SnackbarIndex): string {
-  return `${index * MARGIN_BETWEEN_SNACKERS + FIRST_SNACKER_MARGIN}px`;
+// The visible boxes, teleported to the overlay container of Vuetify
+const boxes = computed(() =>
+  snackbars.value
+    .map((snackbar) => snackbar.contentEl)
+    .filter((element) => element instanceof HTMLElement),
+);
+
+useResizeObserver(boxes, () => {
+  heights.value = new Map(
+    boxes.value.map((box) => [box.dataset.feedbackId ?? "", box.offsetHeight]),
+  );
+});
+
+function snackbarHeight({ id }: Feedback): number {
+  const height = heights.value.get(id) ?? 0;
+  return height > 0 ? height : SINGLE_LINE_SNACKER_HEIGHT;
 }
 
-function runAction(feedback: (typeof feedbackStore.feedbacks)[number]): void {
+// The newest snackbar is at the bottom, always on screen: the older ones move up
+function calc_margin(index: SnackbarIndex): string {
+  let margin = FIRST_SNACKER_MARGIN;
+  for (const feedback of feedbackStore.feedbacks.slice(index + 1)) {
+    margin += snackbarHeight(feedback) + GAP_BETWEEN_SNACKERS;
+  }
+  return `${margin}px`;
+}
+
+function runAction(feedback: Feedback): void {
   try {
     feedback.action?.onClick();
   } finally {
@@ -25,19 +62,24 @@ function runAction(feedback: (typeof feedbackStore.feedbacks)[number]): void {
 </script>
 
 <template>
+  <!-- Out of the global stack of Vuetify, whose top overlay is the only one to receive Escape: an open error
+    would keep it from the dialog or menu below. VSnackbar passes this attribute on to its VOverlay -->
   <v-snackbar
     v-for="(feedback, index) in feedbackStore.feedbacks"
+    ref="snackbars"
     :key="feedback.id"
-    v-model="show"
+    :model-value="true"
     data-testid="feedbackSnackbar"
     :style="{ 'margin-bottom': calc_margin(index) }"
     :color="feedback.type"
     location="bottom right"
     transition="slide-x-reverse-transition"
-    max-width="200px"
-    height="20px"
+    v-bind="feedback.type === 'error' ? ERROR_SIZE : SINGLE_LINE_SIZE"
+    :content-props="{ 'data-feedback-id': feedback.id }"
     timeout="-1"
     z-index="4"
+    _disable-global-stack
+    @update:model-value="feedbackStore.delete_feedback(feedback.id)"
   >
     <v-row density="compact" class="flex-nowrap">
       <v-col cols="auto">
@@ -57,8 +99,22 @@ function runAction(feedback: (typeof feedbackStore.feedbacks)[number]): void {
         <v-tooltip v-else-if="feedback.type === 'warning'" location="left">
           <v-icon class="justify-right"> ph-warning </v-icon>
         </v-tooltip>
+        <!-- The same error came again: without a count, a failed retry would show nothing -->
+        <div
+          v-if="(feedback.occurrences ?? 1) > 1"
+          data-testid="feedbackOccurrences"
+          class="text-caption text-center"
+        >
+          ×{{ feedback.occurrences }}
+        </div>
       </v-col>
-      <v-col cols="9" class="text-no-wrap overflow-hidden">
+      <!-- A touch scroll of the description is not a swipe that closes the snackbar -->
+      <v-col
+        cols="9"
+        data-testid="feedbackDescription"
+        :class="feedback.type === 'error' ? 'error-description' : 'text-no-wrap overflow-hidden'"
+        @touchend.stop
+      >
         <v-tooltip location="top">
           <span>
             {{ feedback.description }}
@@ -92,6 +148,7 @@ function runAction(feedback: (typeof feedbackStore.feedbacks)[number]): void {
       <v-col cols="auto">
         <v-btn
           icon
+          aria-label="Close"
           data-testid="feedbackCloseBtn"
           variant="flat"
           size="20"
@@ -108,5 +165,11 @@ function runAction(feedback: (typeof feedbackStore.feedbacks)[number]): void {
 <style scoped>
 .v-snackbar :deep(.v-snackbar__content) {
   width: 100%;
+}
+.error-description {
+  max-height: 120px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 </style>

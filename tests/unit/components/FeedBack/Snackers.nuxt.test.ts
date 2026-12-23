@@ -49,6 +49,17 @@ describe("feedback snackers", () => {
     expect(findButton(wrapper, "feedbackActionBtn")).toBeUndefined();
   });
 
+  test("the close button has an accessible name", () => {
+    const pinia = setupActivePinia();
+    useFeedbackStore().$patch({
+      feedbacks: [{ id: "1", type: "warning", description: "test description" }],
+    });
+
+    const wrapper = mountSnackers(pinia);
+
+    expect(findButton(wrapper, "feedbackCloseBtn")?.attributes("aria-label")).toBe("Close");
+  });
+
   test("action button runs the action then removes the feedback", async () => {
     const pinia = setupActivePinia();
     const feedbackStore = useFeedbackStore();
@@ -107,5 +118,44 @@ describe("feedback snackers", () => {
       expect.any(String),
     );
     expect(feedbackStore.feedbacks).toHaveLength(0);
+  });
+});
+
+describe("feedback snackers description", () => {
+  test("an error wraps, a warning stays on one line", () => {
+    const pinia = setupActivePinia();
+    useFeedbackStore().$patch({
+      feedbacks: [
+        { id: "1", type: "error", description: "test error" },
+        { id: "2", type: "warning", description: "test warning" },
+      ],
+    });
+
+    const wrapper = mountSnackers(pinia);
+    const [error, warning] = wrapper
+      .findAllComponents(components.VCol)
+      .filter((column) => column.attributes("data-testid") === "feedbackDescription");
+
+    expect(error?.text()).toBe("test error");
+    expect(error?.classes()).not.toContain("text-no-wrap");
+    expect(warning?.text()).toBe("test warning");
+    expect(warning?.classes()).toContain("text-no-wrap");
+  });
+
+  test("only a repeated error shows its number of occurrences", () => {
+    const pinia = setupActivePinia();
+    useFeedbackStore().$patch({
+      feedbacks: [
+        { id: "1", type: "error", description: "once", occurrences: 1 },
+        { id: "2", type: "error", description: "repeated", occurrences: 3 },
+      ],
+    });
+
+    const wrapper = mountSnackers(pinia);
+    const counts = wrapper
+      .findAllComponents(components.VCol)
+      .flatMap((column) => column.findAll("[data-testid='feedbackOccurrences']"));
+
+    expect(counts.map((count) => count.text())).toStrictEqual(["×3"]);
   });
 });

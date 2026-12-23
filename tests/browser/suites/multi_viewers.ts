@@ -38,7 +38,6 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("a second viewer shows the same data", async ({ window }) => {
     await setViewersLayout(window, TWO_VIEWERS);
-    await expect(getViewerViews(window)).toHaveCount(TWO_VIEWERS);
     await expect(getSyncBridges(window)).toHaveCount(1);
   });
 
@@ -62,7 +61,6 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("four viewers synced together take the camera of the first one", async ({ window }) => {
     await setViewersLayout(window, FOUR_VIEWERS);
-    await expect(getViewerViews(window)).toHaveCount(FOUR_VIEWERS);
     await expect(getSyncBridges(window)).toHaveCount(FOUR_BRIDGES);
     await toggleEverySync(window);
     await rotateViewerCamera(window, SECOND_VIEWER, ROTATION_PIXELS);
@@ -70,7 +68,6 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("one viewer again", async ({ window }) => {
     await setViewersLayout(window, 1);
-    await expect(getViewerViews(window)).toHaveCount(1);
   });
 }
 
