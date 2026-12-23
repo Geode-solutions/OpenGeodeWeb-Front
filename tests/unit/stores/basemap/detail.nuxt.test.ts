@@ -47,7 +47,11 @@ describe("basemap detail store", () => {
 
     expect(backRequest).toHaveBeenLastCalledWith(expect.objectContaining({ params }));
 
-    const apply: unknown = expect.objectContaining({ detail_of: basemap.basemapId });
+    // The detail has its own sources: its credit is not the one of the base
+    const apply: unknown = expect.objectContaining({
+      detail_of: basemap.basemapId,
+      attribution: "© Detail tiles",
+    });
 
     expect(viewerRequest).toHaveBeenCalledWith(expect.objectContaining({ params: apply }));
     expect(detail.detailId).toBe("detail-1");

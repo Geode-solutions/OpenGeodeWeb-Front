@@ -132,7 +132,7 @@ function detailResponse(
       x_max: bounds.x_max + DETAIL_MARGIN,
       y_max: bounds.y_max + DETAIL_MARGIN,
     },
-    attribution: "test",
+    attribution: "© Detail tiles",
     maps: builtMaps(request),
   };
 }
