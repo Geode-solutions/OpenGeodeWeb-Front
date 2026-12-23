@@ -12,16 +12,16 @@ const PRECISION = 6;
 const AZIMUTH_DEGREES = 70;
 const ELEVATION_DEGREES = 40;
 
-// The lights of VTK 9.6.2's default vtkLightKit, as the viewer's Python kit dumps them: position in camera light
-// Coordinates, intensity, color
-// oxlint-disable no-magic-numbers -- the values of VTK's kit, as the viewer dumps them
+// The lights of VTK 9.6.2's vtkLightKit with neutral key and fill lights, as in test_viewer.py of OpenGeodeWeb-Viewer.
+// The positions are in camera light coordinates.
+// oxlint-disable no-magic-numbers -- the values of VTK's kit
 const WHITE = [0.9998, 0.9998, 0.9998];
 const KIT_LIGHTS = [
-  { position: [0, 0, 1], intensity: 0.25, color: WHITE },
-  { position: [0.1116, 0.766, 0.633], intensity: 0.75, color: [1, 0.9723, 0.9022] },
-  { position: [-0.0449, -0.9659, 0.2549], intensity: 0.25, color: [0.9082, 0.9331, 1] },
-  { position: [0.9397, 0, -0.342], intensity: 0.2143, color: WHITE },
-  { position: [-0.9397, 0, -0.342], intensity: 0.2143, color: WHITE },
+  { position: [0, 0, 1], intensity: 0.25 },
+  { position: [0.1116, 0.766, 0.633], intensity: 0.75 },
+  { position: [-0.0449, -0.9659, 0.2549], intensity: 0.25 },
+  { position: [0.9397, 0, -0.342], intensity: 0.2143 },
+  { position: [-0.9397, 0, -0.342], intensity: 0.2143 },
 ];
 // oxlint-enable no-magic-numbers
 
@@ -31,7 +31,7 @@ function rounded(values: readonly number[]): number[] {
 }
 
 describe("light kit of the light view", () => {
-  test("the renderer has the directional camera lights of VTK's default light kit", () => {
+  test("the renderer has the neutral directional camera lights of VTK's light kit", () => {
     const renderer = vtkRenderer();
 
     addLightKit(renderer);
@@ -46,13 +46,13 @@ describe("light kit of the light view", () => {
     }));
 
     expect(lights).toStrictEqual(
-      KIT_LIGHTS.map(({ position, intensity, color }) => ({
+      KIT_LIGHTS.map(({ position, intensity }) => ({
         lightType: "CameraLight",
         positional: false,
         position,
         focalPoint: [0, 0, 0],
         intensity,
-        color,
+        color: WHITE,
       })),
     );
   });
@@ -84,9 +84,9 @@ describe("light kit of the light view", () => {
     const otherPositions = otherRenderer.getLights().map((light) => rounded(light.getPosition()));
     const backColors = renderer.getLights().map((light) => rounded(light.getColor()));
 
-    expect(otherColors).toStrictEqual(KIT_LIGHTS.map(({ color }) => color));
+    expect(otherColors).toStrictEqual(KIT_LIGHTS.map(() => WHITE));
     expect(otherPositions).toStrictEqual(KIT_LIGHTS.map(({ position }) => position));
-    expect(backColors.slice(1)).toStrictEqual(KIT_LIGHTS.slice(1).map(({ color }) => color));
+    expect(backColors.slice(1)).toStrictEqual(KIT_LIGHTS.slice(1).map(() => WHITE));
   });
 
   // Vtk.js' PolyDataMapper, lighting with several lights, gives the shader the direction of a light that is not a scene

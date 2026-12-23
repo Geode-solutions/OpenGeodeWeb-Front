@@ -47,7 +47,8 @@ vi.mock(import("@ogw_internal/stores/hybrid_viewer/restore") as Promise<unknown>
 
 vi.setConfig({ testTimeout: 10_000 });
 
-const KIT_LIGHT_TYPES = ["CameraLight", "CameraLight", "CameraLight", "CameraLight", "CameraLight"];
+const KIT_LIGHTS_COUNT = 5;
+const KIT_LIGHT_TYPES = Array.from({ length: KIT_LIGHTS_COUNT }, () => "CameraLight");
 
 describe("hybrid viewer init", () => {
   beforeEach(() => {
