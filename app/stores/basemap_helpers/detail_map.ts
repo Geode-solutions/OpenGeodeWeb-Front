@@ -19,6 +19,8 @@ type DetailRefreshNumber = number;
 
 interface DetailMap {
   detailId: Ref<BasemapId | undefined>;
+  // The credit of its sources: they can differ from the ones of the base
+  attribution: Ref<string | undefined>;
   shown: ShownDetail;
   // Each refresh gets a number: a result arriving after a newer refresh is discarded
   newRefresh: () => DetailRefreshNumber;
@@ -33,6 +35,7 @@ function useDetailMap(viewerId: ViewerId): DetailMap {
   const hybridViewerStore = useHybridViewerStore(viewerId);
   const { discardMap } = useBasemapViewer();
   const detailId = ref<BasemapId | undefined>(undefined);
+  const attribution = ref<string | undefined>(undefined);
   const shown: ShownDetail = { grid: undefined, maps: [] };
   let lastRefresh = 0;
 
@@ -48,6 +51,7 @@ function useDetailMap(viewerId: ViewerId): DetailMap {
   function forget(): void {
     newRefresh();
     detailId.value = undefined;
+    attribution.value = undefined;
     shown.grid = undefined;
     shown.maps = [];
   }
@@ -61,7 +65,7 @@ function useDetailMap(viewerId: ViewerId): DetailMap {
     }
   }
 
-  return { detailId, shown, newRefresh, isObsolete, forget, clear };
+  return { detailId, attribution, shown, newRefresh, isObsolete, forget, clear };
 }
 
 export type { DetailMap, DetailRefreshNumber };
