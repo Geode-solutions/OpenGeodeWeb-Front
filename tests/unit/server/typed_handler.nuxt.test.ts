@@ -1,3 +1,4 @@
+// oxlint-disable max-lines -- one file for every case of the two handler wrappers
 // Third party imports
 import { describe, expect, test } from "vitest";
 import { createError } from "h3";
@@ -106,6 +107,55 @@ describe("typed event handler", () => {
       const response = await post(handler, { name: "Geode" });
 
       expect(response.status).toBe(INTERNAL_SERVER_ERROR);
+    },
+    TIMEOUT_MS,
+  );
+
+  test(
+    "compiles the response schema once",
+    async () => {
+      let reads = 0;
+      const counted_schema: typeof typedSchema = {
+        ...typedSchema,
+        response: {
+          type: "object",
+          get properties() {
+            reads += 1;
+            return { greeting: { type: "string" } };
+          },
+          required: ["greeting"],
+          additionalProperties: false,
+        },
+      };
+      const handler = defineTypedEventHandler(counted_schema, ({ name }) => ({ greeting: name }));
+      const first = await post(handler, { name: "Geode" });
+      const reads_after_first_call = reads;
+      const second = await post(handler, { name: "Geode" });
+
+      expect(first.status).toBe(SUCCESS);
+      expect(second.status).toBe(SUCCESS);
+      expect(reads_after_first_call).toBeGreaterThan(0);
+      expect(reads).toBe(reads_after_first_call);
+    },
+    TIMEOUT_MS,
+  );
+
+  test(
+    "fails a malformed response schema on every call",
+    async () => {
+      const malformed_schema: typeof typedSchema = {
+        ...typedSchema,
+        response: { type: "object", minProperties: -1 },
+      };
+      const handler = defineTypedEventHandler(malformed_schema, ({ name }) => ({ greeting: name }));
+      const first = await post(handler, { name: "Geode" });
+      const second = await post(handler, { name: "Geode" });
+      const first_body: unknown = await first.json();
+
+      expect(first.status).toBe(INTERNAL_SERVER_ERROR);
+      expect(JSON.stringify(first_body)).toContain("schema is invalid");
+      expect(second.status).toBe(INTERNAL_SERVER_ERROR);
+      await expect(second.json()).resolves.toStrictEqual(first_body);
     },
     TIMEOUT_MS,
   );
