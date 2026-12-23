@@ -1,10 +1,13 @@
 // Third party imports
 import { describe, expect, test, vi } from "vitest";
 import { newInstance as vtkLight } from "@kitware/vtk.js/Rendering/Core/Light";
+import { newInstance as vtkMapper } from "@kitware/vtk.js/Rendering/Core/Mapper";
 import { newInstance as vtkRenderer } from "@kitware/vtk.js/Rendering/Core/Renderer";
+// @ts-expect-error -- vtk.js does not type its OpenGL mapper
+import { extend as extendOpenGLMapper } from "@kitware/vtk.js/Rendering/OpenGL/PolyDataMapper";
 
 // Local imports
-import { addLightKit } from "@ogw_internal/stores/hybrid_viewer/light_kit";
+import { addLightKit, skipHighlights } from "@ogw_internal/stores/hybrid_viewer/light_kit";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -109,5 +112,50 @@ describe("light kit of the light view", () => {
         rounded(position.map((coordinate) => -coordinate / Math.hypot(...position))),
       ),
     );
+  });
+});
+
+interface FragmentShaders {
+  Fragment: string;
+}
+interface OpenGLMapper {
+  replaceShaderLight: (shaders: FragmentShaders) => void;
+  applyShaderReplacements: (shaders: FragmentShaders, viewSpec: object | undefined) => void;
+}
+
+// The light code that vtk.js generates for the kit
+function kitLightShaders(): { shaders: FragmentShaders; openGLMapper: OpenGLMapper } {
+  const lastValues: Record<string, number> = {
+    lastLightComplexity: 2,
+    lastLightCount: KIT_LIGHTS.length,
+  };
+  // oxlint-disable-next-line no-unsafe-type-assertion -- extend fills it in
+  const openGLMapper = {} as OpenGLMapper;
+  // oxlint-disable-next-line no-unsafe-call -- vtk.js does not type its OpenGL mapper
+  extendOpenGLMapper(
+    openGLMapper,
+    {},
+    { lastBoundBO: { getReferenceByName: (name: string) => lastValues[name] } },
+  );
+  const shaders = { Fragment: "//VTK::Light::Dec\n//VTK::Light::Impl" };
+  openGLMapper.replaceShaderLight(shaders);
+  return { shaders, openGLMapper };
+}
+
+describe("highlights of the light view", () => {
+  // On the shader of the installed vtk.js: a version that writes its highlights otherwise fails here
+  test("the parts compute the diffuse light of each light, and no highlight", () => {
+    const { shaders, openGLMapper } = kitLightShaders();
+    expect(shaders.Fragment.match(/pow\(/gu)).toHaveLength(KIT_LIGHTS.length);
+    const mapper = vtkMapper();
+
+    skipHighlights(mapper);
+    // oxlint-disable-next-line no-unsafe-type-assertion -- typed as a bare object by vtk.js
+    const { OpenGL } = mapper.getViewSpecificProperties() as { OpenGL: object };
+    openGLMapper.applyShaderReplacements(shaders, OpenGL);
+
+    expect(shaders.Fragment).not.toContain("pow(");
+    expect(shaders.Fragment.match(/float sf = 0\.0;/gu)).toHaveLength(KIT_LIGHTS.length);
+    expect(shaders.Fragment.match(/diffuseL \+=/gu)).toHaveLength(KIT_LIGHTS.length);
   });
 });

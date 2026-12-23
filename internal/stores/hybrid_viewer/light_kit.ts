@@ -1,5 +1,6 @@
 import type { RGBColor, Vector3 } from "@kitware/vtk.js/types";
 import { newInstance as vtkLight } from "@kitware/vtk.js/Rendering/Core/Light";
+import type vtkMapper from "@kitware/vtk.js/Rendering/Core/Mapper";
 import type { vtkRenderer } from "./vtk_types";
 
 // A light of the kit. Its position is in camera light coordinates: the camera is at (0, 0, 1) and looks at the origin.
@@ -40,4 +41,26 @@ function addLightKit(renderer: vtkRenderer): void {
   }
 }
 
-export { addLightKit };
+// The highlight that the shader of vtk.js computes for each light, at each pixel
+const HIGHLIGHT_PATTERN = String.raw`float sf = sign\(df\)\*pow\([\s\S]*?specularPower\);`;
+
+// The parts have no specular color: the highlights are computed, then multiplied by 0.
+// With the five lights of the kit, they take most of the extra time of a frame rendered without a GPU.
+// Leaving them out changes no pixel.
+function skipHighlights(mapper: vtkMapper): void {
+  mapper.setViewSpecificProperties({
+    OpenGL: {
+      ShaderReplacements: [
+        {
+          shaderType: "Fragment",
+          originalValue: HIGHLIGHT_PATTERN,
+          replaceFirst: false,
+          replacementValue: "float sf = 0.0;",
+          replaceAll: true,
+        },
+      ],
+    },
+  });
+}
+
+export { addLightKit, skipHighlights };
