@@ -146,7 +146,9 @@ describe("highlights of the light view", () => {
   // On the shader of the installed vtk.js: a version that writes its highlights otherwise fails here
   test("the parts compute the diffuse light of each light, and no highlight", () => {
     const { shaders, openGLMapper } = kitLightShaders();
+
     expect(shaders.Fragment.match(/pow\(/gu)).toHaveLength(KIT_LIGHTS.length);
+
     const mapper = vtkMapper();
 
     skipHighlights(mapper);
