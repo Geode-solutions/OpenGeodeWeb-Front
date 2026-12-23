@@ -86,6 +86,7 @@ function useBasemapViewer(): BasemapViewer {
         id: response.id,
         columns: response.columns,
         rows: response.rows,
+        attribution: response.attribution,
         maps: response.maps,
         layers,
         detail_of: detailOf?.basemapId,

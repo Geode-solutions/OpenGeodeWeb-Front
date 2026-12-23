@@ -1,17 +1,40 @@
 <script setup lang="ts">
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 
+// The back joins the credits of the sources of a map with it
+const SEPARATOR = " | ";
+
+// Props of the credit of the maps of a viewer
+interface BasemapAttributionProps {
+  viewerId: ViewerId;
+}
+const { viewerId } = defineProps<BasemapAttributionProps>();
+
 const basemapStore = useBasemapStore();
-// A hidden basemap stays built: its attribution goes with its maps
+const basemapDetailStore = useBasemapDetailStore(viewerId);
+
+// The sources of the base, then the ones only the detail over it has
+const attribution = computed(() => {
+  // A hidden basemap stays built: its attribution goes with its maps
+  if (basemapStore.maps.length === 0) {
+    return "";
+  }
+  const sources = [basemapStore.attribution, basemapDetailStore.attribution].flatMap(
+    (credit) => credit?.split(SEPARATOR) ?? [],
+  );
+  return [...new Set(sources)].join(SEPARATOR);
+});
 </script>
 
 <template>
   <span
-    v-if="basemapStore.attribution && basemapStore.maps.length > 0"
+    v-if="attribution"
     data-testid="basemapAttribution"
     class="basemap-attribution text-medium-emphasis px-1"
   >
-    {{ basemapStore.attribution }}
+    {{ attribution }}
   </span>
 </template>
 

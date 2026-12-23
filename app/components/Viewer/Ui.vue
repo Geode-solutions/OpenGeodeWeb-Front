@@ -122,7 +122,7 @@ defineExpose({ get_block_id });
     :container-height="containerHeight"
   />
 
-  <BasemapAttribution />
+  <BasemapAttribution :viewer-id="viewerId" />
 
   <OverlappingObjectsPicker
     :display-intermediate="displayIntermediate"
