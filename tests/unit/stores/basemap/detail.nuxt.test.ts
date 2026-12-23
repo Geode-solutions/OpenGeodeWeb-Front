@@ -50,11 +50,12 @@ describe("basemap detail store", () => {
     // The detail has its own sources: its credit is not the one of the base
     const apply: unknown = expect.objectContaining({
       detail_of: basemap.basemapId,
-      attribution: "© Detail tiles",
+      attribution: "© Detail tiles 1",
     });
 
     expect(viewerRequest).toHaveBeenCalledWith(expect.objectContaining({ params: apply }));
     expect(detail.detailId).toBe("detail-1");
+    expect(detail.attribution).toBe("© Detail tiles 1");
     // The detail follows the camera of this viewer: it is shown there only
     expect(viewerRequest).toHaveBeenCalledWith(
       expect.objectContaining({ params: { viewer_id: "viewer_1", id: "detail-1" } }),
@@ -79,6 +80,7 @@ describe("basemap detail store", () => {
     await flush();
 
     expect(detail.detailId).toBeUndefined();
+    expect(detail.attribution).toBeUndefined();
     expect(deregisterObject).toHaveBeenCalledWith("detail-1");
   });
 
@@ -88,7 +90,7 @@ describe("basemap detail store", () => {
     zoomCamera(ZOOM_IN);
     await vi.advanceTimersByTimeAsync(REST_DELAY);
 
-    expect(detail.detailId).toBe("detail-2");
+    expect(detail).toMatchObject({ detailId: "detail-2", attribution: "© Detail tiles 2" });
     expect(deregisterObject).toHaveBeenCalledWith("detail-1");
   });
 
