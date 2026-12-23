@@ -3,12 +3,17 @@ import {
   restoreViewer,
   shownViewer,
 } from "@ogw_internal/stores/hybrid_viewer/restore";
-import { released, useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
+import {
+  released,
+  requireRenderWindow,
+  useHybridViewerCore,
+} from "@ogw_internal/stores/hybrid_viewer/core";
 import type { DrawableImage } from "@ogw_internal/stores/hybrid_viewer/brightness";
 import type { HybridViewerViewport } from "@ogw_internal/stores/hybrid_viewer/viewport";
 import { Status } from "@ogw_front/utils/status";
 import type { ViewStreamLike } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { addLightKit } from "@ogw_internal/stores/hybrid_viewer/light_kit";
 import { createLocalRenderWindow } from "@ogw_internal/stores/hybrid_viewer/scene";
 import { reportError } from "@ogw_internal/utils/error_feedback";
 import { skipStillFrames } from "@ogw_internal/stores/hybrid_viewer/still_frames";
@@ -96,6 +101,8 @@ async function initViewer(
   // The local camera overwrites the camera options, which a duplicated viewer holds before it is shown
   const camera_copy = copiedCamera(viewerId);
   const background = backgroundRenderWindow(viewerId);
+  // Lit as the viewer's images are: a still light frame and the image replacing it match in brightness
+  addLightKit(requireRenderWindow(genericRenderWindow).getRenderer());
   const renderWindow = genericRenderWindow.value;
   await useViewerStore().ws_connect();
   // The viewer may be closed while the awaits below run: its view must not be created for a viewer that is gone

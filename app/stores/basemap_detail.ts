@@ -1,22 +1,21 @@
-import type { Ref } from "vue";
+import { type DetailMap, useDetailMap } from "./basemap_helpers/detail_map.js";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { defineViewerStore } from "@ogw_internal/stores/viewers/viewer_scope";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useBasemapViewer } from "./basemap_helpers/viewer.js";
 import { useDetailLayers } from "./basemap_helpers/detail_layers.js";
-import { useDetailMap } from "./basemap_helpers/detail_map.js";
 import { useDetailRefresh } from "./basemap_helpers/detail_refresh.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // When the camera rests, the visible area of the basemap at the zoom of the screen
-function setupBasemapDetailStore(viewerId: ViewerId): { detailId: Ref<string | undefined> } {
+function setupBasemapDetailStore(viewerId: ViewerId): Pick<DetailMap, "detailId" | "attribution"> {
   const basemapStore = useBasemapStore();
   const hybridViewerStore = useHybridViewerStore(viewerId);
   const viewersStore = useViewersStore();
   const { discardMap } = useBasemapViewer();
   const detail = useDetailMap(viewerId);
-  const { detailId, newRefresh, forget, clear } = detail;
+  const { detailId, attribution, newRefresh, forget, clear } = detail;
   const layers = useDetailLayers(viewerId, detail);
   const { scheduleRefresh, onCameraChange } = useDetailRefresh(viewerId, detail, layers);
 
@@ -64,7 +63,7 @@ function setupBasemapDetailStore(viewerId: ViewerId): { detailId: Ref<string | u
     }
   });
 
-  return { detailId };
+  return { detailId, attribution };
 }
 
 // Each viewer follows its own camera: the detail is built for what it shows

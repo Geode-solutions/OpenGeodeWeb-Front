@@ -57,6 +57,7 @@ describe("basemap store", () => {
           id: "basemap-1",
           columns: 2,
           rows: 3,
+          attribution: "© Test tiles",
           maps: buildResponse("basemap-1").maps,
           layers: [{ map: "satellite", visible: true, opacity: 1, crop: false }],
         },

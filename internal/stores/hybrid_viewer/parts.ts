@@ -9,6 +9,7 @@ import { newInstance as newActor } from "@kitware/vtk.js/Rendering/Core/Actor";
 import { newInstance as newDataArray } from "@kitware/vtk.js/Common/Core/DataArray";
 import { newInstance as newMapper } from "@kitware/vtk.js/Rendering/Core/Mapper";
 import { newInstance as newPolyData } from "@kitware/vtk.js/Common/DataModel/PolyData";
+import { skipHighlights } from "./light_kit";
 
 const Z_MIN_BOUND = 4;
 const Z_MAX_BOUND = 5;
@@ -117,6 +118,7 @@ function newHybridEntry(
   // As the viewer does, corners and lines lying on surfaces are drawn in front of them instead of
   // Fighting with them for depth (vtk.js leaves it off by default, VTK turns it on)
   mapper.setResolveCoincidentTopology(Resolve.PolygonOffset);
+  skipHighlights(mapper);
   const actor = newActor();
   actor.setMapper(mapper);
   const entry: HybridDbEntry = {

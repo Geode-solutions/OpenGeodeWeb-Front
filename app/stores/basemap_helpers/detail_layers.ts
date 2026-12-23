@@ -20,7 +20,7 @@ function useDetailLayers(viewerId: ViewerId, detail: DetailMap): DetailLayers {
   const basemapStore = useBasemapStore();
   const hybridViewerStore = useHybridViewerStore(viewerId);
   const { discardMap } = useBasemapViewer();
-  const { detailId, shown, clear } = detail;
+  const { detailId, attribution, shown, clear } = detail;
 
   // Eye, opacity and crop reach the detail as they reach the base, one request at a time while a
   // Slider is dragged. Nothing visible, or a visible map the detail was built without (missing
@@ -45,6 +45,7 @@ function useDetailLayers(viewerId: ViewerId, detail: DetailMap): DetailLayers {
   ): Promise<void> {
     const previous = detailId.value;
     detailId.value = response.id;
+    attribution.value = response.attribution;
     shown.grid = response;
     shown.maps = sortedMaps(response.maps.map(({ map }) => map));
     // Out of the viewer before the render, deleted on the back after it: shown sooner

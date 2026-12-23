@@ -190,6 +190,7 @@ export default defineNuxtConfig({
         "@kitware/vtk.js/Rendering/Core/AnnotatedCubeActor",
         "@kitware/vtk.js/Rendering/Core/Camera",
         "@kitware/vtk.js/Rendering/Core/ColorTransferFunction",
+        "@kitware/vtk.js/Rendering/Core/Light",
         "@kitware/vtk.js/Rendering/Core/Mapper",
         "@kitware/vtk.js/Rendering/Core/Mapper/CoincidentTopologyHelper",
         "@kitware/vtk.js/Rendering/Core/Property/Constants",
