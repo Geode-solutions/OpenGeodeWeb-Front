@@ -21,11 +21,17 @@ import {
   isHttpErrorStatus,
   toErrorResponse,
 } from "@geode/opengeodeweb-front/shared/utils/error_response.ts";
+import {
+  validateOrEvict,
+  validateSchema,
+} from "@geode/opengeodeweb-front/shared/utils/validate_schema.ts";
 import type { ErrorResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { validateSchema } from "@geode/opengeodeweb-front/shared/utils/validate_schema.ts";
 
 const BAD_REQUEST = 400;
 const INTERNAL_SERVER_ERROR = 500;
+
+// Shared so each response schema is compiled once, see validate_schema.ts
+const responseAjv = new Ajv({ addUsedSchema: false });
 
 type RouteSchema = JsonRpcSchema & { readonly response?: object };
 
@@ -57,9 +63,10 @@ function checkResponse(schema: RouteSchema, payload: unknown): void {
   if (process.env.NODE_ENV === "production" || schema.response === undefined) {
     return;
   }
-  const ajv = new Ajv();
-  if (!ajv.validate(schema.response, payload)) {
-    throw new Error(`${schema.$id} response does not match its schema: ${ajv.errorsText()}`);
+  if (!validateOrEvict(responseAjv, schema.response, payload)) {
+    throw new Error(
+      `${schema.$id} response does not match its schema: ${responseAjv.errorsText()}`,
+    );
   }
 }
 
