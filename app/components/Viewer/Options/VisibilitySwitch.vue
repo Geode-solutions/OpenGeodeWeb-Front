@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import BasicSwitch from "@ogw_front/components/Basic/Switch.vue";
+import type { DataStyleFeatureId } from "@ogw_front/utils/data_style_features";
+import SettingRow from "@ogw_front/components/Viewer/Options/SettingRow.vue";
 
+interface Props {
+  // What it hides: an object unless given
+  feature?: DataStyleFeatureId;
+}
+const { feature = "dataStyle.visibility" } = defineProps<Props>();
 const visibility = defineModel<boolean>();
 </script>
 
 <template>
-  <v-row class="pa-0 px-2" align="center" no-gutters>
-    <v-col cols="auto" class="mr-2">
-      <v-icon size="18" icon="ph-fill ph-eye" v-tooltip:left="'Visibility'" />
-    </v-col>
-    <v-col cols="auto">
-      <BasicSwitch v-model="visibility" />
-    </v-col>
-  </v-row>
+  <SettingRow :feature="feature">
+    <BasicSwitch v-model="visibility" />
+  </SettingRow>
 </template>

@@ -218,8 +218,9 @@ const { capabilities, schemas: attributeSchemas } = MODEL_LINE_COLORING;
 
 <template>
   <div v-show="!activeTab || activeTab === 'component'" data-testid="modelComponentOptions">
-    <VisibilitySwitch v-model="lineVisibility" />
+    <VisibilitySwitch feature="dataStyle.visibility.component" v-model="lineVisibility" />
     <ViewerOptionsColoringTypeSelector
+      scope="component"
       :data-id="modelId"
       v-if="lineComponentIds"
       :componentIds="lineComponentIds"

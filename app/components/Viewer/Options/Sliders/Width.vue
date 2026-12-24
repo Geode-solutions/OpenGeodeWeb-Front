@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import Slider from "./Slider.vue";
+import BasicSlider from "@ogw_front/components/Basic/Slider.vue";
+import SettingRow from "@ogw_front/components/Viewer/Options/SettingRow.vue";
 
 const width = defineModel<number>();
 </script>
 
 <template>
-  <Slider v-model="width" :tooltip="'Width'" />
+  <SettingRow feature="dataStyle.width">
+    <BasicSlider v-model="width" />
+  </SettingRow>
 </template>

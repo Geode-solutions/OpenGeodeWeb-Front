@@ -65,7 +65,7 @@ function onFocusOut(event: FocusEvent): void {
       >
         <ActionButton
           data-testid="searchObjectsButton"
-          :tooltip="showSearch ? 'Hide search' : 'Show search'"
+          feature="objectTree.search"
           icon="ph-magnifying-glass"
           tooltipLocation="bottom"
           variant="text"
@@ -99,7 +99,7 @@ function onFocusOut(event: FocusEvent): void {
           </v-fade-transition>
           <ActionButton
             data-testid="sortObjectsButton"
-            :tooltip="'Sort by ' + (sortType === 'name' ? 'ID' : 'Name')"
+            feature="objectTree.sort"
             :icon="sortType === 'name' ? 'ph-sort-ascending' : 'ph-list-numbers'"
             variant="text"
             tooltipLocation="bottom"
@@ -109,7 +109,7 @@ function onFocusOut(event: FocusEvent): void {
             <template #activator="{ props: menuProps }">
               <ActionButton
                 data-testid="filterObjectsButton"
-                tooltip="Filter options"
+                feature="objectTree.filter"
                 icon="ph-funnel-simple"
                 variant="text"
                 tooltipLocation="bottom"
@@ -130,7 +130,7 @@ function onFocusOut(event: FocusEvent): void {
           </v-menu>
           <ActionButton
             data-testid="CollapseOrExpandAll"
-            :tooltip="isCollapsed ? 'Expand All' : 'Collapse All'"
+            feature="objectTree.fold"
             :icon="isCollapsed ? 'ph-arrows-out-line-vertical' : 'ph-arrows-in-line-vertical'"
             variant="text"
             tooltipLocation="bottom"

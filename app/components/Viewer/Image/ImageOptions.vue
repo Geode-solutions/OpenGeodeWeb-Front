@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Opacity, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import { IMAGE_SETTINGS } from "@ogw_front/utils/data_style_features";
 import type { ImageId } from "@ogw_front/types/identifiers";
 import type { MenuItemIndex } from "@ogw_front/types/ui";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
@@ -54,6 +55,7 @@ const opacity = computed<Opacity | undefined>({
     :viewer-id="viewerId"
     :index="index"
     tooltip="Image options"
+    :settings="IMAGE_SETTINGS"
     btnIcon="ph-image"
   >
     <template #options>

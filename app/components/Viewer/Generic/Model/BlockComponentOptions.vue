@@ -97,8 +97,9 @@ const polyhedronAttribute = useComponentsAttributeStyle(viewerId, target, {
 
 <template>
   <div v-show="!activeTab || activeTab === 'component'" data-testid="modelComponentOptions">
-    <VisibilitySwitch v-model="blockVisibility" />
+    <VisibilitySwitch feature="dataStyle.visibility.component" v-model="blockVisibility" />
     <ViewerOptionsColoringTypeSelector
+      scope="component"
       :data-id="modelId"
       :componentIds="blockComponentIds"
       v-model:coloring_style_key="blockActiveColoring"

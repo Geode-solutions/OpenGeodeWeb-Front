@@ -93,6 +93,286 @@
         "description": "Move the cursor over the model: the point under it stands out. Click the highlight button of the toolbar to stop.",
         "keywords": "hover, identify, inspect, point, vertex, cursor, mouse"
       }
+    },
+    "dataStyle": {
+      "visibility": {
+        "name": "Visibility",
+        "summary": "Shows or hides an object.",
+        "description": "Turn the switch off to hide the object, and on to show it again. Its points and its edges have their own switch, behind their own button.",
+        "keywords": "show, hide, display, invisible, eye, toggle",
+        "model": {
+          "name": "Model visibility",
+          "summary": "Shows or hides a whole model.",
+          "description": "In the Model tab, turn the switch off to hide the whole model with all its components, and on to show it again. The eye in the object tree does the same.",
+          "keywords": "show, hide, display, invisible, eye, everything, whole, brep"
+        },
+        "type": {
+          "name": "Visibility by type",
+          "summary": "Shows or hides all the components of the same type.",
+          "description": "In the tab of a type, such as Blocks or Surfaces, turn the switch off to hide all the components of this type at once, and on to show them again. The other types stay as they are.",
+          "keywords": "show, hide, all, blocks, surfaces, lines, corners, components"
+        },
+        "component": {
+          "name": "Component visibility",
+          "summary": "Shows or hides a single component of a model.",
+          "description": "Right-click a component, such as a block or a surface, then turn the switch off in its tab: it is the only one to hide. Handy to look behind it. To show it again, use its eye in the tree of the model.",
+          "keywords": "show, hide, single, one, block, surface, line, corner, isolate, behind"
+        },
+        "edges": {
+          "name": "Edge visibility",
+          "summary": "Shows or hides the edges of an object.",
+          "description": "Turn the switch on to draw the edges, over the faces of the object, and off to hide them. Their width and their color appear below. On a model, the tabs choose where: the whole model, a type of components or a single one.",
+          "keywords": "show, hide, mesh, wireframe, lines, grid"
+        },
+        "points": {
+          "name": "Point visibility",
+          "summary": "Shows or hides the points of an object.",
+          "description": "Turn the switch on to draw the points of the object, and off to hide them. Their size and their color appear below. On a model, the tabs choose where: the whole model, a type of components or a single one.",
+          "keywords": "show, hide, vertices, nodes, dots, mesh"
+        }
+      },
+      "width": {
+        "name": "Edge width",
+        "summary": "Makes the lines and the edges thicker or thinner.",
+        "description": "Move the slider to the right for thicker lines, to the left for thinner ones. Handy to bring out a curve or the edges of a mesh.",
+        "keywords": "thickness, thick, thin, line, stroke, wireframe, mesh"
+      },
+      "size": {
+        "name": "Point size",
+        "summary": "Makes the points bigger or smaller.",
+        "description": "Move the slider to the right for bigger points, to the left for smaller ones. Handy to spot a few points in a large model.",
+        "keywords": "bigger, smaller, radius, dot, vertex, marker"
+      },
+      "coloring": {
+        "name": "Coloring",
+        "summary": "Colors an object with one color, or by its values.",
+        "description": "Choose how this part of the object is colored: a single color, a random color for each component, a texture, or the values of an attribute with their color scale.",
+        "keywords": "color, paint, attribute, property, texture, color map, random, legend",
+        "constant": {
+          "name": "Constant color",
+          "summary": "Paints everything with one color.",
+          "description": "Choose Constant in the list, then pick a color: the square sets its shade, the first bar its hue and the last one its opacity. You can also type or paste a color code.",
+          "keywords": "single, plain, solid, uniform, one color, picker, hex, rgb"
+        },
+        "random": {
+          "name": "Random colors",
+          "summary": "Gives each component of a model its own color.",
+          "description": "Choose Random in the list to tell the blocks, the surfaces or the lines of a model apart at a glance. The colors have no meaning: use an attribute to show values.",
+          "keywords": "different, distinguish, tell apart, components, blocks, automatic"
+        },
+        "textures": {
+          "name": "Textures",
+          "summary": "Lays an image on a surface.",
+          "description": "Choose Textures in the list, select the texture coordinates of the surface, then load an image with the button on the right. Use + to lay several images on top of each other.",
+          "keywords": "image, picture, photo, map, satellite, drape, png, jpg"
+        },
+        "vertex": {
+          "name": "Vertex attribute",
+          "summary": "Colors by the values stored at the points of the mesh.",
+          "description": "Choose Vertex attribute in the list, then the attribute to show. The colors blend from one point to the next. Use it for values measured at points, such as an elevation.",
+          "keywords": "property, value, point, node, interpolated, smooth, gradient, elevation"
+        },
+        "edge": {
+          "name": "Edge attribute",
+          "summary": "Colors the lines by the values stored on their edges.",
+          "description": "Choose Edge attribute in the list, then the attribute to show. Each edge gets the single color of its value.",
+          "keywords": "property, value, line, segment, curve, well"
+        },
+        "cell": {
+          "name": "Cell attribute",
+          "summary": "Colors a grid by the values stored in its cells.",
+          "description": "Choose Cell attribute in the list, then the attribute to show. Each cell of the grid gets the single color of its value, such as a porosity.",
+          "keywords": "property, value, grid, voxel, porosity, permeability"
+        },
+        "polygon": {
+          "name": "Polygon attribute",
+          "summary": "Colors a surface by the values stored on its polygons.",
+          "description": "Choose Polygon attribute in the list, then the attribute to show. Each face of the surface gets the single color of its value.",
+          "keywords": "property, value, face, triangle, surface, facet"
+        },
+        "polyhedron": {
+          "name": "Polyhedron attribute",
+          "summary": "Colors a solid by the values stored in its polyhedra.",
+          "description": "Choose Polyhedron attribute in the list, then the attribute to show. Each volume of the solid gets the single color of its value. Clip the object to see the values inside.",
+          "keywords": "property, value, volume, tetrahedron, solid, block, cell"
+        },
+        "colorMap": {
+          "name": "Color map",
+          "summary": "Changes the colors that stand for the values of an attribute.",
+          "description": "Once an attribute is shown, click the color bar and choose another color map in the list. Type a few letters to find one by its name.",
+          "keywords": "palette, scale, gradient, legend, rainbow, viridis, colormap, color bar"
+        },
+        "range": {
+          "name": "Color range",
+          "summary": "Sets the values at both ends of the color map.",
+          "description": "Type a minimum and a maximum, then press Enter: the values outside take the color of the closest end. Handy to bring out small differences. The arrows button goes back to the full range.",
+          "keywords": "minimum, maximum, min, max, limits, bounds, scale, contrast, reset"
+        },
+        "noDataColor": {
+          "name": "Color of the elements without value",
+          "summary": "Changes the color of the elements that have no value.",
+          "description": "When some elements have no value for the attribute, this line appears under it. Click the colored rectangle to choose their color, such as a gray that stays in the background.",
+          "keywords": "unmapped, missing, empty, no data, nan, undefined, gray"
+        },
+        "timeStep": {
+          "name": "Time step",
+          "summary": "Shows how an attribute changes over time.",
+          "description": "For an attribute with several time steps, drag the slider to go from one to another: the colors follow.",
+          "keywords": "time, series, animation, evolution, simulation, date, history, step"
+        },
+        "type": {
+          "name": "Coloring by type",
+          "summary": "Colors all the components of the same type.",
+          "description": "In the tab of a type, such as Blocks or Surfaces, choose how to color all the components of this type at once. With an attribute, they share the same color scale, so their values can be compared.",
+          "keywords": "color, paint, all, blocks, surfaces, lines, corners, attribute, compare, scale"
+        },
+        "component": {
+          "name": "Component coloring",
+          "summary": "Colors a single component of a model.",
+          "description": "Right-click a component, such as a block or a surface, then choose how to color it in its tab: the others keep their own color. Handy to make it stand out, or to look at the values of an attribute there only.",
+          "keywords": "color, paint, single, one, block, surface, line, corner, highlight, attribute"
+        }
+      },
+      "opacity": {
+        "name": "Opacity",
+        "summary": "Makes an object more or less transparent.",
+        "description": "Move the slider to the left to see through the object, and back to the right to make it solid again. With a single color, the opacity is the last bar of the color picker.",
+        "keywords": "transparency, transparent, see through, alpha, ghost, inside"
+      }
+    },
+    "viewers": {
+      "one": {
+        "name": "One viewer",
+        "summary": "Goes back to a single 3D view.",
+        "description": "Keeps the first viewer and closes the others. The objects stay in the project: only the views go away.",
+        "keywords": "single, close viewers, full view, layout"
+      },
+      "two": {
+        "name": "Two viewers",
+        "summary": "Shows two 3D views side by side.",
+        "description": "The new viewer starts as a copy of the first one, then has its own camera, colors and visible objects. Handy to compare two attributes of the same model.",
+        "keywords": "side by side, split, compare, duplicate, layout"
+      },
+      "three": {
+        "name": "Three viewers",
+        "summary": "Shows two 3D views at the top and one below.",
+        "description": "Two viewers share the top row and the third one takes the whole width below, such as for an overview under two details. Each one has its own camera and styles.",
+        "keywords": "split, compare, grid, overview, layout"
+      },
+      "four": {
+        "name": "Four viewers",
+        "summary": "Shows four 3D views in a grid.",
+        "description": "Four viewers of the same project in a grid, each with its own camera, colors and visible objects: from the top, the side and the front, for instance.",
+        "keywords": "grid, split, compare, quad, layout"
+      },
+      "sync": {
+        "name": "Sync all the cameras",
+        "summary": "Makes all the viewers move together.",
+        "description": "Turn, move or zoom in one viewer: all the others follow. Click again to give each viewer its own camera back.",
+        "keywords": "synchronize, link, camera, together, follow"
+      },
+      "link": {
+        "name": "Sync two viewers",
+        "summary": "Makes two neighboring viewers move together.",
+        "description": "Click the link between two viewers: their cameras now move together, while the other viewers keep their own. Click again to separate them.",
+        "keywords": "synchronize, link, pair, camera, neighbor"
+      }
+    },
+    "objectTree": {
+      "panel": {
+        "name": "Objects tree",
+        "summary": "Shows or hides the tree of the objects.",
+        "description": "The tree lists the objects of the project by type. Hide it to give its room to the 3D view, and click again to bring it back.",
+        "keywords": "objects, list, hide, show, panel, tree"
+      },
+      "models": {
+        "name": "All the model trees",
+        "summary": "Folds or shows all the model trees at once.",
+        "description": "When several models have their tree open, this button folds them all to free the view, then shows them all again.",
+        "keywords": "fold, collapse, show, models, components, trees"
+      },
+      "search": {
+        "name": "Search the tree",
+        "summary": "Finds an object by its name.",
+        "description": "Type a part of a name: the tree only keeps the rows that match. Clear the text to see all of them again.",
+        "keywords": "find, name, filter, look for, objects"
+      },
+      "sort": {
+        "name": "Sort the tree",
+        "summary": "Sorts the objects by name or by id.",
+        "description": "Switches between the alphabetical order of the names and the order of the ids. It only changes the tree, not the 3D view.",
+        "keywords": "order, alphabetical, name, id, arrange"
+      },
+      "filter": {
+        "name": "Filter the tree",
+        "summary": "Chooses the types shown in the tree.",
+        "description": "Uncheck a type to remove its rows from the tree, and check it to bring them back. The objects stay visible in the 3D view.",
+        "keywords": "types, categories, hide, checkbox, objects"
+      },
+      "fold": {
+        "name": "Fold the tree",
+        "summary": "Folds or unfolds all the groups of the tree.",
+        "description": "Folds every group to only keep the types, or unfolds them to see every object.",
+        "keywords": "collapse, expand, groups, open all, close all"
+      },
+      "focus": {
+        "name": "Focus on an object",
+        "summary": "Moves the camera to an object.",
+        "description": "Click the target on the row of an object: the camera moves to frame it. Useful when an object is small or far from the others.",
+        "keywords": "camera, zoom, target, center, find, locate"
+      },
+      "components": {
+        "name": "Components of a model",
+        "summary": "Opens the tree of the parts of a model.",
+        "description": "Click the magnifying glass on the row of a model to list its blocks, surfaces, lines and corners. You can then hide or color each one.",
+        "keywords": "blocks, surfaces, lines, corners, parts, model"
+      },
+      "physicalProperties": {
+        "name": "Physical properties",
+        "summary": "Opens the physical properties of a model.",
+        "description": "Click the flask on the row of a model to see its properties, such as the porosity, with their value on each component, and to color the model with one of them.",
+        "keywords": "porosity, permeability, values, flask, rock"
+      }
+    },
+    "scene": {
+      "background": {
+        "name": "Background color",
+        "summary": "Changes the color behind the objects.",
+        "description": "Right-click the background of the view, then pick a color: white for a document, dark to bring out light objects.",
+        "keywords": "color, white, black, scene, backdrop"
+      },
+      "font": {
+        "name": "Text font",
+        "summary": "Changes the font of the texts of the view.",
+        "description": "Right-click the background of the view, then choose the font of the texts drawn in it, such as those of the color bar and of the grid scale.",
+        "keywords": "font, arial, courier, times, letters, legend"
+      },
+      "textColor": {
+        "name": "Text color",
+        "summary": "Changes the color of the texts of the view.",
+        "description": "Right-click the background of the view, then pick the color of the texts drawn in it, to keep them readable on your background.",
+        "keywords": "color, letters, legend, readable, contrast"
+      },
+      "orientationWidget": {
+        "name": "Axes or compass",
+        "summary": "Chooses the orientation marker of the view.",
+        "description": "Right-click the background of the view, then choose the marker of the bottom right corner: the X, Y and Z axes, or a compass that shows the north.",
+        "keywords": "axes, xyz, compass, north, orientation, marker"
+      }
+    },
+    "view": {
+      "projectCrs": {
+        "name": "Project CRS",
+        "summary": "Chooses the coordinate system of the project.",
+        "description": "Shows the coordinate reference system of the project. Click it to choose another one, by its name or its EPSG code: the objects are then placed on the map in this system.",
+        "keywords": "crs, epsg, projection, coordinates, map, lambert, wgs84"
+      },
+      "compass": {
+        "name": "Compass",
+        "summary": "Turns the view towards a direction.",
+        "description": "Click the compass to face north, or one of its letters to face this direction. It replaces the axes from the menu opened by a right click on the background.",
+        "keywords": "north, south, east, west, direction, orientation"
+      }
     }
   },
   "featureCard": {
@@ -105,6 +385,7 @@
     "close": "Close the video"
   },
   "viewToolbar": {
-    "highlight": "Highlight what is under the cursor"
+    "highlight": "Highlight what is under the cursor",
+    "viewersLayout": "Choose the number of viewers"
   }
 }

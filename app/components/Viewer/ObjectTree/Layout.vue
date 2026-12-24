@@ -246,25 +246,31 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
     >
       <v-btn
         data-testid="toggleObjectsButton"
-        icon="ph-tree-structure"
+        icon
         variant="text"
         :color="mainView ? 'primary' : undefined"
         class="mb-2"
-        v-tooltip="'Toggle Objects'"
         @click="treeviewStore.toggleView('main')"
-      />
+      >
+        <v-icon icon="ph-tree-structure" />
+        <FeatureTooltip feature="objectTree.panel" location="right" />
+      </v-btn>
       <template v-if="additionalViews.length > 0">
         <div class="activity-bar-separator" />
         <v-btn
           v-if="showAllToggle"
           data-testid="toggleAllModelTreesButton"
-          :icon="shownViews.length > 0 ? 'ph-caret-double-left' : 'ph-caret-double-right'"
+          icon
           variant="text"
           density="comfortable"
           class="model-tree-toggle-all"
-          v-tooltip="shownViews.length > 0 ? 'Collapse all model trees' : 'Show all model trees'"
           @click="treeviewStore.setAllCollapsed(shownViews.length > 0)"
-        />
+        >
+          <v-icon
+            :icon="shownViews.length > 0 ? 'ph-caret-double-left' : 'ph-caret-double-right'"
+          />
+          <FeatureTooltip feature="objectTree.models" location="right" />
+        </v-btn>
         <div
           v-for="view in additionalViews"
           :key="view.id"

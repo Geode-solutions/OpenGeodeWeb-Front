@@ -130,8 +130,13 @@ const blocksPolyhedronAttribute = useComponentsAttributeStyle(viewerId, target, 
 
 <template>
   <div v-show="!activeTab || activeTab === 'type'" data-testid="modelComponentTypeOptions">
-    <VisibilitySwitch data-testid="modelBlocksVisibilitySwitch" v-model="blocksVisibility" />
+    <VisibilitySwitch
+      feature="dataStyle.visibility.type"
+      data-testid="modelBlocksVisibilitySwitch"
+      v-model="blocksVisibility"
+    />
     <ViewerOptionsColoringTypeSelector
+      scope="type"
       :data-id="modelId"
       :componentIds="targetBlockGeodeIds"
       v-model:coloring_style_key="blocksActiveColoring"

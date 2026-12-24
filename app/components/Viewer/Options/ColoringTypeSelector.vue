@@ -26,6 +26,7 @@ import type { RangesPerData } from "@ogw_front/composables/batch_style";
 import type { Texture } from "@ogw_front/types/texture";
 import ViewerOptionsAttributeSelector from "@ogw_front/components/Viewer/Options/AttributeSelector.vue";
 import ViewerOptionsColorPicker from "@ogw_front/components/Viewer/Options/ColorPicker.vue";
+import ViewerOptionsColoringStyleSelector from "@ogw_front/components/Viewer/Options/ColoringStyleSelector.vue";
 import ViewerOptionsOpacitySlider from "@ogw_front/components/Viewer/Options/Sliders/Opacity.vue";
 import ViewerOptionsTexturesSelector from "@ogw_front/components/Viewer/Options/TexturesSelector.vue";
 
@@ -95,6 +96,7 @@ interface Props {
   capabilities?: ColoringCapabilities;
   schemas?: Schemas;
   allowRandom?: boolean;
+  scope?: "type" | "component";
 }
 const {
   dataId,
@@ -102,6 +104,7 @@ const {
   capabilities = {},
   schemas = {},
   allowRandom = false,
+  scope = undefined,
 } = defineProps<Props>();
 
 const {
@@ -220,21 +223,11 @@ watch(
 </script>
 <template>
   <v-divider class="my-2 mx-2" />
-  <v-row justify="center" align="center" no-gutters class="px-2">
-    <v-col cols="auto" class="mr-2">
-      <v-icon size="18" icon="ph-paint-bucket" v-tooltip:left="'Coloring'" />
-    </v-col>
-    <v-col>
-      <v-select
-        data-testid="coloringStyleSelector"
-        v-model="coloringStyleLabel"
-        :items="coloringStyles.labels"
-        label="Select coloring style"
-        density="compact"
-        hide-details
-      />
-    </v-col>
-  </v-row>
+  <ViewerOptionsColoringStyleSelector
+    v-model="coloringStyleLabel"
+    :styles="coloringStyles"
+    :scope="scope"
+  />
   <v-row class="mt-3 px-2" no-gutters>
     <v-col cols="12" class="ps-7 pe-1">
       <template v-if="activeKey === colorDict['value']">

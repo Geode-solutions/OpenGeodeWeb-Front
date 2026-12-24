@@ -25,6 +25,7 @@ import { isImage, isModel } from "@ogw_front/utils/viewer_object_type";
 import CommonTreeView from "@ogw_front/components/Viewer/ObjectTree/Base/CommonTreeView.vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import ObjectTreeControls from "@ogw_front/components/Viewer/ObjectTree/Base/Controls.vue";
 import ObjectTreeItemLabel from "@ogw_front/components/Viewer/ObjectTree/Base/ItemLabel.vue";
@@ -321,14 +322,10 @@ function expandAll(): void {
 
       <template #append="{ item }">
         <template v-if="!isOpenableObjectType(item.geode_object_type) && !item.loading">
-          <v-btn
+          <ViewerObjectTreeBaseFocusButton
             v-if="item.viewer_object_type"
             data-testid="focusObjectButton"
-            icon="ph-target"
-            size="medium"
-            variant="text"
-            v-tooltip="'Focus camera on object'"
-            @click.stop="hybridViewerStore.focusCameraOnObject(item.id as string)"
+            @focus="hybridViewerStore.focusCameraOnObject(item.id as string)"
           />
           <v-btn
             v-if="isModel(item as unknown as GlobalObjectsTreeItem)"
@@ -339,11 +336,6 @@ function expandAll(): void {
             class="ml-2"
             :variant="treeviewStore.viewColor(item.id as string) ? 'tonal' : 'text'"
             :color="treeviewStore.viewColor(item.id as string)"
-            v-tooltip="
-              treeviewStore.viewColor(item.id as string)
-                ? 'Close model\'s mesh components'
-                : 'Model\'s mesh components'
-            "
             @click.stop="
               treeviewStore.displayAdditionalTree(
                 item.id as string,
@@ -353,6 +345,7 @@ function expandAll(): void {
             "
           >
             <v-icon size="18">ph-magnifying-glass-plus</v-icon>
+            <FeatureTooltip feature="objectTree.components" location="top" />
           </v-btn>
           <!-- Keyed: the virtual scroll reuses the rows for other data -->
           <ViewerObjectTreeBasePhysicalPropertiesButton

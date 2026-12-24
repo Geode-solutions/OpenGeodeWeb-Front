@@ -1,6 +1,7 @@
 // Third party imports
 import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import type { AttributeRange } from "@ogw_front/types/attribute";
+import type { ColoringScope } from "@ogw_front/utils/data_style_features";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
@@ -15,7 +16,10 @@ const OPACITY = 0.5;
 const COLOR = { red: 255, green: 0, blue: 0, alpha: OPACITY };
 const RANGE: AttributeRange = [0, 1];
 
-async function mountColoringTypeSelector(coloringStyleKey: string): Promise<VueWrapper> {
+async function mountColoringTypeSelector(
+  coloringStyleKey: string,
+  scope?: ColoringScope,
+): Promise<VueWrapper> {
   const wrapper = await mountSuspended(ColoringTypeSelector, {
     global: {
       plugins: [vuetify],
@@ -27,6 +31,7 @@ async function mountColoringTypeSelector(coloringStyleKey: string): Promise<VueW
     },
     props: {
       dataId: ID,
+      scope,
       coloring_style_key: coloringStyleKey,
       color: COLOR,
       opacity: OPACITY,

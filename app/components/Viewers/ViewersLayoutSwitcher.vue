@@ -1,10 +1,20 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from "vue";
+import type { FeatureId } from "@ogw_front/types/features";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
+import InfoTooltip from "@ogw_front/components/InfoTooltip.vue";
+import { LAYOUT_FEATURES } from "@ogw_front/utils/viewer_features";
 import { MAX_VIEWERS } from "@ogw_internal/stores/viewers/types";
+import { featureGroup } from "@ogw_front/utils/feature_ids";
 import { onClickOutside } from "@vueuse/core";
+import { useFeaturesStore } from "@ogw_front/stores/features";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
+const VIEWERS_GROUP = "viewers";
+
 const viewersStore = useViewersStore();
+const featuresStore = useFeaturesStore();
+const { t: translate } = useNuxtApp().$i18n;
 
 // One button per layout, unfolded in a row: its cells sketch the grid of ViewersLayout
 const LAYOUTS = Array.from({ length: MAX_VIEWERS }, (_unused, index) => index + 1);
@@ -20,9 +30,20 @@ onClickOutside(dial, () => {
 });
 const synced = computed(() => viewersStore.everyViewerSynced);
 
-function tooltipOf(layout: number): string {
-  return layout === 1 ? "One viewer" : `${layout} viewers side by side`;
+function featureOf(layout: number): FeatureId {
+  return LAYOUT_FEATURES[layout - 1] ?? "";
 }
+
+// What is behind the current layout: the other ones, and the way to the sync of the viewers while it is searched with a
+// Single viewer, without its buttons yet
+const openedFeatures = computed(() => {
+  const { highlighted = "" } = featuresStore;
+  const layouts = otherLayouts.value.map((layout) => featureOf(layout));
+  if (hasOtherViewers.value || featureGroup(highlighted) !== VIEWERS_GROUP) {
+    return layouts;
+  }
+  return [...layouts, highlighted];
+});
 
 async function select(layout: number): Promise<void> {
   open.value = false;
@@ -46,27 +67,24 @@ async function select(layout: number): Promise<void> {
           <v-btn
             v-for="layout in otherLayouts"
             :key="layout"
-            v-tooltip:bottom="tooltipOf(layout)"
             icon
             size="small"
             variant="text"
-            :aria-label="tooltipOf(layout)"
             :data-testid="`viewersLayout_${layout}`"
             @click="select(layout)"
           >
             <span class="viewers-layout-glyph" :class="`viewers-layout-glyph-${layout}`">
               <span v-for="cell in layout" :key="cell" />
             </span>
+            <FeatureTooltip :feature="featureOf(layout)" location="bottom" />
           </v-btn>
         </div>
       </v-expand-x-transition>
       <v-btn
-        v-tooltip:bottom="{ text: 'Viewers layout', disabled: open }"
         icon
         size="small"
         :variant="open ? 'tonal' : 'text'"
         :color="open ? 'primary' : undefined"
-        aria-label="Viewers layout"
         :aria-expanded="open"
         data-testid="viewersLayoutCurrent"
         @click="open = !open"
@@ -74,24 +92,28 @@ async function select(layout: number): Promise<void> {
         <span class="viewers-layout-glyph" :class="`viewers-layout-glyph-${count}`">
           <span v-for="cell in count" :key="cell" />
         </span>
+        <InfoTooltip
+          :text="translate('viewToolbar.viewersLayout')"
+          :opens="VIEWERS_GROUP"
+          :features="openedFeatures"
+          location="bottom"
+          :disabled="open"
+        />
       </v-btn>
     </div>
     <v-expand-x-transition>
       <v-btn
         v-if="hasOtherViewers"
-        v-tooltip:bottom="
-          synced ? 'Cameras synced: click to unsync' : 'Sync the cameras of every viewer'
-        "
         icon
         size="small"
         variant="text"
         :class="{ 'viewers-sync-on': synced }"
         :aria-pressed="synced"
-        :aria-label="synced ? 'Unsync the cameras' : 'Sync the cameras'"
         data-testid="viewersSyncSwitch"
         @click="viewersStore.syncEveryCamera(!synced)"
       >
         <v-icon :icon="synced ? 'ph-link-simple' : 'ph-link-simple-break'" size="20" />
+        <FeatureTooltip feature="viewers.sync" location="bottom" />
       </v-btn>
     </v-expand-x-transition>
   </div>

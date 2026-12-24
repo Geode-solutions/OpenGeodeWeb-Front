@@ -163,8 +163,9 @@ const { capabilities, schemas: attributeSchemas } = MODEL_VERTEX_COLORING;
 
 <template>
   <div v-show="!activeTab || activeTab === 'component'" data-testid="modelComponentOptions">
-    <VisibilitySwitch v-model="cornerVisibility" />
+    <VisibilitySwitch feature="dataStyle.visibility.component" v-model="cornerVisibility" />
     <ViewerOptionsColoringTypeSelector
+      scope="component"
       :data-id="modelId"
       v-if="cornerComponentIds"
       :componentIds="cornerComponentIds"
