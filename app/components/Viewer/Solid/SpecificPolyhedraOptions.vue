@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { MenuItemIndex, Tooltip } from "@ogw_front/types/ui";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import { FILL_SETTINGS } from "@ogw_front/utils/data_style_features";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import SolidPolyhedra from "@ogw_front/assets/viewer_svgs/solid_polyhedra.svg";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
@@ -41,6 +42,7 @@ const visibility = computed<Visibility>({
     :viewer-id="viewerId"
     :index="index"
     :tooltip="tooltip"
+    :settings="FILL_SETTINGS"
     :btnImage="SolidPolyhedra"
   >
     <template #options>

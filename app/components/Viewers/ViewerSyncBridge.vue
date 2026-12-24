@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { type ViewerId, useViewersStore } from "@ogw_front/stores/viewers";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import { computed } from "vue";
 import { isDirectlyLinked } from "@ogw_internal/stores/viewers/links";
 
@@ -23,7 +24,7 @@ const style = computed((): Record<string, string> => {
   }
   return { "--ogw-sync-color": color };
 });
-const tooltip = computed(() =>
+const action = computed(() =>
   isSynced.value
     ? `Stop syncing ${names.value[0]} and ${names.value[1]}`
     : `Sync the cameras of ${names.value[0]} and ${names.value[1]}`,
@@ -32,18 +33,18 @@ const tooltip = computed(() =>
 
 <template>
   <button
-    v-tooltip="tooltip"
     type="button"
     class="viewer-sync-bridge"
     :class="{ 'viewer-sync-bridge-on': isSynced }"
     :style="style"
     :aria-pressed="isSynced"
-    :aria-label="tooltip"
+    :aria-label="action"
     data-testid="viewerSyncBridge"
     @pointerdown.stop
     @click="viewersStore.toggleSync(viewerIds[0], viewerIds[1])"
   >
     <v-icon :icon="isSynced ? 'ph-link-simple' : 'ph-link-simple-break'" size="16" />
+    <FeatureTooltip feature="viewers.link" :detail="action" />
   </button>
 </template>
 

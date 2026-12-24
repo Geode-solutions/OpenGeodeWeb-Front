@@ -9,6 +9,7 @@ import {
 } from "@ogw_front/utils/orientation_compass";
 import type { Angle } from "@ogw_front/types/geometry";
 import type { CameraOptions } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import type { Pixels } from "@ogw_front/types/ui";
 import { VIEWER_ORIENTATION_COLORS } from "@geode/style";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
@@ -89,7 +90,6 @@ function face(targetHeading: Angle): void {
     type="button"
     class="orientation-compass"
     data-testid="orientationCompass"
-    title="Face north"
     aria-label="Compass: face north"
     @click="face(NORTH)"
   >
@@ -116,10 +116,10 @@ function face(targetHeading: Angle): void {
         v-for="letter in letters"
         :key="letter.label"
         class="letter-target"
+        :aria-label="`Face ${letter.name}`"
         :data-testid="`orientationCompass-${letter.label}`"
         @click.stop="face(letter.angle)"
       >
-        <title>Face {{ letter.name }}</title>
         <circle class="letter-hit" :cx="letter.x" :cy="letter.y" :r="LETTER_HIT_RADIUS" />
         <text class="letter" :class="{ north: letter.angle === NORTH }" :x="letter.x" :y="letter.y">
           {{ letter.label }}
@@ -127,6 +127,7 @@ function face(targetHeading: Angle): void {
       </g>
       <circle class="hub" :r="HUB_RADIUS" />
     </svg>
+    <FeatureTooltip feature="view.compass" />
   </button>
 </template>
 

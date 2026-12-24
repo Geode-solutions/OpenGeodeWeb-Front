@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { EdgeWidth, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import { EDGES_SETTINGS } from "@ogw_front/utils/data_style_features";
 import EdgedCurveEdges from "@ogw_front/assets/viewer_svgs/edged_curve_edges.svg";
 import type { MenuItemIndex } from "@ogw_front/types/ui";
 import type { MeshId } from "@ogw_front/types/identifiers";
@@ -51,9 +52,14 @@ const width = computed<EdgeWidth>({
     :index="index"
     :btnImage="EdgedCurveEdges"
     tooltip="Edges options"
+    :settings="EDGES_SETTINGS"
   >
     <template #options>
-      <ViewerOptionsVisibilitySwitch data-testid="meshEdgesVisibilitySwitch" v-model="visibility" />
+      <ViewerOptionsVisibilitySwitch
+        feature="dataStyle.visibility.edges"
+        data-testid="meshEdgesVisibilitySwitch"
+        v-model="visibility"
+      />
       <template v-if="visibility">
         <v-divider class="my-2" />
         <ViewerOptionsWidthSlider data-testid="meshEdgesWidthSlider" v-model="width" />

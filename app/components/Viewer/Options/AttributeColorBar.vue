@@ -6,6 +6,7 @@ import type {
 import type { AttributeColorMap } from "@ogw_front/types/attribute";
 import AttributeRangeSelector from "./AttributeRangeSelector.vue";
 import ColorMapPicker from "./ColorMapPicker.vue";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 
 interface Emits {
   reset: [];
@@ -29,13 +30,14 @@ const colorMap = defineModel<AttributeColorMap>("colorMap");
       :min="minimum ?? 0"
       :max="maximum ?? 0"
     />
-    <AttributeRangeSelector
-      v-if="!hideRange"
-      v-model:minimum="minimum"
-      v-model:maximum="maximum"
-      class="mt-2"
-      @reset="emit('reset')"
-    />
+    <div v-if="!hideRange" class="position-relative rounded mt-2">
+      <AttributeRangeSelector
+        v-model:minimum="minimum"
+        v-model:maximum="maximum"
+        @reset="emit('reset')"
+      />
+      <FeatureTooltip feature="dataStyle.coloring.range" />
+    </div>
   </div>
 </template>
 

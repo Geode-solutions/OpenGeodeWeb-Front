@@ -5,8 +5,10 @@ import {
   panelOptions,
   rulerOption,
 } from "@ogw_front/composables/view_toolbar_tool_options";
+import type { Title } from "@ogw_front/types/ui";
 import type { ViewToolbarTools } from "@ogw_front/composables/view_toolbar_tools";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { toolbarFeature } from "@ogw_front/utils/view_toolbar_features";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 type HybridViewerStore = ReturnType<typeof useHybridViewerStore>;
@@ -18,16 +20,14 @@ function pickingOptions(
   return [
     {
       testId: "resetCameraButton",
-      tooltip: "Reset camera",
-      icon: "ph-cube-focus",
+      ...toolbarFeature("viewerTools.resetCamera"),
       action: (): void => {
         hybridViewerStore.resetCamera();
       },
     },
     {
       testId: "centerOnClickButton",
-      tooltip: "Center on click",
-      icon: "ph-crosshair-simple",
+      ...toolbarFeature("viewerTools.centerOnClick"),
       color: hybridViewerStore.is_picking ? "primary" : undefined,
       action: (): void => {
         tools.toggleTool(tools.is_picking);
@@ -35,8 +35,7 @@ function pickingOptions(
     },
     {
       testId: "zoomToBoxButton",
-      tooltip: "Zoom to box",
-      icon: "ph-magnifying-glass-plus",
+      ...toolbarFeature("viewerTools.zoomToBox"),
       color: hybridViewerStore.is_zoom_box_active ? "primary" : undefined,
       action: (): void => {
         tools.toggleTool(tools.is_zoom_box_active);
@@ -45,29 +44,35 @@ function pickingOptions(
   ];
 }
 
+// Its button only opens the choice between the cells and the points
 function hoverHighlightOption(
   hybridViewerStore: HybridViewerStore,
   tools: ViewToolbarTools,
+  title: Title,
 ): CameraOptionAction {
+  const highlighted = hybridViewerStore.is_hover_highlight
+    ? hybridViewerStore.hover_highlight_field_type
+    : undefined;
   return {
     testId: "highlightOnHoverButton",
-    tooltip: "Highlight on hover",
     icon: "ph-cursor-click",
-    color: hybridViewerStore.is_hover_highlight ? "primary" : undefined,
-    action: hybridViewerStore.is_hover_highlight ? tools.stopHoverHighlight : undefined,
+    title,
+    opens: "highlight",
+    color: highlighted ? "primary" : undefined,
+    action: highlighted ? tools.stopHoverHighlight : undefined,
     menu: [
       {
-        title: "Cells",
         testId: "highlightOnHoverCellsButton",
-        icon: "ph-selection-all",
+        ...toolbarFeature("highlight.cells"),
+        color: highlighted === "CELL" ? "primary" : undefined,
         action: (): void => {
           tools.toggleHoverHighlight("CELL");
         },
       },
       {
-        title: "Points",
         testId: "highlightOnHoverPointsButton",
-        icon: "ph-selection",
+        ...toolbarFeature("highlight.points"),
+        color: highlighted === "POINT" ? "primary" : undefined,
         action: (): void => {
           tools.toggleHoverHighlight("POINT");
         },
@@ -79,8 +84,7 @@ function hoverHighlightOption(
 function gridScaleOption(hybridViewerStore: HybridViewerStore): CameraOptionAction {
   return {
     testId: "gridScaleButton",
-    tooltip: "Toggle grid scale",
-    icon: "ph-grid-four",
+    ...toolbarFeature("viewerTools.gridScale"),
     color: hybridViewerStore.gridScale ? "primary" : undefined,
     action: (): void => {
       void hybridViewerStore.setGridScale(!hybridViewerStore.gridScale);
@@ -94,10 +98,11 @@ function useViewToolbarOptions(
   tools: ViewToolbarTools,
 ): ComputedRef<CameraOptionAction[]> {
   const hybridViewerStore = useHybridViewerStore(viewerId);
+  const { $i18n } = useNuxtApp();
 
   return computed<CameraOptionAction[]>(() => [
     ...pickingOptions(hybridViewerStore, tools),
-    hoverHighlightOption(hybridViewerStore, tools),
+    hoverHighlightOption(hybridViewerStore, tools, $i18n.t("viewToolbar.highlight")),
     ...panelOptions(tools),
     gridScaleOption(hybridViewerStore),
     ...controlOptions(tools),

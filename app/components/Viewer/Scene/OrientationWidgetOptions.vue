@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { MenuItemIndex } from "@ogw_front/types/ui";
+import { ORIENTATION_WIDGET_SETTINGS } from "@ogw_front/utils/viewer_features";
+import SettingRow from "@ogw_front/components/Viewer/Options/SettingRow.vue";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { ViewerOrientationWidget } from "@ogw_internal/stores/data_style/remote/types";
@@ -30,19 +32,22 @@ const orientationWidget = computed<ViewerOrientationWidget>({
     :viewer-id="viewerId"
     :index="index"
     tooltip="Orientation widget"
+    :settings="ORIENTATION_WIDGET_SETTINGS"
     btnIcon="ph-compass"
   >
     <template #options>
-      <v-btn-toggle
-        v-model="orientationWidget"
-        data-testid="sceneOrientationWidgetToggle"
-        mandatory
-        density="compact"
-        divided
-      >
-        <v-btn value="axes" data-testid="sceneOrientationWidgetAxes">Axes</v-btn>
-        <v-btn value="compass" data-testid="sceneOrientationWidgetCompass">Compass</v-btn>
-      </v-btn-toggle>
+      <SettingRow feature="scene.orientationWidget">
+        <v-btn-toggle
+          v-model="orientationWidget"
+          data-testid="sceneOrientationWidgetToggle"
+          mandatory
+          density="compact"
+          divided
+        >
+          <v-btn value="axes" data-testid="sceneOrientationWidgetAxes">Axes</v-btn>
+          <v-btn value="compass" data-testid="sceneOrientationWidgetCompass">Compass</v-btn>
+        </v-btn-toggle>
+      </SettingRow>
     </template>
   </ViewerContextMenuItem>
 </template>

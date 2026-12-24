@@ -130,8 +130,13 @@ const surfacesPolygonAttribute = useComponentsAttributeStyle(viewerId, target, {
 
 <template>
   <div v-show="!activeTab || activeTab === 'type'" data-testid="modelComponentTypeOptions">
-    <VisibilitySwitch data-testid="modelSurfacesVisibilitySwitch" v-model="surfacesVisibility" />
+    <VisibilitySwitch
+      feature="dataStyle.visibility.type"
+      data-testid="modelSurfacesVisibilitySwitch"
+      v-model="surfacesVisibility"
+    />
     <ViewerOptionsColoringTypeSelector
+      scope="type"
       :data-id="modelId"
       :componentIds="targetSurfaceIds"
       v-model:coloring_style_key="surfacesActiveColoring"

@@ -2,6 +2,7 @@
 import type { EdgeWidth, Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ImageSource, MenuItemIndex, Tooltip } from "@ogw_front/types/ui";
 import type { ColoringCapabilities } from "@ogw_front/types/props/viewer/options";
+import { EDGES_SETTINGS } from "@ogw_front/utils/data_style_features";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import ViewerGenericMeshEdgesColoring from "@ogw_front/components/Viewer/Generic/Mesh/EdgesColoring.vue";
@@ -59,12 +60,14 @@ const width = computed<EdgeWidth>({
     :viewer-id="viewerId"
     :index="index"
     :tooltip="tooltip"
+    :settings="EDGES_SETTINGS"
     :btnImage="btnImage"
   >
     <template #options>
       <v-row>
         <v-col>
           <ViewerOptionsVisibilitySwitch
+            feature="dataStyle.visibility.edges"
             data-testid="meshEdgesVisibilitySwitch"
             v-model="visibility"
           />

@@ -11,6 +11,7 @@ import {
 import type { AttributeColorMap } from "@ogw_front/types/attribute";
 import ColorMapList from "./ColorMapList.vue";
 import type { ColorMapPreset } from "@ogw_front/types/props/viewer/options";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 
 interface Props {
@@ -65,6 +66,7 @@ watch(
           {{ selectedPresetName }}
         </span>
         <canvas ref="lutCanvas" width="200" height="18" class="w-100 rounded-xs border-thin" />
+        <FeatureTooltip feature="dataStyle.coloring.colorMap" />
       </GlassCard>
     </template>
 

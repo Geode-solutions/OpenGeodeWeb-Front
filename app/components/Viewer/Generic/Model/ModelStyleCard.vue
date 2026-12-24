@@ -2,6 +2,7 @@
 import BlocksOptions from "./BlocksOptions.vue";
 import CornersOptions from "./CornersOptions.vue";
 import LinesOptions from "./LinesOptions.vue";
+import { MODEL_TAB_SETTINGS } from "@ogw_front/utils/data_style_features";
 import ModelCardTabs from "./ModelCardTabs.vue";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import SurfacesOptions from "./SurfacesOptions.vue";
@@ -37,14 +38,19 @@ const {
 
 <template>
   <v-sheet class="model-style-card" color="transparent">
-    <ModelCardTabs v-model="activeTab" :tabs="tabs" />
+    <ModelCardTabs v-model="activeTab" :tabs="tabs" :features="MODEL_TAB_SETTINGS" />
 
     <div v-show="activeTab === 'model'">
-      <VisibilitySwitch data-testid="modelStyleVisibilitySwitch" v-model="modelVisibility" />
+      <VisibilitySwitch
+        feature="dataStyle.visibility.model"
+        data-testid="modelStyleVisibilitySwitch"
+        v-model="modelVisibility"
+      />
     </div>
 
     <div v-if="!componentType && !componentId" v-show="activeTab === 'components'">
       <VisibilitySwitch
+        feature="dataStyle.visibility.model"
         data-testid="modelComponentsVisibilitySwitch"
         v-model="modelComponentsVisibility"
       />

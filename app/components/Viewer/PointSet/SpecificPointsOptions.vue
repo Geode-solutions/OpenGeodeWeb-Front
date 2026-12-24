@@ -9,6 +9,7 @@ import type { AttributeColorMap } from "@ogw_front/types/attribute";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { MenuItemIndex } from "@ogw_front/types/ui";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import { POINTS_SETTINGS } from "@ogw_front/utils/data_style_features";
 import PointSetPoints from "@ogw_front/assets/viewer_svgs/point_set_points.svg";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
@@ -168,9 +169,11 @@ async function setVertexAttributeRangesPerData(ranges: RangesPerData): Promise<v
     :index="index"
     :btnImage="PointSetPoints"
     tooltip="Points options"
+    :settings="POINTS_SETTINGS"
   >
     <template #options>
       <ViewerOptionsVisibilitySwitch
+        feature="dataStyle.visibility.points"
         data-testid="meshPointsVisibilitySwitch"
         v-model="visibility"
       />

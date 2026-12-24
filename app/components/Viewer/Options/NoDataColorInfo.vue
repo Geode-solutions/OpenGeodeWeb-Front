@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CssColor } from "@ogw_front/types/ui";
 import { DEFAULT_NO_DATA_COLOR } from "@ogw_front/utils/default_styles/constants";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import ViewerOptionsColorPicker from "@ogw_front/components/Viewer/Options/ColorPicker.vue";
 
 const attributeNoDataColor = defineModel<typeof DEFAULT_NO_DATA_COLOR>();
@@ -13,7 +14,7 @@ const cssNoDataColor = computed<CssColor>(() => {
 
 <template>
   <div
-    class="text-caption text-high-emphasis mt-1 d-flex align-center ga-1"
+    class="position-relative rounded text-caption text-high-emphasis mt-1 d-flex align-center ga-1"
     data-testid="noDataInfo"
   >
     <v-icon icon="ph-info" size="14" color="info" />
@@ -25,7 +26,7 @@ const cssNoDataColor = computed<CssColor>(() => {
           type="button"
           class="color-picker-rect-btn ml-1"
           :style="{ backgroundColor: cssNoDataColor }"
-          v-tooltip="'Change unmapped elements color'"
+          aria-label="Change unmapped elements color"
           data-testid="noDataColorBtn"
         />
       </template>
@@ -33,6 +34,7 @@ const cssNoDataColor = computed<CssColor>(() => {
         <ViewerOptionsColorPicker v-model="attributeNoDataColor" disabled-alpha />
       </v-card>
     </v-menu>
+    <FeatureTooltip feature="dataStyle.coloring.noDataColor" />
   </div>
 </template>
 

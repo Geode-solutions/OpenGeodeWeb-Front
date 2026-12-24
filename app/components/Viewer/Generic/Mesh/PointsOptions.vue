@@ -20,6 +20,7 @@ import {
   useBatchStyle,
 } from "@ogw_front/composables/batch_style";
 import type { MeshId } from "@ogw_front/types/identifiers";
+import { POINTS_SETTINGS } from "@ogw_front/utils/data_style_features";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
@@ -174,12 +175,14 @@ async function setVertexAttributeRangesPerData(ranges: RangesPerData): Promise<v
     :viewer-id="viewerId"
     :index="index"
     :tooltip="tooltip"
+    :settings="POINTS_SETTINGS"
     :btnImage="btnImage"
   >
     <template #options>
       <v-row class="pa-1">
         <v-col>
           <ViewerOptionsVisibilitySwitch
+            feature="dataStyle.visibility.points"
             data-testid="meshPointsVisibilitySwitch"
             v-model="visibility"
           />

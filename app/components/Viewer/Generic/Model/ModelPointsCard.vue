@@ -110,7 +110,11 @@ const { tabs, activeTab } = useModelTabs({
     <ModelCardTabs v-model="activeTab" :tabs="tabs" />
 
     <div v-show="activeTab === 'model'">
-      <VisibilitySwitch data-testid="modelPointsVisibilitySwitch" v-model="modelPointsVisibility" />
+      <VisibilitySwitch
+        feature="dataStyle.visibility.points"
+        data-testid="modelPointsVisibilitySwitch"
+        v-model="modelPointsVisibility"
+      />
     </div>
 
     <div

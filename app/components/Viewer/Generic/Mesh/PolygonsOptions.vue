@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ImageSource, MenuItemIndex, Tooltip } from "@ogw_front/types/ui";
 import type { ColoringCapabilities } from "@ogw_front/types/props/viewer/options";
+import { FILL_SETTINGS } from "@ogw_front/utils/data_style_features";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import ViewerGenericMeshPolygonsColoring from "@ogw_front/components/Viewer/Generic/Mesh/PolygonsColoring.vue";
@@ -49,6 +50,7 @@ const visibility = computed<Visibility>({
     :viewer-id="viewerId"
     :index="index"
     :tooltip="tooltip"
+    :settings="FILL_SETTINGS"
     :btnImage="btnImage"
   >
     <template #options>

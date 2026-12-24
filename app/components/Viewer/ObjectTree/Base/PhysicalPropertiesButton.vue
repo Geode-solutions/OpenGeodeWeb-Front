@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CssColor, Title } from "@ogw_front/types/ui";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { ModelId } from "@ogw_front/types/identifiers";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
@@ -37,11 +38,11 @@ const treeColor = computed<CssColor | undefined>(() =>
     class="ml-2"
     :variant="treeColor ? 'tonal' : 'text'"
     :color="treeColor"
-    v-tooltip="treeColor ? 'Close model\'s physical properties' : 'Model\'s physical properties'"
     @click.stop="
       treeviewStore.displayPhysicalPropertiesTree(modelId, model.title, model.geode_object_type)
     "
   >
     <v-icon size="18">ph-flask</v-icon>
+    <FeatureTooltip feature="objectTree.physicalProperties" location="top" />
   </v-btn>
 </template>
