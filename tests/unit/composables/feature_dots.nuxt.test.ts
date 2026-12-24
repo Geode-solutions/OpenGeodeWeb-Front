@@ -1,9 +1,3 @@
-import {
-  CURRENT_VERSION,
-  NEW_FEATURE,
-  OLD_FEATURE,
-  updatedFeaturesStore,
-} from "@ogw_tests/unit/helpers/features";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { nextTick, ref } from "vue";
 import type { Feature } from "@ogw_front/types/features";
@@ -12,15 +6,21 @@ import { useFeatureDots } from "@ogw_front/composables/feature_dots";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-const PANEL_FEATURE: Feature = { id: "create" };
-const TOOL: Feature = { id: "tool", parent: "create", since: "1.1.0" };
+const RULER: Feature = { id: "viewerTools.ruler" };
+const CURVE: Feature = { id: "create.curve" };
+const POINT: Feature = { id: "create.point" };
+const FEATURES = [RULER, CURVE, POINT];
+const STORAGE_KEY = "ogw-features";
 
-// The app launched again on the same machine: the settings are written at the next tick
-async function relaunch(features: Feature[]): Promise<ReturnType<typeof useFeatureDots>> {
+// The app launched on the same machine: the settings are written at the next tick
+async function launch(features = FEATURES): Promise<ReturnType<typeof useFeatureDots>> {
   await nextTick();
-  const dots = useFeatureDots(ref(features));
-  dots.setAppVersion(CURRENT_VERSION);
-  return dots;
+  return useFeatureDots(ref(features));
+}
+
+async function stored(): Promise<string | null> {
+  await nextTick();
+  return localStorage.getItem(STORAGE_KEY);
 }
 
 describe("feature dots", () => {
@@ -29,77 +29,96 @@ describe("feature dots", () => {
     setupActivePinia();
   });
 
-  test("nothing is new on a first launch", async () => {
-    const dots = await relaunch([NEW_FEATURE]);
+  test("everything is new on a first launch", async () => {
+    const dots = await launch();
 
-    expect(dots.isNew(NEW_FEATURE)).toBe(false);
-
-    const relaunched = await relaunch([NEW_FEATURE]);
-
-    expect(relaunched.isNew(NEW_FEATURE)).toBe(false);
+    expect(FEATURES.every(({ id }) => dots.isNew(id))).toBe(true);
+    expect(FEATURES.every(({ id }) => dots.hasDot(id))).toBe(true);
   });
 
-  test("the features added since the last opened version are new", async () => {
-    updatedFeaturesStore([]);
-    const dots = await relaunch([NEW_FEATURE, OLD_FEATURE]);
+  test("a viewed feature is recorded by group and loses its dot for good", async () => {
+    const dots = await launch();
 
-    expect(dots.hasDot(NEW_FEATURE.id)).toBe(true);
-    expect(dots.hasDot(OLD_FEATURE.id)).toBe(false);
+    dots.markViewed(RULER.id);
+
+    expect(dots.hasDot(RULER.id)).toBe(false);
+    expect(dots.hasDot(CURVE.id)).toBe(true);
+    // Its card still says that it is new, until the next launch
+    expect(dots.isNew(RULER.id)).toBe(true);
+    await expect(stored()).resolves.toBe(
+      '{"dots":"viewed","viewed":{"viewerTools":{"ruler":true}}}',
+    );
   });
 
-  test("a version that cannot be compared has nothing new", async () => {
-    const dots = await relaunch([NEW_FEATURE]);
-    dots.setAppVersion("latest");
-    dots.setAppVersion("next");
+  test("the features viewed before this launch are not new", async () => {
+    const dots = await launch();
+    dots.markViewed(RULER.id);
 
-    expect(dots.isNew(NEW_FEATURE)).toBe(false);
+    const relaunched = await launch();
+
+    expect(relaunched.isNew(RULER.id)).toBe(false);
+    expect(relaunched.hasDot(CURVE.id)).toBe(true);
   });
 
-  test("a viewed feature loses its dot, and does not get it back at the next launch", async () => {
-    updatedFeaturesStore([]);
-    const dots = await relaunch([NEW_FEATURE]);
+  test("until the next launch: the dots stay, viewed or not, and are gone at the next launch", async () => {
+    const dots = await launch();
+    dots.setDotMode("nextLaunch");
+    dots.markViewed(RULER.id);
 
-    dots.markViewed(NEW_FEATURE.id);
+    expect(dots.hasDot(RULER.id)).toBe(true);
+    expect(dots.hasDot(CURVE.id)).toBe(true);
 
-    expect(dots.hasDot(NEW_FEATURE.id)).toBe(false);
-    expect(dots.isNew(NEW_FEATURE)).toBe(true);
+    const relaunched = await launch();
 
-    const relaunched = await relaunch([NEW_FEATURE]);
-
-    expect(relaunched.hasDot(NEW_FEATURE.id)).toBe(false);
+    expect(FEATURES.some(({ id }) => relaunched.hasDot(id))).toBe(false);
   });
 
-  test("the dots can stay until the next launch", async () => {
-    updatedFeaturesStore([]);
-    const dots = await relaunch([NEW_FEATURE]);
-    dots.dotMode.value = "nextLaunch";
+  test("trying a mode does not take away the dots of the features not viewed yet", async () => {
+    const dots = await launch();
+    dots.setDotMode("nextLaunch");
+    await nextTick();
+    dots.setDotMode("viewed");
 
-    dots.markViewed(NEW_FEATURE.id);
-
-    expect(dots.hasDot(NEW_FEATURE.id)).toBe(true);
-
-    const relaunched = await relaunch([NEW_FEATURE]);
-
-    expect(relaunched.hasDot(NEW_FEATURE.id)).toBe(false);
+    expect(dots.hasDot(CURVE.id)).toBe(true);
   });
 
-  test("the dots can be turned off", async () => {
-    updatedFeaturesStore([]);
-    const dots = await relaunch([NEW_FEATURE]);
+  test("turned off: no dot, and nothing is recorded", async () => {
+    const dots = await launch();
+    dots.setDotMode("off");
 
-    dots.dotMode.value = "off";
+    dots.markViewed(RULER.id);
 
-    expect(dots.hasDot(NEW_FEATURE.id)).toBe(false);
+    expect(dots.hasDot(RULER.id)).toBe(false);
+    expect(dots.isNew(RULER.id)).toBe(false);
+    await expect(stored()).resolves.toBe('{"dots":"off","viewed":{}}');
   });
 
-  test("a new tool also marks the button that opens its panel", async () => {
-    updatedFeaturesStore([]);
-    const dots = await relaunch([PANEL_FEATURE, TOOL]);
+  test("the button that opens a group has a dot while one of its features has one", async () => {
+    const dots = await launch();
 
-    expect(dots.hasDot(PANEL_FEATURE.id)).toBe(true);
+    dots.markViewed(CURVE.id);
 
-    dots.markViewed(TOOL.id);
+    expect(dots.hasDot("create")).toBe(true);
 
-    expect(dots.hasDot(PANEL_FEATURE.id)).toBe(false);
+    dots.markViewed(POINT.id);
+
+    expect(dots.hasDot("create")).toBe(false);
+    expect(dots.hasDot("viewerTools")).toBe(true);
+  });
+
+  test("a button repeated on every row has no dot, and gives none to its group", async () => {
+    const dots = await launch([{ id: "objectTree.focus", repeated: true }]);
+
+    expect(dots.isNew("objectTree.focus")).toBe(true);
+    expect(dots.hasDot("objectTree.focus")).toBe(false);
+    expect(dots.hasDot("objectTree")).toBe(false);
+  });
+
+  test("a feature the app does not have is not recorded", async () => {
+    const dots = await launch([RULER]);
+
+    dots.markViewed(CURVE.id);
+
+    await expect(stored()).resolves.not.toContain("curve");
   });
 });

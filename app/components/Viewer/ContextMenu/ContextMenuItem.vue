@@ -1,13 +1,15 @@
 <script setup lang="ts">
+import type { FeatureGroup, FeatureId } from "@ogw_front/types/features";
 import type { IconName, ImageSource, MenuItemIndex, Pixels, Tooltip } from "@ogw_front/types/ui";
 import {
   type MenuSide,
-  OPPOSITE_SIDE,
   injectMenuItemCount,
   menuItemSide,
 } from "@ogw_front/composables/circular_menu";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
+import InfoTooltip from "@ogw_front/components/InfoTooltip.vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { featureGroup } from "@ogw_front/utils/feature_ids";
 import { useAdaptiveStyles } from "@ogw_front/composables/use_adaptive_styles";
 import { useMenuStore } from "@ogw_front/stores/menu";
 import { useTheme } from "vuetify";
@@ -29,8 +31,22 @@ interface Props {
   // An image, or an icon name of the app icon set (ph-...)
   btnImage?: ImageSource;
   btnIcon?: IconName;
+  // The settings it opens, all of the same group
+  settings?: FeatureId[];
 }
-const { viewerId, index, tooltip, btnImage = "", btnIcon = "" } = defineProps<Props>();
+const {
+  viewerId,
+  index,
+  tooltip,
+  btnImage = "",
+  btnIcon = "",
+  settings = undefined,
+} = defineProps<Props>();
+
+const settingsGroup = computed<FeatureGroup | undefined>(() => {
+  const [firstSetting] = settings ?? [];
+  return firstSetting && featureGroup(firstSetting);
+});
 
 const itemCount = injectMenuItemCount();
 const tooltipLocation = computed<MenuSide>(() => menuItemSide(index, itemCount.value));
@@ -143,32 +159,33 @@ function toggleOptions(): void {
 </script>
 <template>
   <v-sheet class="menu-item-container transition-swing" color="transparent">
-    <v-tooltip :location="tooltipLocation" :origin="OPPOSITE_SIDE[tooltipLocation]">
-      <template v-slot:activator="{ props: tooltipProps }">
-        <v-btn
-          icon
-          variant="outlined"
-          :active="is_active"
-          @click.stop="toggleOptions"
-          v-bind="tooltipProps"
-          class="menu-btn"
-          :data-testid="is_active ? 'activeCircularMenuItemButton' : 'circularMenuItemButton'"
-          elevation="2"
-          :style="computedItemStyles"
-        >
-          <v-icon v-if="btnIcon" :icon="btnIcon" size="28" />
-          <v-img
-            v-else
-            :src="btnImage"
-            height="28"
-            width="28"
-            class="ogw-svg-icon"
-            style="pointer-events: none; object-fit: contain"
-          />
-        </v-btn>
-      </template>
-      <span>{{ tooltip }}</span>
-    </v-tooltip>
+    <v-btn
+      icon
+      variant="outlined"
+      :active="is_active"
+      @click.stop="toggleOptions"
+      class="menu-btn"
+      :data-testid="is_active ? 'activeCircularMenuItemButton' : 'circularMenuItemButton'"
+      elevation="2"
+      :style="computedItemStyles"
+    >
+      <v-icon v-if="btnIcon" :icon="btnIcon" size="28" />
+      <v-img
+        v-else
+        :src="btnImage"
+        height="28"
+        width="28"
+        class="ogw-svg-icon"
+        style="pointer-events: none; object-fit: contain"
+      />
+      <InfoTooltip
+        :text="tooltip"
+        :location="tooltipLocation"
+        :opens="settingsGroup"
+        :features="settings"
+        :disabled="is_active"
+      />
+    </v-btn>
 
     <v-sheet
       v-if="is_active"

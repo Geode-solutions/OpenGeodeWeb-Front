@@ -1,86 +1,104 @@
-import type { AppVersion, Feature, FeatureId } from "@ogw_front/types/features";
-import { compare, validate } from "compare-versions";
+import type { Feature, FeatureGroup, FeatureId, FeatureTarget } from "@ogw_front/types/features";
 import { defineUserSetting, useUserSetting } from "@ogw_front/composables/user_setting";
+import { featureGroup, splitFeatureId } from "@ogw_front/utils/feature_ids";
 import type { Ref } from "vue";
 import { z } from "zod";
 
-// When the dot of a new feature goes away: once viewed, at the launch after it was viewed, or no dot at all
+// When the dot of a new feature goes away: once viewed, at the next launch, or no dot at all
 const DOT_MODES = ["viewed", "nextLaunch", "off"] as const;
 type DotMode = (typeof DOT_MODES)[number];
 
-interface OpenedVersions {
-  current: AppVersion;
-  // The one opened before it, empty on a first launch
-  previous: AppVersion;
+interface FeaturesSetting {
+  dots: DotMode;
+  // The features that are not new anymore, by group then name
+  viewed: Record<FeatureGroup, Record<string, true>>;
 }
 
-const dotModeSetting = defineUserSetting<DotMode>({
-  key: "featureDots",
-  schema: z.enum(DOT_MODES),
-  fallback: "viewed",
-});
-const viewedSetting = defineUserSetting<FeatureId[]>({
-  key: "viewedFeatures",
-  schema: z.array(z.string()),
-  fallback: [],
-});
-const versionsSetting = defineUserSetting<OpenedVersions>({
-  key: "openedVersions",
-  schema: z.object({ current: z.string(), previous: z.string() }),
-  fallback: { current: "", previous: "" },
+const viewedSchema = z.record(z.string(), z.record(z.string(), z.literal(true)));
+const featuresSetting = defineUserSetting<FeaturesSetting>({
+  key: "features",
+  schema: z.object({ dots: z.enum(DOT_MODES), viewed: viewedSchema }),
+  fallback: { dots: "viewed", viewed: {} },
 });
 
+function isRecorded(viewed: FeaturesSetting["viewed"], id: FeatureId): boolean {
+  const { group, name } = splitFeatureId(id);
+  return viewed[group]?.[name] === true;
+}
+
+function withRecorded(
+  viewed: FeaturesSetting["viewed"],
+  ids: FeatureId[],
+): FeaturesSetting["viewed"] {
+  const recorded = { ...viewed };
+  for (const id of ids) {
+    const { group, name } = splitFeatureId(id);
+    recorded[group] = { ...recorded[group], [name]: true };
+  }
+  return recorded;
+}
+
 interface FeatureDots {
-  dotMode: Ref<DotMode>;
-  // Added since the version opened before this one, viewed or not
-  isNew: (feature: Feature) => boolean;
-  // Whether the button of the feature carries a dot, for itself or for a feature of the panel it opens
-  hasDot: (id: FeatureId) => boolean;
+  dotMode: Readonly<Ref<DotMode>>;
+  setDotMode: (mode: DotMode) => void;
+  // Not viewed before this launch
+  isNew: (id: FeatureId) => boolean;
+  // Whether the button of a feature carries a dot, or the button that opens a group of features
+  hasDot: (target: FeatureTarget) => boolean;
   markViewed: (id: FeatureId) => void;
-  // To call at launch: without it, no feature is new
-  setAppVersion: (version: AppVersion) => void;
 }
 
 function useFeatureDots(features: Readonly<Ref<Feature[]>>): FeatureDots {
-  const dotMode = useUserSetting(dotModeSetting);
-  const viewed = useUserSetting(viewedSetting);
-  const versions = useUserSetting(versionsSetting);
-  const viewedBeforeLaunch = [...viewed.value];
+  const setting = useUserSetting(featuresSetting);
+  const dotMode = computed(() => setting.value.dots);
+  const viewedBeforeLaunch = setting.value.viewed;
+  const viewedSinceLaunch = shallowRef<ReadonlySet<FeatureId>>(new Set());
 
-  function setAppVersion(version: AppVersion): void {
-    if (versions.value.current !== version) {
-      versions.value = { current: version, previous: versions.value.current };
+  // Until the next launch, every feature shown is recorded at once: an app that crashes has no last moment to do it
+  function recordedIn(dots: DotMode): FeatureId[] {
+    if (dots !== "nextLaunch") {
+      return [];
+    }
+    return features.value.map(({ id }) => id);
+  }
+
+  // The mode and the features in a single write: the storage loses the second of two writes in a row
+  function setDotMode(dots: DotMode): void {
+    setting.value = { dots, viewed: withRecorded(setting.value.viewed, recordedIn(dots)) };
+  }
+
+  function record(ids: FeatureId[]): void {
+    const { dots, viewed } = setting.value;
+    if (ids.some((id) => !isRecorded(viewed, id))) {
+      setting.value = { dots, viewed: withRecorded(viewed, ids) };
     }
   }
 
-  function isNew({ isNew: declaredNew = false, since }: Feature): boolean {
-    const { previous } = versions.value;
-    // A first launch has no previous version: every feature would be new
-    if (since === undefined || !validate(since) || !validate(previous)) {
-      return declaredNew;
-    }
-    return declaredNew || compare(since, previous, ">");
+  function isNew(id: FeatureId): boolean {
+    return dotMode.value !== "off" && !isRecorded(viewedBeforeLaunch, id);
   }
 
-  function hasOwnDot(feature: Feature): boolean {
-    const cleared = dotMode.value === "viewed" ? viewed.value : viewedBeforeLaunch;
-    return dotMode.value !== "off" && isNew(feature) && !cleared.includes(feature.id);
+  function hasOwnDot(id: FeatureId): boolean {
+    return isNew(id) && (dotMode.value === "nextLaunch" || !viewedSinceLaunch.value.has(id));
   }
 
-  function hasDot(id: FeatureId): boolean {
+  function hasDot(target: FeatureTarget): boolean {
     return features.value.some(
-      (feature) => (feature.id === id || feature.parent === id) && hasOwnDot(feature),
+      ({ id, repeated = false }) =>
+        !repeated && (id === target || featureGroup(id) === target) && hasOwnDot(id),
     );
   }
 
   function markViewed(id: FeatureId): void {
-    const feature = features.value.find((item) => item.id === id);
-    if (feature && isNew(feature) && !viewed.value.includes(id)) {
-      viewed.value = [...viewed.value, id];
+    if (dotMode.value !== "off" && features.value.some((feature) => feature.id === id)) {
+      viewedSinceLaunch.value = new Set([...viewedSinceLaunch.value, id]);
+      record([id]);
     }
   }
 
-  return { dotMode, isNew, hasDot, markViewed, setAppVersion };
+  watch(() => recordedIn(dotMode.value), record, { immediate: true });
+
+  return { dotMode, setDotMode, isNew, hasDot, markViewed };
 }
 
 export { DOT_MODES, useFeatureDots };

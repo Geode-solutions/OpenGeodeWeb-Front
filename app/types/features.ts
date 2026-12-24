@@ -1,17 +1,26 @@
 import type { Description, IconName, Title } from "@ogw_front/types/ui";
 import type { Url } from "@ogw_front/types/files";
 
-// The stable name of a feature, such as "clippingPlanes"
+// The stable name of a feature after the one of its group, such as "viewerTools.clippingPlanes"
 type FeatureId = string;
 
-// A version of the app, such as "4.6.0"
-type AppVersion = string;
+// The features of the same place of the interface, such as "viewerTools": a toolbar, or what a button opens
+type FeatureGroup = string;
+
+// What a button is for: a feature, or the group of features it opens
+type FeatureTarget = string;
 
 // A language of the interface, such as "fr"
 type LocaleCode = "en" | "fr";
 
+// A demo of the interface, in each of its languages and themes
+type FeatureVideos = Record<LocaleCode, { light: Url; dark: Url }>;
+
 interface FeatureText {
   name: Title;
+  // What it does, in one sentence: its line in a search. Its tooltip only has the name
+  summary: Description;
+  // How to use it, in a few sentences: its card
   description: Description;
   // Everyday words that find the feature in a search
   keywords: string[];
@@ -22,17 +31,29 @@ type FeatureTranslations = Partial<Record<LocaleCode, Partial<FeatureText>>>;
 interface Feature {
   id: FeatureId;
   icon?: IconName;
-  // The feature whose button opens the panel this one is in
-  parent?: FeatureId;
-  // The version of the app that introduced it
-  since?: AppVersion;
-  // New whatever the version of the app: a tool of an extension
-  isNew?: boolean;
-  // Its demo, one file per theme
-  video?: { light: Url; dark: Url };
+  // One button on each row of a list: without a dot, and only the user can choose the row
+  repeated?: boolean;
+  videos?: FeatureVideos;
   // The texts of a feature that has none in the locale files: a tool of an extension
   text?: Partial<FeatureText>;
   translations?: FeatureTranslations;
 }
 
-export type { AppVersion, Feature, FeatureId, FeatureText, FeatureTranslations, LocaleCode };
+// A demo shown over the app, from where it was in its card
+interface EnlargedVideo {
+  feature: FeatureId;
+  // In seconds
+  start: number;
+}
+
+export type {
+  EnlargedVideo,
+  Feature,
+  FeatureGroup,
+  FeatureId,
+  FeatureTarget,
+  FeatureText,
+  FeatureTranslations,
+  FeatureVideos,
+  LocaleCode,
+};

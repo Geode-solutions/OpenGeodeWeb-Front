@@ -1,15 +1,21 @@
 <script setup lang="ts">
+import { FEATURE_VIDEO_HEIGHT, FEATURE_VIDEO_WIDTH } from "@ogw_shared/feature_video";
 import type { Url } from "@ogw_front/types/files";
 import { useRafFn } from "@vueuse/core";
 
 interface Props {
   source: Url;
+  // Where it starts, in seconds
+  start?: number;
+  enlargeable?: boolean;
 }
-const { source } = defineProps<Props>();
+const { source, start = 0, enlargeable = false } = defineProps<Props>();
 
 interface Emits {
   // The video cannot be read
   error: [];
+  // From this time, in seconds
+  enlarge: [time: number];
 }
 const emit = defineEmits<Emits>();
 
@@ -35,6 +41,18 @@ function seek(percent: number): void {
   }
 }
 
+function goToStart(): void {
+  if (video.value && start > 0) {
+    video.value.currentTime = start;
+  }
+}
+
+function enlarge(): void {
+  if (enlargeable) {
+    emit("enlarge", video.value?.currentTime ?? 0);
+  }
+}
+
 function togglePlay(): void {
   if (playing.value) {
     video.value?.pause();
@@ -51,12 +69,16 @@ function togglePlay(): void {
       :key="source"
       :src="source"
       :class="$style.video"
+      :width="FEATURE_VIDEO_WIDTH"
+      :height="FEATURE_VIDEO_HEIGHT"
       autoplay
       loop
       muted
       playsinline
       data-testid="featureVideo"
       @click="togglePlay"
+      @dblclick="enlarge"
+      @loadedmetadata="goToStart"
       @play="playing = true"
       @pause="playing = false"
       @error="emit('error')"
@@ -84,6 +106,15 @@ function togglePlay(): void {
         @keydown.left.capture.stop.prevent="seek(progress - KEY_STEP)"
         @keydown.right.capture.stop.prevent="seek(progress + KEY_STEP)"
       />
+      <v-btn
+        v-if="enlargeable"
+        icon="ph-corners-out"
+        variant="text"
+        size="small"
+        :aria-label="$t('featureCard.enlarge')"
+        data-testid="featureVideoEnlarge"
+        @click="enlarge"
+      />
     </div>
   </div>
 </template>
@@ -91,14 +122,13 @@ function togglePlay(): void {
 <style module>
 .screen {
   position: relative;
-  margin: 0 8px;
   overflow: hidden;
   border-radius: 6px;
 }
 .video {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: auto;
 }
 /* Light on a dark fade: readable on any image of the video, in both themes */
 .controls {
@@ -107,7 +137,7 @@ function togglePlay(): void {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 16px 16px 4px 4px;
+  padding: 16px 4px 4px;
   background: linear-gradient(transparent, rgb(12 40 37 / 0.65));
   color: #e8eef0;
 }

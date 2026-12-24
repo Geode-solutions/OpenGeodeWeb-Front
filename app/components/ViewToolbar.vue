@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onKeyStroke, useResizeObserver, useScroll } from "@vueuse/core";
-import ActionButton from "@ogw_front/components/ActionButton.vue";
 import CameraManager from "@ogw_front/components/CameraManager.vue";
 import CameraOrientation from "@ogw_front/components/CameraOrientation.vue";
 import ClippingPlanes from "@ogw_front/components/ClippingPlanes.vue";
@@ -9,6 +8,7 @@ import Ruler from "@ogw_front/components/Ruler.vue";
 import Screenshot from "@ogw_front/components/Screenshot.vue";
 import ShrinkFilter from "@ogw_front/components/ShrinkFilter.vue";
 import ThresholdFilter from "@ogw_front/components/ThresholdFilter.vue";
+import ViewToolbarButton from "@ogw_front/components/ViewToolbarButton.vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ZScaling from "@ogw_front/components/ZScaling.vue";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -105,30 +105,13 @@ onKeyStroke("Escape", () => {
             :close-on-content-click="false"
           >
             <template #activator="{ props }">
-              <ActionButton
-                v-bind="props"
-                :data-testid="camera_option.testId"
-                :icon="camera_option.icon"
-                :feature="camera_option.feature"
-                :color="camera_option.color"
-                :icon-size="camera_option.iconSize"
-                tooltip-location="left"
-              />
+              <ViewToolbarButton v-bind="props" :option="camera_option" />
             </template>
             <v-card class="pa-1 mr-2" elevation="4" rounded="pill">
               <v-row density="compact">
-                <v-col v-for="item in camera_option.menu" :key="item.title">
-                  <ActionButton
-                    :data-testid="item.testId"
-                    :icon="item.icon"
-                    :tooltip="item.title ?? ''"
-                    :color="
-                      hybridViewerStore.is_hover_highlight &&
-                      hybridViewerStore.hover_highlight_field_type ===
-                        item.title?.toUpperCase().slice(0, -1)
-                        ? 'primary'
-                        : undefined
-                    "
+                <v-col v-for="item in camera_option.menu" :key="item.testId">
+                  <ViewToolbarButton
+                    :option="item"
                     tooltip-location="top"
                     @click="item.action?.()"
                   />
@@ -136,14 +119,9 @@ onKeyStroke("Escape", () => {
               </v-row>
             </v-card>
           </v-menu>
-          <ActionButton
+          <ViewToolbarButton
             v-else
-            :data-testid="camera_option.testId"
-            :icon="camera_option.icon"
-            :feature="camera_option.feature"
-            :color="camera_option.color"
-            :icon-size="camera_option.iconSize"
-            tooltip-location="left"
+            :option="camera_option"
             @click.stop="camera_option.action?.()"
           />
         </v-col>

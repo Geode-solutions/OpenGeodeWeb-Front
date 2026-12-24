@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import type { ComponentSize, CssColor, IconName, Tooltip } from "@ogw_front/types/ui";
-import FeatureHint from "@ogw_front/components/Feature/Hint.vue";
 import type { FeatureId } from "@ogw_front/types/features";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
+import InfoTooltip from "@ogw_front/components/InfoTooltip.vue";
 
 const DEFAULT_ICON_SIZE = 28;
 
 interface Props {
   icon: IconName;
   tooltip?: Tooltip;
-  // The feature the button runs: its name and description replace the tooltip
+  // The feature the button runs: its texts replace the tooltip
   feature?: FeatureId;
   color?: CssColor;
   size?: ComponentSize;
@@ -38,7 +39,6 @@ const emit = defineEmits<Emits>();
     :color="color"
     :size="size"
     :density="density"
-    v-tooltip:[tooltipLocation]="{ text: tooltip, disabled: !tooltip }"
     v-bind="$attrs"
     icon
     @click="emit('click', $event)"
@@ -53,7 +53,9 @@ const emit = defineEmits<Emits>();
       :width="iconSize"
       class="d-flex justify-center align-center ogw-svg-icon"
     />
-    <FeatureHint v-if="feature" :feature="feature" :location="tooltipLocation" />
+    <FeatureTooltip v-if="feature" :feature="feature" :location="tooltipLocation" />
+    <InfoTooltip v-else-if="tooltip" :text="tooltip" :location="tooltipLocation" />
+    <slot />
   </v-btn>
 </template>
 

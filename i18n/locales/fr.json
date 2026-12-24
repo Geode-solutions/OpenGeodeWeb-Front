@@ -1,81 +1,110 @@
 {
   "features": {
-    "resetCamera": {
-      "name": "Réinitialiser la caméra",
-      "description": "Remet toute la scène dans la vue.",
-      "keywords": "recentrer, revenir, tout voir, dézoomer, perdu, vue initiale"
+    "viewerTools": {
+      "resetCamera": {
+        "name": "Réinitialiser la caméra",
+        "summary": "Remet toute la scène dans la vue.",
+        "description": "Remet toute la scène dans la vue, quels que soient le zoom et l'orientation. Pratique quand vous avez perdu vos données de vue.",
+        "keywords": "recentrer, revenir, tout voir, dézoomer, perdu, vue initiale"
+      },
+      "centerOnClick": {
+        "name": "Centrer au clic",
+        "summary": "Cliquez un point du modèle pour faire tourner la caméra autour.",
+        "description": "Cliquez ce bouton, puis un point du modèle : la caméra tourne désormais autour de ce point. Pratique pour inspecter un détail sans qu'il sorte de la vue.",
+        "keywords": "pivot, centre de rotation, tourner autour, cibler"
+      },
+      "zoomToBox": {
+        "name": "Zoom sur une zone",
+        "summary": "Dessinez un rectangle pour zoomer sur cette zone.",
+        "description": "Cliquez ce bouton, puis dessinez un rectangle dans la vue : la caméra se rapproche de cette zone. Pour revoir toute la scène, réinitialisez la caméra.",
+        "keywords": "agrandir, rapprocher, loupe, rectangle, détail"
+      },
+      "cameraOrientation": {
+        "name": "Orientation de la caméra",
+        "summary": "Montre le modèle depuis un côté choisi, comme le dessus ou le nord.",
+        "description": "Choisissez un côté, comme le dessus, le nord ou l'est, et la caméra regarde le modèle depuis là. La vue opposée montre l'autre côté.",
+        "keywords": "vue de dessus, vue de côté, nord, sud, tourner, axe, retourner, direction"
+      },
+      "cameraManager": {
+        "name": "Positions de caméra",
+        "summary": "Enregistre un point de vue pour y revenir plus tard.",
+        "description": "Enregistrez le point de vue actuel sous un nom, puis restaurez-le quand vous en avez besoin. Les positions enregistrées peuvent être renommées et supprimées.",
+        "keywords": "sauvegarder la vue, favori, restaurer, marque-page"
+      },
+      "screenshot": {
+        "name": "Capture d'écran",
+        "summary": "Enregistre la vue en image, avec ou sans le fond.",
+        "description": "Enregistrez la vue en image ou copiez-la dans le presse-papiers. Vous choisissez sa taille et son format, et si le fond et l'interface y figurent.",
+        "keywords": "photo, image, exporter une image, png, arrière-plan"
+      },
+      "gridScale": {
+        "name": "Grille graduée",
+        "summary": "Affiche des axes gradués autour des données.",
+        "description": "Affiche des axes gradués autour des données, pour lire leur position et leurs dimensions. Cliquez à nouveau le bouton pour les masquer.",
+        "keywords": "axes, échelle, coordonnées, graduation, dimensions, taille"
+      },
+      "zScaling": {
+        "name": "Échelle verticale",
+        "summary": "Étire le modèle en hauteur pour rendre lisibles les couches fines.",
+        "description": "Étire le modèle en hauteur pour rendre lisibles les couches fines et les reliefs peu marqués. Réglez le facteur avec le curseur ou saisissez-le : seul l'affichage change, pas les données.",
+        "keywords": "exagération verticale, étirer, hauteur, relief, altitude, couches fines"
+      },
+      "clippingPlanes": {
+        "name": "Plans de coupe",
+        "summary": "Coupe le modèle par un ou plusieurs plans pour regarder à l'intérieur.",
+        "description": "Coupe le modèle par un ou plusieurs plans pour regarder à l'intérieur. Déplacez chaque plan dans l'aperçu, ou saisissez son origine et sa normale, pour toutes les données visibles ou seulement celles que vous choisissez. Les grilles peuvent aussi être coupées tranche par tranche.",
+        "keywords": "couper, trancher, section, intérieur, dedans, plan"
+      },
+      "shrinkFilter": {
+        "name": "Rétrécir les cellules",
+        "summary": "Réduit chaque cellule pour voir entre elles.",
+        "description": "Réduit chaque cellule pour voir entre elles. Réglez le facteur avec le curseur, pour toutes les données visibles ou seulement celles que vous choisissez.",
+        "keywords": "réduire, espace, écart, maillage, plus petit"
+      },
+      "explodeFilter": {
+        "name": "Vue éclatée",
+        "summary": "Écarte les parties du modèle les unes des autres.",
+        "description": "Écarte les parties du modèle les unes des autres pour montrer comment elles s'assemblent. Réglez le facteur avec le curseur, pour toutes les données visibles ou seulement celles que vous choisissez.",
+        "keywords": "séparer, éclater, écarter, blocs, surfaces"
+      },
+      "thresholdFilter": {
+        "name": "Filtre par seuil",
+        "summary": "Ne garde que les cellules dont la valeur est dans un intervalle.",
+        "description": "Choisissez une donnée et un de ses attributs, puis un intervalle : seules les cellules dont la valeur s'y trouve restent visibles. Vous pouvez ajouter plusieurs seuils.",
+        "keywords": "filtrer, intervalle, valeur, minimum, maximum, masquer, attribut, propriété"
+      },
+      "ruler": {
+        "name": "Règle",
+        "summary": "Mesure la distance entre deux points.",
+        "description": "Cliquez deux points dans la vue pour mesurer la distance qui les sépare, ou saisissez leurs coordonnées. L'accrochage aux sommets les place exactement sur ceux du modèle.",
+        "keywords": "mesurer, distance, longueur, dimension"
+      }
     },
-    "centerOnClick": {
-      "name": "Centrer au clic",
-      "description": "Cliquez un point du modèle pour faire tourner la caméra autour.",
-      "keywords": "pivot, centre de rotation, tourner autour, cibler"
-    },
-    "zoomToBox": {
-      "name": "Zoom sur une zone",
-      "description": "Dessinez un rectangle pour zoomer sur cette zone.",
-      "keywords": "agrandir, rapprocher, loupe, rectangle, détail"
-    },
-    "highlightOnHover": {
-      "name": "Surligner au survol",
-      "description": "Met en évidence la cellule ou le point sous le curseur.",
-      "keywords": "identifier, inspecter, valeur, cellule, point, curseur, souris"
-    },
-    "cameraOrientation": {
-      "name": "Orientation de la caméra",
-      "description": "Montre le modèle depuis un côté choisi, comme le dessus ou le nord.",
-      "keywords": "vue de dessus, vue de côté, nord, sud, tourner, axe, retourner, direction"
-    },
-    "cameraManager": {
-      "name": "Positions de caméra",
-      "description": "Enregistre un point de vue pour y revenir plus tard.",
-      "keywords": "sauvegarder la vue, favori, restaurer, marque-page"
-    },
-    "screenshot": {
-      "name": "Capture d'écran",
-      "description": "Enregistre la vue en image, avec ou sans le fond.",
-      "keywords": "photo, image, exporter une image, png, transparent"
-    },
-    "gridScale": {
-      "name": "Grille graduée",
-      "description": "Affiche des axes gradués autour des données.",
-      "keywords": "axes, échelle, coordonnées, graduation, dimensions, taille"
-    },
-    "zScaling": {
-      "name": "Échelle verticale",
-      "description": "Étire le modèle en hauteur pour rendre lisibles les couches fines.",
-      "keywords": "exagération verticale, étirer, hauteur, relief, altitude, couches fines"
-    },
-    "clippingPlanes": {
-      "name": "Plans de coupe",
-      "description": "Coupe le modèle par un ou plusieurs plans pour regarder à l'intérieur.",
-      "keywords": "couper, trancher, section, intérieur, dedans, plan"
-    },
-    "shrinkFilter": {
-      "name": "Rétrécir les cellules",
-      "description": "Réduit chaque cellule pour voir entre elles.",
-      "keywords": "réduire, espace, écart, maillage, plus petit"
-    },
-    "explodeFilter": {
-      "name": "Vue éclatée",
-      "description": "Écarte les parties du modèle les unes des autres.",
-      "keywords": "séparer, éclater, écarter, blocs, surfaces"
-    },
-    "thresholdFilter": {
-      "name": "Filtre par seuil",
-      "description": "Ne garde que les cellules dont la valeur est dans un intervalle.",
-      "keywords": "filtrer, intervalle, valeur, minimum, maximum, masquer, attribut, propriété"
-    },
-    "ruler": {
-      "name": "Règle",
-      "description": "Mesure la distance entre deux points.",
-      "keywords": "mesurer, distance, longueur, dimension"
+    "highlight": {
+      "cells": {
+        "name": "Surligner les cellules",
+        "summary": "Met en évidence la cellule sous le curseur.",
+        "description": "Déplacez le curseur sur le modèle : la cellule qui se trouve dessous ressort. Cliquez le bouton de surlignage de la barre d'outils pour arrêter.",
+        "keywords": "survol, identifier, inspecter, cellule, curseur, souris"
+      },
+      "points": {
+        "name": "Surligner les points",
+        "summary": "Met en évidence le point sous le curseur.",
+        "description": "Déplacez le curseur sur le modèle : le point qui se trouve dessous ressort. Cliquez le bouton de surlignage de la barre d'outils pour arrêter.",
+        "keywords": "survol, identifier, inspecter, point, sommet, curseur, souris"
+      }
     }
   },
   "featureCard": {
+    "about": "À propos de {name}",
     "new": "Nouveau",
-    "close": "Fermer",
     "play": "Lecture",
     "pause": "Pause",
-    "position": "Position dans la vidéo"
+    "position": "Position dans la vidéo",
+    "enlarge": "Agrandir la vidéo",
+    "close": "Fermer la vidéo"
+  },
+  "viewToolbar": {
+    "highlight": "Surligner ce qui est sous le curseur"
   }
 }
