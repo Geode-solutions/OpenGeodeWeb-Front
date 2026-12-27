@@ -33,7 +33,8 @@ function unauthorized(event: H3Event): ErrorResponse {
 }
 
 // The app server of a cloud instance is open to the internet: every route, present or future, requires
-// The instance token. The local servers are left open to the scripts of the user's machine.
+// The instance token. Only the public assets are left out: Nitro serves them before any middleware.
+// The local servers are left open to the scripts of the user's machine.
 export default defineEventHandler((event): ErrorResponse | undefined => {
   if (useRuntimeConfig().public.MODE !== appMode.CLOUD_SERVER) {
     return undefined;

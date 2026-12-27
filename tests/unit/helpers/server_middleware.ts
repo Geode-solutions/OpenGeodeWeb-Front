@@ -9,17 +9,19 @@ interface MiddlewareAnswer {
   body: unknown;
 }
 
-// Sends a GET to a fresh h3 app: the middleware, then a handler answering NEXT_HANDLER_BODY to
+// Sends a request to a fresh h3 app: the middleware, then a handler answering NEXT_HANDLER_BODY to
 // Every request the middleware lets through
 async function getThroughMiddleware(
   middleware: EventHandler,
   route: string,
-  headers: Record<string, string> = {},
+  { method = "GET", headers = {} }: { method?: string; headers?: Record<string, string> } = {},
 ): Promise<MiddlewareAnswer> {
   const app = createApp();
   app.use(middleware);
   app.use(eventHandler(() => NEXT_HANDLER_BODY));
-  const response = await toWebHandler(app)(new Request(`http://localhost${route}`, { headers }));
+  const response = await toWebHandler(app)(
+    new Request(`http://localhost${route}`, { method, headers }),
+  );
   const body: unknown = await response.json();
   return {
     status: response.status,

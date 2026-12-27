@@ -36,7 +36,7 @@ const REFUSED = {
 const LET_THROUGH = { status: SUCCESS, authenticate: undefined, body: NEXT_HANDLER_BODY };
 
 async function answer(headers?: Record<string, string>): ReturnType<typeof getThroughMiddleware> {
-  const response = await getThroughMiddleware(requireInstanceToken, ROUTE, headers);
+  const response = await getThroughMiddleware(requireInstanceToken, ROUTE, { headers });
   return response;
 }
 
@@ -53,6 +53,22 @@ describe("the require_instance_token server middleware", () => {
 
   test("refuses a request without an Authorization header", async () => {
     await expect(answer()).resolves.toStrictEqual(REFUSED);
+  });
+
+  test.each([
+    { method: "GET", route: "/" },
+    { method: "GET", route: "/mcp" },
+    { method: "GET", route: "/api/microservice/app/set_app_base_url" },
+    { method: "POST", route: "/" },
+    { method: "POST", route: "/mcp" },
+    { method: "POST", route: "/api/microservice/app/set_app_base_url" },
+    { method: "OPTIONS", route: "/" },
+    { method: "OPTIONS", route: "/mcp" },
+    { method: "OPTIONS", route: "/api/microservice/app/set_app_base_url" },
+  ])("exempts neither the route nor the method of $method $route", async ({ method, route }) => {
+    await expect(
+      getThroughMiddleware(requireInstanceToken, route, { method }),
+    ).resolves.toStrictEqual(REFUSED);
   });
 
   test.each(["Bearer wrong", "Bearer ", "Basic env-token", "env-token", "Bearer env-token2"])(
