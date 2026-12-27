@@ -28,7 +28,15 @@ async function uploadExtension(file: File): Promise<void> {
   await appStore.upload(file);
 }
 
-// `authToken` is the user's Firebase ID token: running the extensions spawns their processes
+// The local app server checks the user's Firebase ID token: running the extensions spawns their processes on
+// The user's machine. The one of a cloud instance requires the instance token, which the app store sends
+function runExtensionsHeaders(authToken?: AuthToken): Record<string, string> {
+  if (isCloudMode()) {
+    return {};
+  }
+  return authorizationHeaders(authToken);
+}
+
 async function runExtensions(authToken?: AuthToken): Promise<RunExtensionsResult> {
   const { useAppStore } = await import("@ogw_front/stores/app");
   const appStore = useAppStore();
@@ -44,7 +52,7 @@ async function runExtensions(authToken?: AuthToken): Promise<RunExtensionsResult
   const result = await appStore.request({
     schema,
     params,
-    headers: authorizationHeaders(authToken),
+    headers: runExtensionsHeaders(authToken),
   });
   return result;
 }

@@ -11,7 +11,7 @@ import { appMode } from "@ogw_shared/app_mode";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import cloud_api_schemas from "@geode/cloud-api/cloud_api_typed_schemas.js";
 import { registerRunningExtensions } from "@ogw_front/utils/extension";
-import { setAppBaseUrl } from "@ogw_shared/scripts";
+import { sendAppBaseUrl } from "@ogw_front/utils/app_base_url";
 import { useAPIStore } from "@ogw_front/stores/api";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useBackStore } from "@ogw_front/stores/back";
@@ -40,7 +40,7 @@ async function launchLocalServices(authToken?: AuthToken): Promise<void> {
       projectFolderPath: appStore.projectFolderPath,
     });
   }
-  await setAppBaseUrl(appStore.base_url);
+  await sendAppBaseUrl();
   const launch_promises: Promise<unknown>[] = infraStore.microservices
     .filter((store: Microservice) => store.launch)
     .map(async (store: Microservice) => {
@@ -54,12 +54,13 @@ async function launchLocalServices(authToken?: AuthToken): Promise<void> {
   await Promise.all(launch_promises);
 }
 
+// Called once the infra store holds the token of the instance: its app server requires it
 async function onCloudConnected(url: Url): Promise<void> {
   const appStore = useAppStore();
   useCloudStore().set_connected(true);
   useInfraStore().set_domain_name(url);
   appStore.set_project_folder_path(CLOUD_PROJECT_FOLDER_PATH);
-  await setAppBaseUrl(appStore.base_url);
+  await sendAppBaseUrl();
 }
 
 // `authToken` is the user's Firebase ID token, checked by the Cloud API

@@ -9,6 +9,7 @@ import { useBackStore } from "@ogw_front/stores/back";
 import { useInfraStore } from "@ogw_front/stores/infra";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
+const SET_APP_BASE_URL = "api/microservice/app/set_app_base_url";
 const SPAWNING_ROUTES = [
   "api/local/app/run_back",
   "api/local/app/run_viewer",
@@ -17,7 +18,7 @@ const SPAWNING_ROUTES = [
 // What the app server answers to each request of a local launch
 const LOCAL_RESPONSES: Record<string, object> = {
   "api/local/app/project_folder_path": { projectFolderPath: "/project" },
-  "api/microservice/app/set_app_base_url": {},
+  [SET_APP_BASE_URL]: {},
   "api/local/app/run_back": { port: 5001, token: "instance-token" },
   "api/local/app/run_viewer": { port: 1234, token: "instance-token" },
   "api/local/extensions/run": { extensionsArray: [], failedExtensions: [] },
@@ -56,4 +57,4 @@ function headersSentTo(route: string): unknown {
   return call?.[1]?.headers;
 }
 
-export { SPAWNING_ROUTES, headersSentTo, setupLocalLaunch };
+export { SET_APP_BASE_URL, SPAWNING_ROUTES, headersSentTo, setupLocalLaunch };

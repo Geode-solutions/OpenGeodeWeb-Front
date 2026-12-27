@@ -76,18 +76,11 @@ describe("api_fetch() instance token", () => {
     (useAPIStore() as { base_url: string }).base_url = "";
 
     await useAPIStore().request({ schema });
-    await transport("app").request({ schema });
     await transport("made_up").request({ schema });
     await transport("made_up", { instance_token: false }).request({ schema });
     await api_fetch(microservice("back"), { schema });
 
-    expect(receivedAuthorizations).toStrictEqual([
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-    ]);
+    expect(receivedAuthorizations).toStrictEqual([undefined, undefined, undefined, undefined]);
   });
 
   test("api_fetch keeps the Authorization header given by the caller", async () => {

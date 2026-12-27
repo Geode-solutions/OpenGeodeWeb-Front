@@ -123,7 +123,8 @@ export const useAppStore = defineStore("app", () => {
 
   const counter = useRequestCounter();
   const { request_counter, is_busy, start_request, stop_request } = counter;
-  const transport = useHttpTransport("app", base_url, counter);
+  // Only the app server of a cloud instance checks the instance token
+  const transport = useHttpTransport("app", base_url, counter, { instance_token: isCloudMode });
   const { request } = transport;
 
   async function upload(file: Readonly<File>, callbacks: RequestHandlers = {}): Promise<unknown> {
