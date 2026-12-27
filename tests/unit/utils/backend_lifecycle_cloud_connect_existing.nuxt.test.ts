@@ -123,6 +123,8 @@ describe("backend lifecycle", () => {
           "opengeodeweb_back/ping",
           expect.objectContaining({ headers: {} }),
         );
+        expect(headersSentTo(SET_APP_BASE_URL)).toStrictEqual({});
+        expect(useInfraStore().microservices_token).toBeUndefined();
       });
 
       test("failed connect_existing - unreachable service", async () => {

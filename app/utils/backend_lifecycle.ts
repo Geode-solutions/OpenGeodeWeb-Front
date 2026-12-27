@@ -125,9 +125,8 @@ async function connectExistingCloud(host: Url, token = getCloudTokenParam()): Pr
     cloudStore.set_connected(false);
     throw error;
   }
-  if (token !== undefined) {
-    useInfraStore().set_microservices_token(token);
-  }
+  // Without one in the link, a token of the last host is dropped: it must not go to this one
+  useInfraStore().set_microservices_token(token);
   await onCloudConnected(host);
 }
 
