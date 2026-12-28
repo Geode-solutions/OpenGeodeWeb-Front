@@ -16,6 +16,7 @@ const { option, tooltipLocation = "left" } = defineProps<Props>();
     :icon="option.icon"
     :feature="option.feature"
     :color="option.color"
+    :aria-pressed="option.pressed"
     :icon-size="option.iconSize"
     :tooltip-location="tooltipLocation"
   >

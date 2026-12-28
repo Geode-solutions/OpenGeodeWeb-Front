@@ -249,6 +249,7 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
         icon
         variant="text"
         :color="mainView ? 'primary' : undefined"
+        :aria-pressed="mainView !== undefined"
         class="mb-2"
         @click="treeviewStore.toggleView('main')"
       >

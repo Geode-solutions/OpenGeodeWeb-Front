@@ -41,6 +41,27 @@ describe("view toolbar features", () => {
     stop();
   });
 
+  test("the button of an open tool is pressed", () => {
+    const { result, stop } = mount(() => {
+      const tools = useViewToolbarTools(VIEWER_ID);
+      return { tools, options: useViewToolbarOptions(VIEWER_ID, tools) };
+    });
+    const { tools, options } = result;
+    function pressed(): (string | undefined)[] {
+      return buttonsOf(options.value)
+        .filter((option) => option.pressed === true)
+        .map(({ feature }) => feature);
+    }
+
+    expect(pressed()).toStrictEqual([]);
+
+    tools.toggleTool(tools.showRuler);
+
+    expect(pressed()).toStrictEqual(["viewerTools.ruler"]);
+
+    stop();
+  });
+
   test("a button that opens a menu names the group of its features", () => {
     const { result, stop } = mount(() =>
       useViewToolbarOptions(VIEWER_ID, useViewToolbarTools(VIEWER_ID)),

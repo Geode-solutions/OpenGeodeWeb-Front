@@ -30,6 +30,7 @@ function pickingOptions(
       feature: "viewerTools.centerOnClick",
       icon: "ph-crosshair-simple",
       color: hybridViewerStore.is_picking ? "primary" : undefined,
+      pressed: tools.is_picking.value,
       action: (): void => {
         tools.toggleTool(tools.is_picking);
       },
@@ -39,6 +40,7 @@ function pickingOptions(
       feature: "viewerTools.zoomToBox",
       icon: "ph-magnifying-glass-plus",
       color: hybridViewerStore.is_zoom_box_active ? "primary" : undefined,
+      pressed: tools.is_zoom_box_active.value,
       action: (): void => {
         tools.toggleTool(tools.is_zoom_box_active);
       },
@@ -68,6 +70,7 @@ function hoverHighlightOption(
         feature: "highlight.cells",
         icon: "ph-selection-all",
         color: highlighted === "CELL" ? "primary" : undefined,
+        pressed: highlighted === "CELL",
         action: (): void => {
           tools.toggleHoverHighlight("CELL");
         },
@@ -77,6 +80,7 @@ function hoverHighlightOption(
         feature: "highlight.points",
         icon: "ph-selection",
         color: highlighted === "POINT" ? "primary" : undefined,
+        pressed: highlighted === "POINT",
         action: (): void => {
           tools.toggleHoverHighlight("POINT");
         },
@@ -91,6 +95,7 @@ function gridScaleOption(hybridViewerStore: HybridViewerStore): CameraOptionActi
     feature: "viewerTools.gridScale",
     icon: "ph-grid-four",
     color: hybridViewerStore.gridScale ? "primary" : undefined,
+    pressed: hybridViewerStore.gridScale,
     action: (): void => {
       void hybridViewerStore.setGridScale(!hybridViewerStore.gridScale);
     },

@@ -70,6 +70,7 @@ function onFocusOut(event: FocusEvent): void {
           icon="ph-magnifying-glass"
           tooltipLocation="bottom"
           variant="text"
+          :aria-pressed="showSearch"
           @click="showSearch = !showSearch"
         />
 
