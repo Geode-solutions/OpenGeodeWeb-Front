@@ -74,7 +74,7 @@ export const useInfraStore = defineStore(
       domain_name.value = value;
     }
 
-    function set_microservices_token(token: string): void {
+    function set_microservices_token(token: string | undefined): void {
       microservices_token.value = token;
     }
 

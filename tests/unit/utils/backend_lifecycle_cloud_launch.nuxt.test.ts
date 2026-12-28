@@ -16,7 +16,9 @@ import {
   setupConfig,
   toHookArray,
 } from "@ogw_tests/unit/utils/cloud_helpers";
+import { SET_APP_BASE_URL, headersSentTo } from "@ogw_tests/unit/helpers/local_launch";
 import { Status } from "@ogw_front/utils/status";
+import { appMode } from "@ogw_shared/app_mode";
 import { launchCloud } from "@ogw_front/utils/backend_lifecycle";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useCloudStore } from "@ogw_front/stores/cloud";
@@ -45,6 +47,7 @@ describe("backend lifecycle", () => {
     describe("launch a new cloud service", () => {
       beforeEach(() => {
         mockedFetch.mockReset();
+        useInfraStore().app_mode = appMode.CLOUD;
       });
 
       test("successful launch", async () => {
@@ -100,6 +103,9 @@ describe("backend lifecycle", () => {
           "cloud_api/cloud/run",
           expect.objectContaining({ headers: { Authorization: `Bearer ${TOKEN}` } }),
         );
+        expect(headersSentTo(SET_APP_BASE_URL)).toStrictEqual({
+          Authorization: `Bearer ${INSTANCE_TOKEN}`,
+        });
       });
 
       test("failed launch - error response", async () => {

@@ -12,6 +12,7 @@ import {
   buildFetchContext,
   toHookArray,
 } from "@ogw_tests/unit/utils/cloud_helpers";
+import { SET_APP_BASE_URL, headersSentTo } from "@ogw_tests/unit/helpers/local_launch";
 import { Status } from "@ogw_front/utils/status";
 import { appMode } from "@ogw_shared/app_mode";
 import { connectExistingCloud } from "@ogw_front/utils/backend_lifecycle";
@@ -106,6 +107,9 @@ describe("backend lifecycle", () => {
           }),
         );
         expect(useInfraStore().microservices_token).toBe(INSTANCE_TOKEN);
+        expect(headersSentTo(SET_APP_BASE_URL)).toStrictEqual({
+          Authorization: `Bearer ${INSTANCE_TOKEN}`,
+        });
       });
 
       test("connectExistingCloud without #cloud_token sends no stale token", async () => {
@@ -119,6 +123,8 @@ describe("backend lifecycle", () => {
           "opengeodeweb_back/ping",
           expect.objectContaining({ headers: {} }),
         );
+        expect(headersSentTo(SET_APP_BASE_URL)).toStrictEqual({});
+        expect(useInfraStore().microservices_token).toBeUndefined();
       });
 
       test("failed connect_existing - unreachable service", async () => {

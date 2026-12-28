@@ -1,7 +1,7 @@
 import { useInfraStore } from "@ogw_front/stores/infra";
 
 // Whether a microservice asked for the instance token: only the ones checking it opt in (back,
-// Extension backs), so a new microservice never gets it by default
+// Extension backs, the app server of a cloud instance), so a new microservice never gets it by default
 interface InstanceTokenOptIn {
   instance_token?: boolean;
 }
