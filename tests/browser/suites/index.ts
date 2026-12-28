@@ -16,9 +16,11 @@ import { suites as meshSuites } from "./mesh/index";
 import { suites as modelSuites } from "./model/index";
 import { registerTests as multiViewers } from "./multi_viewers";
 import { suites as objectTreeSuites } from "./object_tree/index";
+import { registerTests as scene } from "./scene";
 import { registerTests as timeSeries } from "./time_series";
 
 import type { test as AppTest } from "#browser_helpers/app_test";
+// oxlint-disable-next-line import/max-dependencies -- lists every suite.
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 const suites: Record<string, (runtime: SuiteRuntime) => void> = {
@@ -34,6 +36,7 @@ const suites: Record<string, (runtime: SuiteRuntime) => void> = {
   ...modelSuites,
   multi_viewers: multiViewers,
   ...objectTreeSuites,
+  scene,
   time_series: timeSeries,
 };
 
