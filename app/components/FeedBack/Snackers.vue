@@ -18,7 +18,8 @@ const ERROR_SIZE = {
   minWidth: "min(344px, calc(100vw - 16px))",
   maxWidth: "min(400px, calc(100vw - 16px))",
 };
-const SINGLE_LINE_SIZE = { maxWidth: "200px", height: "20px" };
+// Vuetify's own minimum width applies: it is larger
+const MESSAGE_SIZE = { maxWidth: "200px" };
 
 const feedbackStore = useFeedbackStore();
 const snackbars = ref<VSnackbar[]>([]);
@@ -74,14 +75,18 @@ function runAction(feedback: Feedback): void {
     :color="feedback.type"
     location="bottom right"
     transition="slide-x-reverse-transition"
-    v-bind="feedback.type === 'error' ? ERROR_SIZE : SINGLE_LINE_SIZE"
+    v-bind="feedback.type === 'error' ? ERROR_SIZE : MESSAGE_SIZE"
     :content-props="{ 'data-feedback-id': feedback.id }"
     timeout="-1"
     z-index="4"
     _disable-global-stack
     @update:model-value="feedbackStore.delete_feedback(feedback.id)"
   >
-    <v-row density="compact" class="flex-nowrap">
+    <v-row
+      density="compact"
+      class="flex-nowrap"
+      :class="{ 'message-row': feedback.type !== 'error' }"
+    >
       <v-col cols="auto">
         <v-tooltip v-if="feedback.type === 'error'" location="left">
           <span>
@@ -109,12 +114,7 @@ function runAction(feedback: Feedback): void {
         </div>
       </v-col>
       <!-- A touch scroll of the description is not a swipe that closes the snackbar -->
-      <v-col
-        cols="9"
-        data-testid="feedbackDescription"
-        :class="feedback.type === 'error' ? 'error-description' : 'text-no-wrap overflow-hidden'"
-        @touchend.stop
-      >
+      <v-col cols="9" data-testid="feedbackDescription" class="description" @touchend.stop>
         <v-tooltip location="top">
           <span>
             {{ feedback.description }}
@@ -166,7 +166,12 @@ function runAction(feedback: Feedback): void {
 .v-snackbar :deep(.v-snackbar__content) {
   width: 100%;
 }
-.error-description {
+/* The buttons are a little higher than a line of text: without this, a message of one line would be
+   higher than the 48px of a Vuetify snackbar */
+.message-row > :not(.description) {
+  max-height: 20px;
+}
+.description {
   max-height: 120px;
   overflow-y: auto;
   overflow-wrap: anywhere;
