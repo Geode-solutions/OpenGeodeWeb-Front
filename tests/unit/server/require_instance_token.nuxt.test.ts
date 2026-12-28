@@ -85,7 +85,7 @@ describe("the require_instance_token server middleware", () => {
     },
   );
 
-  test("refuses every token when the environment has none, and logs why", async () => {
+  test("refuses every token when the environment has none, and logs why once", async () => {
     vi.stubEnv(TOKEN_ENV, "");
     const logError = vi.spyOn(consola, "error").mockReturnValue(undefined);
 
@@ -95,14 +95,17 @@ describe("the require_instance_token server middleware", () => {
       answer({ authorization: `Bearer ${getMicroservicesToken()}` }),
     ).resolves.toStrictEqual(REFUSED);
 
-    expect(logError).toHaveBeenCalledWith(expect.stringContaining(TOKEN_ENV));
+    expect(logError).toHaveBeenCalledExactlyOnceWith(expect.stringContaining(TOKEN_ENV));
   });
 
-  test.each([appMode.BROWSER, appMode.DESKTOP])("checks nothing in %s mode", async (mode) => {
-    runtimeConfig.public.MODE = mode;
+  test.each([appMode.BROWSER, appMode.DESKTOP, appMode.CLOUD])(
+    "checks nothing in %s mode",
+    async (mode) => {
+      runtimeConfig.public.MODE = mode;
 
-    await expect(answer()).resolves.toStrictEqual(LET_THROUGH);
-  });
+      await expect(answer()).resolves.toStrictEqual(LET_THROUGH);
+    },
+  );
 });
 
 describe("hasMicroservicesToken()", () => {
