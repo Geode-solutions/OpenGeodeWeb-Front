@@ -31,6 +31,7 @@ const orientation_widget_schema = viewer_schemas.opengeodeweb_viewer.viewer.set_
 
 // oxlint-disable-next-line max-lines-per-function
 export function useRemoteSceneStyle(viewerId: ViewerId): {
+  applySceneRemoteBackgroundColor: (color: ColorRGBA) => Promise<void>;
   setSceneRemoteBackgroundColor: (color: ColorRGBA) => Promise<void>;
   setSceneRemoteTextColor: (color: ColorRGBA) => Promise<unknown>;
   setSceneRemoteFontFamily: (font_family: ViewerFontFamily) => Promise<unknown>;
@@ -131,9 +132,14 @@ export function useRemoteSceneStyle(viewerId: ViewerId): {
     }
   }
 
-  async function setSceneRemoteBackgroundColor(color: ColorRGBA): Promise<void> {
+  // For a change the user did not make in the scene menu: the next scenes keep their own background
+  async function applySceneRemoteBackgroundColor(color: ColorRGBA): Promise<void> {
     // Sent together, not one after the other: quick changes reach the viewer in order
     await Promise.all([adaptTextColor(color), applyBackgroundColor(color)]);
+  }
+
+  async function setSceneRemoteBackgroundColor(color: ColorRGBA): Promise<void> {
+    await applySceneRemoteBackgroundColor(color);
     keepAsPreference({ background_color: { ...color } });
   }
 
@@ -172,6 +178,7 @@ export function useRemoteSceneStyle(viewerId: ViewerId): {
   }
 
   return {
+    applySceneRemoteBackgroundColor,
     setSceneRemoteBackgroundColor,
     setSceneRemoteTextColor,
     setSceneRemoteFontFamily,

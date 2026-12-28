@@ -115,6 +115,16 @@ describe("scene text color on a background change", () => {
     expect(useSceneStylePreference().value).toStrictEqual({ background_color: LIGHT_BACKGROUND });
   });
 
+  test("applies a background to this scene alone, not to the next ones", async () => {
+    const dataStyleStore = useDataStyleStore("viewer_1");
+
+    await dataStyleStore.applySceneRemoteBackgroundColor(DARK_BACKGROUND);
+
+    expect(dataStyleStore.sceneStyle.background_color).toStrictEqual(DARK_BACKGROUND);
+    expect(dataStyleStore.sceneStyle.text.color).toStrictEqual(OPAQUE_WHITE);
+    expect(useSceneStylePreference().value).toStrictEqual({});
+  });
+
   test("sends the text style only when the background change needs another color", async () => {
     const request = mockViewer();
     const dataStyleStore = useDataStyleStore("viewer_1");
