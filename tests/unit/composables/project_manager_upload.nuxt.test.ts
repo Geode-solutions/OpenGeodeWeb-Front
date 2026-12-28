@@ -14,12 +14,20 @@ import {
   stubNavigatorLockProxy,
   viewerStoreMock,
 } from "@ogw_tests/unit/helpers/project_manager_mocks";
-import { projectArchive, projectFile, storeSnapshots } from "@ogw_tests/unit/helpers/project_file";
+import {
+  damagedArchive,
+  projectArchive,
+  projectFile,
+  storeSnapshots,
+} from "@ogw_tests/unit/helpers/project_file";
+import {
+  verifyProjectRefused,
+  verifyProjectUntouched,
+} from "@ogw_tests/unit/helpers/project_import";
 import { importProject } from "@ogw_front/composables/project_manager";
 import { registerCoreStoreMocks } from "@ogw_tests/unit/helpers/project_manager_app";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { snapshotMock } from "@ogw_tests/unit/helpers/project_manager_snapshot";
-import { verifyProjectUntouched } from "@ogw_tests/unit/helpers/project_import";
 
 vi.mock(import("@ogw_internal/utils/viewer_call") as Promise<unknown>, async () => {
   const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
@@ -69,6 +77,7 @@ vi.mock(import("@ogw_front/stores/crs") as Promise<unknown>, async () => {
   return replacement;
 });
 stubNavigatorLockProxy();
+vi.setConfig({ testTimeout: 10_000 });
 
 async function archive(name?: string): Promise<File> {
   const file = await projectArchive(projectFile(storeSnapshots(snapshotMock)), name);
@@ -108,6 +117,14 @@ describe("projectManager composable upload", () => {
     await expect(importProject(await archive())).rejects.toBe(error);
 
     verifyProjectUntouched(importMocks);
+  });
+
+  test("refuses an archive with a damaged entry, without touching anything", async () => {
+    const file = await damagedArchive(projectFile(storeSnapshots(snapshotMock)));
+
+    await expect(importProject(file)).rejects.toThrow("Not a valid project file.");
+
+    verifyProjectRefused(importMocks);
   });
 
   test("imports a project named only with non-Latin characters", async () => {

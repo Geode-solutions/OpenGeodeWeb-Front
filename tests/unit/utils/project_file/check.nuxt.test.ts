@@ -165,6 +165,7 @@ describe("check project extensions", () => {
     expect(checked.extensions.foo?.store).toStrictEqual({ alpha: 0, beta: 1, gamma: 2 });
     expect(checked.saved.foo).toStrictEqual(foo);
     expect(checked.warnings).toStrictEqual([]);
+    expect(checked.skipped).toStrictEqual([]);
   });
 
   test("keeps the saved entry of every extension of the file", () => {

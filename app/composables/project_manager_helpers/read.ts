@@ -14,10 +14,11 @@ function projectFileName(file: File): string {
   return file.name.length > 0 ? file.name : DEFAULT_PROJECT_NAME;
 }
 
-// The text of snapshot.json, when the content is an archive holding a snapshot and a database
+// The text of snapshot.json, when the content is an intact archive holding a snapshot and a database
 async function snapshotText(content: ArrayBuffer): Promise<string | undefined> {
   try {
-    const zip = await JSZip.loadAsync(content);
+    // A damaged entry would only be refused by the back, once the open project is reset
+    const zip = await JSZip.loadAsync(content, { checkCRC32: true });
     const snapshot = zip.file(SNAPSHOT_ENTRY);
     if (snapshot === null || zip.file(DATABASE_ENTRY) === null) {
       return undefined;

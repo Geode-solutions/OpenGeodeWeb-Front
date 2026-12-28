@@ -92,6 +92,21 @@ async function projectArchive(project: unknown, name = "project.vease"): Promise
   return file;
 }
 
+// A project archive whose native file does not match its CRC anymore
+async function damagedArchive(project: unknown): Promise<File> {
+  const native = "native content";
+  const file = await zipFile({
+    "snapshot.json": JSON.stringify(project),
+    "project.db": "",
+    "data/native.txt": native,
+  });
+  const content = new Uint8Array(await file.arrayBuffer());
+  // One character for each byte, and the entries are stored uncompressed
+  const start = new TextDecoder("latin1").decode(content).indexOf(native);
+  content.set(new TextEncoder().encode("N"), start);
+  return new File([content], file.name);
+}
+
 // A .vease file that cannot be read: reading its content fails with the given error
 function unreadableFile(error: Error): File {
   const file = new File([""], "project.vease");
@@ -114,6 +129,7 @@ function legacyProject(crs?: { projectCrs?: CRS }): Record<StoreId, unknown> {
 }
 
 export {
+  damagedArchive,
   LAMBERT,
   UTM,
   legacyOwner,
