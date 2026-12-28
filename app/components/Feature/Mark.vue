@@ -46,21 +46,29 @@ watch(highlighted, (isHighlighted) => {
   }
 });
 
+// The same mark may go to another feature, in a list that changes its order
+watch(
+  () => ({ element: button.value, targets: [target, opens] }),
+  ({ element, targets }, _previous, onCleanup) => {
+    if (element === undefined) {
+      return;
+    }
+    for (const item of targets) {
+      if (item !== undefined) {
+        featuresStore.addButton(item, element);
+      }
+    }
+    onCleanup(() => {
+      featuresStore.removeButton(element);
+    });
+  },
+  { flush: "sync" },
+);
+
 onMounted(() => {
   // The content of a v-btn is in an element of its own, marked like this by Vuetify
   button.value =
     marker.value?.parentElement?.closest<HTMLElement>(":not([data-no-activator])") ?? undefined;
-  if (button.value) {
-    featuresStore.addButton(target, button.value);
-    if (opens !== undefined) {
-      featuresStore.addButton(opens, button.value);
-    }
-  }
-});
-onBeforeUnmount(() => {
-  if (button.value) {
-    featuresStore.removeButton(button.value);
-  }
 });
 
 defineExpose({ button });

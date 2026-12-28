@@ -66,6 +66,28 @@ describe("mark of a feature", () => {
     closer.unmount();
   });
 
+  test("follows its button to another feature, then leaves the page with it", async () => {
+    const featuresStore = relaunchedFeaturesStore(FEATURES);
+    const target = ref(BY_TYPE);
+    const wrapper = mountInPage({
+      components: { FeatureMark },
+      setup: () => ({ target }),
+      template: `<button><FeatureMark :target="target" /></button>`,
+    });
+
+    expect(featuresStore.buttonOf(BY_TYPE)).toBe(wrapper.element);
+
+    target.value = VERTEX;
+    await wait(0);
+
+    expect(featuresStore.buttonOf(BY_TYPE)).toBeUndefined();
+    expect(featuresStore.buttonOf(VERTEX)).toBe(wrapper.element);
+
+    wrapper.unmount();
+
+    expect(featuresStore.buttonOf(VERTEX)).toBeUndefined();
+  });
+
   test("a setting listed with its parts has no dot of its own", async () => {
     const featuresStore = relaunchedFeaturesStore(FEATURES);
     const wrapper = mountMark(`target="dataStyle" :features="['${COLORING}', '${BY_TYPE}']"`);
