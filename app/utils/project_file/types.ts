@@ -49,6 +49,8 @@ interface CheckedProject {
   extensions: Record<ExtensionId, Record<StoreId, unknown>>;
   // The raw entry of every extension of the file: what is saved back when its state is not restored
   saved: Record<ExtensionId, ExtensionSnapshot>;
+  // The store entries left out as this app doesn't know them: saving over the file would lose them
+  skipped: string[];
   warnings: string[];
 }
 

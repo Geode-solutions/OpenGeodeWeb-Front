@@ -66,6 +66,7 @@ describe("check project stores", () => {
     expect(checked.warnings).toStrictEqual([
       "Skipped project data this app doesn't know: notes, tags.",
     ]);
+    expect(checked.skipped).toStrictEqual(["notes", "tags"]);
   });
 
   test("upgrades the state of a store created on demand", () => {
@@ -153,6 +154,7 @@ describe("check project extensions", () => {
     expect(checked.warnings).toStrictEqual([
       'This project contains data of "foo", which is not installed or is disabled: it is kept and saved back unchanged.',
     ]);
+    expect(checked.skipped).toStrictEqual([]);
   });
 
   test("migrates active extension stores", () => {
@@ -184,6 +186,7 @@ describe("check project extensions", () => {
     expect(checked.warnings).toStrictEqual([
       'This project contains data of "foo", which is not installed or is disabled: it is kept and saved back unchanged.',
     ]);
+    expect(checked.skipped).toStrictEqual([]);
   });
 
   test("skips the stores of an active extension it has no owner for, with a warning", () => {
@@ -198,5 +201,6 @@ describe("check project extensions", () => {
     expect(checked.warnings).toStrictEqual([
       "Skipped project data this app doesn't know: foo/gone.",
     ]);
+    expect(checked.skipped).toStrictEqual(["foo/gone"]);
   });
 });

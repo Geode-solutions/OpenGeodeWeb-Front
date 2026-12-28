@@ -141,7 +141,7 @@ function verifyRestoredOnce(mocks: ProjectImportMocks): void {
   }
 }
 
-// Nothing was uploaded nor restored
+// Nothing was imported by the back nor restored
 function verifyNotRestored(mocks: ProjectImportMocks): void {
   expect(mocks.backStore.request).not.toHaveBeenCalled();
 
@@ -152,7 +152,7 @@ function verifyNotRestored(mocks: ProjectImportMocks): void {
   expect(mocks.feedbackStore.add_success).not.toHaveBeenCalled();
 }
 
-// A refused project leaves the open one as is: no reset, no upload, no store restored
+// The open project is left as is: no reset, no import, no store restored, even if already uploaded
 function verifyProjectUntouched(mocks: ProjectImportMocks): void {
   verifyNotReset(mocks);
   verifyNotRestored(mocks);

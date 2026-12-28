@@ -33,8 +33,8 @@ async function loadProject(file: File, project: CheckedProject): Promise<void> {
   const backStore = useBackStore();
   const feedbackStore = useFeedbackStore();
 
-  // Sent in chunks, as Cloud Run refuses large requests, and before the reset: a failed upload
-  // Leaves the open project as is
+  // Sent in chunks, as Cloud Run refuses large requests.
+  // Uploaded before the reset: if the upload fails, the open project is left as is.
   await backStore.upload(new File([file], BACK_PROJECT_NAME));
 
   await resetProject();

@@ -146,7 +146,7 @@ function checkProject(raw: unknown, owners: ProjectOwners): CheckedProject {
   if (skipped.length > 0) {
     warnings.unshift(`Skipped project data this app doesn't know: ${skipped.join(", ")}.`);
   }
-  return { stores, extensions, saved, warnings };
+  return { stores, extensions, saved, skipped, warnings };
 }
 
 export { NOT_A_PROJECT, checkProject };
