@@ -1,7 +1,10 @@
 import { describe, expect, test, vi } from "vitest";
-import { featuresWithTexts, readMessages } from "@ogw_tests/unit/helpers/feature_messages";
+import {
+  featuresWithTexts,
+  missingFeatureTexts,
+  readMessages,
+} from "@geode/opengeodeweb-front/modules/features/feature_texts.ts";
 import { FEATURES } from "#build/features";
-import { missingFeatureTexts } from "@geode/opengeodeweb-front/modules/features/missing_texts.ts";
 import path from "node:path";
 
 const PACKAGE = path.resolve(import.meta.dirname, "../../..");

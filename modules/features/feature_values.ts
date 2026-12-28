@@ -63,7 +63,7 @@ function isTrue(node: ObjectExpression, name: string): boolean {
   return value?.type === "BooleanLiteral" && value.value;
 }
 
-// The buttons listed in the code: { feature: "viewerTools.ruler", icon: "ph-ruler" }
+// The buttons listed in the code: { feature: "viewerTools.ruler", icon: "ph-ruler" }. Another object may have a `feature`
 function declaredInCode(
   code: Node,
   fail: (line: number, reason: string) => void,
@@ -76,7 +76,8 @@ function declaredInCode(
       if (id !== undefined) {
         return [{ id, icon: textOf(node, "icon"), repeated: isTrue(node, "repeated") }];
       }
-      if (property && !isForwarded(property.value)) {
+      const isButton = propertyOf(node, "icon") !== undefined;
+      if (property && isButton && !isForwarded(property.value)) {
         fail(property.loc?.start.line ?? 0, WRITTEN_IN_FULL);
       }
       return [];

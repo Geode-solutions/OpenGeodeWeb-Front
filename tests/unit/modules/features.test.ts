@@ -91,14 +91,20 @@ describe("the features found in the components", () => {
     [`<FeatureTooltip :feature="\`style.\${name}\`" />`, ""],
     ['<FeatureTooltip :feature="idOf(name)" />', ""],
     ['<FeatureTooltip :feature="EXPORT" />', ""],
-    ["<i />", `const item = { feature: \`style.\${name}\` };`],
-    ["<i />", "const item = { feature: idOf(name) };"],
+    ["<i />", `const item = { feature: \`style.\${name}\`, icon: "ph-eye" };`],
+    ["<i />", 'const item = { feature: idOf(name), icon: "ph-eye" };'],
   ])("refuses a computed id: %s %s", (template, script) => {
     const files = {
       "/app/Computed.vue": component(template, `${imports("FeatureTooltip")}\n${script}`),
     };
 
     expect(() => find(files)).toThrow(/Computed\.vue:\d+.*written in full/u);
+  });
+
+  test("leaves the objects that are not a button", () => {
+    const { features } = find({ "/app/map.ts": "export const city = { feature: featureAt(0) };" });
+
+    expect(features).toStrictEqual([]);
   });
 
   test("refuses two icons for a feature, or none", () => {

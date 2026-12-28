@@ -3,12 +3,12 @@
 import { type FoundFeatures, findFeatures } from "./find_features";
 import type { ImportResolver, SourceFile } from "./read_component";
 import { addTemplate, defineNuxtModule, getLayerDirectories } from "nuxt/kit";
+import { localeFile, missingFeatureTexts, readMessages } from "./feature_texts";
 import type { Feature } from "@ogw_front/types/features";
 import type { FilePath } from "@ogw_front/types/files";
 import type { Nuxt } from "nuxt/schema";
 import { consola } from "consola";
 import fs from "node:fs";
-import { missingFeatureTexts } from "./missing_texts";
 import path from "node:path";
 
 declare module "@nuxt/schema" {
@@ -68,10 +68,8 @@ export type PanelName = keyof typeof PANEL_FEATURES;
 function warnAboutTexts(nuxt: Nuxt, features: Feature[]): void {
   for (const language of LANGUAGES) {
     const missing = getLayerDirectories(nuxt)
-      .map(({ root }) => path.join(root, "i18n", "locales", `${language}.json`))
-      .filter((file) => fs.existsSync(file))
-      .map((file): unknown => JSON.parse(fs.readFileSync(file, "utf8")))
-      .map((messages) => new Set(missingFeatureTexts(features, messages)));
+      .filter(({ root }) => fs.existsSync(localeFile(root, language)))
+      .map(({ root }) => new Set(missingFeatureTexts(features, readMessages(root, language))));
     // A text is in the files of a single layer
     const inNoLayer = [...(missing[0] ?? [])].filter((key) =>
       missing.every((keys) => keys.has(key)),
