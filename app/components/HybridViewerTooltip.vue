@@ -77,12 +77,10 @@ const hasOtherAttributes = computed<boolean>(() => {
 
 const sortedAttributes = computed<[string, unknown][]>(() => {
   const attributes = hybridViewerStore.hoverData?.attributes || {};
-  return (
-    Object.entries(attributes)
-      .filter(([key]) => !RESERVED_ATTRIBUTE_KEYS.has(key))
-      // oxlint-disable-next-line unicorn/no-array-sort
-      .sort(([keyA], [keyB]) => keyA.localeCompare(keyB))
-  );
+  return Object.entries(attributes)
+    .filter(([key]) => !RESERVED_ATTRIBUTE_KEYS.has(key))
+    // oxlint-disable-next-line unicorn/no-array-sort
+    .sort(([keyA], [keyB]) => keyA.localeCompare(keyB));
 });
 
 function capitalize(val: string): string {
