@@ -56,6 +56,23 @@ describe("way to the card of a feature", () => {
     expect(onGiveUp).toHaveBeenCalledExactlyOnceWith();
   });
 
+  test("only listens to the mouse on the way", () => {
+    const listen = vi.spyOn(globalThis, "addEventListener");
+    const forget = vi.spyOn(globalThis, "removeEventListener");
+    const card = document.createElement("div");
+    const way = useWayToCard(() => card, { onGiveUp: vi.fn<() => void>() });
+
+    expect(listen).not.toHaveBeenCalled();
+
+    way.leave(START);
+
+    expect(listen).toHaveBeenCalledExactlyOnceWith("pointermove", expect.any(Function));
+
+    way.arrive();
+
+    expect(forget).toHaveBeenCalledExactlyOnceWith("pointermove", expect.any(Function));
+  });
+
   test("ends in the card, which stays open", () => {
     const { way, onGiveUp } = leaveButton();
 

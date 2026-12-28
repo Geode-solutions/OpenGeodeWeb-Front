@@ -1,5 +1,5 @@
 import type { FeatureId, FeatureTarget } from "@ogw_front/types/features";
-import { closestTo } from "@ogw_front/utils/feature_ids";
+import { enclosingTargets } from "@ogw_front/utils/feature_ids";
 
 interface FeatureButtons {
   addButton: (target: FeatureTarget, button: HTMLElement) => void;
@@ -11,31 +11,39 @@ interface FeatureButtons {
   isInButtonOf: (target: FeatureTarget, element: Element) => boolean;
 }
 
-// The buttons on the page, of a feature or opening a group of them: each viewer has its own toolbar
+// The buttons on the page, of a feature or opening a group of them: each viewer has its own toolbar, and a table has
+// Some on each row. By target, for a new button to concern nothing else
 function useFeatureButtons(): FeatureButtons {
-  const buttons = shallowRef<{ button: HTMLElement; target: FeatureTarget }[]>([]);
+  const buttons = shallowReactive(new Map<FeatureTarget, HTMLElement[]>());
+  const targets = new Map<HTMLElement, Set<FeatureTarget>>();
 
   function addButton(target: FeatureTarget, button: HTMLElement): void {
-    buttons.value = [...buttons.value, { button, target }];
+    buttons.set(target, [...(buttons.get(target) ?? []), button]);
+    targets.set(button, (targets.get(button) ?? new Set()).add(target));
   }
 
   function removeButton(button: HTMLElement): void {
-    buttons.value = buttons.value.filter((entry) => entry.button !== button);
+    for (const target of targets.get(button) ?? []) {
+      const others = buttons.get(target)?.filter((other) => other !== button) ?? [];
+      if (others.length > 0) {
+        buttons.set(target, others);
+      } else {
+        buttons.delete(target);
+      }
+    }
+    targets.delete(button);
   }
 
   function buttonOf(target: FeatureTarget): HTMLElement | undefined {
-    return buttons.value.find((entry) => entry.target === target)?.button;
+    return buttons.get(target)?.[0];
   }
 
   function closestTarget(id: FeatureId): FeatureTarget | undefined {
-    return closestTo(
-      id,
-      buttons.value.map(({ target }) => target),
-    );
+    return enclosingTargets(id).find((target) => buttons.has(target));
   }
 
   function isInButtonOf(target: FeatureTarget, element: Element): boolean {
-    return buttons.value.some((entry) => entry.target === target && entry.button.contains(element));
+    return buttons.get(target)?.some((button) => button.contains(element)) === true;
   }
 
   return { addButton, removeButton, buttonOf, closestTarget, isInButtonOf };

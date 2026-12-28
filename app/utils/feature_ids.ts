@@ -22,12 +22,10 @@ function isWithin(id: FeatureId, target: FeatureTarget): boolean {
   return id === target || id.startsWith(`${target}${SEPARATOR}`);
 }
 
-// The closest one that leads to a feature: the setting, then the menu it is in
-function closestTo(id: FeatureId, targets: FeatureTarget[]): FeatureTarget | undefined {
-  const [closest] = targets
-    .filter((target) => isWithin(id, target))
-    .toSorted((first, second) => second.length - first.length);
-  return closest;
+// What leads to a feature, from the closest: "dataStyle.coloring.vertex", then "dataStyle.coloring", then "dataStyle"
+function enclosingTargets(id: FeatureId): FeatureTarget[] {
+  const parts = id.split(SEPARATOR);
+  return parts.map((_part, index) => parts.slice(0, parts.length - index).join(SEPARATOR));
 }
 
-export { closestTo, featureGroup, isWithin, splitFeatureId };
+export { enclosingTargets, featureGroup, isWithin, splitFeatureId };

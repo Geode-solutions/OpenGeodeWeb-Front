@@ -1,5 +1,5 @@
-import { useEventListener, useIntervalFn } from "@vueuse/core";
 import type { Ref } from "vue";
+import { useIntervalFn } from "@vueuse/core";
 
 // How often the mouse has to be closer to the card than before
 const CHECK_MS = 250;
@@ -50,10 +50,19 @@ function useWayToCard(
     lastDistance = distance;
   }
   const checks = useIntervalFn(checkProgress, CHECK_MS, { immediate: false });
+
+  function followMouse({ clientX, clientY }: PointerEvent): void {
+    position = { x: clientX, y: clientY };
+  }
+  // Only on the way: a page has hundreds of these buttons
   watch(
     isOnTheWay,
     (isGoing) => {
-      if (!isGoing) {
+      if (isGoing) {
+        globalThis.addEventListener("pointermove", followMouse);
+        checks.resume();
+      } else {
+        globalThis.removeEventListener("pointermove", followMouse);
         checks.pause();
       }
     },
@@ -68,12 +77,7 @@ function useWayToCard(
     position = from;
     lastDistance = currentDistance();
     isOnTheWay.value = true;
-    checks.resume();
   }
-
-  useEventListener("pointermove", ({ clientX, clientY }: PointerEvent) => {
-    position = { x: clientX, y: clientY };
-  });
 
   return { isOnTheWay, leave, arrive };
 }

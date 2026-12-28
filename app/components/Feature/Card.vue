@@ -72,12 +72,22 @@ watch(
   },
   { flush: "sync" },
 );
-onBeforeUnmount(wayToCard.arrive);
-useEventListener("pointerup", () => {
+
+function release(): void {
   pressed.value = false;
   if (leftWhilePressed.value) {
     shown.value = false;
   }
+}
+
+// Released anywhere on the page
+function press(): void {
+  pressed.value = true;
+  globalThis.addEventListener("pointerup", release, { once: true });
+}
+onBeforeUnmount(() => {
+  wayToCard.arrive();
+  globalThis.removeEventListener("pointerup", release);
 });
 
 function enlarge(start: number): void {
@@ -119,7 +129,7 @@ watch(model, (isShown) => {
       role="dialog"
       tabindex="-1"
       :aria-label="text.name"
-      @pointerdown="pressed = true"
+      @pointerdown="press"
       @pointerenter="leftWhilePressed = false"
     >
       <div class="d-flex align-center ga-2 px-4 py-2">
