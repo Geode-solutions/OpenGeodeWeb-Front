@@ -13,8 +13,8 @@ type FeatureTarget = string;
 // A language of the interface, such as "fr"
 type LocaleCode = "en" | "fr";
 
-// A demo of the interface, in each of its languages and themes
-type FeatureVideos = Record<LocaleCode, { light: Url; dark: Url }>;
+// A demo of the interface, in the languages and themes it is recorded in
+type FeatureVideos = Partial<Record<LocaleCode, { light?: Url; dark?: Url }>>;
 
 interface FeatureText {
   name: Title;
