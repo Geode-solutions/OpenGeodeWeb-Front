@@ -8,6 +8,7 @@ import {
   SCENE_DEFAULT_TEXT_COLOR,
 } from "@ogw_front/utils/default_styles/constants";
 import { getDefaultSceneStyle, setSceneColors } from "@ogw_front/utils/default_styles";
+import { OPAQUE_WHITE } from "@ogw_front/utils/rgb";
 import { USER_SCENE_STYLE } from "@ogw_tests/unit/helpers/scene_style";
 import { defaultBackgroundBrightness } from "@ogw_internal/stores/hybrid_viewer/brightness";
 import { useSceneStylePreference } from "@ogw_front/composables/scene_style_preference";
@@ -16,6 +17,7 @@ vi.setConfig({ testTimeout: 10_000 });
 
 const BRAND_BACKGROUND = { red: 160, green: 180, blue: 187, alpha: 1 };
 const BRAND_TEXT = { red: 31, green: 46, blue: 51, alpha: 1 };
+const DARK_BACKGROUND = { red: 20, green: 20, blue: 20, alpha: 1 };
 // Mean of the red, green and blue channels of each background, from 0 to 1
 const OGW_BACKGROUND_BRIGHTNESS = 0.706;
 const BRAND_BACKGROUND_BRIGHTNESS = 0.689;
@@ -91,5 +93,12 @@ describe("default scene style", () => {
     useSceneStylePreference().value = USER_SCENE_STYLE;
 
     expect(defaultBackgroundBrightness()).toBeCloseTo(USER_BACKGROUND_BRIGHTNESS);
+  });
+
+  test("gives a light text to a dark background when the user chose no text color", () => {
+    setSceneColors({ background: BRAND_BACKGROUND, text: BRAND_TEXT });
+    useSceneStylePreference().value = { background_color: DARK_BACKGROUND };
+
+    expect(getDefaultSceneStyle().text.color).toStrictEqual(OPAQUE_WHITE);
   });
 });

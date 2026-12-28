@@ -8,10 +8,15 @@ import {
   useSceneStylePreference,
 } from "@ogw_front/composables/scene_style_preference";
 import type { ViewerFontFamily, ViewerOrientationWidget, ViewerStyle } from "./types";
+import { getDefaultSceneStyle, preferredTextColor } from "@ogw_front/utils/default_styles";
+import {
+  isAutomaticTextColor,
+  isSameColor,
+  readableTextColor,
+} from "@ogw_front/utils/scene_text_color";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { consola } from "consola";
-import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
 import { rgbOf } from "@ogw_front/utils/rgb";
 import { sceneStyleDb } from "@ogw_internal/database/accessors";
 import { useLightScene } from "@ogw_internal/stores/data_style/light/scene";
@@ -113,8 +118,22 @@ export function useRemoteSceneStyle(viewerId: ViewerId): {
     await saveSceneRemoteStyle({ background_color: color });
   }
 
+  // Keeps the text readable on a new background, unless the user or the loaded project chose its color
+  async function adaptTextColor(background: ColorRGBA): Promise<void> {
+    const { text } = sceneStyle.value;
+    const preferred = preferredTextColor();
+    if (preference.value.text?.color || !isAutomaticTextColor(text.color, preferred)) {
+      return;
+    }
+    const color = readableTextColor(background, preferred);
+    if (!isSameColor(color, text.color)) {
+      await requestTextStyle({ ...text, color });
+    }
+  }
+
   async function setSceneRemoteBackgroundColor(color: ColorRGBA): Promise<void> {
-    await applyBackgroundColor(color);
+    // Sent together, not one after the other: quick changes reach the viewer in order
+    await Promise.all([adaptTextColor(color), applyBackgroundColor(color)]);
     keepAsPreference({ background_color: { ...color } });
   }
 

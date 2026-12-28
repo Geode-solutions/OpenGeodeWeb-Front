@@ -25,6 +25,7 @@ import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import type { ViewerStyle } from "@ogw_internal/stores/data_style/remote/types";
 import { imageDefaultStyle } from "./images";
+import { readableTextColor } from "@ogw_front/utils/scene_text_color";
 import { useSceneStylePreference } from "@ogw_front/composables/scene_style_preference";
 
 function default_styles(): Partial<Record<GeodeObjectType, unknown>> {
@@ -81,12 +82,18 @@ function getSceneColors(): Readonly<SceneColors> {
   return appSceneColors;
 }
 
-// Each value the user chose (user settings) wins over the app's scene colors
+// The text color of the app, for a background it is readable on
+function preferredTextColor(): ColorRGBA {
+  return appSceneColors.text ?? SCENE_DEFAULT_TEXT_COLOR;
+}
+
+// Each value the user chose (user settings) wins over the app's scene colors. A text color the user did not
+// Choose adapts to the background
 function getDefaultSceneStyle(): ViewerStyle {
   const preference = useSceneStylePreference().value;
   const background =
     preference.background_color ?? appSceneColors.background ?? SCENE_DEFAULT_BACKGROUND_COLOR;
-  const textColor = preference.text?.color ?? appSceneColors.text ?? SCENE_DEFAULT_TEXT_COLOR;
+  const textColor = preference.text?.color ?? readableTextColor(background, preferredTextColor());
   return {
     id: "scene",
     background_color: { ...background },
@@ -106,5 +113,11 @@ export {
   MODEL_DEFAULT_ACTIVE_COLORING,
   DEFAULT_NO_DATA_COLOR,
 } from "./constants";
-export { getDefaultSceneStyle, getDefaultStyle, getSceneColors, setSceneColors };
+export {
+  getDefaultSceneStyle,
+  getDefaultStyle,
+  getSceneColors,
+  preferredTextColor,
+  setSceneColors,
+};
 export type { SceneColors };
