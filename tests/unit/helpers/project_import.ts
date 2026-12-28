@@ -17,7 +17,7 @@ interface ProjectImportMocks {
   };
   viewerCall: MockInstance;
   viewerStore: { ws_connect: MockInstance; request: MockInstance };
-  backStore: { request: MockInstance };
+  backStore: { request: MockInstance; upload: MockInstance };
   treeviewStore: { clear: MockInstance; importStores: MockInstance; addItem: MockInstance };
   dataStore: { importStores: MockInstance; registerObject: MockInstance; addItem: MockInstance };
   dataStyleStore: {
@@ -158,6 +158,13 @@ function verifyProjectUntouched(mocks: ProjectImportMocks): void {
   verifyNotRestored(mocks);
 }
 
+// A project refused when read is not even sent to the back
+function verifyProjectRefused(mocks: ProjectImportMocks): void {
+  verifyProjectUntouched(mocks);
+
+  expect(mocks.backStore.upload).not.toHaveBeenCalled();
+}
+
 export {
   VIEWER_CALL_COUNT,
   Z_SCALE,
@@ -165,6 +172,7 @@ export {
   verifyCameraManager,
   verifyDataManagement,
   verifyFiltersReplay,
+  verifyProjectRefused,
   verifyProjectUntouched,
   verifyRemaining,
   verifyRestoredOnce,

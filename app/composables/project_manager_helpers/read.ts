@@ -9,7 +9,7 @@ const DEFAULT_PROJECT_NAME = `project${PROJECT_EXTENSION}`;
 const SNAPSHOT_ENTRY = "snapshot.json";
 const DATABASE_ENTRY = "project.db";
 
-// The name the project is uploaded with: a file without a name is a project
+// A file without a name is a project
 function projectFileName(file: File): string {
   return file.name.length > 0 ? file.name : DEFAULT_PROJECT_NAME;
 }
@@ -52,4 +52,4 @@ async function readProjectFile(file: File): Promise<CheckedProject> {
   return checkProject(raw, projectOwners());
 }
 
-export { projectFileName, readProjectFile };
+export { readProjectFile };

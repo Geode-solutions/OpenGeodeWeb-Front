@@ -27,7 +27,7 @@ import { resetProject } from "@ogw_front/composables/project_manager_helpers/res
 import { setupActivePinia } from "@ogw_tests/utils";
 import { snapshotMock } from "@ogw_tests/unit/helpers/project_manager_snapshot";
 import { useAppStore } from "@ogw_front/stores/app";
-import { verifyProjectUntouched } from "@ogw_tests/unit/helpers/project_import";
+import { verifyProjectRefused } from "@ogw_tests/unit/helpers/project_import";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -161,7 +161,7 @@ describe("projectManager composable extension stores", () => {
 
     await expect(importProject(file)).rejects.toThrow(ProjectFileError);
 
-    verifyProjectUntouched(importMocks);
+    verifyProjectRefused(importMocks);
   });
 
   test("clears the extension stores on reset, a disabled extension too", async () => {

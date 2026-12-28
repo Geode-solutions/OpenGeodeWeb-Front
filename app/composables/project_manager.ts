@@ -1,17 +1,18 @@
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import fileDownload from "js-file-download";
 
-import {
-  projectFileName,
-  readProjectFile,
-} from "@ogw_front/composables/project_manager_helpers/read";
 import type { CheckedProject } from "@ogw_front/utils/project_file/types";
 import { ProjectFileError } from "@ogw_front/utils/project_file/errors";
+import { readProjectFile } from "@ogw_front/composables/project_manager_helpers/read";
 import { resetProject } from "@ogw_front/composables/project_manager_helpers/reset";
 import { restoreProject } from "@ogw_front/composables/project_manager_helpers/restore";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
+
+// The name a project has on export, and on the back whatever the name of the imported file: the
+// Server's name cleaning would turn a non-Latin name into one without its extension
+const BACK_PROJECT_NAME = "project.vease";
 
 async function exportProject(): Promise<{ result: Blob }> {
   const appStore = useAppStore();
@@ -19,10 +20,9 @@ async function exportProject(): Promise<{ result: Blob }> {
   const feedbackStore = useFeedbackStore();
   const snapshot = await appStore.exportStores();
   const schema = back_schemas.opengeodeweb_back.export_project;
-  const defaultName = "project.vease";
-  const params = { snapshot, filename: defaultName };
+  const params = { snapshot, filename: BACK_PROJECT_NAME };
   const result = await backStore.request({ schema, params });
-  fileDownload(result, defaultName);
+  fileDownload(result, BACK_PROJECT_NAME);
   feedbackStore.add_success("Project exported successfully");
   return { result };
 }
@@ -33,12 +33,15 @@ async function loadProject(file: File, project: CheckedProject): Promise<void> {
   const backStore = useBackStore();
   const feedbackStore = useFeedbackStore();
 
+  // Sent in chunks, as Cloud Run refuses large requests, and before the reset: a failed upload
+  // Leaves the open project as is
+  await backStore.upload(new File([file], BACK_PROJECT_NAME));
+
   await resetProject();
 
   const importProjectSchema = back_schemas.opengeodeweb_back.import_project;
-  const form = new FormData();
-  form.append("file", file, projectFileName(file));
-  await backStore.request({ schema: importProjectSchema, params: form });
+  const params = { filename: BACK_PROJECT_NAME };
+  await backStore.request({ schema: importProjectSchema, params });
 
   appStore.setSavedExtensions(project.saved);
   await restoreProject(project);

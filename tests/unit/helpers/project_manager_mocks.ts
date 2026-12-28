@@ -19,6 +19,7 @@ const backStoreMock = {
     }
     return { snapshot: snapshotMock };
   }),
+  upload: vi.fn<(file: File) => Promise<void>>().mockResolvedValue(undefined),
 };
 const infraStoreMock = {
   app_mode: appMode.BROWSER,

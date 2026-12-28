@@ -33,7 +33,7 @@ import {
   verifyCameraManager,
   verifyDataManagement,
   verifyFiltersReplay,
-  verifyProjectUntouched,
+  verifyProjectRefused,
   verifyRemaining,
   verifyRestoredOnce,
   verifyStoreImports,
@@ -134,8 +134,7 @@ describe("projectManager composable (compact)", () => {
 
     expect(backStoreMock.request).toHaveBeenCalledWith({
       schema: backSchemas.opengeodeweb_back.import_project,
-      // oxlint-disable-next-line no-unsafe-assignment -- expect.any(FormData) is untyped by design, this is a vitest matcher not a real body.
-      params: expect.any(FormData),
+      params: { filename: "project.vease" },
     });
 
     verifyViewerCalls(importMocks);
@@ -171,7 +170,7 @@ describe("projectManager composable (compact)", () => {
 
     await expect(importProject(file)).rejects.toThrow(NEWER_PROJECT);
 
-    verifyProjectUntouched(importMocks);
+    verifyProjectRefused(importMocks);
 
     expect(feedbackStoreMock.add_error).toHaveBeenCalledWith(
       0,
@@ -194,7 +193,7 @@ describe("projectManager composable (compact)", () => {
 
     await expect(importProject(file)).rejects.toThrow(NOT_A_PROJECT);
 
-    verifyProjectUntouched(importMocks);
+    verifyProjectRefused(importMocks);
 
     expect(feedbackStoreMock.add_error).toHaveBeenCalledWith(
       0,
@@ -209,7 +208,7 @@ describe("projectManager composable (compact)", () => {
 
     await expect(importProject(unreadableFile(error))).rejects.toBe(error);
 
-    verifyProjectUntouched(importMocks);
+    verifyProjectRefused(importMocks);
 
     expect(feedbackStoreMock.add_error).not.toHaveBeenCalled();
   });
