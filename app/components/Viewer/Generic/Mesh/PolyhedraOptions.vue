@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { ImageSource, MenuItemIndex, Tooltip } from "@ogw_front/types/ui";
-import { FILL_SETTINGS } from "@ogw_front/utils/data_style_features";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import ViewerGenericMeshPolyhedraColoring from "@ogw_front/components/Viewer/Generic/Mesh/PolyhedraColoring.vue";
@@ -41,11 +40,12 @@ const visibility = computed<Visibility>({
     :viewer-id="viewerId"
     :index="index"
     :tooltip="tooltip"
-    :settings="FILL_SETTINGS"
+    panel="meshPolyhedra"
     :btnImage="btnImage"
   >
     <template #options>
       <ViewerOptionsVisibilitySwitch
+        feature="dataStyle.visibility"
         data-testid="meshPolyhedraVisibilitySwitch"
         v-model="visibility"
       />

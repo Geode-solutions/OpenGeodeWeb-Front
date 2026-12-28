@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from "vue";
-import type { FeatureId } from "@ogw_front/types/features";
 import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import InfoTooltip from "@ogw_front/components/InfoTooltip.vue";
-import { LAYOUT_FEATURES } from "@ogw_front/utils/viewer_features";
-import { MAX_VIEWERS } from "@ogw_internal/stores/viewers/types";
 import { featureGroup } from "@ogw_front/utils/feature_ids";
 import { onClickOutside } from "@vueuse/core";
 import { useFeaturesStore } from "@ogw_front/stores/features";
@@ -17,10 +14,15 @@ const featuresStore = useFeaturesStore();
 const { t: translate } = useNuxtApp().$i18n;
 
 // One button per layout, unfolded in a row: its cells sketch the grid of ViewersLayout
-const LAYOUTS = Array.from({ length: MAX_VIEWERS }, (_unused, index) => index + 1);
+const LAYOUTS = [
+  { viewers: 1, feature: "viewers.one", icon: "ph-square" },
+  { viewers: 2, feature: "viewers.two", icon: "ph-columns" },
+  { viewers: 3, feature: "viewers.three", icon: "ph-layout" },
+  { viewers: 4, feature: "viewers.four", icon: "ph-squares-four" },
+];
 const count = computed(() => viewersStore.viewers.length);
 // The activator already shows the current layout: the unfolded list offers the others
-const otherLayouts = computed(() => LAYOUTS.filter((layout) => layout !== count.value));
+const otherLayouts = computed(() => LAYOUTS.filter(({ viewers }) => viewers !== count.value));
 const hasViewers = computed(() => count.value > 0);
 const hasOtherViewers = computed(() => count.value > 1);
 const open = ref(false);
@@ -30,25 +32,21 @@ onClickOutside(dial, () => {
 });
 const synced = computed(() => viewersStore.everyViewerSynced);
 
-function featureOf(layout: number): FeatureId {
-  return LAYOUT_FEATURES[layout - 1] ?? "";
-}
-
 // What is behind the current layout: the other ones, and the way to the sync of the viewers while it is searched with a
 // Single viewer, without its buttons yet
 const openedFeatures = computed(() => {
   const { highlighted = "" } = featuresStore;
-  const layouts = otherLayouts.value.map((layout) => featureOf(layout));
+  const layouts = otherLayouts.value.map(({ feature }) => feature);
   if (hasOtherViewers.value || featureGroup(highlighted) !== VIEWERS_GROUP) {
     return layouts;
   }
   return [...layouts, highlighted];
 });
 
-async function select(layout: number): Promise<void> {
+async function select(viewers: number): Promise<void> {
   open.value = false;
-  if (layout !== count.value) {
-    await viewersStore.setViewerCount(layout);
+  if (viewers !== count.value) {
+    await viewersStore.setViewerCount(viewers);
   }
 }
 </script>
@@ -65,18 +63,18 @@ async function select(layout: number): Promise<void> {
       <v-expand-x-transition>
         <div v-if="open" class="d-flex align-center ga-1 pr-1">
           <v-btn
-            v-for="layout in otherLayouts"
-            :key="layout"
+            v-for="{ viewers, feature, icon } in otherLayouts"
+            :key="viewers"
             icon
             size="small"
             variant="text"
-            :data-testid="`viewersLayout_${layout}`"
-            @click="select(layout)"
+            :data-testid="`viewersLayout_${viewers}`"
+            @click="select(viewers)"
           >
-            <span class="viewers-layout-glyph" :class="`viewers-layout-glyph-${layout}`">
-              <span v-for="cell in layout" :key="cell" />
+            <span class="viewers-layout-glyph" :class="`viewers-layout-glyph-${viewers}`">
+              <span v-for="cell in viewers" :key="cell" />
             </span>
-            <FeatureTooltip :feature="featureOf(layout)" location="bottom" />
+            <FeatureTooltip :feature="feature" :icon="icon" location="bottom" />
           </v-btn>
         </div>
       </v-expand-x-transition>
@@ -113,7 +111,7 @@ async function select(layout: number): Promise<void> {
         @click="viewersStore.syncEveryCamera(!synced)"
       >
         <v-icon :icon="synced ? 'ph-link-simple' : 'ph-link-simple-break'" size="20" />
-        <FeatureTooltip feature="viewers.sync" location="bottom" />
+        <FeatureTooltip feature="viewers.sync" icon="ph-link-simple" location="bottom" />
       </v-btn>
     </v-expand-x-transition>
   </div>

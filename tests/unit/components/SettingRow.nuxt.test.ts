@@ -34,7 +34,7 @@ describe("setting row", () => {
     const featuresStore = relaunchedFeaturesStore([{ id: FEATURE }]);
     const wrapper = mountInPage({
       components: { SettingRow },
-      template: `<SettingRow feature="${FEATURE}" data-testid="button"><input /></SettingRow>`,
+      template: `<SettingRow feature="${FEATURE}" icon="ph-ruler" data-testid="button"><input /></SettingRow>`,
     });
     await flushPromises();
 

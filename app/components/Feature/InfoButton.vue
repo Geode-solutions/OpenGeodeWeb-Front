@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import FeatureCard from "@ogw_front/components/Feature/Card.vue";
 import type { FeatureId } from "@ogw_front/types/features";
+import type { IconName } from "@ogw_front/types/ui";
 import { useFeatureTexts } from "@ogw_front/composables/feature_texts";
 import { useFeaturesStore } from "@ogw_front/stores/features";
 
 // Shows the card of a feature where its own button does not: in the panel it opened, or in the results of a search
 interface Props {
   feature: FeatureId;
+  // Of the feature in a search, when it has no other button
+  icon?: IconName;
   location?: string;
 }
-const { feature, location = "bottom" } = defineProps<Props>();
+const { feature, icon = undefined, location = "bottom" } = defineProps<Props>();
 
 // Shorter than on the button of a feature: this one has no other use
 const OPEN_DELAY_MS = 200;

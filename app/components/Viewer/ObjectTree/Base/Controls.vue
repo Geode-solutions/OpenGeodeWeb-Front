@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { SearchQuery, SortType } from "@ogw_front/types/ui";
 import ActionButton from "@ogw_front/components/ActionButton.vue";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import SearchBar from "@ogw_front/components/SearchBar.vue";
 import type { TreeFilterCategory } from "@ogw_front/types/tree";
 
@@ -99,12 +100,13 @@ function onFocusOut(event: FocusEvent): void {
           </v-fade-transition>
           <ActionButton
             data-testid="sortObjectsButton"
-            feature="objectTree.sort"
             :icon="sortType === 'name' ? 'ph-sort-ascending' : 'ph-list-numbers'"
             variant="text"
             tooltipLocation="bottom"
             @click="emit('toggle-sort')"
-          />
+          >
+            <FeatureTooltip feature="objectTree.sort" icon="ph-sort-ascending" location="bottom" />
+          </ActionButton>
           <v-menu :close-on-content-click="false">
             <template #activator="{ props: menuProps }">
               <ActionButton
@@ -130,12 +132,17 @@ function onFocusOut(event: FocusEvent): void {
           </v-menu>
           <ActionButton
             data-testid="CollapseOrExpandAll"
-            feature="objectTree.fold"
             :icon="isCollapsed ? 'ph-arrows-out-line-vertical' : 'ph-arrows-in-line-vertical'"
             variant="text"
             tooltipLocation="bottom"
             @click="isCollapsed ? emit('expand-all') : emit('collapse-all')"
-          />
+          >
+            <FeatureTooltip
+              feature="objectTree.fold"
+              icon="ph-arrows-in-line-vertical"
+              location="bottom"
+            />
+          </ActionButton>
         </div>
       </div>
     </v-col>

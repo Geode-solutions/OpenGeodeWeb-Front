@@ -34,7 +34,7 @@ const cssNoDataColor = computed<CssColor>(() => {
         <ViewerOptionsColorPicker v-model="attributeNoDataColor" disabled-alpha />
       </v-card>
     </v-menu>
-    <FeatureTooltip feature="dataStyle.coloring.noDataColor" />
+    <FeatureTooltip feature="dataStyle.coloring.noDataColor" icon="ph-selection-slash" />
   </div>
 </template>
 

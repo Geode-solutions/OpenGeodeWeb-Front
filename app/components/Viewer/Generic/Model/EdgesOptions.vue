@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { EDGES_SETTINGS } from "@ogw_front/utils/data_style_features";
 import type { MenuItemIndex } from "@ogw_front/types/ui";
 import ModelEdgesCard from "./ModelEdgesCard.vue";
 import type { ModelId } from "@ogw_front/types/identifiers";
@@ -21,7 +20,7 @@ const { viewerId, dataId, index } = defineProps<Props>();
     :viewer-id="viewerId"
     :index="index"
     tooltip="Edges options"
-    :settings="EDGES_SETTINGS"
+    panel="modelEdges"
     :btnImage="SurfaceEdges"
   >
     <template #options>

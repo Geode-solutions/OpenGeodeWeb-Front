@@ -53,7 +53,7 @@ const emit = defineEmits<Emits>();
       :width="iconSize"
       class="d-flex justify-center align-center ogw-svg-icon"
     />
-    <FeatureTooltip v-if="feature" :feature="feature" :location="tooltipLocation" />
+    <FeatureTooltip v-if="feature" :feature="feature" :icon="icon" :location="tooltipLocation" />
     <InfoTooltip v-else-if="tooltip" :text="tooltip" :location="tooltipLocation" />
     <slot />
   </v-btn>

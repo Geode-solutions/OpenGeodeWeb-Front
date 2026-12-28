@@ -345,7 +345,12 @@ function expandAll(): void {
             "
           >
             <v-icon size="18">ph-magnifying-glass-plus</v-icon>
-            <FeatureTooltip feature="objectTree.components" location="top" />
+            <FeatureTooltip
+              feature="objectTree.components"
+              icon="ph-magnifying-glass-plus"
+              repeated
+              location="top"
+            />
           </v-btn>
           <!-- Keyed: the virtual scroll reuses the rows for other data -->
           <ViewerObjectTreeBasePhysicalPropertiesButton

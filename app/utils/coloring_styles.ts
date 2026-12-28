@@ -1,6 +1,7 @@
 import type { AttributeSchemas } from "@ogw_front/utils/attribute_range";
 import type { ColoringType } from "@ogw_front/types/attribute";
-import type { Label } from "@ogw_front/types/ui";
+import type { FeatureId } from "@ogw_front/types/features";
+import type { IconName } from "@ogw_front/types/ui";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 
 interface Schemas {
@@ -11,15 +12,12 @@ interface Schemas {
   polyhedron?: AttributeSchemas;
 }
 
+// A choice of a coloring selector: the name it shows and the coloring type it stands for
 interface ColoringStyle {
   name: string;
   value: ColoringType;
-}
-
-// The coloring styles a selector offers: the labels it shows and the coloring types they stand for
-interface ColoringStyleOptions {
-  labels: Label[];
-  values: ColoringType[];
+  feature: FeatureId;
+  icon: IconName;
 }
 
 interface ColoringAvailability {
@@ -33,16 +31,53 @@ interface ColoringAvailability {
 }
 
 const COLORING_STYLES = {
-  color: { name: "Constant", value: "constant" },
-  random: { name: "Random", value: "random" },
-  textures: { name: "Textures", value: "textures" },
-  vertex: { name: "Vertex attribute", value: "vertex" },
-  edge: { name: "Edge attribute", value: "edge" },
-  cell: { name: "Cell attribute", value: "cell" },
-  polygon: { name: "Polygon attribute", value: "polygon" },
+  color: {
+    name: "Constant",
+    value: "constant",
+    feature: "dataStyle.coloring.constant",
+    icon: "ph-palette",
+  },
+  random: {
+    name: "Random",
+    value: "random",
+    feature: "dataStyle.coloring.random",
+    icon: "ph-shuffle",
+  },
+  textures: {
+    name: "Textures",
+    value: "textures",
+    feature: "dataStyle.coloring.textures",
+    icon: "ph-image",
+  },
+  vertex: {
+    name: "Vertex attribute",
+    value: "vertex",
+    feature: "dataStyle.coloring.vertex",
+    icon: "ph-dots-nine",
+  },
+  edge: {
+    name: "Edge attribute",
+    value: "edge",
+    feature: "dataStyle.coloring.edge",
+    icon: "ph-line-segments",
+  },
+  cell: {
+    name: "Cell attribute",
+    value: "cell",
+    feature: "dataStyle.coloring.cell",
+    icon: "ph-grid-four",
+  },
+  polygon: {
+    name: "Polygon attribute",
+    value: "polygon",
+    feature: "dataStyle.coloring.polygon",
+    icon: "ph-polygon",
+  },
   polyhedron: {
     name: "Polyhedron attribute",
     value: "polyhedron",
+    feature: "dataStyle.coloring.polyhedron",
+    icon: "ph-cube",
   },
 };
 
@@ -58,7 +93,7 @@ const ATTRIBUTE_STYLE_KEYS = [
 function buildColoringStyles(
   available: ColoringAvailability,
   allowRandom: boolean,
-): ColoringStyleOptions {
+): ColoringStyle[] {
   const array: ColoringStyle[] = [];
   if (available.color) {
     array.push(COLORING_STYLES.color);
@@ -72,10 +107,7 @@ function buildColoringStyles(
     }
   }
 
-  const labels = array.map((coloring) => coloring.name);
-  const values = array.map((coloring) => coloring.value);
-
-  return { labels, values };
+  return array;
 }
 
 // The attribute schemas of the props, each defaulting to the ones of the mesh elements
@@ -106,4 +138,4 @@ function resolveAttributeSchemas(schemas: Schemas): Required<Schemas> {
 }
 
 export { COLORING_STYLES, buildColoringStyles, resolveAttributeSchemas };
-export type { ColoringStyleOptions, Schemas };
+export type { ColoringStyle, Schemas };

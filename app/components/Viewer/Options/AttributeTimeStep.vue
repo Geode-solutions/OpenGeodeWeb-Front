@@ -14,6 +14,6 @@ const { timeSteps } = defineProps<Props>();
 <template>
   <div v-if="timeSteps.length > 1" class="position-relative rounded">
     <TimeStepSlider v-model="timeStep" :time-steps="timeSteps" />
-    <FeatureTooltip feature="dataStyle.coloring.timeStep" />
+    <FeatureTooltip feature="dataStyle.coloring.timeStep" icon="ph-clock" />
   </div>
 </template>

@@ -136,7 +136,7 @@ const blocksPolyhedronAttribute = useComponentsAttributeStyle(viewerId, target, 
       v-model="blocksVisibility"
     />
     <ViewerOptionsColoringTypeSelector
-      scope="type"
+      feature="dataStyle.coloring.type"
       :data-id="modelId"
       :componentIds="targetBlockGeodeIds"
       v-model:coloring_style_key="blocksActiveColoring"

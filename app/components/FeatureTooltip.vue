@@ -1,23 +1,34 @@
 <script setup lang="ts">
 import type { FeatureId, FeatureTarget } from "@ogw_front/types/features";
+import type { IconName, Tooltip } from "@ogw_front/types/ui";
 import { useEventListener, useTimeoutFn } from "@vueuse/core";
 import FeatureCard from "@ogw_front/components/Feature/Card.vue";
 import FeatureMark from "@ogw_front/components/Feature/Mark.vue";
-import type { Tooltip } from "@ogw_front/types/ui";
 import { useFeatureTexts } from "@ogw_front/composables/feature_texts";
 import { useFeaturesStore } from "@ogw_front/stores/features";
 
 // To put in a button that does something, or always opens the same panel: the name of its feature, the dot
 // Of a new one, and its card after a longer stop
 interface Props {
+  // Written in full, for the build to list the feature: see modules/features
   feature: FeatureId;
+  // Of the feature in a search: the one of its button
+  icon?: IconName;
+  // One button on each row of a list
+  repeated?: boolean;
   // The features the button leads to, when they are not named after its own
   opens?: FeatureTarget;
   // What it is about now, such as the CRS of the project
   detail?: Tooltip;
   location?: string;
 }
-const { feature, opens = undefined, detail = undefined, location = "left" } = defineProps<Props>();
+const {
+  feature,
+  icon = undefined,
+  opens = undefined,
+  detail = undefined,
+  location = "left",
+} = defineProps<Props>();
 
 const CARD_DELAY_MS = 1500;
 // Before the feature counts as viewed: the mouse that only passes over the button does not clear its dot

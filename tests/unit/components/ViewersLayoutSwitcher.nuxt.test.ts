@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { mountInPage, relaunchedFeaturesStore, wait } from "@ogw_tests/unit/helpers/features";
-import { VIEWER_FEATURES } from "@ogw_front/utils/viewer_features";
+import { FEATURES } from "#build/features";
 import ViewersLayoutSwitcher from "@ogw_front/components/Viewers/ViewersLayoutSwitcher.vue";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useViewersStore } from "@ogw_front/stores/viewers";
@@ -34,7 +34,7 @@ describe("switcher of the viewers layout", () => {
   });
 
   test("each layout offered is a feature", async () => {
-    const featuresStore = relaunchedFeaturesStore(VIEWER_FEATURES);
+    const featuresStore = relaunchedFeaturesStore(FEATURES);
     showViewers(1);
     const wrapper = mountInPage(ViewersLayoutSwitcher);
 
@@ -50,7 +50,7 @@ describe("switcher of the viewers layout", () => {
   });
 
   test("its dot goes away with the ones of the layouts it offers", async () => {
-    const featuresStore = relaunchedFeaturesStore(VIEWER_FEATURES);
+    const featuresStore = relaunchedFeaturesStore(FEATURES);
     showViewers(1);
     const wrapper = mountInPage(ViewersLayoutSwitcher);
     await wait(0);
@@ -69,7 +69,7 @@ describe("switcher of the viewers layout", () => {
   });
 
   test("shows the way to the sync, whose buttons come with a second viewer", async () => {
-    const featuresStore = relaunchedFeaturesStore(VIEWER_FEATURES);
+    const featuresStore = relaunchedFeaturesStore(FEATURES);
     showViewers(1);
     const wrapper = mountInPage(ViewersLayoutSwitcher);
     await wait(0);

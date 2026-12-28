@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { CameraOptionAction } from "@ogw_front/composables/view_toolbar_tool_options";
-import { DATA_STYLE_FEATURES } from "@ogw_front/utils/data_style_features";
-import { VIEWER_FEATURES } from "@ogw_front/utils/viewer_features";
-import { VIEW_TOOLBAR_FEATURES } from "@ogw_front/utils/view_toolbar_features";
+import { FEATURES } from "#build/features";
 import { featureGroup } from "@ogw_front/utils/feature_ids";
 import { mount } from "@ogw_tests/unit/helpers/composable_mount";
 import { setupActivePinia } from "@ogw_tests/utils";
@@ -19,7 +17,10 @@ function buttonsOf(options: CameraOptionAction[]): CameraOptionAction[] {
 }
 
 const LOCALES = ["en", "fr"] as const;
-const featureIds = VIEW_TOOLBAR_FEATURES.map(({ id }) => id);
+const TOOLBAR_GROUPS = new Set(["viewerTools", "highlight"]);
+const toolbarIds = FEATURES.map(({ id }) => id).filter((id) =>
+  TOOLBAR_GROUPS.has(featureGroup(id)),
+);
 
 describe("view toolbar features", () => {
   beforeEach(async () => {
@@ -28,13 +29,13 @@ describe("view toolbar features", () => {
     await useLanguage().setLanguage("en");
   });
 
-  test("every button of the toolbar is a feature of the catalogue", () => {
+  test("every button of the toolbar is a feature of the app", () => {
     const { result, stop } = mount(() =>
       useViewToolbarOptions(VIEWER_ID, useViewToolbarTools(VIEWER_ID)),
     );
 
     expect(new Set(buttonsOf(result.value).map(({ feature }) => feature))).toStrictEqual(
-      new Set(featureIds),
+      new Set(toolbarIds),
     );
 
     stop();
@@ -59,7 +60,7 @@ describe("view toolbar features", () => {
     const { featureText, loadEveryLanguage } = useFeatureTexts();
     await loadEveryLanguage();
 
-    for (const feature of [...VIEW_TOOLBAR_FEATURES, ...DATA_STYLE_FEATURES, ...VIEWER_FEATURES]) {
+    for (const feature of FEATURES) {
       const { name, summary, description, keywords } = featureText(feature, locale);
 
       expect([name, summary, description].join(" ")).not.toContain("features.");

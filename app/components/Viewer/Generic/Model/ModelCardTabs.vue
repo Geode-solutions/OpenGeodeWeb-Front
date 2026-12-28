@@ -6,11 +6,16 @@ import type { TabName } from "@ogw_front/types/ui";
 
 interface Props {
   tabs: ModelTabItem[];
-  // What is behind each tab: it carries their dot and their highlight
-  features?: Partial<Record<TabName, FeatureId[]>>;
+  // What is behind the tabs. The one of a tab ends with its name, such as "dataStyle.visibility.type"
+  features?: FeatureId[];
 }
-const { tabs, features = {} } = defineProps<Props>();
+const { tabs, features = [] } = defineProps<Props>();
 const activeTab = defineModel<TabName>({ required: true });
+
+// The tab carries their dot and their highlight
+function featuresOf(tab: TabName): FeatureId[] {
+  return features.filter((feature) => feature.endsWith(`.${tab}`));
+}
 </script>
 
 <template>
@@ -32,7 +37,7 @@ const activeTab = defineModel<TabName>({ required: true });
           class="text-caption text-none"
         >
           {{ tab.label }}
-          <FeatureMark v-for="feature in features[tab.value]" :key="feature" :target="feature" />
+          <FeatureMark v-for="feature in featuresOf(tab.value)" :key="feature" :target="feature" />
         </v-btn>
       </v-btn-toggle>
     </v-col>

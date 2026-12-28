@@ -127,7 +127,7 @@ function face(targetHeading: Angle): void {
       </g>
       <circle class="hub" :r="HUB_RADIUS" />
     </svg>
-    <FeatureTooltip feature="view.compass" />
+    <FeatureTooltip feature="view.compass" icon="ph-compass" />
   </button>
 </template>
 

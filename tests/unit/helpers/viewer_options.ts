@@ -1,7 +1,7 @@
 // Third party imports
 import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import type { AttributeRange } from "@ogw_front/types/attribute";
-import type { ColoringScope } from "@ogw_front/utils/data_style_features";
+import type { FeatureId } from "@ogw_front/types/features";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
@@ -18,7 +18,7 @@ const RANGE: AttributeRange = [0, 1];
 
 async function mountColoringTypeSelector(
   coloringStyleKey: string,
-  scope?: ColoringScope,
+  feature: FeatureId = "dataStyle.coloring",
 ): Promise<VueWrapper> {
   const wrapper = await mountSuspended(ColoringTypeSelector, {
     global: {
@@ -31,7 +31,7 @@ async function mountColoringTypeSelector(
     },
     props: {
       dataId: ID,
-      scope,
+      feature,
       coloring_style_key: coloringStyleKey,
       color: COLOR,
       opacity: OPACITY,

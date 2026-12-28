@@ -8,7 +8,6 @@ import {
 import type { Title } from "@ogw_front/types/ui";
 import type { ViewToolbarTools } from "@ogw_front/composables/view_toolbar_tools";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
-import { toolbarFeature } from "@ogw_front/utils/view_toolbar_features";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 type HybridViewerStore = ReturnType<typeof useHybridViewerStore>;
@@ -20,14 +19,16 @@ function pickingOptions(
   return [
     {
       testId: "resetCameraButton",
-      ...toolbarFeature("viewerTools.resetCamera"),
+      feature: "viewerTools.resetCamera",
+      icon: "ph-cube-focus",
       action: (): void => {
         hybridViewerStore.resetCamera();
       },
     },
     {
       testId: "centerOnClickButton",
-      ...toolbarFeature("viewerTools.centerOnClick"),
+      feature: "viewerTools.centerOnClick",
+      icon: "ph-crosshair-simple",
       color: hybridViewerStore.is_picking ? "primary" : undefined,
       action: (): void => {
         tools.toggleTool(tools.is_picking);
@@ -35,7 +36,8 @@ function pickingOptions(
     },
     {
       testId: "zoomToBoxButton",
-      ...toolbarFeature("viewerTools.zoomToBox"),
+      feature: "viewerTools.zoomToBox",
+      icon: "ph-magnifying-glass-plus",
       color: hybridViewerStore.is_zoom_box_active ? "primary" : undefined,
       action: (): void => {
         tools.toggleTool(tools.is_zoom_box_active);
@@ -63,7 +65,8 @@ function hoverHighlightOption(
     menu: [
       {
         testId: "highlightOnHoverCellsButton",
-        ...toolbarFeature("highlight.cells"),
+        feature: "highlight.cells",
+        icon: "ph-selection-all",
         color: highlighted === "CELL" ? "primary" : undefined,
         action: (): void => {
           tools.toggleHoverHighlight("CELL");
@@ -71,7 +74,8 @@ function hoverHighlightOption(
       },
       {
         testId: "highlightOnHoverPointsButton",
-        ...toolbarFeature("highlight.points"),
+        feature: "highlight.points",
+        icon: "ph-selection",
         color: highlighted === "POINT" ? "primary" : undefined,
         action: (): void => {
           tools.toggleHoverHighlight("POINT");
@@ -84,7 +88,8 @@ function hoverHighlightOption(
 function gridScaleOption(hybridViewerStore: HybridViewerStore): CameraOptionAction {
   return {
     testId: "gridScaleButton",
-    ...toolbarFeature("viewerTools.gridScale"),
+    feature: "viewerTools.gridScale",
+    icon: "ph-grid-four",
     color: hybridViewerStore.gridScale ? "primary" : undefined,
     action: (): void => {
       void hybridViewerStore.setGridScale(!hybridViewerStore.gridScale);

@@ -130,7 +130,7 @@ const { capabilities, schemas: attributeSchemas } = MODEL_LINE_COLORING;
       v-model="linesVisibility"
     />
     <ViewerOptionsColoringTypeSelector
-      scope="type"
+      feature="dataStyle.coloring.type"
       :data-id="modelId"
       :componentIds="targetLineIds"
       v-model:coloring_style_key="linesActiveColoring"

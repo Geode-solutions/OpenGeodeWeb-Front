@@ -1,7 +1,6 @@
 import type { ComponentSize, CssColor, IconName, TestId, Title } from "@ogw_front/types/ui";
 import type { FeatureGroup, FeatureId } from "@ogw_front/types/features";
 import type { ViewToolbarTools } from "@ogw_front/composables/view_toolbar_tools";
-import { toolbarFeature } from "@ogw_front/utils/view_toolbar_features";
 
 interface CameraOptionAction {
   title?: Title;
@@ -21,21 +20,24 @@ function panelOptions(tools: ViewToolbarTools): CameraOptionAction[] {
   return [
     {
       testId: "cameraOrientationButton",
-      ...toolbarFeature("viewerTools.cameraOrientation"),
+      feature: "viewerTools.cameraOrientation",
+      icon: "ph-arrows-clockwise",
       action: (): void => {
         tools.toggleTool(tools.showCameraOrientation);
       },
     },
     {
       testId: "cameraManagerButton",
-      ...toolbarFeature("viewerTools.cameraManager"),
+      feature: "viewerTools.cameraManager",
+      icon: "ph-video-camera",
       action: (): void => {
         tools.toggleTool(tools.showCameraManager);
       },
     },
     {
       testId: "screenshotButton",
-      ...toolbarFeature("viewerTools.screenshot"),
+      feature: "viewerTools.screenshot",
+      icon: "ph-camera",
       action: (): void => {
         tools.toggleTool(tools.showScreenshot);
       },
@@ -48,14 +50,16 @@ function controlOptions(tools: ViewToolbarTools): CameraOptionAction[] {
   return [
     {
       testId: "zScalingButton",
-      ...toolbarFeature("viewerTools.zScaling"),
+      feature: "viewerTools.zScaling",
+      icon: "ph-arrows-down-up",
       action: (): void => {
         tools.toggleTool(tools.showZScaling);
       },
     },
     {
       testId: "clippingPlanesButton",
-      ...toolbarFeature("viewerTools.clippingPlanes"),
+      feature: "viewerTools.clippingPlanes",
+      icon: "ph-scissors",
       color: tools.showClippingPlanes.value ? "primary" : undefined,
       action: (): void => {
         tools.toggleTool(tools.showClippingPlanes);
@@ -69,7 +73,8 @@ function filterOptions(tools: ViewToolbarTools): CameraOptionAction[] {
   return [
     {
       testId: "shrinkFilterButton",
-      ...toolbarFeature("viewerTools.shrinkFilter"),
+      feature: "viewerTools.shrinkFilter",
+      icon: "ph-arrows-in",
       color: tools.showShrinkFilter.value ? "primary" : undefined,
       action: (): void => {
         tools.toggleTool(tools.showShrinkFilter);
@@ -77,7 +82,8 @@ function filterOptions(tools: ViewToolbarTools): CameraOptionAction[] {
     },
     {
       testId: "explodeFilterButton",
-      ...toolbarFeature("viewerTools.explodeFilter"),
+      feature: "viewerTools.explodeFilter",
+      icon: "ph-arrows-out",
       color: tools.showExplodeFilter.value ? "primary" : undefined,
       action: (): void => {
         tools.toggleTool(tools.showExplodeFilter);
@@ -85,7 +91,8 @@ function filterOptions(tools: ViewToolbarTools): CameraOptionAction[] {
     },
     {
       testId: "thresholdFilterButton",
-      ...toolbarFeature("viewerTools.thresholdFilter"),
+      feature: "viewerTools.thresholdFilter",
+      icon: "ph-funnel-simple",
       color: tools.showThresholdFilter.value ? "primary" : undefined,
       action: (): void => {
         tools.toggleTool(tools.showThresholdFilter);
@@ -97,7 +104,8 @@ function filterOptions(tools: ViewToolbarTools): CameraOptionAction[] {
 function rulerOption(tools: ViewToolbarTools): CameraOptionAction {
   return {
     testId: "rulerButton",
-    ...toolbarFeature("viewerTools.ruler"),
+    feature: "viewerTools.ruler",
+    icon: "ph-ruler",
     color: tools.showRuler.value ? "primary" : undefined,
     action: (): void => {
       tools.toggleTool(tools.showRuler);

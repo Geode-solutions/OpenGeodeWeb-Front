@@ -20,6 +20,7 @@
     "app",
     "i18n",
     "internal",
+    "modules",
     "server",
     "shared",
     "tests/browser/helpers",

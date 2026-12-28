@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { MenuItemIndex, Tooltip } from "@ogw_front/types/ui";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import { FILL_SETTINGS } from "@ogw_front/utils/data_style_features";
 import type { MeshId } from "@ogw_front/types/identifiers";
 import PolygonalSurfacePolygons from "@ogw_front/assets/viewer_svgs/surface_triangles.svg";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
@@ -42,11 +41,12 @@ const visibility = computed<Visibility>({
     :viewer-id="viewerId"
     :index="index"
     :tooltip="tooltip"
-    :settings="FILL_SETTINGS"
+    panel="surfacePolygons"
     :btnImage="PolygonalSurfacePolygons"
   >
     <template #options>
       <ViewerOptionsVisibilitySwitch
+        feature="dataStyle.visibility"
         data-testid="meshPolygonsVisibilitySwitch"
         v-model="visibility"
       />

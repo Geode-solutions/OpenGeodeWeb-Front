@@ -1,29 +1,27 @@
 <script setup lang="ts">
-import { type DataStyleFeatureId, SETTING_ICONS } from "@ogw_front/utils/data_style_features";
-import { SCENE_ICONS, type SceneFeatureId } from "@ogw_front/utils/viewer_features";
-import type { FeatureTarget } from "@ogw_front/types/features";
+import type { FeatureId, FeatureTarget } from "@ogw_front/types/features";
 import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
-
-const ICONS = { ...SETTING_ICONS, ...SCENE_ICONS };
+import type { IconName } from "@ogw_front/types/ui";
 
 // A setting of the context menu: its icon and its control, which show the same tooltip and the same card
 interface Props {
-  feature: DataStyleFeatureId | SceneFeatureId;
+  feature: FeatureId;
+  icon: IconName;
   // What its control leads to
   opens?: FeatureTarget;
 }
-const { feature, opens = undefined } = defineProps<Props>();
+const { feature, icon, opens = undefined } = defineProps<Props>();
 </script>
 
 <template>
   <v-row align="center" no-gutters class="setting-row position-relative rounded px-2">
     <v-col cols="auto" class="mr-2">
-      <v-icon size="18" :icon="ICONS[feature]" />
+      <v-icon size="18" :icon="icon" />
     </v-col>
     <v-col>
       <slot />
     </v-col>
-    <FeatureTooltip :feature="feature" :opens="opens" />
+    <FeatureTooltip :feature="feature" :icon="icon" :opens="opens" />
   </v-row>
 </template>
 

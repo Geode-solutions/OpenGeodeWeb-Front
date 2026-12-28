@@ -24,7 +24,11 @@ const label = computed<Label>(() =>
     @click="crsStore.requestProjectCrsEdit()"
   >
     <span class="text-truncate">{{ label }}</span>
-    <FeatureTooltip feature="view.projectCrs" :detail="formatCrs(crsStore.projectCrs)" />
+    <FeatureTooltip
+      feature="view.projectCrs"
+      icon="ph-globe-hemisphere-west"
+      :detail="formatCrs(crsStore.projectCrs)"
+    />
   </v-btn>
 </template>
 

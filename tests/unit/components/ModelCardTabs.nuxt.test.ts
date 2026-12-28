@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { mountInPage, relaunchedFeaturesStore, wait } from "@ogw_tests/unit/helpers/features";
-import { MODEL_TAB_SETTINGS } from "@ogw_front/utils/data_style_features";
 import ModelCardTabs from "@ogw_front/components/Viewer/Generic/Model/ModelCardTabs.vue";
+import { PANEL_FEATURES } from "#build/features";
 import { setupActivePinia } from "@ogw_tests/utils";
 
 const TABS = [
@@ -18,7 +18,7 @@ const FEATURES = [
 
 vi.setConfig({ testTimeout: 10_000 });
 
-function mountTabs(features: typeof MODEL_TAB_SETTINGS): ReturnType<typeof mountInPage> {
+function mountTabs(features: string[]): ReturnType<typeof mountInPage> {
   return mountInPage({
     components: { ModelCardTabs },
     setup: () => ({ tabs: TABS, features }),
@@ -39,7 +39,7 @@ describe("tabs of a model", () => {
 
   test("each tab has a dot until its own features are viewed", async () => {
     const featuresStore = relaunchedFeaturesStore(FEATURES);
-    const wrapper = mountTabs(MODEL_TAB_SETTINGS);
+    const wrapper = mountTabs(PANEL_FEATURES.modelStyle);
 
     featuresStore.markViewed("dataStyle.visibility.type");
     featuresStore.markViewed("dataStyle.visibility.component");
@@ -55,7 +55,7 @@ describe("tabs of a model", () => {
 
   test("the tabs without features have no dot", () => {
     relaunchedFeaturesStore(FEATURES);
-    const wrapper = mountTabs({});
+    const wrapper = mountTabs([]);
 
     expect(wrapper.findAll("[data-feature]")).toHaveLength(0);
 
@@ -64,7 +64,7 @@ describe("tabs of a model", () => {
 
   test("the features of a tab leave its text alone", () => {
     relaunchedFeaturesStore(FEATURES);
-    const wrapper = mountTabs(MODEL_TAB_SETTINGS);
+    const wrapper = mountTabs(PANEL_FEATURES.modelStyle);
 
     expect(wrapper.findAll("button").map((tab) => tab.text())).toStrictEqual([
       "Model",

@@ -43,6 +43,11 @@ const treeColor = computed<CssColor | undefined>(() =>
     "
   >
     <v-icon size="18">ph-flask</v-icon>
-    <FeatureTooltip feature="objectTree.physicalProperties" location="top" />
+    <FeatureTooltip
+      feature="objectTree.physicalProperties"
+      icon="ph-flask"
+      repeated
+      location="top"
+    />
   </v-btn>
 </template>

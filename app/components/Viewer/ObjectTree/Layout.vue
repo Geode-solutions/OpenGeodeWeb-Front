@@ -253,7 +253,7 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
         @click="treeviewStore.toggleView('main')"
       >
         <v-icon icon="ph-tree-structure" />
-        <FeatureTooltip feature="objectTree.panel" location="right" />
+        <FeatureTooltip feature="objectTree.panel" icon="ph-tree-structure" location="right" />
       </v-btn>
       <template v-if="additionalViews.length > 0">
         <div class="activity-bar-separator" />
@@ -269,7 +269,11 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
           <v-icon
             :icon="shownViews.length > 0 ? 'ph-caret-double-left' : 'ph-caret-double-right'"
           />
-          <FeatureTooltip feature="objectTree.models" location="right" />
+          <FeatureTooltip
+            feature="objectTree.models"
+            icon="ph-caret-double-left"
+            location="right"
+          />
         </v-btn>
         <div
           v-for="view in additionalViews"

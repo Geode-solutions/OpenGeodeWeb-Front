@@ -36,7 +36,7 @@ const colorMap = defineModel<AttributeColorMap>("colorMap");
         v-model:maximum="maximum"
         @reset="emit('reset')"
       />
-      <FeatureTooltip feature="dataStyle.coloring.range" />
+      <FeatureTooltip feature="dataStyle.coloring.range" icon="ph-arrows-horizontal" />
     </div>
   </div>
 </template>

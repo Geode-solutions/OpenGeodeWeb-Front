@@ -6,7 +6,7 @@ const opacity = defineModel<Opacity>();
 </script>
 
 <template>
-  <SettingRow feature="dataStyle.opacity">
+  <SettingRow feature="dataStyle.opacity" icon="ph-drop-half">
     <v-slider
       data-testid="opacitySlider"
       v-model="opacity"

@@ -136,7 +136,7 @@ const surfacesPolygonAttribute = useComponentsAttributeStyle(viewerId, target, {
       v-model="surfacesVisibility"
     />
     <ViewerOptionsColoringTypeSelector
-      scope="type"
+      feature="dataStyle.coloring.type"
       :data-id="modelId"
       :componentIds="targetSurfaceIds"
       v-model:coloring_style_key="surfacesActiveColoring"

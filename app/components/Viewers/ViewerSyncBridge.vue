@@ -44,7 +44,7 @@ const action = computed(() =>
     @click="viewersStore.toggleSync(viewerIds[0], viewerIds[1])"
   >
     <v-icon :icon="isSynced ? 'ph-link-simple' : 'ph-link-simple-break'" size="16" />
-    <FeatureTooltip feature="viewers.link" :detail="action" />
+    <FeatureTooltip feature="viewers.link" icon="ph-link-simple" :detail="action" />
   </button>
 </template>
 

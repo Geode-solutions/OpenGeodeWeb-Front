@@ -228,6 +228,7 @@ const { capabilities, schemas: attributeSchemas } = MODEL_VERTEX_COLORING;
     <template v-if="visibility">
       <ViewerOptionsSizeSlider data-testid="modelComponentPointsSizeSlider" v-model="size" />
       <ViewerOptionsColoringTypeSelector
+        feature="dataStyle.coloring"
         :data-id="modelId"
         v-if="isNonEmpty(allComponentIds)"
         :componentIds="allComponentIds"

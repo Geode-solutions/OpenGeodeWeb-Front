@@ -223,6 +223,7 @@ const attributeSchemas = {
     <template v-if="visibility">
       <ViewerOptionsWidthSlider data-testid="modelComponentEdgesWidthSlider" v-model="width" />
       <ViewerOptionsColoringTypeSelector
+        feature="dataStyle.coloring"
         :data-id="modelId"
         v-if="isNonEmpty(allComponentIds)"
         :componentIds="allComponentIds"

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { MenuItemIndex } from "@ogw_front/types/ui";
-import { ORIENTATION_WIDGET_SETTINGS } from "@ogw_front/utils/viewer_features";
 import SettingRow from "@ogw_front/components/Viewer/Options/SettingRow.vue";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
@@ -32,11 +31,11 @@ const orientationWidget = computed<ViewerOrientationWidget>({
     :viewer-id="viewerId"
     :index="index"
     tooltip="Orientation widget"
-    :settings="ORIENTATION_WIDGET_SETTINGS"
+    panel="sceneOrientationWidget"
     btnIcon="ph-compass"
   >
     <template #options>
-      <SettingRow feature="scene.orientationWidget">
+      <SettingRow feature="scene.orientationWidget" icon="ph-compass">
         <v-btn-toggle
           v-model="orientationWidget"
           data-testid="sceneOrientationWidgetToggle"

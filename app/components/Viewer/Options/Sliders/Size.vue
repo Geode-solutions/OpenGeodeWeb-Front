@@ -6,7 +6,7 @@ const size = defineModel<number>();
 </script>
 
 <template>
-  <SettingRow feature="dataStyle.size">
+  <SettingRow feature="dataStyle.size" icon="ph-ruler">
     <BasicSlider v-model="size" />
   </SettingRow>
 </template>

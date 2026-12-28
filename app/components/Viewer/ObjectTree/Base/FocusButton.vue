@@ -11,6 +11,6 @@ const emit = defineEmits<Emits>();
   <!-- On the row of an object: moves the camera to it -->
   <v-btn icon size="medium" variant="text" @click.stop="emit('focus')">
     <v-icon icon="ph-target" />
-    <FeatureTooltip feature="objectTree.focus" location="top" />
+    <FeatureTooltip feature="objectTree.focus" icon="ph-target" repeated location="top" />
   </v-btn>
 </template>

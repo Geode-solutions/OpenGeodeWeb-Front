@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BACKGROUND_SETTINGS } from "@ogw_front/utils/viewer_features";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
 import type { MenuItemIndex } from "@ogw_front/types/ui";
 import SettingRow from "@ogw_front/components/Viewer/Options/SettingRow.vue";
@@ -30,11 +29,11 @@ const backgroundColor = computed<ColorRGBA>({
     :viewer-id="viewerId"
     :index="index"
     tooltip="Background"
-    :settings="BACKGROUND_SETTINGS"
+    panel="sceneBackground"
     btnIcon="ph-image"
   >
     <template #options>
-      <SettingRow feature="scene.background">
+      <SettingRow feature="scene.background" icon="ph-image">
         <ViewerOptionsColorPicker v-model="backgroundColor" disabled-alpha />
       </SettingRow>
     </template>

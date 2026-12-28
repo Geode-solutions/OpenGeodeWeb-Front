@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import type { FeatureGroup, FeatureId } from "@ogw_front/types/features";
 import type { IconName, ImageSource, MenuItemIndex, Pixels, Tooltip } from "@ogw_front/types/ui";
 import {
   type MenuSide,
   injectMenuItemCount,
   menuItemSide,
 } from "@ogw_front/composables/circular_menu";
+import { PANEL_FEATURES, type PanelName } from "#build/features";
+import type { FeatureGroup } from "@ogw_front/types/features";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import InfoTooltip from "@ogw_front/components/InfoTooltip.vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
@@ -31,8 +32,8 @@ interface Props {
   // An image, or an icon name of the app icon set (ph-...)
   btnImage?: ImageSource;
   btnIcon?: IconName;
-  // The settings it opens, all of the same group
-  settings?: FeatureId[];
+  // A name of its own, for the build to list the settings it opens. They are all of the same group
+  panel?: PanelName;
 }
 const {
   viewerId,
@@ -40,11 +41,12 @@ const {
   tooltip,
   btnImage = "",
   btnIcon = "",
-  settings = undefined,
+  panel = undefined,
 } = defineProps<Props>();
 
+const settings = computed(() => panel && PANEL_FEATURES[panel]);
 const settingsGroup = computed<FeatureGroup | undefined>(() => {
-  const [firstSetting] = settings ?? [];
+  const [firstSetting] = settings.value ?? [];
   return firstSetting && featureGroup(firstSetting);
 });
 

@@ -20,7 +20,6 @@ import {
   useBatchStyle,
 } from "@ogw_front/composables/batch_style";
 import type { MeshId } from "@ogw_front/types/identifiers";
-import { POINTS_SETTINGS } from "@ogw_front/utils/data_style_features";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
@@ -175,7 +174,7 @@ async function setVertexAttributeRangesPerData(ranges: RangesPerData): Promise<v
     :viewer-id="viewerId"
     :index="index"
     :tooltip="tooltip"
-    :settings="POINTS_SETTINGS"
+    panel="meshPoints"
     :btnImage="btnImage"
   >
     <template #options>
@@ -192,6 +191,7 @@ async function setVertexAttributeRangesPerData(ranges: RangesPerData): Promise<v
         <v-divider class="my-2" />
         <ViewerOptionsSizeSlider data-testid="meshPointsSizeSlider" v-model="size" />
         <ViewerOptionsColoringTypeSelector
+          feature="dataStyle.coloring"
           :data-id="dataId"
           v-model:coloring_style_key="coloringStyleKey"
           v-model:color="color"

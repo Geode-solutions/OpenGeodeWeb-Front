@@ -66,7 +66,7 @@ watch(
           {{ selectedPresetName }}
         </span>
         <canvas ref="lutCanvas" width="200" height="18" class="w-100 rounded-xs border-thin" />
-        <FeatureTooltip feature="dataStyle.coloring.colorMap" />
+        <FeatureTooltip feature="dataStyle.coloring.colorMap" icon="ph-gradient" />
       </GlassCard>
     </template>
 

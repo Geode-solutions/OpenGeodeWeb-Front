@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { MODEL_SETTINGS } from "@ogw_front/utils/data_style_features";
 import type { MenuItemIndex } from "@ogw_front/types/ui";
 import ModelColor from "@ogw_front/assets/viewer_svgs/model_component_color.svg";
 import type { ModelId } from "@ogw_front/types/identifiers";
@@ -21,7 +20,7 @@ const { viewerId, dataId, index } = defineProps<Props>();
     :viewer-id="viewerId"
     :index="index"
     tooltip="Style options"
-    :settings="MODEL_SETTINGS"
+    panel="modelStyle"
     :btnImage="ModelColor"
   >
     <template #options>
