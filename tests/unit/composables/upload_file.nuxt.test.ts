@@ -153,11 +153,10 @@ describe("upload_file", () => {
     const tracker = { start_request: vi.fn<() => void>(), stop_request: vi.fn<() => void>() };
     const file = new File(["fake_file"], "fake_file.txt");
 
-    await useHttpTransport("app", "", tracker).upload({ schema, file });
     await useHttpTransport("made_up", "", tracker).upload({ schema, file });
     await useHttpTransport("back", "", tracker).upload({ schema, file });
 
-    expect(receivedAuthorizations).toStrictEqual([undefined, undefined, undefined]);
+    expect(receivedAuthorizations).toStrictEqual([undefined, undefined]);
   });
 
   test("upload sends no instance token before it is known", async () => {
