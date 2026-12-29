@@ -5,9 +5,11 @@ import {
   isOrientationOverlayEnabled,
   resetOrientationMarkerVisibility,
 } from "@ogw_front/composables/orientation_overlay";
+import { SCENE_DEFAULT_TEXT_COLOR } from "@ogw_front/utils/default_styles/constants";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { ViewerRequest } from "@ogw_front/stores/viewer_helpers/request";
 import { getHighlightColors } from "@ogw_front/utils/highlight_colors";
+import { isSameColor } from "@ogw_front/utils/scene_text_color";
 import { rgbOf } from "@ogw_front/utils/rgb";
 // Third party imports
 import { consola } from "consola";
@@ -26,7 +28,9 @@ async function applyDefaultSceneStyle(request: ViewerRequest, viewerId: ViewerId
       params: { viewer_id: viewerId, color: rgbOf(background_color) },
     });
   }
-  if (preference.text ?? sceneColors.text) {
+  // The text color may also differ from the viewer's own to stay readable on the background
+  const isViewerTextColor = isSameColor(text.color, SCENE_DEFAULT_TEXT_COLOR);
+  if (preference.text !== undefined || sceneColors.text !== undefined || !isViewerTextColor) {
     await request({
       schema: viewer_schemas.opengeodeweb_viewer.viewer.set_text_style,
       params: {

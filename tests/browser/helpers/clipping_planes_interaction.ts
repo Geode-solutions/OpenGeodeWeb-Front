@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { type Page, expect } from "@playwright/test";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
 const OPACITY_SLIDER_STEP = 0.05;
@@ -22,6 +22,18 @@ async function setPlaneOrigin(window: Page, planeIndex: number, origin: number[]
     await input.press("Enter");
   }
   await waitForActionSettled(window);
+}
+
+async function expectFirstPlaneOrigin(window: Page, [x, y, z]: readonly number[]): Promise<void> {
+  const inputs = window
+    .getByTestId("planeCard")
+    .first()
+    .getByTestId("planeOriginInput")
+    .locator("input");
+
+  await expect(inputs.nth(0)).toHaveValue(String(x));
+  await expect(inputs.nth(1)).toHaveValue(String(y));
+  await expect(inputs.nth(2)).toHaveValue(String(z));
 }
 
 async function setPlaneNormal(window: Page, planeIndex: number, normal: number[]): Promise<void> {
@@ -109,6 +121,7 @@ async function setSliceIndex(window: Page, index: number, sliceIndex = 0): Promi
 }
 
 export {
+  expectFirstPlaneOrigin,
   toggleClippingPlanes,
   invertPlaneNormal,
   setPlaneOrigin,

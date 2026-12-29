@@ -757,9 +757,26 @@ function locatorMatchers(locator: Locator, negated: boolean): Record<string, Loc
         timeout,
       );
     },
+    // Like Playwright, a string is the whole class attribute
+    toHaveClass: async (
+      expected: string | RegExp,
+      { timeout }: TimeoutOptions = {},
+    ): Promise<void> => {
+      await assert(
+        `toHaveClass(${String(expected)})`,
+        () => {
+          const element = single();
+          return (
+            element !== undefined &&
+            matchesText(element.getAttribute("class") ?? "", expected, typeof expected === "string")
+          );
+        },
+        timeout,
+      );
+    },
     toHaveAttribute: async (
       name: string,
-      value?: string,
+      value?: string | RegExp,
       { timeout }: TimeoutOptions = {},
     ): Promise<void> => {
       await assert(
@@ -768,6 +785,9 @@ function locatorMatchers(locator: Locator, negated: boolean): Record<string, Loc
           const attribute = single()?.getAttribute(name);
           if (value === undefined) {
             return attribute !== null && attribute !== undefined;
+          }
+          if (value instanceof RegExp) {
+            return value.test(attribute ?? "");
           }
           return attribute === value;
         },

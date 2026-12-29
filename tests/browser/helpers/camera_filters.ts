@@ -26,6 +26,11 @@ async function resetShrinkFilter(window: Page): Promise<void> {
   await waitForActionSettled(window);
 }
 
+async function removeShrinkFilter(window: Page): Promise<void> {
+  await window.getByTestId("removeShrinkButton").click();
+  await waitForActionSettled(window);
+}
+
 async function toggleShrinkTargetAllVisible(window: Page): Promise<void> {
   const switchElement = window.getByTestId("shrinkTargetAllVisibleSwitch");
   const checkbox = switchElement.getByRole("checkbox");
@@ -164,6 +169,7 @@ export {
   setExplodeFactor,
   resetExplodeFilter,
   removeExplodeFilter,
+  removeShrinkFilter,
   toggleThresholdFilter,
   selectThresholdCellAttribute,
   selectThresholdBlockPolyhedron,
