@@ -73,6 +73,31 @@ describe("the button the user is guided to", () => {
     expect(featuresStore.openerOf(VIEWED_FEATURE.id)).toBe(ownGroup);
   });
 
+  test("is for the user to choose when each viewer has its own", () => {
+    const featuresStore = relaunchedFeaturesStore([NEW_FEATURE, VIEWED_FEATURE]);
+    const opener = addButton();
+    const button = addButton();
+    featuresStore.addButton(GROUP, opener);
+
+    expect(featuresStore.hasSeveralButtons(NEW_FEATURE.id)).toBe(false);
+
+    featuresStore.addButton(GROUP, addButton());
+
+    expect(featuresStore.hasSeveralButtons(NEW_FEATURE.id)).toBe(true);
+
+    featuresStore.addButton(NEW_FEATURE.id, button);
+
+    expect(featuresStore.hasSeveralButtons(NEW_FEATURE.id)).toBe(false);
+
+    featuresStore.addButton(NEW_FEATURE.id, addButton());
+
+    expect(featuresStore.hasSeveralButtons(NEW_FEATURE.id)).toBe(true);
+
+    featuresStore.removeButton(button);
+
+    expect(featuresStore.hasSeveralButtons(NEW_FEATURE.id)).toBe(false);
+  });
+
   test("stops standing out when the user does not follow", async () => {
     const featuresStore = relaunchedFeaturesStore([NEW_FEATURE]);
 

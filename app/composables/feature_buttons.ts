@@ -12,6 +12,8 @@ interface FeatureButtons {
   targetsOf: (id: FeatureId) => FeatureTarget[];
   // Of the buttons on the page
   closestTarget: (id: FeatureId) => FeatureTarget | undefined;
+  // One on each viewer, for it or for its menu: only the user can choose
+  hasSeveralButtons: (id: FeatureId) => boolean;
   isInButtonOf: (target: FeatureTarget, element: Element) => boolean;
 }
 
@@ -56,11 +58,25 @@ function useFeatureButtons(getFeature: (id: FeatureId) => Feature | undefined): 
     return targetsOf(id).find((target) => buttons.has(target));
   }
 
+  function hasSeveralButtons(id: FeatureId): boolean {
+    const target = closestTarget(id);
+    return target !== undefined && (buttons.get(target)?.length ?? 0) > 1;
+  }
+
   function isInButtonOf(target: FeatureTarget, element: Element): boolean {
     return buttons.get(target)?.some((button) => button.contains(element)) === true;
   }
 
-  return { addButton, removeButton, buttonOf, openerOf, targetsOf, closestTarget, isInButtonOf };
+  return {
+    addButton,
+    removeButton,
+    buttonOf,
+    openerOf,
+    targetsOf,
+    closestTarget,
+    hasSeveralButtons,
+    isInButtonOf,
+  };
 }
 
 export { useFeatureButtons };
