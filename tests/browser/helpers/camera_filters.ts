@@ -1,9 +1,16 @@
 import type { Locator, Page } from "@playwright/test";
 
+import { setDatasetSelected, setSwitchChecked } from "./target_datasets";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
-async function toggleShrinkFilter(window: Page): Promise<void> {
+// Sets the state instead of toggling it, so that a retried test ends in the same state
+async function setShrinkFilterOpen(window: Page, open: boolean): Promise<void> {
+  const panelContent = window.getByTestId("shrinkTargetAllVisibleSwitch");
+  if ((await panelContent.isVisible()) === open) {
+    return;
+  }
   await window.getByTestId("shrinkFilterButton").click();
+  await panelContent.waitFor({ state: open ? "visible" : "hidden" });
   await waitForActionSettled(window);
 }
 
@@ -31,26 +38,21 @@ async function removeShrinkFilter(window: Page): Promise<void> {
   await waitForActionSettled(window);
 }
 
-async function toggleShrinkTargetAllVisible(window: Page): Promise<void> {
-  const switchElement = window.getByTestId("shrinkTargetAllVisibleSwitch");
-  const checkbox = switchElement.getByRole("checkbox");
-  await checkbox.click({ force: true });
-  await waitForActionSettled(window);
+async function setShrinkTargetAllVisible(window: Page, targetAllVisible: boolean): Promise<void> {
+  await setSwitchChecked(window, "shrinkTargetAllVisibleSwitch", targetAllVisible);
 }
 
-async function selectShrinkDatasets(window: Page, datasetName: string, index = 0): Promise<void> {
-  const select = window.getByTestId("shrinkSelectedDatasetsSelect");
-  // Forced clicks skip Playwright's scroll into view, which shifts the layout of the screenshots
-  await select.click({ force: true });
-  await waitForActionSettled(window);
-  const option = window
-    .getByTestId("shrinkSelectedDatasetsOption")
-    .filter({ hasText: datasetName })
-    .nth(index);
-  await option.click({ force: true });
-  await waitForActionSettled(window);
-  await select.click({ force: true });
-  await waitForActionSettled(window);
+async function setShrinkDatasetSelected(
+  window: Page,
+  datasetName: string,
+  selected: boolean,
+): Promise<void> {
+  await setDatasetSelected(window, {
+    selectTestId: "shrinkSelectedDatasetsSelect",
+    optionTestId: "shrinkSelectedDatasetsOption",
+    datasetName,
+    selected,
+  });
 }
 
 async function toggleExplodeFilter(window: Page): Promise<void> {
@@ -160,11 +162,11 @@ async function removeThresholdFilter(window: Page): Promise<void> {
 }
 
 export {
-  toggleShrinkFilter,
+  setShrinkFilterOpen,
   setShrinkFactor,
   resetShrinkFilter,
-  toggleShrinkTargetAllVisible,
-  selectShrinkDatasets,
+  setShrinkTargetAllVisible,
+  setShrinkDatasetSelected,
   toggleExplodeFilter,
   setExplodeFactor,
   resetExplodeFilter,

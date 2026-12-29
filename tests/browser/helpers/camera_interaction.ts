@@ -182,11 +182,11 @@ export {
   ensureHighlightMenuOpen,
 };
 export {
-  toggleShrinkFilter,
+  setShrinkFilterOpen,
   setShrinkFactor,
   resetShrinkFilter,
-  toggleShrinkTargetAllVisible,
-  selectShrinkDatasets,
+  setShrinkTargetAllVisible,
+  setShrinkDatasetSelected,
   toggleExplodeFilter,
   setExplodeFactor,
   resetExplodeFilter,

@@ -1,4 +1,5 @@
-import { type Locator, type Page, expect } from "@playwright/test";
+import { type Page, expect } from "@playwright/test";
+import { setDatasetSelected, setSwitchChecked } from "./target_datasets";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
 const OPACITY_SLIDER_STEP = 0.05;
@@ -8,7 +9,7 @@ async function toggleClippingPlanes(window: Page): Promise<void> {
   await waitForActionSettled(window);
 }
 
-// The helpers below set a state instead of toggling it, so that a retried test ends in the same state
+// Sets the state instead of toggling it, so that a retried test ends in the same state
 async function setClippingPlanesOpen(window: Page, open: boolean): Promise<void> {
   const panelContent = window.getByTestId("targetAllVisibleSwitch");
   if ((await panelContent.isVisible()) === open) {
@@ -84,24 +85,7 @@ async function resetClippingPlanes(window: Page): Promise<void> {
 }
 
 async function setTargetAllVisible(window: Page, targetAllVisible: boolean): Promise<void> {
-  await window
-    .getByTestId("targetAllVisibleSwitch")
-    .getByRole("checkbox")
-    .setChecked(targetAllVisible, { force: true });
-  await waitForActionSettled(window);
-}
-
-async function setDatasetsMenuOpen(
-  window: Page,
-  { select, option, open }: { select: Locator; option: Locator; open: boolean },
-): Promise<void> {
-  if ((await option.isVisible()) === open) {
-    return;
-  }
-  // Forced clicks skip Playwright's scroll into view, which shifts the layout of the screenshots
-  await select.click({ force: true });
-  await option.waitFor({ state: open ? "visible" : "hidden" });
-  await waitForActionSettled(window);
+  await setSwitchChecked(window, "targetAllVisibleSwitch", targetAllVisible);
 }
 
 async function setClippingDatasetSelected(
@@ -109,20 +93,12 @@ async function setClippingDatasetSelected(
   datasetName: string,
   selected: boolean,
 ): Promise<void> {
-  const select = window.getByTestId("selectedDatasetsSelect");
-  const option = window
-    .getByTestId("selectedDatasetsOption")
-    .filter({ hasText: datasetName })
-    .first();
-  // The select shows one chip per selected dataset
-  const chip = select.locator(".v-chip").filter({ hasText: datasetName });
-  if ((await chip.count()) > 0 !== selected) {
-    await setDatasetsMenuOpen(window, { select, option, open: true });
-    await option.click({ force: true });
-    await waitForActionSettled(window);
-  }
-  await setDatasetsMenuOpen(window, { select, option, open: false });
-  await expect(chip).toHaveCount(selected ? 1 : 0);
+  await setDatasetSelected(window, {
+    selectTestId: "selectedDatasetsSelect",
+    optionTestId: "selectedDatasetsOption",
+    datasetName,
+    selected,
+  });
 }
 
 async function setSliceEnabled(window: Page, enabled: boolean): Promise<void> {

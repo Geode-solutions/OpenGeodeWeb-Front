@@ -10,16 +10,16 @@ import {
   resetExplodeFilter,
   resetShrinkFilter,
   resetThresholdFilter,
-  selectShrinkDatasets,
   selectThresholdBlockPolyhedron,
   selectThresholdCardAttribute,
   selectThresholdCellAttribute,
   setExplodeFactor,
+  setShrinkDatasetSelected,
   setShrinkFactor,
+  setShrinkFilterOpen,
+  setShrinkTargetAllVisible,
   setThresholdMinimum,
   toggleExplodeFilter,
-  toggleShrinkFilter,
-  toggleShrinkTargetAllVisible,
   toggleThresholdFilter,
 } from "#browser_helpers/camera_interaction";
 import { closeAllMenus, moveMouseOutOfTheWay } from "#browser_helpers/app_interaction";
@@ -60,15 +60,15 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("open shrink filter tool", async ({ window }) => {
-    await toggleShrinkFilter(window);
+    await setShrinkFilterOpen(window, true);
   });
 
   // The BRep is tiny next to the grid: it fills the viewer alone, for its changes to be visible
   test("shrink filter factor 50 percent", async ({ window }) => {
     await hideObjectInTree(window, "RegularGrid3D", undefined, getMainObjectTree(window));
     await resetCamera(window);
-    await toggleShrinkTargetAllVisible(window);
-    await selectShrinkDatasets(window, "test");
+    await setShrinkTargetAllVisible(window, false);
+    await setShrinkDatasetSelected(window, "test", true);
     await setShrinkFactor(window, CUSTOM_SHRINK_FACTOR);
   });
 
