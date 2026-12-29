@@ -75,8 +75,8 @@ export {
   getQuickColormapPicker,
   hoverViewer,
   sceneContextMenu,
+  setInfoCardVisibility,
   stabilizeHoverTooltip,
-  toggleInfoCard,
   viewerContextMenu,
   viewerQuickColormap,
 } from "./viewer_canvas";

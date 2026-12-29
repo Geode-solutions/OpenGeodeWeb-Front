@@ -150,7 +150,13 @@ const liveCrs = computed(() => liveItem.value?.crs ?? metaData.crs);
 
 <template>
   <v-fade-transition>
-    <v-sheet v-if="show" class="object-name-popover bg-transparent" @mousedown.stop @click.stop>
+    <v-sheet
+      v-if="show"
+      data-testid="infoCard"
+      class="object-name-popover bg-transparent"
+      @mousedown.stop
+      @click.stop
+    >
       <GlassCard
         variant="panel"
         padding="pa-2 px-3"
