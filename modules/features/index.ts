@@ -6,6 +6,7 @@ import { addTemplate, defineNuxtModule, getLayerDirectories } from "nuxt/kit";
 import { localeFile, missingFeatureTexts, readMessages } from "./feature_texts";
 import type { Feature } from "@ogw_front/types/features";
 import type { FilePath } from "@ogw_front/types/files";
+import { LANGUAGE_CODES } from "@geode/opengeodeweb-front/shared/languages.ts";
 import type { Nuxt } from "nuxt/schema";
 import { consola } from "consola";
 import fs from "node:fs";
@@ -18,7 +19,6 @@ declare module "@nuxt/schema" {
   }
 }
 
-const LANGUAGES = ["en", "fr"];
 
 // The layers are links in the workspace, and Windows has its own separators
 function realPath(directory: FilePath): FilePath {
@@ -66,7 +66,7 @@ export type PanelName = keyof typeof PANEL_FEATURES;
 }
 
 function warnAboutTexts(nuxt: Nuxt, features: Feature[]): void {
-  for (const language of LANGUAGES) {
+  for (const language of LANGUAGE_CODES) {
     const missing = getLayerDirectories(nuxt)
       .filter(({ root }) => fs.existsSync(localeFile(root, language)))
       .map(({ root }) => new Set(missingFeatureTexts(features, readMessages(root, language))));

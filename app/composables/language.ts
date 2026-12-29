@@ -1,12 +1,12 @@
+import { DEFAULT_LANGUAGE, LANGUAGE_CODES, type LocaleCode } from "@ogw_shared/languages";
 import { defineUserSetting, useUserSetting } from "@ogw_front/composables/user_setting";
 import type { Label } from "@ogw_front/types/ui";
-import type { LocaleCode } from "@ogw_front/types/features";
 import { z } from "zod";
 
 const languageSetting = defineUserSetting<LocaleCode>({
   key: "language",
-  schema: z.enum(["en", "fr"]),
-  fallback: "en",
+  schema: z.enum(LANGUAGE_CODES),
+  fallback: DEFAULT_LANGUAGE,
 });
 
 interface Language {

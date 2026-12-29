@@ -1,4 +1,5 @@
-import type { Feature, FeatureText, LocaleCode } from "@ogw_front/types/features";
+import type { Feature, FeatureText } from "@ogw_front/types/features";
+import type { LocaleCode } from "@ogw_shared/languages";
 
 interface FeatureTexts {
   // In the language of the interface unless a locale is given

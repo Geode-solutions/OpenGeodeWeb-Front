@@ -8,6 +8,7 @@ import type { Nuxt } from "nuxt/schema";
 import { iconFontCss } from "@geode/style/icons";
 
 // Local imports
+import { DEFAULT_LANGUAGE, LANGUAGES } from "./shared/languages";
 
 const __dirname = import.meta.dirname;
 
@@ -107,11 +108,8 @@ export default defineNuxtConfig({
   i18n: {
     strategy: "no_prefix",
     detectBrowserLanguage: false,
-    defaultLocale: "en",
-    locales: [
-      { code: "en", name: "English", file: "en.json" },
-      { code: "fr", name: "Français", file: "fr.json" },
-    ],
+    defaultLocale: DEFAULT_LANGUAGE,
+    locales: LANGUAGES.map(({ code, name }) => ({ code, name, file: `${code}.json` })),
   },
   imports: {
     scan: false,

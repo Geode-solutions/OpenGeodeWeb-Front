@@ -1,4 +1,5 @@
 import type { Description, IconName, Title } from "@ogw_front/types/ui";
+import type { LocaleCode } from "@ogw_shared/languages";
 import type { Url } from "@ogw_front/types/files";
 
 // The stable name of a feature after the one of its group, such as "viewerTools.clippingPlanes"
@@ -9,9 +10,6 @@ type FeatureGroup = string;
 
 // What a button is for: a feature, or the group of features it opens
 type FeatureTarget = string;
-
-// A language of the interface, such as "fr"
-type LocaleCode = "en" | "fr";
 
 // A demo of the interface, in the languages and themes it is recorded in
 type FeatureVideos = Partial<Record<LocaleCode, { light?: Url; dark?: Url }>>;
@@ -55,5 +53,4 @@ export type {
   FeatureText,
   FeatureTranslations,
   FeatureVideos,
-  LocaleCode,
 };

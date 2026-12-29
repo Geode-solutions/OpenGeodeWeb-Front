@@ -5,6 +5,7 @@ import {
   readMessages,
 } from "@geode/opengeodeweb-front/modules/features/feature_texts.ts";
 import { FEATURES } from "#build/features";
+import { LANGUAGE_CODES } from "@ogw_shared/languages";
 import path from "node:path";
 
 const PACKAGE = path.resolve(import.meta.dirname, "../../..");
@@ -12,7 +13,12 @@ const PACKAGE = path.resolve(import.meta.dirname, "../../..");
 vi.setConfig({ testTimeout: 10_000 });
 
 describe("the texts of the features", () => {
-  test.each(["en", "fr"])("every feature has its texts in %s", (language) => {
+  // Written in i18n.config.ts, for the bundle not to hold every language of Vuetify
+  test.each(LANGUAGE_CODES)("the components of Vuetify have their texts in %s", (language) => {
+    expect(useNuxtApp().$i18n.getLocaleMessage(language)).toHaveProperty("$vuetify");
+  });
+
+  test.each(LANGUAGE_CODES)("every feature has its texts in %s", (language) => {
     expect(missingFeatureTexts(FEATURES, readMessages(PACKAGE, language))).toStrictEqual([]);
   });
 

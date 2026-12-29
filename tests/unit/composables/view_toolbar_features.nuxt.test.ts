@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { CameraOptionAction } from "@ogw_front/composables/view_toolbar_tool_options";
 import { FEATURES } from "#build/features";
+import { LANGUAGE_CODES } from "@ogw_shared/languages";
 import { featureGroup } from "@ogw_front/utils/feature_ids";
 import { mount } from "@ogw_tests/unit/helpers/composable_mount";
 import { setupActivePinia } from "@ogw_tests/utils";
@@ -16,7 +17,6 @@ function buttonsOf(options: CameraOptionAction[]): CameraOptionAction[] {
   return options.flatMap((option) => option.menu ?? [option]);
 }
 
-const LOCALES = ["en", "fr"] as const;
 const TOOLBAR_GROUPS = new Set(["viewerTools", "highlight"]);
 const toolbarIds = FEATURES.map(({ id }) => id).filter((id) =>
   TOOLBAR_GROUPS.has(featureGroup(id)),
@@ -77,7 +77,7 @@ describe("view toolbar features", () => {
     stop();
   });
 
-  test.each(LOCALES)("every feature has its texts in %s", async (locale) => {
+  test.each(LANGUAGE_CODES)("every feature has its texts in %s", async (locale) => {
     const { featureText, loadEveryLanguage } = useFeatureTexts();
     await loadEveryLanguage();
 
