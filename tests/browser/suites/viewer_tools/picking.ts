@@ -37,6 +37,7 @@ import {
 } from "#browser_helpers/object_trees/main_object_tree";
 import { hideObjectInTree } from "#browser_helpers/object_trees/common";
 import { setColor } from "#browser_helpers/data/helpers/color";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 import { setMeshEdgesVisibility } from "#browser_helpers/data/index";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
@@ -63,6 +64,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await loadTestDatas(window, [rgd3dFilename]);
     await expandMainObjectTree(window);
     await resetCamera(window);
+    await setContrastedBackground(window);
   });
 
   test("grid edges visibility", async ({ window }) => {

@@ -38,6 +38,7 @@ import {
 } from "#browser_helpers/viewer_interaction";
 import { hideObjectInTree } from "#browser_helpers/object_trees/common";
 import { moveMouseOutOfTheWay } from "#browser_helpers/app_interaction";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
@@ -67,6 +68,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await loadTestDatas(window, [rgd3dFilename]);
     await expandMainObjectTree(window);
     await resetCamera(window);
+    await setContrastedBackground(window);
   });
 
   test("open clipping planes tool", async ({ window }) => {
