@@ -89,9 +89,14 @@ async function stabilizeHoverTooltip(window: Page): Promise<void> {
   });
 }
 
-async function toggleInfoCard(window: Page): Promise<void> {
-  const centerButton = window.getByTestId("circularMenuCenterButton");
-  await centerButton.click();
+// The center button toggles the card: only click it when needed, so that a retried test ends in the same state
+async function setInfoCardVisibility(window: Page, visibility: boolean): Promise<void> {
+  const infoCard = window.getByTestId("infoCard");
+  if ((await infoCard.isVisible()) === visibility) {
+    return;
+  }
+  await window.getByTestId("circularMenuCenterButton").click();
+  await infoCard.waitFor({ state: visibility ? "visible" : "hidden" });
   await waitForActionSettled(window);
 }
 
@@ -129,8 +134,8 @@ export {
   getQuickColormapPicker,
   hoverViewer,
   sceneContextMenu,
+  setInfoCardVisibility,
   stabilizeHoverTooltip,
-  toggleInfoCard,
   viewerContextMenu,
   viewerQuickColormap,
 };

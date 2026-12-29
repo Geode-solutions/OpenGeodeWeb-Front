@@ -24,7 +24,7 @@ import {
   setMeshPointsSize,
   setMeshPointsVisibility,
 } from "#browser_helpers/data/index";
-import { toggleInfoCard, viewerContextMenu } from "#browser_helpers/viewer_interaction";
+import { setInfoCardVisibility, viewerContextMenu } from "#browser_helpers/viewer_interaction";
 import { rgd3dGeodeObjectType } from "#browser_helpers/constants";
 
 import { LIGHT_TAG } from "#browser_helpers/light_view";
@@ -62,11 +62,11 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("info card", async ({ window }) => {
-    await toggleInfoCard(window);
+    await setInfoCardVisibility(window, true);
   });
 
   test("points visibility", { tag: LIGHT_TAG }, async ({ window }) => {
-    await toggleInfoCard(window);
+    await setInfoCardVisibility(window, false);
     await setMeshPointsVisibility(window, true);
   });
 
