@@ -191,6 +191,7 @@ export {
   setExplodeFactor,
   resetExplodeFilter,
   removeExplodeFilter,
+  removeShrinkFilter,
   toggleThresholdFilter,
   selectThresholdCellAttribute,
   selectThresholdBlockPolyhedron,

@@ -20,6 +20,12 @@ async function setSceneBackground(window: Page, color: string): Promise<void> {
   await closeAllMenus(window);
 }
 
+// The screenshot comparison ignores small color differences: on the default background, close to the default color of
+// The data, it would not see a data move or disappear
+async function setContrastedBackground(window: Page): Promise<void> {
+  await setSceneBackground(window, "20, 20, 20");
+}
+
 async function setSceneTextStyle(window: Page, color: string, font: string): Promise<void> {
   await openSceneMenuItem(window, "sceneTextMenu");
   await setColorInputText(window, color);
@@ -47,6 +53,7 @@ async function expectSceneTextColor(window: Page, color: string): Promise<void> 
 export {
   expectSceneTextColor,
   openSceneMenuItem,
+  setContrastedBackground,
   setSceneBackground,
   setSceneOrientationWidget,
   setSceneTextStyle,
