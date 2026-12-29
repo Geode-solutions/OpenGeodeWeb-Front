@@ -34,7 +34,7 @@ import {
   setMeshPolygonsVisibility,
 } from "#browser_helpers/data/index";
 import {
-  toggleInfoCard,
+  setInfoCardVisibility,
   viewerContextMenu,
   viewerQuickColormap,
 } from "#browser_helpers/viewer_interaction";
@@ -76,11 +76,11 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("info card", async ({ window }) => {
-    await toggleInfoCard(window);
+    await setInfoCardVisibility(window, true);
   });
 
   test("points visibility", { tag: LIGHT_TAG }, async ({ window }) => {
-    await toggleInfoCard(window);
+    await setInfoCardVisibility(window, false);
     await setMeshPointsVisibility(window, true);
   });
 
