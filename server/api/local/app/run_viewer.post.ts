@@ -30,7 +30,7 @@ function idleExitOf(projectFolderPath: string): ViewerIdleExit | undefined {
   }
   return {
     timeoutSeconds: BROWSER_IDLE_TIMEOUT_SECONDS,
-    onExit: async () => {
+    onExit: async (): Promise<void> => {
       await cleanupBackend(projectFolderPath);
     },
   };
