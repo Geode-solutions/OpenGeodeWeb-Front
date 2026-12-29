@@ -776,7 +776,7 @@ function locatorMatchers(locator: Locator, negated: boolean): Record<string, Loc
     },
     toHaveAttribute: async (
       name: string,
-      value?: string,
+      value?: string | RegExp,
       { timeout }: TimeoutOptions = {},
     ): Promise<void> => {
       await assert(
@@ -785,6 +785,9 @@ function locatorMatchers(locator: Locator, negated: boolean): Record<string, Loc
           const attribute = single()?.getAttribute(name);
           if (value === undefined) {
             return attribute !== null && attribute !== undefined;
+          }
+          if (value instanceof RegExp) {
+            return value.test(attribute ?? "");
           }
           return attribute === value;
         },

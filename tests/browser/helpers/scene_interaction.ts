@@ -1,5 +1,5 @@
 // Third party imports
-import type { Page } from "@playwright/test";
+import { type Page, expect } from "@playwright/test";
 
 // Local imports
 import { closeAllMenus } from "./app_interaction";
@@ -36,4 +36,18 @@ async function setSceneOrientationWidget(window: Page, widget: "Axes" | "Compass
   await closeAllMenus(window);
 }
 
-export { openSceneMenuItem, setSceneBackground, setSceneOrientationWidget, setSceneTextStyle };
+// The project CRS button takes the scene text color. The labels drawn by the viewer are too small to fail a screenshot
+async function expectSceneTextColor(window: Page, color: string): Promise<void> {
+  await expect(window.getByTestId("projectCrs")).toHaveAttribute(
+    "style",
+    new RegExp(String.raw`color: rgb\(${color}\)`, "u"),
+  );
+}
+
+export {
+  expectSceneTextColor,
+  openSceneMenuItem,
+  setSceneBackground,
+  setSceneOrientationWidget,
+  setSceneTextStyle,
+};

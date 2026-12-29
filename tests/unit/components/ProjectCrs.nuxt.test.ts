@@ -2,8 +2,12 @@
 import { describe, expect, test, vi } from "vitest";
 
 // Local imports
-import { mountProjectCrsWidget } from "@ogw_tests/unit/helpers/project_crs_widget";
+import {
+  PROJECT_CRS_VIEWER_ID,
+  mountProjectCrsWidget,
+} from "@ogw_tests/unit/helpers/project_crs_widget";
 import { useCrsStore } from "@ogw_front/stores/crs";
+import { useDataStyleStore } from "@ogw_front/stores/data_style";
 
 const LAMBERT = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93" };
 const WIDGET = '[data-testid="projectCrs"]';
@@ -38,5 +42,21 @@ describe("project crs widget", () => {
     });
 
     expect(wrapper.get(WIDGET).attributes("disabled")).toBeDefined();
+  });
+
+  test("takes the scene text color of its viewer", async () => {
+    const wrapper = await mountProjectCrsWidget(() => {
+      // The color does not depend on the project CRS
+    });
+
+    useDataStyleStore(PROJECT_CRS_VIEWER_ID).sceneStyle.text.color = {
+      red: 255,
+      green: 255,
+      blue: 255,
+      alpha: 1,
+    };
+    await nextTick();
+
+    expect(wrapper.get<HTMLElement>(WIDGET).element.style.color).toBe("rgb(255, 255, 255)");
   });
 });
