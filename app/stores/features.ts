@@ -16,7 +16,6 @@ const useFeaturesStore = defineStore("features", () => {
   const approached = ref<FeatureId>();
   // Shown by FeatureVideoDialog, once in the app: the card it comes from closes, and its button may go away
   const enlargedVideo = shallowRef<EnlargedVideo>();
-  const { isInButtonOf, ...buttons } = useFeatureButtons();
 
   // A getter for the features that change, such as the tools of the enabled extensions
   function register(source: MaybeRefOrGetter<Feature[]>): void {
@@ -26,6 +25,8 @@ const useFeaturesStore = defineStore("features", () => {
   function getFeature(id: FeatureId | undefined): Feature | undefined {
     return features.value.find((feature) => feature.id === id);
   }
+
+  const { isInButtonOf, ...buttons } = useFeatureButtons(getFeature);
 
   // The button that opens a group with a single feature is the one of this feature
   function isButtonOf(id: FeatureId, element: Element): boolean {

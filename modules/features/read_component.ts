@@ -8,21 +8,30 @@ import {
   parseCode,
 } from "./feature_values";
 import type { FeatureId, FeatureTarget } from "@ogw_front/types/features";
+import {
+  type Surroundings,
+  attribute,
+  binding,
+  elementsOf,
+  lacksTooltip,
+  settingsOf,
+} from "./surroundings";
 import type { FilePath } from "@ogw_front/types/files";
 import type { IconName } from "@ogw_front/types/ui";
+import type { Node } from "@babel/types";
 import { parse } from "vue/compiler-sfc";
-
-type RootNode = NonNullable<NonNullable<ReturnType<typeof parse>["descriptor"]["template"]>["ast"]>;
-type TemplateNode = RootNode["children"][number];
-type ElementNode = Extract<TemplateNode, { tag: string }>;
 
 interface SourceFile {
   path: FilePath;
   code: string;
 }
 
-// The file of an import, undefined when it is not one of the sources
-type ImportResolver = (specifier: string, importer: FilePath) => FilePath | undefined;
+interface SourceImports {
+  // The file of an import, undefined when it is not one of the sources
+  resolveImport: (specifier: string, importer: FilePath) => FilePath | undefined;
+  // The components that need no import, by the names a template gives them
+  autoImported: ReadonlyMap<string, FilePath>;
+}
 
 interface ComponentUse {
   component?: FilePath;
@@ -33,8 +42,7 @@ interface ComponentUse {
   repeated: boolean;
   // What its button leads to besides
   opens?: FeatureTarget;
-  // The button of the context menu it is behind
-  panel?: string;
+  around: Surroundings;
 }
 
 interface ComponentSource {
@@ -43,58 +51,22 @@ interface ComponentSource {
   panels: string[];
   // In its script, or in a file that is only code
   declared: DeclaredFeature[];
+  // Even the ones its template does not show itself, such as the content of a menu listed in a file of code
+  imported: FilePath[];
 }
 
 type Fail = (path: FilePath, line: number, reason: string) => void;
 
-function attribute(element: ElementNode, name: string): string | undefined {
-  for (const prop of element.props) {
-    if (prop.name === name && "value" in prop) {
-      return prop.value?.content ?? "";
-    }
-  }
-  return undefined;
-}
-
-// The expression of `:name="expression"`
-function binding(element: ElementNode, name: string): string | undefined {
-  for (const prop of element.props) {
-    if (
-      "arg" in prop &&
-      prop.name === "bind" &&
-      prop.arg?.loc.source === name &&
-      prop.exp !== undefined
-    ) {
-      return prop.exp.loc.source;
-    }
-  }
-  return undefined;
-}
-
-// Another component may have a `panel` of its own, without a value
-function panelOf(element: ElementNode): string | undefined {
-  const name = attribute(element, "panel");
-  return name === "" ? undefined : name;
-}
-
-function elementsOf(
-  node: TemplateNode,
-  panel?: string,
-): { element: ElementNode; panel?: string }[] {
-  if (!("tag" in node)) {
-    return [];
-  }
-  const inner = panelOf(node) ?? panel;
-  return [{ element: node, panel }, ...node.children.flatMap((child) => elementsOf(child, inner))];
-}
+const WITHOUT_TOOLTIP =
+  "a button of a bar or a menu needs a tooltip: a FeatureTooltip, or an InfoTooltip when it is not a feature";
 
 function importedComponents(
-  script: string,
+  code: Node,
   path: FilePath,
-  resolveImport: ImportResolver,
+  { resolveImport, autoImported }: SourceImports,
 ): Map<string, FilePath> {
-  const components = new Map<string, FilePath>();
-  for (const node of nodesOf(parseCode(script))) {
+  const components = new Map(autoImported);
+  for (const node of nodesOf(code)) {
     if (node.type === "ImportDeclaration") {
       const file = resolveImport(node.source.value, path);
       const [specifier] = node.specifiers;
@@ -106,17 +78,41 @@ function importedComponents(
   return components;
 }
 
+// Of `import value from "file"`, and of `import("file")`. A type shows nothing
+function importedFrom(node: Node): string | undefined {
+  if (node.type === "ImportDeclaration") {
+    return node.importKind === "type" ? undefined : node.source.value;
+  }
+  if (node.type === "CallExpression" && node.callee.type === "Import") {
+    const [source] = node.arguments;
+    return source?.type === "StringLiteral" ? source.value : undefined;
+  }
+  return undefined;
+}
+
+function importedFiles(code: Node, path: FilePath, { resolveImport }: SourceImports): FilePath[] {
+  return nodesOf(code)
+    .map((node) => importedFrom(node))
+    .filter((specifier) => specifier !== undefined)
+    .map((specifier) => resolveImport(specifier, path))
+    .filter((file) => file !== undefined);
+}
+
 function readVueFile(
   { path, code }: SourceFile,
-  resolveImport: ImportResolver,
+  imports: SourceImports,
   fail: Fail,
 ): ComponentSource {
   const { descriptor } = parse(code, { filename: path, sourceMap: false });
   const script = descriptor.scriptSetup ?? descriptor.script;
-  const components = importedComponents(script?.content ?? "", path, resolveImport);
-  const elements = (descriptor.template?.ast?.children ?? []).flatMap((node) => elementsOf(node));
+  const scriptCode = parseCode(script?.content ?? "");
+  const components = importedComponents(scriptCode, path, imports);
+  const elements = elementsOf(descriptor.template?.ast?.children ?? []);
+  for (const placed of elements.filter((item) => lacksTooltip(item))) {
+    fail(path, placed.element.loc.start.line, WITHOUT_TOOLTIP);
+  }
 
-  const uses = elements.map(({ element, panel }): ComponentUse => {
+  const uses = elements.map(({ element, around }): ComponentUse => {
     const bound = binding(element, "feature");
     if (bound !== undefined && !isForwardedExpression(bound)) {
       fail(path, element.loc.start.line, WRITTEN_IN_FULL);
@@ -128,28 +124,30 @@ function readVueFile(
       icon: attribute(element, "icon"),
       repeated: attribute(element, "repeated") !== undefined,
       opens: attribute(element, "opens"),
-      panel,
+      around,
     };
   });
   const scriptLine = (script?.loc.start.line ?? 1) - 1;
   return {
     uses,
-    panels: elements.map(({ element }) => panelOf(element)).filter((panel) => panel !== undefined),
-    declared: declaredInCode(parseCode(script?.content ?? ""), (line, reason) => {
+    panels: elements.map(({ element }) => settingsOf(element)).filter((name) => name !== undefined),
+    declared: declaredInCode(scriptCode, (line, reason) => {
       fail(path, scriptLine + line, reason);
     }),
+    imported: importedFiles(scriptCode, path, imports),
   };
 }
 
-function readSource(file: SourceFile, resolveImport: ImportResolver, fail: Fail): ComponentSource {
+function readSource(file: SourceFile, imports: SourceImports, fail: Fail): ComponentSource {
   if (file.path.endsWith(".vue")) {
-    return readVueFile(file, resolveImport, fail);
+    return readVueFile(file, imports, fail);
   }
-  const declared = declaredInCode(parseCode(file.code), (line, reason) => {
+  const code = parseCode(file.code);
+  const declared = declaredInCode(code, (line, reason) => {
     fail(file.path, line, reason);
   });
-  return { uses: [], panels: [], declared };
+  return { uses: [], panels: [], declared, imported: importedFiles(code, file.path, imports) };
 }
 
 export { readSource };
-export type { ComponentSource, ComponentUse, ImportResolver, SourceFile };
+export type { ComponentSource, ComponentUse, SourceFile, SourceImports };

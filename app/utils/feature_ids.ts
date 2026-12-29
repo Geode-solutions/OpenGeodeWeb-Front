@@ -1,4 +1,4 @@
-import type { FeatureGroup, FeatureId, FeatureTarget } from "@ogw_front/types/features";
+import type { Feature, FeatureGroup, FeatureId, FeatureTarget } from "@ogw_front/types/features";
 
 const SEPARATOR = ".";
 
@@ -28,4 +28,9 @@ function enclosingTargets(id: FeatureId): FeatureTarget[] {
   return parts.map((_part, index) => parts.slice(0, parts.length - index).join(SEPARATOR));
 }
 
-export { enclosingTargets, featureGroup, isWithin, splitFeatureId };
+// What opens the menu of a feature, from the closest: only its id says it, unless the build found it in another menu
+function openersOf({ id, menus }: Feature): FeatureTarget[] {
+  return menus ?? enclosingTargets(id).slice(1);
+}
+
+export { enclosingTargets, featureGroup, isWithin, openersOf, splitFeatureId };

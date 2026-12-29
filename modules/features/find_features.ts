@@ -2,11 +2,12 @@
 import {
   type ComponentSource,
   type ComponentUse,
-  type ImportResolver,
   type SourceFile,
+  type SourceImports,
   readSource,
 } from "./read_component";
-import type { Feature, FeatureId, FeatureTarget } from "@ogw_front/types/features";
+import type { Feature, FeatureId, FeaturePlace, FeatureTarget } from "@ogw_front/types/features";
+import { type Root, findPositions, menusOf, placesOf } from "./find_places";
 import type { DeclaredFeature } from "./feature_values";
 import type { FilePath } from "@ogw_front/types/files";
 import { isWithin } from "@geode/opengeodeweb-front/app/utils/feature_ids.ts";
@@ -22,6 +23,7 @@ interface FoundFeatures {
   features: Feature[];
   // The features behind each button of the context menu, by the name of the button
   panels: Record<string, FeatureId[]>;
+  places: Record<FeatureId, FeaturePlace[]>;
 }
 
 type Sources = ReadonlyMap<FilePath, ComponentSource>;
@@ -103,7 +105,7 @@ function findPanels(sources: Sources, errors: string[]): FoundFeatures["panels"]
         errors.push(`${path}: another button already has the panel "${name}"`);
       }
       panels[name] = panelFeatures(
-        uses.filter(({ panel }) => panel === name),
+        uses.filter(({ around }) => around.settings === name),
         sources,
       );
     }
@@ -111,12 +113,12 @@ function findPanels(sources: Sources, errors: string[]): FoundFeatures["panels"]
   return panels;
 }
 
-function findFeatures(files: SourceFile[], resolveImport: ImportResolver): FoundFeatures {
+function findFeatures(files: SourceFile[], imports: SourceImports, roots: Root[]): FoundFeatures {
   const errors: string[] = [];
   const sources = new Map(
     files.map((file) => [
       file.path,
-      readSource(file, resolveImport, (path, line, reason) => {
+      readSource(file, imports, (path, line, reason) => {
         errors.push(`${path}:${line} ${reason}`);
       }),
     ]),
@@ -129,12 +131,21 @@ function findFeatures(files: SourceFile[], resolveImport: ImportResolver): Found
     ],
     ({ id }) => id,
   );
-  const features = [...placed].map(([id, places]) => mergedFeature(id, places, errors));
+  const positions = findPositions(roots, sources);
+  const features = [...placed].map(([id, buttons]) => {
+    const feature = mergedFeature(id, buttons, errors);
+    const menus = menusOf(id, positions.get(id) ?? []);
+    if (menus.length > 0) {
+      feature.menus = menus;
+    }
+    return feature;
+  });
   const panels = findPanels(sources, errors);
   if (errors.length > 0) {
-    throw new Error(`Some features cannot be listed:\n${errors.join("\n")}`);
+    throw new Error(`Some features cannot be found:\n${errors.join("\n")}`);
   }
-  return { features, panels };
+  const places = Object.fromEntries([...positions].map(([id, found]) => [id, placesOf(found)]));
+  return { features, panels, places };
 }
 
 export { findFeatures };

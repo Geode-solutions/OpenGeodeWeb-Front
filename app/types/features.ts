@@ -31,10 +31,20 @@ interface Feature {
   icon?: IconName;
   // One button on each row of a list: without a dot, and only the user can choose the row
   repeated?: boolean;
+  // What the buttons of the menus it is in open, when they are not named after it
+  menus?: FeatureTarget[];
   videos?: FeatureVideos;
   // The texts of a feature that has none in the locale files: a tool of an extension
   text?: Partial<FeatureText>;
   translations?: FeatureTranslations;
+}
+
+// Where the button of a feature is
+interface FeaturePlace {
+  // The route of its page, none when it is around every page
+  page?: string;
+  // The state of the user interface store that shows the panel it is in, such as "showStepper"
+  panel?: string;
 }
 
 // A demo shown over the app, from where it was in its card
@@ -49,6 +59,7 @@ export type {
   Feature,
   FeatureGroup,
   FeatureId,
+  FeaturePlace,
   FeatureTarget,
   FeatureText,
   FeatureTranslations,

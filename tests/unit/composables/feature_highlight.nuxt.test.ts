@@ -58,6 +58,21 @@ describe("the button the user is guided to", () => {
     expect(featuresStore.highlighted).toBeUndefined();
   });
 
+  test("is the one of its menu, even when the feature is named after another group", () => {
+    const moved = { id: NEW_FEATURE.id, menus: ["create"] };
+    const featuresStore = relaunchedFeaturesStore([moved, VIEWED_FEATURE]);
+    const ownGroup = addButton();
+    const menu = addButton();
+    featuresStore.addButton(GROUP, ownGroup);
+    featuresStore.addButton("create", menu);
+
+    expect(featuresStore.openerOf(moved.id)).toBe(menu);
+    expect(featuresStore.closestTarget(moved.id)).toBe("create");
+    expect(featuresStore.hasDot("create")).toBe(true);
+    expect(featuresStore.hasDot(GROUP)).toBe(false);
+    expect(featuresStore.openerOf(VIEWED_FEATURE.id)).toBe(ownGroup);
+  });
+
   test("stops standing out when the user does not follow", async () => {
     const featuresStore = relaunchedFeaturesStore([NEW_FEATURE]);
 

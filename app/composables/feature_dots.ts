@@ -84,8 +84,8 @@ function useFeatureDots(features: Readonly<Ref<Feature[]>>): FeatureDots {
 
   function hasDot(target: FeatureTarget): boolean {
     return features.value.some(
-      ({ id, repeated = false }) =>
-        !repeated && (id === target || featureGroup(id) === target) && hasOwnDot(id),
+      ({ id, repeated = false, menus = [featureGroup(id)] }) =>
+        !repeated && (id === target || menus.includes(target)) && hasOwnDot(id),
     );
   }
 

@@ -29,7 +29,7 @@ const highlighted = computed(() => {
   const closest = featuresStore.closestTarget(id);
   return (
     (closest === target || closest === opens) &&
-    (features ?? [closest]).some((item) => isWithin(id, item))
+    (features === undefined || features.some((item) => isWithin(id, item)))
   );
 });
 // A setting listed with its parts is only there through them: "dataStyle.coloring" with "dataStyle.coloring.type"

@@ -2,6 +2,7 @@
 import { computed, ref, useTemplateRef } from "vue";
 import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import InfoTooltip from "@ogw_front/components/InfoTooltip.vue";
+import { VIEWERS_LAYOUTS } from "@ogw_front/utils/viewers_layouts";
 import { featureGroup } from "@ogw_front/utils/feature_ids";
 import { onClickOutside } from "@vueuse/core";
 import { useFeaturesStore } from "@ogw_front/stores/features";
@@ -13,16 +14,11 @@ const viewersStore = useViewersStore();
 const featuresStore = useFeaturesStore();
 const { t: translate } = useNuxtApp().$i18n;
 
-// One button per layout, unfolded in a row: its cells sketch the grid of ViewersLayout
-const LAYOUTS = [
-  { viewers: 1, feature: "viewers.one", icon: "ph-square" },
-  { viewers: 2, feature: "viewers.two", icon: "ph-columns" },
-  { viewers: 3, feature: "viewers.three", icon: "ph-layout" },
-  { viewers: 4, feature: "viewers.four", icon: "ph-squares-four" },
-];
 const count = computed(() => viewersStore.viewers.length);
 // The activator already shows the current layout: the unfolded list offers the others
-const otherLayouts = computed(() => LAYOUTS.filter(({ viewers }) => viewers !== count.value));
+const otherLayouts = computed(() =>
+  VIEWERS_LAYOUTS.filter(({ viewers }) => viewers !== count.value),
+);
 const hasViewers = computed(() => count.value > 0);
 const hasOtherViewers = computed(() => count.value > 1);
 const open = ref(false);
@@ -71,6 +67,7 @@ async function select(viewers: number): Promise<void> {
             :data-testid="`viewersLayout_${viewers}`"
             @click="select(viewers)"
           >
+            <!-- Its cells sketch the grid of ViewersLayout -->
             <span class="viewers-layout-glyph" :class="`viewers-layout-glyph-${viewers}`">
               <span v-for="cell in viewers" :key="cell" />
             </span>

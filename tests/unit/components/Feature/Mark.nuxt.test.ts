@@ -50,6 +50,19 @@ describe("mark of a feature", () => {
     wrapper.unmount();
   });
 
+  test("stands out for a feature of its menu that is named after another group", async () => {
+    const featuresStore = relaunchedFeaturesStore([{ id: VERTEX, menus: ["create"] }]);
+    const wrapper = mountMark('target="create"');
+    await wait(0);
+
+    featuresStore.highlighted = VERTEX;
+    await wait(0);
+
+    expect(isHighlighted(wrapper)).toBe(true);
+
+    wrapper.unmount();
+  });
+
   test("leaves a closer button stand out", async () => {
     const featuresStore = relaunchedFeaturesStore(FEATURES);
     const wrapper = mountMark(`target="${BY_TYPE}" opens="${COLORING}"`);

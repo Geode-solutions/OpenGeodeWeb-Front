@@ -1,37 +1,8 @@
 // @vitest-environment node
+import { component, find, imports } from "@ogw_tests/unit/helpers/feature_sources";
 import { describe, expect, test, vi } from "vitest";
-import { findFeatures } from "@geode/opengeodeweb-front/modules/features/find_features.ts";
 
 vi.setConfig({ testTimeout: 10_000 });
-
-const TOOLTIP = "/app/FeatureTooltip.vue";
-const ROW = "/app/Row.vue";
-
-function component(template: string, script = ""): string {
-  return `<script setup lang="ts">\n${script}\n</script>\n<template>${template}</template>`;
-}
-
-function imports(...names: string[]): string {
-  return names.map((name) => `import ${name} from "./${name}.vue";`).join("\n");
-}
-
-const SHARED = {
-  [TOOLTIP]: component("<i />"),
-  // A row shows the feature it is given, with the icon it is given
-  [ROW]: component(
-    '<div><slot /><FeatureTooltip :feature="feature" /></div>',
-    imports("FeatureTooltip"),
-  ),
-};
-
-function resolveImport(specifier: string): string {
-  return specifier.replace("./", "/app/");
-}
-
-function find(files: Record<string, string>): ReturnType<typeof findFeatures> {
-  const sources = Object.entries({ ...SHARED, ...files }).map(([path, code]) => ({ path, code }));
-  return findFeatures(sources, resolveImport);
-}
 
 describe("the features found in the components", () => {
   test("a tooltip declares its feature", () => {
