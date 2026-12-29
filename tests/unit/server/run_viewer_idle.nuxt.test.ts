@@ -17,6 +17,7 @@ import {
   generateProjectFolderPath,
 } from "@geode/opengeodeweb-front/server/utils/path.ts";
 import { appMode } from "@ogw_shared/app_mode";
+import { cleanupBackend } from "@geode/opengeodeweb-front/server/utils/cleanup.ts";
 import { post } from "@ogw_tests/unit/helpers/typed_handler";
 import { runScript } from "@geode/opengeodeweb-front/server/utils/microservices_process.ts";
 import runViewerHandler from "@geode/opengeodeweb-front/server/api/local/app/run_viewer.post.ts";
@@ -34,6 +35,11 @@ vi.mock(
     runScript: vi.fn<typeof runScript>(),
   }),
 );
+// The real cleanup, observed: it starts as soon as the viewer exits, but takes a while to have a visible effect
+vi.mock(import("@geode/opengeodeweb-front/server/utils/cleanup.ts"), async (importOriginal) => {
+  const cleanup = await importOriginal();
+  return { ...cleanup, cleanupBackend: vi.fn<typeof cleanupBackend>(cleanup.cleanupBackend) };
+});
 
 const SUCCESS = 200;
 const CRASH_CODE = 1;
@@ -95,8 +101,7 @@ describe("run_viewer when the page is gone", () => {
 
     await runViewerExitingWith(CRASH_CODE);
 
-    expect(fs.existsSync(projectFolderPath)).toBe(true);
-    expect(back?.received).toHaveLength(0);
+    expect(cleanupBackend).not.toHaveBeenCalled();
   });
 
   test("never times out nor deletes a folder the server did not create", async () => {
@@ -106,7 +111,7 @@ describe("run_viewer when the page is gone", () => {
     await runViewerExitingWith(0, userFolderPath);
 
     expect(timeoutArgument()).toBe("0");
-    expect(fs.existsSync(userFolderPath)).toBe(true);
+    expect(cleanupBackend).not.toHaveBeenCalled();
 
     fs.rmSync(userFolderPath, { recursive: true });
   });
@@ -117,7 +122,6 @@ describe("run_viewer when the page is gone", () => {
     await runViewerExitingWith(0);
 
     expect(timeoutArgument()).toBe("0");
-    expect(fs.existsSync(projectFolderPath)).toBe(true);
-    expect(back?.received).toHaveLength(0);
+    expect(cleanupBackend).not.toHaveBeenCalled();
   });
 });
