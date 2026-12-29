@@ -81,9 +81,20 @@ function createPath(dirPath: string): string {
   }
   return dirPath;
 }
+
+const generatedProjectFolderPaths = new Set<string>();
+
 function generateProjectFolderPath(projectName: string): string {
-  return path.join(os.tmpdir(), projectName.replaceAll("/", "_"), uuidv4());
+  const projectFolderPath = path.join(os.tmpdir(), projectName.replaceAll("/", "_"), uuidv4());
+  generatedProjectFolderPaths.add(projectFolderPath);
+  return projectFolderPath;
 }
+
+// Only these folders may be deleted: any other path given by a request can be a folder of the user
+function isGeneratedProjectFolderPath(projectFolderPath: string): boolean {
+  return generatedProjectFolderPaths.has(projectFolderPath);
+}
+
 function extensionFolderPath(projectFolderPath: string, extensionId: string): string {
   return path.join(projectFolderPath, "extensions", extensionId);
 }
@@ -175,4 +186,5 @@ export {
   executablePath,
   executableName,
   generateProjectFolderPath,
+  isGeneratedProjectFolderPath,
 };
