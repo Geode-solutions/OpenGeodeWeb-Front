@@ -11,6 +11,7 @@ import {
   toggleObjectsTree,
 } from "#browser_helpers/object_trees/main_object_tree";
 import {
+  expectInfoCard,
   getHybridViewerCanvas,
   getHybridViewerCanvasBoundingBox,
   setInfoCardVisibility,
@@ -75,6 +76,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("info card", async ({ window }) => {
     await setInfoCardVisibility(window, true);
+    await expectInfoCard(window, defaultDataName, hybridSolidGeodeObjectType);
   });
 
   test("points visibility", { tag: LIGHT_TAG }, async ({ window }) => {

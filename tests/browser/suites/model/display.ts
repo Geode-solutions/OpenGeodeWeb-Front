@@ -11,7 +11,11 @@ import {
   getMainObjectTree,
   highlightData,
 } from "#browser_helpers/object_trees/main_object_tree";
-import { setInfoCardVisibility, viewerContextMenu } from "#browser_helpers/viewer_interaction";
+import {
+  expectInfoCard,
+  setInfoCardVisibility,
+  viewerContextMenu,
+} from "#browser_helpers/viewer_interaction";
 import {
   setModelColorWithSlider,
   setModelColoringStyle,
@@ -52,6 +56,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("info card", async ({ window }) => {
     await setInfoCardVisibility(window, true);
+    await expectInfoCard(window, defaultDataName, brepGeodeObjectType);
   });
 
   test("points visibility", { tag: LIGHT_TAG }, async ({ window }) => {
