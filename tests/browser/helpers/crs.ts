@@ -6,6 +6,7 @@ import { closeFeedbackSnackbar, moveMouseOutOfTheWay } from "./app_interaction";
 import { expandGeodeObjectTypeInTree, getTreeRowByTextAndParent } from "./object_trees/common";
 import { waitForCrsDialog, waitForCrsList } from "./crs_list";
 import { getMainObjectTree } from "./object_trees/main_object_tree";
+import { setInfoCardVisibility } from "./viewer_canvas";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
 const TOOLTIP_TIMEOUT_MS = 2000;
@@ -76,7 +77,7 @@ async function openCrsFromInfoCard(
   const row = await getDataTreeRow(window, geodeObjectType, dataName);
   await row.click({ button: "right" });
   await waitForActionSettled(window);
-  await window.getByTestId("circularMenuCenterButton").click();
+  await setInfoCardVisibility(window, true);
   await window.getByTestId("infoEditCrsBtn").click();
   await waitForCrsDialog(window);
 }
