@@ -10,10 +10,12 @@ import {
 import {
   clickModelTreeBarButton,
   dragModelTreeButton,
+  getModelTreeBoxes,
   getModelTreeButtonColors,
   getModelTreePanelColors,
   getModelTreeRows,
   getModelTreeToggles,
+  hoverNextToCloseButton,
 } from "#browser_helpers/object_trees/model_tree_bar";
 import {
   collapseMainObjectTreeGroup,
@@ -119,6 +121,26 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
       .locator("input");
     await searchInput.blur();
     await expect(searchInput).toBeHidden();
+  });
+
+  // The structural model tree is the first one since the reorder
+  test("hovering the model tree header highlights the model", async ({ window }) => {
+    await hoverNextToCloseButton(window, 0);
+    await expect(getModelTreeBoxes(window).first()).toHaveClass(/is-highlighted/u);
+  });
+
+  // The close button is inside the hovered header: the box is removed under the cursor and no mouseleave is sent
+  test("closing the hovered model tree stops the highlight", async ({ window }) => {
+    await getModelTreeBoxes(window).first().locator(".tree-box-header").getByRole("button").click();
+    await expect(getModelTreeBoxes(window)).toHaveCount(1);
+    await moveMouseOutOfTheWay(window);
+  });
+
+  test("reopening the model tree shows it not highlighted", async ({ window }) => {
+    await openModelComponentsTree(window, structuralModelGeodeObjectType, defaultDataName);
+    await expect(getModelTreeBoxes(window)).toHaveCount(2);
+    await expect(getModelTreeBoxes(window).first()).not.toHaveClass(/is-highlighted/u);
+    await expect(getModelTreeBoxes(window).nth(1)).not.toHaveClass(/is-highlighted/u);
   });
 }
 

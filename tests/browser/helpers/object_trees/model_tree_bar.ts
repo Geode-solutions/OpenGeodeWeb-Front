@@ -5,6 +5,11 @@ import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
 // The model trees in the activity bar: a button per open model tree, and one for them all
 const DRAG_STEPS = 10;
+// Longer than the delay before a hovered model is highlighted in the viewer
+const HIGHLIGHT_DELAY_MS = 500;
+// Distance between the header hovered and the close button, on its left
+const CLOSE_BUTTON_MARGIN_PX = 40;
+const HEADER_MIDDLE_PX = 16;
 
 function getModelTreeToggles(window: Page): Locator {
   return window.getByTestId("modelTreeToggle");
@@ -12,6 +17,24 @@ function getModelTreeToggles(window: Page): Locator {
 
 function getModelTreeRows(window: Page): Locator {
   return getModelComponentsObjectTree(window).getByTestId("treeRowWrapper");
+}
+
+function getModelTreeBoxes(window: Page): Locator {
+  return window.locator(".tree-box").filter({ has: getModelComponentsObjectTree(window) });
+}
+
+// Hovers the header right next to the close button, the way one aims at it
+async function hoverNextToCloseButton(window: Page, boxIndex = 0): Promise<void> {
+  const header = getModelTreeBoxes(window).nth(boxIndex).locator(".tree-box-header");
+  const box = await header.boundingBox();
+  if (box === null) {
+    throw new Error("The model tree header is not displayed.");
+  }
+  await header.hover({
+    position: { x: box.width - CLOSE_BUTTON_MARGIN_PX, y: HEADER_MIDDLE_PX },
+  });
+  await window.waitForTimeout(HIGHLIGHT_DELAY_MS);
+  await waitForActionSettled(window);
 }
 
 async function clickModelTreeBarButton(window: Page, locator: Locator): Promise<void> {
@@ -71,8 +94,10 @@ async function dragModelTreeButton(
 export {
   clickModelTreeBarButton,
   dragModelTreeButton,
+  getModelTreeBoxes,
   getModelTreeButtonColors,
   getModelTreePanelColors,
   getModelTreeRows,
   getModelTreeToggles,
+  hoverNextToCloseButton,
 };
