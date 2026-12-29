@@ -6,7 +6,7 @@ on:
 
 jobs:
   test:
-    uses: Geode-solutions/actions/.github/workflows/js-test-pr.yml@master
+    uses: Geode-solutions/actions/.github/workflows/js-test-pr.yml@fix/self-reference
     with:
       repos: ${{ vars.REPOS }}
     secrets: inherit
