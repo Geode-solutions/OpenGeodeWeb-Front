@@ -11,8 +11,10 @@ interface Props {
   // Of the feature in a search, when it has no other button
   icon?: IconName;
   location?: string;
+  // In a list of features, such as the results of a search: this one is not opened
+  listed?: boolean;
 }
-const { feature, icon = undefined, location = "bottom" } = defineProps<Props>();
+const { feature, icon = undefined, location = "bottom", listed = false } = defineProps<Props>();
 
 // Shorter than on the button of a feature: this one has no other use
 const OPEN_DELAY_MS = 200;
@@ -21,6 +23,17 @@ const featuresStore = useFeaturesStore();
 const { featureText } = useFeatureTexts();
 const registered = computed(() => featuresStore.getFeature(feature));
 const shown = ref(false);
+
+// The user is in the panel of the feature: it is not new anymore
+watch(
+  () => feature,
+  (opened) => {
+    if (!listed) {
+      featuresStore.markViewed(opened);
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
