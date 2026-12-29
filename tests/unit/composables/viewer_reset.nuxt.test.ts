@@ -139,6 +139,23 @@ describe("after a viewer reset", () => {
     });
   });
 
+  test("gives the viewer a light text when the user only chose a dark background", async () => {
+    useSceneStylePreference().value = { background_color: USER_SCENE_STYLE.background_color };
+    const { request, schemas } = recordRequests();
+    await afterViewerReset(request, "viewer_1");
+
+    expect(schemas).toStrictEqual([set_background_color, set_text_style]);
+    expect(request).toHaveBeenCalledWith({
+      schema: set_text_style,
+      params: {
+        viewer_id: "viewer_1",
+        color: { red: 255, green: 255, blue: 255 },
+        font_family: "arial",
+        opacity: 1,
+      },
+    });
+  });
+
   test("lets the overlay draw the orientation widget the user chose", async () => {
     useSceneStylePreference().value = USER_SCENE_STYLE;
     setOrientationOverlay(true);
