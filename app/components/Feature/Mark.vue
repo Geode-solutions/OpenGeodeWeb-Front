@@ -28,6 +28,7 @@ const highlighted = computed(() => {
   }
   const closest = featuresStore.closestTarget(id);
   return (
+    closest !== undefined &&
     (closest === target || closest === opens) &&
     (features === undefined || features.some((item) => isWithin(id, item)))
   );

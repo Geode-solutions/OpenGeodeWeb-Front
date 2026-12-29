@@ -63,6 +63,19 @@ describe("mark of a feature", () => {
     wrapper.unmount();
   });
 
+  test("does not stand out for a feature of a closed menu", async () => {
+    const featuresStore = relaunchedFeaturesStore(FEATURES);
+    const wrapper = mountMark('target="viewerTools"');
+    await wait(0);
+
+    featuresStore.highlighted = VERTEX;
+    await wait(0);
+
+    expect(isHighlighted(wrapper)).toBe(false);
+
+    wrapper.unmount();
+  });
+
   test("leaves a closer button stand out", async () => {
     const featuresStore = relaunchedFeaturesStore(FEATURES);
     const wrapper = mountMark(`target="${BY_TYPE}" opens="${COLORING}"`);
