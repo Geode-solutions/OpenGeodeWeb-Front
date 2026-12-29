@@ -1,5 +1,4 @@
 import { fromUnitRgb, toUnitRgb } from "@ogw_front/utils/rgb";
-import { requireRenderWindow, useHybridViewerCore } from "./core";
 import viewer_schemas, {
   type ViewerSetBackgroundColorParams,
 } from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
@@ -7,6 +6,7 @@ import type { ColorRGB } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { vtkGenericRenderWindow as VtkGenericRenderWindow } from "./vtk_types";
 import { getDefaultSceneStyle } from "@ogw_front/utils/default_styles";
+import { useHybridViewerCore } from "./core";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { newInstance as vtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 
@@ -28,10 +28,12 @@ async function setBackgroundColor(
   color: ViewerSetBackgroundColorParams["color"],
 ): Promise<void> {
   const { genericRenderWindow, remoteRender } = useHybridViewerCore(viewerId);
-  const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
-  renderer.setBackground(toUnitRgb(color));
-  const renderWindow = requireRenderWindow(genericRenderWindow).getRenderWindow();
-  renderWindow.render();
+  // The local render window may not be open yet, unlike the viewer
+  const localRenderWindow = genericRenderWindow.value;
+  if (localRenderWindow) {
+    localRenderWindow.getRenderer().setBackground(toUnitRgb(color));
+    localRenderWindow.getRenderWindow().render();
+  }
   const viewerStore = useViewerStore();
   const schema = viewer_schemas.opengeodeweb_viewer.viewer.set_background_color;
   const params = {
