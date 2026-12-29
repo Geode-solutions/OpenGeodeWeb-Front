@@ -93,6 +93,10 @@ defineExpose({ button });
   border-radius: inherit;
   pointer-events: none;
 }
+/* The shape of a v-btn is not on its content, which the marker takes it from */
+:global(.v-btn__content):has(> .marker) {
+  border-radius: inherit;
+}
 /* Inside the button: the toolbar cuts what goes past it */
 .highlighted {
   background: rgba(var(--v-theme-accent), 0.35);
