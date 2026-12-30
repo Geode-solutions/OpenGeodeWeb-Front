@@ -12,6 +12,7 @@ export { afterActionWait, noopCleanup, closeFeedbackSnackbar, moveMouseOutOfTheW
 export {
   dragContextMenu,
   dragElement,
+  expectInfoCard,
   getHybridViewerCanvas,
   getHybridViewerCanvasBoundingBox,
   getQuickColormapPicker,

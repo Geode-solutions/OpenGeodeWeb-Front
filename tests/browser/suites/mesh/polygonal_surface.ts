@@ -14,6 +14,12 @@ import {
 } from "#browser_helpers/object_trees/main_object_tree";
 import { defaultDataName, polygonalSurfaceGeodeObjectType } from "#browser_helpers/constants";
 import {
+  expectInfoCard,
+  setInfoCardVisibility,
+  viewerContextMenu,
+  viewerQuickColormap,
+} from "#browser_helpers/viewer_interaction";
+import {
   openMeshPolygonsMenu,
   setMeshEdgesColor,
   setMeshEdgesVertexAttribute,
@@ -33,11 +39,6 @@ import {
   setMeshPolygonsVertexAttribute,
   setMeshPolygonsVisibility,
 } from "#browser_helpers/data/index";
-import {
-  setInfoCardVisibility,
-  viewerContextMenu,
-  viewerQuickColormap,
-} from "#browser_helpers/viewer_interaction";
 import { setQuickColorMap } from "#browser_helpers/data/helpers/attribute";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
@@ -77,6 +78,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("info card", async ({ window }) => {
     await setInfoCardVisibility(window, true);
+    await expectInfoCard(window, defaultDataName, polygonalSurfaceGeodeObjectType);
   });
 
   test("points visibility", { tag: LIGHT_TAG }, async ({ window }) => {

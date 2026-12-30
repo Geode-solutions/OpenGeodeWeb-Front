@@ -9,15 +9,15 @@ import {
   addSlice,
   expectFirstPlaneOrigin,
   invertPlaneNormal,
-  selectClippingDatasets,
+  setClippingDatasetSelected,
+  setClippingPlanesOpen,
   setPlaneNormal,
   setPlaneOpacity,
   setPlaneOrigin,
   setSliceAxis,
+  setSliceEnabled,
   setSliceIndex,
-  toggleClippingPlanes,
-  toggleSlice,
-  toggleTargetAllVisible,
+  setTargetAllVisible,
 } from "#browser_helpers/clipping_planes_interaction";
 import {
   ensureHighlightMenuOpen,
@@ -72,7 +72,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("open clipping planes tool", async ({ window }) => {
-    await toggleClippingPlanes(window);
+    await setClippingPlanesOpen(window, true);
   });
 
   test("clipping planes invert normal", async ({ window }) => {
@@ -84,8 +84,8 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("clipping planes target specific brep dataset", async ({ window }) => {
-    await toggleTargetAllVisible(window);
-    await selectClippingDatasets(window, "test");
+    await setTargetAllVisible(window, false);
+    await setClippingDatasetSelected(window, "test", true);
     await hideObjectInTree(window, "RegularGrid3D", undefined, getMainObjectTree(window));
     await resetCamera(window);
   });
@@ -97,11 +97,11 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await expectFirstPlaneOrigin(window, brepCenter);
 
     await setPlaneOrigin(window, 0, customOrigin);
-    await toggleTargetAllVisible(window);
+    await setTargetAllVisible(window, true);
 
     await expectFirstPlaneOrigin(window, customOrigin);
 
-    await toggleTargetAllVisible(window);
+    await setTargetAllVisible(window, false);
 
     await expectFirstPlaneOrigin(window, customOrigin);
 
@@ -111,7 +111,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("clipping planes hover highlight on cell", async ({ window }) => {
-    await toggleClippingPlanes(window);
+    await setClippingPlanesOpen(window, false);
     await toggleCameraOrientation(window);
     await selectCameraOrientation(window, "Y+");
     await ensureHighlightMenuOpen(window, "highlightOnHoverCellsButton");
@@ -124,18 +124,18 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("clipping planes add second plane", async ({ window }) => {
     await window.keyboard.press("Escape");
-    await toggleClippingPlanes(window);
+    await setClippingPlanesOpen(window, true);
     await addClippingPlane(window);
   });
 
   test("clipping planes multiple planes and datas", async ({ window }) => {
-    await toggleClippingPlanes(window);
+    await setClippingPlanesOpen(window, false);
     await toggleCameraOrientation(window);
     await selectCameraOrientation(window, "X-");
     await showObjectInTree(window, "RegularGrid3D");
     await resetCamera(window);
-    await toggleClippingPlanes(window);
-    await selectClippingDatasets(window, "grid");
+    await setClippingPlanesOpen(window, true);
+    await setClippingDatasetSelected(window, "grid", true);
     await setPlaneNormal(window, 0, [1, 0, 0]);
     await setPlaneNormal(window, 1, [
       CUSTOM_NORMAL_VALUE_X,
@@ -155,8 +155,8 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("clipping planes slice on grid", async ({ window }) => {
-    await selectClippingDatasets(window, "test");
-    await toggleSlice(window);
+    await setClippingDatasetSelected(window, "test", false);
+    await setSliceEnabled(window, true);
   });
 
   test("clipping planes slice index", async ({ window }) => {

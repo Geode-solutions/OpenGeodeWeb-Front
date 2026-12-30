@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 import { closeAllMenus, moveMouseOutOfTheWay } from "#browser_helpers/app_interaction";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
@@ -183,6 +183,7 @@ async function hideObjectInTree(
     await moveMouseOutOfTheWay(window);
     await waitForActionSettled(window);
   }
+  await expect(row.getByTestId("hiddenObjectEyeButton").first()).toBeVisible();
 }
 
 async function openObjectTreeContextMenu(
@@ -195,6 +196,7 @@ async function openObjectTreeContextMenu(
     button: "right",
   });
   await waitForActionSettled(window);
+  await expect(window.getByTestId("circularMenuCenterButton")).toBeVisible();
 }
 
 export {
