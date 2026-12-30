@@ -18,8 +18,8 @@ import { getQuickColormapPicker, viewerQuickColormap } from "#browser_helpers/vi
 import {
   removeThresholdFilter,
   selectThresholdSurfacePolygon,
+  setThresholdFilterOpen,
   setThresholdMinimum,
-  toggleThresholdFilter,
 } from "#browser_helpers/camera_interaction";
 import {
   setMeshPolygonsTimeStep,
@@ -119,7 +119,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("model threshold surfaces time series", async ({ window }) => {
     await closeAllMenus(window);
-    await toggleThresholdFilter(window);
+    await setThresholdFilterOpen(window, true);
     await selectThresholdSurfacePolygon(window, modelDataName, timeSeriesName);
     await setThresholdMinimum(window, thresholdMinimum);
     await moveMouseOutOfTheWay(window);
@@ -132,7 +132,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("model threshold remove", async ({ window }) => {
     await closeAllMenus(window);
-    await toggleThresholdFilter(window);
+    await setThresholdFilterOpen(window, true);
     await removeThresholdFilter(window);
     await closeAllMenus(window);
     await moveMouseOutOfTheWay(window);

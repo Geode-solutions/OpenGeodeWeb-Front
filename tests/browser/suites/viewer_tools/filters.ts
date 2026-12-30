@@ -14,13 +14,13 @@ import {
   selectThresholdCardAttribute,
   selectThresholdCellAttribute,
   setExplodeFactor,
+  setExplodeFilterOpen,
   setShrinkDatasetSelected,
   setShrinkFactor,
   setShrinkFilterOpen,
   setShrinkTargetAllVisible,
+  setThresholdFilterOpen,
   setThresholdMinimum,
-  toggleExplodeFilter,
-  toggleThresholdFilter,
 } from "#browser_helpers/camera_interaction";
 import { closeAllMenus, moveMouseOutOfTheWay } from "#browser_helpers/app_interaction";
 import {
@@ -77,11 +77,12 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("threshold filter mesh cell attribute", async ({ window }) => {
+    await setShrinkFilterOpen(window, true);
     await removeShrinkFilter(window);
     await closeAllMenus(window);
     await showObjectInTree(window, "RegularGrid3D");
     await resetCamera(window);
-    await toggleThresholdFilter(window);
+    await setThresholdFilterOpen(window, true);
     await selectThresholdCellAttribute(window, "grid", cellAttributeName);
     await setThresholdMinimum(window, CELL_THRESHOLD_MINIMUM);
     await moveMouseOutOfTheWay(window);
@@ -108,6 +109,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("threshold filter remove", async ({ window }) => {
+    await setThresholdFilterOpen(window, true);
     await removeThresholdFilter(window);
     await closeAllMenus(window);
     await moveMouseOutOfTheWay(window);
@@ -117,7 +119,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   test("exploded view open on structural model", async ({ window }) => {
     await loadTestDatas(window, [structuralModelFilename]);
     await hideObjectInTree(window, "BRep", undefined, getMainObjectTree(window));
-    await toggleExplodeFilter(window);
+    await setExplodeFilterOpen(window, true);
     await resetCamera(window);
   });
 
@@ -127,9 +129,10 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("exploded view remove", async ({ window }) => {
+    await setExplodeFilterOpen(window, true);
     await resetExplodeFilter(window);
     await removeExplodeFilter(window);
-    await toggleExplodeFilter(window);
+    await setExplodeFilterOpen(window, false);
     await resetCamera(window);
   });
 }

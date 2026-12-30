@@ -1,17 +1,14 @@
 import type { Locator, Page } from "@playwright/test";
 
-import { setDatasetSelected, setSwitchChecked } from "./target_datasets";
+import { setDatasetSelected, setSwitchChecked, setToolPanelOpen } from "./tool_panel";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
-// Sets the state instead of toggling it, so that a retried test ends in the same state
 async function setShrinkFilterOpen(window: Page, open: boolean): Promise<void> {
-  const panelContent = window.getByTestId("shrinkTargetAllVisibleSwitch");
-  if ((await panelContent.isVisible()) === open) {
-    return;
-  }
-  await window.getByTestId("shrinkFilterButton").click();
-  await panelContent.waitFor({ state: open ? "visible" : "hidden" });
-  await waitForActionSettled(window);
+  await setToolPanelOpen(window, {
+    buttonTestId: "shrinkFilterButton",
+    contentTestId: "shrinkTargetAllVisibleSwitch",
+    open,
+  });
 }
 
 async function setSliderRatio(window: Page, sliderTestId: string, ratio: number): Promise<void> {
@@ -60,6 +57,14 @@ async function toggleExplodeFilter(window: Page): Promise<void> {
   await waitForActionSettled(window);
 }
 
+async function setExplodeFilterOpen(window: Page, open: boolean): Promise<void> {
+  await setToolPanelOpen(window, {
+    buttonTestId: "explodeFilterButton",
+    contentTestId: "explodeTargetAllVisibleSwitch",
+    open,
+  });
+}
+
 async function setExplodeFactor(window: Page, explodeFactorValue: number): Promise<void> {
   await setSliderRatio(window, "explodeFactorSlider", explodeFactorValue);
 }
@@ -74,9 +79,12 @@ async function removeExplodeFilter(window: Page): Promise<void> {
   await waitForActionSettled(window);
 }
 
-async function toggleThresholdFilter(window: Page): Promise<void> {
-  await window.getByTestId("thresholdFilterButton").click();
-  await waitForActionSettled(window);
+async function setThresholdFilterOpen(window: Page, open: boolean): Promise<void> {
+  await setToolPanelOpen(window, {
+    buttonTestId: "thresholdFilterButton",
+    contentTestId: "thresholdDatasetSelect",
+    open,
+  });
 }
 
 async function selectThresholdOption(window: Page, select: Locator, name: string): Promise<void> {
@@ -168,11 +176,12 @@ export {
   setShrinkTargetAllVisible,
   setShrinkDatasetSelected,
   toggleExplodeFilter,
+  setExplodeFilterOpen,
   setExplodeFactor,
   resetExplodeFilter,
   removeExplodeFilter,
   removeShrinkFilter,
-  toggleThresholdFilter,
+  setThresholdFilterOpen,
   selectThresholdCellAttribute,
   selectThresholdBlockPolyhedron,
   selectThresholdSurfacePolygon,

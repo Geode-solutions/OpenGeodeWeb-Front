@@ -1,4 +1,4 @@
-// The datasets a viewer tool applies to: a switch for all the visible ones, else a select
+// The panel of a viewer tool, and the datasets it applies to: a switch for all the visible ones, else a select
 
 // Third party imports
 import { type Locator, type Page, expect } from "@playwright/test";
@@ -7,6 +7,26 @@ import { type Locator, type Page, expect } from "@playwright/test";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
 // These helpers set a state instead of toggling it, so that a retried test ends in the same state
+
+interface ToolPanelState {
+  buttonTestId: string;
+  // Any element shown only while the panel is open
+  contentTestId: string;
+  open: boolean;
+}
+
+async function setToolPanelOpen(
+  window: Page,
+  { buttonTestId, contentTestId, open }: ToolPanelState,
+): Promise<void> {
+  const content = window.getByTestId(contentTestId);
+  if ((await content.isVisible()) === open) {
+    return;
+  }
+  await window.getByTestId(buttonTestId).click();
+  await content.waitFor({ state: open ? "visible" : "hidden" });
+  await waitForActionSettled(window);
+}
 
 async function setMenuOpen(
   window: Page,
@@ -54,4 +74,4 @@ async function setSwitchChecked(
   await waitForActionSettled(window);
 }
 
-export { setDatasetSelected, setSwitchChecked };
+export { setDatasetSelected, setSwitchChecked, setToolPanelOpen };

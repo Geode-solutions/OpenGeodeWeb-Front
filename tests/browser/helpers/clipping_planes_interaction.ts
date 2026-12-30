@@ -1,5 +1,5 @@
 import { type Page, expect } from "@playwright/test";
-import { setDatasetSelected, setSwitchChecked } from "./target_datasets";
+import { setDatasetSelected, setSwitchChecked, setToolPanelOpen } from "./tool_panel";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
 const OPACITY_SLIDER_STEP = 0.05;
@@ -9,14 +9,12 @@ async function toggleClippingPlanes(window: Page): Promise<void> {
   await waitForActionSettled(window);
 }
 
-// Sets the state instead of toggling it, so that a retried test ends in the same state
 async function setClippingPlanesOpen(window: Page, open: boolean): Promise<void> {
-  const panelContent = window.getByTestId("targetAllVisibleSwitch");
-  if ((await panelContent.isVisible()) === open) {
-    return;
-  }
-  await toggleClippingPlanes(window);
-  await panelContent.waitFor({ state: open ? "visible" : "hidden" });
+  await setToolPanelOpen(window, {
+    buttonTestId: "clippingPlanesButton",
+    contentTestId: "targetAllVisibleSwitch",
+    open,
+  });
 }
 
 async function invertPlaneNormal(window: Page, planeIndex = 0): Promise<void> {
