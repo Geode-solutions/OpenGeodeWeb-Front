@@ -211,5 +211,5 @@ function useModelTree(
   };
 }
 
-export { useModelTree, useModelVisibility };
+export { useModelTree };
 export type { ModelTreeCache };

@@ -39,7 +39,7 @@ function setupTreeviewStore(viewerId: ViewerId): TreeviewStoreSetup {
 
 // Each viewer has its own tree view: its items, opened views and selection
 const { use: useTreeviewStore } = defineViewerStore("treeview", setupTreeviewStore, {
-  snapshotVersion: 1,
+  snapshotVersion: 2,
   migrations,
 });
 

@@ -4,11 +4,10 @@ import { expect } from "@playwright/test";
 // Local imports
 import {
   expandPhysicalProperties,
-  getPhysicalPropertiesObjectTree,
+  getModelTreeSection,
   getPhysicalPropertyColoringButton,
   getPhysicalPropertyRow,
   getPhysicalValue,
-  openPhysicalPropertiesTree,
   togglePhysicalPropertyColoring,
   togglePhysicalPropertyVisibility,
 } from "#browser_helpers/object_trees/physical_properties";
@@ -46,11 +45,10 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await resetCamera(window);
   });
 
-  test("the physical properties tree, under the model tree", async ({ window }) => {
+  test("the physical properties, under the components in the model tree", async ({ window }) => {
     await openModelComponentsTree(window, brepGeodeObjectType, dataName);
-    await openPhysicalPropertiesTree(window, brepGeodeObjectType, dataName);
-    // The model tree lists the mesh components only
-    await expect(getModelComponentsObjectTree(window).getByText("Porosity")).toHaveCount(0);
+    await expect(getModelTreeSection(window, "components")).toBeVisible();
+    await expect(getModelTreeSection(window, "physicalProperties")).toBeVisible();
     await expandPhysicalProperties(window, properties);
     await expect(getPhysicalValue(window, blockGeodeId)).toHaveText("0.1 – 0.3");
     await expect(getPhysicalValue(window, lowPressureSurfaceId)).toHaveText("1e7");
@@ -98,23 +96,26 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     ).toHaveCount(1);
   });
 
-  // As in any tree, a search shows the matching rows only: the property, not its components
+  // As in any tree, a search shows the matching rows only: the property, not its components. Without any component
+  // Matching, the title of the components is hidden
   test("search a physical property by its name", async ({ window }) => {
-    await fillSearchQuery(window, "poro", getPhysicalPropertiesObjectTree(window));
+    await fillSearchQuery(window, "poro", getModelComponentsObjectTree(window));
     await expect(getPhysicalPropertyColoringButton(window, "porosity")).toBeVisible();
     await expect(getPhysicalPropertyColoringButton(window, "boundary_pressure")).toBeHidden();
+    await expect(getModelTreeSection(window, "components")).toBeHidden();
   });
 
   test("search the physical properties of a component", async ({ window }) => {
-    await fillSearchQuery(window, fixedSurfaceId, getPhysicalPropertiesObjectTree(window));
+    await fillSearchQuery(window, fixedSurfaceId, getModelComponentsObjectTree(window));
     await expect(getPhysicalValue(window, fixedSurfaceId)).toBeVisible();
     await expect(getPhysicalValue(window, blockGeodeId)).toBeHidden();
   });
 
   test("clearing the search shows every physical property again", async ({ window }) => {
-    await fillSearchQuery(window, "", getPhysicalPropertiesObjectTree(window));
+    await fillSearchQuery(window, "", getModelComponentsObjectTree(window));
     await expect(getPhysicalValue(window, blockGeodeId)).toBeVisible();
     await expect(getPhysicalValue(window, highPressureSurfaceId)).toBeVisible();
+    await expect(getModelTreeSection(window, "components")).toBeVisible();
   });
 }
 

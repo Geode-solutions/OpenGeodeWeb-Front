@@ -3,6 +3,8 @@ import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ComponentRelations } from "@ogw_internal/stores/data/model/relations";
 import type { DisplayItem } from "@ogw_front/composables/virtual_tree";
 import type { ModelComponentType } from "@ogw_front/types/model";
+import type { ModelTreeSection } from "@ogw_front/utils/model_tree_sections";
+import type { PhysicalProperty } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { PhysicalValue } from "@ogw_front/types/attribute";
 import type { TreeNodeId } from "@ogw_front/types/identifiers";
 
@@ -18,7 +20,8 @@ interface TreeRowHoverPayload<Item = DisplayItem> {
   immediate?: boolean;
 }
 
-// A row of a model tree: a component, a type of components or a group of related components
+// A row of a model tree: a component, a type of components, a group of related components, a physical property, or the
+// Title of a section
 interface ModelTreeItem {
   raw?: ModelTreeItem;
   id: TreeNodeId;
@@ -27,18 +30,10 @@ interface ModelTreeItem {
   relation?: keyof ComponentRelations;
   block_id?: BlockId;
   title?: Title;
-}
-
-// A property, or a component carrying it with its value
-interface PhysicalPropertyRow {
-  raw?: PhysicalPropertyRow;
-  id: TreeNodeId;
-  title?: Title;
-  children?: PhysicalPropertyRow[];
-  block_id?: BlockId;
-  // Of all the components carrying a property
-  block_ids?: BlockId[];
+  section?: ModelTreeSection;
+  physical_property?: PhysicalProperty["name"];
+  // Of a component listed under a physical property
   physical_value?: PhysicalValue;
 }
 
-export type { LinkedTreeRow, ModelTreeItem, PhysicalPropertyRow, TreeRowHoverPayload };
+export type { LinkedTreeRow, ModelTreeItem, TreeRowHoverPayload };

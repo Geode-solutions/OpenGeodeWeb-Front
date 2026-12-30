@@ -329,9 +329,9 @@
       },
       "physicalProperties": {
         "name": "Physical properties",
-        "summary": "Opens the physical properties of a model.",
-        "description": "Click the flask on the row of a model to see its properties, such as the porosity, with their value on each component, and to color the model with one of them.",
-        "keywords": "porosity, permeability, values, flask, rock"
+        "summary": "Lists the physical properties of a model.",
+        "description": "Open the tree of a model with the magnifying glass on its row: its properties, such as the porosity, are under its components. Open one to see its value on each component, and click its palette to color the model with it.",
+        "keywords": "porosity, permeability, values, magnifying glass, rock"
       }
     },
     "scene": {

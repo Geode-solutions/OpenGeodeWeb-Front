@@ -205,7 +205,7 @@ const linkedRow = computed<LinkedTreeRow | undefined>(() => {
   if (id === undefined) {
     return undefined;
   }
-  const color = treeviewStore.openedModelColor(id);
+  const color = treeviewStore.viewColor(id);
   if (color === undefined) {
     return undefined;
   }
@@ -352,13 +352,6 @@ function expandAll(): void {
               location="top"
             />
           </v-btn>
-          <!-- Keyed: the virtual scroll reuses the rows for other data -->
-          <ViewerObjectTreeBasePhysicalPropertiesButton
-            v-if="isModel(item as unknown as GlobalObjectsTreeItem)"
-            :key="item.id as string"
-            :viewer-id="viewerId"
-            :model="item as unknown as GlobalObjectsTreeItem"
-          />
         </template>
       </template>
     </CommonTreeView>
