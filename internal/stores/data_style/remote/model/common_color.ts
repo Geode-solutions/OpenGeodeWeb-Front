@@ -1,6 +1,7 @@
 import type { ModelColorMode, ModelColorSchema } from "./common_schemas";
 import type { ModelComponentId, ModelId } from "@ogw_front/types/identifiers";
 import {
+  useRemoteModelComponentStyleMutations,
   useRemoteModelComponentsPerComponentStyleMutation,
   useRemoteModelComponentsStyleMutation,
 } from "./common_mutations";
@@ -83,6 +84,35 @@ function colorResponseFunction(
   };
 }
 
+// The type style is updated too when every component of the type is targeted: the menu of the type shows it
+function useConstantColorMutation(
+  viewerId: ViewerId,
+): (
+  modelId: ModelId,
+  componentIds: ModelComponentId[],
+  color: ColorRGBA | undefined,
+) => Promise<void> {
+  const dataStore = useDataStore();
+  const { mutateComponentStyles } = useRemoteModelComponentsStyleMutation(viewerId);
+  const { mutateModelComponentTypeRemoteStyle } = useRemoteModelComponentStyleMutations(viewerId);
+
+  return async (modelId, componentIds, color) => {
+    await mutateComponentStyles(modelId, componentIds, constantColoring(color));
+    const [firstId] = componentIds;
+    if (!color || firstId === undefined) {
+      return;
+    }
+    const type = await dataStore.meshComponentType(modelId, firstId);
+    if (type === undefined) {
+      return;
+    }
+    const totalIds = await dataStore.getMeshComponentGeodeIds(modelId, type);
+    if (componentIds.length === totalIds.length) {
+      await mutateModelComponentTypeRemoteStyle(modelId, type, constantColoring(color));
+    }
+  };
+}
+
 function useRemoteModelTypeColor(viewerId: ViewerId): UseModelTypeColorReturn {
   const dataStore = useDataStore();
   const viewerStore = useViewerStore();
@@ -91,6 +121,7 @@ function useRemoteModelTypeColor(viewerId: ViewerId): UseModelTypeColorReturn {
     ...useRemoteModelComponentsStyleMutation(viewerId),
     ...useRemoteModelComponentsPerComponentStyleMutation(viewerId),
   };
+  const mutateConstantColor = useConstantColorMutation(viewerId);
   async function setModelTypeRemoteColor(
     modelId: ModelId,
     componentIds: ModelComponentId[],
@@ -107,7 +138,7 @@ function useRemoteModelTypeColor(viewerId: ViewerId): UseModelTypeColorReturn {
       return undefined;
     }
     if (activeColoring === "constant") {
-      await mutations.mutateComponentStyles(modelId, componentIds, constantColoring(color));
+      await mutateConstantColor(modelId, componentIds, color);
     }
     if (!isModelColorMode(activeColoring)) {
       throw new Error(`Unknown model color mode: ${activeColoring}`);
