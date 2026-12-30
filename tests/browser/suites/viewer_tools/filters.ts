@@ -10,17 +10,17 @@ import {
   resetExplodeFilter,
   resetShrinkFilter,
   resetThresholdFilter,
-  selectShrinkDatasets,
   selectThresholdBlockPolyhedron,
   selectThresholdCardAttribute,
   selectThresholdCellAttribute,
   setExplodeFactor,
+  setExplodeFilterOpen,
+  setShrinkDatasetSelected,
   setShrinkFactor,
+  setShrinkFilterOpen,
+  setShrinkTargetAllVisible,
+  setThresholdFilterOpen,
   setThresholdMinimum,
-  toggleExplodeFilter,
-  toggleShrinkFilter,
-  toggleShrinkTargetAllVisible,
-  toggleThresholdFilter,
 } from "#browser_helpers/camera_interaction";
 import { closeAllMenus, moveMouseOutOfTheWay } from "#browser_helpers/app_interaction";
 import {
@@ -60,15 +60,15 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("open shrink filter tool", async ({ window }) => {
-    await toggleShrinkFilter(window);
+    await setShrinkFilterOpen(window, true);
   });
 
   // The BRep is tiny next to the grid: it fills the viewer alone, for its changes to be visible
   test("shrink filter factor 50 percent", async ({ window }) => {
     await hideObjectInTree(window, "RegularGrid3D", undefined, getMainObjectTree(window));
     await resetCamera(window);
-    await toggleShrinkTargetAllVisible(window);
-    await selectShrinkDatasets(window, "test");
+    await setShrinkTargetAllVisible(window, false);
+    await setShrinkDatasetSelected(window, "test", true);
     await setShrinkFactor(window, CUSTOM_SHRINK_FACTOR);
   });
 
@@ -77,11 +77,12 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("threshold filter mesh cell attribute", async ({ window }) => {
+    await setShrinkFilterOpen(window, true);
     await removeShrinkFilter(window);
     await closeAllMenus(window);
     await showObjectInTree(window, "RegularGrid3D");
     await resetCamera(window);
-    await toggleThresholdFilter(window);
+    await setThresholdFilterOpen(window, true);
     await selectThresholdCellAttribute(window, "grid", cellAttributeName);
     await setThresholdMinimum(window, CELL_THRESHOLD_MINIMUM);
     await moveMouseOutOfTheWay(window);
@@ -108,6 +109,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("threshold filter remove", async ({ window }) => {
+    await setThresholdFilterOpen(window, true);
     await removeThresholdFilter(window);
     await closeAllMenus(window);
     await moveMouseOutOfTheWay(window);
@@ -117,7 +119,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   test("exploded view open on structural model", async ({ window }) => {
     await loadTestDatas(window, [structuralModelFilename]);
     await hideObjectInTree(window, "BRep", undefined, getMainObjectTree(window));
-    await toggleExplodeFilter(window);
+    await setExplodeFilterOpen(window, true);
     await resetCamera(window);
   });
 
@@ -127,9 +129,10 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("exploded view remove", async ({ window }) => {
+    await setExplodeFilterOpen(window, true);
     await resetExplodeFilter(window);
     await removeExplodeFilter(window);
-    await toggleExplodeFilter(window);
+    await setExplodeFilterOpen(window, false);
     await resetCamera(window);
   });
 }
