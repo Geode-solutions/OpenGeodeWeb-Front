@@ -127,6 +127,8 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
       attributeName: vertexAttributeName,
       colorMap: "roma",
     });
+    // The drag ends where the menu is: released over it, the mouse does not always close it
+    await closeAllMenus(window);
     await rotateCamera(window, ROTATE_LEFT_A_LITTLE, 0);
     await moveMouseOutOfTheWay(window);
   });
