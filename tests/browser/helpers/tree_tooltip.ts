@@ -5,6 +5,7 @@ import type { Locator, Page } from "@playwright/test";
 import { moveMouseOutOfTheWay } from "./app_interaction";
 
 const TOOLTIP_HOVER_ATTEMPTS = 3;
+const TOOLTIP_HOVER_TIMEOUT_MS = 30_000;
 
 // The tooltip opens on mouseenter: a hover landing while the tree re-renders misses it, so it is retried from
 // Outside the row. The tooltip can also close between its opening and the use of its content: both are retried together
@@ -17,7 +18,7 @@ async function hoverTreeRowTooltip(
   // oxlint-disable no-await-in-loop
   for (let attempt = 1; attempt <= TOOLTIP_HOVER_ATTEMPTS; attempt += 1) {
     await moveMouseOutOfTheWay(window);
-    await row.getByTestId("treeItemLabel").first().hover();
+    await row.getByTestId("treeItemLabel").first().hover({ timeout: TOOLTIP_HOVER_TIMEOUT_MS });
     const used = await useTooltip()
       .then(() => true)
       .catch(() => false);

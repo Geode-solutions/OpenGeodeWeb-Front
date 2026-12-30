@@ -33,7 +33,15 @@ async function openCrsFromTree(
   const row = await getDataTreeRow(window, geodeObjectType, dataName);
   const editButton = window.locator(".v-overlay--active").getByTestId("editCrsBtn");
   await hoverTreeRowTooltip(window, row, async () => {
-    await editButton.click({ timeout: TOOLTIP_CLICK_TIMEOUT_MS });
+    try {
+      await editButton.click({ timeout: TOOLTIP_CLICK_TIMEOUT_MS });
+    } catch {
+      // The opening dialog can keep a slow runner busy until the click times out: it still counts, and the dialog
+      // Would block another hover
+      await window
+        .getByTestId("crsTable")
+        .waitFor({ state: "visible", timeout: TOOLTIP_CLICK_TIMEOUT_MS });
+    }
   });
   await waitForCrsDialog(window);
 }
