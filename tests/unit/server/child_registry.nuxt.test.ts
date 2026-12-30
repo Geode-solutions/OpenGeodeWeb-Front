@@ -13,6 +13,7 @@ import {
   spawnIdleNode,
   spawnNodeWithGrandchild,
 } from "@ogw_tests/unit/helpers/process";
+import { LICENSE, LICENSE_SIGNATURE, recordLogs } from "@ogw_tests/unit/helpers/fake_cloud_api";
 import {
   killAllChildren,
   registerChild,
@@ -40,6 +41,29 @@ describe("child registry", () => {
     await exited;
 
     expect(isAlive(pidOf(child))).toBe(false);
+  });
+});
+
+describe("runScript()", () => {
+  test("gives the variables to the child, and neither to its arguments nor to the logs", async () => {
+    const logs = recordLogs();
+    const script = `console.log("license of " + process.env.GEODE_LICENSE_DATA?.length); ${IDLE_SCRIPT}`;
+
+    const child = await runScript(
+      "",
+      "node",
+      ["-e", script],
+      `license of ${LICENSE.length}`,
+      undefined,
+      { GEODE_LICENSE_DATA: LICENSE },
+    );
+    child.kill();
+
+    expect(child.spawnargs.join(" ")).not.toContain(LICENSE_SIGNATURE);
+    expect(logs()).toContain("license of");
+    expect(logs()).not.toContain(LICENSE_SIGNATURE);
+
+    vi.restoreAllMocks();
   });
 });
 
