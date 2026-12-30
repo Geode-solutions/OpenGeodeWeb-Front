@@ -76,6 +76,8 @@ async function setVisibilityGeneric(
   } else {
     await checkbox.uncheck();
   }
+  // The menu shrinks when its options go: the mouse would stay over the object tree and may highlight the data
+  await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
 }
 
