@@ -183,10 +183,23 @@ async function openStyleMenu(window: Page, menuTestId: string): Promise<void> {
   await waitForActionSettled(window);
 }
 
+// Some options show a local copy of their value, which changes even when the style store does not: mounted again, they
+// Show the one of the store
+async function remountMenuOptions(window: Page, menuTestId: string): Promise<void> {
+  const activeTabTestId = await getActiveModelTabTestId(window);
+  await window.getByTestId(menuTestId).getByTestId("activeCircularMenuItemButton").click();
+  await waitForActionSettled(window);
+  await ensureMenuOpen(window, menuTestId);
+  await restoreModelTab(window, activeTabTestId);
+  await moveMouseOutOfTheWay(window);
+  await waitForActionSettled(window);
+}
+
 export {
   ensureFeatureVisible,
   ensureMenuOpen,
   openStyleMenu,
+  remountMenuOptions,
   resetMenuScroll,
   setCellsVisibility,
   setEdgesVisibility,

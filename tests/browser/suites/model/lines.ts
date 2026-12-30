@@ -47,6 +47,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   test.describe.configure({ mode: "serial" });
 
   test("load brep and open model components", async ({ window }) => {
+    // On the default background: the default black lines would not show on the contrasted one
     await loadTestDatas(window, [brepFilename]);
     await expandMainObjectTree(window);
     await openModelComponentsTree(window, brepGeodeObjectType, defaultDataName);

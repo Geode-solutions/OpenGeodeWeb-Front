@@ -1,8 +1,5 @@
 // Node imports
 
-// Third party imports
-import { expect } from "@playwright/test";
-
 // Local imports
 import { POINTS_COLOR, defaultDataName, pointSetGeodeObjectType } from "#browser_helpers/constants";
 import {
@@ -35,7 +32,7 @@ const inputFilename = "test.og_pts3d";
 const vertexAttributeName = "test_vertex";
 const vertexAttributeName2 = "test_vertex2";
 const colorMapName = "vikO";
-const pointsOpacity = 15;
+const pointsOpacity = 10;
 const pointsSize = 15;
 const screenPixelColor = "#e8590c";
 
@@ -105,7 +102,6 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("points color from the screen", { tag: LIGHT_TAG }, async ({ window }) => {
     await pickMeshPointsScreenColor(window, screenPixelColor);
-    await expect(window.getByTestId("colorInput")).toHaveValue("232, 89, 12, 1");
   });
 
   test("points opacity", { tag: LIGHT_TAG }, async ({ window }) => {

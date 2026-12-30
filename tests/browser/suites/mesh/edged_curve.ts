@@ -45,7 +45,7 @@ const vertexAttributeName2 = "test_vertex2";
 const vertexAttributeColorMap = "vikO";
 const curveX = 549;
 const curveY = 210;
-const edgesOpacity = 20;
+const edgesOpacity = 15;
 const edgesWidth = 5;
 const pointsSize = 2;
 

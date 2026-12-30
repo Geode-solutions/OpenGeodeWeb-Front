@@ -3,6 +3,7 @@ import {
   ensureFeatureVisible,
   ensureMenuOpen,
   moveMouseOutOfTheWay,
+  remountMenuOptions,
 } from "#browser_helpers/viewer_interaction";
 import { getMenuContainer, resetMenuScroll } from "./attribute_menu";
 import type { ViewerObjectType } from "@geode/opengeodeweb-microservice/data_types";
@@ -14,7 +15,8 @@ function exactText(text: string): RegExp {
   return new RegExp(String.raw`^\s*${text}\s*$`, "u");
 }
 
-// The selects show the value of the style store, which changes once the viewer has applied it
+// The attribute and item selects show the value of the style store, which changes once the viewer has applied it. The
+// Coloring style one shows a local copy: only the screenshot tells that the style is applied
 async function expectSelected(select: Locator, value: string): Promise<void> {
   await expect(select.locator(".v-select__selection-text")).toHaveText(value);
 }
@@ -163,6 +165,24 @@ async function setFeatureTimeStep(
   await waitForActionSettled(window);
 }
 
+// SetFeatureTimeStep reads the slider it has just moved, and its menu stays open in the demo videos
+async function expectStoredTimeStep(
+  window: Page,
+  menuTestId: string,
+  timeStep: number,
+): Promise<void> {
+  await remountMenuOptions(window, menuTestId);
+  await expect(
+    window.getByTestId(menuTestId).getByTestId("timeStepSlider").first().getByRole("slider"),
+  ).toHaveAttribute("aria-valuenow", String(timeStep));
+}
+
 export { resetMenuScroll } from "./attribute_menu";
 export { setFeatureColorMap, setFeatureNoDataColor, setQuickColorMap } from "./attribute_colors";
-export { applyAttribute, setFeatureAttribute, setFeatureItem, setFeatureTimeStep };
+export {
+  applyAttribute,
+  expectStoredTimeStep,
+  setFeatureAttribute,
+  setFeatureItem,
+  setFeatureTimeStep,
+};

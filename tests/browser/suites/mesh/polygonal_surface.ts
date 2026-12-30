@@ -59,7 +59,7 @@ const polygonAttributeName = "test_polygon";
 const vertexAttributeName = "test_vertex";
 const vertexAttributeName2 = "test_vertex2";
 const colorMapName = "vikO";
-const polygonsOpacity = 20;
+const polygonsOpacity = 15;
 const pointsSize = 15;
 const edgesWidth = 5;
 

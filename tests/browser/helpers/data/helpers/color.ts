@@ -1,6 +1,5 @@
 import { type Locator, type Page, expect } from "@playwright/test";
 import {
-  MAX_PERCENTAGE,
   clickColorPickerCanvas,
   clickColorPickerSlider,
   clickCopyColorBtn,
@@ -8,6 +7,7 @@ import {
   setColorInputText,
 } from "./color_picker";
 import { ensureFeatureVisible, ensureMenuOpen } from "#browser_helpers/viewer_interaction";
+import { expectStoredColor, setOpacity } from "./stored_color";
 import { moveMouseOutOfTheWay } from "#browser_helpers/app_interaction";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
@@ -56,27 +56,6 @@ async function setColorWithSlider(
   await clickColorPickerCanvas(window, container);
 }
 
-async function setOpacity(window: Page, menuTestId: string, percent: number): Promise<void> {
-  await ensureMenuOpen(window, menuTestId);
-  await ensureFeatureVisible(window, menuTestId);
-  const menu = window.getByTestId(menuTestId);
-  const alphaSlider = menu
-    .getByTestId("colorPicker")
-    .locator(".v-color-picker-preview__alpha, .v-color-picker__alpha")
-    .first();
-  const box = await alphaSlider.boundingBox();
-  if (!box) {
-    throw new Error("Could not get bounding box of the opacity slider");
-  }
-  await alphaSlider.click({
-    force: true,
-    position: { x: (box.width * percent) / MAX_PERCENTAGE, y: box.height / 2 },
-  });
-  await moveMouseOutOfTheWay(window);
-  await waitForActionSettled(window);
-  await expect(menu.getByTestId("colorInput").filter({ visible: true })).toHaveValue(/, 0\.\d+$/u);
-}
-
 const COLOR_CANVAS_OFFSET = 5;
 
 async function setColorBlack(
@@ -113,6 +92,7 @@ async function setColorInput(
 ): Promise<void> {
   await setColoringStyle(window, menuTestId, "Constant", container);
   await setColorInputText(window, colorText, container);
+  await expectStoredColor(window, menuTestId, colorText, container);
 }
 
 async function pasteColorInput(
@@ -121,7 +101,8 @@ async function pasteColorInput(
   container: Page | Locator = window,
 ): Promise<void> {
   await setColoringStyle(window, menuTestId, "Constant", container);
-  await pasteColorInputText(window, container);
+  const pastedText = await pasteColorInputText(window, container);
+  await expectStoredColor(window, menuTestId, pastedText, container);
 }
 
 async function setFeatureColorBlack(
@@ -140,15 +121,6 @@ async function setFeatureColor(
   container: Page | Locator = window,
 ): Promise<void> {
   await setColor(window, `${viewerObjectType}${feature}Menu`, container);
-}
-
-async function setFeatureColorWithSlider(
-  window: Page,
-  viewerObjectType: string,
-  feature: string,
-  container: Page | Locator = window,
-): Promise<void> {
-  await setColorWithSlider(window, `${viewerObjectType}${feature}Menu`, container);
 }
 
 async function setFeatureCopyColor(
@@ -205,13 +177,11 @@ export {
   setColorInput,
   setColorWithSlider,
   setColoringStyle,
-  setOpacity,
   pasteColorInput,
   setFeatureColor,
   setFeatureColorBlack,
   setFeatureColorInput,
   setFeatureColoringStyle,
-  setFeatureColorWithSlider,
   setFeatureCopyColor,
   setFeatureOpacity,
   setFeaturePasteColorInput,

@@ -1,9 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { cellsFeatureName, meshViewerObjectType } from "#browser_helpers/constants";
 import {
-  setFeatureColor,
   setFeatureColorInput,
-  setFeatureColorWithSlider,
   setFeatureColoringStyle,
   setFeatureCopyColor,
   setFeatureOpacity,
@@ -12,14 +10,6 @@ import {
 
 async function setMeshCellsOpacity(window: Page, percent: number): Promise<void> {
   await setFeatureOpacity(window, meshViewerObjectType, cellsFeatureName, percent);
-}
-
-async function setMeshCellsColor(window: Page): Promise<void> {
-  await setFeatureColor(window, meshViewerObjectType, cellsFeatureName);
-}
-
-async function setMeshCellsColorWithSlider(window: Page): Promise<void> {
-  await setFeatureColorWithSlider(window, meshViewerObjectType, cellsFeatureName);
 }
 
 async function copyMeshCellsColor(window: Page): Promise<void> {
@@ -44,9 +34,7 @@ async function setMeshCellsColoringStyle(window: Page, style: string): Promise<v
 export {
   copyMeshCellsColor,
   pasteMeshCellsColorInput,
-  setMeshCellsColor,
   setMeshCellsColorInput,
-  setMeshCellsColorWithSlider,
   setMeshCellsColoringStyle,
   setMeshCellsOpacity,
 };

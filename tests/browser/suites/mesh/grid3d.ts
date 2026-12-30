@@ -47,7 +47,7 @@ const cellAttributeName = "test_cell";
 const vertexAttributeName = "test_vertex";
 const vertexAttributeName2 = "test_vertex2";
 const colorMapName = "vikO";
-const cellsOpacity = 20;
+const cellsOpacity = 15;
 const pointsSize = 15;
 const edgesWidth = 5;
 

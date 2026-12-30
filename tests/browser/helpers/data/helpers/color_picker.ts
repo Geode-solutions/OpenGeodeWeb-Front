@@ -1,4 +1,4 @@
-import { type Locator, type Page, expect } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { moveMouseOutOfTheWay } from "#browser_helpers/app_interaction";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
@@ -47,14 +47,13 @@ async function setColorInputText(
   await input.fill(text);
   await input.press("Enter");
   await waitForActionSettled(window);
-  // The picker writes the color it took back in its own format, or the previous one if it refused the text
-  await expect(input).toHaveValue(new RegExp(`^${text}(, 1)?$`, "u"));
 }
 
+// Returns the pasted text
 async function pasteColorInputText(
   window: Page,
   container: Page | Locator = window,
-): Promise<void> {
+): Promise<string> {
   const textToPaste = await window.evaluate(async () => {
     const clipboardText = await navigator.clipboard.readText();
     return clipboardText;
@@ -69,8 +68,7 @@ async function pasteColorInputText(
     );
   }, textToPaste);
   await waitForActionSettled(window);
-  const channels = textToPaste.match(/[\d.]+/gu) ?? [];
-  await expect(input).toHaveValue(new RegExp(`^${channels.join(", ")}(, 1)?$`, "u"));
+  return textToPaste;
 }
 
 // Browser-side state kept from standInEyeDropper to clickEyeDropperBtn
