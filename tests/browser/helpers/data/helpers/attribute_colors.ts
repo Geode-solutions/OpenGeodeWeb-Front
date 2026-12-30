@@ -29,7 +29,8 @@ async function setFeatureColorMap(
     .first()
     .click();
   await waitForActionSettled(window);
-  await expect(colorMapPicker).toHaveText(colorMap);
+  // Not the text of the whole picker, which also holds the hidden label of its feature
+  await expect(colorMapPicker.getByText(colorMap, { exact: true })).toBeVisible();
 
   await resetMenuScroll(window, 0);
   await moveMouseOutOfTheWay(window);
