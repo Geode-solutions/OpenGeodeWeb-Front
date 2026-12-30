@@ -3,6 +3,7 @@ import { ensureFeatureVisible, ensureMenuOpen } from "#browser_helpers/viewer_in
 import { applyAttribute } from "#browser_helpers/data/helpers/attribute";
 import { selectModelTab } from "#browser_helpers/model_tabs";
 import { setColor } from "#browser_helpers/data/helpers/color";
+import { setSliderValue } from "#browser_helpers/slider";
 import { vertexAttributeType } from "#browser_helpers/constants";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
@@ -54,16 +55,10 @@ async function setModelComponentsEdgesWidth(
   value: number,
 ): Promise<void> {
   await setModelComponentsEdgesVisibility(window, section, true);
-  await getModelEdgesSection(window, section)
-    .getByTestId("modelComponentEdgesWidthSlider")
-    .locator("input")
-    .first()
-    .evaluate((node: HTMLInputElement, val: string) => {
-      node.value = val;
-      node.dispatchEvent(new Event("input", { bubbles: true }));
-      node.dispatchEvent(new Event("change", { bubbles: true }));
-    }, value.toString());
-  await waitForActionSettled(window);
+  const slider = getModelEdgesSection(window, section).getByTestId(
+    "modelComponentEdgesWidthSlider",
+  );
+  await setSliderValue(window, slider, value);
 }
 
 async function setModelComponentsEdgesColor(

@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 import {
   clickCollapseOrExpandAll,
   collapseGeodeObjectTypeInTree,
@@ -120,6 +120,7 @@ async function openDataContextMenu(
   const row = await getTreeRowByTextAndParent(window, geodeObjectType, dataName, mainObjectTree);
   await row.getByTestId("treeItemLabel").first().click({ button: "right" });
   await waitForActionSettled(window);
+  await expect(window.getByTestId("circularMenuCenterButton")).toBeVisible();
 }
 
 async function toggleObjectsTree(window: Page): Promise<void> {

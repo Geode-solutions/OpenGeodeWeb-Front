@@ -17,6 +17,7 @@ import {
   setModelSurfacesVisibility,
 } from "#browser_helpers/data/index";
 import { expandGeodeObjectTypeInTree } from "#browser_helpers/object_trees/common";
+import { getTreeRows } from "#browser_helpers/object_trees/tree_rows";
 import { moveMouseOutOfTheWay } from "#browser_helpers/app_interaction";
 import { resetCamera } from "#browser_helpers/camera_interaction";
 
@@ -48,6 +49,9 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
       getModelComponentsObjectTree(window),
     );
     await moveMouseOutOfTheWay(window);
+    await expect(
+      getTreeRows(getModelComponentsObjectTree(window), collectionRowName).first(),
+    ).toBeVisible();
   });
 
   test("hide blocks", { tag: LIGHT_TAG }, async ({ window }) => {

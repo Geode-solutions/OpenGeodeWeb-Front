@@ -11,6 +11,7 @@ import {
 } from "./model_tabs";
 import { halfSecondWait } from "./constants";
 import { moveMouseOutOfTheWay } from "./app_interaction";
+import { setSliderValue } from "./slider";
 import { viewerContextMenu } from "./viewer_canvas";
 import { waitForActionSettled } from "./wait_for_action_settled";
 
@@ -103,16 +104,7 @@ async function setFeatureSizeOrWidth(
   await ensureMenuOpen(window, menuTestId);
   await ensureFeatureVisible(window, menuTestId);
 
-  const slider = window.getByTestId(sliderTestId);
-  await slider
-    .locator("input")
-    .first()
-    .evaluate((node: HTMLInputElement, val: string) => {
-      node.value = val;
-      node.dispatchEvent(new Event("input", { bubbles: true }));
-      node.dispatchEvent(new Event("change", { bubbles: true }));
-    }, value.toString());
-  await waitForActionSettled(window);
+  await setSliderValue(window, window.getByTestId(sliderTestId), value);
 }
 
 // Specific feature functions
