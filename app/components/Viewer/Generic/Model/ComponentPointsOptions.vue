@@ -220,10 +220,15 @@ const { capabilities, schemas: attributeSchemas } = MODEL_VERTEX_COLORING;
 
 <template>
   <div class="mt-2" data-testid="modelComponentPointsOptions">
-    <VisibilitySwitch data-testid="modelComponentPointsVisibilitySwitch" v-model="visibility" />
+    <VisibilitySwitch
+      feature="dataStyle.visibility.points"
+      data-testid="modelComponentPointsVisibilitySwitch"
+      v-model="visibility"
+    />
     <template v-if="visibility">
       <ViewerOptionsSizeSlider data-testid="modelComponentPointsSizeSlider" v-model="size" />
       <ViewerOptionsColoringTypeSelector
+        feature="dataStyle.coloring"
         :data-id="modelId"
         v-if="isNonEmpty(allComponentIds)"
         :componentIds="allComponentIds"

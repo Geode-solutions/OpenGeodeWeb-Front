@@ -8,6 +8,7 @@ import type { Nuxt } from "nuxt/schema";
 import { iconFontCss } from "@geode/style/icons";
 
 // Local imports
+import { DEFAULT_LANGUAGE, LANGUAGES } from "./shared/languages";
 
 const __dirname = import.meta.dirname;
 
@@ -99,13 +100,28 @@ export default defineNuxtConfig({
     "vuetify-nuxt-module",
     ["@pinia/nuxt", { autoImports: ["defineStore", "storeToRefs"] }],
     "@vueuse/nuxt",
+    "@nuxtjs/i18n",
     setAppPackageConfig,
   ],
+  // The texts of i18n/locales; an app built on this layer adds its own files for the same locales.
+  // The language is a user setting (app/composables/language.ts), not a part of the url
+  i18n: {
+    strategy: "no_prefix",
+    detectBrowserLanguage: false,
+    defaultLocale: DEFAULT_LANGUAGE,
+    locales: LANGUAGES.map(({ code, name }) => ({ code, name, file: `${code}.json` })),
+  },
   imports: {
     scan: false,
   },
 
   ssr: false,
+
+  // Nuxt and @nuxtjs/i18n need two versions of devalue. Nitro would copy both next to the server, with a link to one of
+  // Them that breaks the desktop apps: the link leads to the build folder, and Windows cannot extract it
+  nitro: {
+    externals: { inline: ["devalue"] },
+  },
 
   alias: {
     "@ogw_front": path.resolve(__dirname, "app"),

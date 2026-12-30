@@ -54,10 +54,15 @@ const opacity = computed<Opacity | undefined>({
     :viewer-id="viewerId"
     :index="index"
     tooltip="Image options"
+    panel="image"
     btnIcon="ph-image"
   >
     <template #options>
-      <ViewerOptionsVisibilitySwitch data-testid="imageVisibilitySwitch" v-model="visibility" />
+      <ViewerOptionsVisibilitySwitch
+        feature="dataStyle.visibility"
+        data-testid="imageVisibilitySwitch"
+        v-model="visibility"
+      />
       <template v-if="visibility">
         <v-divider class="my-2" />
         <ViewerOptionsOpacitySlider data-testid="imageOpacitySlider" v-model="opacity" />

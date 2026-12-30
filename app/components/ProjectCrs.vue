@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatCrs, formatCrsCode } from "@ogw_front/utils/crs";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import type { Label } from "@ogw_front/types/ui";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useCrsStore } from "@ogw_front/stores/crs";
@@ -33,10 +34,14 @@ const textColor = computed(() => {
     :style="{ color: textColor }"
     prepend-icon="ph-globe-hemisphere-west"
     :disabled="!crsStore.crsEditEnabled"
-    v-tooltip="formatCrs(crsStore.projectCrs)"
     @click="crsStore.requestProjectCrsEdit()"
   >
     <span class="text-truncate">{{ label }}</span>
+    <FeatureTooltip
+      feature="view.projectCrs"
+      icon="ph-globe-hemisphere-west"
+      :detail="formatCrs(crsStore.projectCrs)"
+    />
   </v-btn>
 </template>
 

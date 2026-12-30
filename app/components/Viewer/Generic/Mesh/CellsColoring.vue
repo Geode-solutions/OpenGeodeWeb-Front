@@ -210,6 +210,7 @@ async function setCellAttributeRangesPerData(ranges: RangesPerData): Promise<voi
 
 <template>
   <ViewerOptionsColoringTypeSelector
+    feature="dataStyle.coloring"
     :data-id="dataId"
     v-model:coloring_style_key="coloringStyleKey"
     v-model:color="color"

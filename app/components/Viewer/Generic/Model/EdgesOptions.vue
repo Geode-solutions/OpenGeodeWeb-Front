@@ -20,6 +20,7 @@ const { viewerId, dataId, index } = defineProps<Props>();
     :viewer-id="viewerId"
     :index="index"
     tooltip="Edges options"
+    panel="modelEdges"
     :btnImage="SurfaceEdges"
   >
     <template #options>

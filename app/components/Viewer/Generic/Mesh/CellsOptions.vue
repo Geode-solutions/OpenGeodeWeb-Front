@@ -40,10 +40,15 @@ const visibility = computed<Visibility>({
     :viewer-id="viewerId"
     :index="index"
     :tooltip="tooltip"
+    panel="meshCells"
     :btnImage="btnImage"
   >
     <template #options>
-      <ViewerOptionsVisibilitySwitch data-testid="meshCellsVisibilitySwitch" v-model="visibility" />
+      <ViewerOptionsVisibilitySwitch
+        feature="dataStyle.visibility"
+        data-testid="meshCellsVisibilitySwitch"
+        v-model="visibility"
+      />
       <template v-if="visibility">
         <v-divider />
         <ViewerGenericMeshCellsColoring :viewer-id="viewerId" :data-id="dataId" />

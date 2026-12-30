@@ -174,12 +174,14 @@ async function setVertexAttributeRangesPerData(ranges: RangesPerData): Promise<v
     :viewer-id="viewerId"
     :index="index"
     :tooltip="tooltip"
+    panel="meshPoints"
     :btnImage="btnImage"
   >
     <template #options>
       <v-row class="pa-1">
         <v-col>
           <ViewerOptionsVisibilitySwitch
+            feature="dataStyle.visibility.points"
             data-testid="meshPointsVisibilitySwitch"
             v-model="visibility"
           />
@@ -189,6 +191,7 @@ async function setVertexAttributeRangesPerData(ranges: RangesPerData): Promise<v
         <v-divider class="my-2" />
         <ViewerOptionsSizeSlider data-testid="meshPointsSizeSlider" v-model="size" />
         <ViewerOptionsColoringTypeSelector
+          feature="dataStyle.coloring"
           :data-id="dataId"
           v-model:coloring_style_key="coloringStyleKey"
           v-model:color="color"

@@ -198,13 +198,9 @@ function expandAll(): void {
       </template>
 
       <template #append="{ item }">
-        <v-btn
+        <ViewerObjectTreeBaseFocusButton
           v-if="getLeafBlockIds(item as unknown as ModelTreeItem).length > 0"
-          icon="ph-target"
-          size="medium"
-          variant="text"
-          v-tooltip="'Focus camera on object'"
-          @click.stop="
+          @focus="
             hybridViewerStore.focusCameraOnObject(
               id,
               getLeafBlockIds(item as unknown as ModelTreeItem),

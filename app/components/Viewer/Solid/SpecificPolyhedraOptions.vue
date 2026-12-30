@@ -41,10 +41,12 @@ const visibility = computed<Visibility>({
     :viewer-id="viewerId"
     :index="index"
     :tooltip="tooltip"
+    panel="solidPolyhedra"
     :btnImage="SolidPolyhedra"
   >
     <template #options>
       <ViewerOptionsVisibilitySwitch
+        feature="dataStyle.visibility"
         data-testid="meshPolyhedraVisibilitySwitch"
         v-model="visibility"
       />

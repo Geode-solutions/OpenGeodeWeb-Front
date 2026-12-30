@@ -4,6 +4,7 @@ import CornersOptions from "./CornersOptions.vue";
 import LinesOptions from "./LinesOptions.vue";
 import ModelCardTabs from "./ModelCardTabs.vue";
 import type { ModelId } from "@ogw_front/types/identifiers";
+import { PANEL_FEATURES } from "#build/features";
 import SurfacesOptions from "./SurfacesOptions.vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerOptionsColoringTypeSelector from "@ogw_front/components/Viewer/Options/ColoringTypeSelector.vue";
@@ -37,18 +38,24 @@ const {
 
 <template>
   <v-sheet class="model-style-card" color="transparent">
-    <ModelCardTabs v-model="activeTab" :tabs="tabs" />
+    <ModelCardTabs v-model="activeTab" :tabs="tabs" :features="PANEL_FEATURES.modelStyle" />
 
     <div v-show="activeTab === 'model'">
-      <VisibilitySwitch data-testid="modelStyleVisibilitySwitch" v-model="modelVisibility" />
+      <VisibilitySwitch
+        feature="dataStyle.visibility.model"
+        data-testid="modelStyleVisibilitySwitch"
+        v-model="modelVisibility"
+      />
     </div>
 
     <div v-if="!componentType && !componentId" v-show="activeTab === 'components'">
       <VisibilitySwitch
+        feature="dataStyle.visibility.model"
         data-testid="modelComponentsVisibilitySwitch"
         v-model="modelComponentsVisibility"
       />
       <ViewerOptionsColoringTypeSelector
+        feature="dataStyle.coloring"
         :data-id="modelId"
         v-model:coloring_style_key="modelComponentsActiveColoring"
         v-model:color="modelComponentsColor"
