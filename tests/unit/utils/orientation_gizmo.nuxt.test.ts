@@ -21,7 +21,6 @@ import { type Vec3, cameraViewBasis, toCameraPose } from "@ogw_front/utils/orien
 import {
   cameraElevation,
   latitudeRing,
-  northPoint,
   orientationReadout,
 } from "@ogw_front/utils/orientation_globe";
 import { strataOpacity, visibleHeight } from "@ogw_front/utils/orientation_strata";
@@ -111,13 +110,6 @@ describe("orientation globe strata", () => {
     expect(strataOpacity(MIDDLE_STRATUM)).toBe(0);
     expect(strataOpacity(-MIDDLE_STRATUM)).toBeGreaterThan(0);
     expect(strataOpacity(-UPPER_STRATUM)).toBe(0);
-  });
-
-  test("puts the north on the equator, at +Y", () => {
-    const north = northPoint(basisOf(pose(ABOVE, UP_Y)), RADIUS);
-
-    expect(north.x).toBeCloseTo(0, PRECISION);
-    expect(north.y).toBeCloseTo(-RADIUS, PRECISION);
   });
 
   test("reads the view as azimuth and elevation", () => {

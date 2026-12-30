@@ -329,9 +329,9 @@
       },
       "physicalProperties": {
         "name": "Propriétés physiques",
-        "summary": "Ouvre les propriétés physiques d'un modèle.",
-        "description": "Cliquez sur la fiole, sur la ligne d'un modèle, pour voir ses propriétés, comme la porosité, avec leur valeur sur chaque composant, et colorer le modèle avec l'une d'elles.",
-        "keywords": "porosité, perméabilité, valeurs, fiole, roche"
+        "summary": "Liste les propriétés physiques d'un modèle.",
+        "description": "Ouvrez l'arbre d'un modèle avec la loupe, sur sa ligne : ses propriétés, comme la porosité, sont sous ses composants. Dépliez-en une pour voir sa valeur sur chaque composant, et cliquez sur sa palette pour colorer le modèle avec elle.",
+        "keywords": "porosité, perméabilité, valeurs, loupe, roche"
       }
     },
     "scene": {
