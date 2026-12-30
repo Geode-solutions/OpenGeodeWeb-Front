@@ -215,10 +215,15 @@ const attributeSchemas = {
 
 <template>
   <div class="mt-2" data-testid="modelComponentEdgesOptions">
-    <VisibilitySwitch data-testid="modelComponentEdgesVisibilitySwitch" v-model="visibility" />
+    <VisibilitySwitch
+      feature="dataStyle.visibility.edges"
+      data-testid="modelComponentEdgesVisibilitySwitch"
+      v-model="visibility"
+    />
     <template v-if="visibility">
       <ViewerOptionsWidthSlider data-testid="modelComponentEdgesWidthSlider" v-model="width" />
       <ViewerOptionsColoringTypeSelector
+        feature="dataStyle.coloring"
         :data-id="modelId"
         v-if="isNonEmpty(allComponentIds)"
         :componentIds="allComponentIds"

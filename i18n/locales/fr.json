@@ -1,0 +1,391 @@
+{
+  "features": {
+    "viewerTools": {
+      "resetCamera": {
+        "name": "Réinitialiser la caméra",
+        "summary": "Remet toute la scène dans la vue.",
+        "description": "Remet toute la scène dans la vue, quels que soient le zoom et l'orientation. Pratique quand vous avez perdu vos données de vue.",
+        "keywords": "recentrer, revenir, tout voir, dézoomer, perdu, vue initiale"
+      },
+      "centerOnClick": {
+        "name": "Centrer au clic",
+        "summary": "Cliquez un point du modèle pour faire tourner la caméra autour.",
+        "description": "Cliquez ce bouton, puis un point du modèle : la caméra tourne désormais autour de ce point. Pratique pour inspecter un détail sans qu'il sorte de la vue.",
+        "keywords": "pivot, centre de rotation, tourner autour, cibler"
+      },
+      "zoomToBox": {
+        "name": "Zoom sur une zone",
+        "summary": "Dessinez un rectangle pour zoomer sur cette zone.",
+        "description": "Cliquez ce bouton, puis dessinez un rectangle dans la vue : la caméra se rapproche de cette zone. Pour revoir toute la scène, réinitialisez la caméra.",
+        "keywords": "agrandir, rapprocher, loupe, rectangle, détail"
+      },
+      "cameraOrientation": {
+        "name": "Orientation de la caméra",
+        "summary": "Montre le modèle depuis un côté choisi, comme le dessus ou le nord.",
+        "description": "Choisissez un côté, comme le dessus, le nord ou l'est, et la caméra regarde le modèle depuis là. La vue opposée montre l'autre côté.",
+        "keywords": "vue de dessus, vue de côté, nord, sud, tourner, axe, retourner, direction"
+      },
+      "cameraManager": {
+        "name": "Positions de caméra",
+        "summary": "Enregistre un point de vue pour y revenir plus tard.",
+        "description": "Enregistrez le point de vue actuel sous un nom, puis restaurez-le quand vous en avez besoin. Les positions enregistrées peuvent être renommées et supprimées.",
+        "keywords": "sauvegarder la vue, favori, restaurer, marque-page"
+      },
+      "screenshot": {
+        "name": "Capture d'écran",
+        "summary": "Enregistre la vue en image, avec ou sans le fond.",
+        "description": "Enregistrez la vue en image ou copiez-la dans le presse-papiers. Vous choisissez sa taille et son format, et si le fond et l'interface y figurent.",
+        "keywords": "photo, image, exporter une image, png, arrière-plan"
+      },
+      "gridScale": {
+        "name": "Grille graduée",
+        "summary": "Affiche des axes gradués autour des données.",
+        "description": "Affiche des axes gradués autour des données, pour lire leur position et leurs dimensions. Cliquez à nouveau le bouton pour les masquer.",
+        "keywords": "axes, échelle, coordonnées, graduation, dimensions, taille"
+      },
+      "zScaling": {
+        "name": "Échelle verticale",
+        "summary": "Étire le modèle en hauteur pour rendre lisibles les couches fines.",
+        "description": "Étire le modèle en hauteur pour rendre lisibles les couches fines et les reliefs peu marqués. Réglez le facteur avec le curseur ou saisissez-le : seul l'affichage change, pas les données.",
+        "keywords": "exagération verticale, étirer, hauteur, relief, altitude, couches fines"
+      },
+      "clippingPlanes": {
+        "name": "Plans de coupe",
+        "summary": "Coupe le modèle par un ou plusieurs plans pour regarder à l'intérieur.",
+        "description": "Coupe le modèle par un ou plusieurs plans pour regarder à l'intérieur. Déplacez chaque plan dans l'aperçu, ou saisissez son origine et sa normale, pour toutes les données visibles ou seulement celles que vous choisissez. Les grilles peuvent aussi être coupées tranche par tranche.",
+        "keywords": "couper, trancher, section, intérieur, dedans, plan"
+      },
+      "shrinkFilter": {
+        "name": "Rétrécir les cellules",
+        "summary": "Réduit chaque cellule pour voir entre elles.",
+        "description": "Réduit chaque cellule pour voir entre elles. Réglez le facteur avec le curseur, pour toutes les données visibles ou seulement celles que vous choisissez.",
+        "keywords": "réduire, espace, écart, maillage, plus petit"
+      },
+      "explodeFilter": {
+        "name": "Vue éclatée",
+        "summary": "Écarte les parties du modèle les unes des autres.",
+        "description": "Écarte les parties du modèle les unes des autres pour montrer comment elles s'assemblent. Réglez le facteur avec le curseur, pour toutes les données visibles ou seulement celles que vous choisissez.",
+        "keywords": "séparer, éclater, écarter, blocs, surfaces"
+      },
+      "thresholdFilter": {
+        "name": "Filtre par seuil",
+        "summary": "Ne garde que les cellules dont la valeur est dans un intervalle.",
+        "description": "Choisissez une donnée et un de ses attributs, puis un intervalle : seules les cellules dont la valeur s'y trouve restent visibles. Vous pouvez ajouter plusieurs seuils.",
+        "keywords": "filtrer, intervalle, valeur, minimum, maximum, masquer, attribut, propriété"
+      },
+      "ruler": {
+        "name": "Règle",
+        "summary": "Mesure la distance entre deux points.",
+        "description": "Cliquez deux points dans la vue pour mesurer la distance qui les sépare, ou saisissez leurs coordonnées. L'accrochage aux sommets les place exactement sur ceux du modèle.",
+        "keywords": "mesurer, distance, longueur, dimension"
+      }
+    },
+    "highlight": {
+      "cells": {
+        "name": "Surligner les cellules",
+        "summary": "Met en évidence la cellule sous le curseur.",
+        "description": "Déplacez le curseur sur le modèle : la cellule qui se trouve dessous ressort. Cliquez le bouton de surlignage de la barre d'outils pour arrêter.",
+        "keywords": "survol, identifier, inspecter, cellule, curseur, souris"
+      },
+      "points": {
+        "name": "Surligner les points",
+        "summary": "Met en évidence le point sous le curseur.",
+        "description": "Déplacez le curseur sur le modèle : le point qui se trouve dessous ressort. Cliquez le bouton de surlignage de la barre d'outils pour arrêter.",
+        "keywords": "survol, identifier, inspecter, point, sommet, curseur, souris"
+      }
+    },
+    "dataStyle": {
+      "visibility": {
+        "name": "Visibilité",
+        "summary": "Affiche ou masque un objet.",
+        "description": "Désactivez l'interrupteur pour masquer l'objet, et réactivez-le pour l'afficher. Ses points et ses arêtes ont leur propre interrupteur, derrière leur propre bouton.",
+        "keywords": "afficher, masquer, cacher, montrer, invisible, œil",
+        "model": {
+          "name": "Visibilité du modèle",
+          "summary": "Affiche ou masque un modèle entier.",
+          "description": "Dans l'onglet Model, désactivez l'interrupteur pour masquer tout le modèle avec ses composants, et réactivez-le pour l'afficher. L'œil de l'arbre des objets fait la même chose.",
+          "keywords": "afficher, masquer, cacher, montrer, invisible, œil, tout, entier, brep"
+        },
+        "type": {
+          "name": "Visibilité par type",
+          "summary": "Affiche ou masque tous les composants d'un même type.",
+          "description": "Dans l'onglet d'un type, comme Blocks ou Surfaces, désactivez l'interrupteur pour masquer d'un coup tous les composants de ce type, et réactivez-le pour les afficher. Les autres types ne changent pas.",
+          "keywords": "afficher, masquer, cacher, tous, blocs, surfaces, lignes, coins, composants"
+        },
+        "component": {
+          "name": "Visibilité d'un composant",
+          "summary": "Affiche ou masque un seul composant d'un modèle.",
+          "description": "Faites un clic droit sur un composant, comme un bloc ou une surface, puis désactivez l'interrupteur dans son onglet : lui seul est masqué. Pratique pour voir ce qu'il y a derrière. Pour l'afficher à nouveau, utilisez son œil dans l'arbre du modèle.",
+          "keywords": "afficher, masquer, cacher, seul, un, bloc, surface, ligne, coin, isoler, derrière"
+        },
+        "edges": {
+          "name": "Visibilité des arêtes",
+          "summary": "Affiche ou masque les arêtes d'un objet.",
+          "description": "Activez l'interrupteur pour dessiner les arêtes par-dessus les faces de l'objet, et désactivez-le pour les masquer. Leur épaisseur et leur couleur apparaissent en dessous. Sur un modèle, les onglets choisissent où : tout le modèle, un type de composants ou un seul.",
+          "keywords": "afficher, masquer, cacher, maillage, filaire, lignes, grille"
+        },
+        "points": {
+          "name": "Visibilité des points",
+          "summary": "Affiche ou masque les points d'un objet.",
+          "description": "Activez l'interrupteur pour dessiner les points de l'objet, et désactivez-le pour les masquer. Leur taille et leur couleur apparaissent en dessous. Sur un modèle, les onglets choisissent où : tout le modèle, un type de composants ou un seul.",
+          "keywords": "afficher, masquer, cacher, sommets, nœuds, maillage"
+        }
+      },
+      "width": {
+        "name": "Épaisseur des arêtes",
+        "summary": "Rend les lignes et les arêtes plus épaisses ou plus fines.",
+        "description": "Déplacez le curseur vers la droite pour des lignes plus épaisses, vers la gauche pour des lignes plus fines. Pratique pour faire ressortir une courbe ou les arêtes d'un maillage.",
+        "keywords": "largeur, épais, fin, ligne, trait, maillage, filaire"
+      },
+      "size": {
+        "name": "Taille des points",
+        "summary": "Rend les points plus gros ou plus petits.",
+        "description": "Déplacez le curseur vers la droite pour des points plus gros, vers la gauche pour des points plus petits. Pratique pour repérer quelques points dans un grand modèle.",
+        "keywords": "grossir, réduire, gros, petit, rayon, sommet"
+      },
+      "coloring": {
+        "name": "Coloration",
+        "summary": "Colore un objet avec une couleur unie ou selon ses valeurs.",
+        "description": "Choisissez comment colorer cette partie de l'objet : une seule couleur, une couleur aléatoire par composant, une texture, ou les valeurs d'un attribut avec leur échelle de couleurs.",
+        "keywords": "couleur, peindre, attribut, propriété, texture, palette, aléatoire, légende",
+        "constant": {
+          "name": "Couleur unie",
+          "summary": "Peint tout d'une seule couleur.",
+          "description": "Choisissez Constant dans la liste, puis une couleur : le carré règle la nuance, la première barre la teinte et la dernière l'opacité. Vous pouvez aussi saisir ou coller un code couleur.",
+          "keywords": "unique, uniforme, seule couleur, constante, sélecteur, hexadécimal, rvb"
+        },
+        "random": {
+          "name": "Couleurs aléatoires",
+          "summary": "Donne une couleur différente à chaque composant d'un modèle.",
+          "description": "Choisissez Random dans la liste pour distinguer d'un coup d'œil les blocs, les surfaces ou les lignes d'un modèle. Les couleurs n'ont pas de signification : pour montrer des valeurs, utilisez un attribut.",
+          "keywords": "différentes, distinguer, hasard, composants, blocs, automatique"
+        },
+        "textures": {
+          "name": "Textures",
+          "summary": "Pose une image sur une surface.",
+          "description": "Choisissez Textures dans la liste, sélectionnez les coordonnées de texture de la surface, puis chargez une image avec le bouton de droite. Le + permet de superposer plusieurs images.",
+          "keywords": "image, photo, carte, satellite, plaquer, draper, png, jpg"
+        },
+        "vertex": {
+          "name": "Attribut des sommets",
+          "summary": "Colore selon les valeurs portées par les points du maillage.",
+          "description": "Choisissez Vertex attribute dans la liste, puis l'attribut à afficher. Les couleurs passent progressivement d'un point à l'autre. À utiliser pour des valeurs mesurées en des points, comme une altitude.",
+          "keywords": "propriété, valeur, point, nœud, interpolé, dégradé, altitude"
+        },
+        "edge": {
+          "name": "Attribut des arêtes",
+          "summary": "Colore les lignes selon les valeurs portées par leurs arêtes.",
+          "description": "Choisissez Edge attribute dans la liste, puis l'attribut à afficher. Chaque arête prend la couleur de sa valeur.",
+          "keywords": "propriété, valeur, ligne, segment, courbe, puits"
+        },
+        "cell": {
+          "name": "Attribut des cellules",
+          "summary": "Colore une grille selon les valeurs portées par ses cellules.",
+          "description": "Choisissez Cell attribute dans la liste, puis l'attribut à afficher. Chaque cellule de la grille prend la couleur de sa valeur, comme une porosité.",
+          "keywords": "propriété, valeur, grille, voxel, porosité, perméabilité"
+        },
+        "polygon": {
+          "name": "Attribut des polygones",
+          "summary": "Colore une surface selon les valeurs portées par ses polygones.",
+          "description": "Choisissez Polygon attribute dans la liste, puis l'attribut à afficher. Chaque face de la surface prend la couleur de sa valeur.",
+          "keywords": "propriété, valeur, face, triangle, surface, facette"
+        },
+        "polyhedron": {
+          "name": "Attribut des polyèdres",
+          "summary": "Colore un solide selon les valeurs portées par ses polyèdres.",
+          "description": "Choisissez Polyhedron attribute dans la liste, puis l'attribut à afficher. Chaque volume du solide prend la couleur de sa valeur. Un plan de coupe montre les valeurs à l'intérieur.",
+          "keywords": "propriété, valeur, volume, tétraèdre, solide, bloc, cellule"
+        },
+        "colorMap": {
+          "name": "Palette de couleurs",
+          "summary": "Change les couleurs qui représentent les valeurs d'un attribut.",
+          "description": "Quand un attribut est affiché, cliquez sur la barre de couleurs et choisissez une autre palette dans la liste. Tapez quelques lettres pour en trouver une par son nom.",
+          "keywords": "échelle, dégradé, légende, arc-en-ciel, viridis, colormap, barre de couleurs"
+        },
+        "range": {
+          "name": "Plage de couleurs",
+          "summary": "Règle les valeurs aux deux bouts de la palette.",
+          "description": "Saisissez un minimum et un maximum, puis appuyez sur Entrée : les valeurs en dehors prennent la couleur du bout le plus proche. Pratique pour faire ressortir de petites différences. Le bouton aux deux flèches revient à la plage complète.",
+          "keywords": "minimum, maximum, min, max, limites, bornes, échelle, contraste, réinitialiser"
+        },
+        "noDataColor": {
+          "name": "Couleur des éléments sans valeur",
+          "summary": "Change la couleur des éléments qui n'ont pas de valeur.",
+          "description": "Quand des éléments n'ont pas de valeur pour l'attribut, cette ligne apparaît en dessous. Cliquez sur le rectangle coloré pour choisir leur couleur, comme un gris qui reste discret.",
+          "keywords": "manquant, vide, absent, sans donnée, nan, indéfini, gris"
+        },
+        "timeStep": {
+          "name": "Pas de temps",
+          "summary": "Montre l'évolution d'un attribut dans le temps.",
+          "description": "Pour un attribut qui a plusieurs pas de temps, déplacez le curseur pour passer de l'un à l'autre : les couleurs suivent.",
+          "keywords": "temps, série, animation, évolution, simulation, date, historique, étape"
+        },
+        "type": {
+          "name": "Coloration par type",
+          "summary": "Colore tous les composants d'un même type.",
+          "description": "Dans l'onglet d'un type, comme Blocks ou Surfaces, choisissez comment colorer d'un coup tous les composants de ce type. Avec un attribut, ils partagent la même échelle de couleurs : leurs valeurs se comparent.",
+          "keywords": "couleur, peindre, tous, blocs, surfaces, lignes, coins, attribut, comparer, échelle"
+        },
+        "component": {
+          "name": "Coloration d'un composant",
+          "summary": "Colore un seul composant d'un modèle.",
+          "description": "Faites un clic droit sur un composant, comme un bloc ou une surface, puis choisissez sa coloration dans son onglet : les autres gardent la leur. Pratique pour le faire ressortir, ou pour n'y regarder que les valeurs d'un attribut.",
+          "keywords": "couleur, peindre, seul, un, bloc, surface, ligne, coin, ressortir, attribut"
+        }
+      },
+      "opacity": {
+        "name": "Opacité",
+        "summary": "Rend un objet plus ou moins transparent.",
+        "description": "Déplacez le curseur vers la gauche pour voir à travers l'objet, et vers la droite pour le rendre à nouveau opaque. Avec une couleur unie, l'opacité est la dernière barre du sélecteur de couleur.",
+        "keywords": "transparence, transparent, voir à travers, alpha, intérieur"
+      }
+    },
+    "viewers": {
+      "one": {
+        "name": "Une vue",
+        "summary": "Revient à une seule vue 3D.",
+        "description": "Garde la première vue et ferme les autres. Les objets restent dans le projet : seules les vues disparaissent.",
+        "keywords": "seule, fermer les vues, vue unique, disposition"
+      },
+      "two": {
+        "name": "Deux vues",
+        "summary": "Affiche deux vues 3D côte à côte.",
+        "description": "La nouvelle vue est d'abord une copie de la première, puis elle a sa propre caméra, ses couleurs et ses objets visibles. Pratique pour comparer deux attributs d'un même modèle.",
+        "keywords": "côte à côte, diviser, comparer, dupliquer, disposition"
+      },
+      "three": {
+        "name": "Trois vues",
+        "summary": "Affiche deux vues 3D en haut et une en dessous.",
+        "description": "Deux vues se partagent le haut et la troisième prend toute la largeur en dessous, par exemple pour une vue d'ensemble sous deux détails. Chacune a sa caméra et ses styles.",
+        "keywords": "diviser, comparer, grille, ensemble, disposition"
+      },
+      "four": {
+        "name": "Quatre vues",
+        "summary": "Affiche quatre vues 3D en grille.",
+        "description": "Quatre vues du même projet en grille, chacune avec sa caméra, ses couleurs et ses objets visibles : de dessus, de côté et de face par exemple.",
+        "keywords": "grille, diviser, comparer, disposition"
+      },
+      "sync": {
+        "name": "Synchroniser toutes les caméras",
+        "summary": "Fait bouger toutes les vues ensemble.",
+        "description": "Tournez, déplacez ou zoomez dans une vue : toutes les autres suivent. Cliquez à nouveau pour rendre sa propre caméra à chaque vue.",
+        "keywords": "synchroniser, lier, caméra, ensemble, suivre"
+      },
+      "link": {
+        "name": "Synchroniser deux vues",
+        "summary": "Fait bouger ensemble deux vues voisines.",
+        "description": "Cliquez sur le lien entre deux vues : leurs caméras bougent désormais ensemble, les autres vues gardent la leur. Cliquez à nouveau pour les séparer.",
+        "keywords": "synchroniser, lier, paire, caméra, voisine"
+      }
+    },
+    "objectTree": {
+      "panel": {
+        "name": "Arbre des objets",
+        "summary": "Affiche ou masque l'arbre des objets.",
+        "description": "L'arbre liste les objets du projet par type. Masquez-le pour laisser sa place à la vue 3D, et cliquez à nouveau pour le retrouver.",
+        "keywords": "objets, liste, masquer, afficher, panneau, arbre"
+      },
+      "models": {
+        "name": "Tous les arbres de modèles",
+        "summary": "Replie ou affiche tous les arbres de modèles d'un coup.",
+        "description": "Quand plusieurs modèles ont leur arbre ouvert, ce bouton les replie tous pour dégager la vue, puis les affiche à nouveau.",
+        "keywords": "replier, réduire, afficher, modèles, composants, arbres"
+      },
+      "search": {
+        "name": "Rechercher dans l'arbre",
+        "summary": "Trouve un objet par son nom.",
+        "description": "Tapez une partie d'un nom : l'arbre ne garde que les lignes qui correspondent. Effacez le texte pour toutes les revoir.",
+        "keywords": "trouver, nom, filtrer, chercher, objets"
+      },
+      "sort": {
+        "name": "Trier l'arbre",
+        "summary": "Trie les objets par nom ou par identifiant.",
+        "description": "Passe de l'ordre alphabétique des noms à l'ordre des identifiants. Seul l'arbre change, pas la vue 3D.",
+        "keywords": "ordre, alphabétique, nom, identifiant, ranger"
+      },
+      "filter": {
+        "name": "Filtrer l'arbre",
+        "summary": "Choisit les types affichés dans l'arbre.",
+        "description": "Décochez un type pour retirer ses lignes de l'arbre, et cochez-le pour les retrouver. Les objets restent visibles dans la vue 3D.",
+        "keywords": "types, catégories, masquer, case à cocher, objets"
+      },
+      "fold": {
+        "name": "Replier l'arbre",
+        "summary": "Replie ou déplie tous les groupes de l'arbre.",
+        "description": "Replie tous les groupes pour ne garder que les types, ou les déplie pour voir tous les objets.",
+        "keywords": "réduire, développer, groupes, tout ouvrir, tout fermer"
+      },
+      "focus": {
+        "name": "Cibler un objet",
+        "summary": "Amène la caméra sur un objet.",
+        "description": "Cliquez sur la cible, sur la ligne d'un objet : la caméra se déplace pour le cadrer. Utile quand un objet est petit ou loin des autres.",
+        "keywords": "caméra, zoom, cible, centrer, trouver, localiser"
+      },
+      "components": {
+        "name": "Composants d'un modèle",
+        "summary": "Ouvre l'arbre des parties d'un modèle.",
+        "description": "Cliquez sur la loupe, sur la ligne d'un modèle, pour lister ses blocs, surfaces, lignes et coins. Vous pouvez ensuite masquer ou colorer chacun d'eux.",
+        "keywords": "blocs, surfaces, lignes, coins, parties, modèle, loupe"
+      },
+      "physicalProperties": {
+        "name": "Propriétés physiques",
+        "summary": "Ouvre les propriétés physiques d'un modèle.",
+        "description": "Cliquez sur la fiole, sur la ligne d'un modèle, pour voir ses propriétés, comme la porosité, avec leur valeur sur chaque composant, et colorer le modèle avec l'une d'elles.",
+        "keywords": "porosité, perméabilité, valeurs, fiole, roche"
+      }
+    },
+    "scene": {
+      "background": {
+        "name": "Couleur du fond",
+        "summary": "Change la couleur derrière les objets.",
+        "description": "Faites un clic droit sur le fond de la vue, puis choisissez une couleur : blanc pour un document, sombre pour faire ressortir des objets clairs.",
+        "keywords": "couleur, blanc, noir, scène, arrière-plan"
+      },
+      "font": {
+        "name": "Police du texte",
+        "summary": "Change la police des textes de la vue.",
+        "description": "Faites un clic droit sur le fond de la vue, puis choisissez la police des textes qui y sont dessinés, comme ceux de la barre de couleurs et de l'échelle.",
+        "keywords": "police, arial, courier, times, lettres, légende"
+      },
+      "textColor": {
+        "name": "Couleur du texte",
+        "summary": "Change la couleur des textes de la vue.",
+        "description": "Faites un clic droit sur le fond de la vue, puis choisissez la couleur des textes qui y sont dessinés, pour qu'ils restent lisibles sur votre fond.",
+        "keywords": "couleur, lettres, légende, lisible, contraste"
+      },
+      "orientationWidget": {
+        "name": "Axes ou boussole",
+        "summary": "Choisit le repère d'orientation de la vue.",
+        "description": "Faites un clic droit sur le fond de la vue, puis choisissez le repère du coin en bas à droite : les axes X, Y et Z, ou une boussole qui montre le nord.",
+        "keywords": "axes, xyz, boussole, nord, orientation, repère"
+      }
+    },
+    "view": {
+      "projectCrs": {
+        "name": "CRS du projet",
+        "summary": "Choisit le système de coordonnées du projet.",
+        "description": "Affiche le système de coordonnées de référence du projet. Cliquez dessus pour en choisir un autre, par son nom ou son code EPSG : les objets sont alors placés sur la carte dans ce système.",
+        "keywords": "crs, epsg, projection, coordonnées, carte, lambert, wgs84"
+      },
+      "compass": {
+        "name": "Boussole",
+        "summary": "Tourne la vue vers un point cardinal.",
+        "description": "Cliquez sur la boussole pour faire face au nord, ou sur l'une de ses lettres pour cette direction. Elle remplace les axes depuis le menu du clic droit sur le fond.",
+        "keywords": "nord, sud, est, ouest, direction, orientation"
+      }
+    }
+  },
+  "featureCard": {
+    "about": "À propos de {name}",
+    "new": "Nouveau",
+    "play": "Lecture",
+    "pause": "Pause",
+    "position": "Position dans la vidéo",
+    "enlarge": "Agrandir la vidéo",
+    "close": "Fermer la vidéo"
+  },
+  "viewToolbar": {
+    "highlight": "Surligner ce qui est sous le curseur",
+    "viewersLayout": "Choisir le nombre de vues"
+  }
+}

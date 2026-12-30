@@ -96,4 +96,5 @@ export {
   setViewersLayout,
   toggleEverySync,
   toggleSyncBridge,
+  waitForViewersReady,
 };

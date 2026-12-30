@@ -20,6 +20,7 @@ const { viewerId, dataId, index } = defineProps<Props>();
     :viewer-id="viewerId"
     :index="index"
     tooltip="Style options"
+    panel="modelStyle"
     :btnImage="ModelColor"
   >
     <template #options>

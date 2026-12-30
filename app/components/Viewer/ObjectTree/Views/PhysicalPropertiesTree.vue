@@ -131,13 +131,9 @@ function expandAll(): void {
           :row="actualRow(item as unknown as PhysicalPropertyRow)"
           :node="nodesById.get(actualRow(item as unknown as PhysicalPropertyRow).id)"
         />
-        <v-btn
+        <ViewerObjectTreeBaseFocusButton
           v-if="blockIds(item as unknown as PhysicalPropertyRow).length > 0"
-          icon="ph-target"
-          size="medium"
-          variant="text"
-          v-tooltip="'Focus camera on object'"
-          @click.stop="
+          @focus="
             hybridViewerStore.focusCameraOnObject(
               modelId,
               blockIds(item as unknown as PhysicalPropertyRow),

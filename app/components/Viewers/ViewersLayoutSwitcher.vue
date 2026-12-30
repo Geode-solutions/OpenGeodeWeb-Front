@@ -1,16 +1,24 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from "vue";
-import { MAX_VIEWERS } from "@ogw_internal/stores/viewers/types";
+import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
+import InfoTooltip from "@ogw_front/components/InfoTooltip.vue";
+import { VIEWERS_LAYOUTS } from "@ogw_front/utils/viewers_layouts";
+import { featureGroup } from "@ogw_front/utils/feature_ids";
 import { onClickOutside } from "@vueuse/core";
+import { useFeaturesStore } from "@ogw_front/stores/features";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
-const viewersStore = useViewersStore();
+const VIEWERS_GROUP = "viewers";
 
-// One button per layout, unfolded in a row: its cells sketch the grid of ViewersLayout
-const LAYOUTS = Array.from({ length: MAX_VIEWERS }, (_unused, index) => index + 1);
+const viewersStore = useViewersStore();
+const featuresStore = useFeaturesStore();
+const { t: translate } = useNuxtApp().$i18n;
+
 const count = computed(() => viewersStore.viewers.length);
 // The activator already shows the current layout: the unfolded list offers the others
-const otherLayouts = computed(() => LAYOUTS.filter((layout) => layout !== count.value));
+const otherLayouts = computed(() =>
+  VIEWERS_LAYOUTS.filter(({ viewers }) => viewers !== count.value),
+);
 const hasViewers = computed(() => count.value > 0);
 const hasOtherViewers = computed(() => count.value > 1);
 const open = ref(false);
@@ -20,14 +28,21 @@ onClickOutside(dial, () => {
 });
 const synced = computed(() => viewersStore.everyViewerSynced);
 
-function tooltipOf(layout: number): string {
-  return layout === 1 ? "One viewer" : `${layout} viewers side by side`;
-}
+// What is behind the current layout: the other ones, and the way to the sync of the viewers while it is searched with a
+// Single viewer, without its buttons yet
+const openedFeatures = computed(() => {
+  const { highlighted = "" } = featuresStore;
+  const layouts = otherLayouts.value.map(({ feature }) => feature);
+  if (hasOtherViewers.value || featureGroup(highlighted) !== VIEWERS_GROUP) {
+    return layouts;
+  }
+  return [...layouts, highlighted];
+});
 
-async function select(layout: number): Promise<void> {
+async function select(viewers: number): Promise<void> {
   open.value = false;
-  if (layout !== count.value) {
-    await viewersStore.setViewerCount(layout);
+  if (viewers !== count.value) {
+    await viewersStore.setViewerCount(viewers);
   }
 }
 </script>
@@ -44,29 +59,27 @@ async function select(layout: number): Promise<void> {
       <v-expand-x-transition>
         <div v-if="open" class="d-flex align-center ga-1 pr-1">
           <v-btn
-            v-for="layout in otherLayouts"
-            :key="layout"
-            v-tooltip:bottom="tooltipOf(layout)"
+            v-for="{ viewers, feature, icon } in otherLayouts"
+            :key="viewers"
             icon
             size="small"
             variant="text"
-            :aria-label="tooltipOf(layout)"
-            :data-testid="`viewersLayout_${layout}`"
-            @click="select(layout)"
+            :data-testid="`viewersLayout_${viewers}`"
+            @click="select(viewers)"
           >
-            <span class="viewers-layout-glyph" :class="`viewers-layout-glyph-${layout}`">
-              <span v-for="cell in layout" :key="cell" />
+            <!-- Its cells sketch the grid of ViewersLayout -->
+            <span class="viewers-layout-glyph" :class="`viewers-layout-glyph-${viewers}`">
+              <span v-for="cell in viewers" :key="cell" />
             </span>
+            <FeatureTooltip :feature="feature" :icon="icon" location="bottom" />
           </v-btn>
         </div>
       </v-expand-x-transition>
       <v-btn
-        v-tooltip:bottom="{ text: 'Viewers layout', disabled: open }"
         icon
         size="small"
         :variant="open ? 'tonal' : 'text'"
         :color="open ? 'primary' : undefined"
-        aria-label="Viewers layout"
         :aria-expanded="open"
         data-testid="viewersLayoutCurrent"
         @click="open = !open"
@@ -74,24 +87,28 @@ async function select(layout: number): Promise<void> {
         <span class="viewers-layout-glyph" :class="`viewers-layout-glyph-${count}`">
           <span v-for="cell in count" :key="cell" />
         </span>
+        <InfoTooltip
+          :text="translate('viewToolbar.viewersLayout')"
+          :opens="VIEWERS_GROUP"
+          :features="openedFeatures"
+          location="bottom"
+          :disabled="open"
+        />
       </v-btn>
     </div>
     <v-expand-x-transition>
       <v-btn
         v-if="hasOtherViewers"
-        v-tooltip:bottom="
-          synced ? 'Cameras synced: click to unsync' : 'Sync the cameras of every viewer'
-        "
         icon
         size="small"
         variant="text"
         :class="{ 'viewers-sync-on': synced }"
         :aria-pressed="synced"
-        :aria-label="synced ? 'Unsync the cameras' : 'Sync the cameras'"
         data-testid="viewersSyncSwitch"
         @click="viewersStore.syncEveryCamera(!synced)"
       >
         <v-icon :icon="synced ? 'ph-link-simple' : 'ph-link-simple-break'" size="20" />
+        <FeatureTooltip feature="viewers.sync" icon="ph-link-simple" location="bottom" />
       </v-btn>
     </v-expand-x-transition>
   </div>

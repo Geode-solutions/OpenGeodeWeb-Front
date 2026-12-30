@@ -28,8 +28,8 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ModelComponentId } from "@ogw_front/types/identifiers";
 import type { NonEmptyArray } from "@ogw_front/utils/arrays";
 import ViewerOptionsAttributeColorBar from "@ogw_front/components/Viewer/Options/AttributeColorBar.vue";
+import ViewerOptionsAttributeTimeStep from "@ogw_front/components/Viewer/Options/AttributeTimeStep.vue";
 import ViewerOptionsNoDataColorInfo from "@ogw_front/components/Viewer/Options/NoDataColorInfo.vue";
-import ViewerOptionsTimeStepSlider from "@ogw_front/components/Viewer/Options/TimeStepSlider.vue";
 import { requestForTargets } from "@ogw_front/utils/request_for_targets";
 import { useBackStore } from "@ogw_front/stores/back";
 
@@ -245,7 +245,7 @@ watch([attributeName, attributeItem, currentAttribute], async () => {
     class="mt-3"
     hide-details
   />
-  <ViewerOptionsTimeStepSlider v-model="attributeTimeStep" :time-steps="timeSteps" />
+  <ViewerOptionsAttributeTimeStep v-model="attributeTimeStep" :time-steps="timeSteps" />
   <ViewerOptionsNoDataColorInfo v-if="currentAttribute && noData" v-model="attributeNoDataColor" />
   <ViewerOptionsAttributeColorBar
     v-if="attributeName"

@@ -41,10 +41,12 @@ const visibility = computed<Visibility>({
     :viewer-id="viewerId"
     :index="index"
     :tooltip="tooltip"
+    panel="surfacePolygons"
     :btnImage="PolygonalSurfacePolygons"
   >
     <template #options>
       <ViewerOptionsVisibilitySwitch
+        feature="dataStyle.visibility"
         data-testid="meshPolygonsVisibilitySwitch"
         v-model="visibility"
       />

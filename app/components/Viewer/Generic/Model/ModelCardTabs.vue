@@ -1,12 +1,21 @@
 <script setup lang="ts">
+import type { FeatureId } from "@ogw_front/types/features";
+import FeatureMark from "@ogw_front/components/Feature/Mark.vue";
 import type { ModelTabItem } from "@ogw_front/composables/model_tabs";
 import type { TabName } from "@ogw_front/types/ui";
 
 interface Props {
   tabs: ModelTabItem[];
+  // What is behind the tabs. The one of a tab ends with its name, such as "dataStyle.visibility.type"
+  features?: FeatureId[];
 }
-const { tabs } = defineProps<Props>();
+const { tabs, features = [] } = defineProps<Props>();
 const activeTab = defineModel<TabName>({ required: true });
+
+// The tab carries their dot and their highlight
+function featuresOf(tab: TabName): FeatureId[] {
+  return features.filter((feature) => feature.endsWith(`.${tab}`));
+}
 </script>
 
 <template>
@@ -28,6 +37,7 @@ const activeTab = defineModel<TabName>({ required: true });
           class="text-caption text-none"
         >
           {{ tab.label }}
+          <FeatureMark v-for="feature in featuresOf(tab.value)" :key="feature" :target="feature" />
         </v-btn>
       </v-btn-toggle>
     </v-col>

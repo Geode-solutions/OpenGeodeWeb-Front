@@ -74,6 +74,7 @@ const polyhedronAttribute = useBatchAttributeStyle(viewerId, () => dataId, {
 
 <template>
   <ViewerOptionsColoringTypeSelector
+    feature="dataStyle.coloring"
     :data-id="dataId"
     v-model:coloring_style_key="coloringStyleKey"
     v-model:color="color"
