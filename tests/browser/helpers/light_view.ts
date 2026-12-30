@@ -9,6 +9,8 @@ import { waitForActionSettled } from "./wait_for_action_settled";
 
 // Tests whose end screenshot of the remote view gets a light view twin
 const LIGHT_TAG = "@light";
+// The default of the browser mode, one second, is too short on a loaded machine
+const OPACITY_TIMEOUT = 10_000;
 
 function remoteImage(window: Page): Locator {
   // The image vtk.js puts next to its canvas; the viewer UI has images of its own
@@ -41,10 +43,13 @@ async function showRemoteView(window: Page): Promise<void> {
     delete image.dataset.remoteTransition;
   });
   await expect
-    .poll(async () => {
-      const opacity = await remoteImageOpacity(window);
-      return opacity;
-    })
+    .poll(
+      async () => {
+        const opacity = await remoteImageOpacity(window);
+        return opacity;
+      },
+      { timeout: OPACITY_TIMEOUT },
+    )
     .toBe("1");
 }
 

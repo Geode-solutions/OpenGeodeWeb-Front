@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 import {
   MAX_PERCENTAGE,
   clickColorPickerCanvas,
@@ -32,6 +32,9 @@ async function setColoringStyle(
   await listItem.click();
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
+  await expect(
+    container.getByTestId("coloringStyleSelector").first().locator(".v-select__selection-text"),
+  ).toHaveText(coloringStyle);
 }
 
 async function setColor(
@@ -71,6 +74,7 @@ async function setOpacity(window: Page, menuTestId: string, percent: number): Pr
   });
   await moveMouseOutOfTheWay(window);
   await waitForActionSettled(window);
+  await expect(menu.getByTestId("colorInput").filter({ visible: true })).toHaveValue(/, 0\.\d+$/u);
 }
 
 const COLOR_CANVAS_OFFSET = 5;

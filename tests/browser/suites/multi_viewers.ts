@@ -8,6 +8,7 @@ import {
   toggleEverySync,
   toggleSyncBridge,
 } from "#browser_helpers/viewers";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 // Third party imports
@@ -32,6 +33,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load", async ({ window }) => {
     await loadTestDatas(window, [brepFilename]);
+    await setContrastedBackground(window);
     await resetCamera(window);
     await expect(getViewerViews(window)).toHaveCount(1);
   });

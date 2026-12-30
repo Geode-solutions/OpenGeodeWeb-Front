@@ -40,6 +40,7 @@ import {
 import { applyAttribute } from "#browser_helpers/data/helpers/attribute";
 import { hideObjectInTree } from "#browser_helpers/object_trees/common";
 import { rotateCamera } from "#browser_helpers/camera_interaction";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
 import { LIGHT_TAG } from "#browser_helpers/light_view";
@@ -58,6 +59,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load brep and open model components", async ({ window }) => {
     await loadTestDatas(window, [brepFilename]);
+    await setContrastedBackground(window);
     await expandMainObjectTree(window);
     await openModelComponentsTree(window, brepGeodeObjectType, defaultDataName);
     await hideObjectInTree(window, "Blocks", undefined, getModelComponentsObjectTree(window));
@@ -141,6 +143,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await applyAttribute(window, componentOptions, {
       attributeType: polygonAttributeType,
       attributeName: polygonAttributeName,
+      colorMap: "roma",
     });
     await moveMouseOutOfTheWay(window);
   });

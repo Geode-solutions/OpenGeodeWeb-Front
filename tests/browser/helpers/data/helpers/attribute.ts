@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 import {
   ensureFeatureVisible,
   ensureMenuOpen,
@@ -8,6 +8,16 @@ import { getMenuContainer, resetMenuScroll } from "./attribute_menu";
 import type { ViewerObjectType } from "@geode/opengeodeweb-microservice/data_types";
 import { setFeatureColorMap } from "./attribute_colors";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
+
+// A string would also match the longer names: test_vertex2 for test_vertex
+function exactText(text: string): RegExp {
+  return new RegExp(String.raw`^\s*${text}\s*$`, "u");
+}
+
+// The selects show the value of the style store, which changes once the viewer has applied it
+async function expectSelected(select: Locator, value: string): Promise<void> {
+  await expect(select.locator(".v-select__selection-text")).toHaveText(value);
+}
 
 async function setFeatureItem(
   window: Page,
@@ -24,10 +34,11 @@ async function setFeatureItem(
   await window
     .locator(".v-overlay-container")
     .locator(".v-list-item")
-    .filter({ hasText: itemText, visible: true })
+    .filter({ hasText: exactText(itemText), visible: true })
     .first()
     .click();
   await waitForActionSettled(window);
+  await expectSelected(itemSelector, itemText);
   await resetMenuScroll(window, 0);
   await moveMouseOutOfTheWay(window);
 }
@@ -52,7 +63,8 @@ async function applyAttribute(
   }
 
   const container = getMenuContainer(window, menuTestId);
-  await container.getByTestId("coloringStyleSelector").first().click();
+  const coloringStyleSelector = container.getByTestId("coloringStyleSelector").first();
+  await coloringStyleSelector.click();
   await waitForActionSettled(window);
 
   await window
@@ -62,6 +74,7 @@ async function applyAttribute(
     .first()
     .click();
   await waitForActionSettled(window);
+  await expectSelected(coloringStyleSelector, attributeType);
 
   const attributeSelector = container.getByTestId("attributeSelector").first();
   await attributeSelector.waitFor({ state: "visible" });
@@ -71,10 +84,11 @@ async function applyAttribute(
   await window
     .locator(".v-overlay-container")
     .locator(".v-list-item")
-    .filter({ hasText: attributeName, visible: true })
+    .filter({ hasText: exactText(attributeName), visible: true })
     .first()
     .click();
   await waitForActionSettled(window);
+  await expectSelected(attributeSelector, attributeName);
 
   if (item !== undefined) {
     await setFeatureItem(window, menuTestId, item);
@@ -141,6 +155,7 @@ async function setFeatureTimeStep(
     await sliderThumb.press("ArrowRight");
   }
   await waitForActionSettled(window);
+  await expect(sliderThumb).toHaveAttribute("aria-valuenow", String(timeStep));
   // Keyboard focus keeps the thumb label visible: release it before the screenshot
   await sliderThumb.blur();
   await resetMenuScroll(window, 0);

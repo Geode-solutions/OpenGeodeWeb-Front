@@ -122,6 +122,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
       attributeType: edgeAttributeType,
       attributeName: edgeAttributeName,
       item: 0,
+      colorMap: "roma",
     });
     await moveMouseOutOfTheWay(window);
   });

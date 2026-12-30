@@ -1,26 +1,17 @@
 import {
-  SLIDER_PINK,
-  clickColorPickerCanvas,
-  clickColorPickerSlider,
-} from "#browser_helpers/data/helpers/color_picker";
-import {
   edgeAttributeType,
   edgesFeatureName,
   meshViewerObjectType,
   vertexAttributeType,
 } from "#browser_helpers/constants";
 import {
-  ensureMenuOpen,
-  moveMouseOutOfTheWay,
-  openStyleMenu,
-} from "#browser_helpers/viewer_interaction";
-import {
   setFeatureAttribute,
   setFeatureColorMap,
   setFeatureItem,
+  setFeatureNoDataColor,
 } from "#browser_helpers/data/helpers/attribute";
 import type { Page } from "@playwright/test";
-import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
+import { openStyleMenu } from "#browser_helpers/viewer_interaction";
 
 interface AttributeOptions {
   item?: number;
@@ -76,21 +67,7 @@ async function openMeshEdgesMenu(window: Page): Promise<void> {
 
 async function setMeshEdgesNoDataColor(window: Page): Promise<void> {
   const menuTestId = `${meshViewerObjectType}${edgesFeatureName}Menu`;
-  await ensureMenuOpen(window, menuTestId);
-  const noDataColorBtn = window.getByTestId("noDataColorBtn").first();
-  await noDataColorBtn.waitFor({ state: "visible" });
-  await noDataColorBtn.click();
-  await waitForActionSettled(window);
-  await window
-    .getByTestId("colorPicker")
-    .filter({ visible: true })
-    .first()
-    .waitFor({ state: "visible" });
-  await clickColorPickerSlider(window, SLIDER_PINK);
-  await clickColorPickerCanvas(window);
-  await noDataColorBtn.click();
-  await moveMouseOutOfTheWay(window);
-  await waitForActionSettled(window);
+  await setFeatureNoDataColor(window, menuTestId);
 }
 
 export {

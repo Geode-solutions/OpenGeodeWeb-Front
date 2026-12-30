@@ -29,6 +29,7 @@ import {
   setModelTimeStep,
 } from "#browser_helpers/data/index";
 import { hideObjectInTree } from "#browser_helpers/object_trees/common";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 import { setFeatureTimeStep } from "#browser_helpers/data/helpers/attribute";
 
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
@@ -53,6 +54,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load", async ({ window }) => {
     await loadTestDatas(window, [inputFilename]);
+    await setContrastedBackground(window);
     await expandMainObjectTree(window);
   });
 
