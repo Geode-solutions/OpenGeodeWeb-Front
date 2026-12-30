@@ -1,4 +1,5 @@
 // Node imports
+import { ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -37,9 +38,9 @@ vi.mock(
 const SUCCESS = 200;
 const SERVER_ERROR = 500;
 const BAD_GATEWAY = 502;
-// The route only waits for it to be ready
+// Never started: the route only waits for it to be ready
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-const READY_CHILD = {} as NamedChildProcess;
+const READY_CHILD = new ChildProcess() as NamedChildProcess;
 const LICENSE_ENV = { GEODE_LICENSE_DATA: LICENSE };
 
 // The environment and the arguments of each launch
