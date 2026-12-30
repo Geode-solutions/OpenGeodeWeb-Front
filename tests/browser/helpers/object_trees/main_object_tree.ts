@@ -14,6 +14,7 @@ import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 // On the Windows desktop build the tree row sometimes receives a stray mouseleave while the (slow) highlight render runs, which drops both the tooltip and the highlight before the screenshot.
 // The cursor is never moved by the test in between, so re-hovering restores the intended state.
 const HIGHLIGHT_HOVER_ATTEMPTS = 3;
+const HIGHLIGHT_TOOLTIP_TIMEOUT_MS = 5000;
 
 function getMainObjectTree(window: Page): Locator {
   return window.getByTestId("mainObjectTree");
@@ -56,8 +57,11 @@ async function highlightData(
   for (let attempt = 1; attempt <= HIGHLIGHT_HOVER_ATTEMPTS; attempt += 1) {
     // oxlint-disable-next-line no-await-in-loop
     await label.hover();
+    // The hover may also be lost before the tooltip opens: hover again rather than wait for it any longer
     // oxlint-disable-next-line no-await-in-loop
-    await tooltipIdValue.waitFor({ state: "visible" });
+    await tooltipIdValue
+      .waitFor({ state: "visible", timeout: HIGHLIGHT_TOOLTIP_TIMEOUT_MS })
+      .catch(() => undefined);
     // oxlint-disable-next-line no-await-in-loop
     await waitForActionSettled(window);
     // oxlint-disable-next-line no-await-in-loop
