@@ -1,5 +1,5 @@
 // Third party imports
-import type { Locator, Page } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 
 // Local imports
 import { waitForActionSettled } from "./wait_for_action_settled";
@@ -100,6 +100,17 @@ async function setInfoCardVisibility(window: Page, visibility: boolean): Promise
   await waitForActionSettled(window);
 }
 
+// The info card names the object the context menu is opened on, and its type
+async function expectInfoCard(
+  window: Page,
+  objectName: string,
+  geodeObjectType: string,
+): Promise<void> {
+  const infoCard = window.getByTestId("infoCard");
+  await expect(infoCard).toContainText(objectName);
+  await expect(infoCard).toContainText(geodeObjectType);
+}
+
 const SCALAR_BAR_X_RATIO = 0.25;
 const SCALAR_BAR_Y_RATIO = 0.9;
 
@@ -129,6 +140,7 @@ async function viewerQuickColormap(window: Page, x?: number, y?: number): Promis
 export {
   dragContextMenu,
   dragElement,
+  expectInfoCard,
   getHybridViewerCanvas,
   getHybridViewerCanvasBoundingBox,
   getQuickColormapPicker,

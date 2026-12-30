@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 import {
   clickCollapseOrExpandAll,
   collapseGeodeObjectTypeInTree,
@@ -103,8 +103,11 @@ async function toggleModelTreeRow(
     .getByTestId("visibleObjectEyeButton")
     .or(row.getByTestId("hiddenObjectEyeButton"))
     .first();
+  const wasVisible = await row.getByTestId("visibleObjectEyeButton").first().isVisible();
   await btn.click();
   await waitForActionSettled(window);
+  const toggledTestId = wasVisible ? "hiddenObjectEyeButton" : "visibleObjectEyeButton";
+  await expect(row.getByTestId(toggledTestId).first()).toBeVisible();
 }
 
 async function openModelComponentContextMenu(
