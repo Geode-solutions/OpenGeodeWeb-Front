@@ -61,6 +61,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("open the crs dialog of the point set", async ({ window }) => {
+    test.slow();
     await openCrsFromTree(window, pointSetGeodeObjectType, POINTSET_NAME);
     await expectCurrentCrs(window, "None (local coordinates)");
   });

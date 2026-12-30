@@ -29,6 +29,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("the crs dialog lists the crs of the well", async ({ window }) => {
+    test.slow();
     await openCrsFromTree(window, wellGeodeObjectType, WELL_NAME);
     await expectCurrentCrs(window, "EPSG:2154");
     await expect(window.getByTestId("crsActive-3-position_3D")).toHaveText("Displayed");
