@@ -3,14 +3,12 @@ import {
   type GlobeLabel,
   cameraElevation,
   globeLabels,
-  northPoint,
   orientationReadout,
   strataRings,
 } from "@ogw_front/utils/orientation_globe";
 import { cameraViewBasis, toCameraPose } from "@ogw_front/utils/orientation_gizmo";
 import type { CssColor } from "@ogw_front/types/ui";
 import type { Opacity } from "@geode/opengeodeweb-viewer/schema_types";
-import { VIEWER_ORIENTATION_COLORS } from "@geode/style";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { compassHeading } from "@ogw_front/utils/orientation_compass";
 import { strataPixels } from "@ogw_front/utils/orientation_strata";
@@ -23,8 +21,8 @@ interface Props {
 const { viewerId } = defineProps<Props>();
 
 // Orientation globe: a sphere crossed by horizontal strata (the "round shape & lines" of the Geode
-// Solutions brand, and the geometry of its mark), the world axes from its center and the north as the
-// Brand orange dot. The strata stay horizontal in the world, so up and the tilt read at a glance.
+// Solutions brand, and the geometry of its mark) and the world axes from its center. The strata stay
+// Horizontal in the world, so up and the tilt read at a glance.
 // A click on an axis label looks from that axis; a click on the globe itself does nothing.
 
 const SIZE = 112;
@@ -86,12 +84,6 @@ const labels = computed(() => {
     return [];
   }
   return globeLabels(basis.value, RADIUS);
-});
-const north = computed(() => {
-  if (!basis.value) {
-    return undefined;
-  }
-  return northPoint(basis.value, RADIUS);
 });
 
 // The last readable heading is kept while the camera is rolled until no heading can be read
@@ -211,14 +203,6 @@ onBeforeUnmount(() => {
           :opacity="opacity(label.depth)"
         />
         <circle class="center" r="2" />
-        <circle
-          v-if="north"
-          class="north"
-          :class="{ away: north.depth < 0 }"
-          :cx="north.x"
-          :cy="north.y"
-          :r="north.depth < 0 ? 2.6 : 3.6"
-        />
         <text
           v-for="label in labels"
           :key="`label-${label.key}`"
@@ -325,18 +309,6 @@ svg {
 .center {
   fill: rgb(var(--globe-ink));
   pointer-events: none;
-}
-
-.north {
-  fill: v-bind("VIEWER_ORIENTATION_COLORS.north");
-  stroke: #e8eef0;
-  stroke-width: 1.5px;
-  pointer-events: none;
-}
-
-.north.away {
-  fill-opacity: 0.5;
-  stroke-width: 0;
 }
 
 .axis-label {
