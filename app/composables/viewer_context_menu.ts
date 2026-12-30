@@ -7,6 +7,7 @@ import { BASEMAP_GROUP_ID } from "@ogw_front/utils/basemap_tree";
 import type { BlockIdResult } from "@ogw_front/composables/use_overlapping_picker";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { FeatureId } from "@ogw_front/types/features";
 import type { ModelComponentMenuType } from "@ogw_front/stores/menu_helpers/types";
 import type { Pixels } from "@ogw_front/types/ui";
 import { isModel } from "@ogw_front/utils/viewer_object_type";
@@ -20,7 +21,10 @@ interface ViewerUIExposed {
 interface MenuTarget {
   id: TreeNodeId;
   meta_data: MenuMetaData;
+  feature?: FeatureId;
 }
+
+type MenuPosition = Pick<MouseEvent, "clientX" | "clientY">;
 
 const SCENE_MENU_TARGET: MenuTarget = {
   id: "scene",
@@ -122,7 +126,7 @@ export function useViewerContextMenu(
   const { width: containerWidth, height: containerHeight } = useElementSize(container);
 
   // An entry without menu items opens no menu, and closes the one open
-  function openMenuAt(event: MouseEvent, element: HTMLElement, target: MenuTarget): void {
+  function openMenuAt(position: MenuPosition, element: HTMLElement, target: MenuTarget): void {
     const { viewer_object_type, geode_object_type } = target.meta_data;
     if (getMenuItems(viewer_object_type, geode_object_type).length === 0) {
       menuStore.closeMenu();
@@ -132,15 +136,33 @@ export function useViewerContextMenu(
     menuStore.openMenu({
       viewer_id: viewerId,
       id: target.id,
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
+      x: position.clientX - rect.left,
+      y: position.clientY - rect.top,
       width: containerWidth.value,
       height: containerHeight.value,
       top: rect.top,
       left: rect.left,
       meta_data: target.meta_data,
+      feature: target.feature,
     });
   }
+
+  // In the middle of the viewer, once it has its size
+  watch(
+    () => [menuStore.scene_menu_request, container.value, containerWidth.value] as const,
+    ([request, element, width]) => {
+      if (request?.viewer_id !== viewerId || !element || width === 0) {
+        return;
+      }
+      menuStore.scene_menu_request = undefined;
+      const { left, top, height } = element.getBoundingClientRect();
+      openMenuAt({ clientX: left + width / 2, clientY: top + height / 2 }, element, {
+        ...SCENE_MENU_TARGET,
+        feature: request.feature,
+      });
+    },
+    { immediate: true },
+  );
 
   async function openTreeMenu(payload: TreeMenuPayload): Promise<void> {
     const element = container.value;

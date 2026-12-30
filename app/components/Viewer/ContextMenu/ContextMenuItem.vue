@@ -158,6 +158,16 @@ const optionsClass = computed<string>(() => {
 function toggleOptions(): void {
   menuStore.toggleItemOptions(index);
 }
+
+watch(
+  () => menuStore.current_feature,
+  (feature) => {
+    if (feature !== undefined && settings.value?.includes(feature) && !is_active.value) {
+      toggleOptions();
+    }
+  },
+  { immediate: true },
+);
 </script>
 <template>
   <v-sheet class="menu-item-container transition-swing" color="transparent">
