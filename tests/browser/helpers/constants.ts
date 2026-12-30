@@ -46,6 +46,13 @@ const brepGeodeObjectType = "BRep";
 const structuralModelGeodeObjectType = "StructuralModel";
 const wellGeodeObjectType = "Well";
 
+// Far from white, from each other and from the contrasted background, even on the faces in the shade: the screenshot
+// Comparison ignores small color differences
+const FILL_COLOR = "255, 0, 0";
+const POINTS_COLOR = "255, 220, 0";
+const EDGES_COLOR = "40, 110, 255";
+const POLYGONS_COLOR = "0, 170, 70";
+
 // Default Data Name
 const defaultDataName = "test";
 
@@ -64,8 +71,12 @@ const polyhedronAttributeType = "Polyhedron attribute";
 const cellAttributeType = "Cell attribute";
 
 export {
+  EDGES_COLOR,
+  FILL_COLOR,
   PAGE_HEIGHT,
   PAGE_WIDTH,
+  POINTS_COLOR,
+  POLYGONS_COLOR,
   WAIT_TIMES,
   afterActionWait,
   halfSecondWait,

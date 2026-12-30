@@ -1,14 +1,4 @@
 import {
-  SLIDER_PINK,
-  clickColorPickerCanvas,
-  clickColorPickerSlider,
-} from "#browser_helpers/data/helpers/color_picker";
-import {
-  ensureMenuOpen,
-  moveMouseOutOfTheWay,
-  openStyleMenu,
-} from "#browser_helpers/viewer_interaction";
-import {
   meshViewerObjectType,
   polygonAttributeType,
   polygonsFeatureName,
@@ -18,10 +8,11 @@ import {
   setFeatureAttribute,
   setFeatureColorMap,
   setFeatureItem,
+  setFeatureNoDataColor,
   setFeatureTimeStep,
 } from "#browser_helpers/data/helpers/attribute";
 import type { Page } from "@playwright/test";
-import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
+import { openStyleMenu } from "#browser_helpers/viewer_interaction";
 
 interface AttributeOptions {
   item?: number;
@@ -82,21 +73,7 @@ async function openMeshPolygonsMenu(window: Page): Promise<void> {
 
 async function setMeshPolygonsNoDataColor(window: Page): Promise<void> {
   const menuTestId = `${meshViewerObjectType}${polygonsFeatureName}Menu`;
-  await ensureMenuOpen(window, menuTestId);
-  const noDataColorBtn = window.getByTestId("noDataColorBtn").first();
-  await noDataColorBtn.waitFor({ state: "visible" });
-  await noDataColorBtn.click();
-  await waitForActionSettled(window);
-  await window
-    .getByTestId("colorPicker")
-    .filter({ visible: true })
-    .first()
-    .waitFor({ state: "visible" });
-  await clickColorPickerSlider(window, SLIDER_PINK);
-  await clickColorPickerCanvas(window);
-  await noDataColorBtn.click();
-  await moveMouseOutOfTheWay(window);
-  await waitForActionSettled(window);
+  await setFeatureNoDataColor(window, menuTestId);
 }
 
 export {

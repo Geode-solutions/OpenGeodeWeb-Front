@@ -26,6 +26,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("only the crs fitting the coordinates are offered", async ({ window }) => {
+    test.slow();
     await openCrsFromTree(window, pointSetGeodeObjectType, NZTM_NAME);
     await waitForCrsList(window);
     await expect(window.getByTestId("crsShowAll")).toBeVisible();

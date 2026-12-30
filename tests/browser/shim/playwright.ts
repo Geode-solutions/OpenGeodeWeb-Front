@@ -747,12 +747,34 @@ function locatorMatchers(locator: Locator, negated: boolean): Record<string, Loc
         timeout,
       );
     },
-    toHaveValue: async (value: string, { timeout }: TimeoutOptions = {}): Promise<void> => {
+    toHaveValue: async (
+      value: string | RegExp,
+      { timeout }: TimeoutOptions = {},
+    ): Promise<void> => {
       await assert(
-        `toHaveValue(${value})`,
+        `toHaveValue(${String(value)})`,
         () => {
           const element = single();
-          return element instanceof HTMLInputElement && element.value === value;
+          return (
+            element instanceof HTMLInputElement &&
+            matchesText(element.value, value, typeof value === "string")
+          );
+        },
+        timeout,
+      );
+    },
+    toHaveCSS: async (
+      name: string,
+      value: string,
+      { timeout }: TimeoutOptions = {},
+    ): Promise<void> => {
+      await assert(
+        `toHaveCSS(${name}, ${value})`,
+        () => {
+          const element = single();
+          return (
+            element !== undefined && getComputedStyle(element).getPropertyValue(name) === value
+          );
         },
         timeout,
       );

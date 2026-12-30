@@ -4,6 +4,12 @@
 
 // Local imports
 import {
+  EDGES_COLOR,
+  FILL_COLOR,
+  POINTS_COLOR,
+  rgd3dGeodeObjectType,
+} from "#browser_helpers/constants";
+import {
   expandMainObjectTree,
   highlightData,
 } from "#browser_helpers/object_trees/main_object_tree";
@@ -15,21 +21,21 @@ import {
 import {
   openMeshCellsMenu,
   setMeshCellsCellAttribute,
-  setMeshCellsColor,
+  setMeshCellsColorInput,
   setMeshCellsColorMap,
   setMeshCellsItem,
   setMeshCellsNoDataColor,
   setMeshCellsOpacity,
   setMeshCellsVertexAttribute,
   setMeshCellsVisibility,
-  setMeshEdgesColor,
+  setMeshEdgesColorInput,
   setMeshEdgesVisibility,
   setMeshEdgesWidth,
-  setMeshPointsColor,
+  setMeshPointsColorInput,
   setMeshPointsSize,
   setMeshPointsVisibility,
 } from "#browser_helpers/data/index";
-import { rgd3dGeodeObjectType } from "#browser_helpers/constants";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 
 import { LIGHT_TAG } from "#browser_helpers/light_view";
 
@@ -41,7 +47,7 @@ const cellAttributeName = "test_cell";
 const vertexAttributeName = "test_vertex";
 const vertexAttributeName2 = "test_vertex2";
 const colorMapName = "vikO";
-const cellsOpacity = 50;
+const cellsOpacity = 15;
 const pointsSize = 15;
 const edgesWidth = 5;
 
@@ -51,6 +57,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load", async ({ window }) => {
     await loadTestDatas(window, [inputFilename]);
+    await setContrastedBackground(window);
     await expandMainObjectTree(window);
   });
 
@@ -124,15 +131,15 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("cells color", { tag: LIGHT_TAG }, async ({ window }) => {
-    await setMeshCellsColor(window);
+    await setMeshCellsColorInput(window, FILL_COLOR);
   });
 
   test("points color", { tag: LIGHT_TAG }, async ({ window }) => {
-    await setMeshPointsColor(window);
+    await setMeshPointsColorInput(window, POINTS_COLOR);
   });
 
   test("edges color", { tag: LIGHT_TAG }, async ({ window }) => {
-    await setMeshEdgesColor(window);
+    await setMeshEdgesColorInput(window, EDGES_COLOR);
   });
 
   test("cells opacity", { tag: LIGHT_TAG }, async ({ window }) => {

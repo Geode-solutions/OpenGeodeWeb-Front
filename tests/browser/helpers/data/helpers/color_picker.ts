@@ -4,7 +4,6 @@ import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
 const MAX_PERCENTAGE = 100;
 const SLIDER_BLUE = 0.7;
-const SLIDER_PINK = 0.85;
 
 async function clickColorPickerCanvas(
   window: Page,
@@ -50,10 +49,11 @@ async function setColorInputText(
   await waitForActionSettled(window);
 }
 
+// Returns the pasted text
 async function pasteColorInputText(
   window: Page,
   container: Page | Locator = window,
-): Promise<void> {
+): Promise<string> {
   const textToPaste = await window.evaluate(async () => {
     const clipboardText = await navigator.clipboard.readText();
     return clipboardText;
@@ -68,18 +68,27 @@ async function pasteColorInputText(
     );
   }, textToPaste);
   await waitForActionSettled(window);
+  return textToPaste;
+}
+
+// Browser-side state kept from standInEyeDropper to clickEyeDropperBtn
+declare global {
+  var e2ePickScreenPixel: (() => void) | undefined;
 }
 
 // The native eye dropper waits for a click on a pixel of the screen, which a test cannot give it: a stand-in
-// Returns the given "#rrggbb" color instead. It also gives the API to the browsers that lack it (Playwright
-// Chromium headless shell): the color pickers mounted afterwards show their eye dropper button
+// Returns the given "#rrggbb" color instead, once clickEyeDropperBtn picks. It also gives the API to the browsers that
+// Lack it (Playwright Chromium headless shell): the color pickers mounted afterwards show their eye dropper button
 async function standInEyeDropper(window: Page, sRGBHex: string): Promise<void> {
   await window.evaluate((pickedColor) => {
     class EyeDropperStandIn {
       private readonly result = { sRGBHex: pickedColor ?? "" };
 
       public async open(): Promise<{ sRGBHex: string }> {
-        await Promise.resolve();
+        // oxlint-disable-next-line promise/avoid-new
+        await new Promise<void>((resolve) => {
+          globalThis.e2ePickScreenPixel = resolve;
+        });
         return this.result;
       }
     }
@@ -94,6 +103,12 @@ async function standInEyeDropper(window: Page, sRGBHex: string): Promise<void> {
 async function clickEyeDropperBtn(window: Page, container: Page | Locator = window): Promise<void> {
   await container.getByTestId("eyeDropperBtn").click();
   await moveMouseOutOfTheWay(window);
+  // Releasing the mouse on the color picker applies its current color again: as with a real pick, the picked color comes
+  // Once this is done, or the two requests may end in the wrong order
+  await waitForActionSettled(window);
+  await window.evaluate(() => {
+    globalThis.e2ePickScreenPixel?.();
+  });
   await waitForActionSettled(window);
 }
 
@@ -107,5 +122,4 @@ export {
   standInEyeDropper,
   MAX_PERCENTAGE,
   SLIDER_BLUE,
-  SLIDER_PINK,
 };

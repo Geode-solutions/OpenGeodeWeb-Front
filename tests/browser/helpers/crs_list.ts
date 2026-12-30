@@ -4,8 +4,9 @@ import { type Page, expect } from "@playwright/test";
 // Local imports
 import { waitForActionSettled } from "./wait_for_action_settled";
 
-// The first check of the fitting crs reads the PROJ database: several seconds, up to 25 on a Windows runner
-const CRS_LIST_TIMEOUT_MS = 60_000;
+// The first check of the fitting crs reads the PROJ database: several seconds, up to 80 on a busy
+// Windows runner. A test that opens the first crs dialog of the app calls test.slow()
+const CRS_LIST_TIMEOUT_MS = 150_000;
 
 // The selector table, once its crs list is loaded
 async function waitForCrsList(window: Page): Promise<void> {

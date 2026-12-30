@@ -16,6 +16,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("a starred crs becomes a favorite chip", async ({ window }) => {
+    test.slow();
     await openCrsFromTree(window, pointSetGeodeObjectType, POINTSET_NAME);
     await toggleFavoriteCrs(window, UTM_31N);
     await expectCrsChip(window, "crsFavoriteChip", "EPSG:32631");

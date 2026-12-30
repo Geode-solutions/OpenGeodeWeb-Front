@@ -2,6 +2,13 @@
 
 // Third party imports
 import {
+  EDGES_COLOR,
+  FILL_COLOR,
+  POINTS_COLOR,
+  defaultDataName,
+  polygonalSurfaceGeodeObjectType,
+} from "#browser_helpers/constants";
+import {
   closeAllMenus,
   closeFeedbackSnackbar,
   moveMouseOutOfTheWay,
@@ -12,7 +19,6 @@ import {
   highlightData,
   openObjectsTree,
 } from "#browser_helpers/object_trees/main_object_tree";
-import { defaultDataName, polygonalSurfaceGeodeObjectType } from "#browser_helpers/constants";
 import {
   expectInfoCard,
   setInfoCardVisibility,
@@ -21,15 +27,15 @@ import {
 } from "#browser_helpers/viewer_interaction";
 import {
   openMeshPolygonsMenu,
-  setMeshEdgesColor,
+  setMeshEdgesColorInput,
   setMeshEdgesVertexAttribute,
   setMeshEdgesVisibility,
   setMeshEdgesWidth,
-  setMeshPointsColor,
+  setMeshPointsColorInput,
   setMeshPointsSize,
   setMeshPointsVertexAttribute,
   setMeshPointsVisibility,
-  setMeshPolygonsColor,
+  setMeshPolygonsColorInput,
   setMeshPolygonsColorMap,
   setMeshPolygonsItem,
   setMeshPolygonsNoDataColor,
@@ -39,6 +45,7 @@ import {
   setMeshPolygonsVertexAttribute,
   setMeshPolygonsVisibility,
 } from "#browser_helpers/data/index";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 import { setQuickColorMap } from "#browser_helpers/data/helpers/attribute";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
@@ -52,7 +59,7 @@ const polygonAttributeName = "test_polygon";
 const vertexAttributeName = "test_vertex";
 const vertexAttributeName2 = "test_vertex2";
 const colorMapName = "vikO";
-const polygonsOpacity = 50;
+const polygonsOpacity = 15;
 const pointsSize = 15;
 const edgesWidth = 5;
 
@@ -62,6 +69,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load", async ({ window }) => {
     await loadTestDatas(window, [inputFilename]);
+    await setContrastedBackground(window);
     await expandMainObjectTree(window);
   });
 
@@ -164,15 +172,15 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("polygons color", { tag: LIGHT_TAG }, async ({ window }) => {
-    await setMeshPolygonsColor(window);
+    await setMeshPolygonsColorInput(window, FILL_COLOR);
   });
 
   test("points color", { tag: LIGHT_TAG }, async ({ window }) => {
-    await setMeshPointsColor(window);
+    await setMeshPointsColorInput(window, POINTS_COLOR);
   });
 
   test("edges color", { tag: LIGHT_TAG }, async ({ window }) => {
-    await setMeshEdgesColor(window);
+    await setMeshEdgesColorInput(window, EDGES_COLOR);
   });
 
   test("polygons opacity", { tag: LIGHT_TAG }, async ({ window }) => {

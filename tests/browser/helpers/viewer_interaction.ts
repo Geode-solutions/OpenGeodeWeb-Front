@@ -27,6 +27,7 @@ export {
   ensureFeatureVisible,
   ensureMenuOpen,
   openStyleMenu,
+  remountMenuOptions,
   resetMenuScroll,
   setCellsVisibility,
   setEdgesVisibility,

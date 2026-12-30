@@ -20,6 +20,7 @@ import { expandGeodeObjectTypeInTree } from "#browser_helpers/object_trees/commo
 import { getTreeRows } from "#browser_helpers/object_trees/tree_rows";
 import { moveMouseOutOfTheWay } from "#browser_helpers/app_interaction";
 import { resetCamera } from "#browser_helpers/camera_interaction";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 
 import { LIGHT_TAG } from "#browser_helpers/light_view";
 
@@ -38,6 +39,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load structural model", async ({ window }) => {
     await loadTestDatas(window, [structuralModelFilename]);
+    await setContrastedBackground(window);
     await resetCamera(window);
   });
 
