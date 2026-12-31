@@ -1,9 +1,10 @@
 // Third party imports
-import { type Mock, type MockInstance, expect, vi } from "vitest";
+import { type MockInstance, expect, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 
 // Local imports
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
+import type { CRS_MOCKS } from "@ogw_tests/unit/helpers/crs_dialog_mocks";
 import CrsDialog from "@ogw_front/components/CrsDialog.vue";
 import { LAMBERT } from "@ogw_tests/unit/helpers/crs";
 import { click } from "@ogw_tests/unit/helpers/dom";
@@ -37,7 +38,6 @@ const RESPONSES: Record<string, unknown> = {
 };
 
 type BackStore = ReturnType<typeof useBackStore>;
-type CrsMock = Mock<(...args: unknown[]) => Promise<void>>;
 
 function scopeValue(): string | undefined {
   return document.body.querySelector<HTMLInputElement>('[data-testid="crsScope"] input:checked')
@@ -61,7 +61,7 @@ function answerRequests(responses: Record<string, unknown>): MockInstance<BackSt
 
 // The active crs is UTM (so Convert is offered); assign answers with the given response
 function stubRequests(
-  crsMocks: { followProject: CrsMock; changeProjectCrs: CrsMock },
+  crsMocks: typeof CRS_MOCKS,
   assignResponse: unknown,
 ): MockInstance<BackStore["request"]> {
   const request = answerRequests({
@@ -70,7 +70,7 @@ function stubRequests(
     "opengeodeweb_back/crs/assign_geographic": assignResponse,
   });
   crsMocks.followProject.mockReset().mockResolvedValue(undefined);
-  crsMocks.changeProjectCrs.mockReset().mockResolvedValue(undefined);
+  crsMocks.changeProjectCrs.mockReset().mockResolvedValue(true);
   return request;
 }
 

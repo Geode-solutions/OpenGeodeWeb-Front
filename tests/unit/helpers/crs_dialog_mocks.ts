@@ -35,7 +35,7 @@ const CRS_LIST_STUB = {
 
 // The useCrs mocks, checked by the tests
 const convertCrs = vi.fn<(...args: unknown[]) => Promise<void>>();
-const changeProjectCrs = vi.fn<(...args: unknown[]) => Promise<void>>();
+const changeProjectCrs = vi.fn<(...args: unknown[]) => Promise<boolean>>();
 const followProject = vi.fn<(...args: unknown[]) => Promise<void>>();
 const CRS_MOCKS = { followProject, changeProjectCrs };
 

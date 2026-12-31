@@ -97,10 +97,30 @@ describe("crs store chosen area", () => {
     expect(crsStore.projectCrs).toStrictEqual(LAMBERT);
   });
 
-  test("an app without the basemap option only takes the crs of the project", () => {
+  test("an app without the basemap option forgets the area with its automatic crs", () => {
     setBasemapOption(false);
+    setDataItems([{ data_id: "local", created_at: "1" }]);
     const crsStore = useCrsStore();
     crsStore.importStores({ projectCrs: UTM, chosenArea: chosenArea() });
+
+    expect(crsStore.chosenArea).toBeUndefined();
+    expect(crsStore.projectCrs).toBeUndefined();
+  });
+
+  test("an app without the basemap option keeps the crs its data are in", () => {
+    setBasemapOption(false);
+    setDataItems([{ data_id: "a", created_at: "1", crs: UTM }]);
+    const crsStore = useCrsStore();
+    crsStore.importStores({ projectCrs: UTM, chosenArea: chosenArea() });
+
+    expect(crsStore.chosenArea).toBeUndefined();
+    expect(crsStore.projectCrs).toStrictEqual(UTM);
+  });
+
+  test("an app without the basemap option keeps the crs picked by the user", () => {
+    setBasemapOption(false);
+    const crsStore = useCrsStore();
+    crsStore.importStores({ projectCrs: UTM, chosenArea: chosenArea(false) });
 
     expect(crsStore.chosenArea).toBeUndefined();
     expect(crsStore.projectCrs).toStrictEqual(UTM);

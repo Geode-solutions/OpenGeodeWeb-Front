@@ -1,4 +1,4 @@
-import { type ChosenArea, useChosenAreaState } from "./crs_helpers/chosen_area.js";
+import { type ChosenArea, restoredArea, useChosenAreaState } from "./crs_helpers/chosen_area.js";
 import { type CrsItem, useDataStore } from "@ogw_front/stores/data";
 import type { Migrations, SnapshotVersion } from "@ogw_front/utils/project_file/types";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
@@ -46,11 +46,12 @@ export const useCrsStore = defineStore("crs", () => {
     };
   }
 
-  // Called once the project data is imported. Without the basemap, the area has no use
+  // Called once the project data is imported
   function importStores(snapshot: CrsSnapshot): void {
-    chosenArea.value = readBasemapOption(appConfig) ? snapshot.chosenArea : undefined;
-    resetOrigins(chosenArea.value);
-    projectCrs.value = snapshot.projectCrs;
+    const state = restoredArea(snapshot, readBasemapOption(appConfig), crsItems.value);
+    chosenArea.value = state.chosenArea;
+    resetOrigins(state.chosenArea);
+    projectCrs.value = state.projectCrs;
   }
 
   return {

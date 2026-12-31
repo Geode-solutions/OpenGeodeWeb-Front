@@ -161,6 +161,20 @@ describe("useProjectCrs with the automatic crs of a chosen area", () => {
     expect(crsStore.projectCrs).toStrictEqual(LAMBERT);
   });
 
+  test("the project follows its first data once opened by an app without the basemap option", async () => {
+    const crsStore = useCrsStore();
+    const snapshot = crsStore.exportStores();
+    crsStore.reset();
+    setBasemapOption(false);
+    crsStore.importStores(snapshot);
+    const { projectCrs } = crsStore;
+    await land([dataItem("a", "1", LAMBERT)]);
+    await useProjectCrs().harmonizeImportedCrs(["a"], projectCrs);
+
+    expect(sent()).toStrictEqual([]);
+    expect(crsStore.projectCrs).toStrictEqual(LAMBERT);
+  });
+
   test("a crs that was automatic in the previous project is a real one in the next", async () => {
     useCrsStore().reset();
     useCrsStore().projectCrs = UTM_30N;

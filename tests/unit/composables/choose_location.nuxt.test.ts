@@ -135,8 +135,8 @@ describe("choose location", () => {
       const changed = useCrs().changeProjectCrs(LAMBERT);
       await useChooseLocation().chooseLocation(AREA);
       settle(late);
-      await changed;
 
+      await expect(changed).resolves.toBe(false);
       expect(crsStore.chosenArea).toStrictEqual(chosenArea());
       expect(crsStore.projectCrs).toStrictEqual(UTM);
     },

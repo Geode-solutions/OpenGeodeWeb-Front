@@ -24,6 +24,36 @@ interface ChosenAreaState {
   setChosenArea: (chosen: ChosenArea) => void;
 }
 
+// The project CRS only comes from the area: neither the user nor a data set it
+function isProvisional(
+  chosen: ChosenArea | undefined,
+  projectCrs: CRS | undefined,
+  crsItems: CrsItem[],
+): boolean {
+  return (
+    chosen?.automatic === true &&
+    sameCrs(chosen.crs, projectCrs) &&
+    crsItems.every((item) => item.crs === undefined)
+  );
+}
+
+interface SavedArea {
+  projectCrs?: CRS;
+  chosenArea?: ChosenArea;
+}
+
+// What an opened project takes. Without the basemap, the area has no use: the project opens as if no
+// Place was chosen, without the automatic CRS that only came from it
+function restoredArea(saved: SavedArea, basemap: boolean, crsItems: CrsItem[]): SavedArea {
+  if (basemap) {
+    return saved;
+  }
+  if (isProvisional(saved.chosenArea, saved.projectCrs, crsItems)) {
+    return {};
+  }
+  return { projectCrs: saved.projectCrs };
+}
+
 function useChosenAreaState(
   crsItems: Ref<CrsItem[]>,
   projectCrs: Ref<CRS | undefined>,
@@ -40,10 +70,8 @@ function useChosenAreaState(
     const georeferenced = crsItems.value.some((item) => sameCrs(item.crs, projectCrs.value));
     return georeferenced ? undefined : areaInProject.value;
   });
-  const isCrsProvisional = computed(
-    () =>
-      areaInProject.value?.automatic === true &&
-      crsItems.value.every((item) => item.crs === undefined),
+  const isCrsProvisional = computed(() =>
+    isProvisional(chosenArea.value, projectCrs.value, crsItems.value),
   );
 
   function setChosenArea(chosen: ChosenArea): void {
@@ -60,4 +88,4 @@ function useChosenAreaState(
 
 export type { GeographicArea } from "@geode/opengeodeweb-back/schema_types";
 export type { ChosenArea };
-export { useChosenAreaState };
+export { restoredArea, useChosenAreaState };

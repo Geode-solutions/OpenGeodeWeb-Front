@@ -53,7 +53,7 @@ interface UseCrsReturn {
     options?: ConvertCrsOptions,
   ) => Promise<void>;
   alignCrs: (item: DataItem, crs: CRS, alignment: Alignment) => Promise<void>;
-  changeProjectCrs: (crs: CRS) => Promise<void>;
+  changeProjectCrs: (crs: CRS) => Promise<boolean>;
   setActiveCrs: (dataId: DataId, dimension: number, crsName: string) => Promise<void>;
   followProject: (entries: PlausibleEntry[], project?: CRS) => Promise<void>;
 }
@@ -134,8 +134,9 @@ async function setActiveCrs(dataId: DataId, dimension: number, crsName: string):
 
 // One request moves every georeferenced data, from its own CRS: all or nothing.
 // Data without CRS are assigned afterwards, by useProjectCrs().adoptProjectCrs.
-// The project CRS only changes once the back accepted the conversion
-async function changeProjectCrs(crs: CRS): Promise<void> {
+// The project CRS only changes once the back accepted the conversion.
+// Returns false when a newer choice, or another project, overtook this one: the CRS is abandoned
+async function changeProjectCrs(crs: CRS): Promise<boolean> {
   const crsStore = useCrsStore();
   const items = crsStore.crsItems;
   const moved = items.filter((item) => item.crs !== undefined && !sameCrs(item.crs, crs));
@@ -143,9 +144,11 @@ async function changeProjectCrs(crs: CRS): Promise<void> {
   if (first !== undefined) {
     await convertCrs(first, crs, { focus: false, linkedItems });
   }
-  if (await moveChosenArea(crs)) {
+  const applied = await moveChosenArea(crs);
+  if (applied) {
     crsStore.setProjectCrs(crs);
   }
+  return applied;
 }
 
 // Data placed in another CRS than the project are converted to it, in one request.

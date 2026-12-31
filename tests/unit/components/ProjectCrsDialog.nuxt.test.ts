@@ -42,7 +42,7 @@ const { UTM, CRS_SELECTOR_STUB } = vi.hoisted(() => {
 // Hoisted with vi.mock, so the useCrs and useProjectCrs mocks can be checked by the tests
 const { adoptProjectCrs, changeProjectCrs } = vi.hoisted(() => ({
   adoptProjectCrs: vi.fn<(crs: unknown) => Promise<void>>(),
-  changeProjectCrs: vi.fn<(crs: unknown) => Promise<void>>(),
+  changeProjectCrs: vi.fn<(crs: unknown) => Promise<boolean>>(),
 }));
 
 vi.mock(import("@ogw_front/composables/crs"), () => ({
@@ -71,7 +71,7 @@ describe("project crs dialog", () => {
   beforeEach(() => {
     setupActivePinia();
     localStorage.clear();
-    changeProjectCrs.mockReset().mockResolvedValue(undefined);
+    changeProjectCrs.mockReset().mockResolvedValue(true);
     adoptProjectCrs.mockReset().mockResolvedValue(undefined);
     useCrsStore().setProjectCrs(LAMBERT);
   });
@@ -113,6 +113,27 @@ describe("project crs dialog", () => {
     // Offered again as a recent CRS in the next CRS selectors
     expect(useCrsShortlist().recent.value).toStrictEqual([UTM]);
     expect(wrapper.emitted("update:show")).toStrictEqual([[false]]);
+
+    wrapper.unmount();
+  });
+
+  test("abandons a crs overtaken by a newer choice", async () => {
+    changeProjectCrs.mockResolvedValueOnce(false);
+    const wrapper = mount(ProjectCrsDialog, {
+      global: { plugins: [vuetify] },
+      props: { show: true },
+      attachTo: document.body,
+    });
+    await flushPromises();
+    clickTestId("crsSelectorStub");
+    await flushPromises();
+    clickTestId("projectCrsApply");
+    await flushPromises();
+
+    expect(changeProjectCrs).toHaveBeenCalledWith(UTM);
+    expect(adoptProjectCrs).not.toHaveBeenCalled();
+    expect(wrapper.emitted("changed")).toBeUndefined();
+    expect(useCrsShortlist().recent.value).toStrictEqual([]);
 
     wrapper.unmount();
   });

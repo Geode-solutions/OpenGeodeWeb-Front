@@ -210,7 +210,9 @@ async function handleConvert(): Promise<void> {
   converting.value = true;
   try {
     if (scope.value === "all") {
-      await changeProjectCrs(crs);
+      if (!(await changeProjectCrs(crs))) {
+        return;
+      }
     } else {
       await convertCrs(item.value, crs);
     }

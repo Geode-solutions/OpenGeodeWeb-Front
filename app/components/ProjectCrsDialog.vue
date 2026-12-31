@@ -45,7 +45,9 @@ async function apply(): Promise<void> {
   }
   changing.value = true;
   try {
-    await changeProjectCrs(crs);
+    if (!(await changeProjectCrs(crs))) {
+      return;
+    }
     await adoptProjectCrs(crs);
     recordUse(crs);
     emit("changed");
