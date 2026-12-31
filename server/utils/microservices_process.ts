@@ -31,6 +31,9 @@ const MILLISECONDS_PER_SECOND = 1000;
 const DEFAULT_TIMEOUT_SECONDS = 120;
 const MAX_PORT_RETRIES = 1;
 const DEFAULT_RUN_ARGS: RunArgs = { projectFolderPath: "" };
+// The page opened on this machine, by name or by address. Flask-CORS reads it as a regular expression that only has
+// To match the start of an origin: without the "$", http://localhost.example.com would be allowed too.
+const LOOPBACK_ORIGIN = String.raw`http://(localhost|127\.0\.0\.1)(:\d+)?$`;
 const LISTENING_LOG_PATTERN = /^Listening on https?:\/\/.+:\d+\/?\s*$/mu;
 
 async function runScript(
@@ -101,7 +104,7 @@ function backArgs(args: RunArgs, port: number): string[] {
     "--upload_folder_path",
     uploadFolderPath,
     "--allowed_origins",
-    "http://localhost:*",
+    LOOPBACK_ORIGIN,
     "--timeout",
     "0",
   ];
