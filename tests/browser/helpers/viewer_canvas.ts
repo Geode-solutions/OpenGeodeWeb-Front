@@ -1,5 +1,5 @@
 // Third party imports
-import type { Locator, Page } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 
 // Local imports
 import { waitForActionSettled } from "./wait_for_action_settled";
@@ -89,10 +89,26 @@ async function stabilizeHoverTooltip(window: Page): Promise<void> {
   });
 }
 
-async function toggleInfoCard(window: Page): Promise<void> {
-  const centerButton = window.getByTestId("circularMenuCenterButton");
-  await centerButton.click();
+// The center button toggles the card: only click it when needed, so that a retried test ends in the same state
+async function setInfoCardVisibility(window: Page, visibility: boolean): Promise<void> {
+  const infoCard = window.getByTestId("infoCard");
+  if ((await infoCard.isVisible()) === visibility) {
+    return;
+  }
+  await window.getByTestId("circularMenuCenterButton").click();
+  await infoCard.waitFor({ state: visibility ? "visible" : "hidden" });
   await waitForActionSettled(window);
+}
+
+// The info card names the object the context menu is opened on, and its type
+async function expectInfoCard(
+  window: Page,
+  objectName: string,
+  geodeObjectType: string,
+): Promise<void> {
+  const infoCard = window.getByTestId("infoCard");
+  await expect(infoCard).toContainText(objectName);
+  await expect(infoCard).toContainText(geodeObjectType);
 }
 
 const SCALAR_BAR_X_RATIO = 0.25;
@@ -124,13 +140,14 @@ async function viewerQuickColormap(window: Page, x?: number, y?: number): Promis
 export {
   dragContextMenu,
   dragElement,
+  expectInfoCard,
   getHybridViewerCanvas,
   getHybridViewerCanvasBoundingBox,
   getQuickColormapPicker,
   hoverViewer,
   sceneContextMenu,
+  setInfoCardVisibility,
   stabilizeHoverTooltip,
-  toggleInfoCard,
   viewerContextMenu,
   viewerQuickColormap,
 };

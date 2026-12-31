@@ -1,14 +1,24 @@
 // Node imports
 // Third party imports
 // Local imports
-import { defaultDataName, edgedCurveGeodeObjectType } from "#browser_helpers/constants";
+import {
+  FILL_COLOR,
+  POINTS_COLOR,
+  defaultDataName,
+  edgedCurveGeodeObjectType,
+} from "#browser_helpers/constants";
 import {
   expandMainObjectTree,
   highlightData,
 } from "#browser_helpers/object_trees/main_object_tree";
 import {
+  expectInfoCard,
+  setInfoCardVisibility,
+  viewerContextMenu,
+} from "#browser_helpers/viewer_interaction";
+import {
   openMeshEdgesMenu,
-  setMeshEdgesColorWithSlider,
+  setMeshEdgesColorInput,
   setMeshEdgesEdgeAttribute,
   setMeshEdgesItem,
   setMeshEdgesNoDataColor,
@@ -16,11 +26,11 @@ import {
   setMeshEdgesVertexAttribute,
   setMeshEdgesVisibility,
   setMeshEdgesWidth,
-  setMeshPointsColorWithSlider,
+  setMeshPointsColorInput,
   setMeshPointsSize,
   setMeshPointsVisibility,
 } from "#browser_helpers/data/index";
-import { toggleInfoCard, viewerContextMenu } from "#browser_helpers/viewer_interaction";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 
 import { LIGHT_TAG } from "#browser_helpers/light_view";
 
@@ -33,7 +43,9 @@ const edgeAttributeColorMap = "acton";
 const vertexAttributeName = "test_vertex";
 const vertexAttributeName2 = "test_vertex2";
 const vertexAttributeColorMap = "vikO";
-const edgesOpacity = 50;
+const curveX = 549;
+const curveY = 210;
+const edgesOpacity = 15;
 const edgesWidth = 5;
 const pointsSize = 2;
 
@@ -52,22 +64,24 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("viewer context menu", async ({ window }) => {
-    const x = 549;
-    const y = 210;
-    await viewerContextMenu(window, x, y);
+    await viewerContextMenu(window, curveX, curveY);
   });
 
   test("info card", async ({ window }) => {
-    await toggleInfoCard(window);
+    await setInfoCardVisibility(window, true);
+    await expectInfoCard(window, defaultDataName, edgedCurveGeodeObjectType);
   });
 
   test("points visibility", { tag: LIGHT_TAG }, async ({ window }) => {
-    await toggleInfoCard(window);
+    await setInfoCardVisibility(window, false);
     await setMeshPointsVisibility(window, false);
   });
 
   test("edge attribute", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshPointsVisibility(window, true);
+    // Not before: the default black edges would not show on it
+    await setContrastedBackground(window);
+    await viewerContextMenu(window, curveX, curveY);
     await setMeshEdgesEdgeAttribute(window, edgeAttributeName, { colorMap: edgeAttributeColorMap });
   });
 
@@ -103,7 +117,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   );
 
   test("edges color", { tag: LIGHT_TAG }, async ({ window }) => {
-    await setMeshEdgesColorWithSlider(window);
+    await setMeshEdgesColorInput(window, FILL_COLOR);
   });
 
   test("edges opacity", { tag: LIGHT_TAG }, async ({ window }) => {
@@ -120,7 +134,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("points color", { tag: LIGHT_TAG }, async ({ window }) => {
     await setMeshEdgesVisibility(window, true);
-    await setMeshPointsColorWithSlider(window);
+    await setMeshPointsColorInput(window, POINTS_COLOR);
   });
 
   test("points size", { tag: LIGHT_TAG }, async ({ window }) => {

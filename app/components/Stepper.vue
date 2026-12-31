@@ -26,6 +26,8 @@ const { steps, current_step_index } = toRefs(state) as unknown as {
       <div class="d-flex align-center mb-2">
         <v-icon icon="ph-file-arrow-up" class="mr-3 title-text" size="32" />
         <h2 class="title-text">Import Data</h2>
+        <v-spacer />
+        <slot name="titleActions" />
       </div>
       <p class="text-medium-emphasis text-body-1">
         Select and configure your files for a seamless import.

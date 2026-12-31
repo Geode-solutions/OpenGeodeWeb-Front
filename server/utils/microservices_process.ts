@@ -11,9 +11,17 @@ import { executablePath } from "./path.js";
 import { microservicesTokenEnv } from "./microservices_token.js";
 import { registerChild } from "./child_registry.js";
 
+interface ViewerIdleExit {
+  // How long the viewer waits without any connected page before it exits
+  timeoutSeconds: number;
+  onExit: () => Promise<void>;
+}
+
 interface RunArgs {
   projectFolderPath: string;
   uploadFolderPath?: string;
+  // Viewer only: without it, the viewer never exits by itself
+  idleExit?: ViewerIdleExit;
   [key: string]: unknown;
 }
 
@@ -131,4 +139,4 @@ export {
   runScript,
   waitUntilListening,
 };
-export type { RunArgs };
+export type { RunArgs, ViewerIdleExit };

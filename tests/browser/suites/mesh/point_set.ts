@@ -1,25 +1,27 @@
 // Node imports
 
-// Third party imports
-import { expect } from "@playwright/test";
-
 // Local imports
-import { defaultDataName, pointSetGeodeObjectType } from "#browser_helpers/constants";
+import { POINTS_COLOR, defaultDataName, pointSetGeodeObjectType } from "#browser_helpers/constants";
 import {
   expandMainObjectTree,
   highlightData,
 } from "#browser_helpers/object_trees/main_object_tree";
 import {
+  expectInfoCard,
+  setInfoCardVisibility,
+  viewerContextMenu,
+} from "#browser_helpers/viewer_interaction";
+import {
   openMeshPointsMenu,
   pickMeshPointsScreenColor,
-  setMeshPointsColor,
+  setMeshPointsColorInput,
   setMeshPointsNoDataColor,
   setMeshPointsOpacity,
   setMeshPointsSize,
   setMeshPointsVertexAttribute,
   setMeshPointsVisibility,
 } from "#browser_helpers/data/index";
-import { toggleInfoCard, viewerContextMenu } from "#browser_helpers/viewer_interaction";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 
 import { LIGHT_TAG } from "#browser_helpers/light_view";
 
@@ -30,7 +32,7 @@ const inputFilename = "test.og_pts3d";
 const vertexAttributeName = "test_vertex";
 const vertexAttributeName2 = "test_vertex2";
 const colorMapName = "vikO";
-const pointsOpacity = 50;
+const pointsOpacity = 10;
 const pointsSize = 15;
 const screenPixelColor = "#e8590c";
 
@@ -55,16 +57,19 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("info card", async ({ window }) => {
-    await toggleInfoCard(window);
+    await setInfoCardVisibility(window, true);
+    await expectInfoCard(window, defaultDataName, pointSetGeodeObjectType);
   });
 
   test("points visibility", { tag: LIGHT_TAG }, async ({ window }) => {
-    await toggleInfoCard(window);
+    await setInfoCardVisibility(window, false);
     await setMeshPointsVisibility(window, false);
   });
 
   test("vertex attribute", { tag: LIGHT_TAG }, async ({ window }) => {
-    await setMeshPointsVisibility(window, false);
+    await setMeshPointsVisibility(window, true);
+    // Not before: the default black points would not show on it
+    await setContrastedBackground(window);
     await setMeshPointsVertexAttribute(window, vertexAttributeName, {
       item: 1,
       colorMap: colorMapName,
@@ -92,12 +97,11 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("points color", { tag: LIGHT_TAG }, async ({ window }) => {
-    await setMeshPointsColor(window);
+    await setMeshPointsColorInput(window, POINTS_COLOR);
   });
 
   test("points color from the screen", { tag: LIGHT_TAG }, async ({ window }) => {
     await pickMeshPointsScreenColor(window, screenPixelColor);
-    await expect(window.getByTestId("colorInput")).toHaveValue("232, 89, 12, 1");
   });
 
   test("points opacity", { tag: LIGHT_TAG }, async ({ window }) => {

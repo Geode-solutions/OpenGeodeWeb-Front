@@ -13,6 +13,7 @@ import type {
 } from "@geode/opengeodeweb-viewer/schema_types";
 import {
   COLORING_STYLES,
+  type ColoringStyle,
   type Schemas,
   buildColoringStyles,
   resolveAttributeSchemas,
@@ -26,14 +27,9 @@ import type { RangesPerData } from "@ogw_front/composables/batch_style";
 import type { Texture } from "@ogw_front/types/texture";
 import ViewerOptionsAttributeSelector from "@ogw_front/components/Viewer/Options/AttributeSelector.vue";
 import ViewerOptionsColorPicker from "@ogw_front/components/Viewer/Options/ColorPicker.vue";
+import ViewerOptionsColoringStyleSelector from "@ogw_front/components/Viewer/Options/ColoringStyleSelector.vue";
 import ViewerOptionsOpacitySlider from "@ogw_front/components/Viewer/Options/Sliders/Opacity.vue";
 import ViewerOptionsTexturesSelector from "@ogw_front/components/Viewer/Options/TexturesSelector.vue";
-
-// The coloring types a coloring selector offers: their labels and, at the same positions, their coloring types
-interface ColoringStyleChoices {
-  labels: Label[];
-  values: ColoringType[];
-}
 
 const coloringStyleKey = defineModel<ColoringType>("coloring_style_key");
 
@@ -95,6 +91,8 @@ interface Props {
   capabilities?: ColoringCapabilities;
   schemas?: Schemas;
   allowRandom?: boolean;
+  // Named after what it colors
+  feature: ColoringStyle["feature"];
 }
 const {
   dataId,
@@ -102,6 +100,7 @@ const {
   capabilities = {},
   schemas = {},
   allowRandom = false,
+  feature,
 } = defineProps<Props>();
 
 const {
@@ -153,7 +152,7 @@ const {
   polygon: polygonDict,
   polyhedron: polyhedronDict,
 } = COLORING_STYLES;
-const coloringStyles = computed<ColoringStyleChoices>(() =>
+const coloringStyles = computed<ColoringStyle[]>(() =>
   buildColoringStyles(
     {
       color: hasColor.value,
@@ -171,8 +170,8 @@ const coloringStyles = computed<ColoringStyleChoices>(() =>
 const coloringStyleLabel = ref<Label>("");
 
 const activeKey = computed<ColoringType | undefined>(() => {
-  const index = coloringStyles.value.labels.indexOf(coloringStyleLabel.value);
-  return index === -1 ? coloringStyleKey.value : coloringStyles.value.values[index];
+  const selected = coloringStyles.value.find(({ name }) => name === coloringStyleLabel.value);
+  return selected?.value ?? coloringStyleKey.value;
 });
 
 // The constant color picker already edits the opacity as its alpha
@@ -210,9 +209,9 @@ watch(
     if (value === undefined) {
       return;
     }
-    const index = coloringStyles.value.values.indexOf(value);
-    if (index !== -1) {
-      coloringStyleLabel.value = coloringStyles.value.labels[index] ?? "";
+    const style = coloringStyles.value.find((item) => item.value === value);
+    if (style) {
+      coloringStyleLabel.value = style.name;
     }
   },
   { immediate: true },
@@ -220,21 +219,11 @@ watch(
 </script>
 <template>
   <v-divider class="my-2 mx-2" />
-  <v-row justify="center" align="center" no-gutters class="px-2">
-    <v-col cols="auto" class="mr-2">
-      <v-icon size="18" icon="ph-paint-bucket" v-tooltip:left="'Coloring'" />
-    </v-col>
-    <v-col>
-      <v-select
-        data-testid="coloringStyleSelector"
-        v-model="coloringStyleLabel"
-        :items="coloringStyles.labels"
-        label="Select coloring style"
-        density="compact"
-        hide-details
-      />
-    </v-col>
-  </v-row>
+  <ViewerOptionsColoringStyleSelector
+    v-model="coloringStyleLabel"
+    :styles="coloringStyles"
+    :feature="feature"
+  />
   <v-row class="mt-3 px-2" no-gutters>
     <v-col cols="12" class="ps-7 pe-1">
       <template v-if="activeKey === colorDict['value']">

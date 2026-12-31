@@ -28,6 +28,7 @@ import {
   openModelComponentsTree,
   setModelTreeRowColorRandom,
 } from "#browser_helpers/object_trees/model_components_object_tree";
+import { expectSortedBy, getTreeRows } from "#browser_helpers/object_trees/tree_rows";
 import { assertDefined } from "#browser_helpers/other";
 import { brepGeodeObjectType } from "#browser_helpers/constants";
 import { closeAllMenus } from "#browser_helpers/app_interaction";
@@ -42,6 +43,14 @@ const brepFilename = "test.og_brep";
 const edc3dFilename = "test.og_edc3d";
 const psf3dFilename = "test.og_psf3d";
 const hso3dFilename = "test.og_hso3d";
+// Start of the ids of the model components, shown as their names
+const componentRowName = "00000000-";
+// The BRep and the HybridSolid3D left by the filter, with their groups
+const FILTERED_ROWS = 4;
+// The rows of the components with "ff" in their name, with their groups
+const SEARCHED_COMPONENT_ROWS = 7;
+// Long enough to match a single object: the ids are random
+const SEARCHED_ID_LENGTH = 8;
 
 let surfaceId: string | undefined = undefined;
 
@@ -65,15 +74,21 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await openFilterMenu(window, getMainObjectTree(window));
     await uncheckFilterCategory(window, "EdgedCurve3D");
     await uncheckFilterCategory(window, "PolygonalSurface3D");
+    const mainObjectTree = getMainObjectTree(window);
+    await expect(getTreeRows(mainObjectTree, "EdgedCurve3D")).toHaveCount(0);
+    await expect(getTreeRows(mainObjectTree, "PolygonalSurface3D")).toHaveCount(0);
+    await expect(getTreeRows(mainObjectTree)).toHaveCount(FILTERED_ROWS);
   });
 
   test("sort by id", async ({ window }) => {
     await closeAllMenus(window);
     await toggleSortObjects(window);
+    await expectSortedBy(getMainObjectTree(window), "id");
   });
 
   test("sort by name", async ({ window }) => {
     await toggleSortObjects(window);
+    await expectSortedBy(getMainObjectTree(window), "name");
   });
 
   test("hide HybridSolid3D objects", async ({ window }) => {
@@ -81,10 +96,15 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("search by text", async ({ window }) => {
+    const mainObjectTree = getMainObjectTree(window);
     await toggleSearchObjects(window);
-    await fillSearchQuery(window, "test", getMainObjectTree(window));
+    await fillSearchQuery(window, "no such object", mainObjectTree);
+    await expect(getTreeRows(mainObjectTree)).toHaveCount(0);
+    await fillSearchQuery(window, "test", mainObjectTree);
+    await expect(getTreeRows(mainObjectTree)).toHaveCount(FILTERED_ROWS);
 
-    await fillSearchQuery(window, "", getMainObjectTree(window));
+    await fillSearchQuery(window, "", mainObjectTree);
+    await expect(getTreeRows(mainObjectTree)).toHaveCount(FILTERED_ROWS);
   });
 
   test("search by id", async ({ window, screenshotMask }) => {
@@ -95,8 +115,10 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
       .locator('[data-testid^="treeRow-"]', { hasText: "test" })
       .first();
     const brepId = await getTreeRowId(brepLabel, "test");
-    const searchPrefix = brepId.slice(0, 3);
+    const searchPrefix = brepId.slice(0, SEARCHED_ID_LENGTH);
     await fillSearchQuery(window, searchPrefix, mainObjectTree);
+    await expect(getTreeRows(mainObjectTree, brepGeodeObjectType)).toHaveCount(1);
+    await expect(getTreeRows(mainObjectTree, "HybridSolid3D")).toHaveCount(0);
     screenshotMask.locators = [window.getByTestId("searchObjectsInput")];
   });
 
@@ -105,6 +127,8 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await fillSearchQuery(window, "", mainObjectTree);
     await openFilterMenu(window, mainObjectTree);
     await checkFilterCategory(window, "PolygonalSurface3D");
+    await expect(getTreeRows(mainObjectTree, "PolygonalSurface3D")).toHaveCount(1);
+    await expect(getTreeRows(mainObjectTree, "EdgedCurve3D")).toHaveCount(0);
   });
 
   test("collapse main object tree", async ({ window }) => {
@@ -119,6 +143,9 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("expand model components", async ({ window }) => {
     await expandModelComponentsObjectTree(window);
+    await expect(
+      getTreeRows(getModelComponentsObjectTree(window), componentRowName).first(),
+    ).toBeVisible();
   });
 
   test("hide model blocks", async ({ window }) => {
@@ -132,6 +159,9 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await window.getByTestId("filterCheckbox-Blocks").getByRole("checkbox").uncheck();
     await waitForActionSettled(window);
     await window.getByTestId("filterCheckbox-Lines").getByRole("checkbox").uncheck();
+    await expect(getTreeRows(modelComponentsObjectTree, "Blocks")).toHaveCount(0);
+    await expect(getTreeRows(modelComponentsObjectTree, "Lines")).toHaveCount(0);
+    await expect(getTreeRows(modelComponentsObjectTree, "Corners")).toHaveCount(1);
   });
 
   test("sort model components by id", async ({ window }) => {
@@ -140,11 +170,13 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
     await modelComponentsObjectTree.getByTestId("sortObjectsButton").click();
     await waitForActionSettled(window);
     await moveMouseOutOfTheWay(window);
+    await expectSortedBy(modelComponentsObjectTree, "id");
   });
 
   test("sort model components by name", async ({ window }) => {
     const modelComponentsObjectTree = getModelComponentsObjectTree(window);
     await modelComponentsObjectTree.getByTestId("sortObjectsButton").click();
+    await expectSortedBy(modelComponentsObjectTree, "name");
   });
 
   test("search model components by text", async ({ window }) => {
@@ -155,6 +187,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
       .getByTestId("searchObjectsInput")
       .locator("input");
     await searchInput.fill("ff");
+    await expect(getTreeRows(modelComponentsObjectTree)).toHaveCount(SEARCHED_COMPONENT_ROWS);
   });
 
   test("hide filtered corners", async ({ window }) => {
@@ -178,6 +211,11 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
       getModelComponentsObjectTree(window),
     );
     expect(surfaceId).toBeTruthy();
+    const copiedText = await window.evaluate(async () => {
+      const clipboardText = await navigator.clipboard.readText();
+      return clipboardText;
+    });
+    expect(copiedText).toBe(surfaceId);
   });
 
   test("search by copied surface id", async ({ window, screenshotMask }) => {
@@ -191,6 +229,9 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   test("collapse all model components", async ({ window }) => {
     await fillSearchQuery(window, "", getModelComponentsObjectTree(window));
     await collapseModelComponentsObjectTree(window);
+    await expect(getTreeRows(getModelComponentsObjectTree(window), componentRowName)).toHaveCount(
+      0,
+    );
   });
 }
 

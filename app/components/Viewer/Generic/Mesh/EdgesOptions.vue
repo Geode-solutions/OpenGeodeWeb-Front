@@ -59,12 +59,14 @@ const width = computed<EdgeWidth>({
     :viewer-id="viewerId"
     :index="index"
     :tooltip="tooltip"
+    panel="meshEdges"
     :btnImage="btnImage"
   >
     <template #options>
       <v-row>
         <v-col>
           <ViewerOptionsVisibilitySwitch
+            feature="dataStyle.visibility.edges"
             data-testid="meshEdgesVisibilitySwitch"
             v-model="visibility"
           />

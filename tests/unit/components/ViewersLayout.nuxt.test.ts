@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
+import ProjectCrs from "@ogw_front/components/ProjectCrs.vue";
 import ViewersLayout from "@ogw_front/components/Viewers/ViewersLayout.vue";
 import { flushPromises } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
@@ -52,6 +53,20 @@ describe("viewers layout", () => {
 
     expect(wrapper.findAll(VIEWER_VIEW)).toHaveLength(1);
     expect(wrapper.findAll(CLOSE_BUTTON)).toHaveLength(0);
+  });
+
+  test("the project crs is over the last viewer", async () => {
+    const wrapper = await mountSuspended(ViewersLayout, {
+      global: { plugins: [vuetify], stubs: { HybridRenderingView: true } },
+    });
+
+    expect(wrapper.getComponent(ProjectCrs).props("viewerId")).toBe("viewer_2");
+
+    const viewersStore = useViewersStore();
+    viewersStore.viewers = viewersStore.viewers.slice(0, 1);
+    await flushPromises();
+
+    expect(wrapper.getComponent(ProjectCrs).props("viewerId")).toBe("viewer_1");
   });
 
   test("a cancelled resize no longer follows the pointer", async () => {

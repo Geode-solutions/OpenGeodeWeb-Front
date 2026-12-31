@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { MenuItemIndex, Title } from "@ogw_front/types/ui";
 import type { ColorRGBA } from "@geode/opengeodeweb-viewer/schema_types";
+import SettingRow from "@ogw_front/components/Viewer/Options/SettingRow.vue";
 import ViewerContextMenuItem from "@ogw_front/components/Viewer/ContextMenu/ContextMenuItem.vue";
 import type { ViewerFontFamily } from "@ogw_internal/stores/data_style/remote/types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
@@ -46,18 +47,23 @@ const fontFamily = computed<ViewerFontFamily>({
     :viewer-id="viewerId"
     :index="index"
     tooltip="Text"
+    panel="sceneText"
     btnIcon="ph-text-aa"
   >
     <template #options>
-      <v-select
-        v-model="fontFamily"
-        data-testid="sceneFontFamilySelect"
-        :items="FONT_FAMILIES"
-        label="Font"
-        density="compact"
-        hide-details
-      />
-      <ViewerOptionsColorPicker v-model="textColor" class="mt-2" />
+      <SettingRow feature="scene.font" icon="ph-text-aa">
+        <v-select
+          v-model="fontFamily"
+          data-testid="sceneFontFamilySelect"
+          :items="FONT_FAMILIES"
+          label="Font"
+          density="compact"
+          hide-details
+        />
+      </SettingRow>
+      <SettingRow feature="scene.textColor" icon="ph-palette" class="mt-2">
+        <ViewerOptionsColorPicker v-model="textColor" />
+      </SettingRow>
     </template>
   </ViewerContextMenuItem>
 </template>

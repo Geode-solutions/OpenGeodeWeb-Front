@@ -3,6 +3,7 @@
 // Third party imports
 
 // Local imports
+import { FILL_COLOR, polygonalSurfaceGeodeObjectType } from "#browser_helpers/constants";
 import {
   expandMainObjectTree,
   openDataContextMenu,
@@ -14,13 +15,12 @@ import {
   openMeshPolygonsMenu,
   setMeshEdgesVisibility,
   setMeshPointsVisibility,
-  setMeshPolygonsColor,
   setMeshPolygonsColorInput,
   setMeshPolygonsVertexAttribute,
 } from "#browser_helpers/data/index";
 import { closeAllMenus } from "#browser_helpers/app_interaction";
-import { polygonalSurfaceGeodeObjectType } from "#browser_helpers/constants";
 import { resetCamera } from "#browser_helpers/camera_interaction";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
@@ -37,6 +37,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load", async ({ window }) => {
     await loadTestDatas(window, [inputFilename]);
+    await setContrastedBackground(window);
     await loadTestDatas(window, [translatedInputFilename]);
     await expandMainObjectTree(window);
   });
@@ -54,7 +55,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("geode object type polygons color", async ({ window }) => {
-    await setMeshPolygonsColor(window);
+    await setMeshPolygonsColorInput(window, FILL_COLOR);
   });
 
   test("geode object type edges menu", async ({ window }) => {

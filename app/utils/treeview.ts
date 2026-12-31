@@ -1,11 +1,9 @@
-import type { CssColor, IconName, Label, Title } from "@ogw_front/types/ui";
+import type { CssColor, IconName } from "@ogw_front/types/ui";
 import type {
   GeodeObjectTyped,
   ModelComponentId,
-  ModelId,
   ModelIdentified,
   TreeNodeId,
-  TreeViewId,
 } from "@ogw_front/types/identifiers";
 import type { TreeGroup, TreeNode } from "@ogw_front/types/tree";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
@@ -83,44 +81,12 @@ function nextModelTreeColor(usedColors: readonly (CssColor | undefined)[]): CssC
   return free ?? MODEL_TREE_COLORS[usedColors.length % MODEL_TREE_COLORS.length] ?? "";
 }
 
-// The physical properties tree of a model, next to its model tree
-function physicalPropertiesViewId(modelId: ModelId): TreeViewId {
-  return `${modelId}:physical_properties`;
-}
-
-// The header and the activity bar button of a model tree: the model with its type icon, or its
-// Physical properties with the flask
-interface ViewHeader {
-  title: Title;
-  // Named in the tooltips of the activity bar button
-  label: Label;
-  icon: IconName | undefined;
-  fontIcon: IconName | undefined;
-}
-
-function viewHeader(view: {
-  readonly type: string;
-  readonly title: Title;
-  readonly geode_object_type?: GeodeObjectType;
-}): ViewHeader {
-  if (view.type === "physical_properties") {
-    return {
-      title: "Physical properties",
-      label: `the physical properties of ${view.title}`,
-      icon: undefined,
-      fontIcon: "ph-flask",
-    };
+// The icon of the type of a model, in the header and on the activity bar button of its tree
+function viewIcon(view: { readonly geode_object_type?: GeodeObjectType }): IconName | undefined {
+  if (view.geode_object_type === undefined) {
+    return undefined;
   }
-  let icon: IconName | undefined = undefined;
-  if (view.geode_object_type !== undefined) {
-    icon = geodeObjectImage(view.geode_object_type);
-  }
-  return { title: view.title, label: view.title, icon, fontIcon: undefined };
-}
-
-// The model a tree shows: a model tree has the id of its model, a physical properties tree names it
-function viewModelId(view: { readonly id: TreeViewId; readonly model_id?: ModelId }): ModelId {
-  return view.model_id ?? view.id;
+  return geodeObjectImage(view.geode_object_type);
 }
 
 // Files being imported are listed in their type group, created for them when no data of that type exists yet
@@ -168,14 +134,11 @@ export {
   compareSelections,
   isObjectTreeRowViewable,
   nextModelTreeColor,
-  physicalPropertiesViewId,
-  viewHeader,
-  viewModelId,
+  viewIcon,
   withPendingImports,
 };
 export type {
   DataMenuPayload,
-  ViewHeader,
   GeodeObjectTypeMenuPayload,
   ModelComponentMenuPayload,
   TreeMenuPayload,

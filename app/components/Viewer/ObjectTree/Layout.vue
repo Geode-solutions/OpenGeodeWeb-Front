@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import type { Count, Pixels } from "@ogw_front/types/ui";
-import type { ModelId, TreeViewId } from "@ogw_front/types/identifiers";
-import { type TreeMenuPayload, viewHeader, viewModelId } from "@ogw_front/utils/treeview";
+import { type TreeMenuPayload, viewIcon } from "@ogw_front/utils/treeview";
 import type { GeodeId } from "@geode/opengeodeweb-microservice/schema_types";
 import GlobalObjects from "@ogw_front/components/Viewer/ObjectTree/Views/GlobalObjects.vue";
+import type { ModelId } from "@ogw_front/types/identifiers";
 import ModelTree from "@ogw_front/components/Viewer/ObjectTree/Views/ModelTree.vue";
-import PhysicalPropertiesTree from "@ogw_front/components/Viewer/ObjectTree/Views/PhysicalPropertiesTree.vue";
 import type { TreeViewIndex } from "@ogw_front/types/tree";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerObjectTreeBox from "@ogw_front/components/Viewer/ObjectTree/Box.vue";
@@ -121,9 +120,9 @@ function modelGeodeId(modelId: ModelId): GeodeId | undefined {
 }
 
 // Browsers send no mouseleave to a dragged element: its hover would keep the model highlighted
-function onModelDragStart(viewId: TreeViewId, modelId: ModelId): void {
+function onModelDragStart(modelId: ModelId): void {
   onModelHeaderLeave(modelId);
-  onDragStart(viewId);
+  onDragStart(modelId);
 }
 
 function onResizeStart(event: MouseEvent): void {
@@ -246,25 +245,36 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
     >
       <v-btn
         data-testid="toggleObjectsButton"
-        icon="ph-tree-structure"
+        icon
         variant="text"
         :color="mainView ? 'primary' : undefined"
+        :aria-pressed="mainView !== undefined"
         class="mb-2"
-        v-tooltip="'Toggle Objects'"
         @click="treeviewStore.toggleView('main')"
-      />
+      >
+        <v-icon icon="ph-tree-structure" />
+        <FeatureTooltip feature="objectTree.panel" icon="ph-tree-structure" location="right" />
+      </v-btn>
       <template v-if="additionalViews.length > 0">
         <div class="activity-bar-separator" />
         <v-btn
           v-if="showAllToggle"
           data-testid="toggleAllModelTreesButton"
-          :icon="shownViews.length > 0 ? 'ph-caret-double-left' : 'ph-caret-double-right'"
+          icon
           variant="text"
           density="comfortable"
           class="model-tree-toggle-all"
-          v-tooltip="shownViews.length > 0 ? 'Collapse all model trees' : 'Show all model trees'"
           @click="treeviewStore.setAllCollapsed(shownViews.length > 0)"
-        />
+        >
+          <v-icon
+            :icon="shownViews.length > 0 ? 'ph-caret-double-left' : 'ph-caret-double-right'"
+          />
+          <FeatureTooltip
+            feature="objectTree.models"
+            icon="ph-caret-double-left"
+            location="right"
+          />
+        </v-btn>
         <div
           v-for="view in additionalViews"
           :key="view.id"
@@ -273,7 +283,7 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
           :class="[{ 'is-collapsed': view.collapsed === true }, dropSide(view.id)]"
           :style="view.color ? { '--model-tree-color': view.color } : undefined"
           draggable="true"
-          @dragstart="onModelDragStart(view.id, viewModelId(view))"
+          @dragstart="onModelDragStart(view.id)"
           @dragenter.prevent="dropTargetId = view.id"
           @dragover="onDragOver"
           @drop="onDrop(view.id)"
@@ -284,17 +294,14 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
             icon
             variant="text"
             density="comfortable"
-            v-tooltip="`${view.collapsed === true ? 'Show' : 'Collapse'} ${viewHeader(view).label}`"
+            v-tooltip="`${view.collapsed === true ? 'Show' : 'Collapse'} ${view.title}`"
             @click="treeviewStore.toggleCollapsed(view.id)"
-            @mouseenter="onModelHeaderEnter(viewModelId(view))"
-            @mouseleave="onModelHeaderLeave(viewModelId(view))"
+            @mouseenter="onModelHeaderEnter(view.id)"
+            @mouseleave="onModelHeaderLeave(view.id)"
           >
-            <v-icon v-if="viewHeader(view).fontIcon" size="22">
-              {{ viewHeader(view).fontIcon }}
-            </v-icon>
             <v-img
-              v-else-if="viewHeader(view).icon"
-              :src="viewHeader(view).icon"
+              v-if="viewIcon(view)"
+              :src="viewIcon(view)"
               width="22"
               height="22"
               class="model-tree-toggle-icon"
@@ -356,9 +363,8 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
           >
             <ViewerObjectTreeBox
               :viewer-id="viewerId"
-              :title="viewHeader(view).title"
-              :icon="viewHeader(view).icon"
-              :font-icon="viewHeader(view).fontIcon"
+              :title="view.title"
+              :icon="viewIcon(view)"
               :scroll-top="view.scrollTop"
               closable
               :border-radius="`0 ${index === 0 ? PANEL_RADIUS : '0'} ${index === shownViews.length - 1 ? PANEL_RADIUS : '0'} 0`"
@@ -366,16 +372,16 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
                 view.color
                   ? {
                       color: view.color,
-                      highlighted: treeviewStore.hoveredModelId === viewModelId(view),
+                      highlighted: treeviewStore.hoveredModelId === view.id,
                     }
                   : undefined
               "
               @close="treeviewStore.closeView(view.id)"
-              @dragstart="onModelDragStart(view.id, viewModelId(view))"
+              @dragstart="onModelDragStart(view.id)"
               @dragend="onDragEnd"
               @update:scroll-top="treeviewStore.setScrollTop(view.id, $event)"
-              @header-enter="onModelHeaderEnter(viewModelId(view))"
-              @header-leave="onModelHeaderLeave(viewModelId(view))"
+              @header-enter="onModelHeaderEnter(view.id)"
+              @header-leave="onModelHeaderLeave(view.id)"
             >
               <template #tooltip>
                 <div data-testid="modelTreeTooltip" class="d-flex flex-column ga-1 text-caption">
@@ -383,20 +389,12 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
                   <span v-if="view.geode_object_type">
                     <strong class="mr-1">Type:</strong>{{ view.geode_object_type }}
                   </span>
-                  <span v-if="modelGeodeId(viewModelId(view))">
-                    <strong class="mr-1">ID:</strong>{{ modelGeodeId(viewModelId(view)) }}
+                  <span v-if="modelGeodeId(view.id)">
+                    <strong class="mr-1">ID:</strong>{{ modelGeodeId(view.id) }}
                   </span>
                 </div>
               </template>
-              <PhysicalPropertiesTree
-                v-if="view.type === 'physical_properties'"
-                data-testid="physicalPropertiesObjectTree"
-                :viewer-id="viewerId"
-                :model-id="viewModelId(view)"
-                :view-id="view.id"
-              />
               <ModelTree
-                v-else
                 data-testid="modelComponentsObjectTree"
                 :viewer-id="viewerId"
                 :id="view.id"

@@ -11,6 +11,7 @@ import {
   DEFAULT_RUN_ARGS,
   MAX_PORT_RETRIES,
   type RunArgs,
+  type ViewerIdleExit,
   backArgs,
   isPortInUseError,
   runScript,
@@ -50,13 +51,25 @@ async function runBack(
   throw new Error(`runBack failed to run ${execName}`);
 }
 
+// A timed out viewer exits with code 0. After a crash, the back is kept: the page may still use it.
+async function cleanupAfterIdleExit(code: number | null, idleExit: ViewerIdleExit): Promise<void> {
+  if (code !== 0) {
+    return;
+  }
+  try {
+    await idleExit.onExit();
+  } catch (error) {
+    consola.error("Cleanup after the viewer exit failed", error);
+  }
+}
+
 async function runViewer(
   execName: string,
   execPath: string,
   args: RunArgs = DEFAULT_RUN_ARGS,
   attempts = 0,
 ): Promise<number> {
-  const { projectFolderPath } = args;
+  const { projectFolderPath, idleExit } = args;
   if (!projectFolderPath) {
     throw new Error("projectFolderPath is required");
   }
@@ -69,10 +82,15 @@ async function runViewer(
       "--project_folder_path",
       projectFolderPath,
       "--timeout",
-      "0",
+      String(idleExit?.timeoutSeconds ?? 0),
     ];
     consola.debug("runViewer", execPath, execName, viewerArgs);
-    await runScript(execPath, execName, viewerArgs, "Starting factory");
+    const viewer = await runScript(execPath, execName, viewerArgs, "Starting factory");
+    if (idleExit !== undefined) {
+      viewer.once("exit", (code) => {
+        void cleanupAfterIdleExit(code, idleExit);
+      });
+    }
     return port;
   } catch (error) {
     if (!isPortInUseError(error)) {

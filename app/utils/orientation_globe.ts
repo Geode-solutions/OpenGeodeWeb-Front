@@ -1,6 +1,6 @@
 // Geometry of the orientation globe (Viewer/OrientationGlobe.vue): a sphere crossed by horizontal strata
-// (latitude rings, horizontal in the world, so the tilt reads at a glance), the world axes from its
-// Center and the north (+Y) on its equator. Pure math on the camera view basis: no vtk.js nor Vue here.
+// (latitude rings, horizontal in the world, so the tilt reads at a glance) and the world axes from its
+// Center. Pure math on the camera view basis: no vtk.js nor Vue here.
 // SVG coordinates: origin at the globe center, y grows downwards.
 import type { Angle, Coordinate } from "@ogw_front/types/geometry";
 import type { DisplayText, Pixels } from "@ogw_front/types/ui";
@@ -38,13 +38,6 @@ interface RingPaths {
 // A latitude ring of the globe, the equator drawn stronger
 interface StrataRing extends RingPaths {
   equator: boolean;
-}
-
-// A point of the globe projected on the SVG, with its component towards the viewer
-interface GlobePoint {
-  x: Coordinate;
-  y: Coordinate;
-  depth: number;
 }
 
 const DEGREES_PER_HALF_TURN = 180;
@@ -144,12 +137,6 @@ function globeLabels(basis: ViewBasis, radius: Pixels): GlobeLabel[] {
   return labels.toSorted((first, second) => first.depth - second.depth);
 }
 
-// North (+Y) on the equator
-function northPoint(basis: ViewBasis, radius: Pixels): GlobePoint {
-  const [x, y, depth] = projectOnGlobe(basis, radius, [0, 1, 0]);
-  return { x, y, depth };
-}
-
 // Angle of the camera above the horizon, in degrees: 90 looking straight down
 function cameraElevation(basis: ViewBasis): Angle {
   return Math.asin(Math.max(-1, Math.min(1, basis.toViewer[2]))) / RADIANS_PER_DEGREE;
@@ -164,5 +151,5 @@ function orientationReadout(heading: Angle, elevation: Angle): string {
   return `N ${padded}° · ${Math.round(elevation)}°`;
 }
 
-export { cameraElevation, globeLabels, latitudeRing, northPoint, orientationReadout, strataRings };
-export type { GlobeAxis, GlobeLabel, GlobePoint, RingPaths, StrataRing, SvgPath };
+export { cameraElevation, globeLabels, latitudeRing, orientationReadout, strataRings };
+export type { GlobeAxis, GlobeLabel, RingPaths, StrataRing, SvgPath };

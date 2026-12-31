@@ -12,6 +12,11 @@ import {
   highlightData,
 } from "#browser_helpers/object_trees/main_object_tree";
 import {
+  expectInfoCard,
+  setInfoCardVisibility,
+  viewerContextMenu,
+} from "#browser_helpers/viewer_interaction";
+import {
   setModelColorWithSlider,
   setModelColoringStyle,
   setModelComponentsPointsSize,
@@ -19,7 +24,7 @@ import {
   setModelOpacity,
   setModelPointsVisibility,
 } from "#browser_helpers/data/index";
-import { toggleInfoCard, viewerContextMenu } from "#browser_helpers/viewer_interaction";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 
 import { LIGHT_TAG } from "#browser_helpers/light_view";
 
@@ -36,6 +41,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load brep", async ({ window }) => {
     await loadTestDatas(window, [brepFilename]);
+    await setContrastedBackground(window);
     await expandMainObjectTree(window);
   });
 
@@ -51,11 +57,12 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("info card", async ({ window }) => {
-    await toggleInfoCard(window);
+    await setInfoCardVisibility(window, true);
+    await expectInfoCard(window, defaultDataName, brepGeodeObjectType);
   });
 
   test("points visibility", { tag: LIGHT_TAG }, async ({ window }) => {
-    await toggleInfoCard(window);
+    await setInfoCardVisibility(window, false);
     await setModelPointsVisibility(window, true);
   });
 

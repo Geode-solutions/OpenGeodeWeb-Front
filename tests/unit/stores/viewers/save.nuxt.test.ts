@@ -45,7 +45,7 @@ describe("viewers saved in a project", () => {
     expect(saved).toMatchObject({
       stores: {
         viewers: { version: 1, state: { counter: 2, links: TWO_VIEWERS.links } },
-        "treeview-viewer_2": { version: 1, state: { panelWidth: PANEL_WIDTH } },
+        "treeview-viewer_2": { version: 2, state: { panelWidth: PANEL_WIDTH } },
         "hybridViewer-viewer_1": { version: 1, state: { filters: { gridScale: false } } },
         "hybridViewer-viewer_2": { version: 1, state: { filters: { gridScale: true } } },
         "dataStyle-viewer_2": { version: 1 },

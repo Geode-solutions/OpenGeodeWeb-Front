@@ -3,22 +3,34 @@
 // Third party imports
 
 // Local imports
-import { defaultDataName, tetrahedralSolidGeodeObjectType } from "#browser_helpers/constants";
+import {
+  EDGES_COLOR,
+  FILL_COLOR,
+  POINTS_COLOR,
+  POLYGONS_COLOR,
+  defaultDataName,
+  tetrahedralSolidGeodeObjectType,
+} from "#browser_helpers/constants";
 import {
   expandMainObjectTree,
   highlightData,
 } from "#browser_helpers/object_trees/main_object_tree";
 import {
+  expectInfoCard,
+  setInfoCardVisibility,
+  viewerContextMenu,
+} from "#browser_helpers/viewer_interaction";
+import {
   openMeshPolyhedraMenu,
-  setMeshEdgesColor,
+  setMeshEdgesColorInput,
   setMeshEdgesVisibility,
   setMeshEdgesWidth,
-  setMeshPointsColor,
+  setMeshPointsColorInput,
   setMeshPointsSize,
   setMeshPointsVisibility,
-  setMeshPolygonsColor,
+  setMeshPolygonsColorInput,
   setMeshPolygonsVisibility,
-  setMeshPolyhedraColor,
+  setMeshPolyhedraColorInput,
   setMeshPolyhedraColorMap,
   setMeshPolyhedraItem,
   setMeshPolyhedraNoDataColor,
@@ -27,7 +39,7 @@ import {
   setMeshPolyhedraVertexAttribute,
   setMeshPolyhedraVisibility,
 } from "#browser_helpers/data/index";
-import { toggleInfoCard, viewerContextMenu } from "#browser_helpers/viewer_interaction";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 
 import { LIGHT_TAG } from "#browser_helpers/light_view";
 
@@ -39,7 +51,7 @@ const polyhedronAttributeName = "test_polyhedron";
 const vertexAttributeName = "test_vertex";
 const vertexAttributeName2 = "test_vertex2";
 const colorMapName = "vikO";
-const polyhedraOpacity = 50;
+const polyhedraOpacity = 15;
 const pointsSize = 15;
 const edgesWidth = 5;
 
@@ -49,6 +61,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load", async ({ window }) => {
     await loadTestDatas(window, [inputFilename]);
+    await setContrastedBackground(window);
     await expandMainObjectTree(window);
   });
 
@@ -64,11 +77,12 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("info card", async ({ window }) => {
-    await toggleInfoCard(window);
+    await setInfoCardVisibility(window, true);
+    await expectInfoCard(window, defaultDataName, tetrahedralSolidGeodeObjectType);
   });
 
   test("points visibility", { tag: LIGHT_TAG }, async ({ window }) => {
-    await toggleInfoCard(window);
+    await setInfoCardVisibility(window, false);
     await setMeshPointsVisibility(window, true);
   });
 
@@ -121,19 +135,19 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("polyhedra color", { tag: LIGHT_TAG }, async ({ window }) => {
-    await setMeshPolyhedraColor(window);
+    await setMeshPolyhedraColorInput(window, FILL_COLOR);
   });
 
   test("points color", { tag: LIGHT_TAG }, async ({ window }) => {
-    await setMeshPointsColor(window);
+    await setMeshPointsColorInput(window, POINTS_COLOR);
   });
 
   test("edges color", { tag: LIGHT_TAG }, async ({ window }) => {
-    await setMeshEdgesColor(window);
+    await setMeshEdgesColorInput(window, EDGES_COLOR);
   });
 
   test("polygons color", { tag: LIGHT_TAG }, async ({ window }) => {
-    await setMeshPolygonsColor(window);
+    await setMeshPolygonsColorInput(window, POLYGONS_COLOR);
   });
 
   test("polyhedra opacity", { tag: LIGHT_TAG }, async ({ window }) => {

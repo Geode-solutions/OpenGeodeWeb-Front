@@ -1,9 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { meshViewerObjectType, polygonsFeatureName } from "#browser_helpers/constants";
 import {
-  setFeatureColor,
   setFeatureColorInput,
-  setFeatureColorWithSlider,
   setFeatureColoringStyle,
   setFeatureCopyColor,
   setFeatureOpacity,
@@ -12,14 +10,6 @@ import {
 
 async function setMeshPolygonsOpacity(window: Page, percent: number): Promise<void> {
   await setFeatureOpacity(window, meshViewerObjectType, polygonsFeatureName, percent);
-}
-
-async function setMeshPolygonsColor(window: Page): Promise<void> {
-  await setFeatureColor(window, meshViewerObjectType, polygonsFeatureName);
-}
-
-async function setMeshPolygonsColorWithSlider(window: Page): Promise<void> {
-  await setFeatureColorWithSlider(window, meshViewerObjectType, polygonsFeatureName);
 }
 
 async function copyMeshPolygonsColor(window: Page): Promise<void> {
@@ -44,9 +34,7 @@ async function setMeshPolygonsColoringStyle(window: Page, style: string): Promis
 export {
   copyMeshPolygonsColor,
   pasteMeshPolygonsColorInput,
-  setMeshPolygonsColor,
   setMeshPolygonsColorInput,
-  setMeshPolygonsColorWithSlider,
   setMeshPolygonsColoringStyle,
   setMeshPolygonsOpacity,
 };

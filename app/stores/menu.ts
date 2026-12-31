@@ -3,6 +3,7 @@ import type { MenuItemIndex, Pixels } from "@ogw_front/types/ui";
 import type { MenuObjectType, MenuViewerObjectType } from "./menu_helpers/types.js";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { FeatureId } from "@ogw_front/types/features";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
 interface MenuMetaData extends Partial<DataIdentified> {
@@ -22,6 +23,13 @@ interface OpenMenuOptions {
   readonly top: Pixels;
   readonly left: Pixels;
   readonly meta_data: MenuMetaData | undefined;
+  // The setting to show, behind one of its buttons
+  readonly feature?: FeatureId;
+}
+
+interface SceneMenuRequest {
+  readonly viewer_id: ViewerId;
+  readonly feature: FeatureId;
 }
 
 const MENU_RADIUS = 80;
@@ -53,6 +61,9 @@ export const useMenuStore = defineStore("menu", () => {
   const containerLeft = ref(0);
   const active_item_index = ref<MenuItemIndex | undefined>(undefined);
   const current_meta_data = ref<MenuMetaData>({});
+  const current_feature = ref<FeatureId | undefined>(undefined);
+  // The menu of the scene without a right click, such as from a search: its viewer opens it once it is on the page
+  const scene_menu_request = shallowRef<SceneMenuRequest | undefined>(undefined);
   const menuRadius = computed(() =>
     current_meta_data.value.viewer_object_type === "scene" ? VIEWER_MENU_RADIUS : MENU_RADIUS,
   );
@@ -62,17 +73,19 @@ export const useMenuStore = defineStore("menu", () => {
     current_viewer_id.value = undefined;
     current_id.value = undefined;
     current_meta_data.value = {};
+    current_feature.value = undefined;
     menuX.value = 0;
     menuY.value = 0;
     display_menu.value = false;
   }
 
   function openMenu(options: OpenMenuOptions): void {
-    const { viewer_id, id, x, y, width, height, top, left, meta_data } = options;
+    const { viewer_id, id, x, y, width, height, top, left, meta_data, feature } = options;
     closeMenu();
     current_viewer_id.value = viewer_id;
     current_id.value = id;
     current_meta_data.value = meta_data ?? {};
+    current_feature.value = feature;
 
     if (x !== undefined && y !== undefined) {
       menuX.value = x;
@@ -107,6 +120,8 @@ export const useMenuStore = defineStore("menu", () => {
     current_viewer_id,
     current_id,
     current_meta_data,
+    current_feature,
+    scene_menu_request,
     menuX,
     menuY,
     containerWidth,

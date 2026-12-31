@@ -4,6 +4,8 @@
 // File is listed
 
 // Local imports
+// oxlint-disable import/max-dependencies -- lists every suite.
+import { beforeAllTimeout } from "#browser_helpers/constants";
 import { registerTests as crs } from "./crs";
 import { registerTests as crsFitting } from "./crs_fitting";
 import { registerTests as crsHarmonize } from "./crs_harmonize";
@@ -16,7 +18,9 @@ import { suites as meshSuites } from "./mesh/index";
 import { suites as modelSuites } from "./model/index";
 import { registerTests as multiViewers } from "./multi_viewers";
 import { suites as objectTreeSuites } from "./object_tree/index";
+import { registerTests as scene } from "./scene";
 import { registerTests as timeSeries } from "./time_series";
+import { suites as viewerToolsSuites } from "./viewer_tools/index";
 
 import type { test as AppTest } from "#browser_helpers/app_test";
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
@@ -34,7 +38,9 @@ const suites: Record<string, (runtime: SuiteRuntime) => void> = {
   ...modelSuites,
   multi_viewers: multiViewers,
   ...objectTreeSuites,
+  scene,
   time_series: timeSeries,
+  ...viewerToolsSuites,
 };
 
 // Runs every suite from the test file of an app (its test extends ../helpers/app_test.ts): each suite is a describe
@@ -44,6 +50,8 @@ function runSuites(test: typeof AppTest, loadTestDatas: SuiteRuntime["loadTestDa
   for (const [name, registerTests] of Object.entries(suites)) {
     test.describe(name, () => {
       test.beforeAll(async ({ app }) => {
+        // A launch starts over when another app takes its port: twice the time of a normal one
+        test.setTimeout(beforeAllTimeout);
         await app.open();
       });
       test.afterAll(async ({ app }) => {
