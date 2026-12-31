@@ -7,13 +7,6 @@ function isEmptyScene(viewerId: ViewerId): boolean {
   return Object.keys(useHybridDb(viewerId)).length === 0;
 }
 
-// Once data landed in viewers that were empty: frames them, unless they lie on the map of the chosen area
-function frameFirstData(viewerId: ViewerId): void {
-  if (!isEmptyScene(viewerId) && !isSceneOnMap(viewerId)) {
-    useHybridViewerStore(viewerId).resetCamera();
-  }
-}
-
 // The viewer frames the first thing it shows, when the map is hidden or not built yet. The app kept its
 // Camera on the map of the chosen area: the viewer takes it back
 function shareCameraOnMap(viewerIds: readonly ViewerId[]): void {
@@ -24,4 +17,4 @@ function shareCameraOnMap(viewerIds: readonly ViewerId[]): void {
   }
 }
 
-export { frameFirstData, isEmptyScene, shareCameraOnMap };
+export { isEmptyScene, shareCameraOnMap };

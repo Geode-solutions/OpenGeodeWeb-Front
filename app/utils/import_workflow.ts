@@ -1,7 +1,6 @@
 // Local imports
 import type { FileName, FileToImport } from "@ogw_front/types/files";
 import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
-import { frameFirstData, isEmptyScene } from "@ogw_front/utils/import_camera";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
@@ -10,6 +9,7 @@ import type { LegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { consola } from "consola";
 import { importItem } from "@ogw_front/utils/import_item";
+import { isEmptyScene } from "@ogw_front/utils/import_camera";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -91,10 +91,12 @@ async function importFiles(files: readonly FileToImport[]): Promise<DataId[]> {
   await processChunk(0);
   await Promise.all(
     useViewersStore().viewerIdList.map(async (id) => {
-      if (emptyViewers.has(id)) {
-        frameFirstData(id);
+      const hybridViewerStore = useHybridViewerStore(id);
+      // Also on the map of a chosen area, where a small data would only be a speck
+      if (emptyViewers.has(id) && !isEmptyScene(id)) {
+        hybridViewerStore.resetCamera();
       }
-      await useHybridViewerStore(id).remoteRender();
+      await hybridViewerStore.remoteRender();
     }),
   );
   if (errors.length > 0) {
