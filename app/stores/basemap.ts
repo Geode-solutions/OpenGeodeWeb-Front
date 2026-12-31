@@ -1,8 +1,10 @@
 import type { Migrations, SnapshotVersion } from "@ogw_front/utils/project_file/types";
 import { readBasemapOption } from "@ogw_front/utils/basemap_option";
 import { useBasemapBuilds } from "./basemap_helpers/builds.js";
+import { useBasemapDrape } from "./basemap_helpers/drape.js";
 import { useBasemapLayers } from "./basemap_helpers/layers.js";
 import { useBasemapSettings } from "./basemap_helpers/settings.js";
+import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDebounceFn } from "@vueuse/core";
 import { useGeoreferenced } from "./basemap_helpers/georeferenced.js";
 
@@ -21,6 +23,7 @@ export const useBasemapStore = defineStore("basemap", () => {
   const { shown, maps, opacities, crop, layersParams, applyLayers, applyBasemap } = layers;
   const builds = useBasemapBuilds(layers, dataBounds);
   const { basemapId, grid, attribution, reset } = builds;
+  const { drapeChanges, syncDrape } = useBasemapDrape(layers, basemapId, georeferencedIds);
   async function rebuild(): Promise<void> {
     if (enabled.value) {
       await builds.rebuild();
@@ -40,6 +43,13 @@ export const useBasemapStore = defineStore("basemap", () => {
       void scheduleRebuild();
     }
   });
+  // The data in the chosen area do not rebuild its map
+  const crsStore = useCrsStore();
+  watch([basemapId, (): string => georeferencedIds().join(",")], () => {
+    if (crsStore.mapArea !== undefined) {
+      void syncDrape();
+    }
+  });
 
   return {
     maps,
@@ -49,6 +59,7 @@ export const useBasemapStore = defineStore("basemap", () => {
     basemapId,
     grid,
     attribution,
+    drapeChanges,
     available,
     setMaps,
     setOpacity,

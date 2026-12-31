@@ -1,7 +1,7 @@
 // Local imports
 import type { FileName, FileToImport } from "@ogw_front/types/files";
 import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
-import { type ViewerId, useViewersStore } from "@ogw_front/stores/viewers";
+import { frameFirstData, isEmptyScene } from "@ogw_front/utils/import_camera";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
@@ -14,6 +14,7 @@ import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useProjectCrs } from "@ogw_front/composables/project_crs";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // A chunk of the files imported together, by its index
 type ChunkIndex = number;
@@ -54,14 +55,10 @@ async function importFile(
   return dataIds;
 }
 
-function isViewerEmpty(viewerId: ViewerId): boolean {
-  return Object.keys(useHybridViewerStore(viewerId).hybridDb).length === 0;
-}
-
 async function importFiles(files: readonly FileToImport[]): Promise<DataId[]> {
   // Files are imported concurrently and the viewer only frames the first actor to arrive, so the camera is reset once everything is loaded
   // Every viewer gets the data: the emptiness is taken for every viewer before the import
-  const emptyViewers = new Set(useViewersStore().viewerIdList.filter((id) => isViewerEmpty(id)));
+  const emptyViewers = new Set(useViewersStore().viewerIdList.filter((id) => isEmptyScene(id)));
   const chunk_size = 5;
   const chunks: FileToImport[][] = [];
   for (let i = 0; i < files.length; i += chunk_size) {
@@ -94,11 +91,10 @@ async function importFiles(files: readonly FileToImport[]): Promise<DataId[]> {
   await processChunk(0);
   await Promise.all(
     useViewersStore().viewerIdList.map(async (id) => {
-      const hybridViewerStore = useHybridViewerStore(id);
-      if (emptyViewers.has(id) && !isViewerEmpty(id)) {
-        hybridViewerStore.resetCamera();
+      if (emptyViewers.has(id)) {
+        frameFirstData(id);
       }
-      await hybridViewerStore.remoteRender();
+      await useHybridViewerStore(id).remoteRender();
     }),
   );
   if (errors.length > 0) {

@@ -2,8 +2,8 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
+import { INSIDE, OUTSIDE, chosenArea, showPoint } from "@ogw_tests/unit/helpers/chosen_area";
 import { LAMBERT, UTM } from "@ogw_tests/unit/helpers/crs";
-import { chosenArea } from "@ogw_tests/unit/helpers/chosen_area";
 import { setBasemapOption } from "@ogw_tests/unit/helpers/basemap_option";
 import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { setupActivePinia } from "@ogw_tests/utils";
@@ -57,13 +57,31 @@ describe("crs store chosen area", () => {
     expect(crsStore.isCrsProvisional).toBe(false);
   });
 
-  test("the map shows the area until a data is in the project crs", () => {
+  test("the map shows the area until a data of the project crs lies out of it", () => {
     const crsStore = useCrsStore();
     crsStore.setChosenArea(chosenArea());
 
     expect(crsStore.mapArea).toStrictEqual(chosenArea());
 
+    // Not displayed yet: where it lies is unknown
     setDataItems([{ data_id: "a", created_at: "1", crs: UTM }]);
+
+    expect(crsStore.mapArea).toStrictEqual(chosenArea());
+
+    showPoint(INSIDE);
+
+    expect(crsStore.mapArea).toStrictEqual(chosenArea());
+
+    showPoint(OUTSIDE);
+
+    expect(crsStore.mapArea).toBeUndefined();
+  });
+
+  test("the map does not show the area in another project crs", () => {
+    const crsStore = useCrsStore();
+    crsStore.setChosenArea(chosenArea());
+    showPoint(INSIDE, LAMBERT);
+    crsStore.setProjectCrs(LAMBERT);
 
     expect(crsStore.mapArea).toBeUndefined();
   });

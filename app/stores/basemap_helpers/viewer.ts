@@ -54,6 +54,7 @@ async function restoreCameras(): Promise<void> {
 interface BasemapViewer {
   discardMap: (id: BasemapId, registered: boolean) => Promise<void>;
   sendLayers: (id: BasemapId, layers: Layer[]) => Promise<void>;
+  sendDrape: (id: BasemapId, dataIds: DataId[]) => Promise<void>;
   showMap: (map: Readonly<MapToShow>, detailOf?: DetailOf) => Promise<void>;
 }
 
@@ -82,6 +83,14 @@ function useBasemapViewer(): BasemapViewer {
     });
   }
 
+  // The viewer drapes the map on the top surfaces of the data
+  async function sendDrape(id: BasemapId, dataIds: DataId[]): Promise<void> {
+    await viewerStore.request({
+      schema: viewer_schemas.opengeodeweb_viewer.mesh.basemap_drape,
+      params: { id, data_ids: dataIds },
+    });
+  }
+
   // Registers a built map, shows it with the layers and drapes the top surfaces of the data.
   // The viewer puts a base map in every viewer; a detail goes in its own viewer only
   async function showMap(
@@ -107,13 +116,10 @@ function useBasemapViewer(): BasemapViewer {
         detail_of: detailOf?.basemapId,
       },
     });
-    await viewerStore.request({
-      schema: viewer_schemas.opengeodeweb_viewer.mesh.basemap_drape,
-      params: { id: response.id, data_ids: dataIds },
-    });
+    await sendDrape(response.id, dataIds);
   }
 
-  return { discardMap, sendLayers, showMap };
+  return { discardMap, sendLayers, sendDrape, showMap };
 }
 
 // At most one run at a time: calls made meanwhile (a slider dragged) run once more when it

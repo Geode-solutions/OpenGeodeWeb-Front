@@ -24,6 +24,8 @@ interface BasemapLayers {
   crop: Ref<Record<MapStyle, boolean>>;
   // The maps downloaded in the current basemap: the others need a build
   built: Ref<MapStyle[]>;
+  // The data the viewer drapes the basemap on
+  draped: Ref<DataId[]>;
   layersParams: () => Layer[];
   applyLayers: (id: BasemapId) => Promise<void>;
   // Returns the layers sent: the states changed meanwhile are sent again
@@ -50,6 +52,7 @@ function useBasemapLayers(georeferencedIds: () => DataId[]): BasemapLayers {
   const opacities = ref<Record<MapStyle, Opacity>>(everyMap(1));
   const crop = ref<Record<MapStyle, boolean>>(everyMap(false));
   const built = ref<MapStyle[]>([]);
+  const draped = ref<DataId[]>([]);
 
   function layersParams(): Layer[] {
     return built.value.map((map) => ({
@@ -73,6 +76,7 @@ function useBasemapLayers(georeferencedIds: () => DataId[]): BasemapLayers {
     const dataIds = georeferencedIds();
     if (detailOf === undefined) {
       warnMissingGeology(maps.value, response);
+      draped.value = dataIds;
     }
     await showMap({ response, name, layers, dataIds }, detailOf);
     if (detailOf === undefined && dataIds.length === 0) {
@@ -81,7 +85,18 @@ function useBasemapLayers(georeferencedIds: () => DataId[]): BasemapLayers {
     return JSON.stringify(layers);
   }
 
-  return { shown, hidden, maps, opacities, crop, built, layersParams, applyLayers, applyBasemap };
+  return {
+    shown,
+    hidden,
+    maps,
+    opacities,
+    crop,
+    built,
+    draped,
+    layersParams,
+    applyLayers,
+    applyBasemap,
+  };
 }
 
 export type { BasemapLayers, SentLayers };

@@ -13,11 +13,13 @@ import {
   animateCamera,
   getCameraOptions,
 } from "./camera_animation";
+import { type MapBounds, covers } from "@ogw_front/utils/visible_map_area";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { Bounds } from "./look_at";
-import type { MapBounds } from "@ogw_front/utils/visible_map_area";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { boxesExtent } from "@ogw_front/stores/basemap_helpers/extent";
 import { dot } from "@kitware/vtk.js/Common/Core/Math";
+import { entryBounds } from "./parts";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridDb } from "./hybrid_db";
 import type { vtkRenderer } from "./vtk_types";
@@ -35,6 +37,19 @@ function mapBoundsToFrame(viewerId: ViewerId): Bounds | undefined {
   }
   const { mapArea } = useCrsStore();
   return mapArea && mapSceneBounds(mapArea.bounds);
+}
+
+// Whether everything the local scene shows, data in local coordinates included, lies on the map of the
+// Chosen area: the camera stays where the user chose to look
+function isSceneOnMap(viewerId: ViewerId): boolean {
+  const { mapArea } = useCrsStore();
+  if (mapArea === undefined) {
+    return false;
+  }
+  const scene = boxesExtent(
+    Object.values(useHybridDb(viewerId)).map((entry) => entryBounds(entry)),
+  );
+  return scene !== undefined && covers(mapArea.bounds, scene.bounds);
 }
 
 // Puts the local camera straight above a map, north up
@@ -105,4 +120,11 @@ function animateCameraOrientation(
   });
 }
 
-export { animateCameraOrientation, frameScene, lookDownOn, mapBoundsToFrame, mapSceneBounds };
+export {
+  animateCameraOrientation,
+  frameScene,
+  isSceneOnMap,
+  lookDownOn,
+  mapBoundsToFrame,
+  mapSceneBounds,
+};
