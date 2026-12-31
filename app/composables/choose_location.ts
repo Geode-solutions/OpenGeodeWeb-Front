@@ -11,6 +11,20 @@ import { useViewersStore } from "@ogw_front/stores/viewers";
 const BAD_REQUEST = 400;
 const schema = back_schemas.opengeodeweb_back.crs.area;
 
+// Each choice of a place or of a CRS gets a number: an answer coming after a newer one is ignored
+let lastChoice = 0;
+
+function startChoice(): () => boolean {
+  lastChoice += 1;
+  const choice = lastChoice;
+  return () => choice === lastChoice;
+}
+
+// A new project: the place still being chosen belongs to the previous one
+function ignorePendingChoice(): void {
+  lastChoice += 1;
+}
+
 // Keeps the area with the project CRS, and shows it in every viewer
 function showArea(chosen: ChosenArea): void {
   useCrsStore().setChosenArea(chosen);
@@ -21,22 +35,27 @@ function showArea(chosen: ChosenArea): void {
 
 // The back picks the CRS of the area. A failed request changes nothing
 async function chooseLocation(area: GeographicArea): Promise<void> {
+  const isLatest = startChoice();
   const { crs, bounds } = await useBackStore().request({ schema, params: { area } });
-  showArea({ area, crs, bounds, automatic: true });
+  if (isLatest()) {
+    showArea({ area, crs, bounds, automatic: true });
+  }
 }
 
 // The chosen area follows the project to the CRS picked by the user, to keep its map at the same
-// Place. An area the CRS cannot represent is forgotten: the CRS is changed anyway, without an error
-async function moveChosenArea(crs: CRS): Promise<void> {
+// Place. An area the CRS cannot represent is forgotten: the CRS is changed anyway, without an error.
+// Returns false once a newer choice replaced this one: the project must not take the CRS
+async function moveChosenArea(crs: CRS): Promise<boolean> {
+  const isLatest = startChoice();
   const crsStore = useCrsStore();
   const { chosenArea } = crsStore;
   if (chosenArea === undefined) {
-    return;
+    return true;
   }
   if (crsStore.crsItems.some((item) => item.crs !== undefined)) {
     // The map lies under the data: only the CRS is no longer the automatic one
     crsStore.chosenArea = { ...chosenArea, automatic: false };
-    return;
+    return true;
   }
   const { area } = chosenArea;
   try {
@@ -44,18 +63,24 @@ async function moveChosenArea(crs: CRS): Promise<void> {
       { schema, params: { area, crs } },
       { skip_feedback_error: true },
     );
-    showArea({ area, crs: response.crs, bounds: response.bounds, automatic: false });
+    if (isLatest()) {
+      showArea({ area, crs: response.crs, bounds: response.bounds, automatic: false });
+    }
   } catch (error) {
+    if (!isLatest()) {
+      return false;
+    }
     if (toErrorResponse(error).code !== BAD_REQUEST) {
       reportError(schema.$id, error);
       throw error;
     }
     crsStore.chosenArea = undefined;
   }
+  return isLatest();
 }
 
 function useChooseLocation(): { chooseLocation: typeof chooseLocation } {
   return { chooseLocation };
 }
 
-export { moveChosenArea, useChooseLocation };
+export { ignorePendingChoice, moveChosenArea, useChooseLocation };

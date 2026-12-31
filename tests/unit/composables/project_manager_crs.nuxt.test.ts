@@ -6,7 +6,9 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
+import { AREA, BOUNDS, chosenArea } from "@ogw_tests/unit/helpers/chosen_area";
 import {
+  basemapStoreMock,
   clearProjectMocks,
   crsStoreMock,
   dataStoreMock,
@@ -14,12 +16,14 @@ import {
 } from "@ogw_tests/unit/helpers/project_manager_mocks";
 import { projectArchive, projectFile, storeSnapshots } from "@ogw_tests/unit/helpers/project_file";
 import type { ChosenArea } from "@ogw_front/stores/crs_helpers/chosen_area";
-import { chosenArea } from "@ogw_tests/unit/helpers/chosen_area";
+import { UTM } from "@ogw_tests/unit/helpers/crs";
 import { importProject } from "@ogw_front/composables/project_manager";
 import { registerCoreStoreMocks } from "@ogw_tests/unit/helpers/project_manager_app";
 import { resetProject } from "@ogw_front/composables/project_manager_helpers/reset";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { snapshotMock } from "@ogw_tests/unit/helpers/project_manager_snapshot";
+import { useBackStore } from "@ogw_front/stores/back";
+import { useChooseLocation } from "@ogw_front/composables/choose_location";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.mock(import("@ogw_internal/utils/viewer_call") as Promise<unknown>, async () => {
@@ -93,6 +97,40 @@ describe("projectManager composable crs", () => {
     await resetProject();
 
     expect(areas).toStrictEqual([undefined]);
+  });
+
+  // Forgetting the area schedules a rebuild, which would discard the old map from a released viewer
+  test("resetProject forgets the basemap before the new viewer, and once the data are cleared", async () => {
+    const steps: string[] = [];
+    basemapStoreMock.reset.mockImplementation(() => {
+      steps.push("basemap");
+    });
+    vi.spyOn(useViewersStore(), "resetViewers").mockImplementationOnce(async () => {
+      steps.push("viewers");
+      await Promise.resolve();
+      return "viewer_1";
+    });
+    crsStoreMock.reset.mockImplementationOnce(() => {
+      steps.push("crs");
+    });
+
+    await resetProject();
+    basemapStoreMock.reset.mockReset();
+
+    expect(steps).toStrictEqual(["basemap", "viewers", "crs", "basemap"]);
+  });
+
+  test("resetProject ignores the answer of a place still being chosen", async () => {
+    const crsStore = Object.assign(crsStoreMock, { setChosenArea: vi.fn() });
+    const answer = Promise.withResolvers<unknown>();
+    vi.spyOn(useBackStore(), "request").mockReturnValueOnce(answer.promise);
+    const chosen = useChooseLocation().chooseLocation(AREA);
+
+    await resetProject();
+    answer.resolve({ crs: UTM, bounds: BOUNDS });
+    await chosen;
+
+    expect(crsStore.setChosenArea).not.toHaveBeenCalled();
   });
 
   test("importProjectFile restores the project crs once the data are imported", async () => {

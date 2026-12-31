@@ -38,13 +38,14 @@ interface DetailOf {
   viewerId: ViewerId;
 }
 
-// The viewer moves its camera to the first thing a scene shows: it takes the one of the app back
+// The viewer moves its camera to the first thing a scene shows: it takes the one of the app back.
+// Best effort: a viewer that refuses its camera keeps its own, the map is shown anyway
 async function restoreCameras(): Promise<void> {
   await Promise.all(
     useViewersStore().viewerIdList.map(async (viewerId) => {
       const hybridViewerStore = useHybridViewerStore(viewerId);
       if (hybridViewerStore.genericRenderWindow.value !== undefined) {
-        await hybridViewerStore.syncRemoteCameraAsync(false);
+        await hybridViewerStore.syncRemoteCameraAsync(false).catch(ignoreError);
       }
     }),
   );

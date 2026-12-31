@@ -34,6 +34,14 @@ function refusal(status: number): Error {
   return Object.assign(new Error("Refused"), { response: { status } });
 }
 
+function answerLambert({ resolve }: PromiseWithResolvers<unknown>): void {
+  resolve({ crs: LAMBERT, bounds: LAMBERT_BOUNDS });
+}
+
+function refuseLambert({ reject }: PromiseWithResolvers<unknown>): void {
+  reject(refusal(BAD_REQUEST));
+}
+
 describe("choose location", () => {
   let request: MockInstance<BackRequest> = vi.fn<BackRequest>();
 
@@ -72,6 +80,52 @@ describe("choose location", () => {
     expect(useCrsStore().projectCrs).toBeUndefined();
     expect(focusCameraOnMap).not.toHaveBeenCalled();
   });
+
+  test("ignores the answer of a place chosen before another one", async () => {
+    const late = Promise.withResolvers<unknown>();
+    request.mockReturnValueOnce(late.promise);
+    const { chooseLocation } = useChooseLocation();
+    const first = chooseLocation({ west: -5, south: 40, east: -4, north: 41 });
+    await chooseLocation(AREA);
+    late.resolve({ crs: LAMBERT, bounds: LAMBERT_BOUNDS });
+    await first;
+
+    expect(useCrsStore().chosenArea).toStrictEqual(chosenArea());
+    expect(useCrsStore().projectCrs).toStrictEqual(UTM);
+    expect(focusCameraOnMap).not.toHaveBeenCalledWith(expect.anything(), LAMBERT_BOUNDS);
+  });
+
+  test("ignores the answer of a place once the user picked a crs", async () => {
+    const late = Promise.withResolvers<unknown>();
+    request.mockReturnValueOnce(late.promise);
+    const chosen = useChooseLocation().chooseLocation(AREA);
+    await useCrs().changeProjectCrs(LAMBERT);
+    late.resolve({ crs: UTM, bounds: BOUNDS });
+    await chosen;
+
+    expect(useCrsStore().projectCrs).toStrictEqual(LAMBERT);
+    expect(useCrsStore().chosenArea).toBeUndefined();
+  });
+
+  test.for<[string, typeof answerLambert]>([
+    ["answered", answerLambert],
+    ["refused", refuseLambert],
+  ])(
+    "a crs picked before another place is chosen does not replace it, once %s",
+    async ([, settle]) => {
+      const crsStore = useCrsStore();
+      crsStore.setChosenArea(chosenArea());
+      const late = Promise.withResolvers<unknown>();
+      request.mockReturnValueOnce(late.promise);
+      const changed = useCrs().changeProjectCrs(LAMBERT);
+      await useChooseLocation().chooseLocation(AREA);
+      settle(late);
+      await changed;
+
+      expect(crsStore.chosenArea).toStrictEqual(chosenArea());
+      expect(crsStore.projectCrs).toStrictEqual(UTM);
+    },
+  );
 
   test("changeProjectCrs moves the area to the crs picked by the user", async () => {
     const crsStore = useCrsStore();

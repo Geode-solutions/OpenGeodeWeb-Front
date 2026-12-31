@@ -157,6 +157,26 @@ describe("basemap store chosen area", () => {
     ]);
   });
 
+  test("the map stays when a viewer refuses its camera", async () => {
+    const store = await setupChosenArea();
+    mountCamera();
+    const { update_camera } = viewer_schemas.opengeodeweb_viewer.viewer;
+    // The map and its drape are accepted, then the camera is refused
+    mocks.viewerRequest
+      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({})
+      .mockRejectedValueOnce(new Error("viewer closed"));
+    await store.rebuild();
+
+    expect(mocks.viewerRequest).toHaveBeenNthCalledWith(
+      3,
+      expect.objectContaining({ schema: update_camera }),
+    );
+    expect(store.basemapId).toBe("basemap-1");
+    expect(store.maps).toStrictEqual(["satellite"]);
+    expect(mocks.deregisterObject).not.toHaveBeenCalled();
+  });
+
   test("the camera is left alone when the map lies under data", async () => {
     const store = setupBasemapStore(mocks);
     mountCamera();

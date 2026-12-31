@@ -143,8 +143,9 @@ async function changeProjectCrs(crs: CRS): Promise<void> {
   if (first !== undefined) {
     await convertCrs(first, crs, { focus: false, linkedItems });
   }
-  await moveChosenArea(crs);
-  crsStore.setProjectCrs(crs);
+  if (await moveChosenArea(crs)) {
+    crsStore.setProjectCrs(crs);
+  }
 }
 
 // Data placed in another CRS than the project are converted to it, in one request.
