@@ -78,8 +78,9 @@ async function apply(): Promise<void> {
   try {
     const linkedItems = scope.value === "all" ? linkCandidates.value : [];
     const crs = targetCrs.value;
-    // Taken before: the project follows the aligned data as soon as they are stored
-    const { projectCrs } = crsStore;
+    // Taken before: the project follows the aligned data as soon as they are stored.
+    // The automatic CRS of a chosen place is not one to join: the target CRS replaces it
+    const projectCrs = crsStore.isCrsProvisional ? undefined : crsStore.projectCrs;
     await alignCrs(item, crs, {
       sourcePoints: toSourceCrsPoints(),
       targetPoints: toTargetCrsPoints(),
@@ -88,10 +89,12 @@ async function apply(): Promise<void> {
     feedbackStore.add_success(successMessage(1 + linkedItems.length));
     recordUse(crs);
     // Typed in the target CRS: the data then join the project CRS
-    await followProject(
-      [item, ...linkedItems].map(({ data_id, name }) => ({ data_id, name, crs })),
-      projectCrs,
-    );
+    if (projectCrs !== undefined) {
+      await followProject(
+        [item, ...linkedItems].map(({ data_id, name }) => ({ data_id, name, crs })),
+        projectCrs,
+      );
+    }
     close();
   } finally {
     applying.value = false;

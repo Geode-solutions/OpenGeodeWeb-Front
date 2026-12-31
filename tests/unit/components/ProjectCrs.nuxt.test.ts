@@ -1,11 +1,12 @@
 // Third party imports
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
 import {
   PROJECT_CRS_VIEWER_ID,
   mountProjectCrsWidget,
 } from "@ogw_tests/unit/helpers/project_crs_widget";
+import { setBasemapOption } from "@ogw_tests/unit/helpers/basemap_option";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 
@@ -15,26 +16,54 @@ const WIDGET = '[data-testid="projectCrs"]';
 vi.setConfig({ testTimeout: 10_000 });
 
 describe("project crs widget", () => {
+  beforeEach(() => {
+    setBasemapOption(false);
+  });
+
   test("shows no crs before the first georeferenced data", async () => {
-    const wrapper = await mountProjectCrsWidget(() => {
-      // No data: no project CRS
+    const wrapper = await mountProjectCrsWidget((store) => {
+      store.enableCrsEdit();
     });
 
     expect(wrapper.get(WIDGET).text()).toContain("No CRS");
-  });
-
-  test("shows the project crs and asks for its edit", async () => {
-    const wrapper = await mountProjectCrsWidget((store) => {
-      store.enableCrsEdit();
-      store.setProjectCrs(LAMBERT);
-    });
-
-    expect(wrapper.get(WIDGET).text()).toContain("CRS: EPSG:2154 · RGF93 v1 / Lambert-93");
 
     await wrapper.get(WIDGET).trigger("click");
 
     expect(useCrsStore().projectCrsEditRequest).toBe(true);
+    expect(useCrsStore().locationRequest).toBe(false);
   });
+
+  test("offers to choose a location in an app with the basemap", async () => {
+    setBasemapOption(true);
+    const wrapper = await mountProjectCrsWidget((store) => {
+      store.enableCrsEdit();
+    });
+
+    expect(wrapper.get(WIDGET).text()).toContain("Choose location");
+
+    await wrapper.get(WIDGET).trigger("click");
+
+    expect(useCrsStore().locationRequest).toBe(true);
+    expect(useCrsStore().projectCrsEditRequest).toBe(false);
+  });
+
+  test.each([false, true])(
+    "shows the project crs and asks for its edit, basemap %s",
+    async (basemap) => {
+      setBasemapOption(basemap);
+      const wrapper = await mountProjectCrsWidget((store) => {
+        store.enableCrsEdit();
+        store.setProjectCrs(LAMBERT);
+      });
+
+      expect(wrapper.get(WIDGET).text()).toContain("CRS: EPSG:2154 · RGF93 v1 / Lambert-93");
+
+      await wrapper.get(WIDGET).trigger("click");
+
+      expect(useCrsStore().projectCrsEditRequest).toBe(true);
+      expect(useCrsStore().locationRequest).toBe(false);
+    },
+  );
 
   test("cannot be edited when no app hosts the dialog", async () => {
     const wrapper = await mountProjectCrsWidget((store) => {

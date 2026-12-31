@@ -58,7 +58,7 @@ describe("crs dialog alignment", () => {
       return UTM_RESPONSE;
     });
     convertCrs.mockReset().mockResolvedValue(undefined);
-    changeProjectCrs.mockReset().mockResolvedValue(undefined);
+    changeProjectCrs.mockReset().mockResolvedValue(true);
 
     const wrapper = mount(CrsDialog, {
       global: { plugins: [vuetify] },

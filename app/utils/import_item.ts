@@ -1,6 +1,7 @@
 // Local imports
 import { type LegacyDataId, fromLegacyDataId } from "@ogw_front/utils/legacy_data_id";
 import { type NewDataItem, useDataStore } from "@ogw_front/stores/data";
+import { isEmptyScene, shareCameraOnMap } from "@ogw_front/utils/import_camera";
 // Third party imports
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { consola } from "consola";
@@ -83,7 +84,9 @@ async function importItem(imported: LegacyDataId<NewDataItem> | NewDataItem): Pr
   const viewersStore = useViewersStore();
   const dataId = await viewersStore.whileImporting(async () => {
     viewersStore.revealData(item.geode_object_type, item.data_id);
+    const emptyViewers = viewersStore.viewerIdList.filter((viewerId) => isEmptyScene(viewerId));
     const importedId = await loadDataItem(item);
+    shareCameraOnMap(emptyViewers);
     viewersStore.markAsNew(importedId);
     return importedId;
   });

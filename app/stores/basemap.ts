@@ -1,18 +1,13 @@
 import type { Migrations, SnapshotVersion } from "@ogw_front/utils/project_file/types";
+import { readBasemapOption } from "@ogw_front/utils/basemap_option";
 import { useBasemapBuilds } from "./basemap_helpers/builds.js";
+import { useBasemapDrape } from "./basemap_helpers/drape.js";
 import { useBasemapLayers } from "./basemap_helpers/layers.js";
 import { useBasemapSettings } from "./basemap_helpers/settings.js";
 import { useDebounceFn } from "@vueuse/core";
 import { useGeoreferenced } from "./basemap_helpers/georeferenced.js";
 
 const REBUILD_DELAY_MILLISECONDS = 500;
-
-// Apps opt in with `ogwFront.basemap` in their app.config.ts: without it, no map is built or offered
-function readBasemapOption(appConfig: ReturnType<typeof useAppConfig>): boolean {
-  // The resolved type holds the layer's literal default (false): widen it to the config input type
-  const ogwFront: { basemap?: boolean } | undefined = appConfig.ogwFront;
-  return ogwFront?.basemap === true;
-}
 
 export const useBasemapStore = defineStore("basemap", () => {
   const snapshotVersion: SnapshotVersion = 1;
@@ -24,9 +19,10 @@ export const useBasemapStore = defineStore("basemap", () => {
   const { georeferencedIds, dataBounds, dataKey } = georeferenced;
   const available = computed(() => enabled.value && georeferenced.available.value);
   const layers = useBasemapLayers(georeferencedIds);
-  const { shown, maps, opacities, crop, layersParams, applyLayers, applyBasemap } = layers;
+  const { shown, hidden, maps, opacities, crop, layersParams, applyLayers, applyBasemap } = layers;
   const builds = useBasemapBuilds(layers, dataBounds);
   const { basemapId, grid, attribution, reset } = builds;
+  const drapeChanges = useBasemapDrape(layers, basemapId, georeferencedIds);
   async function rebuild(): Promise<void> {
     if (enabled.value) {
       await builds.rebuild();
@@ -46,6 +42,14 @@ export const useBasemapStore = defineStore("basemap", () => {
       void scheduleRebuild();
     }
   });
+  // A place was chosen: its maps are shown, even hidden by the user or by a failed build. The same place
+  // Chosen again changes nothing else, so the build is always asked
+  function showMaps(): void {
+    if (hidden.value) {
+      hidden.value = false;
+      void scheduleRebuild();
+    }
+  }
 
   return {
     maps,
@@ -55,8 +59,10 @@ export const useBasemapStore = defineStore("basemap", () => {
     basemapId,
     grid,
     attribution,
+    drapeChanges,
     available,
     setMaps,
+    showMaps,
     setOpacity,
     setCrop,
     rebuild,

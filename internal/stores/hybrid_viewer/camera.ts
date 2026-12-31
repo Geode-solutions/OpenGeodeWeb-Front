@@ -6,12 +6,12 @@ import {
 } from "./camera_helpers";
 import { type LookAtOptions, flipCameraView, lookAtTarget, objectBounds } from "./camera_look_at";
 import { animateCamera, computeAnimationDuration, getCameraOptions } from "./camera_animation";
+import { animateCameraOrientation, frameScene, mapBoundsToFrame } from "./camera_orientation";
 import { requireRenderWindow, useHybridViewerCore } from "./core";
 import type { CameraOptions } from "./vtk_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { ZScale } from "@ogw_front/types/geometry";
-import { animateCameraOrientation } from "./camera_orientation";
 import { propagateToLinked } from "@ogw_internal/stores/viewers/viewers_port";
 import { reportError } from "@ogw_internal/utils/error_feedback";
 import { runInViewerScope } from "@ogw_internal/stores/viewers/viewer_scope";
@@ -53,7 +53,7 @@ function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
       const renderer = genericRenderWindow.value.getRenderer();
       const camera = renderer.getActiveCamera();
       applyCameraOptions(camera, options);
-      renderer.resetCameraClippingRange();
+      renderer.resetCameraClippingRange(mapBoundsToFrame(viewerId));
       genericRenderWindow.value.getRenderWindow().render();
       sentOptions = getCameraOptions(camera);
     }
@@ -132,7 +132,7 @@ function createHybridViewerCamera(viewerId: ViewerId): HybridViewerCamera {
   function resetCamera(): void {
     const { genericRenderWindow } = useHybridViewerCore(viewerId);
     const renderer = requireRenderWindow(genericRenderWindow).getRenderer();
-    renderer.resetCamera();
+    frameScene(viewerId, renderer);
     const renderWindow = requireRenderWindow(genericRenderWindow).getRenderWindow();
     renderWindow.render();
     syncRemoteCamera();

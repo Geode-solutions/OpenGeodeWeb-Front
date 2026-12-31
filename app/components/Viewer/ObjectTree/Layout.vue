@@ -9,6 +9,7 @@ import type { TreeViewIndex } from "@ogw_front/types/tree";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerObjectTreeBox from "@ogw_front/components/Viewer/ObjectTree/Box.vue";
 import { useAdaptiveStyles } from "@ogw_front/composables/use_adaptive_styles";
+import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useModelHeaderHover } from "@ogw_front/composables/model_header_hover";
 import { useModelTreeDrag } from "@ogw_front/composables/model_tree_drag";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
@@ -35,6 +36,14 @@ const { viewerId, containerWidth } = defineProps<ObjectTreeLayoutProps>();
 
 const treeviewStore = useTreeviewStore(viewerId);
 const viewersStore = useViewersStore();
+const basemapStore = useBasemapStore();
+// The basemap category is in the tree without any data, once a place is chosen
+const hasRows = computed(
+  () =>
+    treeviewStore.items.length > 0 ||
+    viewersStore.pendingImports.length > 0 ||
+    basemapStore.available,
+);
 const { onModelHeaderEnter, onModelHeaderLeave } = useModelHeaderHover(viewerId);
 const { draggedId, dropTargetId, onDragStart, onDragOver, onDragEnd, onDrop, dropSide } =
   useModelTreeDrag(viewerId);
@@ -231,12 +240,7 @@ function onVerticalResizeStart(event: MouseEvent, index: TreeViewIndex): void {
 </script>
 
 <template>
-  <div
-    v-if="treeviewStore.items.length > 0 || viewersStore.pendingImports.length > 0"
-    class="treeview-layout d-flex"
-    @contextmenu.prevent
-    @mousedown.stop
-  >
+  <div v-if="hasRows" class="treeview-layout d-flex" @contextmenu.prevent @mousedown.stop>
     <div
       ref="activity-bar"
       class="activity-bar d-flex flex-column align-center py-2"

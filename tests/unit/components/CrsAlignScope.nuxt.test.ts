@@ -7,7 +7,9 @@ import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CrsAlign from "@ogw_front/components/CrsAlign.vue";
 import type CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import type GlassCard from "@ogw_front/components/GlassCard.vue";
+import { chosenArea } from "@ogw_tests/unit/helpers/chosen_area";
 import { ref } from "vue";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import type { useCrs } from "@ogw_front/composables/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
@@ -99,6 +101,22 @@ describe("crs align tool scope", () => {
       utm,
     );
     expect(success).toHaveBeenCalledWith("Data georeferenced (2 items)");
+
+    wrapper.unmount();
+  });
+
+  test("the first georeferenced data does not join the automatic crs of a chosen area", async () => {
+    setDataItems([item]);
+    useCrsStore().setChosenArea(chosenArea());
+    useCrsStore().openCrsAlign(item, "viewer_1");
+    const wrapper = mount(CrsAlign, {
+      props: { viewerId: "viewer_1" },
+      global: { plugins: [vuetify] },
+    });
+    await applyPoints(wrapper);
+
+    expect(alignCrs).toHaveBeenCalledWith(item, LAMBERT, expect.anything());
+    expect(followProject).not.toHaveBeenCalled();
 
     wrapper.unmount();
   });

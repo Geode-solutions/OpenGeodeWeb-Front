@@ -8,6 +8,7 @@ import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import type { Visibility } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ZScale } from "@ogw_front/types/geometry";
 import { createHybridEntry } from "./entry_build";
+import { isSceneOnMap } from "./camera_orientation";
 import { useHybridDb } from "./hybrid_db";
 
 // The latest add or removal of each data, in each viewer.
@@ -30,8 +31,9 @@ function nextGeneration(viewerId: ViewerId, dataId: DataId): number {
   return lastGeneration;
 }
 
-// Replacing an actor keeps the camera where the user left it
+// Replacing an actor keeps the camera where the user left it, and so does a first one on the map
 function replaceActor(
+  viewerId: ViewerId,
   renderer: vtkRenderer,
   previous: HybridDbEntry | undefined,
   entry: HybridDbEntry,
@@ -47,7 +49,12 @@ function replaceActor(
   if (entry.pointsOverlay) {
     renderer.addActor(entry.pointsOverlay.actor);
   }
-  if (isFirst) {
+  if (!isFirst) {
+    return;
+  }
+  if (isSceneOnMap(viewerId)) {
+    renderer.resetCameraClippingRange();
+  } else {
     renderer.resetCamera();
   }
 }
@@ -109,8 +116,8 @@ async function addSceneActor(
     explodedBounds: keepExplode ? previous?.explodedBounds : undefined,
   });
   const renderWindow = requireRenderWindow(genericRenderWindow);
-  replaceActor(renderWindow.getRenderer(), previous, entry);
   hybridDb[dataId] = markRaw(entry);
+  replaceActor(viewerId, renderWindow.getRenderer(), previous, entry);
   // Drawn at once: otherwise the light view keeps showing the bounding box the detail replaced
   renderWindow.getRenderWindow().render();
 }

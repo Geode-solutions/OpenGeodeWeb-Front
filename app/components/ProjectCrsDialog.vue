@@ -3,6 +3,7 @@ import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import { formatCrs } from "@ogw_front/utils/crs";
+import { useChooseLocation } from "@ogw_front/composables/choose_location";
 import { useCrs } from "@ogw_front/composables/crs";
 import { useCrsShortlist } from "@ogw_front/composables/crs_shortlist";
 import { useCrsStore } from "@ogw_front/stores/crs";
@@ -23,6 +24,7 @@ interface Emits {
 const emit = defineEmits<Emits>();
 
 const crsStore = useCrsStore();
+const { canChooseLocation } = useChooseLocation();
 const { changeProjectCrs } = useCrs();
 const { adoptProjectCrs } = useProjectCrs();
 const { favorites, recent, toggleFavorite, recordUse } = useCrsShortlist();
@@ -38,6 +40,11 @@ watch(
   },
 );
 
+function chooseOnGlobe(): void {
+  emit("update:show", false);
+  crsStore.requestLocation();
+}
+
 async function apply(): Promise<void> {
   const crs = selectedCrs.value;
   if (!crs || changing.value) {
@@ -45,7 +52,9 @@ async function apply(): Promise<void> {
   }
   changing.value = true;
   try {
-    await changeProjectCrs(crs);
+    if (!(await changeProjectCrs(crs))) {
+      return;
+    }
     await adoptProjectCrs(crs);
     recordUse(crs);
     emit("changed");
@@ -86,7 +95,7 @@ async function apply(): Promise<void> {
           @toggle-favorite="toggleFavorite"
         />
       </v-card-text>
-      <v-card-actions class="px-0 pb-0 mt-4">
+      <v-card-actions class="px-0 pb-0 mt-4 flex-wrap">
         <v-btn
           variant="text"
           color="primary"
@@ -96,6 +105,19 @@ async function apply(): Promise<void> {
         >
           <v-icon start>ph-x-circle</v-icon>
           Cancel
+        </v-btn>
+        <v-btn
+          v-if="canChooseLocation"
+          variant="text"
+          color="primary"
+          size="large"
+          class="text-none rounded-pill"
+          data-testid="chooseOnGlobe"
+          :disabled="changing"
+          @click="chooseOnGlobe"
+        >
+          <v-icon start>ph-globe-hemisphere-west</v-icon>
+          Choose on the globe
         </v-btn>
         <v-spacer />
         <v-btn

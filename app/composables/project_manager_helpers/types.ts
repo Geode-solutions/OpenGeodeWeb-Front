@@ -1,6 +1,6 @@
 import type { BasemapSnapshot } from "@ogw_front/stores/basemap";
-import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { CameraManagerSnapshot } from "@ogw_front/stores/camera_manager";
+import type { CrsSnapshot } from "@ogw_front/stores/crs";
 import type { DataStyleSnapshot } from "@ogw_front/stores/data_style";
 import type { HybridViewerImportSnapshot } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
 import type { ModelComponentRecord } from "@ogw_internal/stores/data/model/mesh_components";
@@ -21,7 +21,7 @@ interface ProjectDataSnapshot {
 interface ProjectSnapshot {
   viewers?: ViewersSnapshot;
   data?: ProjectDataSnapshot;
-  crs?: { projectCrs?: CRS };
+  crs?: CrsSnapshot;
   basemap?: BasemapSnapshot;
   cameraManager?: CameraManagerSnapshot;
   [treeviewId: `treeview-${string}`]: TreeviewSnapshot | undefined;

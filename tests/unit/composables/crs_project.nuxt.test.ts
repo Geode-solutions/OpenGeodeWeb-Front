@@ -10,6 +10,8 @@ import {
   stubCrsStores,
 } from "@ogw_tests/unit/helpers/crs";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { chosenArea } from "@ogw_tests/unit/helpers/chosen_area";
+import { ignorePendingChoice } from "@ogw_front/composables/choose_location";
 import type { reloadObject } from "@ogw_front/utils/reload_object";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { useCrs } from "@ogw_front/composables/crs";
@@ -78,6 +80,26 @@ describe("useCrs composable project", () => {
 
     await expect(useCrs().changeProjectCrs(UTM)).rejects.toThrow("EPSG:32631");
     expect(useCrsStore().projectCrs).toStrictEqual(LAMBERT);
+  });
+
+  // The viewer is emptied before the data are: the old ones still answer
+  test.each([
+    { place: "without a chosen place", area: undefined },
+    { place: "with a chosen place", area: chosenArea() },
+  ])("changeProjectCrs gives way to a project reset meanwhile, $place", async ({ area }) => {
+    mockCrsItems(projectItems());
+    const crsStore = useCrsStore();
+    crsStore.setProjectCrs(LAMBERT);
+    crsStore.chosenArea = area;
+    const converted = Promise.withResolvers<unknown>();
+    request.mockReturnValueOnce(converted.promise);
+    const changed = useCrs().changeProjectCrs(UTM);
+    ignorePendingChoice();
+    converted.resolve({ binary_light_viewable: "light", crs: UTM });
+
+    await expect(changed).resolves.toBe(false);
+    expect(crsStore.projectCrs).toStrictEqual(LAMBERT);
+    expect(crsStore.chosenArea).toStrictEqual(area);
   });
 
   test("followProject converts the data out of the project crs, in one request", async () => {

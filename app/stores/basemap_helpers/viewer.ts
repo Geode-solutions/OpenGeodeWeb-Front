@@ -9,7 +9,9 @@ import type { Opacity } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 interface Layer {
@@ -36,9 +38,23 @@ interface DetailOf {
   viewerId: ViewerId;
 }
 
+// The viewer moves its camera to the first thing a scene shows: it takes the one of the app back.
+// Best effort: a viewer that refuses its camera keeps its own, the map is shown anyway
+async function restoreCameras(): Promise<void> {
+  await Promise.all(
+    useViewersStore().viewerIdList.map(async (viewerId) => {
+      const hybridViewerStore = useHybridViewerStore(viewerId);
+      if (hybridViewerStore.genericRenderWindow.value !== undefined) {
+        await hybridViewerStore.syncRemoteCameraAsync(false).catch(ignoreError);
+      }
+    }),
+  );
+}
+
 interface BasemapViewer {
   discardMap: (id: BasemapId, registered: boolean) => Promise<void>;
   sendLayers: (id: BasemapId, layers: Layer[]) => Promise<void>;
+  sendDrape: (id: BasemapId, dataIds: DataId[]) => Promise<void>;
   showMap: (map: Readonly<MapToShow>, detailOf?: DetailOf) => Promise<void>;
 }
 
@@ -67,6 +83,14 @@ function useBasemapViewer(): BasemapViewer {
     });
   }
 
+  // The viewer drapes the map on the top surfaces of the data
+  async function sendDrape(id: BasemapId, dataIds: DataId[]): Promise<void> {
+    await viewerStore.request({
+      schema: viewer_schemas.opengeodeweb_viewer.mesh.basemap_drape,
+      params: { id, data_ids: dataIds },
+    });
+  }
+
   // Registers a built map, shows it with the layers and drapes the top surfaces of the data.
   // The viewer puts a base map in every viewer; a detail goes in its own viewer only
   async function showMap(
@@ -92,13 +116,10 @@ function useBasemapViewer(): BasemapViewer {
         detail_of: detailOf?.basemapId,
       },
     });
-    await viewerStore.request({
-      schema: viewer_schemas.opengeodeweb_viewer.mesh.basemap_drape,
-      params: { id: response.id, data_ids: dataIds },
-    });
+    await sendDrape(response.id, dataIds);
   }
 
-  return { discardMap, sendLayers, showMap };
+  return { discardMap, sendLayers, sendDrape, showMap };
 }
 
 // At most one run at a time: calls made meanwhile (a slider dragged) run once more when it
@@ -130,4 +151,4 @@ function coalesced(run: () => Promise<void>): () => Promise<void> {
 }
 
 export type { DetailOf, Layer };
-export { coalesced, ignoreError, useBasemapViewer };
+export { coalesced, ignoreError, restoreCameras, useBasemapViewer };

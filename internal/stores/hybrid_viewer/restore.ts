@@ -1,4 +1,5 @@
 import { type HybridViewerScene, useHybridViewerScene } from "./scene";
+import { frameScene, mapBoundsToFrame } from "./camera_orientation";
 import { isCameraOptions, useHybridViewerCamera } from "./camera";
 import { released, useHybridViewerCore } from "./core";
 import { viewerContentOf, viewerRecordOf } from "@ogw_internal/stores/viewers/viewers_port";
@@ -64,7 +65,7 @@ async function restoreViewer(
   const renderWindow = genericRenderWindow.value;
   const scene = useHybridViewerScene(viewerId);
   const { applyAllFiltersFromState } = useHybridViewerFilterTools(viewerId);
-  const { setCameraOptions } = useHybridViewerCamera(viewerId);
+  const { setCameraOptions, syncRemoteCameraAsync } = useHybridViewerCamera(viewerId);
   const { untilReleased } = useContentHold(viewerId);
   const steps: (() => Promise<void>)[] = [
     async (): Promise<void> => {
@@ -85,6 +86,10 @@ async function restoreViewer(
     async (): Promise<void> => {
       if (camera) {
         await setCameraOptions(camera, false);
+      } else if (renderWindow && mapBoundsToFrame(viewerId)) {
+        // The viewer already looks at the map of the chosen area: the local camera joins it
+        frameScene(viewerId, renderWindow.getRenderer());
+        await syncRemoteCameraAsync(false);
       }
     },
   ];

@@ -6,6 +6,7 @@ import {
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { displayCrs, refresh, refreshLinked } from "@ogw_front/composables/crs_refresh";
 import { formatCrsCode, sameCrs } from "@ogw_front/utils/crs";
+import { moveChosenArea, startChoice } from "@ogw_front/composables/choose_location";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
@@ -52,7 +53,7 @@ interface UseCrsReturn {
     options?: ConvertCrsOptions,
   ) => Promise<void>;
   alignCrs: (item: DataItem, crs: CRS, alignment: Alignment) => Promise<void>;
-  changeProjectCrs: (crs: CRS) => Promise<void>;
+  changeProjectCrs: (crs: CRS) => Promise<boolean>;
   setActiveCrs: (dataId: DataId, dimension: number, crsName: string) => Promise<void>;
   followProject: (entries: PlausibleEntry[], project?: CRS) => Promise<void>;
 }
@@ -133,8 +134,11 @@ async function setActiveCrs(dataId: DataId, dimension: number, crsName: string):
 
 // One request moves every georeferenced data, from its own CRS: all or nothing.
 // Data without CRS are assigned afterwards, by useProjectCrs().adoptProjectCrs.
-// The project CRS only changes once the back accepted the conversion
-async function changeProjectCrs(crs: CRS): Promise<void> {
+// The project CRS only changes once the back accepted the conversion.
+// Returns false when a newer choice, or another project, overtook this one: the CRS is abandoned
+async function changeProjectCrs(crs: CRS): Promise<boolean> {
+  // Before the conversion: the project may be replaced while it runs
+  const isLatest = startChoice();
   const crsStore = useCrsStore();
   const items = crsStore.crsItems;
   const moved = items.filter((item) => item.crs !== undefined && !sameCrs(item.crs, crs));
@@ -142,7 +146,11 @@ async function changeProjectCrs(crs: CRS): Promise<void> {
   if (first !== undefined) {
     await convertCrs(first, crs, { focus: false, linkedItems });
   }
-  crsStore.setProjectCrs(crs);
+  const applied = isLatest() && (await moveChosenArea(crs, isLatest));
+  if (applied) {
+    crsStore.setProjectCrs(crs);
+  }
+  return applied;
 }
 
 // Data placed in another CRS than the project are converted to it, in one request.
@@ -164,7 +172,7 @@ async function followProject(
   try {
     await convertCrs(first, project, { focus: false, linkedItems });
   } catch {
-    crsStore.setProjectCrs(project);
+    crsStore.projectCrs = project;
     const names = moved.map(({ name }) => name).join(", ");
     const warning = `Cannot convert ${names} to ${formatCrsCode(project)}. Check its CRS (Assign) or georeference it.`;
     if (moved.length === 1) {

@@ -138,7 +138,9 @@ async function onAssigned(
     await storeAssigned(entry);
   }
   // The plausible data join the project CRS; the others keep it and get the warning
-  await followProject(plausibleEntries(entries), projectCrs);
+  if (projectCrs !== undefined) {
+    await followProject(plausibleEntries(entries), projectCrs);
+  }
   if (guarded && response.crs === undefined) {
     // The user chooses between converting and relabeling anyway
     assignMismatch.value = formatCrsCode(crs);
@@ -165,8 +167,9 @@ async function handleAssign(anyway = false): Promise<void> {
   const linked = scope.value === "all" ? linkCandidates.value : [];
   const linkedDataIds = linked.map((linkedItem) => linkedItem.data_id);
   const guarded = isGeographic.value && !anyway;
-  // Taken before: the project follows the assigned data as soon as they are stored
-  const { projectCrs } = crsStore;
+  // Taken before: the project follows the assigned data as soon as they are stored.
+  // The automatic CRS of a chosen place is not one to join: the assigned CRS replaces it
+  const projectCrs = crsStore.isCrsProvisional ? undefined : crsStore.projectCrs;
   assignMismatch.value = undefined;
   assigning.value = true;
   try {
@@ -207,7 +210,9 @@ async function handleConvert(): Promise<void> {
   converting.value = true;
   try {
     if (scope.value === "all") {
-      await changeProjectCrs(crs);
+      if (!(await changeProjectCrs(crs))) {
+        return;
+      }
     } else {
       await convertCrs(item.value, crs);
     }

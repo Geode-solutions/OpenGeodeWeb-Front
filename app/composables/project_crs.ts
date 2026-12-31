@@ -5,12 +5,17 @@ import {
   useOpenCrsAlignment,
 } from "@ogw_front/composables/crs_assign";
 import { type CrsItem, type DataItem, useDataStore } from "@ogw_front/stores/data";
-import { type FeedbackAction, useFeedbackStore } from "@ogw_front/stores/feedback";
-import { formatCrsCode, hasOnly1dCrs, sameCrs } from "@ogw_front/utils/crs";
+import { formatCrsCode, hasOnly1dCrs, oldestCrs, sameCrs } from "@ogw_front/utils/crs";
+import {
+  names,
+  reportConversions,
+  warnWithoutCrs,
+} from "@ogw_front/composables/project_crs_feedback";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { useCrs } from "@ogw_front/composables/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
+import { useFeedbackStore } from "@ogw_front/stores/feedback";
 
 // Shared by every instance: a batch is harmonized once the previous one is done
 let queue: Promise<void> = Promise.resolve();
@@ -30,35 +35,33 @@ async function settled(promise: Promise<void>): Promise<void> {
   }
 }
 
-function names(items: Pick<DataItem, "name">[]): string {
-  return items.map((item) => item.name).join(", ");
+// The automatic CRS of a chosen place is only a default until a data uses it. Data landed since the
+// Import, by another one, do not count
+function isUnusedDefault(crs: CRS, existing: DataItem[], imported: DataItem[]): boolean {
+  const landed = imported[0]?.created_at ?? "";
+  return (
+    useCrsStore().isOnlyAutomatic(crs) &&
+    !existing.some((item) => sameCrs(item.crs, crs) && (item.created_at ?? "") < landed)
+  );
 }
 
-// One dialog can only edit one item: several items are fixed from the data manager
-function editAction(items: Pick<DataItem, "data_id">[]): FeedbackAction | undefined {
-  const [item] = items;
-  if (items.length !== 1 || item === undefined) {
-    return undefined;
-  }
-  return {
-    label: "Edit CRS",
-    onClick: (): void => {
-      useCrsStore().requestCrsEdit(item.data_id);
-    },
-  };
-}
-
-// The project CRS before the import, else the current one; before any, the first one met
-function referenceCrs(
+// The project CRS before the import. When it was only a default, the current state decides: the CRS
+// Picked by hand meanwhile, else the one the project follows. Undefined when the project has none of its own
+function ownCrs(
   projectCrs: CRS | undefined,
   existing: DataItem[],
   imported: DataItem[],
 ): CRS | undefined {
-  return (
-    projectCrs ??
-    useCrsStore().projectCrs ??
-    (existing.find((item) => item.crs) ?? imported.find((item) => item.crs))?.crs
-  );
+  const crsStore = useCrsStore();
+  if (projectCrs !== undefined && !isUnusedDefault(projectCrs, existing, imported)) {
+    return projectCrs;
+  }
+  // Picked after the default: the project may already follow the imported data
+  const current =
+    projectCrs === undefined ? crsStore.projectCrs : (crsStore.pickedCrs ?? crsStore.projectCrs);
+  return current === undefined || isUnusedDefault(current, existing, imported)
+    ? undefined
+    : current;
 }
 
 async function convertImported(
@@ -88,27 +91,6 @@ async function convertImported(
   }
   // oxlint-enable no-await-in-loop
   return { converted, failed, withoutCrs };
-}
-
-function reportConversions(converted: DataItem[], failed: DataItem[], code: CRS["code"]): void {
-  if (converted.length > 0) {
-    useFeedbackStore().add_success(`Converted to ${code}: ${names(converted)}`);
-  }
-  if (failed.length > 0) {
-    useFeedbackStore().add_warning(
-      `Could not convert to ${code}: ${names(failed)}`,
-      editAction(failed),
-    );
-  }
-}
-
-function warnWithoutCrs(withoutCrs: CrsItem[], code: CRS["code"]): void {
-  if (withoutCrs.length > 0) {
-    useFeedbackStore().add_warning(
-      `No CRS, project in ${code}: ${names(withoutCrs)}`,
-      editAction(withoutCrs),
-    );
-  }
 }
 
 // The request feedback already shows the error: the caller falls back to the warning
@@ -150,13 +132,31 @@ async function assignProjectCrs(candidates: CrsItem[], reference: CRS): Promise<
   );
 }
 
+// No data has a CRS. A project with only the one of a chosen place asks for theirs; a project without any
+// Stays in local coordinates, as its data
+function askForCrs(imported: DataItem[]): void {
+  if (useCrsStore().projectCrs !== undefined) {
+    warnWithoutCrs(imported.filter((item) => !hasOnly1dCrs(item)));
+  }
+}
+
 async function harmonize(ids: DataId[], projectCrs: CRS | undefined): Promise<void> {
   const items = byCreation(await useDataStore().allItems());
   const imported = items.filter((item) => ids.includes(item.data_id));
   const existing = items.filter((item) => !ids.includes(item.data_id));
-  const reference = referenceCrs(projectCrs, existing, imported);
-  if (reference === undefined) {
+  if (imported.length === 0) {
     return;
+  }
+  const own = ownCrs(projectCrs, existing, imported);
+  // Without a CRS of its own, the project takes the one of its first data
+  const reference = own ?? oldestCrs(items);
+  if (reference === undefined) {
+    askForCrs(imported);
+    return;
+  }
+  if (own === undefined) {
+    // The project does not follow data in several CRSs on its own
+    useCrsStore().projectCrs = reference;
   }
   const { converted, failed, withoutCrs } = await convertImported(imported, reference);
   const code = formatCrsCode(reference);
@@ -193,7 +193,8 @@ async function adoptProjectCrs(crs: CRS): Promise<void> {
 
 // Imported data in another CRS than the project is converted to it.
 // Data without CRS take the project CRS when their coordinates fit it.
-// Others are likely in a local frame: the warning leads to their georeferencing
+// Others are likely in a local frame: the warning leads to their georeferencing.
+// The automatic CRS of a chosen place is only a default: no data is converted nor assigned to it
 function useProjectCrs(): {
   harmonizeImportedCrs: (ids: DataId[], projectCrs?: CRS) => Promise<void>;
   adoptProjectCrs: (crs: CRS) => Promise<void>;

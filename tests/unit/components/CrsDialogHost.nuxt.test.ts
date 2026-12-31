@@ -4,6 +4,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 
 // Local imports
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
+import ChooseLocationDialog from "@ogw_front/components/Location/ChooseLocationDialog.vue";
 import type CrsDialog from "@ogw_front/components/CrsDialog.vue";
 import CrsDialogHost from "@ogw_front/components/CrsDialogHost.vue";
 import type ProjectCrsDialog from "@ogw_front/components/ProjectCrsDialog.vue";
@@ -135,6 +136,27 @@ describe("crs dialog host", () => {
     await wrapper.get('[data-testid="closeProjectStub"]').trigger("click");
 
     expect(crsStore.projectCrsEditRequest).toBe(false);
+
+    wrapper.unmount();
+  });
+
+  test("opens the location dialog on request and clears the request on close", async () => {
+    const crsStore = useCrsStore();
+    const wrapper = mount(CrsDialogHost, {
+      global: { plugins: [vuetify], stubs: { ChooseLocationDialog: true } },
+    });
+    const dialog = wrapper.getComponent(ChooseLocationDialog);
+
+    expect(dialog.props("show")).toBe(false);
+
+    crsStore.requestLocation();
+    await flushPromises();
+
+    expect(dialog.props("show")).toBe(true);
+
+    dialog.vm.$emit("update:show", false);
+
+    expect(crsStore.locationRequest).toBe(false);
 
     wrapper.unmount();
   });
