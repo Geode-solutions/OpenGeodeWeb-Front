@@ -35,6 +35,9 @@ describe("origins allowed by the back", () => {
   );
 
   test.each([
+    "http://localhost.example.com",
+    "http://localhost:3000.example.com",
+    "http://localhostexample.com",
     "http://127.0.0.1.example.com",
     "http://127.0.0.1:3000.example.com",
     "http://127a0b0c1:3000",
