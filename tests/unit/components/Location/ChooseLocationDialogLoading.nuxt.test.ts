@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 // Local imports
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import ChooseLocationDialog from "@ogw_front/components/Location/ChooseLocationDialog.vue";
+import { consola } from "consola";
 import { useBackStore } from "@ogw_front/stores/back";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -43,6 +44,7 @@ describe("choose location dialog, while the globe loads", () => {
   });
 
   test("tells that the globe cannot be displayed when its file is missing", async () => {
+    const logError = vi.spyOn(consola, "error").mockReturnValue(undefined);
     loadGlobe.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     wrapper = mountDialog();
     await vi.waitFor(() => {
@@ -50,6 +52,10 @@ describe("choose location dialog, while the globe loads", () => {
     });
 
     expect(document.body.querySelector(".globe-loading")).toBeNull();
+    expect(logError).toHaveBeenCalledExactlyOnceWith(
+      "Failed to display the globe:",
+      expect.any(Error),
+    );
   });
 
   test("shows no globe once closed before its file came", async () => {

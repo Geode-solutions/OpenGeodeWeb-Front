@@ -3,6 +3,7 @@ import { ignorePendingChoice, useChooseLocation } from "@ogw_front/composables/c
 import type { GeographicArea } from "@ogw_front/stores/crs_helpers/chosen_area";
 import GlassCard from "@ogw_front/components/GlassCard.vue";
 import { areaSpan } from "@ogw_front/utils/globe_area";
+import { consola } from "consola";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
 // As wide as a UTM zone: a larger area does not fit in a single CRS
@@ -56,7 +57,8 @@ watch(canChooseLocation, (canChoose) => {
 });
 
 // Only the globe can fail in this dialog: its file, or its map
-onErrorCaptured(() => {
+onErrorCaptured((failure) => {
+  consola.error("Failed to display the globe:", failure);
   failed.value = true;
   return false;
 });
