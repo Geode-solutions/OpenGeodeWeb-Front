@@ -20,7 +20,7 @@ export const useBasemapStore = defineStore("basemap", () => {
   const { georeferencedIds, dataBounds, dataKey } = georeferenced;
   const available = computed(() => enabled.value && georeferenced.available.value);
   const layers = useBasemapLayers(georeferencedIds);
-  const { shown, maps, opacities, crop, layersParams, applyLayers, applyBasemap } = layers;
+  const { shown, hidden, maps, opacities, crop, layersParams, applyLayers, applyBasemap } = layers;
   const builds = useBasemapBuilds(layers, dataBounds);
   const { basemapId, grid, attribution, reset } = builds;
   const { drapeChanges, syncDrape } = useBasemapDrape(layers, basemapId, georeferencedIds);
@@ -43,6 +43,14 @@ export const useBasemapStore = defineStore("basemap", () => {
       void scheduleRebuild();
     }
   });
+  // A place was chosen: its maps are shown, even hidden by the user or by a failed build. The same place
+  // Chosen again changes nothing else, so the build is always asked
+  function showMaps(): void {
+    if (hidden.value) {
+      hidden.value = false;
+      void scheduleRebuild();
+    }
+  }
   // The data in the chosen area do not rebuild its map
   const crsStore = useCrsStore();
   watch([basemapId, (): string => georeferencedIds().join(",")], () => {
@@ -62,6 +70,7 @@ export const useBasemapStore = defineStore("basemap", () => {
     drapeChanges,
     available,
     setMaps,
+    showMaps,
     setOpacity,
     setCrop,
     rebuild,

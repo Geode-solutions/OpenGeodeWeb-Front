@@ -7,6 +7,7 @@ import { readBasemapOption } from "@ogw_front/utils/basemap_option";
 import { reportError } from "@ogw_internal/utils/error_feedback";
 import { toErrorResponse } from "@ogw_shared/utils/error_response";
 import { useBackStore } from "@ogw_front/stores/back";
+import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
@@ -46,6 +47,7 @@ async function chooseLocation(area: GeographicArea): Promise<void> {
   const { crs, bounds } = await useBackStore().request({ schema, params: { area } });
   if (isLatest() && !hasGeoreferencedData()) {
     showArea({ area, crs, bounds, automatic: true });
+    useBasemapStore().showMaps();
   }
 }
 
