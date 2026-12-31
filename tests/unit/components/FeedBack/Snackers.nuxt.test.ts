@@ -122,25 +122,23 @@ describe("feedback snackers", () => {
 });
 
 describe("feedback snackers description", () => {
-  test("an error wraps, a warning stays on one line", () => {
-    const pinia = setupActivePinia();
-    useFeedbackStore().$patch({
-      feedbacks: [
-        { id: "1", type: "error", description: "test error" },
-        { id: "2", type: "warning", description: "test warning" },
-      ],
-    });
+  test.each(["error", "warning", "success"] as const)(
+    "a long %s wraps, and its snackbar grows with it",
+    (type) => {
+      const pinia = setupActivePinia();
+      useFeedbackStore().$patch({ feedbacks: [{ id: "1", type, description: "test message" }] });
 
-    const wrapper = mountSnackers(pinia);
-    const [error, warning] = wrapper
-      .findAllComponents(components.VCol)
-      .filter((column) => column.attributes("data-testid") === "feedbackDescription");
+      const wrapper = mountSnackers(pinia);
+      const description = wrapper
+        .findAllComponents(components.VCol)
+        .find((column) => column.attributes("data-testid") === "feedbackDescription");
 
-    expect(error?.text()).toBe("test error");
-    expect(error?.classes()).not.toContain("text-no-wrap");
-    expect(warning?.text()).toBe("test warning");
-    expect(warning?.classes()).toContain("text-no-wrap");
-  });
+      expect(description?.text()).toBe("test message");
+      expect(description?.classes()).toContain("description");
+      expect(description?.classes()).not.toContain("text-no-wrap");
+      expect(wrapper.findComponent(components.VSnackbar).props("height")).toBeUndefined();
+    },
+  );
 
   test("only a repeated error shows its number of occurrences", () => {
     const pinia = setupActivePinia();

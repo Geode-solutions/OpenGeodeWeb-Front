@@ -17,7 +17,7 @@ interface ProjectImportMocks {
   };
   viewerCall: MockInstance;
   viewerStore: { ws_connect: MockInstance; request: MockInstance };
-  backStore: { request: MockInstance };
+  backStore: { request: MockInstance; upload: MockInstance };
   treeviewStore: { clear: MockInstance; importStores: MockInstance; addItem: MockInstance };
   dataStore: { importStores: MockInstance; registerObject: MockInstance; addItem: MockInstance };
   dataStyleStore: {
@@ -141,7 +141,7 @@ function verifyRestoredOnce(mocks: ProjectImportMocks): void {
   }
 }
 
-// Nothing was uploaded nor restored
+// Nothing was imported by the back nor restored
 function verifyNotRestored(mocks: ProjectImportMocks): void {
   expect(mocks.backStore.request).not.toHaveBeenCalled();
 
@@ -152,10 +152,17 @@ function verifyNotRestored(mocks: ProjectImportMocks): void {
   expect(mocks.feedbackStore.add_success).not.toHaveBeenCalled();
 }
 
-// A refused project leaves the open one as is: no reset, no upload, no store restored
+// The open project is left as is: no reset, no import, no store restored, even if already uploaded
 function verifyProjectUntouched(mocks: ProjectImportMocks): void {
   verifyNotReset(mocks);
   verifyNotRestored(mocks);
+}
+
+// A project refused when read is not even sent to the back
+function verifyProjectRefused(mocks: ProjectImportMocks): void {
+  verifyProjectUntouched(mocks);
+
+  expect(mocks.backStore.upload).not.toHaveBeenCalled();
 }
 
 export {
@@ -165,6 +172,7 @@ export {
   verifyCameraManager,
   verifyDataManagement,
   verifyFiltersReplay,
+  verifyProjectRefused,
   verifyProjectUntouched,
   verifyRemaining,
   verifyRestoredOnce,
