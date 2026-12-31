@@ -22,7 +22,7 @@ function startChoice(): () => boolean {
   return () => choice === lastChoice;
 }
 
-// A new project: the place still being chosen belongs to the previous one
+// The place still being chosen is given up: its dialog is closed, or it belongs to the previous project
 function ignorePendingChoice(): void {
   lastChoice += 1;
 }
@@ -52,8 +52,7 @@ async function chooseLocation(area: GeographicArea): Promise<void> {
 // The chosen area follows the project to the CRS picked by the user, to keep its map at the same
 // Place. An area the CRS cannot represent is forgotten: the CRS is changed anyway, without an error.
 // Returns false once a newer choice replaced this one: the project must not take the CRS
-async function moveChosenArea(crs: CRS): Promise<boolean> {
-  const isLatest = startChoice();
+async function moveChosenArea(crs: CRS, isLatest: () => boolean): Promise<boolean> {
   const crsStore = useCrsStore();
   const { chosenArea } = crsStore;
   if (chosenArea === undefined) {
@@ -98,4 +97,4 @@ function useChooseLocation(): ChooseLocation {
   return { canChooseLocation, chooseLocation };
 }
 
-export { ignorePendingChoice, moveChosenArea, useChooseLocation };
+export { ignorePendingChoice, moveChosenArea, startChoice, useChooseLocation };

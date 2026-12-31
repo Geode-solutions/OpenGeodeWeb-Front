@@ -6,11 +6,11 @@ import {
 import { type DataItem, useDataStore } from "@ogw_front/stores/data";
 import { displayCrs, refresh, refreshLinked } from "@ogw_front/composables/crs_refresh";
 import { formatCrsCode, sameCrs } from "@ogw_front/utils/crs";
+import { moveChosenArea, startChoice } from "@ogw_front/composables/choose_location";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { moveChosenArea } from "@ogw_front/composables/choose_location";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
@@ -137,6 +137,8 @@ async function setActiveCrs(dataId: DataId, dimension: number, crsName: string):
 // The project CRS only changes once the back accepted the conversion.
 // Returns false when a newer choice, or another project, overtook this one: the CRS is abandoned
 async function changeProjectCrs(crs: CRS): Promise<boolean> {
+  // Before the conversion: the project may be replaced while it runs
+  const isLatest = startChoice();
   const crsStore = useCrsStore();
   const items = crsStore.crsItems;
   const moved = items.filter((item) => item.crs !== undefined && !sameCrs(item.crs, crs));
@@ -144,7 +146,7 @@ async function changeProjectCrs(crs: CRS): Promise<boolean> {
   if (first !== undefined) {
     await convertCrs(first, crs, { focus: false, linkedItems });
   }
-  const applied = await moveChosenArea(crs);
+  const applied = isLatest() && (await moveChosenArea(crs, isLatest));
   if (applied) {
     crsStore.setProjectCrs(crs);
   }
