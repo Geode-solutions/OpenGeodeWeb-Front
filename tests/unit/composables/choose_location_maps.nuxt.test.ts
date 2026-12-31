@@ -30,6 +30,11 @@ interface Request {
   params: { area?: unknown; crs?: unknown; bounds?: unknown };
 }
 
+async function choose(place: typeof AREA): Promise<void> {
+  await useChooseLocation().chooseLocation(place);
+  await vi.advanceTimersByTimeAsync(REBUILD_DELAY);
+}
+
 describe("maps of a chosen location", () => {
   let mocks = createBasemapMocks();
   let failing = false;
@@ -55,11 +60,6 @@ describe("maps of a chosen location", () => {
       .map(([request]) => mockAs<Request>(request))
       .filter(({ schema }) => schema === build)
       .map(({ params }) => params.bounds);
-  }
-
-  async function choose(place: typeof AREA): Promise<void> {
-    await useChooseLocation().chooseLocation(place);
-    await vi.advanceTimersByTimeAsync(REBUILD_DELAY);
   }
 
   async function setup(): Promise<ReturnType<typeof setupBasemapStore>> {

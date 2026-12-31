@@ -30,6 +30,14 @@ const PRECISION = 6;
 const DOLLY_OUT = 0.1;
 const DATA_ID = "data";
 
+// A data in local coordinates, far from the map
+function addLocalData(): void {
+  const entry = entryWithBounds([0, 2, 0, 2, 0, 2]);
+  useHybridViewerScene("viewer_1").hybridDb[DATA_ID] = entry;
+  const { genericRenderWindow } = useHybridViewerCore("viewer_1");
+  requireRenderWindow(genericRenderWindow).getRenderer().addActor(entry.actor);
+}
+
 describe("camera on the map of a chosen area", () => {
   let request: MockInstance = vi.fn<() => void>();
   let camera: ReturnType<typeof mountEmptyScene> | undefined = undefined;
@@ -37,14 +45,6 @@ describe("camera on the map of a chosen area", () => {
   async function sentCamera(): Promise<CameraOptions> {
     await useHybridViewerCamera("viewer_1").remoteCameraSynced();
     return lastSentCamera(request);
-  }
-
-  // A data in local coordinates, far from the map
-  function addLocalData(): void {
-    const entry = entryWithBounds([0, 2, 0, 2, 0, 2]);
-    useHybridViewerScene("viewer_1").hybridDb[DATA_ID] = entry;
-    const { genericRenderWindow } = useHybridViewerCore("viewer_1");
-    requireRenderWindow(genericRenderWindow).getRenderer().addActor(entry.actor);
   }
 
   beforeEach(() => {
