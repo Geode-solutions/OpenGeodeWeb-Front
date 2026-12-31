@@ -58,6 +58,7 @@ async function refreshMissingTiles(): Promise<void> {
   }
 }
 
+// Throws when the browser has no WebGL 2, for the parent to capture.
 // North stays up, seen from above: the area is what the user sees
 function createMap(element: HTMLElement, maxZoom: number | undefined): MapLibreMap {
   const created = new MapLibreMap({
@@ -81,7 +82,10 @@ function createMap(element: HTMLElement, maxZoom: number | undefined): MapLibreM
       emitArea(created);
     });
   }
-  created.on("moveend", refreshMissingTiles);
+  // Without imagery, the style has no tile to ask again
+  if (maxZoom !== undefined) {
+    created.on("moveend", refreshMissingTiles);
+  }
   return created;
 }
 

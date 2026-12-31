@@ -4,7 +4,13 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { MapLibreMap } from "maplibre-gl";
 
 // Local imports
-import { WORLD, moveGlobe, removeGlobe, setupFakeGlobe } from "@ogw_tests/unit/helpers/fake_globe";
+import {
+  WORLD,
+  breakGlobe,
+  moveGlobe,
+  removeGlobe,
+  setupFakeGlobe,
+} from "@ogw_tests/unit/helpers/fake_globe";
 import { setupActivePinia, vuetify } from "@ogw_tests/utils";
 import ChooseLocationDialog from "@ogw_front/components/Location/ChooseLocationDialog.vue";
 import type { GeographicArea } from "@ogw_front/stores/crs_helpers/chosen_area";
@@ -17,20 +23,24 @@ vi.setConfig({ testTimeout: 10_000 });
 // The dialog overlay reads the visual viewport, missing from happy-dom
 vi.stubGlobal("visualViewport", new EventTarget());
 
-const { chooseLocation } = vi.hoisted(() => ({
+const { chooseLocation, ignorePendingChoice } = vi.hoisted(() => ({
   chooseLocation: vi.fn<(area: GeographicArea) => Promise<void>>(),
+  ignorePendingChoice: vi.fn<() => void>(),
 }));
+const canChooseLocation = ref(true);
 
 vi.mock(import("@ogw_front/composables/choose_location"), () => ({
   useChooseLocation: (): ReturnType<typeof useChooseLocation> => ({
-    canChooseLocation: computed(() => true),
+    canChooseLocation: computed(() => canChooseLocation.value),
     chooseLocation,
   }),
+  ignorePendingChoice,
 }));
 vi.mock(import("maplibre-gl"));
 
 const ATTRIBUTION = "Sentinel-2 cloudless 2016 by EOX";
 const HINT = "Zoom in to choose an area";
+const FAILURE = "The globe cannot be displayed";
 const PARIS = { west: 2, south: 48, east: 3, north: 49 };
 
 function find(testId: string): Element | null {
@@ -64,7 +74,9 @@ describe("choose location dialog", () => {
   beforeEach(() => {
     setupActivePinia();
     setupFakeGlobe();
+    canChooseLocation.value = true;
     chooseLocation.mockReset().mockResolvedValue(undefined);
+    ignorePendingChoice.mockReset();
     vi.spyOn(useBackStore(), "request").mockResolvedValue({
       attribution: ATTRIBUTION,
       max_zoom: 14,
@@ -166,5 +178,60 @@ describe("choose location dialog", () => {
     await flushPromises();
 
     expect(MapLibreMap).not.toHaveBeenCalled();
+  });
+
+  test("closing while the place is being chosen gives the choice up", async () => {
+    const answer = Promise.withResolvers<undefined>();
+    chooseLocation.mockReturnValueOnce(answer.promise);
+    wrapper = await mountDialog();
+    await showView(PARIS);
+    clickTestId("startHere");
+    await wrapper.setProps({ show: false });
+
+    expect(ignorePendingChoice.mock.calls).toStrictEqual([[]]);
+
+    // The late answer does not close the dialog opened again, where another place can be chosen
+    await wrapper.setProps({ show: true });
+    await flushPromises();
+    await showView(PARIS);
+
+    expect(isStartDisabled()).toBe(false);
+
+    answer.resolve(undefined);
+    await flushPromises();
+
+    expect(wrapper.emitted("update:show")).toBeUndefined();
+  });
+
+  test("closing without a choice in progress leaves the other choices alone", async () => {
+    wrapper = await mountDialog();
+    await wrapper.setProps({ show: false });
+
+    expect(ignorePendingChoice).not.toHaveBeenCalled();
+  });
+
+  test("closes once a data brings its crs", async () => {
+    wrapper = await mountDialog();
+    canChooseLocation.value = false;
+    await flushPromises();
+
+    expect(wrapper.emitted("update:show")).toStrictEqual([[false]]);
+  });
+
+  test("tells when the globe cannot be displayed, until it is opened again", async () => {
+    breakGlobe();
+    wrapper = await mountDialog();
+    await flushPromises();
+
+    expect(document.body.textContent).toContain(FAILURE);
+    expect(document.body.textContent).not.toContain(HINT);
+    expect(document.body.querySelector(".globe-loading")).toBeNull();
+    expect(find("globeAttribution")).toBeNull();
+
+    await wrapper.setProps({ show: false });
+    await wrapper.setProps({ show: true });
+    await flushPromises();
+
+    expect(find("globeMap")).not.toBeNull();
   });
 });
