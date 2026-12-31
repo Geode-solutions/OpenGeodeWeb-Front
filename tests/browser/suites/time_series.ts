@@ -14,6 +14,7 @@ import {
   getMainObjectTree,
   openObjectsTree,
 } from "#browser_helpers/object_trees/main_object_tree";
+import { expectStoredTimeStep, setFeatureTimeStep } from "#browser_helpers/data/helpers/attribute";
 import { getQuickColormapPicker, viewerQuickColormap } from "#browser_helpers/viewer_interaction";
 import {
   removeThresholdFilter,
@@ -29,7 +30,7 @@ import {
   setModelTimeStep,
 } from "#browser_helpers/data/index";
 import { hideObjectInTree } from "#browser_helpers/object_trees/common";
-import { setFeatureTimeStep } from "#browser_helpers/data/helpers/attribute";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
@@ -53,6 +54,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load", async ({ window }) => {
     await loadTestDatas(window, [inputFilename]);
+    await setContrastedBackground(window);
     await expandMainObjectTree(window);
   });
 
@@ -110,6 +112,8 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("model lines time step", async ({ window }) => {
     await setModelTimeStep(window, linesTimeStep);
+    // The lines are too thin for the screenshot to tell
+    await expectStoredTimeStep(window, "modelStyleMenu", linesTimeStep);
   });
 
   test("model surfaces keep their time step", async ({ window }) => {

@@ -5,9 +5,9 @@ import {
   setColorInput,
   setColorWithSlider,
   setColoringStyle,
-  setOpacity,
 } from "#browser_helpers/data/helpers/color";
 import type { Page } from "@playwright/test";
+import { setOpacity } from "#browser_helpers/data/helpers/stored_color";
 import { showModelStyleOptions } from "./style_menu";
 
 async function setModelOpacity(window: Page, percent: number): Promise<void> {

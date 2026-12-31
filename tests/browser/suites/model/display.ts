@@ -24,6 +24,7 @@ import {
   setModelOpacity,
   setModelPointsVisibility,
 } from "#browser_helpers/data/index";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 
 import { LIGHT_TAG } from "#browser_helpers/light_view";
 
@@ -40,6 +41,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load brep", async ({ window }) => {
     await loadTestDatas(window, [brepFilename]);
+    await setContrastedBackground(window);
     await expandMainObjectTree(window);
   });
 

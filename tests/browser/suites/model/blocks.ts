@@ -32,6 +32,7 @@ import {
 import { applyAttribute } from "#browser_helpers/data/helpers/attribute";
 import { expandMainObjectTree } from "#browser_helpers/object_trees/main_object_tree";
 import { hideObjectInTree } from "#browser_helpers/object_trees/common";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 
 import { LIGHT_TAG } from "#browser_helpers/light_view";
 
@@ -39,7 +40,7 @@ import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
 // Constants
 const brepFilename = "test.og_brep";
-const vertexAttributeName = "test_vertex";
+const vertexAttributeName = "test_vertex2";
 const polyhedronAttributeName = "test_polyhedron";
 
 // Shared with the apps built on this layer: each one runs it with its own test fixture and data loader
@@ -48,6 +49,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load brep", async ({ window }) => {
     await loadTestDatas(window, [brepFilename]);
+    await setContrastedBackground(window);
     await expandMainObjectTree(window);
   });
 
@@ -152,6 +154,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
       await applyAttribute(window, componentOptions, {
         attributeType: polyhedronAttributeType,
         attributeName: polyhedronAttributeName,
+        colorMap: "roma",
       });
       await moveMouseOutOfTheWay(window);
     },

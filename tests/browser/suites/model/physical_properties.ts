@@ -19,6 +19,7 @@ import {
 import { brepGeodeObjectType } from "#browser_helpers/constants";
 import { fillSearchQuery } from "#browser_helpers/object_trees/common";
 import { resetCamera } from "#browser_helpers/camera_interaction";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 
 import { LIGHT_TAG } from "#browser_helpers/light_view";
 
@@ -42,6 +43,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load a brep with physical properties", async ({ window }) => {
     await loadTestDatas(window, [brepFilename]);
+    await setContrastedBackground(window);
     await resetCamera(window);
   });
 

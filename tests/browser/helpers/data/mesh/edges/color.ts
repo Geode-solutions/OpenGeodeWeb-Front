@@ -3,7 +3,6 @@ import { edgesFeatureName, meshViewerObjectType } from "#browser_helpers/constan
 import {
   setFeatureColor,
   setFeatureColorInput,
-  setFeatureColorWithSlider,
   setFeatureColoringStyle,
   setFeatureCopyColor,
   setFeatureOpacity,
@@ -16,10 +15,6 @@ async function setMeshEdgesOpacity(window: Page, percent: number): Promise<void>
 
 async function setMeshEdgesColor(window: Page): Promise<void> {
   await setFeatureColor(window, meshViewerObjectType, edgesFeatureName);
-}
-
-async function setMeshEdgesColorWithSlider(window: Page): Promise<void> {
-  await setFeatureColorWithSlider(window, meshViewerObjectType, edgesFeatureName);
 }
 
 async function copyMeshEdgesColor(window: Page): Promise<void> {
@@ -44,7 +39,6 @@ async function setMeshEdgesColoringStyle(window: Page, style: string): Promise<v
 export {
   setMeshEdgesOpacity,
   setMeshEdgesColor,
-  setMeshEdgesColorWithSlider,
   copyMeshEdgesColor,
   setMeshEdgesColorInput,
   pasteMeshEdgesColorInput,

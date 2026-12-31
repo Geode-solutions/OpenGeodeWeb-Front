@@ -1,6 +1,7 @@
 // Local imports
 import { IMAGE_MENU_TEST_ID, openImageMenu, setImageOpacity } from "#browser_helpers/image";
 import { LIGHT_TAG } from "#browser_helpers/light_view";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 import { closeAllMenus } from "#browser_helpers/app_interaction";
@@ -19,6 +20,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load shows the image colors", async ({ window }) => {
     await loadTestDatas(window, [inputFilename]);
+    await setContrastedBackground(window);
     await expandMainObjectTree(window);
   });
 

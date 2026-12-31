@@ -10,6 +10,7 @@ import {
 } from "#browser_helpers/clipping_planes_interaction";
 import { resetCamera, toggleGridScale } from "#browser_helpers/camera_interaction";
 import { moveMouseOutOfTheWay } from "#browser_helpers/app_interaction";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
 
@@ -23,6 +24,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load", async ({ window }) => {
     await loadTestDatas(window, [brepFilename]);
+    await setContrastedBackground(window);
     await resetCamera(window);
   });
 

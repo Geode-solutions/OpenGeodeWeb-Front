@@ -1,10 +1,8 @@
 import type { Locator, Page } from "@playwright/test";
 import { meshViewerObjectType, polyhedraFeatureName } from "#browser_helpers/constants";
 import {
-  setFeatureColor,
   setFeatureColorBlack,
   setFeatureColorInput,
-  setFeatureColorWithSlider,
   setFeatureColoringStyle,
   setFeatureCopyColor,
   setFeatureOpacity,
@@ -15,16 +13,8 @@ async function setMeshPolyhedraOpacity(window: Page, percent: number): Promise<v
   await setFeatureOpacity(window, meshViewerObjectType, polyhedraFeatureName, percent);
 }
 
-async function setMeshPolyhedraColor(window: Page): Promise<void> {
-  await setFeatureColor(window, meshViewerObjectType, polyhedraFeatureName);
-}
-
 async function setMeshPolyhedraColorBlack(window: Page): Promise<void> {
   await setFeatureColorBlack(window, meshViewerObjectType, polyhedraFeatureName);
-}
-
-async function setMeshPolyhedraColorWithSlider(window: Page): Promise<void> {
-  await setFeatureColorWithSlider(window, meshViewerObjectType, polyhedraFeatureName);
 }
 
 async function copyMeshPolyhedraColor(window: Page): Promise<void> {
@@ -49,10 +39,8 @@ async function setMeshPolyhedraColoringStyle(window: Page, style: string): Promi
 export {
   copyMeshPolyhedraColor,
   pasteMeshPolyhedraColorInput,
-  setMeshPolyhedraColor,
   setMeshPolyhedraColorBlack,
   setMeshPolyhedraColorInput,
-  setMeshPolyhedraColorWithSlider,
   setMeshPolyhedraColoringStyle,
   setMeshPolyhedraOpacity,
 };

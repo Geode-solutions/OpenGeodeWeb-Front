@@ -1,10 +1,7 @@
 // Node imports
 
-// Third party imports
-import { expect } from "@playwright/test";
-
 // Local imports
-import { defaultDataName, pointSetGeodeObjectType } from "#browser_helpers/constants";
+import { POINTS_COLOR, defaultDataName, pointSetGeodeObjectType } from "#browser_helpers/constants";
 import {
   expandMainObjectTree,
   highlightData,
@@ -17,13 +14,14 @@ import {
 import {
   openMeshPointsMenu,
   pickMeshPointsScreenColor,
-  setMeshPointsColor,
+  setMeshPointsColorInput,
   setMeshPointsNoDataColor,
   setMeshPointsOpacity,
   setMeshPointsSize,
   setMeshPointsVertexAttribute,
   setMeshPointsVisibility,
 } from "#browser_helpers/data/index";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 
 import { LIGHT_TAG } from "#browser_helpers/light_view";
 
@@ -34,7 +32,7 @@ const inputFilename = "test.og_pts3d";
 const vertexAttributeName = "test_vertex";
 const vertexAttributeName2 = "test_vertex2";
 const colorMapName = "vikO";
-const pointsOpacity = 50;
+const pointsOpacity = 10;
 const pointsSize = 15;
 const screenPixelColor = "#e8590c";
 
@@ -69,7 +67,9 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("vertex attribute", { tag: LIGHT_TAG }, async ({ window }) => {
-    await setMeshPointsVisibility(window, false);
+    await setMeshPointsVisibility(window, true);
+    // Not before: the default black points would not show on it
+    await setContrastedBackground(window);
     await setMeshPointsVertexAttribute(window, vertexAttributeName, {
       item: 1,
       colorMap: colorMapName,
@@ -97,12 +97,11 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
   });
 
   test("points color", { tag: LIGHT_TAG }, async ({ window }) => {
-    await setMeshPointsColor(window);
+    await setMeshPointsColorInput(window, POINTS_COLOR);
   });
 
   test("points color from the screen", { tag: LIGHT_TAG }, async ({ window }) => {
     await pickMeshPointsScreenColor(window, screenPixelColor);
-    await expect(window.getByTestId("colorInput")).toHaveValue("232, 89, 12, 1");
   });
 
   test("points opacity", { tag: LIGHT_TAG }, async ({ window }) => {

@@ -16,6 +16,7 @@ import {
   getModelComponentsTreeRows,
 } from "#browser_helpers/object_trees/model_component_relations";
 import { expandMainObjectTree } from "#browser_helpers/object_trees/main_object_tree";
+import { setContrastedBackground } from "#browser_helpers/scene_interaction";
 import { waitForActionSettled } from "#browser_helpers/wait_for_action_settled";
 
 import type { SuiteRuntime } from "#browser_helpers/suite_runtime";
@@ -30,6 +31,7 @@ function registerTests({ test, loadTestDatas }: SuiteRuntime): void {
 
   test("load brep and open model components", async ({ window }) => {
     await loadTestDatas(window, [brepFilename]);
+    await setContrastedBackground(window);
     await expandMainObjectTree(window);
     await openModelComponentsTree(window, brepGeodeObjectType, defaultDataName);
   });
