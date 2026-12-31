@@ -2,6 +2,7 @@ import type { CRS, GeographicArea } from "@geode/opengeodeweb-back/schema_types"
 import type { ComputedRef, Ref } from "vue";
 import type { BasemapBuildResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { CrsItem } from "@ogw_front/stores/data";
+import type { CrsOrigin } from "./crs_origin.js";
 import { sameCrs } from "@ogw_front/utils/crs";
 
 // The place chosen by the user to start a project from, before it has any georeferenced data
@@ -26,6 +27,7 @@ interface ChosenAreaState {
 function useChosenAreaState(
   crsItems: Ref<CrsItem[]>,
   projectCrs: Ref<CRS | undefined>,
+  { setAutomaticCrs, setProjectCrs }: Pick<CrsOrigin, "setAutomaticCrs" | "setProjectCrs">,
 ): ChosenAreaState {
   const chosenArea = ref<ChosenArea | undefined>(undefined);
 
@@ -46,7 +48,11 @@ function useChosenAreaState(
 
   function setChosenArea(chosen: ChosenArea): void {
     chosenArea.value = chosen;
-    projectCrs.value = chosen.crs;
+    if (chosen.automatic) {
+      setAutomaticCrs(chosen.crs);
+    } else {
+      setProjectCrs(chosen.crs);
+    }
   }
 
   return { chosenArea, mapArea, isCrsProvisional, setChosenArea };

@@ -3,6 +3,7 @@ import { type CrsItem, useDataStore } from "@ogw_front/stores/data";
 import type { Migrations, SnapshotVersion } from "@ogw_front/utils/project_file/types";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import { readBasemapOption } from "@ogw_front/utils/basemap_option";
+import { useCrsOrigin } from "./crs_helpers/crs_origin.js";
 import { useCrsRequests } from "./crs_helpers/requests.js";
 import { useGeographicList } from "./crs_helpers/geographic_list.js";
 import { useProjectCrsState } from "./crs_helpers/project_crs.js";
@@ -21,8 +22,10 @@ export const useCrsStore = defineStore("crs", () => {
   const appConfig = useAppConfig();
   const dataStore = useDataStore();
   const crsItems = computed<CrsItem[]>(() => dataStore.items);
-  const { projectCrs, mismatchedCrs, setProjectCrs } = useProjectCrsState(crsItems);
-  const area = useChosenAreaState(crsItems, projectCrs);
+  const { projectCrs, mismatchedCrs } = useProjectCrsState(crsItems);
+  const { pickedCrs, setProjectCrs, setAutomaticCrs, isOnlyAutomatic, resetOrigins } =
+    useCrsOrigin(projectCrs);
+  const area = useChosenAreaState(crsItems, projectCrs, { setAutomaticCrs, setProjectCrs });
   const { chosenArea } = area;
   const { geographicList, fittingCrsList } = useGeographicList(chosenArea);
   // Edit and alignment requests, returned as they are
@@ -30,6 +33,7 @@ export const useCrsStore = defineStore("crs", () => {
 
   // A new project: its data set the project CRS again
   function reset(): void {
+    resetOrigins();
     projectCrs.value = undefined;
     chosenArea.value = undefined;
     requests.closeCrsAlign();
@@ -44,8 +48,9 @@ export const useCrsStore = defineStore("crs", () => {
 
   // Called once the project data is imported. Without the basemap, the area has no use
   function importStores(snapshot: CrsSnapshot): void {
-    projectCrs.value = snapshot.projectCrs;
     chosenArea.value = readBasemapOption(appConfig) ? snapshot.chosenArea : undefined;
+    resetOrigins(chosenArea.value);
+    projectCrs.value = snapshot.projectCrs;
   }
 
   return {
@@ -54,7 +59,9 @@ export const useCrsStore = defineStore("crs", () => {
     fittingCrsList,
     projectCrs,
     mismatchedCrs,
+    pickedCrs,
     setProjectCrs,
+    isOnlyAutomatic,
     ...area,
     ...requests,
     reset,

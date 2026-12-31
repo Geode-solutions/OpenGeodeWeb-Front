@@ -95,6 +95,21 @@ describe("choose location", () => {
     expect(focusCameraOnMap).not.toHaveBeenCalledWith(expect.anything(), LAMBERT_BOUNDS);
   });
 
+  test("ignores the answer of a place once a data has a crs", async () => {
+    const crsStore = useCrsStore();
+    const late = Promise.withResolvers<unknown>();
+    request.mockReturnValueOnce(late.promise);
+    const chosen = useChooseLocation().chooseLocation(AREA);
+    setDataItems(projectItems().filter(({ data_id }) => data_id === "a"));
+    await nextTick();
+    late.resolve({ crs: UTM, bounds: BOUNDS });
+    await chosen;
+
+    expect(crsStore.projectCrs).toStrictEqual(LAMBERT);
+    expect(crsStore.chosenArea).toBeUndefined();
+    expect(focusCameraOnMap).not.toHaveBeenCalled();
+  });
+
   test("ignores the answer of a place once the user picked a crs", async () => {
     const late = Promise.withResolvers<unknown>();
     request.mockReturnValueOnce(late.promise);

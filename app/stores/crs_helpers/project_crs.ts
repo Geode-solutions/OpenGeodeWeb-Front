@@ -7,7 +7,6 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 interface ProjectCrsState {
   projectCrs: Ref<CRS | undefined>;
   mismatchedCrs: ComputedRef<Map<DataId, CRS | undefined>>;
-  setProjectCrs: (crs: CRS) => void;
 }
 
 // The CRS every data of the project should be in, given the data CRS
@@ -52,11 +51,7 @@ function useProjectCrsState(crsItems: Ref<CrsItem[]>): ProjectCrsState {
     return mismatched;
   });
 
-  function setProjectCrs(crs: CRS): void {
-    projectCrs.value = crs;
-  }
-
-  return { projectCrs, mismatchedCrs, setProjectCrs };
+  return { projectCrs, mismatchedCrs };
 }
 
 export { useProjectCrsState };

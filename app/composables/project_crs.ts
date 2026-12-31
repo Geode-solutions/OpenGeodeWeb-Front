@@ -35,37 +35,33 @@ async function settled(promise: Promise<void>): Promise<void> {
   }
 }
 
-// Whether the project CRS before the import only came from a chosen place. The store cannot tell once
-// The data landed, as the project follows them: it was the CRS of the project if an older data uses it.
-// Data landed since, by another import, do not count
-function wasProvisional(
-  projectCrs: CRS | undefined,
-  existing: DataItem[],
-  imported: DataItem[],
-): boolean {
-  const crsStore = useCrsStore();
-  const project = projectCrs ?? crsStore.projectCrs;
-  const { chosenArea } = crsStore;
-  const [first] = imported;
-  if (first === undefined || chosenArea?.automatic !== true || !sameCrs(chosenArea.crs, project)) {
-    return false;
-  }
-  return !existing.some(
-    (item) => sameCrs(item.crs, project) && (item.created_at ?? "") < (first.created_at ?? ""),
+// The automatic CRS of a chosen place is only a default until a data uses it. Data landed since the
+// Import, by another one, do not count
+function isUnusedDefault(crs: CRS, existing: DataItem[], imported: DataItem[]): boolean {
+  const landed = imported[0]?.created_at ?? "";
+  return (
+    useCrsStore().isOnlyAutomatic(crs) &&
+    !existing.some((item) => sameCrs(item.crs, crs) && (item.created_at ?? "") < landed)
   );
 }
 
-// The project CRS before the import, else the current one; before any, the first one met
-function referenceCrs(
+// The project CRS before the import. When it was only a default, the current state decides: the CRS
+// Picked by hand meanwhile, else the one the project follows. Undefined when the project has none of its own
+function ownCrs(
   projectCrs: CRS | undefined,
   existing: DataItem[],
   imported: DataItem[],
 ): CRS | undefined {
-  return (
-    projectCrs ??
-    useCrsStore().projectCrs ??
-    (existing.find((item) => item.crs) ?? imported.find((item) => item.crs))?.crs
-  );
+  const crsStore = useCrsStore();
+  if (projectCrs !== undefined && !isUnusedDefault(projectCrs, existing, imported)) {
+    return projectCrs;
+  }
+  // Picked after the default: the project may already follow the imported data
+  const current =
+    projectCrs === undefined ? crsStore.projectCrs : (crsStore.pickedCrs ?? crsStore.projectCrs);
+  return current === undefined || isUnusedDefault(current, existing, imported)
+    ? undefined
+    : current;
 }
 
 async function convertImported(
@@ -136,33 +132,31 @@ async function assignProjectCrs(candidates: CrsItem[], reference: CRS): Promise<
   );
 }
 
-// The first data replaces the CRS of the chosen place, and the others are converted to its CRS.
-// Data without CRS stay as they are: their coordinates may be plausible in a CRS nobody picked
-async function replaceProvisionalCrs(items: DataItem[], imported: DataItem[]): Promise<void> {
-  const reference = oldestCrs(items);
-  if (reference === undefined) {
+// No data has a CRS. A project with only the one of a chosen place asks for theirs; a project without any
+// Stays in local coordinates, as its data
+function askForCrs(imported: DataItem[]): void {
+  if (useCrsStore().projectCrs !== undefined) {
     warnWithoutCrs(imported.filter((item) => !hasOnly1dCrs(item)));
-    return;
   }
-  // The project does not follow data in several CRSs on its own
-  useCrsStore().setProjectCrs(reference);
-  const { converted, failed, withoutCrs } = await convertImported(imported, reference);
-  const code = formatCrsCode(reference);
-  reportConversions(converted, failed, code);
-  warnWithoutCrs(withoutCrs, code);
 }
 
 async function harmonize(ids: DataId[], projectCrs: CRS | undefined): Promise<void> {
   const items = byCreation(await useDataStore().allItems());
   const imported = items.filter((item) => ids.includes(item.data_id));
   const existing = items.filter((item) => !ids.includes(item.data_id));
-  if (wasProvisional(projectCrs, existing, imported)) {
-    await replaceProvisionalCrs(items, imported);
+  if (imported.length === 0) {
     return;
   }
-  const reference = referenceCrs(projectCrs, existing, imported);
+  const own = ownCrs(projectCrs, existing, imported);
+  // Without a CRS of its own, the project takes the one of its first data
+  const reference = own ?? oldestCrs(items);
   if (reference === undefined) {
+    askForCrs(imported);
     return;
+  }
+  if (own === undefined) {
+    // The project does not follow data in several CRSs on its own
+    useCrsStore().projectCrs = reference;
   }
   const { converted, failed, withoutCrs } = await convertImported(imported, reference);
   const code = formatCrsCode(reference);

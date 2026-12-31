@@ -25,6 +25,10 @@ function ignorePendingChoice(): void {
   lastChoice += 1;
 }
 
+function hasGeoreferencedData(): boolean {
+  return useCrsStore().crsItems.some((item) => item.crs !== undefined);
+}
+
 // Keeps the area with the project CRS, and shows it in every viewer
 function showArea(chosen: ChosenArea): void {
   useCrsStore().setChosenArea(chosen);
@@ -33,11 +37,12 @@ function showArea(chosen: ChosenArea): void {
   }
 }
 
-// The back picks the CRS of the area. A failed request changes nothing
+// The back picks the CRS of the area. A failed request changes nothing, nor does an answer coming
+// After a data with a CRS: the project is then in the one of its data
 async function chooseLocation(area: GeographicArea): Promise<void> {
   const isLatest = startChoice();
   const { crs, bounds } = await useBackStore().request({ schema, params: { area } });
-  if (isLatest()) {
+  if (isLatest() && !hasGeoreferencedData()) {
     showArea({ area, crs, bounds, automatic: true });
   }
 }
@@ -52,7 +57,7 @@ async function moveChosenArea(crs: CRS): Promise<boolean> {
   if (chosenArea === undefined) {
     return true;
   }
-  if (crsStore.crsItems.some((item) => item.crs !== undefined)) {
+  if (hasGeoreferencedData()) {
     // The map lies under the data: only the CRS is no longer the automatic one
     crsStore.chosenArea = { ...chosenArea, automatic: false };
     return true;

@@ -3,14 +3,16 @@ import { type MockInstance, beforeEach, describe, expect, test, vi } from "vites
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 
 // Local imports
+import { BOUNDS, chosenArea } from "@ogw_tests/unit/helpers/chosen_area";
 import { type BackRequest, LAMBERT, stubCrsStores } from "@ogw_tests/unit/helpers/crs";
 import { dataItem, setItems, spyFeedback } from "@ogw_tests/unit/helpers/project_crs";
 import type { DataItem } from "@ogw_front/stores/data";
 import type { FeedbackAction } from "@ogw_front/stores/feedback";
-import { chosenArea } from "@ogw_tests/unit/helpers/chosen_area";
 import type { reloadObject } from "@ogw_front/utils/reload_object";
+import { setBasemapOption } from "@ogw_tests/unit/helpers/basemap_option";
 import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import { setupActivePinia } from "@ogw_tests/utils";
+import { useCrs } from "@ogw_front/composables/crs";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useProjectCrs } from "@ogw_front/composables/project_crs";
 
@@ -23,7 +25,7 @@ vi.mock(import("@ogw_front/utils/reload_object"), () => ({
 
 const UTM_30N = { authority: "EPSG", code: "32630", name: "WGS 84 / UTM zone 30N" };
 const NZTM = { authority: "EPSG", code: "2193", name: "NZGD2000 / NZTM 2000" };
-const { convert_geographic } = back_schemas.opengeodeweb_back.crs;
+const { assign_geographic, convert_geographic } = back_schemas.opengeodeweb_back.crs;
 
 // The data landed: the project follows them, before the harmonization
 async function land(items: DataItem[]): Promise<void> {
@@ -41,6 +43,7 @@ describe("useProjectCrs with the automatic crs of a chosen area", () => {
 
   beforeEach(() => {
     setupActivePinia();
+    setBasemapOption(true);
     ({ request } = stubCrsStores([]));
     setDataItems([]);
     useCrsStore().setChosenArea({ ...chosenArea(), crs: UTM_30N });
@@ -93,17 +96,78 @@ describe("useProjectCrs with the automatic crs of a chosen area", () => {
     expect(addWarning).not.toHaveBeenCalled();
   });
 
-  test("the other data are converted to the crs of the first one, without crs left as they are", async () => {
-    const { addWarning } = spyFeedback();
-    await land([dataItem("b", "2", NZTM), dataItem("a", "1", LAMBERT), dataItem("c", "3")]);
-    await useProjectCrs().harmonizeImportedCrs(["a", "b", "c"], UTM_30N);
+  test("the other data are converted to the crs of the first one", async () => {
+    await land([dataItem("b", "2", NZTM), dataItem("a", "1", LAMBERT)]);
+    await useProjectCrs().harmonizeImportedCrs(["a", "b"], UTM_30N);
 
     expect(sent()).toStrictEqual([{ schema: convert_geographic, params: { id: "b", ...LAMBERT } }]);
     expect(useCrsStore().projectCrs).toStrictEqual(LAMBERT);
+  });
+
+  test("data without crs take the crs brought by the first data, when their coordinates fit it", async () => {
+    const { addSuccess, addWarning } = spyFeedback();
+    request.mockResolvedValueOnce({ crs: LAMBERT, implausible: false });
+    await land([dataItem("a", "1", LAMBERT), dataItem("c", "2")]);
+    await useProjectCrs().harmonizeImportedCrs(["a", "c"], UTM_30N);
+
+    expect(sent()).toStrictEqual([
+      { schema: assign_geographic, params: { id: "c", only_plausible: true, ...LAMBERT } },
+    ]);
+    expect(addSuccess).toHaveBeenCalledExactlyOnceWith("EPSG:2154 assigned: c");
+    expect(addWarning).not.toHaveBeenCalled();
+  });
+
+  test("data without crs whose coordinates miss the crs of the first data get a georeference warning", async () => {
+    const { addSuccess, addWarning } = spyFeedback();
+    request.mockResolvedValueOnce({ implausible: true });
+    await land([dataItem("a", "1", LAMBERT), dataItem("c", "2")]);
+    await useProjectCrs().harmonizeImportedCrs(["a", "c"], UTM_30N);
+
+    expect(addSuccess).not.toHaveBeenCalled();
     expect(addWarning).toHaveBeenCalledExactlyOnceWith(
-      "No CRS, project in EPSG:2154: c",
-      expect.objectContaining({ label: "Edit CRS" }),
+      "c: these coordinates do not match EPSG:2154. Georeference the data?",
+      expect.objectContaining({ label: "Georeference" }),
     );
+  });
+
+  test("the data are converted to a crs picked by the user during the import", async () => {
+    request.mockResolvedValueOnce({ crs: NZTM, bounds: BOUNDS });
+    await useCrs().changeProjectCrs(NZTM);
+    request.mockClear();
+    await land([dataItem("a", "1", LAMBERT)]);
+    await useProjectCrs().harmonizeImportedCrs(["a"], UTM_30N);
+
+    expect(sent()).toStrictEqual([{ schema: convert_geographic, params: { id: "a", ...NZTM } }]);
+  });
+
+  test("the first data replaces the crs of another place chosen during the import", async () => {
+    useCrsStore().setChosenArea(chosenArea());
+    await land([dataItem("a", "1", LAMBERT), dataItem("b", "2", NZTM)]);
+    await useProjectCrs().harmonizeImportedCrs(["a", "b"], UTM_30N);
+
+    expect(sent()).toStrictEqual([{ schema: convert_geographic, params: { id: "b", ...LAMBERT } }]);
+    expect(useCrsStore().projectCrs).toStrictEqual(LAMBERT);
+  });
+
+  test("the first data still replaces the crs of a place once the project is opened again", async () => {
+    const crsStore = useCrsStore();
+    const snapshot = crsStore.exportStores();
+    crsStore.reset();
+    crsStore.importStores(snapshot);
+    await land([dataItem("a", "1", LAMBERT)]);
+    await useProjectCrs().harmonizeImportedCrs(["a"], UTM_30N);
+
+    expect(sent()).toStrictEqual([]);
+    expect(crsStore.projectCrs).toStrictEqual(LAMBERT);
+  });
+
+  test("a crs that was automatic in the previous project is a real one in the next", async () => {
+    useCrsStore().reset();
+    useCrsStore().projectCrs = UTM_30N;
+    await land([dataItem("a", "1", LAMBERT)]);
+    await useProjectCrs().harmonizeImportedCrs(["a"], UTM_30N);
+
+    expect(sent()).toStrictEqual([{ schema: convert_geographic, params: { id: "a", ...UTM_30N } }]);
   });
 
   // Each file created by a tool is its own import: both were started with the automatic crs
@@ -128,8 +192,10 @@ describe("useProjectCrs with the automatic crs of a chosen area", () => {
     expect(useCrsStore().projectCrs).toStrictEqual(UTM_30N);
   });
 
-  test("the same crs picked by the user is the one of the project", async () => {
-    useCrsStore().setChosenArea({ ...chosenArea(false), crs: UTM_30N });
+  // Without its area, only the pick tells that the CRS is a real one from then on
+  test("the automatic crs then picked by the user is the one of the project", async () => {
+    useCrsStore().chosenArea = undefined;
+    await useCrs().changeProjectCrs(UTM_30N);
     await land([dataItem("a", "1", LAMBERT)]);
     await useProjectCrs().harmonizeImportedCrs(["a"], UTM_30N);
 

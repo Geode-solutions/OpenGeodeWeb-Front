@@ -167,7 +167,7 @@ async function followProject(
   try {
     await convertCrs(first, project, { focus: false, linkedItems });
   } catch {
-    crsStore.setProjectCrs(project);
+    crsStore.projectCrs = project;
     const names = moved.map(({ name }) => name).join(", ");
     const warning = `Cannot convert ${names} to ${formatCrsCode(project)}. Check its CRS (Assign) or georeference it.`;
     if (moved.length === 1) {
