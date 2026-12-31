@@ -18,6 +18,8 @@ async function resetProject(): Promise<void> {
   await viewerStore.ws_connect();
 
   await releaseViewerDatabase(viewerStore.client);
+  // Before the new viewer opens: it would look at the map of the previous project
+  crsStore.chosenArea = undefined;
   await useViewersStore().resetViewers();
 
   await dataStore.clear();

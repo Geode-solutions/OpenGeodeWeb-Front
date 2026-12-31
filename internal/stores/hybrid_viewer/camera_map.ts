@@ -1,12 +1,13 @@
-import { ORIENTATIONS, applyCameraOptions, useHybridViewerCamera } from "./camera";
+import { lookDownOn, mapSceneBounds } from "./camera_orientation";
 import type { MapBounds } from "@ogw_front/utils/visible_map_area";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { applyCameraOptions } from "./camera_helpers";
 import { getCameraOptions } from "./camera_animation";
+import { useHybridViewerCamera } from "./camera";
 import { useHybridViewerCore } from "./core";
 
-// Looks straight down on a map lying at the height 0, north up. Only the viewer draws the map: the
-// Local scene has no actor to frame, nor to get a clipping range from. Nothing to move in a viewer
-// Not shown yet
+// Moves the camera above a map. Nothing to move in a viewer not shown yet: it looks at the map once
+// Created
 function focusCameraOnMap(viewerId: ViewerId, map: MapBounds): void {
   const renderer = useHybridViewerCore(viewerId).genericRenderWindow.value?.getRenderer();
   if (!renderer) {
@@ -14,8 +15,7 @@ function focusCameraOnMap(viewerId: ViewerId, map: MapBounds): void {
   }
   const camera = renderer.getActiveCamera();
   const startOptions = getCameraOptions(camera);
-  applyCameraOptions(camera, { ...startOptions, ...ORIENTATIONS.zplus, focal_point: [0, 0, 0] });
-  renderer.resetCamera([map.x_min, map.x_max, map.y_min, map.y_max, 0, 0]);
+  lookDownOn(renderer, mapSceneBounds(map));
   const targetOptions = getCameraOptions(camera);
   applyCameraOptions(camera, startOptions);
   useHybridViewerCamera(viewerId).setCamera(targetOptions);

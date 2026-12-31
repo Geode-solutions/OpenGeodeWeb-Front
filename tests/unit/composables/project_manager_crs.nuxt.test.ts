@@ -13,10 +13,14 @@ import {
   stubNavigatorLockProxy,
 } from "@ogw_tests/unit/helpers/project_manager_mocks";
 import { projectArchive, projectFile, storeSnapshots } from "@ogw_tests/unit/helpers/project_file";
+import type { ChosenArea } from "@ogw_front/stores/crs_helpers/chosen_area";
+import { chosenArea } from "@ogw_tests/unit/helpers/chosen_area";
 import { importProject } from "@ogw_front/composables/project_manager";
 import { registerCoreStoreMocks } from "@ogw_tests/unit/helpers/project_manager_app";
+import { resetProject } from "@ogw_front/composables/project_manager_helpers/reset";
 import { setupActivePinia } from "@ogw_tests/utils";
 import { snapshotMock } from "@ogw_tests/unit/helpers/project_manager_snapshot";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 
 vi.mock(import("@ogw_internal/utils/viewer_call") as Promise<unknown>, async () => {
   const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
@@ -67,11 +71,28 @@ vi.mock(import("@ogw_front/stores/crs") as Promise<unknown>, async () => {
 });
 stubNavigatorLockProxy();
 
+vi.setConfig({ testTimeout: 10_000 });
+
 describe("projectManager composable crs", () => {
   beforeEach(() => {
     setupActivePinia();
     clearProjectMocks();
     registerCoreStoreMocks();
+  });
+
+  // The new viewer would look at the map of the previous project
+  test("resetProject forgets the chosen area before it opens the new viewer", async () => {
+    const crsStore = Object.assign(crsStoreMock, { chosenArea: chosenArea() });
+    const areas: (ChosenArea | undefined)[] = [];
+    vi.spyOn(useViewersStore(), "resetViewers").mockImplementationOnce(async () => {
+      areas.push(crsStore.chosenArea);
+      await Promise.resolve();
+      return "viewer_1";
+    });
+
+    await resetProject();
+
+    expect(areas).toStrictEqual([undefined]);
   });
 
   test("importProjectFile restores the project crs once the data are imported", async () => {

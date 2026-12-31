@@ -4,13 +4,18 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 // Local imports
 import { disposeViewerScope, isViewerScopeAlive } from "@ogw_internal/stores/viewers/viewer_scope";
 import { mockAs, setupActivePinia } from "@ogw_tests/utils";
+import { mockViewer, sentTo } from "@ogw_tests/unit/helpers/viewers";
+import { CENTER } from "@ogw_tests/unit/helpers/map_camera";
 import { Status } from "@ogw_front/utils/status";
+import { chosenArea } from "@ogw_tests/unit/helpers/chosen_area";
 import { connectedViewer } from "@ogw_tests/unit/helpers/connected_viewer";
-import { mockViewer } from "@ogw_tests/unit/helpers/viewers";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
+import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 const shownViewer = vi.hoisted(() => vi.fn<() => unknown>());
 
@@ -47,6 +52,7 @@ vi.mock(import("@ogw_internal/stores/hybrid_viewer/restore") as Promise<unknown>
 
 vi.setConfig({ testTimeout: 10_000 });
 
+const UPDATE_CAMERA = viewer_schemas.opengeodeweb_viewer.viewer.update_camera;
 const KIT_LIGHTS_COUNT = 5;
 const KIT_LIGHT_TYPES = Array.from({ length: KIT_LIGHTS_COUNT }, () => "CameraLight");
 
@@ -67,6 +73,32 @@ describe("hybrid viewer init", () => {
     const lightTypes = renderer?.getLights().map((light) => light.getLightType());
 
     expect(lightTypes).toStrictEqual(KIT_LIGHT_TYPES);
+
+    disposeViewerScope("viewer_1");
+  });
+
+  test("an empty viewer opened on the map of a chosen area looks at it", async () => {
+    const hybridViewerStore = connectedViewer();
+    const request = mockViewer();
+    setDataItems([]);
+    useCrsStore().setChosenArea(chosenArea());
+
+    await hybridViewerStore.initHybridViewer();
+
+    expect(sentTo(request, UPDATE_CAMERA)).toStrictEqual(["viewer_1"]);
+    // The local camera is the one sent: the first drag starts from it
+    expect(hybridViewerStore.camera_options.focal_point).toStrictEqual(CENTER);
+
+    disposeViewerScope("viewer_1");
+  });
+
+  test("an empty viewer without a chosen area leaves the camera alone", async () => {
+    const hybridViewerStore = connectedViewer();
+    const request = mockViewer();
+
+    await hybridViewerStore.initHybridViewer();
+
+    expect(sentTo(request, UPDATE_CAMERA)).toStrictEqual([]);
 
     disposeViewerScope("viewer_1");
   });
