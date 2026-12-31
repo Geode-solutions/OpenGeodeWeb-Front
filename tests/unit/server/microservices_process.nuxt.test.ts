@@ -2,6 +2,7 @@
 import { describe, expect, test, vi } from "vitest";
 
 // Local imports
+import { isAllowedOrigin } from "@ogw_tests/unit/helpers/allowed_origins";
 import { isPortInUseError } from "@geode/opengeodeweb-front/server/utils/microservices_process.ts";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -22,5 +23,24 @@ describe("taken port detection", () => {
 
   test("ignores other errors", () => {
     expect(isPortInUseError(new Error("exited with code 1 before becoming ready."))).toBe(false);
+  });
+});
+
+describe("origins allowed by the back", () => {
+  test.each(["http://localhost:3000", "http://127.0.0.1:3000", "http://127.0.0.1"])(
+    "allows %s",
+    (origin) => {
+      expect(isAllowedOrigin(origin)).toBe(true);
+    },
+  );
+
+  test.each([
+    "http://127.0.0.1.example.com",
+    "http://127.0.0.1:3000.example.com",
+    "http://127a0b0c1:3000",
+    "https://127.0.0.1:3000",
+    "http://192.168.1.10:3000",
+  ])("refuses %s", (origin) => {
+    expect(isAllowedOrigin(origin)).toBe(false);
   });
 });
