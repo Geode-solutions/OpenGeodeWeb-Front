@@ -5,7 +5,13 @@ import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schem
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
-import { AREA, chosenArea } from "@ogw_tests/unit/helpers/chosen_area";
+import {
+  AREA,
+  INSIDE,
+  OUTSIDE,
+  chosenArea,
+  showPoint,
+} from "@ogw_tests/unit/helpers/chosen_area";
 import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import { LAMBERT } from "@ogw_tests/unit/helpers/crs";
@@ -89,6 +95,20 @@ describe("crs fitting the data", () => {
       schema: fitting_list,
       params: { geode_object_type: "BRep", ids: ["data-1"], area: AREA },
     });
+  });
+
+  test.each([
+    { place: "in", point: INSIDE, sent: { area: AREA } },
+    { place: "out of", point: OUTSIDE, sent: {} },
+  ])("a georeferenced data $place the area tells whether it is sent", async ({ point, sent }) => {
+    useCrsStore().setChosenArea(chosenArea());
+    showPoint(point);
+    await mountFitting([NZTM]);
+    const calls = vi.mocked(useBackStore().request).mock.calls.map(([call]) => call);
+
+    expect(calls.filter(({ schema }) => schema === fitting_list)).toStrictEqual([
+      { schema: fitting_list, params: { geode_object_type: "BRep", ids: ["data-1"], ...sent } },
+    ]);
   });
 
   test("asks for every fitting crs without a chosen area", async () => {

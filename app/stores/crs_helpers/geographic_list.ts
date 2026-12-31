@@ -15,7 +15,7 @@ interface GeographicList {
 }
 
 // Session cache of the available CRS
-function useGeographicList(chosenArea: Ref<ChosenArea | undefined>): GeographicList {
+function useGeographicList(likelyArea: Ref<ChosenArea | undefined>): GeographicList {
   const backStore = useBackStore();
   // OpenGeode geosciences lists the same geographic CRS for 2D and 3D data: one list for all types
   let geographicListPromise: Promise<CRS[]> | undefined = undefined;
@@ -45,13 +45,13 @@ function useGeographicList(chosenArea: Ref<ChosenArea | undefined>): GeographicL
     return list;
   }
 
-  // Not cached: it depends on the coordinates of the data. The place chosen for the project tells which
+  // Not cached: it depends on the coordinates of the data. The place of the project tells which
   // Of the plausible CRSs are likely. Undefined when the data cannot be checked
   async function fittingCrsList(
     geodeObjectType: GeodeObjectType,
     dataIds: DataId[],
   ): Promise<CRS[] | undefined> {
-    const area = chosenArea.value?.area;
+    const area = likelyArea.value?.area;
     try {
       const response = await backStore.request({
         schema: back_schemas.opengeodeweb_back.crs.fitting_list,

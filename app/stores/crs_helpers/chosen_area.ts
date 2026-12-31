@@ -25,6 +25,8 @@ interface ChosenAreaState {
   georeferencedIds: ComputedRef<DataId[]>;
   // The area the basemap shows, as long as it contains the data in the project CRS
   mapArea: ComputedRef<ChosenArea | undefined>;
+  // The area a data without a CRS probably lies in: the chosen one, unless the project is elsewhere
+  likelyArea: ComputedRef<ChosenArea | undefined>;
   // The project CRS only comes from the chosen area: neither the user nor a data set it
   isCrsProvisional: ComputedRef<boolean>;
   setChosenArea: (chosen: ChosenArea) => void;
@@ -88,6 +90,10 @@ function useChosenAreaState(
     const data = boxesExtent(displayedBounds(georeferencedIds.value));
     return data === undefined || covers(chosen.bounds, data.bounds) ? chosen : undefined;
   });
+  const likelyArea = computed(() => {
+    const georeferenced = crsItems.value.some((item) => item.crs !== undefined);
+    return georeferenced ? mapArea.value : chosenArea.value;
+  });
   const isCrsProvisional = computed(() =>
     isProvisional(chosenArea.value, projectCrs.value, crsItems.value),
   );
@@ -101,7 +107,14 @@ function useChosenAreaState(
     }
   }
 
-  return { chosenArea, georeferencedIds, mapArea, isCrsProvisional, setChosenArea };
+  return {
+    chosenArea,
+    georeferencedIds,
+    mapArea,
+    likelyArea,
+    isCrsProvisional,
+    setChosenArea,
+  };
 }
 
 export type { GeographicArea } from "@geode/opengeodeweb-back/schema_types";

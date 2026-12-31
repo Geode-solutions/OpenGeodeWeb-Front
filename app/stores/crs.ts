@@ -26,8 +26,8 @@ export const useCrsStore = defineStore("crs", () => {
   const { pickedCrs, setProjectCrs, setAutomaticCrs, isOnlyAutomatic, resetOrigins } =
     useCrsOrigin(projectCrs);
   const area = useChosenAreaState(crsItems, projectCrs, { setAutomaticCrs, setProjectCrs });
-  const { chosenArea } = area;
-  const { geographicList, fittingCrsList } = useGeographicList(chosenArea);
+  const { chosenArea, likelyArea } = area;
+  const { geographicList, fittingCrsList } = useGeographicList(likelyArea);
   // Edit and alignment requests, returned as they are
   const requests = useCrsRequests();
 
