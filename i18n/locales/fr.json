@@ -364,8 +364,8 @@
       "projectCrs": {
         "name": "CRS du projet",
         "summary": "Choisit le système de coordonnées du projet.",
-        "description": "Affiche le système de coordonnées de référence du projet. Cliquez dessus pour en choisir un autre, par son nom ou son code EPSG : les objets sont alors placés sur la carte dans ce système. Sans CRS, dans une application avec des cartes, il ouvre plutôt un globe : zoomez sur un lieu pour y commencer le projet, sur sa carte satellite.",
-        "keywords": "crs, epsg, projection, coordonnées, carte, lambert, wgs84, lieu, emplacement, globe"
+        "description": "Affiche le système de coordonnées de référence du projet. Cliquez dessus pour en choisir un autre, par son nom ou son code EPSG : les objets sont alors placés sur la carte dans ce système.",
+        "keywords": "crs, epsg, projection, coordonnées, carte, lambert, wgs84"
       },
       "compass": {
         "name": "Boussole",
