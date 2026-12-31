@@ -8,6 +8,8 @@ import type CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import type GlassCard from "@ogw_front/components/GlassCard.vue";
 import ProjectCrsDialog from "@ogw_front/components/ProjectCrsDialog.vue";
 import { clickTestId } from "@ogw_tests/unit/helpers/dom";
+import { setBasemapOption } from "@ogw_tests/unit/helpers/basemap_option";
+import { setDataItems } from "@ogw_tests/unit/helpers/data_items";
 import type { useCrs } from "@ogw_front/composables/crs";
 import { useCrsShortlist } from "@ogw_front/composables/crs_shortlist";
 import { useCrsStore } from "@ogw_front/stores/crs";
@@ -70,6 +72,8 @@ const LAMBERT = { authority: "EPSG", code: "2154", name: "RGF93 v1 / Lambert-93"
 describe("project crs dialog", () => {
   beforeEach(() => {
     setupActivePinia();
+    setBasemapOption(false);
+    setDataItems([]);
     localStorage.clear();
     changeProjectCrs.mockReset().mockResolvedValue(true);
     adoptProjectCrs.mockReset().mockResolvedValue(undefined);
@@ -155,6 +159,42 @@ describe("project crs dialog", () => {
     expect(wrapper.emitted("update:show")).toBeUndefined();
     expect(wrapper.emitted("changed")).toBeUndefined();
     expect(useCrsShortlist().recent.value).toStrictEqual([]);
+
+    wrapper.unmount();
+  });
+
+  test("gives way to the globe", async () => {
+    setBasemapOption(true);
+    const wrapper = mount(ProjectCrsDialog, {
+      global: { plugins: [vuetify] },
+      props: { show: true },
+      attachTo: document.body,
+    });
+    await flushPromises();
+    clickTestId("chooseOnGlobe");
+    await flushPromises();
+
+    expect(wrapper.emitted("update:show")).toStrictEqual([[false]]);
+    expect(useCrsStore().locationRequest).toBe(true);
+
+    wrapper.unmount();
+  });
+
+  test.each([
+    { reason: "without the basemap", basemap: false, items: [] },
+    { reason: "once a data has a crs", basemap: true, items: [{ crs: LAMBERT }] },
+  ])("does not offer the globe $reason", async ({ basemap, items }) => {
+    setBasemapOption(basemap);
+    setDataItems(items);
+    const wrapper = mount(ProjectCrsDialog, {
+      global: { plugins: [vuetify] },
+      props: { show: true },
+      attachTo: document.body,
+    });
+    await flushPromises();
+
+    expect(document.body.querySelector('[data-testid="projectCrsApply"]')).not.toBeNull();
+    expect(document.body.querySelector('[data-testid="chooseOnGlobe"]')).toBeNull();
 
     wrapper.unmount();
   });

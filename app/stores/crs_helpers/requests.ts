@@ -3,7 +3,14 @@ import type { DataItem } from "@ogw_front/stores/data";
 import type { Ref } from "vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 
-interface CrsRequests {
+interface LocationRequest {
+  // The globe, to choose the place of a project without CRS
+  locationRequest: Ref<boolean>;
+  requestLocation: () => void;
+  clearLocationRequest: () => void;
+}
+
+interface CrsRequests extends LocationRequest {
   crsEditEnabled: Ref<boolean>;
   enableCrsEdit: () => void;
   crsEditRequest: Ref<DataId | undefined>;
@@ -20,6 +27,19 @@ interface CrsRequests {
   crsEditViewerId: Ref<ViewerId | undefined>;
   openCrsAlign: (item: DataItem, viewerId: ViewerId) => void;
   closeCrsAlign: () => void;
+}
+
+function useLocationRequest(): LocationRequest {
+  const locationRequest = ref(false);
+  return {
+    locationRequest,
+    requestLocation: (): void => {
+      locationRequest.value = true;
+    },
+    clearLocationRequest: (): void => {
+      locationRequest.value = false;
+    },
+  };
 }
 
 // The channel the shared components use to ask the host app for a CRS edit or an alignment
@@ -52,6 +72,7 @@ function useCrsRequests(): CrsRequests {
     clearProjectCrsEditRequest: (): void => {
       projectCrsEditRequest.value = false;
     },
+    ...useLocationRequest(),
     showCrsAlign,
     crsAlignItem,
     crsAlignViewerId,

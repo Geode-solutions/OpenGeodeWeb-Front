@@ -1,7 +1,9 @@
 import type { ChosenArea, GeographicArea } from "@ogw_front/stores/crs_helpers/chosen_area";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
+import type { ComputedRef } from "vue";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { focusCameraOnMap } from "@ogw_internal/stores/hybrid_viewer/camera_map";
+import { readBasemapOption } from "@ogw_front/utils/basemap_option";
 import { reportError } from "@ogw_internal/utils/error_feedback";
 import { toErrorResponse } from "@ogw_shared/utils/error_response";
 import { useBackStore } from "@ogw_front/stores/back";
@@ -84,8 +86,16 @@ async function moveChosenArea(crs: CRS): Promise<boolean> {
   return isLatest();
 }
 
-function useChooseLocation(): { chooseLocation: typeof chooseLocation } {
-  return { chooseLocation };
+interface ChooseLocation {
+  // Only in an app with the basemap, and before a data brings its CRS: the place would override it
+  canChooseLocation: ComputedRef<boolean>;
+  chooseLocation: typeof chooseLocation;
+}
+
+function useChooseLocation(): ChooseLocation {
+  const appConfig = useAppConfig();
+  const canChooseLocation = computed(() => readBasemapOption(appConfig) && !hasGeoreferencedData());
+  return { canChooseLocation, chooseLocation };
 }
 
 export { ignorePendingChoice, moveChosenArea, useChooseLocation };

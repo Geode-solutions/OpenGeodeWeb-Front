@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChooseLocationDialog from "@ogw_front/components/Location/ChooseLocationDialog.vue";
 import CrsDialog from "@ogw_front/components/CrsDialog.vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import ProjectCrsDialog from "@ogw_front/components/ProjectCrsDialog.vue";
@@ -47,6 +48,12 @@ function updateProjectShow(value: boolean): void {
     crsStore.clearProjectCrsEditRequest();
   }
 }
+
+function updateLocationShow(value: boolean): void {
+  if (!value) {
+    crsStore.clearLocationRequest();
+  }
+}
 </script>
 
 <template>
@@ -63,5 +70,6 @@ function updateProjectShow(value: boolean): void {
       @update:show="updateProjectShow"
       @changed="feedbackStore.add_success('Project CRS changed')"
     />
+    <ChooseLocationDialog :show="crsStore.locationRequest" @update:show="updateLocationShow" />
   </div>
 </template>

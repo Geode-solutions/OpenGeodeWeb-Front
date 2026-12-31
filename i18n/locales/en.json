@@ -364,8 +364,8 @@
       "projectCrs": {
         "name": "Project CRS",
         "summary": "Chooses the coordinate system of the project.",
-        "description": "Shows the coordinate reference system of the project. Click it to choose another one, by its name or its EPSG code: the objects are then placed on the map in this system.",
-        "keywords": "crs, epsg, projection, coordinates, map, lambert, wgs84"
+        "description": "Shows the coordinate reference system of the project. Click it to choose another one, by its name or its EPSG code: the objects are then placed on the map in this system. Without a CRS, in an app with maps, it opens a globe instead: zoom in on a place to start the project there, on its satellite map.",
+        "keywords": "crs, epsg, projection, coordinates, map, lambert, wgs84, location, place, globe"
       },
       "compass": {
         "name": "Compass",

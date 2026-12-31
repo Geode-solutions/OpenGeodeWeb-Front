@@ -3,6 +3,7 @@ import { formatCrs, formatCrsCode } from "@ogw_front/utils/crs";
 import FeatureTooltip from "@ogw_front/components/FeatureTooltip.vue";
 import type { Label } from "@ogw_front/types/ui";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { useChooseLocation } from "@ogw_front/composables/choose_location";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
 
@@ -11,11 +12,22 @@ const { viewerId } = defineProps<{ viewerId: ViewerId }>();
 
 const crsStore = useCrsStore();
 const dataStyleStore = useDataStyleStore(viewerId);
-const label = computed<Label>(() =>
-  crsStore.projectCrs
-    ? `CRS: ${formatCrsCode(crsStore.projectCrs)} · ${crsStore.projectCrs.name}`
-    : "No CRS",
-);
+const { canChooseLocation } = useChooseLocation();
+const offersLocation = computed(() => !crsStore.projectCrs && canChooseLocation.value);
+const label = computed<Label>(() => {
+  if (crsStore.projectCrs) {
+    return `CRS: ${formatCrsCode(crsStore.projectCrs)} · ${crsStore.projectCrs.name}`;
+  }
+  return offersLocation.value ? "Choose location" : "No CRS";
+});
+
+function open(): void {
+  if (offersLocation.value) {
+    crsStore.requestLocation();
+  } else {
+    crsStore.requestProjectCrsEdit();
+  }
+}
 
 // Like the labels of the viewer, readable on its background
 const textColor = computed(() => {
@@ -34,7 +46,7 @@ const textColor = computed(() => {
     :style="{ color: textColor }"
     prepend-icon="ph-globe-hemisphere-west"
     :disabled="!crsStore.crsEditEnabled"
-    @click="crsStore.requestProjectCrsEdit()"
+    @click="open"
   >
     <span class="text-truncate">{{ label }}</span>
     <FeatureTooltip
