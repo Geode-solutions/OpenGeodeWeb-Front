@@ -1,152 +1,138 @@
+import { type BasemapBuildNumber, type BuildNumbers, useBuildNumbers } from "./build_numbers.js";
+import { type BasemapLayers, type SentLayers, warnNoGeology } from "./layers.js";
 import { type MapStyle, sortedMaps } from "@ogw_front/utils/basemap_tree";
-import back_schemas, {
-  type BasemapBuildResponse,
-} from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import { ignoreError, useBasemapViewer } from "./viewer.js";
-import type { BasemapId } from "@ogw_front/types/identifiers";
-import type { BasemapLayers } from "./layers.js";
+import { type RequestBuild, useBuildRequest } from "./build_request.js";
+import { type ShownBasemap, useShownBasemap } from "./shown_basemap.js";
+import type { BasemapBuildResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
-import type { Coordinate } from "@ogw_front/types/geometry";
 import type { Extent } from "./extent.js";
-import type { Ref } from "vue";
+import { ignoreError } from "./viewer.js";
 import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
-import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
-// The grid of the basemap shown, and the height it lies at
-interface BasemapGrid extends Pick<BasemapBuildResponse, "bounds" | "columns" | "zoom"> {
-  z: Coordinate;
-}
-
-// A build of the basemap, by the number it is started with
-type BasemapBuildNumber = number;
-
-interface BasemapBuilds {
-  basemapId: Ref<BasemapId | undefined>;
-  grid: Ref<BasemapGrid | undefined>;
-  attribution: Ref<string | undefined>;
+interface BasemapBuilds extends Pick<ShownBasemap, "attribution" | "basemapId" | "grid"> {
   rebuild: () => Promise<void>;
   reset: () => void;
 }
 
+// What a build works on
+interface BuildContext {
+  layers: BasemapLayers;
+  shown: ShownBasemap;
+  numbers: BuildNumbers;
+  requestBuild: RequestBuild;
+}
+
 const BASEMAP_NAME = "basemap";
 
+// Undefined when a newer build started meanwhile
+async function applyBuild(
+  { layers, shown, numbers }: BuildContext,
+  build: BasemapBuildNumber,
+  response: BasemapBuildResponse,
+  builtMaps: MapStyle[],
+): Promise<SentLayers | undefined> {
+  const { built, applyBasemap } = layers;
+  // The layers are computed from the maps just built
+  built.value = builtMaps;
+  // Only while this build still owns the built maps: a newer build may have set its own
+  function giveBackMaps(): void {
+    if (built.value === builtMaps) {
+      built.value = shown.shownMaps();
+    }
+  }
+  let sentLayers: SentLayers = "";
+  try {
+    sentLayers = await applyBasemap(response, BASEMAP_NAME);
+  } catch (error) {
+    giveBackMaps();
+    // The new mesh must not stay registered without anyone tracking it
+    await numbers.discard(build, response.id, true);
+    throw error;
+  }
+  if (numbers.isLatest(build)) {
+    return sentLayers;
+  }
+  giveBackMaps();
+  // Superseded while applying: the new basemap must not stay displayed
+  await numbers.discard(build, response.id, true);
+  return undefined;
+}
+
+async function showBuild(
+  context: BuildContext,
+  build: BasemapBuildNumber,
+  response: BasemapBuildResponse,
+  extent: Extent,
+): Promise<void> {
+  const { layers, shown, numbers } = context;
+  const previousId = shown.basemapId.value;
+  const builtMaps = sortedMaps(response.maps.map(({ map }) => map));
+  const sentLayers = await applyBuild(context, build, response, builtMaps);
+  if (sentLayers === undefined) {
+    return;
+  }
+  shown.set(response, builtMaps, extent.z);
+  if (previousId !== undefined) {
+    await numbers.discard(build, previousId, true);
+  }
+  // The states changed while the basemap was built: the viewer still has the old ones
+  if (JSON.stringify(layers.layersParams()) !== sentLayers) {
+    await layers.applyLayers(response.id);
+  }
+  // Always render: the first build has no previous basemap whose removal would render
+  await renderEveryViewer();
+}
+
+async function display(
+  context: BuildContext,
+  build: BasemapBuildNumber,
+  extent: Extent,
+  crs: CRS,
+): Promise<void> {
+  const { layers, shown, numbers, requestBuild } = context;
+  const response = await requestBuild({ maps: layers.maps.value, crs, extent });
+  if (!numbers.isLatest(build)) {
+    // A newer build started: this result is obsolete
+    if (response !== undefined) {
+      await numbers.discard(build, response.id, false);
+    }
+    return;
+  }
+  if (response === undefined) {
+    // The map stays chosen: it comes at a place that has one. Until then the previous one is not it
+    warnNoGeology();
+    await shown.clear();
+    return;
+  }
+  await showBuild(context, build, response, extent);
+}
+
 // The basemap downloaded for the visible maps around the data, one build replacing the other
-// oxlint-disable max-lines-per-function, max-statements
 function useBasemapBuilds(
   layers: BasemapLayers,
   dataBounds: () => Extent | undefined,
 ): BasemapBuilds {
-  const { maps, hidden, built, layersParams, applyLayers, applyBasemap } = layers;
-  const backStore = useBackStore();
   const crsStore = useCrsStore();
-  const { discardMap } = useBasemapViewer();
-  const basemapId = ref<BasemapId | undefined>(undefined);
-  // The detail store compares its resolution with the screen
-  const grid = ref<BasemapGrid | undefined>(undefined);
-  const attribution = ref<string | undefined>(undefined);
-  // Each build gets a number: a build finishing after a newer one started is discarded
-  let lastBuild = 0;
-  // Builds up to this number belong to a project the viewer and the back already cleared
-  let lastBuildOfPreviousProject = 0;
-  // The maps of the basemap shown: a build that fails or is superseded gives them back
-  let shownMaps: MapStyle[] = [];
-
-  // A build of a previous project: the viewer and the back already cleared it
-  async function discardBuild(
-    build: BasemapBuildNumber,
-    id: BasemapId,
-    registered: boolean,
-  ): Promise<void> {
-    if (build > lastBuildOfPreviousProject) {
-      await discardMap(id, registered);
-    }
-  }
-
-  function forget(): void {
-    basemapId.value = undefined;
-    grid.value = undefined;
-    built.value = [];
-    shownMaps = [];
-    attribution.value = undefined;
-  }
-
-  async function clear(): Promise<void> {
-    const id = basemapId.value;
-    forget();
-    if (id === undefined) {
-      return;
-    }
-    await discardMap(id, true);
-    await renderEveryViewer();
-  }
-
-  async function display(build: BasemapBuildNumber, extent: Extent, crs: CRS): Promise<void> {
-    const response = await backStore.request({
-      schema: back_schemas.opengeodeweb_back.basemap.build,
-      params: { maps: [...maps.value], crs, ...extent },
-    });
-    if (build !== lastBuild) {
-      // A newer build started: this result is obsolete
-      await discardBuild(build, response.id, false);
-      return;
-    }
-    const previousId = basemapId.value;
-    // The layers are computed from the maps just built
-    const builtMaps = sortedMaps(response.maps.map(({ map }) => map));
-    built.value = builtMaps;
-    // Only while this build still owns the built maps: a newer build may have set its own
-    function giveBackMaps(): void {
-      if (built.value === builtMaps) {
-        built.value = shownMaps;
-      }
-    }
-    let sentLayers = "";
-    try {
-      sentLayers = await applyBasemap(response, BASEMAP_NAME);
-    } catch (error) {
-      giveBackMaps();
-      // The new mesh must not stay registered without anyone tracking it
-      await discardBuild(build, response.id, true);
-      throw error;
-    }
-    if (build !== lastBuild) {
-      giveBackMaps();
-      // Superseded while applying: the new basemap must not stay displayed
-      await discardBuild(build, response.id, true);
-      return;
-    }
-    basemapId.value = response.id;
-    shownMaps = builtMaps;
-    const { bounds, zoom, columns } = response;
-    grid.value = { bounds, zoom, columns, z: extent.z };
-    attribution.value = response.attribution;
-    if (previousId !== undefined) {
-      await discardBuild(build, previousId, true);
-    }
-    // The states changed while the basemap was built: the viewer still has the old ones
-    if (JSON.stringify(layersParams()) !== sentLayers) {
-      await applyLayers(response.id);
-    }
-    // Always render: the first build has no previous basemap whose removal would render
-    await renderEveryViewer();
-  }
+  const shown = useShownBasemap(layers);
+  const numbers = useBuildNumbers();
+  const context = { layers, shown, numbers, requestBuild: useBuildRequest() };
+  const { basemapId, grid, attribution, forget, clear } = shown;
 
   async function rebuild(): Promise<void> {
-    lastBuild += 1;
-    const build = lastBuild;
+    const build = numbers.start();
     const extent = dataBounds();
     const crs = crsStore.projectCrs;
-    if (maps.value.length === 0 || crs === undefined || extent === undefined) {
+    if (layers.maps.value.length === 0 || crs === undefined || extent === undefined) {
       await clear();
       return;
     }
     try {
-      await display(build, extent, crs);
+      await display(context, build, extent, crs);
     } catch {
       // The request feedback already shows the error: data changes must not repeat it forever
-      if (build === lastBuild) {
-        hidden.value = true;
+      if (numbers.isLatest(build)) {
+        layers.hidden.value = true;
         await clear().catch(ignoreError);
       }
     }
@@ -154,13 +140,12 @@ function useBasemapBuilds(
 
   // A new project: the viewer and the back were cleared, so nothing is requested
   function reset(): void {
-    lastBuild += 1;
-    lastBuildOfPreviousProject = lastBuild;
+    numbers.leaveProject();
     forget();
   }
 
   return { basemapId, grid, attribution, rebuild, reset };
 }
 
-export type { BasemapGrid };
+export type { BasemapGrid } from "./shown_basemap.js";
 export { useBasemapBuilds };

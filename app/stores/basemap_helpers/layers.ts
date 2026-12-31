@@ -36,10 +36,14 @@ interface BasemapLayers {
   ) => Promise<SentLayers>;
 }
 
+function warnNoGeology(): void {
+  useFeedbackStore().add_warning("No geological map here");
+}
+
 // The back leaves out a map that no source could serve
 function warnMissingGeology(asked: readonly MapStyle[], response: BasemapBuildResponse): void {
   if (asked.includes("geology") && !response.maps.some(({ map }) => map === "geology")) {
-    useFeedbackStore().add_warning("No geological map here");
+    warnNoGeology();
   }
 }
 
@@ -100,4 +104,4 @@ function useBasemapLayers(georeferencedIds: () => DataId[]): BasemapLayers {
 }
 
 export type { BasemapLayers, SentLayers };
-export { useBasemapLayers };
+export { useBasemapLayers, warnNoGeology };
