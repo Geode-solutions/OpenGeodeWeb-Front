@@ -24,6 +24,7 @@ vi.setConfig({ testTimeout: 10_000 });
 const REBUILD_DELAY = 500;
 const ONCE = 1;
 const NO_GEOLOGY = "No geological map here";
+const GEOLOGY_FAILED = "The geological map could not be downloaded";
 
 function builtMaps(...maps: MapStyle[]): Record<string, unknown> {
   return { ...buildResponse("basemap-1"), maps: maps.map((map) => ({ map, sources: [map] })) };
@@ -186,6 +187,15 @@ describe("basemap store chosen area", () => {
     expect(mocks.viewerRequest).not.toHaveBeenCalledWith(
       expect.objectContaining({ schema: update_camera }),
     );
+  });
+
+  test("a geology that could not be downloaded is not called missing", async () => {
+    const store = await setupChosenArea();
+    mocks.backRequest.mockResolvedValue({ ...builtMaps("satellite"), failed_maps: ["geology"] });
+    await store.setMaps(["satellite", "geology"]);
+
+    expect(warnings()).toStrictEqual([GEOLOGY_FAILED]);
+    expect(store.maps).toStrictEqual(["satellite", "geology"]);
   });
 
   test("warns once per build when no source has the geology of the area", async () => {

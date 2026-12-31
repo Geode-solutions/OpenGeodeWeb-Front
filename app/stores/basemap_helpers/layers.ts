@@ -42,9 +42,14 @@ function warnNoGeology(): void {
 
 // The back leaves out a map that no source could serve
 function warnMissingGeology(asked: readonly MapStyle[], response: BasemapBuildResponse): void {
-  if (asked.includes("geology") && !response.maps.some(({ map }) => map === "geology")) {
-    warnNoGeology();
+  if (!asked.includes("geology") || response.maps.some(({ map }) => map === "geology")) {
+    return;
   }
+  if (response.failed_maps.includes("geology")) {
+    useFeedbackStore().add_warning("The geological map could not be downloaded");
+    return;
+  }
+  warnNoGeology();
 }
 
 // The state of each map, and how it reaches the viewer

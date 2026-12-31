@@ -48,6 +48,7 @@ function buildResponse(id: string): Record<string, unknown> {
     rows: 3,
     attribution: "© Test tiles",
     maps: [{ map: "satellite", sources: ["eox_s2cloudless_2016", "ign_orthophotos"] }],
+    failed_maps: [],
   };
 }
 
