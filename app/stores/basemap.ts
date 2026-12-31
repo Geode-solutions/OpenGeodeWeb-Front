@@ -1,4 +1,5 @@
 import type { Migrations, SnapshotVersion } from "@ogw_front/utils/project_file/types";
+import { readBasemapOption } from "@ogw_front/utils/basemap_option";
 import { useBasemapBuilds } from "./basemap_helpers/builds.js";
 import { useBasemapLayers } from "./basemap_helpers/layers.js";
 import { useBasemapSettings } from "./basemap_helpers/settings.js";
@@ -6,13 +7,6 @@ import { useDebounceFn } from "@vueuse/core";
 import { useGeoreferenced } from "./basemap_helpers/georeferenced.js";
 
 const REBUILD_DELAY_MILLISECONDS = 500;
-
-// Apps opt in with `ogwFront.basemap` in their app.config.ts: without it, no map is built or offered
-function readBasemapOption(appConfig: ReturnType<typeof useAppConfig>): boolean {
-  // The resolved type holds the layer's literal default (false): widen it to the config input type
-  const ogwFront: { basemap?: boolean } | undefined = appConfig.ogwFront;
-  return ogwFront?.basemap === true;
-}
 
 export const useBasemapStore = defineStore("basemap", () => {
   const snapshotVersion: SnapshotVersion = 1;

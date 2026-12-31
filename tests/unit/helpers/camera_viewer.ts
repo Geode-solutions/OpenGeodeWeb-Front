@@ -1,5 +1,6 @@
 import { type MockInstance, vi } from "vitest";
 import { newInstance as vtkCamera } from "@kitware/vtk.js/Rendering/Core/Camera";
+import { newInstance as vtkRenderer } from "@kitware/vtk.js/Rendering/Core/Renderer";
 
 import type { Bounds } from "@ogw_internal/stores/hybrid_viewer/look_at";
 import type { Vector3 } from "@ogw_internal/stores/hybrid_viewer/vtk_types";
@@ -19,6 +20,33 @@ const BLOCK_BOUNDS: Bounds = [0, 2, 0, 2, 0, 2];
 // Past the end of any camera animation, so it completes in a single frame
 const ANIMATION_END = 10_000;
 
+// Mounts a render window around `renderer`
+function mountRenderer(renderer: unknown): void {
+  const renderWindow = {
+    getRenderer: (): unknown => renderer,
+    getRenderWindow: (): { render: () => void } => ({
+      render: (): void => undefined,
+    }),
+    getApiSpecificRenderWindow: (): {
+      getSize: () => [number, number];
+      getReferenceByName: () => undefined;
+    } => ({
+      getSize: () => WINDOW_SIZE,
+      getReferenceByName: (): undefined => undefined,
+    }),
+  };
+  useHybridViewerCore("viewer_1").genericRenderWindow.value = mockAs(renderWindow);
+}
+
+// Mounts a real renderer without any actor, as when only the viewer draws something
+function mountEmptyScene(): ReturnType<typeof vtkCamera> {
+  const renderer = vtkRenderer();
+  const camera = vtkCamera();
+  renderer.setActiveCamera(camera);
+  mountRenderer(renderer);
+  return camera;
+}
+
 // Mounts a render window whose camera looks at `focalPoint` from `position`, and returns that camera
 function mountCamera(
   position: Vector3 = [0, 0, DISTANCE],
@@ -35,20 +63,7 @@ function mountCamera(
     resetCamera: (_bounds?: number[]): void => undefined,
     resetCameraClippingRange: (): void => undefined,
   };
-  const renderWindow = {
-    getRenderer: (): typeof renderer => renderer,
-    getRenderWindow: (): { render: () => void } => ({
-      render: (): void => undefined,
-    }),
-    getApiSpecificRenderWindow: (): {
-      getSize: () => [number, number];
-      getReferenceByName: () => undefined;
-    } => ({
-      getSize: () => WINDOW_SIZE,
-      getReferenceByName: (): undefined => undefined,
-    }),
-  };
-  useHybridViewerCore("viewer_1").genericRenderWindow.value = mockAs(renderWindow);
+  mountRenderer(renderer);
   return camera;
 }
 
@@ -66,4 +81,4 @@ function setupViewer(): MockInstance {
   return vi.spyOn(useViewerStore(), "request").mockResolvedValue(mockAs({ bounds: BLOCK_BOUNDS }));
 }
 
-export { DISTANCE, VIEW_ANGLE, mountCamera, setupViewer };
+export { DISTANCE, VIEW_ANGLE, mountCamera, mountEmptyScene, setupViewer };

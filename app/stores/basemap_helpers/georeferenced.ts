@@ -1,4 +1,4 @@
-import { type Extent, boxesExtent } from "./extent.js";
+import { type Extent, areaExtent, boxesExtent } from "./extent.js";
 import type { ComputedRef } from "vue";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import { entryBounds } from "@ogw_internal/stores/hybrid_viewer/parts";
@@ -11,11 +11,12 @@ import { useViewersStore } from "@ogw_front/stores/viewers";
 type GeoreferencedKey = string;
 
 interface Georeferenced {
-  // A map needs at least one data in the project CRS to lie under
+  // A map needs at least one data in the project CRS to lie under, or a chosen area to show
   available: ComputedRef<boolean>;
   georeferencedIds: () => DataId[];
+  // The extent of the georeferenced data, else the one of the chosen area
   dataBounds: () => Extent | undefined;
-  // Changes with the project CRS, the georeferenced data or their extent
+  // Changes with the project CRS, the georeferenced data or their extent, and the chosen area
   dataKey: () => GeoreferencedKey;
 }
 
@@ -32,10 +33,15 @@ function useGeoreferenced(): Georeferenced {
   }
 
   const available = computed(
-    () => crsStore.projectCrs !== undefined && georeferencedIds().length > 0,
+    () =>
+      crsStore.projectCrs !== undefined &&
+      (georeferencedIds().length > 0 || crsStore.mapArea !== undefined),
   );
 
   function dataBounds(): Extent | undefined {
+    if (crsStore.mapArea !== undefined) {
+      return areaExtent(crsStore.mapArea.bounds);
+    }
     const georeferenced = new Set(georeferencedIds());
     return boxesExtent(
       // The viewers showing a data hold the same geometry: any of them gives its bounds

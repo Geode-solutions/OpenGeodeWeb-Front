@@ -9,7 +9,9 @@ import type { Opacity } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useDataStore } from "@ogw_front/stores/data";
+import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewerStore } from "@ogw_front/stores/viewer";
+import { useViewersStore } from "@ogw_front/stores/viewers";
 import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
 
 interface Layer {
@@ -34,6 +36,18 @@ interface MapToShow {
 interface DetailOf {
   basemapId: BasemapId;
   viewerId: ViewerId;
+}
+
+// The viewer moves its camera to the first thing a scene shows: it takes the one of the app back
+async function restoreCameras(): Promise<void> {
+  await Promise.all(
+    useViewersStore().viewerIdList.map(async (viewerId) => {
+      const hybridViewerStore = useHybridViewerStore(viewerId);
+      if (hybridViewerStore.genericRenderWindow.value !== undefined) {
+        await hybridViewerStore.syncRemoteCameraAsync(false);
+      }
+    }),
+  );
 }
 
 interface BasemapViewer {
@@ -130,4 +144,4 @@ function coalesced(run: () => Promise<void>): () => Promise<void> {
 }
 
 export type { DetailOf, Layer };
-export { coalesced, ignoreError, useBasemapViewer };
+export { coalesced, ignoreError, restoreCameras, useBasemapViewer };

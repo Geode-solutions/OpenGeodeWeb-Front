@@ -10,6 +10,7 @@ import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { moveChosenArea } from "@ogw_front/composables/choose_location";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
@@ -142,6 +143,7 @@ async function changeProjectCrs(crs: CRS): Promise<void> {
   if (first !== undefined) {
     await convertCrs(first, crs, { focus: false, linkedItems });
   }
+  await moveChosenArea(crs);
   crsStore.setProjectCrs(crs);
 }
 

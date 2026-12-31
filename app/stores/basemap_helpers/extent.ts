@@ -5,6 +5,8 @@ import type { MapStyle } from "@ogw_front/utils/basemap_tree";
 interface Extent {
   bounds: BasemapBuildResponse["bounds"];
   z: Coordinate;
+  // False: the map covers the bounds only. By default, the back adds a margin around the data
+  margin?: false;
 }
 
 // A coordinate of a bounding box: x_min, x_max, y_min, y_max, z_min or z_max
@@ -40,5 +42,10 @@ function boxesExtent(boxes: readonly (readonly number[])[]): Extent | undefined 
   };
 }
 
+// Without data, the map is exactly the chosen area, at the height 0
+function areaExtent(bounds: Extent["bounds"]): Extent {
+  return { bounds, z: 0, margin: false };
+}
+
 export type { Extent };
-export { boxesExtent, everyMap };
+export { areaExtent, boxesExtent, everyMap };

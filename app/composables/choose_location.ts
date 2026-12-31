@@ -1,0 +1,61 @@
+import type { ChosenArea, GeographicArea } from "@ogw_front/stores/crs_helpers/chosen_area";
+import type { CRS } from "@geode/opengeodeweb-back/schema_types";
+import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { focusCameraOnMap } from "@ogw_internal/stores/hybrid_viewer/camera_map";
+import { reportError } from "@ogw_internal/utils/error_feedback";
+import { toErrorResponse } from "@ogw_shared/utils/error_response";
+import { useBackStore } from "@ogw_front/stores/back";
+import { useCrsStore } from "@ogw_front/stores/crs";
+import { useViewersStore } from "@ogw_front/stores/viewers";
+
+const BAD_REQUEST = 400;
+const schema = back_schemas.opengeodeweb_back.crs.area;
+
+// Keeps the area with the project CRS, and shows it in every viewer
+function showArea(chosen: ChosenArea): void {
+  useCrsStore().setChosenArea(chosen);
+  for (const viewerId of useViewersStore().viewerIdList) {
+    focusCameraOnMap(viewerId, chosen.bounds);
+  }
+}
+
+// The back picks the CRS of the area. A failed request changes nothing
+async function chooseLocation(area: GeographicArea): Promise<void> {
+  const { crs, bounds } = await useBackStore().request({ schema, params: { area } });
+  showArea({ area, crs, bounds, automatic: true });
+}
+
+// The chosen area follows the project to the CRS picked by the user, to keep its map at the same
+// Place. An area the CRS cannot represent is forgotten: the CRS is changed anyway, without an error
+async function moveChosenArea(crs: CRS): Promise<void> {
+  const crsStore = useCrsStore();
+  const { chosenArea } = crsStore;
+  if (chosenArea === undefined) {
+    return;
+  }
+  if (crsStore.crsItems.some((item) => item.crs !== undefined)) {
+    // The map lies under the data: only the CRS is no longer the automatic one
+    crsStore.chosenArea = { ...chosenArea, automatic: false };
+    return;
+  }
+  const { area } = chosenArea;
+  try {
+    const response = await useBackStore().request(
+      { schema, params: { area, crs } },
+      { skip_feedback_error: true },
+    );
+    showArea({ area, crs: response.crs, bounds: response.bounds, automatic: false });
+  } catch (error) {
+    if (toErrorResponse(error).code !== BAD_REQUEST) {
+      reportError(schema.$id, error);
+      throw error;
+    }
+    crsStore.chosenArea = undefined;
+  }
+}
+
+function useChooseLocation(): { chooseLocation: typeof chooseLocation } {
+  return { chooseLocation };
+}
+
+export { moveChosenArea, useChooseLocation };
