@@ -21,10 +21,10 @@ export const useCrsStore = defineStore("crs", () => {
   const appConfig = useAppConfig();
   const dataStore = useDataStore();
   const crsItems = computed<CrsItem[]>(() => dataStore.items);
-  const { geographicList, fittingCrsList } = useGeographicList();
   const { projectCrs, mismatchedCrs, setProjectCrs } = useProjectCrsState(crsItems);
   const area = useChosenAreaState(crsItems, projectCrs);
   const { chosenArea } = area;
+  const { geographicList, fittingCrsList } = useGeographicList(chosenArea);
   // Edit and alignment requests, returned as they are
   const requests = useCrsRequests();
 

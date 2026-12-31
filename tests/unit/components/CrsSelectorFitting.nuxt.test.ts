@@ -1,13 +1,16 @@
 // Third party imports
 import { type VueWrapper, flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
+import { AREA, chosenArea } from "@ogw_tests/unit/helpers/chosen_area";
 import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import { LAMBERT } from "@ogw_tests/unit/helpers/crs";
 import { useBackStore } from "@ogw_front/stores/back";
+import { useCrsStore } from "@ogw_front/stores/crs";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -20,6 +23,7 @@ const NZTM = {
 // oxlint-disable-next-line eslint/init-declarations
 let pinia: ReturnType<typeof setupActivePinia>;
 
+const { fitting_list } = back_schemas.opengeodeweb_back.crs;
 const ALL_CRS = [NZTM, LAMBERT];
 
 // The selector of a data without crs, the back answering with the given fitting crs.
@@ -75,6 +79,27 @@ describe("crs fitting the data", () => {
     await wrapper.find('[data-testid="crsNoneFitsGeoreference"]').trigger("click");
 
     expect(wrapper.emitted()).toHaveProperty("georeference");
+  });
+
+  test("only asks for the crs placing the data near the chosen area", async () => {
+    useCrsStore().setChosenArea(chosenArea());
+    await mountFitting([NZTM]);
+
+    expect(useBackStore().request).toHaveBeenCalledWith({
+      schema: fitting_list,
+      params: { geode_object_type: "BRep", ids: ["data-1"], area: AREA },
+    });
+  });
+
+  test("asks for every fitting crs without a chosen area", async () => {
+    await mountFitting([NZTM]);
+
+    // Exactly these params: no area key
+    const calls = vi.mocked(useBackStore().request).mock.calls.map(([call]) => call);
+
+    expect(calls.filter(({ schema }) => schema === fitting_list)).toStrictEqual([
+      { schema: fitting_list, params: { geode_object_type: "BRep", ids: ["data-1"] } },
+    ]);
   });
 
   test("lists every crs when the data cannot be checked", async () => {

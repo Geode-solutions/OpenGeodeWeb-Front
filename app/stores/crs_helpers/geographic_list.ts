@@ -1,6 +1,8 @@
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
+import type { ChosenArea } from "./chosen_area.js";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_types";
+import type { Ref } from "vue";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { useBackStore } from "@ogw_front/stores/back";
 
@@ -13,7 +15,7 @@ interface GeographicList {
 }
 
 // Session cache of the available CRS
-function useGeographicList(): GeographicList {
+function useGeographicList(chosenArea: Ref<ChosenArea | undefined>): GeographicList {
   const backStore = useBackStore();
   // OpenGeode geosciences lists the same geographic CRS for 2D and 3D data: one list for all types
   let geographicListPromise: Promise<CRS[]> | undefined = undefined;
@@ -43,15 +45,21 @@ function useGeographicList(): GeographicList {
     return list;
   }
 
-  // Not cached: it depends on the coordinates of the data. Undefined when the data cannot be checked
+  // Not cached: it depends on the coordinates of the data. The place chosen for the project tells which
+  // Of the plausible CRSs are likely. Undefined when the data cannot be checked
   async function fittingCrsList(
     geodeObjectType: GeodeObjectType,
     dataIds: DataId[],
   ): Promise<CRS[] | undefined> {
+    const area = chosenArea.value?.area;
     try {
       const response = await backStore.request({
         schema: back_schemas.opengeodeweb_back.crs.fitting_list,
-        params: { geode_object_type: geodeObjectType, ids: dataIds },
+        params: {
+          geode_object_type: geodeObjectType,
+          ids: dataIds,
+          ...(area !== undefined && { area }),
+        },
       });
       // No list: none of the data can hold a CRS, like grids
       return response?.crs_list;
