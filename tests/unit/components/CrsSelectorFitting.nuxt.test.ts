@@ -5,13 +5,7 @@ import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schem
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
-import {
-  AREA,
-  INSIDE,
-  OUTSIDE,
-  chosenArea,
-  showPoint,
-} from "@ogw_tests/unit/helpers/chosen_area";
+import { AREA, INSIDE, OUTSIDE, chosenArea, showPoint } from "@ogw_tests/unit/helpers/chosen_area";
 import { mockAs, setupActivePinia, vuetify } from "@ogw_tests/utils";
 import CrsSelector from "@ogw_front/components/CrsSelector.vue";
 import { LAMBERT } from "@ogw_tests/unit/helpers/crs";
