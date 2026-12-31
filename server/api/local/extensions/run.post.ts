@@ -27,6 +27,7 @@ import schemas, {
   type LocalExtensionsRunResponseExtensionsArray,
 } from "@geode/opengeodeweb-front/opengeodeweb_front_typed_schemas.js";
 import { extensionsConf } from "@geode/opengeodeweb-front/server/utils/app_config.ts";
+import { geodeLicenseEnv } from "@geode/opengeodeweb-front/server/utils/geode_license.ts";
 import { killChild } from "@geode/opengeodeweb-front/server/utils/child_registry.ts";
 import { setExtensionServerPort } from "@geode/opengeodeweb-front/server/utils/server_config.ts";
 import { unzipFile } from "@geode/opengeodeweb-front/server/utils/server.ts";
@@ -37,6 +38,7 @@ async function runSingleExtension(
   extensionId: string,
   extensionPath: string,
   projectFolderPath: string,
+  env: Record<string, string>,
 ): Promise<ExtensionLaunch<LocalExtensionsRunResponseExtensionsArray>> {
   const unzippedExtensionPath = await unzipFile(
     extensionPath,
@@ -49,6 +51,7 @@ async function runSingleExtension(
   fs.chmodSync(extensionBackendPath(unzippedExtensionPath, backendExecutable), "755");
   const port = await runBack(backendExecutable, unzippedExtensionPath, {
     projectFolderPath,
+    env,
   });
   addMicroserviceMetadatas(projectFolderPath, {
     type: "back",
@@ -77,11 +80,17 @@ async function runSingleExtension(
 
 export default defineTypedEventHandler(
   schemas.api.local.extensions.run,
-  async ({ projectFolderPath, projectName }) => {
+  async ({ projectFolderPath, projectName }, event) => {
+    const extensions = extensionsConf(projectName);
+    // Nothing to give a license to
+    if (Object.keys(extensions).length === 0) {
+      return { statusCode: 200, extensionsArray: [], failedExtensions: [] };
+    }
+    const env = await geodeLicenseEnv(event);
     const { extensionsArray, failedExtensions } = await runExtensionsIsolated(
-      extensionsConf(projectName),
+      extensions,
       async (extensionId, extensionPath) => {
-        const launch = await runSingleExtension(extensionId, extensionPath, projectFolderPath);
+        const launch = await runSingleExtension(extensionId, extensionPath, projectFolderPath, env);
         return launch;
       },
     );

@@ -22,6 +22,8 @@ interface RunArgs {
   uploadFolderPath?: string;
   // Viewer only: without it, the viewer never exits by itself
   idleExit?: ViewerIdleExit;
+  // Back only: variables added to its environment. They may be secret: never log them
+  env?: Record<string, string>;
   [key: string]: unknown;
 }
 
@@ -37,11 +39,12 @@ async function runScript(
   args: readonly string[],
   expectedResponse: string,
   timeoutSeconds = DEFAULT_TIMEOUT_SECONDS,
+  env: Record<string, string> = {},
 ): Promise<NamedChildProcess> {
   const command = executablePath(execPath, execName);
   consola.debug("runScript", command, args);
   const child = child_process.spawn(command, args, {
-    env: { ...process.env, ...microservicesTokenEnv() },
+    env: { ...process.env, ...env, ...microservicesTokenEnv() },
     stdio: ["ignore", "pipe", "pipe"],
   }) as NamedChildProcess;
   registerChild(child);

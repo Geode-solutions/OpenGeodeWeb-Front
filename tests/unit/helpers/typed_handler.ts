@@ -8,13 +8,14 @@ import type { defineRawEventHandler } from "@geode/opengeodeweb-front/server/uti
 async function post(
   handler: ReturnType<typeof defineRawEventHandler>,
   body: unknown,
+  headers: Record<string, string> = {},
 ): Promise<Response> {
   const app = createApp();
   app.use("/echo", handler);
   const response = await toWebHandler(app)(
     new Request("http://localhost/echo", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...headers },
       body: JSON.stringify(body),
     }),
   );

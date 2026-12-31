@@ -35,7 +35,7 @@ async function runBack(
     port = await getAvailablePort();
     const executableArgs = backArgs(args, port);
     consola.debug("runBack", execPath, execName, executableArgs);
-    await runScript(execPath, execName, executableArgs, "Serving");
+    await runScript(execPath, execName, executableArgs, "Serving", undefined, args.env);
     return port;
   } catch (error) {
     if (!isPortInUseError(error)) {
