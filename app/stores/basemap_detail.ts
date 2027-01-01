@@ -31,13 +31,13 @@ function setupBasemapDetailStore(viewerId: ViewerId): Pick<DetailMap, "detailId"
       }
     },
   );
-  // A new base (data changed, maps rebuilt), or one draped on other data, drops the detail, then a
-  // New one is built for it once the camera rests
+  // A new base (data changed, maps rebuilt) drops the detail, then a new one is built for it once the
+  // Camera rests. Draped on other data, the detail stays: the viewer drapes it with its base
   watch(
-    () => `${basemapStore.basemapId}|${basemapStore.drapeChanges}`,
-    async () => {
+    () => basemapStore.basemapId,
+    async (id) => {
       await clear();
-      if (basemapStore.basemapId !== undefined) {
+      if (id !== undefined) {
         scheduleRefresh();
       }
     },

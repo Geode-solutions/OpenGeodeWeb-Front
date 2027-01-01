@@ -11,6 +11,15 @@ interface MapBounds {
   y_max: Coordinate;
 }
 
+// An x, then a y
+type MapPoint = [Coordinate, Coordinate];
+
+// The heights a relief lies between
+interface GroundHeights {
+  lowest: Coordinate;
+  highest: Coordinate;
+}
+
 // The ground size of one pixel, of the map or of the screen
 type GroundResolution = number;
 
@@ -27,9 +36,14 @@ type ViewCamera = Pick<
 
 // About one tile level (x2): the map changes by steps, not at every small move
 const DETAIL_RATIO = 1.5;
+const MARGIN = 0.25;
 const TILE_SIZE = 256;
 const DEGREES = 180;
 const HALF = 2;
+
+function longestSide({ x_min, y_min, x_max, y_max }: MapBounds): number {
+  return Math.max(x_max - x_min, y_max - y_min);
+}
 
 // The ground size of one pixel of the map
 function mapResolution(grid: MapGrid): GroundResolution {
@@ -42,7 +56,7 @@ function groundPoint(
   direction: Vector3,
   planeZ: Coordinate,
   reach: number,
-): [Coordinate, Coordinate] {
+): MapPoint {
   const distance = (planeZ - origin[2]) / direction[2];
   if (direction[2] < 0 && distance > 0) {
     return [origin[0] + direction[0] * distance, origin[1] + direction[1] * distance];
@@ -51,13 +65,13 @@ function groundPoint(
   return [origin[0] + (direction[0] / flat) * reach, origin[1] + (direction[1] / flat) * reach];
 }
 
-// The part of the base map the screen shows, from the rays of its 4 corners
-function visibleMapArea(
+// Where the rays of the 4 corners of the screen meet a plane
+function cornerPoints(
   camera: ViewCamera,
   aspect: Ratio,
   planeZ: Coordinate,
   base: MapBounds,
-): MapBounds | undefined {
+): MapPoint[] {
   const forward = subtract(camera.focal_point, camera.position, [0, 0, 0]);
   normalize(forward);
   const right = cross(forward, camera.view_up, [0, 0, 0]);
@@ -66,7 +80,7 @@ function visibleMapArea(
   const halfHeight = Math.tan((camera.view_angle * Math.PI) / DEGREES / HALF);
   const halfWidth = halfHeight * aspect;
   const reach = Math.hypot(base.x_max - base.x_min, base.y_max - base.y_min);
-  const corners = [
+  return [
     [-1, -1],
     [1, -1],
     [1, 1],
@@ -76,8 +90,12 @@ function visibleMapArea(
     multiplyAccumulate(direction, upward, row * halfHeight, direction);
     return groundPoint(camera.position, direction, planeZ, reach);
   });
-  const xValues = corners.map((corner) => corner[0]);
-  const yValues = corners.map((corner) => corner[1]);
+}
+
+// The part of the base around the points
+function areaAround(points: readonly MapPoint[], base: MapBounds): MapBounds | undefined {
+  const xValues = points.map((point) => point[0]);
+  const yValues = points.map((point) => point[1]);
   const visibleArea = {
     x_min: Math.max(base.x_min, Math.min(...xValues)),
     y_min: Math.max(base.y_min, Math.min(...yValues)),
@@ -88,6 +106,51 @@ function visibleMapArea(
     return undefined;
   }
   return visibleArea;
+}
+
+// The part of the base map the screen shows
+function visibleMapArea(
+  camera: ViewCamera,
+  aspect: Ratio,
+  planeZ: Coordinate,
+  base: MapBounds,
+): MapBounds | undefined {
+  return areaAround(cornerPoints(camera, aspect, planeZ, base), base);
+}
+
+// The part of a relief the screen shows at most: whatever the height of the ground there, it is in this area
+function visibleGroundArea(
+  camera: ViewCamera,
+  aspect: Ratio,
+  { lowest, highest }: GroundHeights,
+  base: MapBounds,
+): MapBounds | undefined {
+  const [cameraX, cameraY, cameraZ] = camera.position;
+  const points = cornerPoints(camera, aspect, lowest, base);
+  if (highest < cameraZ) {
+    points.push(...cornerPoints(camera, aspect, highest, base));
+  } else {
+    // Among the relief, what is seen starts at the camera
+    points.push([cameraX, cameraY]);
+  }
+  return areaAround(points, base);
+}
+
+// The area and a quarter of its side more on each side, within the base
+function withMargin(area: MapBounds, base: MapBounds): MapBounds {
+  const marginX = (area.x_max - area.x_min) * MARGIN;
+  const marginY = (area.y_max - area.y_min) * MARGIN;
+  return {
+    x_min: Math.max(base.x_min, area.x_min - marginX),
+    y_min: Math.max(base.y_min, area.y_min - marginY),
+    x_max: Math.min(base.x_max, area.x_max + marginX),
+    y_max: Math.min(base.y_max, area.y_max + marginY),
+  };
+}
+
+// With the same number of points, whether the area gives a clearly finer ground than the one shown
+function isClearlySmaller(area: MapBounds, shown: MapBounds): boolean {
+  return longestSide(shown) > DETAIL_RATIO * longestSide(area);
 }
 
 // The ground size of one screen pixel at the focal point
@@ -123,12 +186,15 @@ function stillSharp(detail: MapGrid, visible: MapBounds, wanted: GroundResolutio
   );
 }
 
-export type { GroundResolution, MapBounds, MapGrid, ViewCamera };
+export type { GroundHeights, GroundResolution, MapBounds, MapGrid, ViewCamera };
 export {
   covers,
+  isClearlySmaller,
   mapResolution,
   needsSharperMap,
   screenPixelGroundSize,
   stillSharp,
+  visibleGroundArea,
   visibleMapArea,
+  withMargin,
 };

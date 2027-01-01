@@ -4,7 +4,9 @@ import {
   needsSharperMap,
   screenPixelGroundSize,
   stillSharp,
+  visibleGroundArea,
   visibleMapArea,
+  withMargin,
 } from "@ogw_front/utils/visible_map_area";
 
 const BASE = { x_min: -1000, y_min: -1000, x_max: 1000, y_max: 1000 };
@@ -53,6 +55,35 @@ describe("visible map area", () => {
     };
 
     expect(visibleMapArea(away, 1, 0, BASE)).toBeUndefined();
+  });
+
+  test("over a relief, the area is the one seen of its lowest ground", () => {
+    const visible = visibleGroundArea(TOP_VIEW, 1, { lowest: -100, highest: 50 }, BASE);
+
+    expect(visible).toStrictEqual(visibleMapArea(TOP_VIEW, 1, -100, BASE));
+  });
+
+  test("among a relief higher than the camera, the area starts at the camera", () => {
+    const aside = {
+      ...TOP_VIEW,
+      focal_point: [100, 0, 50] as [number, number, number],
+      view_angle: 10,
+    };
+    const visible = visibleGroundArea(aside, 1, { lowest: 0, highest: 500 }, BASE);
+
+    expect(visible?.x_min).toBe(0);
+    expect(visible?.x_max).toBeGreaterThan(200);
+  });
+
+  test("the margin is a quarter of each side, within the base", () => {
+    const area = { x_min: 0, y_min: 900, x_max: 400, y_max: 1000 };
+
+    expect(withMargin(area, BASE)).toStrictEqual({
+      x_min: -100,
+      y_min: 875,
+      x_max: 500,
+      y_max: 1000,
+    });
   });
 
   test("ground size of a screen pixel and the detail threshold", () => {

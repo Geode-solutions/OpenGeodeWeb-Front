@@ -1,14 +1,15 @@
 import type { DetailMap, DetailRefreshNumber } from "./detail_map.js";
 import { type MapBounds, covers, stillSharp } from "@ogw_front/utils/visible_map_area";
-import { type ViewportSize, useDetailView } from "./detail_view.js";
 import type { BasemapBuildResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { BasemapGrid } from "./builds.js";
 import type { BasemapId } from "@ogw_front/types/identifiers";
 import type { DetailLayers } from "./detail_layers.js";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import type { ViewportSize } from "./viewport.js";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useBasemapViewer } from "./viewer.js";
 import { useDebounceFn } from "@vueuse/core";
+import { useDetailView } from "./detail_view.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 type BuildDetail = (grid: BasemapGrid, view: MapBounds, size: ViewportSize) => Promise<void>;

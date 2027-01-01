@@ -1,7 +1,9 @@
 import type { ComputedRef, Ref, ShallowRef } from "vue";
+import { type LiveUpdate, keyOf, useRunningRequests } from "./running_requests.js";
 import { type TopographyViewer, renderViewers, useTopographyViewer } from "./viewer.js";
-import { keyOf, useRunningRequests } from "./running_requests.js";
+import { groundToAsk, sameGroundToAsk } from "./surface_layer.js";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { MapBounds } from "@ogw_front/utils/visible_map_area";
 import type { TopographyDownload } from "./download.js";
 import type { TopographyLayer } from "./types.js";
 import type { TopographySettings } from "./settings.js";
@@ -22,6 +24,10 @@ interface TopographyLayers extends Pick<
   isReady: () => boolean;
   // Brings the layer to what is wanted: shows, hides, downloads or removes it
   update: () => Promise<void>;
+  // Brings the layer to a part of the project area, or to the whole of it
+  follow: (area: MapBounds | undefined, live: LiveUpdate) => Promise<void>;
+  // A surface is downloaded, drawn or added to the project
+  isBusy: () => boolean;
   // Nothing tracks the layer any more, and no running download replaces it
   forget: () => void;
   leaveProject: () => void;
@@ -41,8 +47,14 @@ function useTopographyLayers(
   const loading = computed(() => eye.value && requests.downloading.value);
 
   function isReady(): boolean {
-    const asked = wanted();
-    return asked !== undefined && layer.value?.key === keyOf(asked);
+    const whole = wanted();
+    return (
+      whole !== undefined && layer.value?.key === keyOf(sameGroundToAsk(whole, layer.value).asked)
+    );
+  }
+
+  function isBusy(): boolean {
+    return !requests.isIdle() || addingId.value !== undefined;
   }
 
   async function discardLayer(id: DataId | undefined): Promise<void> {
@@ -69,8 +81,8 @@ function useTopographyLayers(
 
   async function update(): Promise<void> {
     const wantedBy = numbers.start();
-    const asked = wanted();
-    if (asked === undefined) {
+    const whole = wanted();
+    if (whole === undefined) {
       // No georeferenced data any more
       const id = layer.value?.surface.id;
       forget();
@@ -85,7 +97,22 @@ function useTopographyLayers(
       return;
     }
     // The former surface stays as it is meanwhile: shown, or hidden if the eye was off
-    await requests.ask(asked, wantedBy, handle);
+    const ground = sameGroundToAsk(whole, layer.value);
+    await requests.ask({ ...ground, live: undefined, wantedBy }, handle);
+  }
+
+  async function follow(area: MapBounds | undefined, live: LiveUpdate): Promise<void> {
+    const whole = wanted();
+    if (whole === undefined) {
+      return;
+    }
+    // A surface being added is the one shown at the click: nothing replaces it meanwhile
+    function isUseful(): boolean {
+      return addingId.value === undefined && live.isUseful();
+    }
+    const wantedBy = numbers.start();
+    const ground = groundToAsk(whole, area);
+    await requests.ask({ ...ground, live: { ...live, isUseful }, wantedBy }, handle);
   }
 
   // The viewer and the back clear the project
@@ -102,7 +129,9 @@ function useTopographyLayers(
     loading,
     addingId,
     isReady,
+    isBusy,
     update,
+    follow,
     forget,
     leaveProject,
     leaveViewer: viewer.leaveViewer,

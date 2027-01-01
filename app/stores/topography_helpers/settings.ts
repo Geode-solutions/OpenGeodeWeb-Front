@@ -17,6 +17,7 @@ interface TopographySettings {
   available: ComputedRef<boolean>;
   // The eye as the user left it, even without any georeferenced data to show the heights of
   eye: Ref<boolean>;
+  shown: ComputedRef<boolean>;
   maxSide: Ref<TopographyResolution>;
   opacity: Ref<Opacity>;
   // What the project needs now: none until it has georeferenced data displayed
@@ -39,6 +40,7 @@ function useTopographySettings(): TopographySettings {
   const dataStore = useDataStore();
   const addedTopographies = useAddedTopographiesStore();
   const eye = ref(false);
+  const shown = computed(() => available.value && eye.value);
   const maxSide = ref<TopographyResolution>(DEFAULT_RESOLUTION);
   const opacity = ref<Opacity>(1);
 
@@ -85,6 +87,7 @@ function useTopographySettings(): TopographySettings {
     enabled,
     available,
     eye,
+    shown,
     maxSide,
     opacity,
     wanted,

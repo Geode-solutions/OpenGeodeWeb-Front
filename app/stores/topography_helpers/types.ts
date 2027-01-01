@@ -2,6 +2,7 @@ import type {
   BasemapTopographyProvidersResponse,
   BasemapTopographyResponse,
 } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import type { GroundHeights, MapBounds } from "@ogw_front/utils/visible_map_area";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { Extent } from "@ogw_front/stores/basemap_helpers/extent";
@@ -26,10 +27,22 @@ interface TopographyRequest extends Pick<Extent, "bounds" | "margin"> {
 
 type TopographyKey = string;
 
+// The whole area of the project: it changes with the data
+interface ProjectGround {
+  key: TopographyKey;
+  // With the margin the back adds around the data
+  bounds: MapBounds;
+}
+
 // A surface of the viewer, with what it was asked for
 interface TopographyLayer {
   key: TopographyKey;
   surface: BasemapTopographyResponse;
+  project: ProjectGround;
+  // The part of the project area it covers, none when it is the whole of it
+  area: MapBounds | undefined;
+  // Unknown when the back gives no light file of the surface
+  heights: GroundHeights | undefined;
 }
 
 interface TopographySnapshot {
@@ -42,6 +55,7 @@ interface TopographySnapshot {
 
 export { DEFAULT_RESOLUTION, TOPOGRAPHY_RESOLUTIONS };
 export type {
+  ProjectGround,
   TopographyKey,
   TopographyLayer,
   TopographyProvider,

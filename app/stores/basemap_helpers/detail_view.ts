@@ -1,29 +1,22 @@
 import {
   type GroundResolution,
   type MapBounds,
-  type ViewCamera,
   mapResolution,
   needsSharperMap,
   screenPixelGroundSize,
   visibleMapArea,
 } from "@ogw_front/utils/visible_map_area";
+import { type ViewportSize, viewCamera, viewportSize } from "./viewport.js";
 import back_schemas, {
   type BasemapBuildResponse,
 } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { BasemapGrid } from "./builds.js";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { MapStyle } from "@ogw_front/utils/basemap_tree";
-import type { Pixels } from "@ogw_front/types/ui";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-
-interface RenderWindowLike {
-  getApiSpecificRenderWindow: () => { getSize: () => [number, number] };
-}
-// The size of the viewport in pixels: its width, then its height
-type ViewportSize = readonly Pixels[];
 
 // What a detail is built for: the maps it shows, the area it covers and the height it lies at
 interface DetailArea {
@@ -41,7 +34,7 @@ interface CurrentView {
 const MAX_DETAIL_PIXELS = 4096;
 
 interface DetailView {
-  viewportSize: () => [Pixels, Pixels] | undefined;
+  viewportSize: () => ViewportSize | undefined;
   currentView: (grid: BasemapGrid, size: ViewportSize) => CurrentView;
   detailRequest: (
     area: Readonly<DetailArea>,
@@ -55,23 +48,9 @@ function useDetailView(viewerId: ViewerId): DetailView {
   const crsStore = useCrsStore();
   const hybridViewerStore = useHybridViewerStore(viewerId);
 
-  function viewportSize(): [Pixels, Pixels] | undefined {
-    // The store holds the render window in a holder: the vtk.js typing of its API is partial
-    // oxlint-disable-next-line no-unsafe-type-assertion -- vtk.js render window API boundary
-    const renderWindow = hybridViewerStore.genericRenderWindow.value as unknown as
-      | RenderWindowLike
-      | undefined;
-    const size = renderWindow?.getApiSpecificRenderWindow().getSize();
-    if (size === undefined || size[0] === 0 || size[1] === 0) {
-      return undefined;
-    }
-    return size;
-  }
-
   // What the screen shows of the base, and the ground size of one of its pixels
   function currentView(grid: BasemapGrid, size: ViewportSize): CurrentView {
-    // oxlint-disable-next-line no-unsafe-type-assertion -- camera_options carries the vtk.js camera fields
-    const camera = hybridViewerStore.camera_options as unknown as ViewCamera;
+    const camera = viewCamera(viewerId);
     const planeZ = grid.z * hybridViewerStore.zScale;
     const aspect = (size[0] ?? 1) / (size[1] ?? 1);
     const visibleArea = visibleMapArea(camera, aspect, planeZ, grid.bounds);
@@ -102,8 +81,7 @@ function useDetailView(viewerId: ViewerId): DetailView {
     return response;
   }
 
-  return { viewportSize, currentView, detailRequest };
+  return { viewportSize: () => viewportSize(viewerId), currentView, detailRequest };
 }
 
-export type { ViewportSize };
 export { useDetailView };

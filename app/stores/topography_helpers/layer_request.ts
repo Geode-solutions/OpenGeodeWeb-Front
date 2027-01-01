@@ -6,6 +6,7 @@ import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { RunningRequest } from "./running_requests.js";
 import type { TopographyDownload } from "./download.js";
 import type { TopographyLayer } from "./types.js";
+import { layerOf } from "./surface_layer.js";
 import { useBasemapViewer } from "@ogw_front/stores/basemap_helpers/viewer";
 
 // What a request works on
@@ -22,20 +23,20 @@ interface LayerRequestContext {
 
 type HandleRequest = (request: RunningRequest) => Promise<void>;
 
+// A surface that follows the view may also have become useless
+function isWanted({ numbers }: LayerRequestContext, { wantedBy, live }: RunningRequest): boolean {
+  return numbers.isLatest(wantedBy) && live?.isUseful() !== false;
+}
+
 // The surface downloaded becomes the layer, unless it is no longer wanted once it is drawn
-function useReplaceLayer({
-  layer,
-  numbers,
-  viewer,
-  release,
-  discardLayer,
-  topographyDownload,
-}: LayerRequestContext): (
-  request: RunningRequest,
-  surface: BasemapTopographyResponse,
-) => Promise<void> {
+function useReplaceLayer(
+  context: LayerRequestContext,
+): (request: RunningRequest, surface: BasemapTopographyResponse) => Promise<void> {
+  const { layer, numbers, viewer, release, discardLayer, topographyDownload } = context;
   return async (request, surface) => {
+    let drawn: TopographyLayer | undefined = undefined;
     try {
+      drawn = layerOf(request, surface, layer.value?.project);
       await viewer.draw(surface);
     } catch (error) {
       // It must not stay registered without anyone tracking it
@@ -44,16 +45,18 @@ function useReplaceLayer({
     }
     // Released first: what follows takes time, and the surface may be added meanwhile
     release(request);
-    if (!numbers.isLatest(request.wantedBy)) {
+    if (!isWanted(context, request)) {
       await numbers.discard(request.wantedBy, surface.id, true);
       await renderViewers();
       return;
     }
     const previousId = layer.value?.surface.id;
-    layer.value = { key: request.key, surface };
+    layer.value = drawn;
     await viewer.showDrawn();
     await discardLayer(previousId);
-    topographyDownload.tellMissing(surface.missing);
+    if (request.live === undefined) {
+      topographyDownload.tellMissing(surface.missing);
+    }
     await renderViewers();
   };
 }
@@ -78,6 +81,10 @@ function useLayerRequest(context: LayerRequestContext): HandleRequest {
     if (!numbers.isLatest(request.wantedBy)) {
       return;
     }
+    if (providers.length === 0 && request.live !== undefined) {
+      request.live.onFailure();
+      return;
+    }
     if (providers.length === 0) {
       tellNoHeights();
       await turnOff(request);
@@ -85,7 +92,7 @@ function useLayerRequest(context: LayerRequestContext): HandleRequest {
     }
     request.downloading = true;
     const surface = await download(asked, providers);
-    if (numbers.isLatest(request.wantedBy)) {
+    if (isWanted(context, request)) {
       await replaceLayer(request, surface);
       return;
     }
@@ -98,8 +105,13 @@ function useLayerRequest(context: LayerRequestContext): HandleRequest {
     try {
       await run(request);
     } catch {
-      // Already reported by the request feedback: the eye can be turned on again
-      if (numbers.isLatest(request.wantedBy)) {
+      // Already reported by the request feedback
+      if (!numbers.isLatest(request.wantedBy)) {
+        return;
+      }
+      request.live?.onFailure();
+      // What is shown stays. Without anything shown, the eye can be turned on again
+      if (!viewer.visible.value) {
         await turnOff(request);
       }
     } finally {

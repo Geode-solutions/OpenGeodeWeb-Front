@@ -2,18 +2,23 @@ import { useHybridViewerCore } from "@ogw_internal/stores/hybrid_viewer/core";
 import type { vtkGenericRenderWindow } from "@kitware/vtk.js/Rendering/Misc/GenericRenderWindow";
 import { newInstance as vtkRenderer } from "@kitware/vtk.js/Rendering/Core/Renderer";
 
-// A light viewable as the back sends it: a base64 .vtp of points on the z axis, joined by one line
-function lightViewableAlongZ(heights: readonly number[]): string {
-  const points = heights.map((height) => `0 0 ${height}`).join(" ");
-  const connectivity = [...heights.keys()].join(" ");
+// A light viewable as the back sends it: a base64 .vtp of points joined by one line
+function lightViewableThrough(positions: readonly (readonly number[])[]): string {
+  const points = positions.map((position) => position.join(" ")).join(" ");
+  const connectivity = [...positions.keys()].join(" ");
   return btoa(
     `<VTKFile type="PolyData" version="0.1" byte_order="LittleEndian"><PolyData>` +
-      `<Piece NumberOfPoints="${heights.length}" NumberOfVerts="0" NumberOfLines="1" NumberOfStrips="0" NumberOfPolys="0">` +
+      `<Piece NumberOfPoints="${positions.length}" NumberOfVerts="0" NumberOfLines="1" NumberOfStrips="0" NumberOfPolys="0">` +
       `<Points><DataArray type="Float64" NumberOfComponents="3" format="ascii">${points}</DataArray></Points>` +
       `<Lines><DataArray type="Int32" Name="connectivity" format="ascii">${connectivity}</DataArray>` +
-      `<DataArray type="Int32" Name="offsets" format="ascii">${heights.length}</DataArray></Lines>` +
+      `<DataArray type="Int32" Name="offsets" format="ascii">${positions.length}</DataArray></Lines>` +
       `</Piece></PolyData></VTKFile>`,
   );
+}
+
+// Its points are on the z axis
+function lightViewableAlongZ(heights: readonly number[]): string {
+  return lightViewableThrough(heights.map((height) => [0, 0, height]));
 }
 
 function asGenericRenderWindow(fake: object): vtkGenericRenderWindow {
@@ -36,4 +41,4 @@ function useFakeRenderWindow(): ReturnType<typeof vtkRenderer> {
   return renderer;
 }
 
-export { lightViewableAlongZ, useFakeRenderWindow };
+export { lightViewableAlongZ, lightViewableThrough, useFakeRenderWindow };

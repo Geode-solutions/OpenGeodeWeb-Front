@@ -10,6 +10,7 @@ import { useDebounceFn } from "@vueuse/core";
 import { useTopographyDownload } from "./topography_helpers/download.js";
 import { useTopographyLayers } from "./topography_helpers/layer.js";
 import { useTopographySettings } from "./topography_helpers/settings.js";
+import { useViewFollower } from "./topography_helpers/view_follower.js";
 
 const UPDATE_DELAY_MILLISECONDS = 500;
 
@@ -19,11 +20,10 @@ export const useTopographyStore = defineStore("topography", () => {
   // Version 1 is the first one: no older state exists
   const migrations: Migrations = {};
   const settings = useTopographySettings();
-  const { enabled, available, eye, maxSide, opacity } = settings;
+  const { enabled, available, eye, shown, maxSide, opacity } = settings;
   const topographyDownload = useTopographyDownload();
   const layers = useTopographyLayers(settings, topographyDownload);
   const { layer, visible, loading, isReady } = layers;
-  const shown = computed(() => available.value && eye.value);
   // What the viewers show now: the former surface until the new one is there, unless it was hidden
   const shownSurface = computed(() => {
     if (shown.value && visible.value) {
@@ -31,19 +31,30 @@ export const useTopographyStore = defineStore("topography", () => {
     }
     return undefined;
   });
+  const follower = useViewFollower(layers, shown);
   const { adding, addToProject } = useAddTopography(layers, shownSurface, eye);
 
+  // The surface asked first, then the one of the view
+  async function update(): Promise<void> {
+    await layers.update();
+    follower.resume();
+  }
+
   async function setShown(value: boolean): Promise<void> {
-    if (available.value) {
-      eye.value = value;
-      await layers.update();
+    if (!available.value) {
+      return;
+    }
+    eye.value = value;
+    await layers.update();
+    if (value) {
+      follower.restart();
     }
   }
 
   async function setMaxSide(value: TopographyResolution): Promise<void> {
     maxSide.value = value;
     if (shown.value) {
-      await layers.update();
+      await update();
     }
   }
 
@@ -65,7 +76,7 @@ export const useTopographyStore = defineStore("topography", () => {
   // Downloaded again with the georeferenced data, as the maps: only when the area really changed
   const scheduleUpdate = useDebounceFn(() => {
     if (enabled.value) {
-      void layers.update();
+      void update();
     }
   }, UPDATE_DELAY_MILLISECONDS);
   watch(settings.dataKey, () => {
@@ -79,7 +90,7 @@ export const useTopographyStore = defineStore("topography", () => {
   function importStores(snapshot: TopographySnapshot | undefined): void {
     settings.importSettings(snapshot);
     if (shown.value) {
-      void layers.update();
+      void update();
     }
   }
 
@@ -87,6 +98,7 @@ export const useTopographyStore = defineStore("topography", () => {
   function reset(): void {
     layers.leaveProject();
     settings.importSettings(undefined);
+    follower.restart();
   }
 
   return {
@@ -103,6 +115,7 @@ export const useTopographyStore = defineStore("topography", () => {
     setShown,
     setMaxSide,
     setOpacity,
+    cameraChanged: follower.cameraChanged,
     addToProject,
     listProviders,
     exportStores: settings.exportSettings,
