@@ -9,6 +9,7 @@ import { useDetailRefresh } from "./basemap_helpers/detail_refresh.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useTopographyStore } from "@ogw_front/stores/topography";
 import { useViewersStore } from "@ogw_front/stores/viewers";
+import { viewKey } from "@ogw_front/stores/topography_helpers/ground_view";
 
 // When the camera rests, the visible area of the basemap at the zoom of the screen
 function setupBasemapDetailStore(
@@ -17,17 +18,16 @@ function setupBasemapDetailStore(
   const basemapStore = useBasemapStore();
   const hybridViewerStore = useHybridViewerStore(viewerId);
   const viewersStore = useViewersStore();
+  const topographyStore = useTopographyStore();
   const { discardMap } = useBasemapViewer();
   const detail = useDetailMap(viewerId);
   const { detailId, attribution, downloading, newRefresh, forget, clear } = detail;
   const layers = useDetailLayers(viewerId, detail);
-  const { scheduleRefresh, onCameraChange, refreshNow } = useDetailRefresh(
-    viewerId,
-    detail,
-    layers,
-  );
+  const { scheduleRefresh, onCameraChange, prepare } = useDetailRefresh(viewerId, detail, layers);
 
-  watch(() => hybridViewerStore.camera_options, onCameraChange, { deep: true });
+  watch(() => viewKey(viewerId), onCameraChange);
+  // The ground is not at the height of the data: shown or hidden, the same view looks at another area
+  watch(() => topographyStore.shownGround, scheduleRefresh);
   watch(
     () => hybridViewerStore.is_moving,
     (moving) => {
@@ -55,10 +55,10 @@ function setupBasemapDetailStore(
   watch(() => basemapStore.maps.join(","), scheduleRefresh);
 
   // A new ground waits for the sharp map of the view
-  useTopographyStore().coverGround({
-    prepare: async () => {
+  topographyStore.coverGround({
+    prepare: async (ground) => {
       await until(() => basemapStore.downloading).toBe(false);
-      await refreshNow();
+      await prepare(ground);
     },
     // With its base
     drape: async () => {

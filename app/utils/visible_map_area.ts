@@ -178,6 +178,20 @@ function screenPixelGroundSize(camera: ViewCamera, viewportHeight: Pixels): Grou
   );
 }
 
+// The same on a plane the camera looks down at, when it is nearer than the focal point
+function groundPixelSize(
+  camera: ViewCamera,
+  viewportHeight: Pixels,
+  planeZ: Coordinate,
+): GroundResolution {
+  const [_focalX, _focalY, focalZ] = camera.focal_point;
+  const [_cameraX, _cameraY, cameraZ] = camera.position;
+  const part = (cameraZ - planeZ) / (cameraZ - focalZ);
+  const isNearer = part > 0 && part < 1;
+  const distance = isNearer ? camera.distance * part : camera.distance;
+  return screenPixelGroundSize({ ...camera, distance }, viewportHeight);
+}
+
 // Below this gain the detail would look the same as the base
 function needsSharperMap(baseResolution: GroundResolution, wanted: GroundResolution): boolean {
   return baseResolution > DETAIL_RATIO * wanted;
@@ -216,6 +230,7 @@ export type { GroundHeights, GroundResolution, MapBounds, MapGrid, ViewCamera, V
 export {
   commonArea,
   covers,
+  groundPixelSize,
   isClearlySmaller,
   mapResolution,
   needsSharperMap,

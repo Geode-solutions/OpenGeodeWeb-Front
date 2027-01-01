@@ -1,6 +1,7 @@
 import {
   type GroundResolution,
   type MapBounds,
+  groundPixelSize,
   mapResolution,
   needsSharperMap,
   screenPixelGroundSize,
@@ -13,10 +14,12 @@ import back_schemas, {
 import type { BasemapGrid } from "./builds.js";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { MapStyle } from "@ogw_front/utils/basemap_tree";
+import type { TopographyLayer } from "@ogw_front/stores/topography_helpers/types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { visibleGround } from "@ogw_front/stores/topography_helpers/ground_view";
 
 // What a detail is built for: the maps it shows, the area it covers and the height it lies at
 interface DetailArea {
@@ -35,7 +38,12 @@ const MAX_DETAIL_PIXELS = 4096;
 
 interface DetailView {
   viewportSize: () => ViewportSize | undefined;
-  currentView: (grid: BasemapGrid, size: ViewportSize) => CurrentView;
+  // On the ground when there is one, else on the plane of the map
+  currentView: (
+    grid: BasemapGrid,
+    size: ViewportSize,
+    ground: TopographyLayer | undefined,
+  ) => CurrentView;
   detailRequest: (
     area: Readonly<DetailArea>,
     size: ViewportSize,
@@ -49,15 +57,28 @@ function useDetailView(viewerId: ViewerId): DetailView {
   const hybridViewerStore = useHybridViewerStore(viewerId);
 
   // What the screen shows of the base, and the ground size of one of its pixels
-  function currentView(grid: BasemapGrid, size: ViewportSize): CurrentView {
+  function currentView(
+    grid: BasemapGrid,
+    size: ViewportSize,
+    ground: TopographyLayer | undefined,
+  ): CurrentView {
     const camera = viewCamera(viewerId);
     if (camera === undefined) {
       return { visibleArea: undefined, wanted: 0, sharperNeeded: false };
     }
-    const planeZ = grid.z * hybridViewerStore.zScale;
-    const aspect = (size[0] ?? 1) / (size[1] ?? 1);
-    const visibleArea = visibleMapArea(camera, aspect, planeZ, grid.bounds);
-    const wanted = screenPixelGroundSize(camera, size[1] ?? 1);
+    const { zScale } = hybridViewerStore;
+    const height = size[1] ?? 1;
+    const heights = ground?.project.heights;
+    let visibleArea: MapBounds | undefined = undefined;
+    let wanted: GroundResolution = 0;
+    if (ground === undefined || heights === undefined) {
+      const aspect = (size[0] ?? 1) / height;
+      visibleArea = visibleMapArea(camera, aspect, grid.z * zScale, grid.bounds);
+      wanted = screenPixelGroundSize(camera, height);
+    } else {
+      visibleArea = visibleGround(viewerId, ground, grid.bounds);
+      wanted = groundPixelSize(camera, height, heights.lowest * zScale);
+    }
     return { visibleArea, wanted, sharperNeeded: needsSharperMap(mapResolution(grid), wanted) };
   }
 

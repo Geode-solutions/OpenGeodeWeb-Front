@@ -33,7 +33,7 @@ function useAddTopography(
     forget,
     leaveViewer,
   }: Pick<TopographyLayers, "addingId" | "forget" | "layer" | "leaveViewer">,
-  shownSurface: ComputedRef<Surface | undefined>,
+  shownGround: ComputedRef<TopographyLayer | undefined>,
   eye: Ref<boolean>,
   // The layer, when it is still there, follows the view again
   followAgain: () => void,
@@ -90,7 +90,7 @@ function useAddTopography(
   }
 
   async function addToProject(): Promise<void> {
-    const surface = shownSurface.value;
+    const surface = shownGround.value?.surface;
     if (surface === undefined || adding.value) {
       return;
     }

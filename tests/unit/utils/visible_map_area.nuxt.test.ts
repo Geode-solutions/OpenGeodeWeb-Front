@@ -1,6 +1,7 @@
 // oxlint-disable no-magic-numbers
 import { describe, expect, test } from "vitest";
 import {
+  groundPixelSize,
   needsSharperMap,
   screenPixelGroundSize,
   stillSharp,
@@ -92,6 +93,20 @@ describe("visible map area", () => {
     expect(screenPixelGroundSize(TOP_VIEW, 1000)).toBeCloseTo(0.2);
     expect(needsSharperMap(0.31, 0.2)).toBe(true);
     expect(needsSharperMap(0.29, 0.2)).toBe(false);
+  });
+
+  test("the pixel is smaller on a ground nearer than the focal point", () => {
+    // 100 m of ground between the camera and the point it looks at, 200 m below it
+    const deep = {
+      ...TOP_VIEW,
+      focal_point: [0, 0, -100] as [number, number, number],
+      distance: 200,
+    };
+
+    expect(groundPixelSize(deep, 1000, 0)).toBeCloseTo(0.2);
+    // The camera under it, or towards the sky: the focal point is the only thing known
+    expect(groundPixelSize(deep, 1000, 500)).toBeCloseTo(0.4);
+    expect(groundPixelSize(deep, 1000, -500)).toBeCloseTo(0.4);
   });
 
   test("a detail map stays while the view keeps within its step", () => {

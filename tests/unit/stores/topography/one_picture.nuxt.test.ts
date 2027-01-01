@@ -7,6 +7,7 @@ import {
   NEAR_AREA,
   answerSurfaces,
   closeViewers,
+  look,
   moveTo,
   showViewer,
   wait,
@@ -25,6 +26,8 @@ vi.setConfig({ testTimeout: 10_000 });
 
 // The ground waits no longer for its map
 const LONGEST_WAIT = 2000;
+// A sharper map is asked once the camera has rested
+const MAPS_REST = 250;
 const OTHER_SIDE = 256;
 const AROUND = { x_min: -5000, y_min: -5000, x_max: 5000, y_max: 5000 };
 const GRID = { columns: 1, rows: 1, maps: [{ map: "satellite" }], failed_maps: [] };
@@ -140,26 +143,26 @@ describe("a ground is only seen with its map", () => {
     expect(pictures.last()).toStrictEqual({ grounds: ["surface-1"], bare: ["surface-1"] });
   });
 
-  test("the sharper map of the view is there with the ground", async () => {
+  test("the sharper map of the view is there with the ground, and asked once", async () => {
     await useBasemapStore().rebuild();
     const detail = Promise.withResolvers<unknown>();
     mocks.buildRequest.mockReset();
     mocks.buildRequest.mockReturnValueOnce(detail.promise);
-    await moveTo({ distance: NEAR });
+    look({ distance: NEAR });
     void useTopographyStore().setShown(true);
     await wait(0);
+    // The camera at rest wants it too
+    await wait(MAPS_REST);
 
     expect(wasSeen("surface-1")).toBe(false);
-
-    detail.resolve({ ...DETAIL, id: "detail-2" });
-    await wait(0);
-    const first = pictures.all.find(({ grounds }) => grounds.length > 0);
-
-    expect(first).toStrictEqual({ grounds: ["surface-1"], bare: [] });
-    // The camera and the ground want the same one: it is asked once
     expect(mocks.buildRequest).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ margin: false }),
     );
+
+    detail.resolve({ ...DETAIL, id: "detail-2" });
+    await wait(0);
+
+    expect(pictures.last()).toStrictEqual({ grounds: ["surface-1"], bare: [] });
   });
 });
 

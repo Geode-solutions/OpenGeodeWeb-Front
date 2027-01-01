@@ -25,14 +25,14 @@ export const useTopographyStore = defineStore("topography", () => {
   const layers = useTopographyLayers(settings, topographyDownload);
   const { layer, visible, loading, isReady } = layers;
   // What the viewers show now: the former surface until the new one is there, unless it was hidden
-  const shownSurface = computed(() => {
+  const shownGround = computed(() => {
     if (shown.value && visible.value) {
-      return layer.value?.surface;
+      return layer.value;
     }
     return undefined;
   });
   const follower = useViewFollower(layers, shown);
-  const { adding, addToProject } = useAddTopography(layers, shownSurface, eye, follower.resume);
+  const { adding, addToProject } = useAddTopography(layers, shownGround, eye, follower.resume);
 
   // The surface asked first, then the one of the view. Its requests are counted again from the start of the update:
   // Once it ends, they may already be the ones of another update
@@ -105,7 +105,9 @@ export const useTopographyStore = defineStore("topography", () => {
   return {
     available,
     shown,
-    shownSurface,
+    shownSurface: computed(() => shownGround.value?.surface),
+    // The same with the heights known around it
+    shownGround,
     // The viewer has it, even hidden: the maps are draped on it
     layerId: computed(() => layer.value?.surface.id),
     maxSide: readonly(maxSide),

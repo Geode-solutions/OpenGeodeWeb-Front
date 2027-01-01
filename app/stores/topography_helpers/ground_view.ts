@@ -37,10 +37,12 @@ function shownKey(viewerId: ViewerId): ViewKey | undefined {
 }
 
 // The part of the project area the viewer shows. Found with all the heights of the project, then only made smaller by
-// The ones of the reliefs around it: a new surface never makes it larger again, unless it is out of the heights known
+// The ones of the reliefs around it: a new surface never makes it larger again, unless it is out of the heights known.
+// The bounds may be larger: the maps go on around the project
 function visibleGround(
   viewerId: ViewerId,
   { reliefs, project }: TopographyLayer,
+  bounds: MapBounds = project.bounds,
 ): MapBounds | undefined {
   const size = viewportSize(viewerId);
   const camera = viewCamera(viewerId);
@@ -52,10 +54,10 @@ function visibleGround(
   function scaled({ lowest, highest }: GroundHeights): GroundHeights {
     return { lowest: lowest * zScale, highest: highest * zScale };
   }
-  let visible = visibleGroundArea(camera, aspect, scaled(project.heights), project.bounds);
+  let visible = visibleGroundArea(camera, aspect, scaled(project.heights), bounds);
   for (const { area, heights } of reliefs) {
     if (visible !== undefined && covers(area, visible)) {
-      const seen = visibleGroundArea(camera, aspect, scaled(heights), project.bounds);
+      const seen = visibleGroundArea(camera, aspect, scaled(heights), bounds);
       visible = seen && commonArea(visible, seen);
     }
   }

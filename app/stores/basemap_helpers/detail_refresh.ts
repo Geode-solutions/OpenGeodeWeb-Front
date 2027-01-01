@@ -1,12 +1,14 @@
 import { covers, stillSharp, suitsToo } from "@ogw_front/utils/visible_map_area";
 import type { DetailLayers } from "./detail_layers.js";
 import type { DetailMap } from "./detail_map.js";
+import type { TopographyLayer } from "@ogw_front/stores/topography_helpers/types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useBuildDetail } from "./detail_build.js";
 import { useDebounceFn } from "@vueuse/core";
 import { useDetailView } from "./detail_view.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useTopographyStore } from "@ogw_front/stores/topography";
 
 interface DetailRefresh {
   // When the camera rests: a refresh waits for the last camera change
@@ -14,8 +16,8 @@ interface DetailRefresh {
   // A view leaving the detail would show it as a sharp patch in a blurred map: it goes at once,
   // The base alone is shown until the next detail
   onCameraChange: () => void;
-  // At once, until the detail of the view is shown
-  refreshNow: () => Promise<void>;
+  // At once for a ground not shown yet, until the detail of the view is there
+  prepare: (ground: TopographyLayer) => Promise<void>;
 }
 
 const REST_DELAY_MILLISECONDS = 250;
@@ -31,6 +33,13 @@ function useDetailRefresh(
   const { viewportSize, currentView } = useDetailView(viewerId);
   const build = useBuildDetail(viewerId, detail, layers);
   const { shown, clear } = detail;
+  const topographyStore = useTopographyStore();
+  // The ground that waits for its detail: a refresh meanwhile is for it too
+  let coming: TopographyLayer | undefined = undefined;
+
+  function seenGround(): TopographyLayer | undefined {
+    return coming ?? topographyStore.shownGround;
+  }
 
   async function refresh(): Promise<void> {
     const { grid, basemapId } = basemapStore;
@@ -39,7 +48,7 @@ function useDetailRefresh(
     if (!resting || grid === undefined || basemapId === undefined || size === undefined) {
       return;
     }
-    const { visibleArea, wanted, sharperNeeded } = currentView(grid, size);
+    const { visibleArea, wanted, sharperNeeded } = currentView(grid, size, seenGround());
     if (visibleArea === undefined || !sharperNeeded) {
       await clear();
       return;
@@ -64,6 +73,14 @@ function useDetailRefresh(
     }
   }
 
+  async function prepare(ground: TopographyLayer): Promise<void> {
+    coming = ground;
+    await refreshQuietly();
+    if (coming === ground) {
+      coming = undefined;
+    }
+  }
+
   const debouncedRefresh = useDebounceFn(() => {
     void refreshQuietly();
   }, REST_DELAY_MILLISECONDS);
@@ -76,7 +93,7 @@ function useDetailRefresh(
     const { grid } = basemapStore;
     const size = viewportSize();
     if (shown.grid !== undefined && grid !== undefined && size !== undefined) {
-      const { visibleArea } = currentView(grid, size);
+      const { visibleArea } = currentView(grid, size, seenGround());
       if (visibleArea === undefined || !covers(shown.grid.bounds, visibleArea)) {
         void clear();
       }
@@ -84,7 +101,7 @@ function useDetailRefresh(
     scheduleRefresh();
   }
 
-  return { scheduleRefresh, onCameraChange, refreshNow: refreshQuietly };
+  return { scheduleRefresh, onCameraChange, prepare };
 }
 
 export { useDetailRefresh };
