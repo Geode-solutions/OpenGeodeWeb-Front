@@ -9,13 +9,15 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // When the camera rests, the visible area of the basemap at the zoom of the screen
-function setupBasemapDetailStore(viewerId: ViewerId): Pick<DetailMap, "detailId" | "attribution"> {
+function setupBasemapDetailStore(
+  viewerId: ViewerId,
+): Pick<DetailMap, "attribution" | "detailId" | "downloading"> {
   const basemapStore = useBasemapStore();
   const hybridViewerStore = useHybridViewerStore(viewerId);
   const viewersStore = useViewersStore();
   const { discardMap } = useBasemapViewer();
   const detail = useDetailMap(viewerId);
-  const { detailId, attribution, newRefresh, forget, clear } = detail;
+  const { detailId, attribution, downloading, newRefresh, forget, clear } = detail;
   const layers = useDetailLayers(viewerId, detail);
   const { scheduleRefresh, onCameraChange } = useDetailRefresh(viewerId, detail, layers);
 
@@ -63,7 +65,7 @@ function setupBasemapDetailStore(viewerId: ViewerId): Pick<DetailMap, "detailId"
     }
   });
 
-  return { detailId, attribution };
+  return { detailId, attribution, downloading };
 }
 
 // Each viewer follows its own camera: the detail is built for what it shows

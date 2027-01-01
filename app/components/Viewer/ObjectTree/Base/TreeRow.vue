@@ -65,6 +65,17 @@ const showGroupSpinner = computed<boolean>(
   () => !item.isOpen && loadingChildren.value > 0 && !isRowLoading.value,
 );
 
+// A folded group shows it for its rows, however deep
+function isDownloading(row: unknown, isFolded: boolean): boolean {
+  if (typeof row !== "object" || row === null) {
+    return false;
+  }
+  const isItself = "downloading" in row && row.downloading === true;
+  const children = isFolded && "children" in row && Array.isArray(row.children) && row.children;
+  return isItself || (children !== false && children.some((child) => isDownloading(child, true)));
+}
+const showDownloadSpinner = computed<boolean>(() => isDownloading(item.raw, !item.isOpen));
+
 function handleRowClick(event: MouseEvent): void {
   if (isOpenable.value) {
     if (!item.isLeaf) {
@@ -181,7 +192,7 @@ function handleRowClick(event: MouseEvent): void {
       class="flex-shrink-0 ms-2"
     />
 
-    <DelayedSpinner v-if="item.raw.downloading === true" data-testid="downloadingRowSpinner" />
+    <DelayedSpinner v-if="showDownloadSpinner" data-testid="downloadingRowSpinner" />
 
     <div class="ms-auto d-flex align-center">
       <slot name="append" :item="item.raw" />

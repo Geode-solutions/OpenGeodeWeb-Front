@@ -14,6 +14,7 @@ import { useCrsStore } from "@ogw_front/stores/crs";
 interface BasemapBuilds extends Pick<ShownBasemap, "attribution" | "basemapId" | "grid"> {
   // The maps the sources have nothing of at this place
   absent: Ref<MapStyle[]>;
+  downloading: Ref<boolean>;
   rebuild: () => Promise<void>;
   reset: () => void;
 }
@@ -133,6 +134,7 @@ function useBasemapBuilds(
   const shown = useShownBasemap(layers);
   const numbers = useBuildNumbers();
   const absent = ref<MapStyle[]>([]);
+  const downloading = ref(false);
   const context = { layers, absent, shown, numbers, requestBuild: useBuildRequest() };
   const { basemapId, grid, attribution, forget, clear } = shown;
 
@@ -141,9 +143,11 @@ function useBasemapBuilds(
     const extent = dataBounds();
     const crs = crsStore.projectCrs;
     if (layers.maps.value.length === 0 || crs === undefined || extent === undefined) {
+      downloading.value = false;
       await clear();
       return;
     }
+    downloading.value = true;
     try {
       await display(context, build, extent, crs);
     } catch {
@@ -152,6 +156,11 @@ function useBasemapBuilds(
         layers.hidden.value = true;
         await clear().catch(ignoreError);
       }
+    } finally {
+      // Else a newer build goes on
+      if (numbers.isLatest(build)) {
+        downloading.value = false;
+      }
     }
   }
 
@@ -159,10 +168,11 @@ function useBasemapBuilds(
   function reset(): void {
     numbers.leaveProject();
     absent.value = [];
+    downloading.value = false;
     forget();
   }
 
-  return { absent, basemapId, grid, attribution, rebuild, reset };
+  return { absent, downloading, basemapId, grid, attribution, rebuild, reset };
 }
 
 export type { BasemapGrid } from "./shown_basemap.js";

@@ -4,6 +4,8 @@ import { basemapGroup, isBasemapId, mapId, nextBasemapMaps } from "@ogw_front/ut
 import type { ComputedRef } from "vue";
 import type { GlobalObjectsTreeItem } from "@ogw_front/types/props/viewer/object_tree";
 import type { TreeNodeId } from "@ogw_front/types/identifiers";
+import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useOnlineGroupStore } from "@ogw_front/stores/online_group";
 import { useTopographyStore } from "@ogw_front/stores/topography";
@@ -59,12 +61,29 @@ function useOnlineEyes(): UpdateShown {
   return updateShown;
 }
 
+// The maps, with a spinner on each one shown while they are downloaded: for every viewer, or sharper for this one
+function useMapRows(viewerId: ViewerId): ComputedRef<GlobalObjectsTreeItem> {
+  const basemapStore = useBasemapStore();
+  const detailStore = useBasemapDetailStore(viewerId);
+  return computed(() => {
+    const isDownloading = basemapStore.downloading || detailStore.downloading;
+    const shownRows = new Set(basemapStore.maps.map((mapStyle) => mapId(mapStyle)));
+    const group = basemapGroup();
+    const children = group.children.map((row) => ({
+      ...row,
+      downloading: isDownloading && shownRows.has(row.id),
+    }));
+    return { ...group, children };
+  });
+}
+
 // The maps and the topography in the objects tree. Their rows show the state of their stores: they are never stored
 // In the data selection
-function useOnlineRows(): OnlineRows {
+function useOnlineRows(viewerId: ViewerId): OnlineRows {
   const basemapStore = useBasemapStore();
   const topographyStore = useTopographyStore();
   const onlineGroupStore = useOnlineGroupStore();
+  const mapRows = useMapRows(viewerId);
   const { $i18n } = useNuxtApp();
   const updateEyes = useOnlineEyes();
 
@@ -80,7 +99,7 @@ function useOnlineRows(): OnlineRows {
     const group: GlobalObjectsTreeItem = {
       id: ONLINE_GROUP_ID,
       title: $i18n.t("onlineData.title"),
-      children: [basemapGroup(), topography],
+      children: [mapRows.value, topography],
     };
     if (!onlineGroupStore.canToggle) {
       group.disabledEyeHint = $i18n.t("onlineData.nothingToShow");

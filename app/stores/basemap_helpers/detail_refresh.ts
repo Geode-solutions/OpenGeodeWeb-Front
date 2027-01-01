@@ -12,7 +12,12 @@ import { useDebounceFn } from "@vueuse/core";
 import { useDetailView } from "./detail_view.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
-type BuildDetail = (grid: BasemapGrid, view: MapBounds, size: ViewportSize) => Promise<void>;
+interface DetailToBuild {
+  grid: BasemapGrid;
+  view: MapBounds;
+  size: ViewportSize;
+}
+type BuildDetail = (toBuild: DetailToBuild) => Promise<void>;
 
 interface DetailRefresh {
   // When the camera rests: a refresh waits for the last camera change
@@ -30,7 +35,7 @@ function useBuildDetail(viewerId: ViewerId, detail: DetailMap, layers: DetailLay
   const basemapStore = useBasemapStore();
   const { discardMap } = useBasemapViewer();
   const { detailRequest } = useDetailView(viewerId);
-  const { newRefresh, isObsolete } = detail;
+  const { downloading, newRefresh, isObsolete } = detail;
 
   // Shown unless a newer refresh or base came while it was applied
   async function show(
@@ -53,12 +58,12 @@ function useBuildDetail(viewerId: ViewerId, detail: DetailMap, layers: DetailLay
     await layers.replaceDetail(response, sentLayers);
   }
 
-  return async (grid, view, size) => {
-    const { basemapId, maps } = basemapStore;
-    if (basemapId === undefined) {
-      return;
-    }
-    const refreshNumber = newRefresh();
+  async function download(
+    { grid, view, size }: DetailToBuild,
+    basemapId: BasemapId,
+    refreshNumber: DetailRefreshNumber,
+  ): Promise<void> {
+    const { maps } = basemapStore;
     const response = await detailRequest({ maps, visibleArea: view, z: grid.z }, size);
     if (response === undefined) {
       return;
@@ -69,6 +74,23 @@ function useBuildDetail(viewerId: ViewerId, detail: DetailMap, layers: DetailLay
       await layers.rememberStep(response);
     } else {
       await show(response, basemapId, refreshNumber);
+    }
+  }
+
+  return async (toBuild) => {
+    const { basemapId } = basemapStore;
+    if (basemapId === undefined) {
+      return;
+    }
+    const refreshNumber = newRefresh();
+    downloading.value = true;
+    try {
+      await download(toBuild, basemapId, refreshNumber);
+    } finally {
+      // Else a newer refresh, or the next one, tells it
+      if (!isObsolete(refreshNumber, basemapId)) {
+        downloading.value = false;
+      }
     }
   };
 }
@@ -101,7 +123,7 @@ function useDetailRefresh(
     if (shown.grid !== undefined && stillSharp(shown.grid, visibleArea, wanted)) {
       return;
     }
-    await build(grid, visibleArea, size);
+    await build({ grid, view: visibleArea, size });
   }
 
   async function refreshQuietly(): Promise<void> {

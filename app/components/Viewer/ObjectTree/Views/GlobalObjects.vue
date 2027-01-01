@@ -26,7 +26,7 @@ const { viewerId } = defineProps<Props>();
 
 const treeviewStore = useTreeviewStore(viewerId);
 const viewersStore = useViewersStore();
-const online = useOnlineRows();
+const online = useOnlineRows(viewerId);
 const { linkedRow, handleHoverEnter, handleHoverLeave, onRowEnter, onRowLeave, onRowClick } =
   useTreeRowHover(viewerId);
 const { isRowViewable } = useTreeVisibility(viewerId);

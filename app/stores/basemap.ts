@@ -61,6 +61,7 @@ export const useBasemapStore = defineStore("basemap", () => {
     crop,
     // Shown again without any download, the ones with nothing to show here included
     ready: computed(() => [...layers.built.value, ...builds.absent.value]),
+    downloading: builds.downloading,
     basemapId,
     grid,
     attribution,

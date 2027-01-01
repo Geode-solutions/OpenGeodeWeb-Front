@@ -21,6 +21,7 @@ interface DetailMap {
   detailId: Ref<BasemapId | undefined>;
   // The credit of its sources: they can differ from the ones of the base
   attribution: Ref<string | undefined>;
+  downloading: Ref<boolean>;
   shown: ShownDetail;
   // Each refresh gets a number: a result arriving after a newer refresh is discarded
   newRefresh: () => DetailRefreshNumber;
@@ -36,11 +37,14 @@ function useDetailMap(viewerId: ViewerId): DetailMap {
   const { discardMap } = useBasemapViewer();
   const detailId = ref<BasemapId | undefined>(undefined);
   const attribution = ref<string | undefined>(undefined);
+  const downloading = ref(false);
   const shown: ShownDetail = { grid: undefined, maps: [] };
   let lastRefresh = 0;
 
   function newRefresh(): DetailRefreshNumber {
     lastRefresh += 1;
+    // What is still downloaded is obsolete
+    downloading.value = false;
     return lastRefresh;
   }
 
@@ -65,7 +69,7 @@ function useDetailMap(viewerId: ViewerId): DetailMap {
     }
   }
 
-  return { detailId, attribution, shown, newRefresh, isObsolete, forget, clear };
+  return { detailId, attribution, downloading, shown, newRefresh, isObsolete, forget, clear };
 }
 
 export type { DetailMap, DetailRefreshNumber };
