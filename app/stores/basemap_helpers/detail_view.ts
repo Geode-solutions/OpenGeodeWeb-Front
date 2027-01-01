@@ -11,6 +11,7 @@ import { type ViewportSize, viewCamera, viewportSize } from "./viewport.js";
 import back_schemas, {
   type BasemapBuildResponse,
 } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { heightsAround, visibleGround } from "@ogw_front/stores/topography_helpers/ground_view";
 import type { BasemapGrid } from "./builds.js";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { MapStyle } from "@ogw_front/utils/basemap_tree";
@@ -19,7 +20,6 @@ import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-import { visibleGround } from "@ogw_front/stores/topography_helpers/ground_view";
 
 // What a detail is built for: the maps it shows, the area it covers and the height it lies at
 interface DetailArea {
@@ -68,16 +68,16 @@ function useDetailView(viewerId: ViewerId): DetailView {
     }
     const { zScale } = hybridViewerStore;
     const height = size[1] ?? 1;
-    const heights = ground?.project.heights;
     let visibleArea: MapBounds | undefined = undefined;
     let wanted: GroundResolution = 0;
-    if (ground === undefined || heights === undefined) {
+    if (ground?.project.heights === undefined) {
       const aspect = (size[0] ?? 1) / height;
       visibleArea = visibleMapArea(camera, aspect, grid.z * zScale, grid.bounds);
       wanted = screenPixelGroundSize(camera, height);
     } else {
-      visibleArea = visibleGround(viewerId, ground, grid.bounds);
-      wanted = groundPixelSize(camera, height, heights.lowest * zScale);
+      visibleArea = visibleGround(viewerId, ground, grid.bounds, grid.z);
+      const heights = visibleArea && heightsAround(ground, visibleArea);
+      wanted = groundPixelSize(camera, height, (heights?.lowest ?? grid.z) * zScale);
     }
     return { visibleArea, wanted, sharperNeeded: needsSharperMap(mapResolution(grid), wanted) };
   }

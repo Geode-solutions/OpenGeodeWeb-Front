@@ -8,6 +8,7 @@ import {
   withMargin,
 } from "@ogw_front/utils/visible_map_area";
 import { viewCamera, viewportSize } from "@ogw_front/stores/basemap_helpers/viewport";
+import type { Coordinate } from "@ogw_front/types/geometry";
 import type { TopographyLayer } from "./types.js";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -38,11 +39,12 @@ function shownKey(viewerId: ViewerId): ViewKey | undefined {
 
 // The part of the project area the viewer shows. Found with all the heights of the project, then only made smaller by
 // The ones of the reliefs around it: a new surface never makes it larger again, unless it is out of the heights known.
-// The bounds may be larger: the maps go on around the project
+// The bounds may be larger: the maps go on around the project, and on the data, which may be above the ground
 function visibleGround(
   viewerId: ViewerId,
   { reliefs, project }: TopographyLayer,
   bounds: MapBounds = project.bounds,
+  topOfTheData: Coordinate = -Infinity,
 ): MapBounds | undefined {
   const size = viewportSize(viewerId);
   const camera = viewCamera(viewerId);
@@ -52,7 +54,7 @@ function visibleGround(
   const { zScale } = useHybridViewerStore(viewerId);
   const aspect = size[0] / size[1];
   function scaled({ lowest, highest }: GroundHeights): GroundHeights {
-    return { lowest: lowest * zScale, highest: highest * zScale };
+    return { lowest: lowest * zScale, highest: Math.max(highest, topOfTheData) * zScale };
   }
   let visible = visibleGroundArea(camera, aspect, scaled(project.heights), bounds);
   for (const { area, heights } of reliefs) {
@@ -62,6 +64,14 @@ function visibleGround(
     }
   }
   return visible;
+}
+
+// The heights of the smallest relief known around what is seen
+function heightsAround(
+  { reliefs, project }: TopographyLayer,
+  visible: MapBounds,
+): GroundHeights | undefined {
+  return reliefs.findLast(({ area }) => covers(area, visible))?.heights ?? project.heights;
 }
 
 function coveredBy({ area, project }: TopographyLayer): MapBounds {
@@ -90,5 +100,5 @@ function neededGround(layer: TopographyLayer, visible: MapBounds): NeededGround 
   return { area, isOnlyFiner };
 }
 
-export { neededGround, shownKey, viewKey, visibleGround };
+export { heightsAround, neededGround, shownKey, viewKey, visibleGround };
 export type { ViewKey };
