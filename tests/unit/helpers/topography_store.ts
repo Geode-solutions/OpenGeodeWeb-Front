@@ -1,4 +1,5 @@
 // Third party imports
+import { disposePinia, getActivePinia } from "pinia";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { vi } from "vitest";
 
@@ -45,6 +46,11 @@ async function setupTopography(
   mocks: TopographyMocks,
   { option = true, ...rest }: TopographySetup = {},
 ): Promise<ReturnType<typeof setupActivePinia>> {
+  // The stores of the test or project before would still follow the data, and answer for the new ones
+  const previous = getActivePinia();
+  if (previous !== undefined) {
+    disposePinia(previous);
+  }
   const pinia = setupActivePinia();
   setBasemapOption(option);
   const backStore = useBackStore();
@@ -66,7 +72,11 @@ async function setupTopography(
         const deleted = await mocks.deleteRequest(params);
         return deleted;
       }
-      return { id: "basemap-1", columns: 1, rows: 1, maps: [], failed_maps: [] };
+      if (schema.$id === others.build.$id) {
+        const built = await mocks.buildRequest(params);
+        return built;
+      }
+      return {};
     },
   );
   mockViewers(mocks);

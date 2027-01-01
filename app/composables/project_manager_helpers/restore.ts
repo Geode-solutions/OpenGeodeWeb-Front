@@ -36,8 +36,9 @@ async function restoreData(project: ViewersProject): Promise<void> {
 async function restoreViews(project: ViewersProject): Promise<void> {
   // After every data item is added: on partial data the project CRS would follow them
   useCrsStore().importStores(project.crs ?? {});
-  await useBasemapStore().importStores(project.basemap);
+  // Before the maps: it knows which data do not count in their area
   useTopographyStore().importStores(project.topography);
+  await useBasemapStore().importStores(project.basemap);
   await useCameraManagerStore().importStores(project.cameraManager);
   await restoreViewerViews(project);
 }

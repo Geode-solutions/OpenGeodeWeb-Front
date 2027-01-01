@@ -44,6 +44,8 @@ interface TopographyMocks {
   topographyRequest: Mock<RequestFn>;
   addRequest: Mock<RequestFn>;
   deleteRequest: Mock<RequestFn>;
+  // Each build of the maps
+  buildRequest: Mock<RequestFn>;
   // What the viewer is asked, by the last part of the name of its request
   viewerRequest: Mock<(name: string, params: Record<string, unknown>) => Promise<unknown>>;
 }
@@ -88,6 +90,9 @@ function createTopographyMocks(): TopographyMocks {
       .mockResolvedValueOnce(surfaceResponse("surface-2")),
     addRequest: vi.fn<RequestFn>().mockResolvedValue({}),
     deleteRequest: vi.fn<RequestFn>().mockResolvedValue({}),
+    buildRequest: vi
+      .fn<RequestFn>()
+      .mockResolvedValue({ id: "basemap-1", columns: 1, rows: 1, maps: [], failed_maps: [] }),
     viewerRequest: vi
       .fn<(name: string, params: Record<string, unknown>) => Promise<unknown>>()
       .mockResolvedValue({}),
@@ -138,6 +143,7 @@ export {
   DATA_BOUNDS,
   DATA_ID,
   FRANCE,
+  SURFACE_BOUNDS,
   UNITED_STATES,
   VIEWER,
   createTopographyMocks,

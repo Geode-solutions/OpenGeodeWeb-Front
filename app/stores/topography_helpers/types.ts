@@ -3,6 +3,7 @@ import type {
   BasemapTopographyResponse,
 } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
+import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { Extent } from "@ogw_front/stores/basemap_helpers/extent";
 import type { Opacity } from "@geode/opengeodeweb-viewer/schema_types";
 
@@ -36,6 +37,8 @@ interface TopographySnapshot {
   shown: boolean;
   max_side: TopographyResolution;
   opacity: Opacity;
+  // The topographies added to the project, when there are some
+  added_ids?: DataId[];
 }
 
 export { DEFAULT_RESOLUTION, TOPOGRAPHY_RESOLUTIONS };

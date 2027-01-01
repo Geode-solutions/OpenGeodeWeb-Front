@@ -7,7 +7,9 @@ import {
 } from "./types.js";
 import type { Opacity } from "@geode/opengeodeweb-viewer/schema_types";
 import { readBasemapOption } from "@ogw_front/utils/basemap_option";
+import { useAddedTopographiesStore } from "./added_topographies.js";
 import { useCrsStore } from "@ogw_front/stores/crs";
+import { useDataStore } from "@ogw_front/stores/data";
 import { useGeoreferenced } from "@ogw_front/stores/basemap_helpers/georeferenced";
 
 interface TopographySettings {
@@ -33,6 +35,8 @@ function useTopographySettings(): TopographySettings {
   const georeferenced = useGeoreferenced();
   const available = computed(() => enabled.value && georeferenced.available.value);
   const crsStore = useCrsStore();
+  const dataStore = useDataStore();
+  const addedTopographies = useAddedTopographiesStore();
   const eye = ref(false);
   const maxSide = ref<TopographyResolution>(DEFAULT_RESOLUTION);
   const opacity = ref<Opacity>(1);
@@ -49,16 +53,27 @@ function useTopographySettings(): TopographySettings {
 
   // Nothing is saved until the user chooses something: a project of an app without topography is as before
   function exportSettings(): TopographySnapshot | undefined {
-    if (!eye.value && maxSide.value === DEFAULT_RESOLUTION && opacity.value === 1) {
+    // Without those deleted since
+    const added = dataStore.items
+      .map((item) => item.data_id)
+      .filter((id) => addedTopographies.isAdded(id));
+    const isDefault = !eye.value && maxSide.value === DEFAULT_RESOLUTION && opacity.value === 1;
+    if (isDefault && added.length === 0) {
       return undefined;
     }
-    return { shown: eye.value, max_side: maxSide.value, opacity: opacity.value };
+    return {
+      shown: eye.value,
+      max_side: maxSide.value,
+      opacity: opacity.value,
+      ...(added.length > 0 && { added_ids: added }),
+    };
   }
 
   function importSettings(snapshot: TopographySnapshot | undefined): void {
     eye.value = snapshot?.shown ?? false;
     maxSide.value = snapshot?.max_side ?? DEFAULT_RESOLUTION;
     opacity.value = snapshot?.opacity ?? 1;
+    addedTopographies.ids = [...(snapshot?.added_ids ?? [])];
   }
 
   return {

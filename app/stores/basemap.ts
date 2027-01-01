@@ -24,7 +24,7 @@ export const useBasemapStore = defineStore("basemap", () => {
   const { shown, hidden, maps, opacities, crop, layersParams, applyLayers, applyBasemap } = layers;
   const builds = useBasemapBuilds(layers, dataBounds);
   const { basemapId, grid, attribution, reset } = builds;
-  const drapeChanges = useBasemapDrape(layers, basemapId, drapedIds);
+  const drapeChanges = useBasemapDrape(layers, basemapId, drapedIds, dataKey);
   async function rebuild(): Promise<void> {
     if (enabled.value) {
       await builds.rebuild();

@@ -3,6 +3,7 @@ import type { TopographyLayer } from "./types.js";
 import type { TopographyLayers } from "./layer.js";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import { importItem } from "@ogw_front/utils/import_item";
+import { useAddedTopographiesStore } from "./added_topographies.js";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useBasemapViewer } from "@ogw_front/stores/basemap_helpers/viewer";
 
@@ -25,6 +26,7 @@ function useAddTopography(
   eye: Ref<boolean>,
 ): AddTopography {
   const backStore = useBackStore();
+  const addedTopographies = useAddedTopographiesStore();
   const { discardMap } = useBasemapViewer();
   const adding = computed(() => addingId.value !== undefined);
 
@@ -63,6 +65,8 @@ function useAddTopography(
       forget();
     }
     await leaveViewer(surface.id);
+    // Before it is a data: the area must not follow it, even for a moment
+    addedTopographies.ids.push(surface.id);
     await importItem(surface);
   }
 
