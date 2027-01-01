@@ -159,7 +159,7 @@ describe("maps over a topography following the view", () => {
     const around = { x_min: -5000, y_min: -5000, x_max: 5000, y_max: 5000 };
     mocks.buildRequest
       .mockResolvedValueOnce({ ...grid, id: "basemap-1", zoom: 10, bounds: around })
-      .mockResolvedValue({ ...grid, id: "detail-1", zoom: 18, bounds: around });
+      .mockResolvedValue({ ...grid, id: "detail-1", zoom: 18, columns: 4, bounds: NEAR_AREA });
     await setupFollowedView(mocks);
     await useBasemapStore().rebuild();
     // The detail comes first, then the surface it is draped on, then the camera rests long enough for another detail

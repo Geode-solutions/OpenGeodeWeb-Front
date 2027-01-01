@@ -36,6 +36,7 @@ interface RunningRequests {
   // Sent by the handler, unless the same one is still running: it then answers for this one too
   ask: (toAsk: SurfaceToAsk, handle: RequestHandler) => Promise<void>;
   isIdle: () => boolean;
+  isRunning: (asked: TopographyRequest) => boolean;
   // From now on, the same request is asked again
   release: (request: RunningRequest) => void;
   // No request is the one to show any more
@@ -91,6 +92,7 @@ function useRunningRequests(): RunningRequests {
     downloading,
     ask,
     isIdle: () => running.size === 0,
+    isRunning: (asked) => running.has(keyOf(asked)),
     release,
     leaveCurrent,
     clear: () => {

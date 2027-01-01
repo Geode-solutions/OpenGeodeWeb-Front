@@ -7,6 +7,7 @@ import type { RunningRequest } from "./running_requests.js";
 import type { TopographyDownload } from "./download.js";
 import type { TopographyLayer } from "./types.js";
 import { layerOf } from "./surface_layer.js";
+import { reportError } from "@ogw_internal/utils/error_feedback";
 import { useBasemapViewer } from "@ogw_front/stores/basemap_helpers/viewer";
 
 // What a request works on
@@ -28,15 +29,29 @@ function isWanted({ numbers }: LayerRequestContext, { wantedBy, live }: RunningR
   return numbers.isLatest(wantedBy) && live?.isUseful() !== false;
 }
 
+async function readLayer(
+  { layer, numbers }: LayerRequestContext,
+  request: RunningRequest,
+  surface: BasemapTopographyResponse,
+): Promise<TopographyLayer> {
+  try {
+    return layerOf(request, surface, layer.value?.project);
+  } catch (error) {
+    // Its light file cannot be read: no request failed, so nothing else reports it
+    reportError(`reading of ${surface.name}`, error);
+    await numbers.discard(request.wantedBy, surface.id, false);
+    throw error;
+  }
+}
+
 // The surface downloaded becomes the layer, unless it is no longer wanted once it is drawn
 function useReplaceLayer(
   context: LayerRequestContext,
 ): (request: RunningRequest, surface: BasemapTopographyResponse) => Promise<void> {
   const { layer, numbers, viewer, release, discardLayer, topographyDownload } = context;
   return async (request, surface) => {
-    let drawn: TopographyLayer | undefined = undefined;
+    const drawn = await readLayer(context, request, surface);
     try {
-      drawn = layerOf(request, surface, layer.value?.project);
       await viewer.draw(surface);
     } catch (error) {
       // It must not stay registered without anyone tracking it
@@ -105,7 +120,7 @@ function useLayerRequest(context: LayerRequestContext): HandleRequest {
     try {
       await run(request);
     } catch {
-      // Already reported by the request feedback
+      // Already reported
       if (!numbers.isLatest(request.wantedBy)) {
         return;
       }

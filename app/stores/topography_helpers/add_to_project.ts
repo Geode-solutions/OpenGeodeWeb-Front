@@ -24,6 +24,8 @@ function useAddTopography(
   }: Pick<TopographyLayers, "addingId" | "forget" | "layer" | "leaveViewer">,
   shownSurface: ComputedRef<Surface | undefined>,
   eye: Ref<boolean>,
+  // The layer, when it is still there, follows the view again
+  followAgain: () => void,
 ): AddTopography {
   const backStore = useBackStore();
   const addedTopographies = useAddedTopographiesStore();
@@ -87,6 +89,7 @@ function useAddTopography(
     }
     if (addingId.value === surface.id) {
       addingId.value = undefined;
+      followAgain();
     }
   }
 

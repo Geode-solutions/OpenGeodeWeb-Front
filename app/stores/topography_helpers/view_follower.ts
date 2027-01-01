@@ -1,6 +1,7 @@
 import { type MapBounds, covers, isClearlySmaller } from "@ogw_front/utils/visible_map_area";
 import { type ViewKey, coveredBy, neededGround, viewKey, visibleGround } from "./ground_view.js";
 import type { ComputedRef } from "vue";
+import type { Count } from "@ogw_front/types/ui";
 import type { TopographyLayer } from "./types.js";
 import type { TopographyLayers } from "./layer.js";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
@@ -10,15 +11,24 @@ import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // The heights take seconds to come: longer than for the maps
 const REST_DELAY_MILLISECONDS = 1000;
+// The view is found with the heights of the surface shown. Those of the next one may show that it was wrong: the same
+// View is then asked again, but never without end
+const MAX_REQUESTS_PER_VIEW = 3;
 
-interface NextView {
+// The last view asked, from which surface, and how many times
+interface AskedView {
+  view: ViewKey;
+  from: TopographyLayer;
+  requests: Count;
+}
+
+interface NextView extends AskedView {
   area: MapBounds | undefined;
-  view: ViewKey | undefined;
 }
 
 type CurrentViewer = () => ViewerId | undefined;
 
-type FollowedLayers = Pick<TopographyLayers, "follow" | "isBusy" | "isReady" | "layer">;
+type FollowedLayers = Pick<TopographyLayers, "canFollow" | "follow" | "isReady" | "layer">;
 
 interface ViewFollower {
   // The camera of the viewer started, went on or ended a move: the surface follows it once it rests
@@ -67,17 +77,20 @@ function stillCovers(
 
 // Brings the surface of what the last viewer moved shows, one at a time
 function useViewFollower(
-  { layer, isReady, isBusy, follow }: FollowedLayers,
+  { layer, isReady, canFollow, follow }: FollowedLayers,
   shown: ComputedRef<boolean>,
 ): ViewFollower {
   const viewer = useFollowedViewer();
-  let askedView: ViewKey | undefined = undefined;
-  let askedFrom: TopographyLayer | undefined = undefined;
+  let asked: AskedView | undefined = undefined;
   let hasFailed = false;
   // Until the camera has rested long enough
   let isMoving = false;
   // The spacing of the finest heights the providers gave, once known
   let finest = 0;
+
+  function requestsOf(view: ViewKey): Count {
+    return [asked].find((last) => last?.view === view)?.requests ?? 0;
+  }
 
   // The view to ask a surface for, if it needs one
   function nextView(former: TopographyLayer): NextView | undefined {
@@ -85,34 +98,33 @@ function useViewFollower(
     if (viewerId === undefined || useHybridViewerStore(viewerId).is_moving) {
       return undefined;
     }
+    const view = viewKey(viewerId);
     const visible = visibleGround(viewerId, former);
     const needed = visible && neededGround(former, visible);
-    if (needed === undefined) {
+    if (view === undefined || needed === undefined) {
       return undefined;
     }
-    const view = viewKey(viewerId);
-    // The heights of a new surface tell better what the same view shows: only a finer one is then asked, so this ends
-    const isAlreadyAsked = view === askedView && (!needed.isOnlyFiner || former === askedFrom);
+    const requests = requestsOf(view);
+    const isAlreadyAsked = requests > 0 && former === asked?.from;
     const isFinestShown = needed.isOnlyFiner && former.surface.spacing <= finest;
-    if (isAlreadyAsked || isFinestShown) {
+    if (isAlreadyAsked || isFinestShown || requests >= MAX_REQUESTS_PER_VIEW) {
       return undefined;
     }
-    return { area: needed.area, view };
+    return { area: needed.area, view, from: former, requests: requests + 1 };
   }
 
   async function followView(): Promise<void> {
     const former = layer.value;
-    const canFollow = shown.value && !hasFailed && !isMoving;
-    // The end of what is running, or of the move, calls it again
-    if (former === undefined || !canFollow || !isReady() || isBusy()) {
+    const isFollowing = shown.value && !hasFailed && !isMoving;
+    if (former === undefined || !isFollowing || !isReady()) {
       return;
     }
     const next = nextView(former);
-    if (next === undefined) {
+    // The end of what is running, or of the move, calls it again
+    if (next === undefined || !canFollow(next.area)) {
       return;
     }
-    askedView = next.view;
-    askedFrom = former;
+    asked = next;
     await follow(next.area, {
       isUseful: () => stillCovers(viewer.current(), former, next.area),
       onFailure: () => {
@@ -136,7 +148,7 @@ function useViewFollower(
   );
 
   function resume(): void {
-    askedView = undefined;
+    asked = undefined;
     finest = 0;
     void followView();
   }

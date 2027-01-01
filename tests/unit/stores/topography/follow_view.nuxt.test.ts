@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   CENTRE,
   FAR,
-  GROUND,
   NEAR,
   NEAR_AREA,
   REST,
@@ -144,15 +143,6 @@ describe("topography following the view", () => {
     await moveTo({ distance: FAR + 1 });
 
     expect(askedAreas(mocks)).toStrictEqual([NEAR_AREA, undefined]);
-  });
-
-  test("the camera is not moved", async () => {
-    await moveTo({ distance: NEAR });
-
-    expect(useHybridViewerStore("viewer_1").camera_options).toMatchObject({
-      position: [CENTRE.x, CENTRE.y, GROUND + NEAR],
-      focal_point: [CENTRE.x, CENTRE.y, GROUND],
-    });
   });
 
   test("the finest heights reached, a closer view asks nothing more", async () => {

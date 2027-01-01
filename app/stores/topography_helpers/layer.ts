@@ -26,8 +26,8 @@ interface TopographyLayers extends Pick<
   update: () => Promise<void>;
   // Brings the layer to a part of the project area, or to the whole of it
   follow: (area: MapBounds | undefined, live: LiveUpdate) => Promise<void>;
-  // A surface is downloaded, drawn or added to the project
-  isBusy: () => boolean;
+  // Nothing is downloaded, drawn or added to the project, except this very part: its download then answers
+  canFollow: (area: MapBounds | undefined) => boolean;
   // Nothing tracks the layer any more, and no running download replaces it
   forget: () => void;
   leaveProject: () => void;
@@ -53,8 +53,12 @@ function useTopographyLayers(
     );
   }
 
-  function isBusy(): boolean {
-    return !requests.isIdle() || addingId.value !== undefined;
+  function canFollow(area: MapBounds | undefined): boolean {
+    const whole = wanted();
+    if (whole === undefined || addingId.value !== undefined) {
+      return false;
+    }
+    return requests.isIdle() || requests.isRunning(groundToAsk(whole, area).asked);
   }
 
   async function discardLayer(id: DataId | undefined): Promise<void> {
@@ -129,7 +133,7 @@ function useTopographyLayers(
     loading,
     addingId,
     isReady,
-    isBusy,
+    canFollow,
     update,
     follow,
     forget,

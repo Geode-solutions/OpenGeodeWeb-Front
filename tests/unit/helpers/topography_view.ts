@@ -10,8 +10,12 @@ import {
   VIEWER,
   surfaceResponse,
 } from "@ogw_tests/unit/helpers/topography_mocks";
+import {
+  lightViewableThrough,
+  moveLocalCamera,
+  useFakeRenderWindow,
+} from "@ogw_tests/unit/helpers/hybrid_scene";
 import type { MapBounds } from "@ogw_front/utils/visible_map_area";
-import { lightViewableThrough } from "@ogw_tests/unit/helpers/hybrid_scene";
 import { mockAs } from "@ogw_tests/utils";
 import { setupTopography } from "@ogw_tests/unit/helpers/topography_store";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
@@ -46,19 +50,21 @@ interface View {
   distance: number;
   // The turn of the camera around its axis, in radians
   turn?: number;
+  // How much the camera sees from top to bottom, in degrees
+  angle?: number;
 }
 
 // Looks straight down at the ground
 function look(
-  { x = CENTRE.x, y = CENTRE.y, distance, turn = 0 }: View,
+  { x = CENTRE.x, y = CENTRE.y, distance, turn = 0, angle = SQUARE_ANGLE }: View,
   viewerId: string = VIEWER,
 ): void {
-  Object.assign(useHybridViewerStore(viewerId).camera_options, {
+  moveLocalCamera(viewerId, {
     position: [x, y, GROUND + distance],
     focal_point: [x, y, GROUND],
     view_up: [Math.sin(turn), Math.cos(turn), 0],
-    view_angle: SQUARE_ANGLE,
-    distance,
+    view_angle: angle,
+    clipping_range: [1, FAR],
   });
 }
 
@@ -92,27 +98,24 @@ function surfaceOver(
   };
 }
 
-// The back answers every request: "surface-1", "surface-2"...
-function answerSurfaces({ topographyRequest }: TopographyMocks): void {
+// The back answers every request: "surface-1", "surface-2"... Flat unless the heights of each one are given
+function answerSurfaces(
+  { topographyRequest }: TopographyMocks,
+  heightsOf: (bounds: MapBounds, count: number) => Partial<Heights> = () => ({}),
+): void {
   let count = 0;
   topographyRequest.mockReset();
   topographyRequest.mockImplementation(async (params) => {
     await Promise.resolve();
     count += 1;
-    return surfaceOver(`surface-${count}`, params);
+    const heights = heightsOf(mockAs<MapBounds>(params.bounds), count);
+    return surfaceOver(`surface-${count}`, params, heights);
   });
 }
 
 // The viewer follows its camera, as its interface does, and has a size on the screen
 function showViewer(viewerId: string): void {
-  const hybridViewerStore = useHybridViewerStore(viewerId);
-  const screen = { getSize: (): number[] => [SCREEN_WIDTH, SCREEN_HEIGHT] };
-  hybridViewerStore.genericRenderWindow = mockAs<typeof hybridViewerStore.genericRenderWindow>({
-    value: { getApiSpecificRenderWindow: () => screen },
-  });
-  hybridViewerStore.syncRemoteCameraAsync = mockAs<typeof hybridViewerStore.syncRemoteCameraAsync>(
-    vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
-  );
+  useFakeRenderWindow(viewerId, [SCREEN_WIDTH, SCREEN_HEIGHT]);
   look({ distance: FAR }, viewerId);
   const scope = effectScope();
   scope.run(() => {

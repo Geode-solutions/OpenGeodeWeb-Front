@@ -32,7 +32,7 @@ export const useTopographyStore = defineStore("topography", () => {
     return undefined;
   });
   const follower = useViewFollower(layers, shown);
-  const { adding, addToProject } = useAddTopography(layers, shownSurface, eye);
+  const { adding, addToProject } = useAddTopography(layers, shownSurface, eye, follower.resume);
 
   // The surface asked first, then the one of the view
   async function update(): Promise<void> {
