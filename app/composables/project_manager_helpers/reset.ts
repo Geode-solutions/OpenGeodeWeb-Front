@@ -5,6 +5,7 @@ import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
+import { useTopographyStore } from "@ogw_front/stores/topography";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
@@ -14,6 +15,7 @@ async function resetProject(): Promise<void> {
   const dataStore = useDataStore();
   const crsStore = useCrsStore();
   const basemapStore = useBasemapStore();
+  const topographyStore = useTopographyStore();
   const appStore = useAppStore();
 
   await viewerStore.ws_connect();
@@ -24,12 +26,14 @@ async function resetProject(): Promise<void> {
   crsStore.chosenArea = undefined;
   // Without its area, the basemap is rebuilt: its map already left the viewer, nothing is to discard
   basemapStore.reset();
+  topographyStore.reset();
   await useViewersStore().resetViewers();
 
   await dataStore.clear();
   crsStore.reset();
   // Again: a build started while the data were being cleared belongs to the previous project
   basemapStore.reset();
+  topographyStore.reset();
   await appStore.clearExtensionStores();
   appStore.setSavedExtensions({});
   await useCameraManagerStore().reset();

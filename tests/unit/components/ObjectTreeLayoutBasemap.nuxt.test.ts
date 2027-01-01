@@ -86,12 +86,18 @@ describe("object tree layout without data", () => {
 
     expect(tree.props("items")).toMatchObject([
       {
-        id: "basemap",
+        id: "online",
         children: [
-          { title: "Satellite" },
-          { title: "Plan" },
-          { title: "Geology" },
-          { title: "Routes" },
+          {
+            id: "basemap",
+            children: [
+              { title: "Satellite" },
+              { title: "Plan" },
+              { title: "Geology" },
+              { title: "Routes" },
+            ],
+          },
+          { title: "Topography" },
         ],
       },
     ]);

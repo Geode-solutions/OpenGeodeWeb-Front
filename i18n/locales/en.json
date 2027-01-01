@@ -387,5 +387,19 @@
   "viewToolbar": {
     "highlight": "Highlight what is under the cursor",
     "viewersLayout": "Choose the number of viewers"
+  },
+  "onlineData": {
+    "title": "Online data",
+    "topography": "Topography",
+    "addToProject": "Add the visible topography to the project",
+    "heightReference": "Measured from: {reference}",
+    "opacity": "Opacity",
+    "resolution": "Resolution",
+    "points": "{count} points",
+    "resolutionHint": "Heights along the longest side of the area. More points give a more detailed and heavier surface.",
+    "providers": "Providers of the area",
+    "noProvider": "No provider covers the project area.",
+    "noHeights": "No provider has ground heights for the project area.",
+    "missingHeights": "{percent} % of the area has no ground height: the topography has holes there."
   }
 }

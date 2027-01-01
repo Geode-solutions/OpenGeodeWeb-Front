@@ -61,6 +61,10 @@ vi.mock(import("@ogw_front/stores/basemap") as Promise<unknown>, async () => {
   const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
   return replacement;
 });
+vi.mock(import("@ogw_front/stores/topography") as Promise<unknown>, async () => {
+  const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
+  return replacement;
+});
 vi.mock(import("@ogw_front/stores/back") as Promise<unknown>, async () => {
   const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
   return replacement;

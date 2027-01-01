@@ -7,6 +7,7 @@ import type {
 } from "@ogw_front/composables/virtual_tree";
 import { openObject, openableObjectIcon } from "@ogw_front/utils/openable_objects";
 import type { Count } from "@ogw_front/types/ui";
+import DelayedSpinner from "@ogw_front/components/Viewer/ObjectTree/Base/DelayedSpinner.vue";
 
 interface Props {
   item: DisplayItem;
@@ -156,6 +157,8 @@ function handleRowClick(event: MouseEvent): void {
       color="primary"
       class="flex-shrink-0 ms-2"
     />
+
+    <DelayedSpinner v-if="item.raw.downloading === true" data-testid="downloadingRowSpinner" />
 
     <div class="ms-auto d-flex align-center">
       <slot name="append" :item="item.raw" />

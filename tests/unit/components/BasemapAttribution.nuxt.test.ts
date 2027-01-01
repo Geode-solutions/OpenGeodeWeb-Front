@@ -3,9 +3,13 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 
 // Local imports
+import { setupTopography, showTopography } from "@ogw_tests/unit/helpers/topography_store";
 import BasemapAttribution from "@ogw_front/components/BasemapAttribution.vue";
+import InfoTooltip from "@ogw_front/components/InfoTooltip.vue";
+import { createTopographyMocks } from "@ogw_tests/unit/helpers/topography_mocks";
 import { useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
+import { vuetify } from "@ogw_tests/utils";
 
 const ATTRIBUTION = 'data-testid="basemapAttribution"';
 const TIMEOUT = 5000;
@@ -78,6 +82,33 @@ describe("basemap attribution", () => {
     async () => {
       useBasemapDetailStore(OTHER_VIEWER).attribution = "© Detail tiles";
       const wrapper = await mountSuspended(BasemapAttribution, LABEL_PROPS);
+
+      expect(wrapper.text()).toBe("© Test tiles");
+    },
+    TIMEOUT,
+  );
+});
+
+describe("topography attribution", () => {
+  test(
+    "credits the topography while it is shown, after the maps, with its height reference",
+    async () => {
+      const pinia = await setupTopography(createTopographyMocks());
+      const wrapper = await mountSuspended(BasemapAttribution, {
+        ...LABEL_PROPS,
+        global: { plugins: [vuetify, pinia] },
+      });
+
+      expect(wrapper.html()).not.toContain(ATTRIBUTION);
+
+      const topographyStore = await showTopography();
+      useBasemapStore().attribution = "© Test tiles";
+      await nextTick();
+
+      expect(wrapper.text()).toBe("© Test tiles | IGN - RGE ALTI, Licence Ouverte 2.0");
+      expect(wrapper.getComponent(InfoTooltip).props("text")).toContain("NGF-IGN69");
+
+      await topographyStore.setShown(false);
 
       expect(wrapper.text()).toBe("© Test tiles");
     },

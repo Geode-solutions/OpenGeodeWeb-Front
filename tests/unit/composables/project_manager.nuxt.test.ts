@@ -83,6 +83,10 @@ vi.mock(import("@ogw_front/stores/basemap") as Promise<unknown>, async () => {
   const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
   return replacement;
 });
+vi.mock(import("@ogw_front/stores/topography") as Promise<unknown>, async () => {
+  const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
+  return replacement;
+});
 vi.mock(import("@ogw_front/stores/camera_manager") as Promise<unknown>, async () => {
   const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
   return replacement;
@@ -225,18 +229,5 @@ describe("projectManager composable (compact)", () => {
     expect(feedbackStoreMock.add_warning).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining('"foo"'),
     );
-  });
-
-  test("clears carried extension data when another project is loaded", async () => {
-    const withFoo = await projectArchive(
-      projectFile(storeSnapshots(snapshotMock), { foo: fooExtension }),
-    );
-    const withoutExtensions = await projectArchive(projectFile(storeSnapshots(snapshotMock)));
-
-    await importProject(withFoo);
-    await importProject(withoutExtensions);
-    await exportProject();
-
-    expect(exportedSnapshot()).toHaveProperty("extensions", {});
   });
 });

@@ -42,6 +42,10 @@ const treeviewStore = useTreeviewStore(viewerId);
 
 const meta_data = computed(() => menuStore.current_meta_data || {});
 const isSceneMenu = computed(() => meta_data.value.viewer_object_type === "scene");
+// The online data are no project data: there is nothing to tell about them
+const hasInfoCard = computed(
+  () => !["scene", "basemap", "topography"].includes(meta_data.value.viewer_object_type ?? ""),
+);
 provideBatchGroup(() => meta_data.value.targetIds ?? []);
 
 const show_menu = ref<boolean>(true);
@@ -205,7 +209,7 @@ function toggleShowName(): void {
         />
 
         <InfoCard
-          v-if="!isSceneMenu && meta_data.viewer_object_type !== 'basemap'"
+          v-if="hasInfoCard"
           v-model:show="showName"
           :viewer-id="viewerId"
           :meta-data="meta_data"

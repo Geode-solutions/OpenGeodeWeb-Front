@@ -20,6 +20,7 @@ import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
+import { useTopographyStore } from "@ogw_front/stores/topography";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
@@ -36,6 +37,7 @@ async function restoreViews(project: ViewersProject): Promise<void> {
   // After every data item is added: on partial data the project CRS would follow them
   useCrsStore().importStores(project.crs ?? {});
   await useBasemapStore().importStores(project.basemap);
+  useTopographyStore().importStores(project.topography);
   await useCameraManagerStore().importStores(project.cameraManager);
   await restoreViewerViews(project);
 }

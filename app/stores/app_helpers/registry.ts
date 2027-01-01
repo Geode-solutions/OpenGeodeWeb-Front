@@ -38,7 +38,10 @@ async function exportRegisteredStores(
       const storeId = store.$id;
       try {
         const state = await store.exportStores(params);
-        snapshot[storeId] = { version, state };
+        // A store with nothing to save is left out of the project
+        if (state !== undefined) {
+          snapshot[storeId] = { version, state };
+        }
       } catch {
         // Ignore stores that fail to export; other stores still complete independently.
       }

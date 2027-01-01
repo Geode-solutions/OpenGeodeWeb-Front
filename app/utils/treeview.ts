@@ -12,6 +12,7 @@ import type { GeodeObjectType } from "@geode/opengeodeweb-microservice/data_type
 import type { ModelComponentType } from "@ogw_front/types/model";
 import { geodeObjectImage } from "@ogw_front/assets/geode_objects";
 import { isBasemapId } from "@ogw_front/utils/basemap_tree";
+import { isOnlineId } from "@ogw_front/utils/online_tree";
 import { isOpenableObjectType } from "@ogw_front/utils/openable_objects";
 
 // What a new selection adds to the previous one and removes from it
@@ -57,11 +58,18 @@ interface BasemapMenuPayload {
   context_type: "basemap";
 }
 
+interface TopographyMenuPayload {
+  event: MouseEvent;
+  itemId: TreeNodeId;
+  context_type: "topography";
+}
+
 type TreeMenuPayload =
   | DataMenuPayload
   | GeodeObjectTypeMenuPayload
   | ModelComponentMenuPayload
-  | BasemapMenuPayload;
+  | BasemapMenuPayload
+  | TopographyMenuPayload;
 
 // Colors that tie each opened model tree to its row in the objects tree
 const MODEL_TREE_COLORS = [
@@ -113,14 +121,14 @@ function withPendingImports<Child extends TreeNode, Pending extends TreeNode & G
   return merged;
 }
 
-// In the objects tree, a data row follows its data. The basemap rows and the groups of data types
+// In the objects tree, a data row follows its data. The rows of the online data and the groups of data types
 // Always show their toggle, except the groups of the objects opened by their row
 function isObjectTreeRowViewable(
   row: DisplayItem,
   isDataViewable: (dataId: DataId) => boolean,
 ): boolean {
   const { id, title } = row.raw;
-  if (typeof id !== "string" || isBasemapId(id)) {
+  if (typeof id !== "string" || isBasemapId(id) || isOnlineId(id)) {
     return true;
   }
   if (row.isLeaf) {

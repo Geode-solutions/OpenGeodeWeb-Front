@@ -1,0 +1,88 @@
+import type { ComputedRef, Ref } from "vue";
+import type { TopographyLayer } from "./types.js";
+import type { TopographyLayers } from "./layer.js";
+import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { importItem } from "@ogw_front/utils/import_item";
+import { useBackStore } from "@ogw_front/stores/back";
+import { useBasemapViewer } from "@ogw_front/stores/basemap_helpers/viewer";
+
+type Surface = TopographyLayer["surface"];
+
+interface AddTopography {
+  adding: ComputedRef<boolean>;
+  addToProject: () => Promise<void>;
+}
+
+// The surface shown becomes a data of the project, as any new object. The layer goes: both would be at the same place
+function useAddTopography(
+  {
+    layer,
+    addingId,
+    forget,
+    leaveViewer,
+  }: Pick<TopographyLayers, "addingId" | "forget" | "layer" | "leaveViewer">,
+  shownSurface: ComputedRef<Surface | undefined>,
+  eye: Ref<boolean>,
+): AddTopography {
+  const backStore = useBackStore();
+  const { discardMap } = useBasemapViewer();
+  const adding = computed(() => addingId.value !== undefined);
+
+  function isLayer({ id }: Surface): boolean {
+    return layer.value?.surface.id === id;
+  }
+
+  async function keepInBack({ id }: Surface): Promise<boolean> {
+    try {
+      await backStore.request({
+        schema: back_schemas.opengeodeweb_back.basemap.topography_add,
+        params: { id },
+      });
+      return true;
+    } catch {
+      // Already reported by the request feedback
+      return false;
+    }
+  }
+
+  async function add(surface: Surface): Promise<void> {
+    const kept = await keepInBack(surface);
+    if (addingId.value !== surface.id) {
+      // The project was left meanwhile
+      return;
+    }
+    if (!kept) {
+      if (!isLayer(surface)) {
+        // Replaced meanwhile: nothing else would delete it
+        await discardMap(surface.id, true);
+      }
+      return;
+    }
+    if (isLayer(surface)) {
+      eye.value = false;
+      forget();
+    }
+    await leaveViewer(surface.id);
+    await importItem(surface);
+  }
+
+  async function addToProject(): Promise<void> {
+    const surface = shownSurface.value;
+    if (surface === undefined || adding.value) {
+      return;
+    }
+    addingId.value = surface.id;
+    try {
+      await add(surface);
+    } catch {
+      // Already reported by the request feedback
+    }
+    if (addingId.value === surface.id) {
+      addingId.value = undefined;
+    }
+  }
+
+  return { adding, addToProject };
+}
+
+export { useAddTopography };

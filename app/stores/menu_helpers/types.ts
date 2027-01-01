@@ -14,9 +14,16 @@ type MenuViewerObjectType =
   | ViewerObjectType
   | "scene"
   | "basemap"
+  | "topography"
   | "model_component"
   | "model_component_type";
-type MenuObjectType = GeodeObjectType | ModelComponentMenuType | "scene" | "Basemap" | "Map";
+type MenuObjectType =
+  | GeodeObjectType
+  | ModelComponentMenuType
+  | "scene"
+  | "Basemap"
+  | "Map"
+  | "Topography";
 
 // The menu items of each object type of a viewer object type
 type MenusByObjectType = Partial<Record<MenuObjectType, MenuItems>>;

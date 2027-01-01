@@ -61,6 +61,12 @@ async function treeMenuTarget(
       },
     };
   }
+  if (payload.context_type === "topography") {
+    return {
+      id: payload.itemId,
+      meta_data: { viewer_object_type: "topography", geode_object_type: "Topography" },
+    };
+  }
   if (payload.context_type === "geode_object_type") {
     const [referenceId] = payload.targetIds;
     if (referenceId === undefined) {
