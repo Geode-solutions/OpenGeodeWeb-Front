@@ -122,7 +122,7 @@ function useDownload({
 
 // Downloads and shows what a request asks for
 function useLayerRequest(context: LayerRequestContext): HandleRequest {
-  const { eye, numbers, viewer, release } = context;
+  const { layer, eye, numbers, viewer, release } = context;
   const { listProviders, tellNoHeights } = context.topographyDownload;
   const download = useDownload(context);
   const { discardMap } = useBasemapViewer();
@@ -175,7 +175,7 @@ function useLayerRequest(context: LayerRequestContext): HandleRequest {
       }
       request.live?.onFailure(wasSilent);
       // What is shown stays. Without anything shown, the eye can be turned on again
-      if (!viewer.visible.value) {
+      if (layer.value === undefined || !viewer.visible.value) {
         await turnOff(request);
       }
     } finally {

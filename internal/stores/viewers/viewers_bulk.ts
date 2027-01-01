@@ -70,17 +70,18 @@ function useViewersBulk(
   const { viewers, viewerIdList, contents, links, counter } = state;
 
   // The data is added to every viewer that does not show it yet. It is listed in a viewer once the viewer holds it:
-  // A filter sent before would name a data the viewer does not know
+  // A filter sent before would name a data the viewer does not know. When one fails, the others are waited for: the
+  // Data may then be removed from them all
   async function addToEveryViewer(dataId: DataId): Promise<void> {
     const targets = viewerIdList.value.filter(
       (targetId) => !(contents.value[targetId] ?? []).includes(dataId),
     );
-    await Promise.all(
-      targets.map(async (targetId) => {
-        await addToViewerStores(targetId, dataId);
-        contents.value[targetId] = [...(contents.value[targetId] ?? []), dataId];
-      }),
-    );
+    const adds = targets.map(async (targetId) => {
+      await addToViewerStores(targetId, dataId);
+      contents.value[targetId] = [...(contents.value[targetId] ?? []), dataId];
+    });
+    await Promise.allSettled(adds);
+    await Promise.all(adds);
   }
 
   // Several data are added at the same time, but each one once: asked again meanwhile, its add is shared
@@ -100,14 +101,11 @@ function useViewersBulk(
     }
   }
 
-  // Every viewer that shows the data drops it
+  // Every viewer drops the data, the ones that failed to add it too: their tree may list it
   async function removeData(dataId: DataId): Promise<void> {
     importState.markAsSeen(dataId);
-    const showing = viewerIdList.value.filter((viewerId) =>
-      (contents.value[viewerId] ?? []).includes(dataId),
-    );
     await Promise.all(
-      showing.map(async (viewerId) => {
+      viewerIdList.value.map(async (viewerId) => {
         contents.value[viewerId] = (contents.value[viewerId] ?? []).filter(
           (shownId) => shownId !== dataId,
         );

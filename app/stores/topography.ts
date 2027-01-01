@@ -32,7 +32,6 @@ export const useTopographyStore = defineStore("topography", () => {
     return undefined;
   });
   const follower = useViewFollower(layers, shown);
-  const { adding, addToProject } = useAddTopography(layers, shownGround, eye, follower.resume);
 
   // The surface asked first, then the one of the view. Its requests are counted again from the start of the update:
   // Once it ends, they may already be the ones of another update
@@ -51,6 +50,16 @@ export const useTopographyStore = defineStore("topography", () => {
     eye.value = value;
     await update(follower.restart);
   }
+
+  const { adding, addToProject } = useAddTopography(
+    layers,
+    shownGround,
+    eye,
+    follower.resume,
+    async () => {
+      await setShown(true);
+    },
+  );
 
   async function setMaxSide(value: TopographyResolution): Promise<void> {
     maxSide.value = value;
