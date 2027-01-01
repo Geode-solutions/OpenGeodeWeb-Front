@@ -87,24 +87,25 @@ describe("topography following a view that changes meanwhile", () => {
     expect(askedAreas(mocks)).toHaveLength(2);
   });
 
-  test("a failure keeps the surface and the eye, and nothing follows until the eye is turned on", async () => {
+  test("a failure out of the surface keeps it and the eye, and nothing follows until the eye is turned on", async () => {
     const topographyStore = useTopographyStore();
     const warn = vi.spyOn(useFeedbackStore(), "add_warning");
-    const download = await zoomIn();
-    download.reject(new Error("502"));
-    await wait();
+    await moveTo({ distance: NEAR });
+    mocks.topographyRequest.mockRejectedValueOnce(new Error("502"));
+    await moveTo(ELSEWHERE);
+    await moveTo({ distance: NEAR, y: 400 });
     await moveTo(ELSEWHERE);
 
-    expect(topographyStore).toMatchObject({ shown: true, loading: false, layerId: "surface-1" });
-    expect(topographyStore.shownSurface).toMatchObject({ id: "surface-1" });
-    expect(askedAreas(mocks)).toStrictEqual([NEAR_AREA]);
+    expect(topographyStore).toMatchObject({ shown: true, loading: false, layerId: "surface-2" });
+    expect(topographyStore.shownSurface).toMatchObject({ id: "surface-2" });
+    expect(askedAreas(mocks)).toStrictEqual([NEAR_AREA, ELSEWHERE_AREA]);
     expect(warn).not.toHaveBeenCalled();
 
     await topographyStore.setShown(false);
     await topographyStore.setShown(true);
     await wait();
 
-    expect(askedAreas(mocks)).toStrictEqual([NEAR_AREA, ELSEWHERE_AREA]);
+    expect(askedAreas(mocks)).toStrictEqual([NEAR_AREA, ELSEWHERE_AREA, ELSEWHERE_AREA]);
   });
 
   test("without any provider for the view, the surface stays and nothing is said", async () => {

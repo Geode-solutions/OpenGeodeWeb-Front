@@ -1,6 +1,6 @@
-import { type CloserSurface, closerThan } from "./closer_surface.js";
 import { type MapBounds, covers } from "@ogw_front/utils/visible_map_area";
 import { type ViewKey, neededGround, shownKey, visibleGround } from "./ground_view.js";
+import { closerProviders, isBetter } from "./closer_surface.js";
 import type { ComputedRef } from "vue";
 import type { Count } from "@ogw_front/types/ui";
 import type { TopographyLayer } from "./types.js";
@@ -123,28 +123,32 @@ function useViewFollower(
       return;
     }
     asked = next;
-    let closer: CloserSurface | undefined = undefined;
-    if (next.isInside) {
-      closer = closerThan(former);
-    }
-    function onFailure(): void {
-      hasFailed = true;
-    }
-    await follow(next.area, {
+    const { area, isInside } = next;
+    // Nothing better comes for this view: not asked again until it changes
+    let isOver = false;
+    await follow(area, {
+      isInside,
       choose: (listed) => {
-        if (closer !== undefined) {
-          return closer.choose(listed);
+        let providers = listed;
+        if (isInside) {
+          providers = closerProviders(former.surface, listed);
         }
-        if (listed.length === 0) {
-          onFailure();
-        }
-        return listed;
+        isOver = providers.length === 0;
+        return providers;
       },
-      isUseful: (surface) =>
-        stillCovers(viewer.current(), former, next.area) && closer?.isBetter(surface) !== false,
-      onFailure,
+      isUseful: (surface) => {
+        if (!stillCovers(viewer.current(), former, area)) {
+          return false;
+        }
+        isOver = isInside && !isBetter(surface, former.surface);
+        return !isOver;
+      },
+      onFailure: (isSilent) => {
+        isOver = true;
+        hasFailed = !isSilent;
+      },
     });
-    if (asked === next && layer.value === former && closer?.isOver() !== true) {
+    if (asked === next && layer.value === former && !isOver) {
       // Dropped, as the camera had left the view: it may come back to it
       asked = { ...next, from: undefined };
     }

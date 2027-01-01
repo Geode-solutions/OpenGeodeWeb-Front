@@ -37,6 +37,7 @@ interface Answer {
   spacing: number;
   finest_spacing: number;
   missing: number;
+  failed_sources?: string[];
 }
 
 const ITALIAN = {
@@ -194,6 +195,28 @@ describe("closer views inside a surface at the finest spacing of its provider", 
 
     expect(askedAreas(mocks)).toStrictEqual([NEAR_AREA]);
     expect(useTopographyStore().layerId).toBe("whole");
+  });
+
+  test.each([
+    ["complete", ITALIAN, { ...FRENCH_WITH_A_HOLE, failed_sources: [ITALY.id] }],
+    ["with a hole", FRENCH_WITH_A_HOLE, { ...ITALIAN_WITH_A_HOLE, failed_sources: [FRANCE.id] }],
+  ])("a surface %s stays when its provider fails", async (_state, shown, closer) => {
+    await start(shown);
+    answer(closer);
+    await moveTo({ distance: NEAR });
+    await wait();
+
+    expect(askedAreas(mocks)).toStrictEqual([NEAR_AREA]);
+    expect(useTopographyStore().layerId).toBe("whole");
+    expect(mocks.deleteRequest).toHaveBeenCalledExactlyOnceWith({ id: "first" });
+  });
+
+  test("the failure of another provider does not matter", async () => {
+    await start(ITALIAN_WITH_A_HOLE);
+    answer({ ...FRENCH, failed_sources: ["bev_als_dtm"] });
+    await moveTo({ distance: NEAR });
+
+    expect(useTopographyStore().layerId).toBe("first");
   });
 
   test("a border crossed back and forth asks once at each rest", async () => {

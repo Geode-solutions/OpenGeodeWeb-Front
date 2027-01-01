@@ -10,7 +10,10 @@ interface LiveUpdate {
   choose: (listed: readonly TopographyProvider[]) => readonly TopographyProvider[];
   // Asked when the surface comes: the view, or the layer, may have changed since
   isUseful: (surface: BasemapTopographyResponse) => boolean;
-  onFailure: () => void;
+  // The surface shown covers the view: the new one is not needed
+  isInside: boolean;
+  // A silent one is not told to the user, and the next views are followed
+  onFailure: (isSilent: boolean) => void;
 }
 
 interface SurfaceToAsk {

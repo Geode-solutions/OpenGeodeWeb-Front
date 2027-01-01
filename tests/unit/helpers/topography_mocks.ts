@@ -79,6 +79,7 @@ function surfaceResponse(id: string, missing = 0): Record<string, unknown> {
     spacing: 5,
     finest_spacing: 1,
     missing,
+    failed_sources: [],
   };
 }
 

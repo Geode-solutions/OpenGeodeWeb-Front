@@ -8,6 +8,7 @@ import type { TopographyDownload } from "./download.js";
 import type { TopographyLayer } from "./types.js";
 import { layerOf } from "./surface_layer.js";
 import { reportError } from "@ogw_internal/utils/error_feedback";
+import { toErrorResponse } from "@ogw_shared/utils/error_response";
 import { useBasemapViewer } from "@ogw_front/stores/basemap_helpers/viewer";
 
 // What a request works on
@@ -22,6 +23,8 @@ interface LayerRequestContext {
   topographyDownload: TopographyDownload;
 }
 
+const NOT_FOUND = 404;
+
 type HandleRequest = (request: RunningRequest) => Promise<void>;
 
 // A surface that follows the view may also have become useless
@@ -31,6 +34,11 @@ function isWanted(
   surface: BasemapTopographyResponse,
 ): boolean {
   return numbers.isLatest(wantedBy) && live?.isUseful(surface) !== false;
+}
+
+// The surface shown stays: it is enough, or there is nothing where the view goes
+function isSilentFailure({ live }: RunningRequest, error: unknown): boolean {
+  return live !== undefined && (live.isInside || toErrorResponse(error).code === NOT_FOUND);
 }
 
 async function readLayer(
@@ -96,7 +104,10 @@ function useLayerRequest(context: LayerRequestContext): HandleRequest {
 
   async function run(request: RunningRequest): Promise<void> {
     const { asked } = request;
-    const listed = await listProviders(asked);
+    function isSilent(error: unknown): boolean {
+      return isSilentFailure(request, error);
+    }
+    const listed = await listProviders(asked, isSilent);
     if (!numbers.isLatest(request.wantedBy)) {
       return;
     }
@@ -110,7 +121,7 @@ function useLayerRequest(context: LayerRequestContext): HandleRequest {
       return;
     }
     request.downloading = true;
-    const surface = await download(asked, providers);
+    const surface = await download(asked, providers, isSilent);
     if (isWanted(context, request, surface)) {
       await replaceLayer(request, surface);
       return;
@@ -123,12 +134,12 @@ function useLayerRequest(context: LayerRequestContext): HandleRequest {
   return async (request) => {
     try {
       await run(request);
-    } catch {
-      // Already reported
+    } catch (error) {
+      // Already reported, unless it is silent
       if (!numbers.isLatest(request.wantedBy)) {
         return;
       }
-      request.live?.onFailure();
+      request.live?.onFailure(isSilentFailure(request, error));
       // What is shown stays. Without anything shown, the eye can be turned on again
       if (!viewer.visible.value) {
         await turnOff(request);
