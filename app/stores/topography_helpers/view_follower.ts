@@ -1,5 +1,5 @@
 import { type MapBounds, covers } from "@ogw_front/utils/visible_map_area";
-import { type ViewKey, neededGround, viewKey, visibleGround } from "./ground_view.js";
+import { type ViewKey, neededGround, shownKey, visibleGround } from "./ground_view.js";
 import type { ComputedRef } from "vue";
 import type { Count } from "@ogw_front/types/ui";
 import type { TopographyLayer } from "./types.js";
@@ -15,10 +15,11 @@ const REST_DELAY_MILLISECONDS = 1000;
 // View is then asked again, but never without end
 const MAX_REQUESTS_PER_VIEW = 3;
 
-// The last view asked, from which surface, and how many times
+// The last view asked, and how many times
 interface AskedView {
   view: ViewKey;
-  from: TopographyLayer;
+  // The surface it was not right for: not asked again from the same one, unless the answer was dropped
+  from: TopographyLayer | undefined;
   requests: Count;
 }
 
@@ -33,6 +34,10 @@ type FollowedLayers = Pick<TopographyLayers, "canFollow" | "follow" | "isReady" 
 interface ViewFollower {
   // The camera of the viewer started, went on or ended a move: the surface follows it once it rests
   cameraChanged: (viewerId: ViewerId) => void;
+  // The viewer has another size: the one followed stays the last one moved
+  sizeChanged: (viewerId: ViewerId) => void;
+  // The layer may have changed: the view is asked if it needs it, within its requests
+  follow: () => void;
   // The layer was updated for another reason than the view, which it may not suit
   resume: () => void;
   // The same after a failure, or in another project
@@ -93,7 +98,7 @@ function useViewFollower(
     if (viewerId === undefined || useHybridViewerStore(viewerId).is_moving) {
       return undefined;
     }
-    const view = viewKey(viewerId);
+    const view = shownKey(viewerId);
     const visible = visibleGround(viewerId, former);
     const needed = visible && neededGround(former, visible);
     if (view === undefined || needed === undefined) {
@@ -126,6 +131,10 @@ function useViewFollower(
         hasFailed = true;
       },
     });
+    if (asked === next && layer.value === former) {
+      // Dropped, as the camera had left the view: it may come back to it
+      asked = { ...next, from: undefined };
+    }
     // The view may have changed meanwhile
     await followView();
   }
@@ -139,6 +148,11 @@ function useViewFollower(
     { immediate: false },
   );
 
+  function waitForRest(): void {
+    isMoving = true;
+    rest.start();
+  }
+
   function resume(): void {
     asked = undefined;
     void followView();
@@ -147,8 +161,15 @@ function useViewFollower(
   return {
     cameraChanged: (viewerId) => {
       viewer.moved(viewerId);
-      isMoving = true;
-      rest.start();
+      waitForRest();
+    },
+    sizeChanged: (viewerId) => {
+      if (viewerId === viewer.current()) {
+        waitForRest();
+      }
+    },
+    follow: () => {
+      void followView();
     },
     resume,
     restart: () => {

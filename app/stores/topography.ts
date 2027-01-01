@@ -34,10 +34,14 @@ export const useTopographyStore = defineStore("topography", () => {
   const follower = useViewFollower(layers, shown);
   const { adding, addToProject } = useAddTopography(layers, shownSurface, eye, follower.resume);
 
-  // The surface asked first, then the one of the view
-  async function update(): Promise<void> {
-    await layers.update();
-    follower.resume();
+  // The surface asked first, then the one of the view. Its requests are counted again from the start of the update:
+  // Once it ends, they may already be the ones of another update
+  async function update(followAgain: () => void = follower.resume): Promise<void> {
+    const updated = layers.update();
+    // At once: a download still running for the view is wanted again before its surface comes
+    followAgain();
+    await updated;
+    follower.follow();
   }
 
   async function setShown(value: boolean): Promise<void> {
@@ -45,10 +49,7 @@ export const useTopographyStore = defineStore("topography", () => {
       return;
     }
     eye.value = value;
-    await layers.update();
-    if (value) {
-      follower.restart();
-    }
+    await update(follower.restart);
   }
 
   async function setMaxSide(value: TopographyResolution): Promise<void> {
@@ -116,6 +117,7 @@ export const useTopographyStore = defineStore("topography", () => {
     setMaxSide,
     setOpacity,
     cameraChanged: follower.cameraChanged,
+    sizeChanged: follower.sizeChanged,
     addToProject,
     listProviders,
     exportStores: settings.exportSettings,

@@ -24,6 +24,16 @@ function viewKey(viewerId: ViewerId): ViewKey | undefined {
   return JSON.stringify([position, focal_point, view_up, view_angle, zScale]);
 }
 
+// The same with the shape of the viewer, which shows more ground when it is wider
+function shownKey(viewerId: ViewerId): ViewKey | undefined {
+  const view = viewKey(viewerId);
+  const size = viewportSize(viewerId);
+  if (view === undefined || size === undefined) {
+    return undefined;
+  }
+  return JSON.stringify([view, size[0] / size[1]]);
+}
+
 // The part of the project area the viewer shows, on the relief of the layer
 function visibleGround(
   viewerId: ViewerId,
@@ -69,5 +79,5 @@ function neededGround(layer: TopographyLayer, visible: MapBounds): NeededGround 
   return { area, isOnlyFiner };
 }
 
-export { neededGround, viewKey, visibleGround };
+export { neededGround, shownKey, viewKey, visibleGround };
 export type { ViewKey };

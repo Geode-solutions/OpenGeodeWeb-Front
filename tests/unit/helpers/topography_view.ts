@@ -21,6 +21,7 @@ import { setupTopography } from "@ogw_tests/unit/helpers/topography_store";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useOnlineView } from "@ogw_front/composables/online_view";
 import { useTopographyStore } from "@ogw_front/stores/topography";
+import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 const REST = 1000;
@@ -38,6 +39,8 @@ const NEAR_AREA = { x_min: 125, y_min: 700, x_max: 875, y_max: 1300 };
 
 // What each viewer shown runs
 const interfaces: ReturnType<typeof effectScope>[] = [];
+// The width and the height of each of them
+const screens = new Map<string, number[]>();
 
 interface Heights {
   lowest: number;
@@ -115,9 +118,18 @@ function answerSurfaces(
   });
 }
 
+// The size of the viewer on the screen, in pixels. Its camera does not move
+function resizeViewer(width: number, height: number, viewerId: string = VIEWER): void {
+  screens.get(viewerId)?.splice(0, 2, width, height);
+  useViewerStore().set_view_size(viewerId, width, height);
+}
+
 // The viewer follows its camera, as its interface does, and has a size on the screen
 function showViewer(viewerId: string): void {
-  useFakeRenderWindow(viewerId, [SCREEN_WIDTH, SCREEN_HEIGHT]);
+  const screen = [SCREEN_WIDTH, SCREEN_HEIGHT];
+  screens.set(viewerId, screen);
+  useFakeRenderWindow(viewerId, screen);
+  resizeViewer(SCREEN_WIDTH, SCREEN_HEIGHT, viewerId);
   look({ distance: FAR }, viewerId);
   const scope = effectScope();
   scope.run(() => {
@@ -186,6 +198,7 @@ export {
   look,
   moveTo,
   openViewer,
+  resizeViewer,
   setupFollowedView,
   showViewer,
   surfaceOver,
