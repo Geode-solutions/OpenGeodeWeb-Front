@@ -43,30 +43,37 @@ function useTopographyViewer(
   const viewerStore = useViewerStore();
   const viewersStore = useViewersStore();
   const visible = ref(false);
-  // The viewers that have each surface, or are getting it
-  const servedViewers = new WeakMap<Surface, Set<ViewerId>>();
+  // The viewers asked to draw each surface, once each: false for the ones that refused it
+  const askedViewers = new WeakMap<Surface, Map<ViewerId, boolean>>();
 
   function isOpen(viewerId: ViewerId): boolean {
     return viewersStore.viewerIdList.includes(viewerId);
   }
 
+  // The viewers that have the surface, or are getting it
+  function servedViewers(surface: Surface): ViewerId[] {
+    return [...(askedViewers.get(surface) ?? [])]
+      .filter(([, accepted]) => accepted)
+      .map(([viewerId]) => viewerId);
+  }
+
   // Each viewer on its own: one that fails does not keep the others from the surface
   async function serve(surface: Surface): Promise<unknown[]> {
-    const served = servedViewers.get(surface) ?? new Set<ViewerId>();
-    servedViewers.set(surface, served);
+    const asked = askedViewers.get(surface) ?? new Map<ViewerId, boolean>();
+    askedViewers.set(surface, asked);
     const failures: unknown[] = [];
     await Promise.all(
       viewersStore.viewerIdList
-        .filter((viewerId) => !served.has(viewerId))
+        .filter((viewerId) => !asked.has(viewerId))
         .map(async (viewerId) => {
-          served.add(viewerId);
+          asked.set(viewerId, true);
           try {
             await viewerStore.request({
               schema: viewer.add_to_viewer,
               params: { viewer_id: viewerId, id: surface.id },
             });
           } catch (error) {
-            served.delete(viewerId);
+            asked.set(viewerId, false);
             // A viewer closed meanwhile does not count
             if (isOpen(viewerId)) {
               failures.push(error);
@@ -80,7 +87,7 @@ function useTopographyViewer(
   async function draw(surface: Surface): Promise<void> {
     await dataStore.registerObject(surface.id, surface.name);
     const failures = await serve(surface);
-    if (failures.length > 0 && servedViewers.get(surface)?.size === 0) {
+    if (failures.length > 0 && servedViewers(surface).length === 0) {
       throw failures[0];
     }
     await restoreCameras();
@@ -94,7 +101,7 @@ function useTopographyViewer(
     if (surface === undefined) {
       return;
     }
-    const served = [...(servedViewers.get(surface) ?? [])].filter((viewerId) => isOpen(viewerId));
+    const served = servedViewers(surface).filter((viewerId) => isOpen(viewerId));
     await Promise.all(
       served.map(async (viewerId) => {
         await request(viewerId, surface.id).catch(ignoreError);

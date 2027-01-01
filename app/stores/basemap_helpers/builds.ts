@@ -6,11 +6,14 @@ import { type ShownBasemap, useShownBasemap } from "./shown_basemap.js";
 import type { BasemapBuildResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { CRS } from "@geode/opengeodeweb-back/schema_types";
 import type { Extent } from "./extent.js";
+import type { Ref } from "vue";
 import { ignoreError } from "./viewer.js";
 import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { useCrsStore } from "@ogw_front/stores/crs";
 
 interface BasemapBuilds extends Pick<ShownBasemap, "attribution" | "basemapId" | "grid"> {
+  // The maps the sources have nothing of at this place
+  absent: Ref<MapStyle[]>;
   rebuild: () => Promise<void>;
   reset: () => void;
 }
@@ -18,6 +21,7 @@ interface BasemapBuilds extends Pick<ShownBasemap, "attribution" | "basemapId" |
 // What a build works on
 interface BuildContext {
   layers: BasemapLayers;
+  absent: Ref<MapStyle[]>;
   shown: ShownBasemap;
   numbers: BuildNumbers;
   requestBuild: RequestBuild;
@@ -84,14 +88,25 @@ async function showBuild(
   await renderEveryViewer();
 }
 
+// A map that could not be downloaded may be there
+function absentMaps(
+  asked: readonly MapStyle[],
+  response: BasemapBuildResponse | undefined,
+): MapStyle[] {
+  const answered = response?.maps.map(({ map }) => map) ?? [];
+  const failed = response?.failed_maps ?? [];
+  return asked.filter((mapStyle) => ![...answered, ...failed].includes(mapStyle));
+}
+
 async function display(
   context: BuildContext,
   build: BasemapBuildNumber,
   extent: Extent,
   crs: CRS,
 ): Promise<void> {
-  const { layers, shown, numbers, requestBuild } = context;
-  const response = await requestBuild({ maps: layers.maps.value, crs, extent });
+  const { layers, absent, shown, numbers, requestBuild } = context;
+  const asked = layers.maps.value;
+  const response = await requestBuild({ maps: asked, crs, extent });
   if (!numbers.isLatest(build)) {
     // A newer build started: this result is obsolete
     if (response !== undefined) {
@@ -99,6 +114,7 @@ async function display(
     }
     return;
   }
+  absent.value = absentMaps(asked, response);
   if (response === undefined) {
     // The map stays chosen: it comes at a place that has one. Until then the previous one is not it
     warnNoGeology();
@@ -116,7 +132,8 @@ function useBasemapBuilds(
   const crsStore = useCrsStore();
   const shown = useShownBasemap(layers);
   const numbers = useBuildNumbers();
-  const context = { layers, shown, numbers, requestBuild: useBuildRequest() };
+  const absent = ref<MapStyle[]>([]);
+  const context = { layers, absent, shown, numbers, requestBuild: useBuildRequest() };
   const { basemapId, grid, attribution, forget, clear } = shown;
 
   async function rebuild(): Promise<void> {
@@ -141,10 +158,11 @@ function useBasemapBuilds(
   // A new project: the viewer and the back were cleared, so nothing is requested
   function reset(): void {
     numbers.leaveProject();
+    absent.value = [];
     forget();
   }
 
-  return { basemapId, grid, attribution, rebuild, reset };
+  return { absent, basemapId, grid, attribution, rebuild, reset };
 }
 
 export type { BasemapGrid } from "./shown_basemap.js";

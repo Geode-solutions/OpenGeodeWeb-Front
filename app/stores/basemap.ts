@@ -21,8 +21,7 @@ export const useBasemapStore = defineStore("basemap", () => {
   const available = computed(() => enabled.value && georeferenced.available.value);
   const drapedIds = useDrapedIds(georeferencedIds);
   const layers = useBasemapLayers(drapedIds);
-  const { shown, hidden, maps, opacities, crop, built, layersParams, applyLayers, applyBasemap } =
-    layers;
+  const { shown, hidden, maps, opacities, crop, layersParams, applyLayers, applyBasemap } = layers;
   const builds = useBasemapBuilds(layers, dataBounds);
   const { basemapId, grid, attribution, reset } = builds;
   const drapeChanges = useBasemapDrape(layers, basemapId, drapedIds, dataKey);
@@ -32,7 +31,7 @@ export const useBasemapStore = defineStore("basemap", () => {
     }
   }
   const settings = useBasemapSettings(layers, basemapId, rebuild);
-  const { setMaps, setOpacity, setCrop, exportStores, importStores } = settings;
+  const { setMaps, showAgain, setOpacity, setCrop, exportStores, importStores } = settings;
 
   const scheduleRebuild = useDebounceFn(() => {
     void rebuild();
@@ -40,6 +39,7 @@ export const useBasemapStore = defineStore("basemap", () => {
   // Rebuilt when the georeferenced data or their extent change: data added, removed, converted,
   // Aligned, or displayed after a project import
   watch(dataKey, () => {
+    builds.absent.value = [];
     // A hidden basemap would be out of date once shown again: the rebuild removes it
     if (maps.value.length > 0 || basemapId.value !== undefined) {
       void scheduleRebuild();
@@ -59,14 +59,15 @@ export const useBasemapStore = defineStore("basemap", () => {
     shown,
     opacities,
     crop,
-    // Shown again without any download
-    built,
+    // Shown again without any download, the ones with nothing to show here included
+    ready: computed(() => [...layers.built.value, ...builds.absent.value]),
     basemapId,
     grid,
     attribution,
     drapeChanges,
     available,
     setMaps,
+    showAgain,
     showMaps,
     setOpacity,
     setCrop,

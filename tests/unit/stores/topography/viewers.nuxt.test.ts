@@ -101,6 +101,19 @@ describe("topography in the viewers opened and closed meanwhile", () => {
     expect(render).toHaveBeenCalledWith();
   });
 
+  test("a viewer that refuses the surface is asked once", async () => {
+    openOther();
+    refuseViewers(mocks, "add_to_viewer", (viewerId) => viewerId === OTHER.id);
+    await showTopography();
+    await flushPromises();
+    const asked = mocks.viewerRequest.mock.calls
+      .filter(([name]) => name === "add_to_viewer")
+      .filter(([, { viewer_id }]) => viewer_id === OTHER.id);
+
+    expect(useTopographyStore().layerId).toBe("surface-1");
+    expect(asked).toHaveLength(1);
+  });
+
   test("when no viewer can draw it, the eye goes off", async () => {
     refuseViewers(mocks, "add_to_viewer", () => true);
     const topographyStore = await showTopography();

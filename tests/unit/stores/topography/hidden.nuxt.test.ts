@@ -91,6 +91,25 @@ describe("former topography, hidden while the new one is downloaded", () => {
     expect(useTopographyStore().layerId).toBe("surface-2");
   });
 
+  test("after a failure, the eye turned on again downloads, even while the viewer hides it", async () => {
+    const { download, shown } = await showAgainAfter(async () => {
+      await useTopographyStore().setMaxSide(OTHER_SIDE);
+    });
+    const hidden = Promise.withResolvers<unknown>();
+    answerViewer(mocks, "visibility", async () => {
+      await hidden.promise;
+    });
+    download.reject(new Error("502"));
+    await flushPromises();
+    mocks.topographyRequest.mockResolvedValueOnce(surfaceResponse("surface-2"));
+    const again = useTopographyStore().setShown(true);
+    await flushPromises();
+    hidden.resolve({});
+    await Promise.all([shown, again]);
+
+    expect(useTopographyStore()).toMatchObject({ shown: true, layerId: "surface-2" });
+  });
+
   test("shown, the former one stays offered until the new one is there", async () => {
     const topographyStore = await showTopography();
     const download = pendingDownload(mocks);
@@ -129,6 +148,30 @@ describe("drawing of the topography", () => {
     await shown;
 
     expect(topographyStore.loading).toBe(false);
+  });
+
+  test("the viewers are drawn again when it is abandoned meanwhile", async () => {
+    const mocks = createTopographyMocks();
+    await setupTopography(mocks);
+    const drawn = Promise.withResolvers<unknown>();
+    answerViewer(mocks, "add_to_viewer", async () => {
+      await drawn.promise;
+    });
+    const topographyStore = useTopographyStore();
+    const shown = topographyStore.setShown(true);
+    await vi.waitFor(() => {
+      expect(mocks.viewerRequest).toHaveBeenCalledWith(
+        "add_to_viewer",
+        expect.objectContaining({ id: "surface-1" }),
+      );
+    }, WAIT);
+    await topographyStore.setShown(false);
+    const render = vi.spyOn(useHybridViewerStore(VIEWER), "remoteRender").mockClear();
+    drawn.resolve({});
+    await shown;
+
+    expect(mocks.deleteRequest).toHaveBeenCalledExactlyOnceWith({ id: "surface-1" });
+    expect(render).toHaveBeenCalledWith();
   });
 
   test("the viewers are drawn again once it goes with the last georeferenced data", async () => {

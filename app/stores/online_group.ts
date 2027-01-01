@@ -28,6 +28,14 @@ export const useOnlineGroupStore = defineStore("onlineGroup", () => {
     }
   }
 
+  async function showMapsAgain(maps: readonly MapStyle[]): Promise<void> {
+    try {
+      await basemapStore.showAgain(maps);
+    } catch {
+      // Already reported by the request feedback
+    }
+  }
+
   // An eye of the group was used on its own, or the project was left
   function forget(): void {
     hidden.value = NOTHING;
@@ -43,10 +51,10 @@ export const useOnlineGroupStore = defineStore("onlineGroup", () => {
 
   // Only what it hid itself, and never with a download
   function showAgain(): void {
-    const maps = hidden.value.maps.filter((mapStyle) => basemapStore.built.includes(mapStyle));
+    const maps = hidden.value.maps.filter((mapStyle) => basemapStore.ready.includes(mapStyle));
     const topography = hidden.value.topography && topographyStore.isReady();
     if (maps.length > 0) {
-      void showMaps(maps);
+      void showMapsAgain(maps);
     }
     if (topography) {
       void topographyStore.setShown(true);
