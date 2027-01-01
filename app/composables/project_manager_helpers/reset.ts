@@ -1,5 +1,6 @@
 import { ignorePendingChoice } from "@ogw_front/composables/choose_location";
 import { releaseViewerDatabase } from "@ogw_front/composables/project_manager_helpers/viewer_session";
+import { reportError } from "@ogw_internal/utils/error_feedback";
 import { useAppStore } from "@ogw_front/stores/app";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
@@ -27,7 +28,12 @@ async function resetProject(): Promise<void> {
   await viewerStore.ws_connect();
 
   // First: a viewer still open would ask for the data released
-  await viewersStore.closeEveryViewer();
+  try {
+    await viewersStore.closeEveryViewer();
+  } catch (error) {
+    // They are no longer listed: the project is left all the same
+    reportError("closing of the viewers", error);
+  }
   await releaseViewerDatabase(viewerStore.client);
   // Before the new viewer opens: it would look at the map of the previous project
   ignorePendingChoice();

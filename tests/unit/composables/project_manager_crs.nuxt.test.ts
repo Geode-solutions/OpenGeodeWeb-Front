@@ -12,6 +12,7 @@ import {
   clearProjectMocks,
   crsStoreMock,
   dataStoreMock,
+  feedbackStoreMock,
   stubNavigatorLockProxy,
 } from "@ogw_tests/unit/helpers/project_manager_mocks";
 import { projectArchive, projectFile, storeSnapshots } from "@ogw_tests/unit/helpers/project_file";
@@ -122,6 +123,22 @@ describe("projectManager composable crs", () => {
     basemapStoreMock.reset.mockReset();
 
     expect(steps).toStrictEqual(["basemap", "viewers", "crs", "basemap"]);
+  });
+
+  test("resetProject goes on when a viewer cannot be closed, and tells it", async () => {
+    vi.spyOn(useViewersStore(), "closeEveryViewer").mockRejectedValueOnce(
+      new AggregateError([], "Some viewers could not be disposed"),
+    );
+
+    await resetProject();
+
+    expect(crsStoreMock.reset).toHaveBeenCalledWith();
+    expect(feedbackStoreMock.add_error).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      "closing of the viewers",
+      expect.anything(),
+      "Some viewers could not be disposed",
+    );
   });
 
   test("resetProject ignores the answer of a place still being chosen", async () => {
