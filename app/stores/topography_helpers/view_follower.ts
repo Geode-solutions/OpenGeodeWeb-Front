@@ -88,8 +88,13 @@ function useViewFollower(
   // Until the camera has rested long enough
   let isMoving = false;
 
+  function lastAsked(): AskedView | undefined {
+    return asked;
+  }
+
   function requestsOf(view: ViewKey): Count {
-    return [asked].find((last) => last?.view === view)?.requests ?? 0;
+    const last = lastAsked();
+    return last?.view === view ? last.requests : 0;
   }
 
   // The view to ask a surface for, if it needs one

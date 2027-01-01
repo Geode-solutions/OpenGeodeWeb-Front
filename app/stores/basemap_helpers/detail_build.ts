@@ -91,6 +91,10 @@ function useBuildDetail(viewerId: ViewerId, detail: DetailMap, layers: DetailLay
 
   let running: RunningBuild | undefined = undefined;
 
+  function lastBuild(): RunningBuild | undefined {
+    return running;
+  }
+
   return async (toBuild): Promise<void> => {
     const { basemapId } = basemapStore;
     if (basemapId === undefined) {
@@ -98,9 +102,9 @@ function useBuildDetail(viewerId: ViewerId, detail: DetailMap, layers: DetailLay
     }
     const { view } = toBuild;
     const maps = basemapStore.maps.join(",");
-    const same = [running].find((build) => build?.maps === maps && suitsToo(build.view, view));
-    if (same?.isObsolete() === false) {
-      await same.done;
+    const last = lastBuild();
+    if (last?.maps === maps && suitsToo(last.view, view) && !last.isObsolete()) {
+      await last.done;
       return;
     }
     const refreshNumber = newRefresh();

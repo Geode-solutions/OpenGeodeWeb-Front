@@ -102,7 +102,7 @@ function layerOf(
 ): TopographyLayer {
   const { key, whole, area } = request;
   // Nothing is known of another project area
-  const former = [before].find((layer) => layer?.project.key === projectKeyOf(whole));
+  const former = isSameProject(whole, before) ? before : undefined;
   const project = projectOf(request, surface, former?.project);
   const ground = area ?? project.bounds;
   return {
