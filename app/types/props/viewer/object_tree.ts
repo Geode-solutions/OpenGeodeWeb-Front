@@ -1,4 +1,4 @@
-import type { CssColor, Title } from "@ogw_front/types/ui";
+import type { CssColor, Title, Tooltip } from "@ogw_front/types/ui";
 import type { GeodeObjectTyped, TreeNodeId, ViewerObjectTyped } from "@ogw_front/types/identifiers";
 import type { BlockId } from "@geode/opengeodeweb-viewer/schema_types";
 import type { ComponentRelations } from "@ogw_internal/stores/data/model/relations";
@@ -28,6 +28,8 @@ interface GlobalObjectsTreeItem extends Partial<GeodeObjectTyped>, Partial<Viewe
   children?: GlobalObjectsTreeItem[];
   // Not interactive yet: a spinner stands for its eye
   loading?: boolean;
+  // Its eye is greyed, and says why
+  disabledEyeHint?: Tooltip;
   // A spinner beside its title, which leaves the row usable
   downloading?: boolean;
 }

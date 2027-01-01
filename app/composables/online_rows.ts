@@ -64,6 +64,7 @@ function useOnlineEyes(): UpdateShown {
 function useOnlineRows(): OnlineRows {
   const basemapStore = useBasemapStore();
   const topographyStore = useTopographyStore();
+  const onlineGroupStore = useOnlineGroupStore();
   const { $i18n } = useNuxtApp();
   const updateEyes = useOnlineEyes();
 
@@ -76,8 +77,15 @@ function useOnlineRows(): OnlineRows {
       title: $i18n.t("onlineData.topography"),
       downloading: topographyStore.loading,
     };
-    const title = $i18n.t("onlineData.title");
-    return [{ id: ONLINE_GROUP_ID, title, children: [basemapGroup(), topography] }];
+    const group: GlobalObjectsTreeItem = {
+      id: ONLINE_GROUP_ID,
+      title: $i18n.t("onlineData.title"),
+      children: [basemapGroup(), topography],
+    };
+    if (!onlineGroupStore.canToggle) {
+      group.disabledEyeHint = $i18n.t("onlineData.nothingToShow");
+    }
+    return [group];
   });
   const shownIds = computed(() => [
     ...basemapStore.maps.map((mapStyle) => mapId(mapStyle)),

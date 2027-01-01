@@ -391,6 +391,7 @@
   "onlineData": {
     "title": "Online data",
     "topography": "Topography",
+    "nothingToShow": "Turn on a map or the topography first",
     "addToProject": "Add the visible topography to the project",
     "heightReference": "Measured from: {reference}",
     "opacity": "Opacity",

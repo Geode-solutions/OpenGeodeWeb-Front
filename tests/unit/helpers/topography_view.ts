@@ -182,6 +182,7 @@ export {
   moveTo,
   openViewer,
   setupFollowedView,
+  showViewer,
   surfaceOver,
   wait,
 };

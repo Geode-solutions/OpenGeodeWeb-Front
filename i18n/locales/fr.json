@@ -391,6 +391,7 @@
   "onlineData": {
     "title": "Données en ligne",
     "topography": "Topographie",
+    "nothingToShow": "Activez d'abord une carte ou la topographie",
     "addToProject": "Ajouter la topographie visible au projet",
     "heightReference": "Altitudes mesurées depuis : {reference}",
     "opacity": "Opacité",

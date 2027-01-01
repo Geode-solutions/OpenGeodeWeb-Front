@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Count, Tooltip } from "@ogw_front/types/ui";
 import type {
   DisplayItem,
   ItemPropsConfig,
@@ -6,8 +7,8 @@ import type {
   TreeItem,
 } from "@ogw_front/composables/virtual_tree";
 import { openObject, openableObjectIcon } from "@ogw_front/utils/openable_objects";
-import type { Count } from "@ogw_front/types/ui";
 import DelayedSpinner from "@ogw_front/components/Viewer/ObjectTree/Base/DelayedSpinner.vue";
+import InfoTooltip from "@ogw_front/components/InfoTooltip.vue";
 
 interface Props {
   item: DisplayItem;
@@ -35,6 +36,11 @@ const INDENT_STEP = 10;
 const openIcon = computed<string | undefined>(() => openableObjectIcon(item.raw.geode_object_type));
 const isOpenable = computed<boolean>(() => openIcon.value !== undefined);
 const showEyeButton = computed<boolean>(() => !isOpenable.value && isRowViewable(item));
+
+const disabledEyeHint = computed<Tooltip | undefined>(() => {
+  const hint = item.raw.disabledEyeHint;
+  return typeof hint === "string" ? hint : undefined;
+});
 
 function isLoading(child: unknown): boolean {
   return (
@@ -109,6 +115,23 @@ function handleRowClick(event: MouseEvent): void {
           @click.stop="openObject(item.raw)"
           @mousedown.stop
         />
+        <!-- A disabled button has no pointer events: its tooltip is on what surrounds it -->
+        <span
+          v-else-if="showEyeButton && disabledEyeHint !== undefined"
+          data-testid="disabledEye"
+          class="flex-shrink-0"
+          @click.stop
+          @mousedown.stop
+        >
+          <v-btn
+            data-testid="hiddenObjectEyeButton"
+            icon="ph-eye-slash"
+            variant="text"
+            density="compact"
+            disabled
+          />
+          <InfoTooltip :text="disabledEyeHint" />
+        </span>
         <v-btn
           v-else-if="showEyeButton"
           :data-testid="

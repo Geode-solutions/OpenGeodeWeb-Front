@@ -4,9 +4,11 @@ import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { vi } from "vitest";
 
 // Local imports
-import { type setupActivePinia, vuetify } from "@ogw_tests/utils";
+import { mockAs, type setupActivePinia, vuetify } from "@ogw_tests/utils";
 import Controls from "@ogw_front/components/Viewer/ObjectTree/Base/Controls.vue";
 import GlobalObjects from "@ogw_front/components/Viewer/ObjectTree/Views/GlobalObjects.vue";
+import InfoTooltip from "@ogw_front/components/InfoTooltip.vue";
+import TreeRow from "@ogw_front/components/Viewer/ObjectTree/Base/TreeRow.vue";
 import { VIEWER } from "@ogw_tests/unit/helpers/topography_mocks";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
@@ -22,10 +24,13 @@ const EVERY_ROW = {
 };
 
 // The objects tree with every group unfolded
-async function mountOnlineTree(pinia: ReturnType<typeof setupActivePinia>): Promise<VueWrapper> {
-  useTreeviewStore(VIEWER).setOpened("main", ALL_GROUPS);
+async function mountOnlineTree(
+  pinia: ReturnType<typeof setupActivePinia>,
+  viewerId: string = VIEWER,
+): Promise<VueWrapper> {
+  useTreeviewStore(viewerId).setOpened("main", ALL_GROUPS);
   const wrapper = await mountSuspended(GlobalObjects, {
-    props: { viewerId: VIEWER },
+    props: { viewerId },
     global: { plugins: [vuetify, pinia], stubs: { VVirtualScroll: EVERY_ROW } },
   });
   await flushPromises();
@@ -67,8 +72,37 @@ function eye(wrapper: VueWrapper, title: string): Eye {
   return found?.[0] ?? "none";
 }
 
+function eyeButton(wrapper: VueWrapper, title: string): DOMWrapper<Element> {
+  return row(wrapper, title).find('[data-testid$="ObjectEyeButton"]');
+}
+
+// Why the eye of a row cannot be used, when it says it
+function eyeHint(wrapper: VueWrapper, title: string): string | undefined {
+  const [disabledEye] = row(wrapper, title).findAll('[data-testid="disabledEye"]');
+  if (disabledEye === undefined) {
+    return undefined;
+  }
+  const treeRow = wrapper
+    .findAllComponents(TreeRow)
+    .find((candidate) => mockAs<Element>(candidate.element).contains(disabledEye.element));
+  return mockAs<string | undefined>(treeRow?.findComponent(InfoTooltip).props("text"));
+}
+
+function isDownloading(wrapper: VueWrapper, title: string): boolean {
+  return row(wrapper, title).find('[data-testid="downloadingRowSpinner"]').exists();
+}
+
+// Every group unfolded but these ones
+async function foldOnline(wrapper: VueWrapper, folded: readonly string[]): Promise<void> {
+  useTreeviewStore(VIEWER).setOpened(
+    "main",
+    ALL_GROUPS.filter((group) => !folded.includes(group)),
+  );
+  await wrapper.vm.$nextTick();
+}
+
 async function clickEye(wrapper: VueWrapper, title: string): Promise<void> {
-  await row(wrapper, title).get('[data-testid$="ObjectEyeButton"]').trigger("click");
+  await eyeButton(wrapper, title).trigger("click");
   await flushPromises();
 }
 
@@ -77,4 +111,16 @@ async function searchTree(wrapper: VueWrapper, text: string): Promise<void> {
   await flushPromises();
 }
 
-export { clickEye, eye, isOffered, mountOnlineTree, row, rowTitles, searchTree };
+export {
+  clickEye,
+  eye,
+  eyeButton,
+  eyeHint,
+  foldOnline,
+  isDownloading,
+  isOffered,
+  mountOnlineTree,
+  row,
+  rowTitles,
+  searchTree,
+};

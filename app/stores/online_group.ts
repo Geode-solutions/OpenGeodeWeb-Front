@@ -10,6 +10,10 @@ interface OnlineShown {
 
 const NOTHING: OnlineShown = { maps: [], topography: false };
 
+function hasAny({ maps, topography }: OnlineShown): boolean {
+  return maps.length > 0 || topography;
+}
+
 // The eye of the group of the online data, the same for every tree
 export const useOnlineGroupStore = defineStore("onlineGroup", () => {
   const basemapStore = useBasemapStore();
@@ -50,9 +54,15 @@ export const useOnlineGroupStore = defineStore("onlineGroup", () => {
   }
 
   // Only what it hid itself, and never with a download
+  function readyAgain(): OnlineShown {
+    return {
+      maps: hidden.value.maps.filter((mapStyle) => basemapStore.ready.includes(mapStyle)),
+      topography: hidden.value.topography && topographyStore.isReady(),
+    };
+  }
+
   function showAgain(): void {
-    const maps = hidden.value.maps.filter((mapStyle) => basemapStore.ready.includes(mapStyle));
-    const topography = hidden.value.topography && topographyStore.isReady();
+    const { maps, topography } = readyAgain();
     if (maps.length > 0) {
       void showMapsAgain(maps);
     }
@@ -61,14 +71,21 @@ export const useOnlineGroupStore = defineStore("onlineGroup", () => {
     }
   }
 
+  function shownNow(): OnlineShown {
+    return { maps: [...basemapStore.maps], topography: topographyStore.shown };
+  }
+
+  // Otherwise a click on its eye would change nothing
+  const canToggle = computed(() => hasAny(shownNow()) || hasAny(readyAgain()));
+
   function toggle(): void {
-    const shown = { maps: [...basemapStore.maps], topography: topographyStore.shown };
-    if (shown.maps.length > 0 || shown.topography) {
+    const shown = shownNow();
+    if (hasAny(shown)) {
       hide(shown);
     } else {
       showAgain();
     }
   }
 
-  return { hidden, toggle, forget, showMaps };
+  return { hidden, canToggle, toggle, forget, showMaps };
 });
