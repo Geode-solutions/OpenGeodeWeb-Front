@@ -27,6 +27,7 @@ const FRANCE = {
   licence: "Licence Ouverte 2.0, https://example.fr/licence",
   exportable: true,
   equivalent_protection: true,
+  finest_spacing: 1,
 };
 const UNITED_STATES = {
   ...FRANCE,
@@ -76,6 +77,7 @@ function surfaceResponse(id: string, missing = 0): Record<string, unknown> {
     licence: FRANCE.licence,
     height_reference: "NGF-IGN69",
     spacing: 5,
+    finest_spacing: 1,
     missing,
   };
 }

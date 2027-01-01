@@ -69,5 +69,5 @@ function neededGround(layer: TopographyLayer, visible: MapBounds): NeededGround 
   return { area, isOnlyFiner };
 }
 
-export { coveredBy, neededGround, viewKey, visibleGround };
+export { neededGround, viewKey, visibleGround };
 export type { ViewKey };

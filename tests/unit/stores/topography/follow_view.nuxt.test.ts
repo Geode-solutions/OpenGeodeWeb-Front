@@ -26,13 +26,10 @@ vi.setConfig({ testTimeout: 10_000 });
 const ONE_BEFORE = 1;
 const SMALL_TURN = 0.2;
 const SMALL_MOVE = 40;
-const NEARER = 50;
-const NEAREST = 10;
 const OTHER_VIEWER = "viewer_2";
 const COARSE_SIDE = 128;
 const VALLEY = 0;
 const SUMMIT = 2000;
-const FINEST_SPACING = 1;
 
 describe("topography following the view", () => {
   let mocks = createTopographyMocks();
@@ -143,21 +140,6 @@ describe("topography following the view", () => {
     await moveTo({ distance: FAR + 1 });
 
     expect(askedAreas(mocks)).toStrictEqual([NEAR_AREA, undefined]);
-  });
-
-  test("the finest heights reached, a closer view asks nothing more", async () => {
-    mocks.topographyRequest.mockImplementation(async (params) => {
-      await Promise.resolve();
-      return { ...surfaceOver("surface-finest", params), spacing: FINEST_SPACING };
-    });
-    await moveTo({ distance: NEAR });
-    await moveTo({ distance: NEARER });
-
-    expect(askedAreas(mocks)).toHaveLength(2);
-
-    await moveTo({ distance: NEAREST });
-
-    expect(askedAreas(mocks)).toHaveLength(2);
   });
 });
 

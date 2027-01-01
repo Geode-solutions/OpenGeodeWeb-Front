@@ -1,5 +1,5 @@
-import { type MapBounds, covers, isClearlySmaller } from "@ogw_front/utils/visible_map_area";
-import { type ViewKey, coveredBy, neededGround, viewKey, visibleGround } from "./ground_view.js";
+import { type MapBounds, covers } from "@ogw_front/utils/visible_map_area";
+import { type ViewKey, neededGround, viewKey, visibleGround } from "./ground_view.js";
 import type { ComputedRef } from "vue";
 import type { Count } from "@ogw_front/types/ui";
 import type { TopographyLayer } from "./types.js";
@@ -39,12 +39,9 @@ interface ViewFollower {
   restart: () => void;
 }
 
-// Whether the providers have no finer heights: the new surface was asked to be finer, and is not
-function isFinest(former: TopographyLayer, now: TopographyLayer): boolean {
-  return (
-    isClearlySmaller(coveredBy(now), coveredBy(former)) &&
-    now.surface.spacing >= former.surface.spacing
-  );
+// Whether its provider has no finer heights there. Another one may have some out of it
+function isFinest({ surface }: TopographyLayer): boolean {
+  return surface.spacing <= surface.finest_spacing;
 }
 
 // The viewer whose camera moved last, else the first one
@@ -85,8 +82,6 @@ function useViewFollower(
   let hasFailed = false;
   // Until the camera has rested long enough
   let isMoving = false;
-  // The spacing of the finest heights the providers gave, once known
-  let finest = 0;
 
   function requestsOf(view: ViewKey): Count {
     return [asked].find((last) => last?.view === view)?.requests ?? 0;
@@ -106,7 +101,7 @@ function useViewFollower(
     }
     const requests = requestsOf(view);
     const isAlreadyAsked = requests > 0 && former === asked?.from;
-    const isFinestShown = needed.isOnlyFiner && former.surface.spacing <= finest;
+    const isFinestShown = needed.isOnlyFiner && isFinest(former);
     if (isAlreadyAsked || isFinestShown || requests >= MAX_REQUESTS_PER_VIEW) {
       return undefined;
     }
@@ -131,9 +126,6 @@ function useViewFollower(
         hasFailed = true;
       },
     });
-    if (layer.value !== undefined && isFinest(former, layer.value)) {
-      finest = layer.value.surface.spacing;
-    }
     // The view may have changed meanwhile
     await followView();
   }
@@ -149,7 +141,6 @@ function useViewFollower(
 
   function resume(): void {
     asked = undefined;
-    finest = 0;
     void followView();
   }
 

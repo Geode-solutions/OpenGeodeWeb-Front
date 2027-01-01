@@ -95,6 +95,8 @@ function surfaceOver(
       [x_max, y_max, highest],
     ]),
     spacing: Math.max(x_max - x_min, y_max - y_min) / mockAs<number>(max_side),
+    // Finer than any view asks
+    finest_spacing: 0.001,
   };
 }
 
