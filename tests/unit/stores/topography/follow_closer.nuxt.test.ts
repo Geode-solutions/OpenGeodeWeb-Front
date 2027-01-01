@@ -18,7 +18,6 @@ import { useTopographyStore } from "@ogw_front/stores/topography";
 vi.setConfig({ testTimeout: 10_000 });
 
 const NEARER = 50;
-const NEAREST = 10;
 const FRENCH_SIDE = 1000;
 const ITALIAN_SIDE = 1400;
 const COARSE_SPACING = 10;
@@ -32,8 +31,6 @@ const ITALY = {
   country: "IT",
   finest_spacing: COARSE_SPACING,
 };
-
-const AUSTRIA = { ...FRANCE, id: "bev_als_dtm", name: "BEV ALS DTM", country: "AT" };
 
 interface Answer {
   source: string;
@@ -142,32 +139,43 @@ describe("closer views inside a surface at the finest spacing of its provider", 
     expect(useTopographyStore().layerId).toBe("first");
   });
 
-  test("the same provider answering again is asked once for the views inside", async () => {
+  test("the same provider answering again is asked once for each view at rest", async () => {
     await start(ITALIAN_WITH_A_HOLE);
-    answer(ITALIAN_WITH_A_HOLE);
+    answer(ITALIAN_WITH_A_HOLE, ITALIAN_WITH_A_HOLE);
     await moveTo({ distance: NEAR });
-    await moveTo({ distance: NEARER });
-    await moveTo({ distance: NEAREST });
-    await moveTo({ distance: NEAR });
+    await wait();
+    await wait();
 
     expect(askedAreas(mocks)).toStrictEqual([NEAR_AREA]);
-    expect(useTopographyStore().layerId).toBe("whole");
     expect(mocks.deleteRequest).toHaveBeenCalledExactlyOnceWith({ id: "first" });
+
+    await moveTo({ distance: NEARER });
+    await wait();
+
+    expect(askedAreas(mocks)).toHaveLength(2);
+    expect(useTopographyStore().layerId).toBe("whole");
   });
 
-  // Some services only answer for small areas
-  test("a provider listed for a closer view only is asked inside them", async () => {
+  test("across a border, then wholly on the finer side, then back out", async () => {
     await start(ITALIAN_WITH_A_HOLE);
-    answer(ITALIAN_WITH_A_HOLE, FRENCH);
+    answer(ITALIAN_WITH_A_HOLE, FRENCH, ITALIAN_WITH_A_HOLE);
     await moveTo({ distance: NEAR });
-    mocks.providersRequest.mockResolvedValue({ providers: [AUSTRIA, FRANCE, ITALY] });
+
+    expect(useTopographyStore().layerId).toBe("whole");
+
     await moveTo({ distance: NEARER });
 
-    expect(askedSources().at(-1)).toStrictEqual([AUSTRIA.id, FRANCE.id, ITALY.id]);
     expect(useTopographyStore().layerId).toBe("second");
+
+    await moveTo({ distance: NEAR });
+    await wait();
+    await wait();
+
+    expect(useTopographyStore().layerId).toBe("third");
+    expect(askedAreas(mocks)).toHaveLength(["first", "second", "third"].length);
   });
 
-  test("they are asked again once the eye is turned on again", async () => {
+  test("a view is asked again once the eye is turned on again", async () => {
     await start(ITALIAN_WITH_A_HOLE);
     answer(ITALIAN_WITH_A_HOLE, FRENCH);
     await moveTo({ distance: NEAR });

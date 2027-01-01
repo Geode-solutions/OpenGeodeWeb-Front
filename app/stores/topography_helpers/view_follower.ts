@@ -1,4 +1,4 @@
-import { type CloserSurface, useCloserSurfaces } from "./closer_surface.js";
+import { type CloserSurface, closerThan } from "./closer_surface.js";
 import { type MapBounds, covers } from "@ogw_front/utils/visible_map_area";
 import { type ViewKey, neededGround, shownKey, visibleGround } from "./ground_view.js";
 import type { ComputedRef } from "vue";
@@ -81,7 +81,6 @@ function useViewFollower(
   shown: ComputedRef<boolean>,
 ): ViewFollower {
   const viewer = useFollowedViewer();
-  const closerSurfaces = useCloserSurfaces();
   let asked: AskedView | undefined = undefined;
   let hasFailed = false;
   // Until the camera has rested long enough
@@ -126,7 +125,7 @@ function useViewFollower(
     asked = next;
     let closer: CloserSurface | undefined = undefined;
     if (next.isInside) {
-      closer = closerSurfaces.closerOver(former, next.area ?? former.project.bounds);
+      closer = closerThan(former);
     }
     function onFailure(): void {
       hasFailed = true;
@@ -169,7 +168,6 @@ function useViewFollower(
 
   function resume(): void {
     asked = undefined;
-    closerSurfaces.forget();
     void followView();
   }
 
