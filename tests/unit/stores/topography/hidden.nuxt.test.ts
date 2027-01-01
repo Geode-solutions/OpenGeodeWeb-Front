@@ -177,6 +177,9 @@ describe("drawing of the topography", () => {
   test("the viewers are drawn again once it goes with the last georeferenced data", async () => {
     await setupTopography(createTopographyMocks());
     const topographyStore = await showTopography();
+
+    expect(topographyStore.layerId).toBe("surface-1");
+
     const hybridDb = useHybridDb(VIEWER);
     Reflect.deleteProperty(hybridDb, DATA_ID);
     const render = vi.spyOn(useHybridViewerStore(VIEWER), "remoteRender").mockClear();

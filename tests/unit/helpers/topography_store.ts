@@ -1,6 +1,7 @@
 // Third party imports
-import { disposePinia, getActivePinia } from "pinia";
+import { type Pinia, disposePinia, getActivePinia } from "pinia";
 import back_schemas from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { flushPromises } from "@vue/test-utils";
 import { vi } from "vitest";
 
 // Local imports
@@ -16,6 +17,8 @@ import { LAMBERT } from "@ogw_tests/unit/helpers/crs";
 import { importItem } from "@ogw_front/utils/import_item";
 import { setBasemapOption } from "@ogw_tests/unit/helpers/basemap_option";
 import { useBackStore } from "@ogw_front/stores/back";
+import { useBasemapStore } from "@ogw_front/stores/basemap";
+import { useCrsStore } from "@ogw_front/stores/crs";
 import { useTopographyStore } from "@ogw_front/stores/topography";
 import { useTreeviewStore } from "@ogw_front/stores/treeview";
 
@@ -35,6 +38,25 @@ function dataInCrs(crs: NewDataItem["crs"]): NewDataItem {
   });
 }
 
+// As when the application closes a project: without any CRS, what is still scheduled asks nothing
+function forgetProject(): void {
+  useCrsStore().reset();
+  useBasemapStore().reset();
+  useTopographyStore().reset();
+}
+
+// The stores of the test or project before would still follow the data, and answer for the new ones. An action they
+// Run later would also make them the active ones again
+async function endSession(pinia: Pinia): Promise<void> {
+  forgetProject();
+  // What runs may wait for the database, then for the servers
+  await useDataStore().allItems();
+  await flushPromises();
+  // Again: the data may have set their CRS meanwhile
+  forgetProject();
+  disposePinia(pinia);
+}
+
 interface TopographySetup {
   option?: boolean;
   // The CRS of the only data of the project, in the project CRS when it has one
@@ -46,10 +68,9 @@ async function setupTopography(
   mocks: TopographyMocks,
   { option = true, ...rest }: TopographySetup = {},
 ): Promise<ReturnType<typeof setupActivePinia>> {
-  // The stores of the test or project before would still follow the data, and answer for the new ones
   const previous = getActivePinia();
   if (previous !== undefined) {
-    disposePinia(previous);
+    await endSession(previous);
   }
   const pinia = setupActivePinia();
   setBasemapOption(option);
@@ -85,8 +106,10 @@ async function setupTopography(
   useTreeviewStore(VIEWER).clear();
   const crs = "crs" in rest ? rest.crs : LAMBERT;
   await importItem(dataInCrs(crs));
+  // Not the one of the test before, which has the same id
+  const { created_at } = await dataStore.item(DATA_ID);
   await vi.waitFor(() => {
-    if (!dataStore.items.some((item) => item.data_id === DATA_ID)) {
+    if (!dataStore.items.some((item) => item.created_at === created_at)) {
       throw new Error("The data is not listed yet");
     }
   }, WAIT);
