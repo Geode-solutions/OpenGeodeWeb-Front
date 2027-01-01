@@ -32,6 +32,7 @@ const MISSING = 0.91;
 const HIGH = 20_000;
 const WHOLE_VIEW = { x: 387_000, y: 5_262_000, distance: HIGH };
 const OTHER_WHOLE_VIEW = { ...WHOLE_VIEW, x: 387_100 };
+const THIRD_WHOLE_VIEW = { ...WHOLE_VIEW, x: 387_200 };
 const CLOSER = { ...WHOLE_VIEW, distance: 2000 };
 const CLOSER_AREA = { x_min: 383_250, y_min: 5_259_000, x_max: 390_750, y_max: 5_265_000 };
 const OTHER_SIDE = 256;
@@ -39,6 +40,8 @@ const OTHER_SIDE = 256;
 const SPACING = 200;
 const ANOTHER_SIDE = 128;
 const MOST_REQUESTS = 3;
+const A_MINUTE = 60_000;
+const ALMOST_A_MINUTE = 50_000;
 
 const GERMANY = { ...FRANCE, id: "bw_dgm1", name: "BW DGM1", country: "DE" };
 
@@ -71,6 +74,24 @@ describe("a source that did not answer for the whole project", () => {
     });
   }
 
+  // All the ground, from the provider that is not the first one
+  function answerFromNeighbour(id: string, failed_sources: string[]): void {
+    mocks.topographyRequest.mockImplementationOnce(async (params) => {
+      await Promise.resolve();
+      return {
+        ...surfaceOver(id, { ...params, bounds: ASKED, margin: false }),
+        source: GERMANY.id,
+        failed_sources,
+      };
+    });
+  }
+
+  async function moveLater(view: Parameters<typeof moveTo>[0]): Promise<void> {
+    await wait(A_MINUTE);
+    await moveTo(view);
+    await wait();
+  }
+
   beforeEach(async () => {
     mocks = createTopographyMocks();
     await setupFollowedView(mocks);
@@ -93,13 +114,53 @@ describe("a source that did not answer for the whole project", () => {
     expect(mocks.topographyRequest).toHaveBeenCalledExactlyOnceWith(expect.anything());
   });
 
-  test("the whole area is asked again at the next rest, and completes the ground", async () => {
+  test("the whole area is asked again a minute later, and completes the ground", async () => {
     answerWholly("whole");
-    await moveTo(OTHER_WHOLE_VIEW);
-    await wait();
+    await moveLater(OTHER_WHOLE_VIEW);
 
     expect(askedAreas(mocks)).toStrictEqual([undefined, undefined]);
     expect(useTopographyStore().shownSurface).toMatchObject({ id: "whole", missing: 0 });
+  });
+
+  test("the next rests of the same minute ask nothing", async () => {
+    await moveTo(OTHER_WHOLE_VIEW);
+    await moveTo(WHOLE_VIEW);
+    await wait(ALMOST_A_MINUTE);
+    await moveTo(OTHER_WHOLE_VIEW);
+
+    expect(askedAreas(mocks)).toStrictEqual([undefined]);
+  });
+
+  test("once it has answered, it is not asked again, even when its answer is not the best one", async () => {
+    answerFromNeighbour("neighbour", [FRANCE.id]);
+    await moveLater(OTHER_WHOLE_VIEW);
+
+    expect(useTopographyStore().layerId).toBe("neighbour");
+
+    answerFromNeighbour("neighbour-again", []);
+    await moveLater(WHOLE_VIEW);
+
+    expect(useTopographyStore().layerId).toBe("neighbour");
+    expect(askedAreas(mocks)).toHaveLength(MOST_REQUESTS);
+
+    await moveLater(OTHER_WHOLE_VIEW);
+    await moveLater(WHOLE_VIEW);
+
+    expect(askedAreas(mocks)).toHaveLength(MOST_REQUESTS);
+  });
+
+  test("when nobody answers, it waits a minute again", async () => {
+    mocks.topographyRequest.mockRejectedValueOnce(new Error("502"));
+    await moveLater(OTHER_WHOLE_VIEW);
+    await moveTo(WHOLE_VIEW);
+
+    expect(askedAreas(mocks)).toStrictEqual([undefined, undefined]);
+
+    answerWholly("whole");
+    await moveLater(THIRD_WHOLE_VIEW);
+
+    expect(askedAreas(mocks)).toHaveLength(MOST_REQUESTS);
+    expect(useTopographyStore().layerId).toBe("whole");
   });
 
   test("the whole area is asked again once the eye is turned on again", async () => {
@@ -120,18 +181,16 @@ describe("a source that did not answer for the whole project", () => {
     expect(useTopographyStore().layerId).toBe("closer");
   });
 
-  test("failing again, it is asked once for each rest", async () => {
+  test("failing again, it is asked once more a minute later", async () => {
     answerPartly("partial-again");
-    await moveTo(OTHER_WHOLE_VIEW);
-    await wait();
-    await wait();
+    await moveLater(OTHER_WHOLE_VIEW);
+    await moveTo(WHOLE_VIEW);
 
     expect(useTopographyStore().layerId).toBe("partial");
     expect(askedAreas(mocks)).toStrictEqual([undefined, undefined]);
 
     answerPartly("partial-at-last");
-    await moveTo(WHOLE_VIEW);
-    await wait();
+    await moveLater(THIRD_WHOLE_VIEW);
 
     expect(askedAreas(mocks)).toHaveLength(MOST_REQUESTS);
   });
@@ -141,16 +200,16 @@ describe("a source that did not answer for the whole project", () => {
     await useTopographyStore().setMaxSide(ANOTHER_SIDE);
     await wait();
     answerWholly("whole");
-    await moveTo(OTHER_WHOLE_VIEW);
+    await moveLater(OTHER_WHOLE_VIEW);
 
     expect(useTopographyStore().shownSurface).toMatchObject({ id: "whole", source: FRANCE.id });
   });
 
   test("once the ground is complete, nothing more is asked", async () => {
     answerWholly("whole");
-    await moveTo(OTHER_WHOLE_VIEW);
+    await moveLater(OTHER_WHOLE_VIEW);
     mocks.topographyRequest.mockClear();
-    await moveTo({ ...WHOLE_VIEW, distance: HIGH + GROUND });
+    await moveLater({ ...WHOLE_VIEW, distance: HIGH + GROUND });
 
     expect(askedAreas(mocks)).toStrictEqual([]);
   });

@@ -1,33 +1,49 @@
+import type { ShallowRef } from "vue";
 import type { TopographyLayer } from "./types.js";
-import type { ViewKey } from "./ground_view.js";
+
+type Sources = TopographyLayer["surface"]["failed_sources"];
+
+// A provider that did not answer may be down, or refuse too many requests
+const WAIT_MILLISECONDS = 60_000;
 
 interface FailedSources {
-  // Whether the same area may be asked again for a view, as some provider did not answer for the layer: not in the rest
-  // Where the layer came, as the provider would be as late
-  mayAskAgain: (layer: TopographyLayer, view: ViewKey) => boolean;
-  // The user wants the layer again: no need to wait for another view
-  allow: (layer: TopographyLayer | undefined) => void;
+  // Whether the same area may be asked again, as some provider did not answer for it the last time
+  mayAskAgain: () => boolean;
+  // The area of the layer was asked again, whether or not the answer replaces it. None failed once they all answered
+  answered: (failed: Sources) => void;
+  // Nobody answered: the same ones are still missing
+  unanswered: () => void;
+  // The user wants the layer again: no need to wait
+  allow: () => void;
 }
 
-function useFailedSources(): FailedSources {
-  // The last layer seen, until another view than the one where it came
-  let arrival: { layer: TopographyLayer | undefined; view: ViewKey | undefined } | undefined =
-    undefined;
+// The providers that did not answer the last time the area of the layer was asked
+function useFailedSources(layer: Readonly<ShallowRef<TopographyLayer | undefined>>): FailedSources {
+  let missing: Sources = [];
+  let lastAsked = 0;
 
-  function arrivalOf(layer: TopographyLayer, view: ViewKey): NonNullable<typeof arrival> {
-    if (arrival?.layer !== layer) {
-      return { layer, view };
-    }
-    return { layer, view: arrival.view === view ? view : undefined };
+  function answered(failed: Sources): void {
+    missing = failed;
+    lastAsked = Date.now();
   }
 
-  return {
-    mayAskAgain: (layer, view) => {
-      arrival = arrivalOf(layer, view);
-      return arrival.view === undefined && layer.surface.failed_sources.length > 0;
+  watch(
+    layer,
+    (shown) => {
+      answered(shown?.surface.failed_sources ?? []);
     },
-    allow: (layer) => {
-      arrival = { layer, view: undefined };
+    // Before the view is followed, just after
+    { flush: "sync" },
+  );
+
+  return {
+    mayAskAgain: () => missing.length > 0 && Date.now() - lastAsked >= WAIT_MILLISECONDS,
+    answered,
+    unanswered: () => {
+      answered(missing);
+    },
+    allow: () => {
+      lastAsked = 0;
     },
   };
 }

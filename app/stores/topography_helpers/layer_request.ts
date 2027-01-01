@@ -103,6 +103,7 @@ function useDownload({
   return async (request, providers, isSilent) => {
     try {
       const surface = await download(request.asked, providers, isSilent);
+      request.live?.onAnswer(surface);
       if (numbers.isLatest(request.wantedBy)) {
         unanswered.answered(providers, surface.failed_sources);
       }

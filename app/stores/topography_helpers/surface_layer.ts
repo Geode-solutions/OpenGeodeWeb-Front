@@ -64,15 +64,16 @@ function groundToAsk(whole: TopographyRequest, area: MapBounds | undefined): Gro
   return { asked: { ...whole, bounds: area, margin: false }, whole, area };
 }
 
+function isSameProject(whole: TopographyRequest, layer: TopographyLayer | undefined): boolean {
+  return layer?.project.key === projectKeyOf(whole);
+}
+
 // The part the layer covers, or the whole once the project area is another one
 function sameGroundToAsk(
   whole: TopographyRequest,
   layer: TopographyLayer | undefined,
 ): GroundToAsk {
-  if (layer?.project.key === projectKeyOf(whole)) {
-    return groundToAsk(whole, layer.area);
-  }
-  return groundToAsk(whole, undefined);
+  return groundToAsk(whole, isSameProject(whole, layer) ? layer?.area : undefined);
 }
 
 // The area of the project, which never depends on the ground found there: a part is in the area the whole was asked for
@@ -113,4 +114,4 @@ function layerOf(
   };
 }
 
-export { groundToAsk, layerOf, sameGroundToAsk };
+export { groundToAsk, isSameProject, layerOf, sameGroundToAsk };

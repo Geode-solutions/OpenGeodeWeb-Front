@@ -180,7 +180,7 @@ async function setupFollowedView(
   mocks: TopographyMocks,
 ): Promise<ReturnType<typeof useTopographyStore>> {
   await setupTopography(mocks);
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   answerSurfaces(mocks);
   showViewer(VIEWER);
   const topographyStore = useTopographyStore();

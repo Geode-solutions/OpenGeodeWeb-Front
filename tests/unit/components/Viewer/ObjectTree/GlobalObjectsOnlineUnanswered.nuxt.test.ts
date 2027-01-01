@@ -36,6 +36,12 @@ describe("sign of a provider that did not answer", () => {
 
     expect(tree.findAll('[data-testid="rowWarning"]')).toHaveLength(1);
     expect(tooltip?.props("text")).toBe("No answer from IGN RGE ALTI");
+    // Reached with the keyboard, and read by a screen reader
+    expect(sign.attributes()).toMatchObject({
+      tabindex: "0",
+      role: "img",
+      "aria-label": "No answer from IGN RGE ALTI",
+    });
 
     await clickEye(tree, "Topography");
 

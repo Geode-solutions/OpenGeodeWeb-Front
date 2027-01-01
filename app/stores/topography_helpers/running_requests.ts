@@ -8,6 +8,8 @@ import type { MapBounds } from "@ogw_front/utils/visible_map_area";
 interface LiveUpdate {
   // Among the ones of the area, in the order to ask them. Without any, nothing is downloaded
   choose: (listed: readonly TopographyProvider[]) => readonly TopographyProvider[];
+  // A surface came, even one that is not useful
+  onAnswer: (surface: BasemapTopographyResponse) => void;
   // Asked when the surface comes: the view, or the layer, may have changed since
   isUseful: (surface: BasemapTopographyResponse) => boolean;
   // The surface shown covers the view: the new one is not needed

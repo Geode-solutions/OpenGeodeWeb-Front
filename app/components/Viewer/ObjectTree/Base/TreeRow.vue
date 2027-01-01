@@ -193,7 +193,14 @@ function handleRowClick(event: MouseEvent): void {
       class="flex-shrink-0 ms-2"
     />
 
-    <span v-if="warning !== undefined" data-testid="rowWarning" class="flex-shrink-0 ms-2">
+    <span
+      v-if="warning !== undefined"
+      data-testid="rowWarning"
+      class="flex-shrink-0 ms-2"
+      role="img"
+      tabindex="0"
+      :aria-label="warning"
+    >
       <v-icon icon="ph-warning" size="14" color="warning" />
       <InfoTooltip :text="warning" />
     </span>

@@ -2,14 +2,26 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
-import { FRANCE, createTopographyMocks } from "@ogw_tests/unit/helpers/topography_mocks";
+import {
+  DATA_ID,
+  FRANCE,
+  SURFACE_BOUNDS,
+  VIEWER,
+  createTopographyMocks,
+  drawnOver,
+} from "@ogw_tests/unit/helpers/topography_mocks";
 import {
   NEAR,
   closeViewers,
   moveTo,
   setupFollowedView,
   surfaceOver,
+  wait,
 } from "@ogw_tests/unit/helpers/topography_view";
+import { UTM } from "@ogw_tests/unit/helpers/crs";
+import { useCrsStore } from "@ogw_front/stores/crs";
+import { useDataStore } from "@ogw_front/stores/data";
+import { useHybridDb } from "@ogw_internal/stores/hybrid_viewer/hybrid_db";
 import { useTopographyStore } from "@ogw_front/stores/topography";
 
 vi.setConfig({ testTimeout: 10_000 });
@@ -17,6 +29,7 @@ vi.setConfig({ testTimeout: 10_000 });
 const NOT_FOUND = 404;
 const BAD_GATEWAY = 502;
 const SWISS = { ...FRANCE, id: "swissalti3d", name: "swissALTI3D", country: "CH" };
+const REBUILT = 500;
 const ELSEWHERE = { distance: NEAR, y: 1500 };
 
 function failure(code: number): Error {
@@ -97,6 +110,35 @@ describe("providers that did not answer", () => {
     mocks.topographyRequest.mockReturnValueOnce(Promise.withResolvers<unknown>().promise);
     void topographyStore.setShown(true);
 
+    expect(topographyStore.unanswered).toBeUndefined();
+  });
+
+  test("nothing is told of data that are gone, once others are there", async () => {
+    const topographyStore = useTopographyStore();
+    answerWithout(SWISS.id);
+    await moveTo({ distance: NEAR });
+    const hybridDb = useHybridDb(VIEWER);
+    Reflect.deleteProperty(hybridDb, DATA_ID);
+    await wait(REBUILT);
+    mocks.topographyRequest.mockReturnValueOnce(Promise.withResolvers<unknown>().promise);
+    hybridDb[DATA_ID] = drawnOver(SURFACE_BOUNDS);
+    await wait(REBUILT);
+
+    expect(topographyStore).toMatchObject({ shown: true, loading: true });
+    expect(topographyStore.unanswered).toBeUndefined();
+  });
+
+  test("nothing is told of the former CRS, while the ground comes in the new one", async () => {
+    const topographyStore = useTopographyStore();
+    answerWithout(SWISS.id);
+    await moveTo({ distance: NEAR });
+    mocks.topographyRequest.mockReturnValueOnce(Promise.withResolvers<unknown>().promise);
+    await useDataStore().updateItem(DATA_ID, { crs: UTM });
+    await wait(REBUILT);
+    useCrsStore().projectCrs = UTM;
+    await wait(REBUILT);
+
+    expect(topographyStore).toMatchObject({ shown: true, loading: true });
     expect(topographyStore.unanswered).toBeUndefined();
   });
 });

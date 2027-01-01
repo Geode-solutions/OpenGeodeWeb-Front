@@ -82,7 +82,7 @@ function useViewFollower(
   shown: ComputedRef<boolean>,
 ): ViewFollower {
   const viewer = useFollowedViewer();
-  const failedSources = useFailedSources();
+  const failedSources = useFailedSources(layer);
   let asked: AskedView | undefined = undefined;
   let hasFailed = false;
   // Until the camera has rested long enough
@@ -103,9 +103,8 @@ function useViewFollower(
     if (view === undefined || visible === undefined) {
       return undefined;
     }
-    const mayAskAgain = failedSources.mayAskAgain(former, view);
     let needed = neededGround(former, visible);
-    if (mayAskAgain) {
+    if (failedSources.mayAskAgain()) {
       needed ??= { area: former.area, isOnlyFiner: true };
     }
     if (needed === undefined) {
@@ -135,8 +134,17 @@ function useViewFollower(
     const { area, isInside } = next;
     // Nothing better comes for this view: not asked again until it changes
     let isOver = false;
+    const isSameArea = area === former.area;
+    function isOfLayer(): boolean {
+      return isSameArea && layer.value === former;
+    }
     await follow(area, {
       isInside,
+      onAnswer: ({ failed_sources }) => {
+        if (isOfLayer()) {
+          failedSources.answered(failed_sources);
+        }
+      },
       choose: (listed) => {
         let providers = listed;
         if (isInside) {
@@ -149,12 +157,15 @@ function useViewFollower(
         if (!stillCovers(viewer.current(), former, area)) {
           return false;
         }
-        isOver = isInside && !isBetter(surface, former.surface, area === former.area);
+        isOver = isInside && !isBetter(surface, former.surface, isSameArea);
         return !isOver;
       },
       onFailure: (isSilent) => {
         isOver = true;
         hasFailed = !isSilent;
+        if (isOfLayer()) {
+          failedSources.unanswered();
+        }
       },
     });
     if (asked === next && layer.value === former && !isOver) {
@@ -200,7 +211,7 @@ function useViewFollower(
     resume,
     restart: () => {
       hasFailed = false;
-      failedSources.allow(layer.value);
+      failedSources.allow();
       resume();
     },
   };

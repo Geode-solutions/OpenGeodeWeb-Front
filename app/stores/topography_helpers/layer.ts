@@ -1,7 +1,7 @@
 import type { ComputedRef, Ref, ShallowRef } from "vue";
 import { type LiveUpdate, keyOf, useRunningRequests } from "./running_requests.js";
 import { type TopographyViewer, renderViewers, useTopographyViewer } from "./viewer.js";
-import { groundToAsk, sameGroundToAsk } from "./surface_layer.js";
+import { groundToAsk, isSameProject, sameGroundToAsk } from "./surface_layer.js";
 import type { BasemapTopographyResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { MapBounds } from "@ogw_front/utils/visible_map_area";
@@ -87,6 +87,9 @@ function useTopographyLayers(
   async function update(): Promise<void> {
     const wantedBy = numbers.start();
     const whole = wanted();
+    if (whole === undefined || !isSameProject(whole, layer.value)) {
+      topographyDownload.unanswered.forget();
+    }
     if (whole === undefined) {
       // No georeferenced data any more
       const id = layer.value?.surface.id;
