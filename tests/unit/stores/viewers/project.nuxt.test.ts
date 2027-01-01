@@ -9,9 +9,9 @@ import {
 } from "@ogw_tests/unit/helpers/viewers";
 // Third party imports
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { mockAs, setupActivePinia } from "@ogw_tests/utils";
 import { resetProject } from "@ogw_front/composables/project_manager_helpers/reset";
 import { restoreProject } from "@ogw_front/composables/project_manager_helpers/restore";
-import { setupActivePinia } from "@ogw_tests/utils";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
@@ -109,6 +109,30 @@ describe("viewers of a project", () => {
     expect(viewersStore.contents).toStrictEqual({ viewer_1: [] });
     expect(viewersStore.links).toStrictEqual([]);
     expect(fakeViewerStore("treeview", "viewer_2").$dispose).toHaveBeenCalledWith();
+  });
+
+  // The mouse over a viewer still asks it what is under it: the data released, it would answer an error
+  test("resetting the project closes the viewers before their data are released", async () => {
+    mockViewer();
+    mockData();
+    const viewersStore = useViewersStore();
+    await viewersStore.resetViewers();
+    const viewerStore = useViewerStore();
+    viewerStore.ws_connect = vi.fn<() => Promise<void>>();
+    fakeViewerStore("basemap", "project").reset = vi.fn<() => void>();
+    const openAtRelease: string[][] = [];
+    async function call(): Promise<void> {
+      await Promise.resolve();
+      openAtRelease.push(viewersStore.viewers.map((viewer) => viewer.id));
+    }
+    viewerStore.client = mockAs<typeof viewerStore.client>({
+      getConnection: (): object => ({ getSession: (): object => ({ call }) }),
+    });
+
+    await resetProject();
+
+    expect(openAtRelease).toStrictEqual([[]]);
+    expect(viewersStore.viewers.map((viewer) => viewer.id)).toStrictEqual(["viewer_1"]);
   });
 
   test("a project without its viewers opens in viewer_1", async () => {

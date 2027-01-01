@@ -22,16 +22,19 @@ async function resetProject(): Promise<void> {
   const dataStore = useDataStore();
   const crsStore = useCrsStore();
   const appStore = useAppStore();
+  const viewersStore = useViewersStore();
 
   await viewerStore.ws_connect();
 
+  // First: a viewer still open would ask for the data released
+  await viewersStore.closeEveryViewer();
   await releaseViewerDatabase(viewerStore.client);
   // Before the new viewer opens: it would look at the map of the previous project
   ignorePendingChoice();
   crsStore.chosenArea = undefined;
   // Without its area, the basemap is rebuilt: its map already left the viewer, nothing is to discard
   resetOnlineData();
-  await useViewersStore().resetViewers();
+  await viewersStore.resetViewers();
 
   await dataStore.clear();
   crsStore.reset();
