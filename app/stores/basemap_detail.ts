@@ -1,11 +1,13 @@
 import { type DetailMap, useDetailMap } from "./basemap_helpers/detail_map.js";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { defineViewerStore } from "@ogw_internal/stores/viewers/viewer_scope";
+import { until } from "@vueuse/core";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useBasemapViewer } from "./basemap_helpers/viewer.js";
 import { useDetailLayers } from "./basemap_helpers/detail_layers.js";
 import { useDetailRefresh } from "./basemap_helpers/detail_refresh.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useTopographyStore } from "@ogw_front/stores/topography";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 // When the camera rests, the visible area of the basemap at the zoom of the screen
@@ -19,7 +21,11 @@ function setupBasemapDetailStore(
   const detail = useDetailMap(viewerId);
   const { detailId, attribution, downloading, newRefresh, forget, clear } = detail;
   const layers = useDetailLayers(viewerId, detail);
-  const { scheduleRefresh, onCameraChange } = useDetailRefresh(viewerId, detail, layers);
+  const { scheduleRefresh, onCameraChange, refreshNow } = useDetailRefresh(
+    viewerId,
+    detail,
+    layers,
+  );
 
   watch(() => hybridViewerStore.camera_options, onCameraChange, { deep: true });
   watch(
@@ -47,6 +53,18 @@ function setupBasemapDetailStore(
   watch(() => JSON.stringify(basemapStore.layersParams()), layers.syncLayers);
   // A detail dropped for a missing map, or built while the maps changed, is built again
   watch(() => basemapStore.maps.join(","), scheduleRefresh);
+
+  // A new ground waits for the sharp map of the view
+  useTopographyStore().coverGround({
+    prepare: async () => {
+      await until(() => basemapStore.downloading).toBe(false);
+      await refreshNow();
+    },
+    // With its base
+    drape: async () => {
+      await Promise.resolve();
+    },
+  });
 
   // A new project: the viewer and the back are already cleared, nothing is requested
   basemapStore.$onAction(({ name }) => {

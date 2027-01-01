@@ -118,6 +118,7 @@ export const useTopographyStore = defineStore("topography", () => {
     }),
     adding,
     isReady,
+    coverGround: layers.cover,
     setShown,
     setMaxSide,
     setOpacity,

@@ -1,24 +1,24 @@
 import type { Ref, ShallowRef } from "vue";
+import { type SurfaceRequest, useSurfaceRequests } from "./surface_requests.js";
 import { coalesced, ignoreError, restoreCameras } from "@ogw_front/stores/basemap_helpers/viewer";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { GroundCovers } from "./ground_covers.js";
 import type { Opacity } from "@geode/opengeodeweb-viewer/schema_types";
 import type { TopographyLayer } from "./types.js";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { useDataStore } from "@ogw_front/stores/data";
-import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
-import viewer_schemas from "@geode/opengeodeweb-viewer/opengeodeweb_viewer_typed_schemas.js";
-
-const { mesh, viewer } = viewer_schemas.opengeodeweb_viewer;
 
 type Surface = TopographyLayer["surface"];
 
 interface TopographyViewer {
-  // Draws the surface in every viewer, as the maps: it is never a data of the project
+  // Every viewer gets the surface, hidden, as the maps: it is never a data of the project
   draw: (surface: Surface) => Promise<void>;
-  // The surface just drawn is the layer: every viewer shows it, the ones opened meanwhile too
-  showDrawn: () => Promise<void>;
+  // The viewers opened since it was drawn get it too
+  serve: (surface: Surface) => Promise<unknown[]>;
+  // The surface drawn is the layer: it takes the place of the former one in one picture, with its maps
+  show: (drawn: TopographyLayer) => Promise<void>;
   // What the viewers show of the layer, which is not the eye while another surface is downloaded
   visible: Readonly<Ref<boolean>>;
   // Every viewer shows or hides the layer. Best effort: a failure is already reported
@@ -38,9 +38,10 @@ async function renderViewers(): Promise<void> {
 function useTopographyViewer(
   layer: ShallowRef<TopographyLayer | undefined>,
   opacity: Ref<Opacity>,
+  covers: Pick<GroundCovers, "drape">,
 ): TopographyViewer {
   const dataStore = useDataStore();
-  const viewerStore = useViewerStore();
+  const requests = useSurfaceRequests(opacity);
   const viewersStore = useViewersStore();
   const visible = ref(false);
   // The viewers asked to draw each surface, once each: false for the ones that refused it
@@ -68,10 +69,7 @@ function useTopographyViewer(
         .map(async (viewerId) => {
           asked.set(viewerId, true);
           try {
-            await viewerStore.request({
-              schema: viewer.add_to_viewer,
-              params: { viewer_id: viewerId, id: surface.id },
-            });
+            await requests.addHidden(viewerId, surface.id);
           } catch (error) {
             asked.set(viewerId, false);
             // A viewer closed meanwhile does not count
@@ -93,11 +91,8 @@ function useTopographyViewer(
     await restoreCameras();
   }
 
-  // Each viewer that has the layer, on its own, then every viewer is rendered
-  async function send(
-    request: (viewerId: ViewerId, dataId: DataId) => Promise<unknown>,
-  ): Promise<void> {
-    const surface = layer.value?.surface;
+  // Each viewer that has the surface, on its own
+  async function send(surface: Surface | undefined, request: SurfaceRequest): Promise<void> {
     if (surface === undefined) {
       return;
     }
@@ -107,22 +102,17 @@ function useTopographyViewer(
         await request(viewerId, surface.id).catch(ignoreError);
       }),
     );
-    await renderViewers();
   }
 
   const syncVisibility = coalesced(async () => {
-    await send(async (viewer_id, id) => {
-      const params = { viewer_id, id, visibility: visible.value };
-      await viewerStore.request({ schema: mesh.visibility, params });
-    });
+    await send(layer.value?.surface, visible.value ? requests.show : requests.hide);
+    await renderViewers();
   });
 
   // A slider dragged sends its last value, not each of them
   const syncOpacity = coalesced(async () => {
-    await send(async (viewer_id, id) => {
-      const params = { viewer_id, id, opacity: opacity.value };
-      await viewerStore.request({ schema: mesh.polygons.opacity, params });
-    });
+    await send(layer.value?.surface, requests.sendOpacity);
+    await renderViewers();
   });
 
   async function setVisible(value: boolean): Promise<void> {
@@ -135,14 +125,23 @@ function useTopographyViewer(
     const surface = layer.value?.surface;
     if (surface !== undefined) {
       await serve(surface);
-      await syncVisibility();
       await syncOpacity();
+      await syncVisibility();
     }
   }
 
-  async function showDrawn(): Promise<void> {
+  async function show(drawn: TopographyLayer): Promise<void> {
+    const former = layer.value?.surface;
+    layer.value = drawn;
     visible.value = true;
-    await serveOpened();
+    // All sent before any answer: no picture is rendered in between
+    await Promise.all([
+      covers.drape(),
+      send(drawn.surface, requests.sendOpacity),
+      send(drawn.surface, requests.show),
+      send(former, requests.hide),
+    ]);
+    await renderViewers();
   }
 
   async function leaveViewer(dataId: DataId): Promise<void> {
@@ -151,7 +150,7 @@ function useTopographyViewer(
 
   watch(() => viewersStore.viewerIdList, serveOpened);
 
-  return { draw, showDrawn, visible, setVisible, syncOpacity, leaveViewer };
+  return { draw, serve, show, visible, setVisible, syncOpacity, leaveViewer };
 }
 
 export type { TopographyViewer };

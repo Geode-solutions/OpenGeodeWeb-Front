@@ -4,6 +4,7 @@ import {
   needsSharperMap,
   screenPixelGroundSize,
   stillSharp,
+  suitsToo,
   visibleGroundArea,
   visibleMapArea,
   withMargin,
@@ -104,5 +105,16 @@ describe("visible map area", () => {
     expect(stillSharp(detail, inside, 2)).toBe(false);
     // Panned out of the detail
     expect(stillSharp(detail, { ...inside, x_max: 1100 }, 1)).toBe(false);
+  });
+
+  test("a map asked for a view suits another one inside it, within a step", () => {
+    const asked = { area: { x_min: 0, y_min: 0, x_max: 1000, y_max: 1000 }, wanted: 1 };
+    const inside = { x_min: 100, y_min: 100, x_max: 900, y_max: 900 };
+
+    expect(suitsToo(asked, { area: inside, wanted: 0.8 })).toBe(true);
+    // Much closer, much smaller, or partly out of it
+    expect(suitsToo(asked, { area: inside, wanted: 0.5 })).toBe(false);
+    expect(suitsToo(asked, { area: { ...inside, x_max: 500, y_max: 500 }, wanted: 1 })).toBe(false);
+    expect(suitsToo(asked, { area: { ...inside, x_max: 1100 }, wanted: 1 })).toBe(false);
   });
 });

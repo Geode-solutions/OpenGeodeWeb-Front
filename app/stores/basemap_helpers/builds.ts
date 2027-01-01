@@ -176,4 +176,5 @@ function useBasemapBuilds(
 }
 
 export type { BasemapGrid } from "./shown_basemap.js";
+export type { BasemapBuilds };
 export { useBasemapBuilds };

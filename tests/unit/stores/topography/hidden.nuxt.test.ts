@@ -150,7 +150,7 @@ describe("drawing of the topography", () => {
     expect(topographyStore.loading).toBe(false);
   });
 
-  test("the viewers are drawn again when it is abandoned meanwhile", async () => {
+  test("it is hidden in the viewers until it is shown: abandoned meanwhile, it was never seen", async () => {
     const mocks = createTopographyMocks();
     await setupTopography(mocks);
     const drawn = Promise.withResolvers<unknown>();
@@ -166,12 +166,19 @@ describe("drawing of the topography", () => {
       );
     }, WAIT);
     await topographyStore.setShown(false);
-    const render = vi.spyOn(useHybridViewerStore(VIEWER), "remoteRender").mockClear();
     drawn.resolve({});
     await shown;
 
     expect(mocks.deleteRequest).toHaveBeenCalledExactlyOnceWith({ id: "surface-1" });
-    expect(render).toHaveBeenCalledWith();
+    expect(mocks.viewerRequest).toHaveBeenCalledWith("visibility", {
+      viewer_id: VIEWER,
+      id: "surface-1",
+      visibility: false,
+    });
+    expect(mocks.viewerRequest).not.toHaveBeenCalledWith(
+      "visibility",
+      expect.objectContaining({ visibility: true }),
+    );
   });
 
   test("the viewers are drawn again once it goes with the last georeferenced data", async () => {

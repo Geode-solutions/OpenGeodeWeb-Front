@@ -1,11 +1,12 @@
 import type { Ref, ShallowRef } from "vue";
 import type { TopographyLayer, TopographyProvider } from "./types.js";
-import { type TopographyViewer, renderViewers } from "./viewer.js";
 import type { BasemapTopographyResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { BuildNumbers } from "@ogw_front/stores/basemap_helpers/build_numbers";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
+import type { GroundCovers } from "./ground_covers.js";
 import type { RunningRequest } from "./running_requests.js";
 import type { TopographyDownload } from "./download.js";
+import type { TopographyViewer } from "./viewer.js";
 import { layerOf } from "./surface_layer.js";
 import { reportError } from "@ogw_internal/utils/error_feedback";
 import { toErrorResponse } from "@ogw_shared/utils/error_response";
@@ -17,6 +18,7 @@ interface LayerRequestContext {
   eye: Ref<boolean>;
   numbers: BuildNumbers;
   viewer: TopographyViewer;
+  covers: Pick<GroundCovers, "prepare">;
   // From then on, the same request is asked again
   release: (request: RunningRequest) => void;
   discardLayer: (id: DataId | undefined) => Promise<void>;
@@ -59,11 +61,11 @@ async function readLayer(
   }
 }
 
-// The surface downloaded becomes the layer, unless it is no longer wanted once it is drawn
+// The surface downloaded becomes the layer once its maps are ready, unless it is no longer wanted by then
 function useReplaceLayer(
   context: LayerRequestContext,
 ): (request: RunningRequest, surface: BasemapTopographyResponse) => Promise<void> {
-  const { layer, numbers, viewer, release, discardLayer, topographyDownload } = context;
+  const { layer, numbers, viewer, covers, release, discardLayer, topographyDownload } = context;
   return async (request, surface) => {
     const drawn = await readLayer(context, request, surface);
     try {
@@ -73,21 +75,21 @@ function useReplaceLayer(
       await numbers.discard(request.wantedBy, surface.id, true);
       throw error;
     }
+    // The former surface stays meanwhile, and the same request is this one
+    await covers.prepare(drawn);
+    await viewer.serve(surface);
     // Released first: what follows takes time, and the surface may be added meanwhile
     release(request);
     if (!isWanted(context, request, surface)) {
       await numbers.discard(request.wantedBy, surface.id, true);
-      await renderViewers();
       return;
     }
     const previousId = layer.value?.surface.id;
-    layer.value = drawn;
-    await viewer.showDrawn();
-    await discardLayer(previousId);
+    await viewer.show(drawn);
     if (request.live === undefined) {
       topographyDownload.tellMissing(surface.missing);
     }
-    await renderViewers();
+    await discardLayer(previousId);
   };
 }
 

@@ -1,4 +1,5 @@
 import type { ComputedRef, Ref, ShallowRef } from "vue";
+import { type GroundCovers, useGroundCovers } from "./ground_covers.js";
 import { type LiveUpdate, keyOf, useRunningRequests } from "./running_requests.js";
 import { type TopographyViewer, renderViewers, useTopographyViewer } from "./viewer.js";
 import { groundToAsk, isSameProject, sameGroundToAsk } from "./surface_layer.js";
@@ -16,6 +17,8 @@ interface TopographyLayers extends Pick<
   TopographyViewer,
   "leaveViewer" | "syncOpacity" | "visible"
 > {
+  // A new surface waits for what covers it
+  cover: GroundCovers["cover"];
   // The surface the viewer has, hidden or not
   layer: ShallowRef<TopographyLayer | undefined>;
   loading: ComputedRef<boolean>;
@@ -43,7 +46,8 @@ function useTopographyLayers(
   const { discardMap } = useBasemapViewer();
   const layer = shallowRef<TopographyLayer | undefined>(undefined);
   const addingId = ref<DataId | undefined>(undefined);
-  const viewer = useTopographyViewer(layer, opacity);
+  const covers = useGroundCovers();
+  const viewer = useTopographyViewer(layer, opacity, covers);
   const requests = useRunningRequests();
   const loading = computed(() => eye.value && requests.downloading.value);
 
@@ -79,6 +83,7 @@ function useTopographyLayers(
     eye,
     numbers,
     viewer,
+    covers,
     release: requests.release,
     discardLayer,
     topographyDownload,
@@ -133,6 +138,7 @@ function useTopographyLayers(
   }
 
   return {
+    cover: covers.cover,
     layer,
     visible: viewer.visible,
     loading,

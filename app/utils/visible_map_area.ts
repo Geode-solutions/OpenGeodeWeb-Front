@@ -29,6 +29,12 @@ interface MapGrid {
   columns: Count;
 }
 
+// What the screen shows of a map, and the ground size of one of its pixels
+interface ViewedMap {
+  area: MapBounds;
+  wanted: GroundResolution;
+}
+
 type ViewCamera = Pick<
   CameraOptions,
   "position" | "focal_point" | "view_up" | "view_angle" | "distance"
@@ -197,7 +203,16 @@ function stillSharp(detail: MapGrid, visible: MapBounds, wanted: GroundResolutio
   );
 }
 
-export type { GroundHeights, GroundResolution, MapBounds, MapGrid, ViewCamera };
+// Whether a map asked for a view is the one another view would ask, within a step of resolution
+function suitsToo(asked: ViewedMap, { area, wanted }: ViewedMap): boolean {
+  return (
+    covers(asked.area, area) &&
+    !isClearlySmaller(area, asked.area) &&
+    asked.wanted <= wanted * DETAIL_RATIO
+  );
+}
+
+export type { GroundHeights, GroundResolution, MapBounds, MapGrid, ViewCamera, ViewedMap };
 export {
   commonArea,
   covers,
@@ -206,6 +221,7 @@ export {
   needsSharperMap,
   screenPixelGroundSize,
   stillSharp,
+  suitsToo,
   visibleGroundArea,
   visibleMapArea,
   withMargin,
