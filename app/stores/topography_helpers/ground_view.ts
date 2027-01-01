@@ -8,7 +8,6 @@ import {
 import { viewCamera, viewportSize } from "@ogw_front/stores/basemap_helpers/viewport";
 import type { TopographyLayer } from "./types.js";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
-import { isCameraOptions } from "@ogw_internal/stores/hybrid_viewer/camera";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 
 // What a viewer looks at: the same for two views that show the same ground
@@ -16,11 +15,12 @@ type ViewKey = string;
 
 // Undefined until the viewer has a camera
 function viewKey(viewerId: ViewerId): ViewKey | undefined {
-  const { camera_options, zScale } = useHybridViewerStore(viewerId);
-  if (!isCameraOptions(camera_options)) {
+  const camera = viewCamera(viewerId);
+  if (camera === undefined) {
     return undefined;
   }
-  const { position, focal_point, view_up, view_angle } = camera_options;
+  const { zScale } = useHybridViewerStore(viewerId);
+  const { position, focal_point, view_up, view_angle } = camera;
   return JSON.stringify([position, focal_point, view_up, view_angle, zScale]);
 }
 
@@ -30,12 +30,13 @@ function visibleGround(
   { heights, project }: TopographyLayer,
 ): MapBounds | undefined {
   const size = viewportSize(viewerId);
-  if (heights === undefined || size === undefined || viewKey(viewerId) === undefined) {
+  const camera = viewCamera(viewerId);
+  if (heights === undefined || size === undefined || camera === undefined) {
     return undefined;
   }
   const { zScale } = useHybridViewerStore(viewerId);
   return visibleGroundArea(
-    viewCamera(viewerId),
+    camera,
     size[0] / size[1],
     { lowest: heights.lowest * zScale, highest: heights.highest * zScale },
     project.bounds,

@@ -51,6 +51,9 @@ function useDetailView(viewerId: ViewerId): DetailView {
   // What the screen shows of the base, and the ground size of one of its pixels
   function currentView(grid: BasemapGrid, size: ViewportSize): CurrentView {
     const camera = viewCamera(viewerId);
+    if (camera === undefined) {
+      return { visibleArea: undefined, wanted: 0, sharperNeeded: false };
+    }
     const planeZ = grid.z * hybridViewerStore.zScale;
     const aspect = (size[0] ?? 1) / (size[1] ?? 1);
     const visibleArea = visibleMapArea(camera, aspect, planeZ, grid.bounds);
