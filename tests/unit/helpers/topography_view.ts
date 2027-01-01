@@ -18,6 +18,7 @@ import {
 import type { MapBounds } from "@ogw_front/utils/visible_map_area";
 import { mockAs } from "@ogw_tests/utils";
 import { setupTopography } from "@ogw_tests/unit/helpers/topography_store";
+import { useDataStore } from "@ogw_front/stores/data";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useOnlineView } from "@ogw_front/composables/online_view";
 import { useTopographyStore } from "@ogw_front/stores/topography";
@@ -25,6 +26,7 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 const REST = 1000;
+const MAX_SURFACES_PER_VIEW = 3;
 const SCREEN_WIDTH = 1000;
 const SCREEN_HEIGHT = 800;
 const SQUARE_ANGLE = 90;
@@ -71,11 +73,21 @@ function look(
   });
 }
 
+// Each surface drawn reads the database, which the fake clock does not drive: a read asked after it ends after it.
+// The next surface of the same view may then be drawn
+async function surfacesDrawn(surfaces: number = MAX_SURFACES_PER_VIEW): Promise<void> {
+  await flushPromises();
+  if (surfaces > 0) {
+    await useDataStore().allItems();
+    await surfacesDrawn(surfaces - 1);
+  }
+}
+
 // The camera stays still for a while, and what it asked is answered
 async function wait(milliseconds: number = REST): Promise<void> {
-  await flushPromises();
+  await surfacesDrawn();
   await vi.advanceTimersByTimeAsync(milliseconds);
-  await flushPromises();
+  await surfacesDrawn();
 }
 
 async function moveTo(view: View, viewerId: string = VIEWER): Promise<void> {
