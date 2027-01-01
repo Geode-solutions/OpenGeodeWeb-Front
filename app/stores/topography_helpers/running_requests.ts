@@ -1,12 +1,15 @@
 import type { ComputedRef, Ref } from "vue";
-import type { TopographyKey, TopographyRequest } from "./types.js";
+import type { TopographyKey, TopographyProvider, TopographyRequest } from "./types.js";
 import type { BasemapBuildNumber } from "@ogw_front/stores/basemap_helpers/build_numbers";
+import type { BasemapTopographyResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { MapBounds } from "@ogw_front/utils/visible_map_area";
 
 // A request that follows the view, and not a click: what is shown stays in any case
 interface LiveUpdate {
+  // Among the ones of the area, in the order to ask them. Without any, nothing is downloaded
+  choose: (listed: readonly TopographyProvider[]) => readonly TopographyProvider[];
   // Asked when the surface comes: the view, or the layer, may have changed since
-  isUseful: () => boolean;
+  isUseful: (surface: BasemapTopographyResponse) => boolean;
   onFailure: () => void;
 }
 

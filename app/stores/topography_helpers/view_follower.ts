@@ -1,3 +1,4 @@
+import { type CloserSurface, useCloserSurfaces } from "./closer_surface.js";
 import { type MapBounds, covers } from "@ogw_front/utils/visible_map_area";
 import { type ViewKey, neededGround, shownKey, visibleGround } from "./ground_view.js";
 import type { ComputedRef } from "vue";
@@ -25,6 +26,8 @@ interface AskedView {
 
 interface NextView extends AskedView {
   area: MapBounds | undefined;
+  // The layer covers the view
+  isInside: boolean;
 }
 
 type CurrentViewer = () => ViewerId | undefined;
@@ -42,11 +45,6 @@ interface ViewFollower {
   resume: () => void;
   // The same after a failure, or in another project
   restart: () => void;
-}
-
-// Whether its provider has no finer heights there. Another one may have some out of it
-function isFinest({ surface }: TopographyLayer): boolean {
-  return surface.spacing <= surface.finest_spacing;
 }
 
 // The viewer whose camera moved last, else the first one
@@ -83,6 +81,7 @@ function useViewFollower(
   shown: ComputedRef<boolean>,
 ): ViewFollower {
   const viewer = useFollowedViewer();
+  const closerSurfaces = useCloserSurfaces();
   let asked: AskedView | undefined = undefined;
   let hasFailed = false;
   // Until the camera has rested long enough
@@ -106,11 +105,11 @@ function useViewFollower(
     }
     const requests = requestsOf(view);
     const isAlreadyAsked = requests > 0 && former === asked?.from;
-    const isFinestShown = needed.isOnlyFiner && isFinest(former);
-    if (isAlreadyAsked || isFinestShown || requests >= MAX_REQUESTS_PER_VIEW) {
+    if (isAlreadyAsked || requests >= MAX_REQUESTS_PER_VIEW) {
       return undefined;
     }
-    return { area: needed.area, view, from: former, requests: requests + 1 };
+    const { area, isOnlyFiner: isInside } = needed;
+    return { area, isInside, view, from: former, requests: requests + 1 };
   }
 
   async function followView(): Promise<void> {
@@ -125,13 +124,28 @@ function useViewFollower(
       return;
     }
     asked = next;
+    let closer: CloserSurface | undefined = undefined;
+    if (next.isInside) {
+      closer = closerSurfaces.closerOver(former, next.area ?? former.project.bounds);
+    }
+    function onFailure(): void {
+      hasFailed = true;
+    }
     await follow(next.area, {
-      isUseful: () => stillCovers(viewer.current(), former, next.area),
-      onFailure: () => {
-        hasFailed = true;
+      choose: (listed) => {
+        if (closer !== undefined) {
+          return closer.choose(listed);
+        }
+        if (listed.length === 0) {
+          onFailure();
+        }
+        return listed;
       },
+      isUseful: (surface) =>
+        stillCovers(viewer.current(), former, next.area) && closer?.isBetter(surface) !== false,
+      onFailure,
     });
-    if (asked === next && layer.value === former) {
+    if (asked === next && layer.value === former && closer?.isOver() !== true) {
       // Dropped, as the camera had left the view: it may come back to it
       asked = { ...next, from: undefined };
     }
@@ -155,6 +169,7 @@ function useViewFollower(
 
   function resume(): void {
     asked = undefined;
+    closerSurfaces.forget();
     void followView();
   }
 

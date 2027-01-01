@@ -2,6 +2,7 @@ import type { ComputedRef, Ref, ShallowRef } from "vue";
 import { type LiveUpdate, keyOf, useRunningRequests } from "./running_requests.js";
 import { type TopographyViewer, renderViewers, useTopographyViewer } from "./viewer.js";
 import { groundToAsk, sameGroundToAsk } from "./surface_layer.js";
+import type { BasemapTopographyResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { MapBounds } from "@ogw_front/utils/visible_map_area";
 import type { TopographyDownload } from "./download.js";
@@ -111,8 +112,8 @@ function useTopographyLayers(
       return;
     }
     // A surface being added is the one shown at the click: nothing replaces it meanwhile
-    function isUseful(): boolean {
-      return addingId.value === undefined && live.isUseful();
+    function isUseful(surface: BasemapTopographyResponse): boolean {
+      return addingId.value === undefined && live.isUseful(surface);
     }
     const wantedBy = numbers.start();
     const ground = groundToAsk(whole, area);

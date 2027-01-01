@@ -25,8 +25,12 @@ interface LayerRequestContext {
 type HandleRequest = (request: RunningRequest) => Promise<void>;
 
 // A surface that follows the view may also have become useless
-function isWanted({ numbers }: LayerRequestContext, { wantedBy, live }: RunningRequest): boolean {
-  return numbers.isLatest(wantedBy) && live?.isUseful() !== false;
+function isWanted(
+  { numbers }: LayerRequestContext,
+  { wantedBy, live }: RunningRequest,
+  surface: BasemapTopographyResponse,
+): boolean {
+  return numbers.isLatest(wantedBy) && live?.isUseful(surface) !== false;
 }
 
 async function readLayer(
@@ -60,7 +64,7 @@ function useReplaceLayer(
     }
     // Released first: what follows takes time, and the surface may be added meanwhile
     release(request);
-    if (!isWanted(context, request)) {
+    if (!isWanted(context, request, surface)) {
       await numbers.discard(request.wantedBy, surface.id, true);
       await renderViewers();
       return;
@@ -92,12 +96,12 @@ function useLayerRequest(context: LayerRequestContext): HandleRequest {
 
   async function run(request: RunningRequest): Promise<void> {
     const { asked } = request;
-    const providers = await listProviders(asked);
+    const listed = await listProviders(asked);
     if (!numbers.isLatest(request.wantedBy)) {
       return;
     }
+    const providers = request.live?.choose(listed) ?? listed;
     if (providers.length === 0 && request.live !== undefined) {
-      request.live.onFailure();
       return;
     }
     if (providers.length === 0) {
@@ -107,7 +111,7 @@ function useLayerRequest(context: LayerRequestContext): HandleRequest {
     }
     request.downloading = true;
     const surface = await download(asked, providers);
-    if (isWanted(context, request)) {
+    if (isWanted(context, request, surface)) {
       await replaceLayer(request, surface);
       return;
     }
