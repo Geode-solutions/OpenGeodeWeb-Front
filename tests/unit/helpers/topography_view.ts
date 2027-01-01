@@ -42,6 +42,8 @@ const NEAR = 200;
 // What a near view asks, with its margin
 const NEAR_AREA = { x_min: 125, y_min: 700, x_max: 875, y_max: 1300 };
 
+const FINER_THAN_ANY_VIEW = 0.001;
+
 // What each viewer shown runs
 const interfaces: ReturnType<typeof effectScope>[] = [];
 // The width and the height of each of them
@@ -52,6 +54,8 @@ interface Relief {
   lowest: number;
   highest: number;
   missing: number;
+  // The finest heights of its provider there
+  finest: number;
 }
 
 interface View {
@@ -104,7 +108,12 @@ async function moveTo(view: View, viewerId: string = VIEWER): Promise<void> {
 function surfaceOver(
   id: string,
   { bounds, margin, max_side }: Record<string, unknown>,
-  { lowest = GROUND, highest = GROUND, missing = 0 }: Partial<Relief> = {},
+  {
+    lowest = GROUND,
+    highest = GROUND,
+    missing = 0,
+    finest = FINER_THAN_ANY_VIEW,
+  }: Partial<Relief> = {},
 ): Record<string, unknown> {
   const area = [SURFACE_BOUNDS, mockAs<MapBounds>(bounds)][Number(margin === false)];
   const { x_min, y_min, x_max, y_max } = area ?? SURFACE_BOUNDS;
@@ -116,8 +125,7 @@ function surfaceOver(
       [x_max, y_max, highest],
     ]),
     spacing: Math.max(x_max - x_min, y_max - y_min) / mockAs<number>(max_side),
-    // Finer than any view asks
-    finest_spacing: 0.001,
+    finest_spacing: finest,
   };
 }
 

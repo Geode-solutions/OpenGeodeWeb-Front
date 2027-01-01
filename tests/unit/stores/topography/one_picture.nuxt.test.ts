@@ -12,7 +12,11 @@ import {
   showViewer,
   wait,
 } from "@ogw_tests/unit/helpers/topography_view";
-import { type Pictures, recordPictures } from "@ogw_tests/unit/helpers/topography_pictures";
+import {
+  type Pictures,
+  noPictures,
+  recordPictures,
+} from "@ogw_tests/unit/helpers/topography_pictures";
 import {
   type TopographyMocks,
   VIEWER,
@@ -46,7 +50,7 @@ async function setup(mocks: TopographyMocks): Promise<Pictures> {
 
 describe("a ground is only seen with its map", () => {
   let mocks = createTopographyMocks();
-  let pictures: Pictures = { all: [], last: () => undefined };
+  let pictures: Pictures = noPictures();
 
   function wasSeen(id: string): boolean {
     return pictures.all.some(({ grounds }) => grounds.includes(id));
@@ -168,7 +172,7 @@ describe("a ground is only seen with its map", () => {
 
 describe("a ground that waits for its map is no longer wanted", () => {
   let mocks = createTopographyMocks();
-  let pictures: Pictures = { all: [], last: () => undefined };
+  let pictures: Pictures = noPictures();
 
   beforeEach(async () => {
     mocks = createTopographyMocks();

@@ -15,26 +15,38 @@ interface Pictures {
   all: Picture[];
   // What the last one shows
   last: () => Picture | undefined;
+  // The viewer does not answer this request until the function returned is called
+  hold: (name: string) => () => void;
 }
 
 const GROUND_NAME = "surface-";
 
+// Before a test records its own
+function noPictures(): Pictures {
+  return { all: [], last: () => undefined, hold: () => () => undefined };
+}
+
 // Keeps what the viewer would show at each render: like the real one, an object added is visible, and the maps are
-// Draped on what they are told when it renders
+// Draped on what they are told when it renders, each base on its own list
 function recordPictures({ viewerRequest }: TopographyMocks): Pictures {
   const visible = new Map<string, boolean>();
   const all: Picture[] = [];
-  let draped: string[] = [];
+  const drapedBy = new Map<string, string[]>();
+  const held = new Map<string, Promise<unknown>>();
   viewerRequest.mockImplementation(async (name, params) => {
     const id = String(params.id);
+    await held.get(name);
     if (name === "add_to_viewer") {
       visible.set(id, true);
     } else if (name === "visibility") {
       visible.set(id, params.visibility === true);
     } else if (name === "deregister") {
       visible.delete(id);
-    } else if (name === "basemap_drape") {
-      draped = mockAs<string[]>(params.data_ids);
+      drapedBy.delete(id);
+    } else if (name === "apply_basemap" && params.detail_of === undefined) {
+      drapedBy.set(id, []);
+    } else if (name === "basemap_drape" && drapedBy.has(id)) {
+      drapedBy.set(id, mockAs<string[]>(params.data_ids));
     }
     await Promise.resolve();
     return {};
@@ -43,7 +55,8 @@ function recordPictures({ viewerRequest }: TopographyMocks): Pictures {
     const grounds = [...visible.keys()].filter(
       (id) => id.startsWith(GROUND_NAME) && visible.get(id) === true,
     );
-    all.push({ grounds, bare: grounds.filter((id) => !draped.includes(id)) });
+    const draped = new Set([...drapedBy.values()].flat());
+    all.push({ grounds, bare: grounds.filter((id) => !draped.has(id)) });
     await Promise.resolve();
   }
   const hybridViewerStore = useHybridViewerStore(VIEWER);
@@ -51,8 +64,15 @@ function recordPictures({ viewerRequest }: TopographyMocks): Pictures {
   // The camera sent again is a picture too
   hybridViewerStore.syncRemoteCameraAsync =
     mockAs<typeof hybridViewerStore.syncRemoteCameraAsync>(render);
-  return { all, last: () => all.at(-1) };
+  function hold(name: string): () => void {
+    const { promise, resolve } = Promise.withResolvers<unknown>();
+    held.set(name, promise);
+    return () => {
+      resolve({});
+    };
+  }
+  return { all, last: () => all.at(-1), hold };
 }
 
 export type { Picture, Pictures };
-export { recordPictures };
+export { noPictures, recordPictures };

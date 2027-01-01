@@ -1,10 +1,14 @@
 import type { TopographyLayer } from "./types.js";
 import pTimeout from "p-timeout";
 
+type IsAwaited = () => boolean;
+
 // What is draped on the ground, such as the maps: a new ground is seen with it, never before
 interface GroundCover {
-  // Ready for this ground, which no viewer shows yet
-  prepare: (ground: TopographyLayer) => Promise<void>;
+  // Ready for this ground, which no viewer shows yet. It may be dropped, or shown without waiting any longer, meanwhile
+  prepare: (ground: TopographyLayer, isAwaited: IsAwaited) => Promise<void>;
+  // The ground prepared is not shown in the end
+  drop: () => void;
   // Asks the viewer at once to drape it on the ground that is now the layer, without any render
   drape: () => Promise<void>;
 }
@@ -28,21 +32,28 @@ function useGroundCovers(): GroundCovers {
     });
   }
 
-  async function prepareAll(ground: TopographyLayer): Promise<void> {
+  async function prepareAll(ground: TopographyLayer, isAwaited: IsAwaited): Promise<void> {
     await Promise.all(
       [...covers].map(async ({ prepare }) => {
-        await prepare(ground);
+        await prepare(ground, isAwaited);
       }),
     );
   }
 
   return {
     cover,
-    prepare: async (ground) => {
-      await pTimeout(prepareAll(ground), {
-        milliseconds: LONGEST_WAIT_MILLISECONDS,
-        fallback: () => undefined,
-      });
+    prepare: async (ground, isWanted) => {
+      let isWaiting = true;
+      await pTimeout(
+        prepareAll(ground, () => isWaiting && isWanted()),
+        { milliseconds: LONGEST_WAIT_MILLISECONDS, fallback: () => undefined },
+      );
+      isWaiting = false;
+    },
+    drop: () => {
+      for (const { drop } of covers) {
+        drop();
+      }
     },
     drape: async () => {
       await Promise.all(
@@ -54,5 +65,5 @@ function useGroundCovers(): GroundCovers {
   };
 }
 
-export type { GroundCover, GroundCovers };
+export type { GroundCover, GroundCovers, IsAwaited };
 export { useGroundCovers };

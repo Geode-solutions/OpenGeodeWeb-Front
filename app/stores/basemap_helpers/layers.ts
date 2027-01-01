@@ -12,6 +12,11 @@ import { useFeedbackStore } from "@ogw_front/stores/feedback";
 // The layers sent to the viewer with a map, serialized to tell whether they changed since
 type SentLayers = string;
 
+interface Draped {
+  basemapId: BasemapId;
+  dataIds: DataId[];
+}
+
 interface BasemapLayers {
   // The last chosen maps: shown again when the basemap is shown again
   shown: Ref<MapStyle[]>;
@@ -24,8 +29,8 @@ interface BasemapLayers {
   crop: Ref<Record<MapStyle, boolean>>;
   // The maps downloaded in the current basemap: the others need a build
   built: Ref<MapStyle[]>;
-  // The data the viewer drapes the basemap on
-  draped: Ref<DataId[]>;
+  // The last list of data sent to drape a basemap on, and the basemap it was sent for
+  draped: Ref<Draped | undefined>;
   layersParams: () => Layer[];
   applyLayers: (id: BasemapId) => Promise<void>;
   // Returns the layers sent: the states changed meanwhile are sent again
@@ -61,7 +66,7 @@ function useBasemapLayers(georeferencedIds: () => DataId[]): BasemapLayers {
   const opacities = ref<Record<MapStyle, Opacity>>(everyMap(1));
   const crop = ref<Record<MapStyle, boolean>>(everyMap(false));
   const built = ref<MapStyle[]>([]);
-  const draped = ref<DataId[]>([]);
+  const draped = ref<Draped | undefined>(undefined);
 
   function layersParams(): Layer[] {
     return built.value.map((map) => ({
@@ -85,7 +90,7 @@ function useBasemapLayers(georeferencedIds: () => DataId[]): BasemapLayers {
     const dataIds = georeferencedIds();
     if (detailOf === undefined) {
       warnMissingGeology(maps.value, response);
-      draped.value = dataIds;
+      draped.value = { basemapId: response.id, dataIds };
     }
     await showMap({ response, name, layers, dataIds }, detailOf);
     if (detailOf === undefined && dataIds.length === 0) {

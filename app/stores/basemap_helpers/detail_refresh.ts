@@ -1,6 +1,7 @@
 import { covers, stillSharp, suitsToo } from "@ogw_front/utils/visible_map_area";
 import type { DetailLayers } from "./detail_layers.js";
 import type { DetailMap } from "./detail_map.js";
+import type { IsAwaited } from "@ogw_front/stores/topography_helpers/ground_covers";
 import type { TopographyLayer } from "@ogw_front/stores/topography_helpers/types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
@@ -17,7 +18,12 @@ interface DetailRefresh {
   // The base alone is shown until the next detail
   onCameraChange: () => void;
   // At once for a ground not shown yet, until the detail of the view is there
-  prepare: (ground: TopographyLayer) => Promise<void>;
+  prepare: (ground: TopographyLayer, isAwaited: IsAwaited) => Promise<void>;
+}
+
+interface ComingGround {
+  ground: TopographyLayer;
+  isAwaited: IsAwaited;
 }
 
 const REST_DELAY_MILLISECONDS = 250;
@@ -32,16 +38,24 @@ function useDetailRefresh(
   const hybridViewerStore = useHybridViewerStore(viewerId);
   const { viewportSize, currentView } = useDetailView(viewerId);
   const build = useBuildDetail(viewerId, detail, layers);
-  const { shown, clear } = detail;
+  const { shown, clear, newRefresh } = detail;
   const topographyStore = useTopographyStore();
   // The ground that waits for its detail: a refresh meanwhile is for it too
-  let coming: TopographyLayer | undefined = undefined;
+  let coming: ComingGround | undefined = undefined;
+  const scope = getCurrentScope();
 
   function seenGround(): TopographyLayer | undefined {
-    return coming ?? topographyStore.shownGround;
+    if (coming?.isAwaited() === true) {
+      return coming.ground;
+    }
+    return topographyStore.shownGround;
   }
 
   async function refresh(): Promise<void> {
+    if (scope?.active === false) {
+      // The viewer was closed meanwhile: its stores must not be created again
+      return;
+    }
     const { grid, basemapId } = basemapStore;
     const size = viewportSize();
     const resting = !hybridViewerStore.is_moving && basemapStore.maps.length > 0;
@@ -57,6 +71,8 @@ function useDetailRefresh(
     const view = { area: visibleArea, wanted };
     const isSame = shown.asked !== undefined && suitsToo(shown.asked, view);
     if (isSame || (shown.grid !== undefined && stillSharp(shown.grid, visibleArea, wanted))) {
+      // What is still downloaded was for another view
+      newRefresh();
       return;
     }
     await build({ grid, view, size });
@@ -73,12 +89,9 @@ function useDetailRefresh(
     }
   }
 
-  async function prepare(ground: TopographyLayer): Promise<void> {
-    coming = ground;
+  async function prepare(ground: TopographyLayer, isAwaited: IsAwaited): Promise<void> {
+    coming = { ground, isAwaited };
     await refreshQuietly();
-    if (coming === ground) {
-      coming = undefined;
-    }
   }
 
   const debouncedRefresh = useDebounceFn(() => {

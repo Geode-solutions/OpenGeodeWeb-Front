@@ -18,7 +18,7 @@ interface LayerRequestContext {
   eye: Ref<boolean>;
   numbers: BuildNumbers;
   viewer: TopographyViewer;
-  covers: Pick<GroundCovers, "prepare">;
+  covers: Pick<GroundCovers, "drop" | "prepare">;
   // From then on, the same request is asked again
   release: (request: RunningRequest) => void;
   discardLayer: (id: DataId | undefined) => Promise<void>;
@@ -76,11 +76,12 @@ function useReplaceLayer(
       throw error;
     }
     // The former surface stays meanwhile, and the same request is this one
-    await covers.prepare(drawn);
+    await covers.prepare(drawn, () => isWanted(context, request, surface));
     await viewer.serve(surface);
     // Released first: what follows takes time, and the surface may be added meanwhile
     release(request);
     if (!isWanted(context, request, surface)) {
+      covers.drop();
       await numbers.discard(request.wantedBy, surface.id, true);
       return;
     }

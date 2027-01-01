@@ -27,7 +27,7 @@ function setupBasemapDetailStore(
 
   watch(() => viewKey(viewerId), onCameraChange);
   // The ground is not at the height of the data: shown or hidden, the same view looks at another area
-  watch(() => topographyStore.shownGround, scheduleRefresh);
+  watch(() => [topographyStore.shownGround, topographyStore.shown], scheduleRefresh);
   watch(
     () => hybridViewerStore.is_moving,
     (moving) => {
@@ -56,10 +56,13 @@ function setupBasemapDetailStore(
 
   // A new ground waits for the sharp map of the view
   topographyStore.coverGround({
-    prepare: async (ground) => {
+    prepare: async (ground, isAwaited) => {
       await until(() => basemapStore.downloading).toBe(false);
-      await prepare(ground);
+      if (isAwaited()) {
+        await prepare(ground, isAwaited);
+      }
     },
+    drop: scheduleRefresh,
     // With its base
     drape: async () => {
       await Promise.resolve();

@@ -17,7 +17,13 @@ function useBasemapDrape(
   const { sendDrape } = useBasemapViewer();
 
   function isDraped(): boolean {
-    return basemapId.value === undefined || drapedIds().join(",") === draped.value.join(",");
+    const id = basemapId.value;
+    if (id === undefined) {
+      return true;
+    }
+    // A list sent to a basemap still being applied says nothing of the one shown, and the other way round
+    const { basemapId: sentTo, dataIds } = draped.value ?? { basemapId: undefined, dataIds: [] };
+    return sentTo === id && drapedIds().join(",") === dataIds.join(",");
   }
 
   // No download, no new mesh, and no render
@@ -27,7 +33,7 @@ function useBasemapDrape(
       return;
     }
     const dataIds = drapedIds();
-    draped.value = dataIds;
+    draped.value = { basemapId: id, dataIds };
     try {
       await sendDrape(id, dataIds);
     } catch {
@@ -41,6 +47,8 @@ function useBasemapDrape(
       await until(downloading).toBe(false);
       await syncDrape();
     },
+    // The next ground gets its own drape
+    drop: () => undefined,
     drape: syncDrape,
   });
 
