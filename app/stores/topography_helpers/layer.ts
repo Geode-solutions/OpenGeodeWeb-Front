@@ -124,6 +124,7 @@ function useTopographyLayers(
   function leaveProject(): void {
     numbers.leaveProject();
     requests.clear();
+    topographyDownload.unanswered.forget();
     addingId.value = undefined;
     forget();
   }

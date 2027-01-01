@@ -10,13 +10,20 @@ import {
   answerSurfaces,
   askedAreas,
   closeViewers,
+  depthOf,
   moveTo,
   setupFollowedView,
+  surfaceOver,
   wait,
 } from "@ogw_tests/unit/helpers/topography_view";
-import { VIEWER, createTopographyMocks } from "@ogw_tests/unit/helpers/topography_mocks";
+import {
+  DATA_BOUNDS,
+  VIEWER,
+  createTopographyMocks,
+} from "@ogw_tests/unit/helpers/topography_mocks";
 import type { MapBounds } from "@ogw_front/utils/visible_map_area";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
+import { useTopographyStore } from "@ogw_front/stores/topography";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -34,13 +41,15 @@ const NARROW = { x_min: 303, x_max: 697 };
 const WIDE = { x_min: 8, x_max: 992 };
 
 const MOST_REQUESTS = 3;
-const ABYSS = -6000;
-// More than the limit, but not without end: a view asked forever fails the test instead of blocking it
-const WRONG_HEIGHTS = [ABYSS, GROUND, ABYSS, GROUND, ABYSS, GROUND, ABYSS, GROUND];
+const OTHER_SIDE = 256;
+const HALF = 0.5;
 const SMALL_MOVE = 5;
 const TWICE = 2;
 
 function groundOf({ y_min, y_max }: MapBounds): typeof SUMMIT {
+  if (y_max - y_min >= DATA_BOUNDS.y_max) {
+    return { lowest: VALLEY.lowest, highest: SUMMIT.highest };
+  }
   return [VALLEY, SUMMIT][Number((y_min + y_max) / 2 > FOOT)] ?? VALLEY;
 }
 
@@ -49,23 +58,23 @@ describe("topography following the view between a summit and a valley", () => {
 
   beforeEach(async () => {
     mocks = createTopographyMocks();
-    await setupFollowedView(mocks);
+    const topographyStore = await setupFollowedView(mocks);
     answerSurfaces(mocks, groundOf);
+    await topographyStore.setMaxSide(OTHER_SIDE);
+    await wait();
+    mocks.topographyRequest.mockClear();
   });
 
   afterEach(closeViewers);
 
-  test("from the summit to the valley, the surface ends up covering the screen", async () => {
+  test("from the summit to the valley, what the view needs is asked at once", async () => {
     await moveTo(OVER_SUMMIT);
     await wait();
     mocks.topographyRequest.mockClear();
     await moveTo(OVER_VALLEY);
     await wait();
 
-    expect(askedAreas(mocks)).toStrictEqual([
-      { ...NARROW, y_min: 243, y_max: 557 },
-      { ...WIDE, y_min: 6, y_max: 794 },
-    ]);
+    expect(askedAreas(mocks)).toStrictEqual([{ ...WIDE, y_min: 6, y_max: 794 }]);
   });
 
   test("from the valley to the summit, the surface ends up as fine as it can be", async () => {
@@ -92,9 +101,16 @@ describe("requests of one view", () => {
 
   afterEach(closeViewers);
 
-  // Each surface tells heights that make the next one wrong
+  // Each surface has holes, and tells that the ground is lower than thought
   test("there are three at most, whatever the heights", async () => {
-    answerSurfaces(mocks, (_bounds, count) => ({ lowest: WRONG_HEIGHTS[count - 1] }));
+    const topographyStore = useTopographyStore();
+    mocks.topographyRequest.mockImplementationOnce(async (params) => {
+      await Promise.resolve();
+      return surfaceOver("surface-with-holes", params, { missing: HALF });
+    });
+    await topographyStore.setMaxSide(OTHER_SIDE);
+    await wait();
+    answerSurfaces(mocks, (_bounds, count) => ({ lowest: depthOf(count), missing: HALF }));
     await moveTo(HIGH);
     await wait();
     await wait();
@@ -117,5 +133,46 @@ describe("requests of one view", () => {
     await moveTo({ distance: GROUND + NEAR });
 
     expect(askedAreas(mocks)).toStrictEqual([NEAR_AREA]);
+  });
+});
+
+function sideOf(area: Record<string, number> | undefined): number {
+  const { y_min = 0, y_max = Infinity } = area ?? {};
+  return y_max - y_min;
+}
+
+// As at Nancy with the heights drawn three times higher: the camera is lower than the ground of what it sees
+describe("a view among a relief drawn higher", () => {
+  const HIGHER = 3;
+  const PROJECT_GROUND = { lowest: 186, highest: 418 };
+  const FIRST_GROUND = { lowest: 229, highest: 386 };
+  const NEAR_GROUND = { lowest: 312, highest: 373 };
+  // Above the lowest ground, and under the one of the near part
+  const CAMERA_Z = 727;
+  const CAMERA = { y: 100, distance: CAMERA_Z - GROUND, angle: 30 };
+  let mocks = createTopographyMocks();
+
+  beforeEach(async () => {
+    mocks = createTopographyMocks();
+    const topographyStore = await setupFollowedView(mocks);
+    const grounds = [PROJECT_GROUND, FIRST_GROUND, NEAR_GROUND];
+    answerSurfaces(mocks, (_bounds, count) => grounds[count - 1] ?? NEAR_GROUND);
+    await topographyStore.setMaxSide(OTHER_SIDE);
+    useHybridViewerStore(VIEWER).zScale = HIGHER;
+    await wait();
+    mocks.topographyRequest.mockClear();
+  });
+
+  afterEach(closeViewers);
+
+  test("an answer never makes the ground coarser in the same rest", async () => {
+    await moveTo(CAMERA);
+    await wait();
+    await wait();
+    const sides = askedAreas(mocks).map((area) => sideOf(area));
+
+    expect(sides.length).toBeGreaterThan(0);
+    expect(sides).toStrictEqual(sides.toSorted((one, other) => other - one));
+    expect(sides).not.toContain(Infinity);
   });
 });

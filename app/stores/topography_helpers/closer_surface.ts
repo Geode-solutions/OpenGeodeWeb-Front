@@ -17,6 +17,12 @@ function isFiner(provider: TopographyProvider, surface: Surface): boolean {
   return provider.finest_spacing < surface.spacing;
 }
 
+// Another provider, or its own one when it did not give all it has
+function mayFillHoles({ id }: TopographyProvider, surface: Surface): boolean {
+  const mayHaveMore = id !== surface.source || surface.failed_sources.includes(id);
+  return surface.missing > 0 && mayHaveMore;
+}
+
 // The back gives the first complete surface, else the one with the fewest holes. The provider shown is among them: a
 // Coarser one, asked after it, is only given where it has more heights
 function inOrder(
@@ -34,9 +40,8 @@ function closerProviders(
   surface: Surface,
   listed: readonly TopographyProvider[],
 ): readonly TopographyProvider[] {
-  const hasHoles = surface.missing > 0;
   const mayBeBetter = listed.some(
-    (provider) => isFiner(provider, surface) || (hasHoles && provider.id !== surface.source),
+    (provider) => isFiner(provider, surface) || mayFillHoles(provider, surface),
   );
   if (!mayBeBetter) {
     return [];
@@ -45,7 +50,12 @@ function closerProviders(
 }
 
 // The surface shown must not get worse
-function isBetter(answer: Surface, surface: Surface): boolean {
+function isBetter(answer: Surface, surface: Surface, isSameArea: boolean): boolean {
+  // The shares without height are only compared over the same area
+  const isAsFine = answer.spacing * FINER_RATIO <= surface.spacing;
+  if (isSameArea && isAsFine && answer.missing < surface.missing) {
+    return true;
+  }
   // Its own provider may have more heights there than the one that answered
   if (answer.failed_sources.includes(surface.source)) {
     return false;

@@ -80,6 +80,7 @@ function surfaceResponse(id: string, missing = 0): Record<string, unknown> {
     finest_spacing: 1,
     missing,
     failed_sources: [],
+    asked_bounds: SURFACE_BOUNDS,
   };
 }
 

@@ -30,8 +30,16 @@ type TopographyKey = string;
 // The whole area of the project: it changes with the data
 interface ProjectGround {
   key: TopographyKey;
-  // With the margin the back adds around the data
+  // With the margin the back adds around the data: the area asked, whatever part of it got heights
   bounds: MapBounds;
+  // All the heights found there until now. Unknown when the back gives no light file of the surfaces
+  heights: GroundHeights | undefined;
+}
+
+// The heights of all the ground of an area
+interface Relief {
+  area: MapBounds;
+  heights: GroundHeights;
 }
 
 // A surface of the viewer, with what it was asked for
@@ -41,8 +49,8 @@ interface TopographyLayer {
   project: ProjectGround;
   // The part of the project area it covers, none when it is the whole of it
   area: MapBounds | undefined;
-  // Unknown when the back gives no light file of the surface
-  heights: GroundHeights | undefined;
+  // From the largest area to the one of the surface, each inside the one before
+  reliefs: readonly Relief[];
 }
 
 interface TopographySnapshot {
@@ -56,6 +64,7 @@ interface TopographySnapshot {
 export { DEFAULT_RESOLUTION, TOPOGRAPHY_RESOLUTIONS };
 export type {
   ProjectGround,
+  Relief,
   TopographyKey,
   TopographyLayer,
   TopographyProvider,

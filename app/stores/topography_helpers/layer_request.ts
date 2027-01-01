@@ -1,11 +1,11 @@
 import type { Ref, ShallowRef } from "vue";
+import type { TopographyLayer, TopographyProvider } from "./types.js";
 import { type TopographyViewer, renderViewers } from "./viewer.js";
 import type { BasemapTopographyResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { BuildNumbers } from "@ogw_front/stores/basemap_helpers/build_numbers";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { RunningRequest } from "./running_requests.js";
 import type { TopographyDownload } from "./download.js";
-import type { TopographyLayer } from "./types.js";
 import { layerOf } from "./surface_layer.js";
 import { reportError } from "@ogw_internal/utils/error_feedback";
 import { toErrorResponse } from "@ogw_shared/utils/error_response";
@@ -23,6 +23,8 @@ interface LayerRequestContext {
   topographyDownload: TopographyDownload;
 }
 
+type IsSilent = (error: unknown) => boolean;
+
 const NOT_FOUND = 404;
 
 type HandleRequest = (request: RunningRequest) => Promise<void>;
@@ -36,7 +38,8 @@ function isWanted(
   return numbers.isLatest(wantedBy) && live?.isUseful(surface) !== false;
 }
 
-// The surface shown stays: it is enough, or there is nothing where the view goes
+// The surface shown stays: it is enough, or there is nothing where the view goes. Only for a surface that does not come:
+// Once there, one the viewers cannot draw would be downloaded again at each rest
 function isSilentFailure({ live }: RunningRequest, error: unknown): boolean {
   return live !== undefined && (live.isInside || toErrorResponse(error).code === NOT_FOUND);
 }
@@ -47,7 +50,7 @@ async function readLayer(
   surface: BasemapTopographyResponse,
 ): Promise<TopographyLayer> {
   try {
-    return layerOf(request, surface, layer.value?.project);
+    return layerOf(request, surface, layer.value);
   } catch (error) {
     // Its light file cannot be read: no request failed, so nothing else reports it
     reportError(`reading of ${surface.name}`, error);
@@ -88,10 +91,36 @@ function useReplaceLayer(
   };
 }
 
+// The download of a request, whose providers that do not answer are told
+function useDownload({
+  numbers,
+  topographyDownload: { download, unanswered },
+}: LayerRequestContext): (
+  request: RunningRequest,
+  providers: readonly TopographyProvider[],
+  isSilent: IsSilent,
+) => Promise<BasemapTopographyResponse> {
+  return async (request, providers, isSilent) => {
+    try {
+      const surface = await download(request.asked, providers, isSilent);
+      if (numbers.isLatest(request.wantedBy)) {
+        unanswered.answered(providers, surface.failed_sources);
+      }
+      return surface;
+    } catch (error) {
+      if (numbers.isLatest(request.wantedBy)) {
+        unanswered.failed(providers, error);
+      }
+      throw error;
+    }
+  };
+}
+
 // Downloads and shows what a request asks for
 function useLayerRequest(context: LayerRequestContext): HandleRequest {
   const { eye, numbers, viewer, release } = context;
-  const { listProviders, download, tellNoHeights } = context.topographyDownload;
+  const { listProviders, tellNoHeights } = context.topographyDownload;
+  const download = useDownload(context);
   const { discardMap } = useBasemapViewer();
   const replaceLayer = useReplaceLayer(context);
 
@@ -102,12 +131,8 @@ function useLayerRequest(context: LayerRequestContext): HandleRequest {
     await viewer.setVisible(false);
   }
 
-  async function run(request: RunningRequest): Promise<void> {
-    const { asked } = request;
-    function isSilent(error: unknown): boolean {
-      return isSilentFailure(request, error);
-    }
-    const listed = await listProviders(asked, isSilent);
+  async function run(request: RunningRequest, isSilent: IsSilent): Promise<void> {
+    const listed = await listProviders(request.asked, isSilent);
     if (!numbers.isLatest(request.wantedBy)) {
       return;
     }
@@ -121,7 +146,7 @@ function useLayerRequest(context: LayerRequestContext): HandleRequest {
       return;
     }
     request.downloading = true;
-    const surface = await download(asked, providers, isSilent);
+    const surface = await download(request, providers, isSilent);
     if (isWanted(context, request, surface)) {
       await replaceLayer(request, surface);
       return;
@@ -132,14 +157,19 @@ function useLayerRequest(context: LayerRequestContext): HandleRequest {
   }
 
   return async (request) => {
+    let wasSilent = false;
+    function isSilent(error: unknown): boolean {
+      wasSilent = isSilentFailure(request, error);
+      return wasSilent;
+    }
     try {
-      await run(request);
-    } catch (error) {
+      await run(request, isSilent);
+    } catch {
       // Already reported, unless it is silent
       if (!numbers.isLatest(request.wantedBy)) {
         return;
       }
-      request.live?.onFailure(isSilentFailure(request, error));
+      request.live?.onFailure(wasSilent);
       // What is shown stays. Without anything shown, the eye can be turned on again
       if (!viewer.visible.value) {
         await turnOff(request);

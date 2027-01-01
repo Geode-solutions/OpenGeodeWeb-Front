@@ -37,10 +37,11 @@ const openIcon = computed<string | undefined>(() => openableObjectIcon(item.raw.
 const isOpenable = computed<boolean>(() => openIcon.value !== undefined);
 const showEyeButton = computed<boolean>(() => !isOpenable.value && isRowViewable(item));
 
-const disabledEyeHint = computed<Tooltip | undefined>(() => {
-  const hint = item.raw.disabledEyeHint;
+function hintOf(hint: unknown): Tooltip | undefined {
   return typeof hint === "string" ? hint : undefined;
-});
+}
+const disabledEyeHint = computed<Tooltip | undefined>(() => hintOf(item.raw.disabledEyeHint));
+const warning = computed<Tooltip | undefined>(() => hintOf(item.raw.warning));
 
 function isLoading(child: unknown): boolean {
   return (
@@ -191,6 +192,11 @@ function handleRowClick(event: MouseEvent): void {
       color="primary"
       class="flex-shrink-0 ms-2"
     />
+
+    <span v-if="warning !== undefined" data-testid="rowWarning" class="flex-shrink-0 ms-2">
+      <v-icon icon="ph-warning" size="14" color="warning" />
+      <InfoTooltip :text="warning" />
+    </span>
 
     <DelayedSpinner v-if="showDownloadSpinner" data-testid="downloadingRowSpinner" />
 

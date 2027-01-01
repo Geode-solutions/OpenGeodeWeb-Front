@@ -32,6 +32,8 @@ interface GlobalObjectsTreeItem extends Partial<GeodeObjectTyped>, Partial<Viewe
   disabledEyeHint?: Tooltip;
   // A spinner beside its title, which leaves the row usable
   downloading?: boolean;
+  // A small sign beside its title, and what it says
+  warning?: Tooltip | undefined;
 }
 
 // A row of a model tree: a component, a type of components, a group of related components, a physical property, or the

@@ -69,6 +69,10 @@ describe("topography added to the project", () => {
     const added = await projectData([DATA_ID, "surface-1", "surface-2"].length);
 
     expect(added).toStrictEqual(expect.arrayContaining(["surface-1", "surface-2"]));
+    // Numbered as the objects the user creates
+    expect(useDataStore().items.map(({ name }) => name)).toStrictEqual(
+      expect.arrayContaining(["Topography (IGN RGE ALTI)", "Topography (IGN RGE ALTI) 2"]),
+    );
   });
 
   test("a failure leaves the layer as it was", async () => {

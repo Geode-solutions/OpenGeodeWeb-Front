@@ -401,7 +401,9 @@
     "providers": "Providers of the area",
     "providersFailed": "The providers could not be listed.",
     "noProvider": "No provider covers the project area.",
-    "noHeights": "No provider has ground heights for the project area.",
-    "missingHeights": "{percent} % of the area has no ground height: the topography has holes there."
+    "noHeights": "No ground heights in the area",
+    "missingHeights": "{percent} % of the area has no height",
+    "unanswered": "No answer from {providers}",
+    "someUnanswered": "No answer from some providers"
   }
 }

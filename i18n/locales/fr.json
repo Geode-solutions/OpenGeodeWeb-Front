@@ -401,7 +401,9 @@
     "providers": "Fournisseurs de la zone",
     "providersFailed": "Les fournisseurs n'ont pas pu être listés.",
     "noProvider": "Aucun fournisseur ne couvre la zone du projet.",
-    "noHeights": "Aucun fournisseur n'a d'altitudes du sol pour la zone du projet.",
-    "missingHeights": "{percent} % de la zone n'a pas d'altitude du sol : la topographie y a des trous."
+    "noHeights": "Pas d'altitudes du sol ici",
+    "missingHeights": "{percent} % de la zone sans altitude",
+    "unanswered": "Pas de réponse de {providers}",
+    "someUnanswered": "Des fournisseurs n'ont pas répondu"
   }
 }

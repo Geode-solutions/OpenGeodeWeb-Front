@@ -9,9 +9,10 @@ import {
   closeViewers,
   moveTo,
   setupFollowedView,
+  surfaceOver,
   wait,
 } from "@ogw_tests/unit/helpers/topography_view";
-import { createTopographyMocks } from "@ogw_tests/unit/helpers/topography_mocks";
+import { createTopographyMocks, refuseViewers } from "@ogw_tests/unit/helpers/topography_mocks";
 import { useFeedbackStore } from "@ogw_front/stores/feedback";
 import { useTopographyStore } from "@ogw_front/stores/topography";
 
@@ -97,6 +98,36 @@ describe("failures of a topography following the view", () => {
     expect(askedAreas(mocks)).toStrictEqual([NEAR_AREA, ELSEWHERE_AREA]);
     expect(feedbacks()).toStrictEqual(["No heights"]);
     expect(useTopographyStore()).toMatchObject({ shown: true, layerId: "surface-2" });
+  });
+
+  test.each([
+    [
+      "refused by the viewer",
+      (): void => {
+        refuseViewers(mocks, "register", () => true);
+      },
+      0,
+    ],
+    [
+      "whose light file cannot be read",
+      (): void => {
+        mocks.topographyRequest.mockImplementation(async (params) => {
+          await Promise.resolve();
+          return { ...surfaceOver("surface-broken", params), binary_light_viewable: "%" };
+        });
+      },
+      1,
+    ],
+  ])("a surface %s is not downloaded again at each rest", async (_case, breakSurface, told) => {
+    breakSurface();
+    await moveTo({ distance: NEAR });
+    await moveTo(ELSEWHERE);
+    await moveTo({ distance: NEAR, y: 400 });
+
+    // The viewer tells its refusals itself
+    expect(feedbacks()).toHaveLength(told);
+    expect(askedAreas(mocks)).toStrictEqual([NEAR_AREA]);
+    expect(useTopographyStore()).toMatchObject({ shown: true, layerId: "surface-1" });
   });
 
   test("nothing there, asked by the user, is told", async () => {

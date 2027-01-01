@@ -1,5 +1,7 @@
 import {
+  type GroundHeights,
   type MapBounds,
+  commonArea,
   covers,
   isClearlySmaller,
   visibleGroundArea,
@@ -34,23 +36,30 @@ function shownKey(viewerId: ViewerId): ViewKey | undefined {
   return JSON.stringify([view, size[0] / size[1]]);
 }
 
-// The part of the project area the viewer shows, on the relief of the layer
+// The part of the project area the viewer shows. Found with all the heights of the project, then only made smaller by
+// The ones of the reliefs around it: a new surface never makes it larger again, unless it is out of the heights known
 function visibleGround(
   viewerId: ViewerId,
-  { heights, project }: TopographyLayer,
+  { reliefs, project }: TopographyLayer,
 ): MapBounds | undefined {
   const size = viewportSize(viewerId);
   const camera = viewCamera(viewerId);
-  if (heights === undefined || size === undefined || camera === undefined) {
+  if (project.heights === undefined || size === undefined || camera === undefined) {
     return undefined;
   }
   const { zScale } = useHybridViewerStore(viewerId);
-  return visibleGroundArea(
-    camera,
-    size[0] / size[1],
-    { lowest: heights.lowest * zScale, highest: heights.highest * zScale },
-    project.bounds,
-  );
+  const aspect = size[0] / size[1];
+  function scaled({ lowest, highest }: GroundHeights): GroundHeights {
+    return { lowest: lowest * zScale, highest: highest * zScale };
+  }
+  let visible = visibleGroundArea(camera, aspect, scaled(project.heights), project.bounds);
+  for (const { area, heights } of reliefs) {
+    if (visible !== undefined && covers(area, visible)) {
+      const seen = visibleGroundArea(camera, aspect, scaled(heights), project.bounds);
+      visible = seen && commonArea(visible, seen);
+    }
+  }
+  return visible;
 }
 
 function coveredBy({ area, project }: TopographyLayer): MapBounds {

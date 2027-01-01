@@ -33,6 +33,9 @@ const SQUARE_ANGLE = 90;
 // The middle of the project area
 const CENTRE = { x: 500, y: 1000 };
 const GROUND = 300;
+// For a camera that high above it: each surface lets see more than the area asked before
+const FIRST_DEPTH = 2700;
+const DEEPER = 1.7;
 // Above the ground: the whole project area is in the view, or 500 m x 400 m of it
 const FAR = 3000;
 const NEAR = 200;
@@ -44,9 +47,11 @@ const interfaces: ReturnType<typeof effectScope>[] = [];
 // The width and the height of each of them
 const screens = new Map<string, number[]>();
 
-interface Heights {
+// What a surface tells of its ground
+interface Relief {
   lowest: number;
   highest: number;
+  missing: number;
 }
 
 interface View {
@@ -95,16 +100,17 @@ async function moveTo(view: View, viewerId: string = VIEWER): Promise<void> {
   await wait();
 }
 
-// A surface over what was asked, on a ground between two heights, flat without them
+// A surface over what was asked, on a ground between two heights, flat and complete without them
 function surfaceOver(
   id: string,
   { bounds, margin, max_side }: Record<string, unknown>,
-  { lowest = GROUND, highest = GROUND }: Partial<Heights> = {},
+  { lowest = GROUND, highest = GROUND, missing = 0 }: Partial<Relief> = {},
 ): Record<string, unknown> {
   const area = [SURFACE_BOUNDS, mockAs<MapBounds>(bounds)][Number(margin === false)];
   const { x_min, y_min, x_max, y_max } = area ?? SURFACE_BOUNDS;
   return {
-    ...surfaceResponse(id),
+    ...surfaceResponse(id, missing),
+    asked_bounds: area,
     binary_light_viewable: lightViewableThrough([
       [x_min, y_min, lowest],
       [x_max, y_max, highest],
@@ -115,18 +121,18 @@ function surfaceOver(
   };
 }
 
-// The back answers every request: "surface-1", "surface-2"... Flat unless the heights of each one are given
+// The back answers every request: "surface-1", "surface-2"... Flat unless the relief of each one is given
 function answerSurfaces(
   { topographyRequest }: TopographyMocks,
-  heightsOf: (bounds: MapBounds, count: number) => Partial<Heights> = () => ({}),
+  reliefOf: (bounds: MapBounds, count: number) => Partial<Relief> = () => ({}),
 ): void {
   let count = 0;
   topographyRequest.mockReset();
   topographyRequest.mockImplementation(async (params) => {
     await Promise.resolve();
     count += 1;
-    const heights = heightsOf(mockAs<MapBounds>(params.bounds), count);
-    return surfaceOver(`surface-${count}`, params, heights);
+    const relief = reliefOf(mockAs<MapBounds>(params.bounds), count);
+    return surfaceOver(`surface-${count}`, params, relief);
   });
 }
 
@@ -197,6 +203,11 @@ function askedAreas({
   });
 }
 
+// The lowest height of each surface: lower each time than what the ones before let see
+function depthOf(count: number): number {
+  return GROUND - FIRST_DEPTH * (DEEPER ** count - 1);
+}
+
 export {
   CENTRE,
   FAR,
@@ -207,6 +218,7 @@ export {
   answerSurfaces,
   askedAreas,
   closeViewers,
+  depthOf,
   look,
   moveTo,
   openViewer,

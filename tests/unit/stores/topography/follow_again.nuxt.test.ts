@@ -4,13 +4,13 @@ import { flushPromises } from "@vue/test-utils";
 
 // Local imports
 import {
-  GROUND,
   NEAR,
   NEAR_AREA,
   REST,
   answerSurfaces,
   askedAreas,
   closeViewers,
+  depthOf,
   look,
   moveTo,
   openViewer,
@@ -27,7 +27,7 @@ vi.setConfig({ testTimeout: 10_000 });
 const ELSEWHERE = { distance: NEAR, y: 1500 };
 const PART = { bounds: NEAR_AREA, margin: false, max_side: 512 };
 const MOST_REQUESTS = 3;
-const ABYSS = -6000;
+const HALF = 0.5;
 const COARSE_SIDE = 128;
 const MEDIUM_SIDE = 256;
 // From there, with a narrow angle, the view depends much on the heights
@@ -105,10 +105,10 @@ describe("the same view asked again", () => {
     expect(topographyStore).toMatchObject({ loading: false, layerId: "surface-near" });
   });
 
-  // Each surface tells heights that make the next one wrong
+  // Each surface has holes, and tells that the ground is lower than thought
   test("a resolution replaced by another one gives no more requests to the view", async () => {
     const topographyStore = useTopographyStore();
-    answerSurfaces(mocks, (_bounds, count) => ({ lowest: [ABYSS, GROUND][count % 2] }));
+    answerSurfaces(mocks, (_bounds, count) => ({ lowest: depthOf(count - 1), missing: HALF }));
     const late = nextDownload();
     const replaced = topographyStore.setMaxSide(COARSE_SIDE);
     await flushPromises();

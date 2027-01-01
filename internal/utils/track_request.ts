@@ -17,6 +17,8 @@ interface TrackedRequest {
   params?: unknown;
   // False for the requests repeated in the background (pings): only their failures are logged
   log_success?: boolean;
+  // The errors that do not call for the attention of the user: listed, but not counted as unseen
+  is_silent_error?: ((error: unknown) => boolean) | undefined;
 }
 
 const GENERIC_ERROR_NAME = "Error";
@@ -32,7 +34,11 @@ function failureOf(error: unknown): ActivityOutcome {
 type FollowRequest = <Result>(pending: Promise<Result>) => Promise<Result>;
 
 // Opens the activity entry of a microservice request: call it before sending, then follow the request until it settles
-function trackRequest({ log_success = true, ...request }: TrackedRequest): FollowRequest {
+function trackRequest({
+  log_success = true,
+  is_silent_error = (): boolean => false,
+  ...request
+}: TrackedRequest): FollowRequest {
   const activityStore = useActivityStore();
   const started_at = Date.now();
   let entryId: number | undefined = undefined;
@@ -48,7 +54,7 @@ function trackRequest({ log_success = true, ...request }: TrackedRequest): Follo
       }
       return result;
     } catch (error) {
-      const outcome = failureOf(error);
+      const outcome = { ...failureOf(error), is_silent: is_silent_error(error) };
       if (entryId === undefined) {
         activityStore.log({
           ...request,

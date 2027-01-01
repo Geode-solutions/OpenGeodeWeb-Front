@@ -92,20 +92,31 @@ function cornerPoints(
   });
 }
 
+// The part two areas share
+function commonArea(one: MapBounds, other: MapBounds): MapBounds | undefined {
+  const common = {
+    x_min: Math.max(one.x_min, other.x_min),
+    y_min: Math.max(one.y_min, other.y_min),
+    x_max: Math.min(one.x_max, other.x_max),
+    y_max: Math.min(one.y_max, other.y_max),
+  };
+  if (common.x_min >= common.x_max || common.y_min >= common.y_max) {
+    return undefined;
+  }
+  return common;
+}
+
 // The part of the base around the points
 function areaAround(points: readonly MapPoint[], base: MapBounds): MapBounds | undefined {
   const xValues = points.map((point) => point[0]);
   const yValues = points.map((point) => point[1]);
-  const visibleArea = {
-    x_min: Math.max(base.x_min, Math.min(...xValues)),
-    y_min: Math.max(base.y_min, Math.min(...yValues)),
-    x_max: Math.min(base.x_max, Math.max(...xValues)),
-    y_max: Math.min(base.y_max, Math.max(...yValues)),
+  const around = {
+    x_min: Math.min(...xValues),
+    y_min: Math.min(...yValues),
+    x_max: Math.max(...xValues),
+    y_max: Math.max(...yValues),
   };
-  if (visibleArea.x_min >= visibleArea.x_max || visibleArea.y_min >= visibleArea.y_max) {
-    return undefined;
-  }
-  return visibleArea;
+  return commonArea(around, base);
 }
 
 // The part of the base map the screen shows
@@ -188,6 +199,7 @@ function stillSharp(detail: MapGrid, visible: MapBounds, wanted: GroundResolutio
 
 export type { GroundHeights, GroundResolution, MapBounds, MapGrid, ViewCamera };
 export {
+  commonArea,
   covers,
   isClearlySmaller,
   mapResolution,

@@ -6,6 +6,7 @@ import type { Count } from "@ogw_front/types/ui";
 import type { TopographyLayer } from "./types.js";
 import type { TopographyLayers } from "./layer.js";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
+import { useFailedSources } from "./failed_sources.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useTimeoutFn } from "@vueuse/core";
 import { useViewersStore } from "@ogw_front/stores/viewers";
@@ -81,6 +82,7 @@ function useViewFollower(
   shown: ComputedRef<boolean>,
 ): ViewFollower {
   const viewer = useFollowedViewer();
+  const failedSources = useFailedSources();
   let asked: AskedView | undefined = undefined;
   let hasFailed = false;
   // Until the camera has rested long enough
@@ -98,8 +100,15 @@ function useViewFollower(
     }
     const view = shownKey(viewerId);
     const visible = visibleGround(viewerId, former);
-    const needed = visible && neededGround(former, visible);
-    if (view === undefined || needed === undefined) {
+    if (view === undefined || visible === undefined) {
+      return undefined;
+    }
+    const mayAskAgain = failedSources.mayAskAgain(former, view);
+    let needed = neededGround(former, visible);
+    if (mayAskAgain) {
+      needed ??= { area: former.area, isOnlyFiner: true };
+    }
+    if (needed === undefined) {
       return undefined;
     }
     const requests = requestsOf(view);
@@ -140,7 +149,7 @@ function useViewFollower(
         if (!stillCovers(viewer.current(), former, area)) {
           return false;
         }
-        isOver = isInside && !isBetter(surface, former.surface);
+        isOver = isInside && !isBetter(surface, former.surface, area === former.area);
         return !isOver;
       },
       onFailure: (isSilent) => {
@@ -191,6 +200,7 @@ function useViewFollower(
     resume,
     restart: () => {
       hasFailed = false;
+      failedSources.allow(layer.value);
       resume();
     },
   };

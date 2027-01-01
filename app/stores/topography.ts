@@ -111,6 +111,11 @@ export const useTopographyStore = defineStore("topography", () => {
     maxSide: readonly(maxSide),
     opacity: readonly(opacity),
     loading,
+    // Why the ground shown may lack heights that exist
+    unanswered: computed(() => {
+      const { hint } = topographyDownload.unanswered;
+      return shown.value ? hint.value : undefined;
+    }),
     adding,
     isReady,
     setShown,

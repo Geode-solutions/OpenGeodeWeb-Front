@@ -95,6 +95,7 @@ function useOnlineRows(viewerId: ViewerId): OnlineRows {
       id: TOPOGRAPHY_ID,
       title: $i18n.t("onlineData.topography"),
       downloading: topographyStore.loading,
+      warning: topographyStore.unanswered,
     };
     const group: GlobalObjectsTreeItem = {
       id: ONLINE_GROUP_ID,

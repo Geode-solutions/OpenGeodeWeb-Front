@@ -1,4 +1,5 @@
 import type { TopographyProvider, TopographyRequest } from "./types.js";
+import { type Unanswered, useUnanswered } from "./unanswered.js";
 import back_schemas, {
   type BasemapTopographyResponse,
 } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
@@ -28,6 +29,8 @@ interface TopographyDownload {
     providers: readonly TopographyProvider[],
     isSilent?: IsSilent,
   ) => Promise<BasemapTopographyResponse>;
+  // Of the last download
+  unanswered: Unanswered;
   // No provider covers the area
   tellNoHeights: () => void;
   // The holes of a surface just shown, when they are large
@@ -66,7 +69,7 @@ function useTopographyDownload(): TopographyDownload {
   ): Promise<readonly TopographyProvider[]> {
     const answer = backStore.request(
       { schema: topography_providers, params: asked },
-      { skip_feedback_error: true },
+      { skip_feedback_error: true, is_silent_error: isSilent },
     );
     const { providers } = await tellFailure(topography_providers.$id, answer, isSilent);
     return providers;
@@ -78,7 +81,10 @@ function useTopographyDownload(): TopographyDownload {
     isSilent: IsSilent = neverSilent,
   ): Promise<BasemapTopographyResponse> {
     const params = { ...asked, sources: providers.map(({ id }) => id) };
-    const answer = backStore.request({ schema: topography, params }, { skip_feedback_error: true });
+    const answer = backStore.request(
+      { schema: topography, params },
+      { skip_feedback_error: true, is_silent_error: isSilent },
+    );
     const surface = await tellFailure(topography.$id, answer, isSilent);
     return surface;
   }
@@ -94,7 +100,7 @@ function useTopographyDownload(): TopographyDownload {
     }
   }
 
-  return { listProviders, download, tellNoHeights, tellMissing };
+  return { listProviders, download, unanswered: useUnanswered(), tellNoHeights, tellMissing };
 }
 
 export type { TopographyDownload };
