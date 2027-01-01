@@ -22,11 +22,11 @@ export const useTopographyStore = defineStore("topography", () => {
   const { enabled, available, eye, maxSide, opacity } = settings;
   const topographyDownload = useTopographyDownload();
   const layers = useTopographyLayers(settings, topographyDownload);
-  const { layer, loading, isReady } = layers;
+  const { layer, visible, loading, isReady } = layers;
   const shown = computed(() => available.value && eye.value);
-  // What is shown now: the previous surface until the new one is there
+  // What the viewers show now: the former surface until the new one is there, unless it was hidden
   const shownSurface = computed(() => {
-    if (shown.value) {
+    if (shown.value && visible.value) {
       return layer.value?.surface;
     }
     return undefined;
@@ -106,6 +106,8 @@ export const useTopographyStore = defineStore("topography", () => {
     addToProject,
     listProviders,
     exportStores: settings.exportSettings,
+    // Before the data, whose area depends on them
+    importAddedIds: settings.importAddedIds,
     importStores,
     reset,
     snapshotVersion,

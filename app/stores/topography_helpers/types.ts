@@ -24,7 +24,6 @@ interface TopographyRequest extends Pick<Extent, "bounds" | "margin"> {
   max_side: TopographyResolution;
 }
 
-// Two requests are the same when their keys are
 type TopographyKey = string;
 
 // A surface of the viewer, with what it was asked for

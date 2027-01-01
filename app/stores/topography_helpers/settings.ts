@@ -24,6 +24,7 @@ interface TopographySettings {
   // Changes with the georeferenced data and their extent
   dataKey: () => string;
   exportSettings: () => TopographySnapshot | undefined;
+  importAddedIds: (snapshot: TopographySnapshot | undefined) => void;
   importSettings: (snapshot: TopographySnapshot | undefined) => void;
 }
 
@@ -69,11 +70,15 @@ function useTopographySettings(): TopographySettings {
     };
   }
 
+  function importAddedIds(snapshot: TopographySnapshot | undefined): void {
+    addedTopographies.ids = [...(snapshot?.added_ids ?? [])];
+  }
+
   function importSettings(snapshot: TopographySnapshot | undefined): void {
     eye.value = snapshot?.shown ?? false;
     maxSide.value = snapshot?.max_side ?? DEFAULT_RESOLUTION;
     opacity.value = snapshot?.opacity ?? 1;
-    addedTopographies.ids = [...(snapshot?.added_ids ?? [])];
+    importAddedIds(snapshot);
   }
 
   return {
@@ -85,6 +90,7 @@ function useTopographySettings(): TopographySettings {
     wanted,
     dataKey: georeferenced.dataKey,
     exportSettings,
+    importAddedIds,
     importSettings,
   };
 }

@@ -1,0 +1,66 @@
+import type { MapStyle } from "@ogw_front/utils/basemap_tree";
+import { useBasemapStore } from "@ogw_front/stores/basemap";
+import { useTopographyStore } from "@ogw_front/stores/topography";
+
+// The online data on at a time
+interface OnlineShown {
+  maps: readonly MapStyle[];
+  topography: boolean;
+}
+
+const NOTHING: OnlineShown = { maps: [], topography: false };
+
+// The eye of the group of the online data, the same for every tree
+export const useOnlineGroupStore = defineStore("onlineGroup", () => {
+  const basemapStore = useBasemapStore();
+  const topographyStore = useTopographyStore();
+  // What the eye of the group hid
+  const hidden = ref<OnlineShown>(NOTHING);
+
+  async function showMaps(maps: readonly MapStyle[]): Promise<void> {
+    if (maps.join(",") === basemapStore.maps.join(",")) {
+      return;
+    }
+    try {
+      await basemapStore.setMaps(maps);
+    } catch {
+      // Already reported by the request feedback
+    }
+  }
+
+  // An eye of the group was used on its own, or the project was left
+  function forget(): void {
+    hidden.value = NOTHING;
+  }
+
+  function hide(shown: OnlineShown): void {
+    hidden.value = shown;
+    void showMaps([]);
+    if (shown.topography) {
+      void topographyStore.setShown(false);
+    }
+  }
+
+  // Only what it hid itself, and never with a download
+  function showAgain(): void {
+    const maps = hidden.value.maps.filter((mapStyle) => basemapStore.built.includes(mapStyle));
+    const topography = hidden.value.topography && topographyStore.isReady();
+    if (maps.length > 0) {
+      void showMaps(maps);
+    }
+    if (topography) {
+      void topographyStore.setShown(true);
+    }
+  }
+
+  function toggle(): void {
+    const shown = { maps: [...basemapStore.maps], topography: topographyStore.shown };
+    if (shown.maps.length > 0 || shown.topography) {
+      hide(shown);
+    } else {
+      showAgain();
+    }
+  }
+
+  return { hidden, toggle, forget, showMaps };
+});

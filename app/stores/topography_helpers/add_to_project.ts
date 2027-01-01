@@ -65,6 +65,10 @@ function useAddTopography(
       forget();
     }
     await leaveViewer(surface.id);
+    if (addingId.value !== surface.id) {
+      // The project was left meanwhile
+      return;
+    }
     // Before it is a data: the area must not follow it, even for a moment
     addedTopographies.ids.push(surface.id);
     await importItem(surface);

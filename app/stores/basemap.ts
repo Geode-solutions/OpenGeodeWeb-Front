@@ -21,7 +21,8 @@ export const useBasemapStore = defineStore("basemap", () => {
   const available = computed(() => enabled.value && georeferenced.available.value);
   const drapedIds = useDrapedIds(georeferencedIds);
   const layers = useBasemapLayers(drapedIds);
-  const { shown, hidden, maps, opacities, crop, layersParams, applyLayers, applyBasemap } = layers;
+  const { shown, hidden, maps, opacities, crop, built, layersParams, applyLayers, applyBasemap } =
+    layers;
   const builds = useBasemapBuilds(layers, dataBounds);
   const { basemapId, grid, attribution, reset } = builds;
   const drapeChanges = useBasemapDrape(layers, basemapId, drapedIds, dataKey);
@@ -58,6 +59,8 @@ export const useBasemapStore = defineStore("basemap", () => {
     shown,
     opacities,
     crop,
+    // Shown again without any download
+    built,
     basemapId,
     grid,
     attribution,

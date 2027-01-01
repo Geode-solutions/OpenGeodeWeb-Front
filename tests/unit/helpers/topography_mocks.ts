@@ -90,9 +90,11 @@ function createTopographyMocks(): TopographyMocks {
       .mockResolvedValueOnce(surfaceResponse("surface-2")),
     addRequest: vi.fn<RequestFn>().mockResolvedValue({}),
     deleteRequest: vi.fn<RequestFn>().mockResolvedValue({}),
-    buildRequest: vi
-      .fn<RequestFn>()
-      .mockResolvedValue({ id: "basemap-1", columns: 1, rows: 1, maps: [], failed_maps: [] }),
+    buildRequest: vi.fn<RequestFn>().mockImplementation(async ({ maps }) => {
+      await Promise.resolve();
+      const built = mockAs<string[]>(maps).map((map) => ({ map }));
+      return { id: "basemap-1", columns: 1, rows: 1, maps: built, failed_maps: [] };
+    }),
     viewerRequest: vi
       .fn<(name: string, params: Record<string, unknown>) => Promise<unknown>>()
       .mockResolvedValue({}),
@@ -101,6 +103,35 @@ function createTopographyMocks(): TopographyMocks {
 
 function resolved(): Mock<() => Promise<void>> {
   return vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+}
+
+// How the viewer answers one of its requests, by the last part of its name. The others are answered at once
+function answerViewer(
+  { viewerRequest }: TopographyMocks,
+  name: string,
+  answer: (params: Record<string, unknown>) => Promise<unknown>,
+): void {
+  viewerRequest.mockImplementation(async (asked, params) => {
+    if (asked === name) {
+      await answer(params);
+    }
+    return {};
+  });
+}
+
+// The viewer refuses one of its requests for some of the viewers, once the given promise is settled
+function refuseViewers(
+  mocks: TopographyMocks,
+  name: string,
+  isRefused: (viewerId: unknown) => boolean,
+  ready: Promise<unknown> = Promise.resolve(),
+): void {
+  answerViewer(mocks, name, async ({ viewer_id }) => {
+    await ready;
+    if (isRefused(viewer_id)) {
+      throw new Error("Refused");
+    }
+  });
 }
 
 // The viewer answers everything, and each viewer draws the data it is given
@@ -146,8 +177,10 @@ export {
   SURFACE_BOUNDS,
   UNITED_STATES,
   VIEWER,
+  answerViewer,
   createTopographyMocks,
   drawnOver,
   mockViewers,
+  refuseViewers,
   surfaceResponse,
 };

@@ -25,6 +25,8 @@ import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 async function restoreData(project: ViewersProject): Promise<void> {
+  // The maps follow the data as they come: they must know which ones do not count in their area
+  useTopographyStore().importAddedIds(project.topography);
   restoreTreeviews(project);
   if (project.data !== undefined) {
     await useDataStore().importStores(project.data);
@@ -36,7 +38,6 @@ async function restoreData(project: ViewersProject): Promise<void> {
 async function restoreViews(project: ViewersProject): Promise<void> {
   // After every data item is added: on partial data the project CRS would follow them
   useCrsStore().importStores(project.crs ?? {});
-  // Before the maps: it knows which data do not count in their area
   useTopographyStore().importStores(project.topography);
   await useBasemapStore().importStores(project.basemap);
   await useCameraManagerStore().importStores(project.cameraManager);

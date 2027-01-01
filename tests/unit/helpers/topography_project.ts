@@ -1,4 +1,5 @@
 // Third party imports
+import { promiseTimeout } from "@vueuse/core";
 import { vi } from "vitest";
 
 // Local imports
@@ -7,6 +8,7 @@ import { exportRegisteredStores } from "@ogw_front/stores/app_helpers/registry";
 import { mockAs } from "@ogw_tests/utils";
 import { restoreProject } from "@ogw_front/composables/project_manager_helpers/restore";
 import { setupTopography } from "@ogw_tests/unit/helpers/topography_store";
+import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useDataStyleStore } from "@ogw_front/stores/data_style";
@@ -31,10 +33,16 @@ async function savedStores(): Promise<Record<string, { version: number; state: u
   return mockAs<typeof exported>(JSON.parse(project));
 }
 
+interface ReopenOptions {
+  option?: boolean;
+  // How long the viewer takes to answer once it shows each data, in milliseconds
+  restoring?: number;
+}
+
 // Opens the saved project in a new session, where the viewers are mocked again
 async function reopen(
   saved: Awaited<ReturnType<typeof savedStores>>,
-  option = true,
+  { option = true, restoring = 0 }: ReopenOptions = {},
 ): Promise<ReturnType<typeof createTopographyMocks>> {
   const mocks = createTopographyMocks();
   await setupTopography(mocks, { option });
@@ -51,11 +59,18 @@ async function reopen(
   hybridViewerStore.initHybridViewer = mockAs<typeof hybridViewerStore.initHybridViewer>(
     vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   );
+  const { addItem } = hybridViewerStore;
+  hybridViewerStore.addItem = mockAs<typeof hybridViewerStore.addItem>(async (id: string) => {
+    await addItem(id);
+    await promiseTimeout(restoring);
+  });
   const dataStyleStore = useDataStyleStore(VIEWER);
   dataStyleStore.applyAllStylesFromState = mockAs<typeof dataStyleStore.applyAllStylesFromState>(
     vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   );
   useTopographyStore().reset();
+  // As in the application, where the maps follow the data from the start
+  useBasemapStore();
   const stores = Object.fromEntries(Object.entries(saved).map(([id, { state }]) => [id, state]));
   await restoreProject({ stores, extensions: {} });
   return mocks;

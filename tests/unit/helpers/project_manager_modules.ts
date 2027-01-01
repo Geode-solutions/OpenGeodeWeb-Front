@@ -24,6 +24,7 @@ const topographyStoreMock = {
   snapshotVersion: 1,
   exportStores: vi.fn<() => undefined>(),
   reset: vi.fn<() => void>(),
+  importAddedIds: vi.fn<() => void>(),
   importStores: vi.fn<() => void>(),
 };
 

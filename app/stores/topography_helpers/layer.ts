@@ -1,26 +1,18 @@
-import {
-  type BasemapBuildNumber,
-  useBuildNumbers,
-} from "@ogw_front/stores/basemap_helpers/build_numbers";
 import type { ComputedRef, Ref, ShallowRef } from "vue";
-import type { TopographyKey, TopographyLayer, TopographyRequest } from "./types.js";
-import { type TopographyViewer, useTopographyViewer } from "./viewer.js";
+import { type RunningRequest, keyOf, useRunningRequests } from "./running_requests.js";
+import { type TopographyViewer, renderViewers, useTopographyViewer } from "./viewer.js";
 import type { BasemapTopographyResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
 import type { TopographyDownload } from "./download.js";
+import type { TopographyLayer } from "./types.js";
 import type { TopographySettings } from "./settings.js";
-import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
 import { useBasemapViewer } from "@ogw_front/stores/basemap_helpers/viewer";
+import { useBuildNumbers } from "@ogw_front/stores/basemap_helpers/build_numbers";
 
-// A request not answered yet. Only its starter handles the answer, for the last update that wants it
-interface RunningRequest {
-  key: TopographyKey;
-  wantedBy: BasemapBuildNumber;
-  downloading: boolean;
-  done: Promise<void>;
-}
-
-interface TopographyLayers extends Pick<TopographyViewer, "leaveViewer" | "syncOpacity"> {
+interface TopographyLayers extends Pick<
+  TopographyViewer,
+  "leaveViewer" | "syncOpacity" | "visible"
+> {
   // The surface the viewer has, hidden or not
   layer: ShallowRef<TopographyLayer | undefined>;
   loading: ComputedRef<boolean>;
@@ -35,10 +27,6 @@ interface TopographyLayers extends Pick<TopographyViewer, "leaveViewer" | "syncO
   leaveProject: () => void;
 }
 
-function keyOf(asked: TopographyRequest): TopographyKey {
-  return JSON.stringify(asked);
-}
-
 // The surface of the heights, one replacing the other. The same one is never asked twice
 function useTopographyLayers(
   { eye, opacity, wanted }: Pick<TopographySettings, "eye" | "opacity" | "wanted">,
@@ -48,13 +36,9 @@ function useTopographyLayers(
   const { discardMap } = useBasemapViewer();
   const layer = shallowRef<TopographyLayer | undefined>(undefined);
   const addingId = ref<DataId | undefined>(undefined);
-  const running = reactive(new Map<TopographyKey, RunningRequest>());
-  const current = ref<TopographyKey | undefined>(undefined);
-  const loading = computed(
-    () =>
-      eye.value && current.value !== undefined && running.get(current.value)?.downloading === true,
-  );
-  const viewer = useTopographyViewer(layer, eye, opacity);
+  const viewer = useTopographyViewer(layer, opacity);
+  const requests = useRunningRequests();
+  const loading = computed(() => eye.value && requests.downloading.value);
 
   function isReady(): boolean {
     const asked = wanted();
@@ -69,15 +53,8 @@ function useTopographyLayers(
 
   function forget(): void {
     numbers.start();
-    current.value = undefined;
+    requests.leaveCurrent();
     layer.value = undefined;
-  }
-
-  // From now on, the same request is asked again
-  function release(request: RunningRequest): void {
-    if (running.get(request.key) === request) {
-      running.delete(request.key);
-    }
   }
 
   async function replaceLayer(
@@ -91,20 +68,22 @@ function useTopographyLayers(
       await numbers.discard(request.wantedBy, surface.id, true);
       throw error;
     }
+    // Released first: what follows takes time, and the surface may be added meanwhile
+    requests.release(request);
     if (!numbers.isLatest(request.wantedBy)) {
-      release(request);
       await numbers.discard(request.wantedBy, surface.id, true);
       return;
     }
     const previousId = layer.value?.surface.id;
     layer.value = { key: request.key, surface };
-    await viewer.syncOpacity();
+    await viewer.showDrawn();
     await discardLayer(previousId);
     tellMissing(surface.missing);
-    await renderEveryViewer();
+    await renderViewers();
   }
 
-  async function run(request: RunningRequest, asked: TopographyRequest): Promise<void> {
+  async function run(request: RunningRequest): Promise<void> {
+    const { asked } = request;
     const providers = await listProviders(asked);
     if (!numbers.isLatest(request.wantedBy)) {
       return;
@@ -112,54 +91,32 @@ function useTopographyLayers(
     if (providers.length === 0) {
       tellNoHeights();
       eye.value = false;
-      await viewer.syncVisibility();
+      await viewer.setVisible(false);
       return;
     }
     request.downloading = true;
     const surface = await download(asked, providers);
-    request.downloading = false;
     if (numbers.isLatest(request.wantedBy)) {
       await replaceLayer(request, surface);
       return;
     }
     // No longer wanted. Even of a project left meanwhile: the back made it after its data were cleared
-    release(request);
+    requests.release(request);
     await discardMap(surface.id, false);
   }
 
-  async function handle(request: RunningRequest, asked: TopographyRequest): Promise<void> {
+  async function handle(request: RunningRequest): Promise<void> {
     try {
-      await run(request, asked);
+      await run(request);
     } catch {
       // Already reported by the request feedback: the eye can be turned on again
       if (numbers.isLatest(request.wantedBy)) {
         eye.value = false;
-        await viewer.syncVisibility();
+        await viewer.setVisible(false);
       }
     } finally {
-      release(request);
+      requests.release(request);
     }
-  }
-
-  // The same request still running answers for this one too
-  async function ask(asked: TopographyRequest, wantedBy: BasemapBuildNumber): Promise<void> {
-    const key = keyOf(asked);
-    current.value = key;
-    const same = running.get(key);
-    if (same !== undefined) {
-      same.wantedBy = wantedBy;
-      await same.done;
-      return;
-    }
-    const request = reactive<RunningRequest>({
-      key,
-      wantedBy,
-      downloading: false,
-      done: Promise.resolve(),
-    });
-    running.set(key, request);
-    request.done = handle(request, asked);
-    await request.done;
   }
 
   async function update(): Promise<void> {
@@ -169,26 +126,31 @@ function useTopographyLayers(
       // No georeferenced data any more
       const id = layer.value?.surface.id;
       forget();
-      await discardLayer(id);
+      if (id !== undefined) {
+        await discardLayer(id);
+        await renderViewers();
+      }
       return;
     }
     if (!eye.value || isReady()) {
-      await viewer.syncVisibility();
+      await viewer.setVisible(eye.value);
       return;
     }
-    await ask(asked, wantedBy);
+    // The former surface stays as it is meanwhile: shown, or hidden if the eye was off
+    await requests.ask(asked, wantedBy, handle);
   }
 
   // The viewer and the back clear the project
   function leaveProject(): void {
     numbers.leaveProject();
-    running.clear();
+    requests.clear();
     addingId.value = undefined;
     forget();
   }
 
   return {
     layer,
+    visible: viewer.visible,
     loading,
     addingId,
     isReady,

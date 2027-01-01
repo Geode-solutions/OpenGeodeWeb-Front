@@ -6,19 +6,21 @@ import { useCountryNames } from "@ogw_front/composables/country_names";
 const topographyStore = useTopographyStore();
 const { countryName } = useCountryNames();
 const providers = ref<readonly TopographyProvider[] | undefined>(undefined);
+const failed = ref(false);
 
 onMounted(async () => {
   try {
     providers.value = await topographyStore.listProviders();
   } catch {
     // Already reported by the request feedback
-    providers.value = [];
+    failed.value = true;
   }
 });
 </script>
 
 <template>
-  <v-progress-linear v-if="providers === undefined" indeterminate color="primary" />
+  <p v-if="failed" class="text-body-2">{{ $t("onlineData.providersFailed") }}</p>
+  <v-progress-linear v-else-if="providers === undefined" indeterminate color="primary" />
   <p v-else-if="providers.length === 0" class="text-body-2">{{ $t("onlineData.noProvider") }}</p>
   <div
     v-for="provider in providers"

@@ -71,6 +71,14 @@ describe("topography menu", () => {
     expect(mocks.topographyRequest).not.toHaveBeenCalled();
   });
 
+  test("a failed request does not say that no provider covers the area", async () => {
+    mocks.providersRequest.mockRejectedValueOnce(new Error("500"));
+    const wrapper = await mountOptions(ProvidersOptions, pinia);
+
+    expect(wrapper.text()).not.toContain("No provider covers");
+    expect(wrapper.text()).toContain("could not be listed");
+  });
+
   test("the resolution of a shown topography downloads it again", async () => {
     const topographyStore = await showTopography();
     const wrapper = await mountOptions(ResolutionOptions, pinia);

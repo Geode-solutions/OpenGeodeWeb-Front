@@ -107,6 +107,20 @@ describe("area of a project with added topographies", () => {
     );
   });
 
+  test("opened again slowly, no map is built for the widened area", async () => {
+    await showAndAdd();
+    await waitData([DATA_ID, "surface-1"]);
+    const reopened = await reopen(await savedStores(), { restoring: AFTER_REBUILD });
+    await waitData([DATA_ID, "surface-1"]);
+
+    expect(reopened.buildRequest).toHaveBeenCalledWith(
+      expect.objectContaining({ bounds: DATA_BOUNDS }),
+    );
+    expect(reopened.buildRequest).not.toHaveBeenCalledWith(
+      expect.objectContaining({ bounds: SURFACE_BOUNDS }),
+    );
+  });
+
   test("a deleted surface is forgotten by the next save", async () => {
     await showAndAdd();
     await waitData([DATA_ID, "surface-1"]);

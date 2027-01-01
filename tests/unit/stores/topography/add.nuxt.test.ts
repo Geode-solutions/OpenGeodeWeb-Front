@@ -3,7 +3,13 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { flushPromises } from "@vue/test-utils";
 
 // Local imports
-import { DATA_ID, VIEWER, createTopographyMocks } from "@ogw_tests/unit/helpers/topography_mocks";
+import {
+  DATA_ID,
+  VIEWER,
+  answerViewer,
+  createTopographyMocks,
+  surfaceResponse,
+} from "@ogw_tests/unit/helpers/topography_mocks";
 import { WAIT, setupTopography, showTopography } from "@ogw_tests/unit/helpers/topography_store";
 import { useDataStore } from "@ogw_front/stores/data";
 import { useTopographyStore } from "@ogw_front/stores/topography";
@@ -103,6 +109,42 @@ describe("topography added to the project", () => {
     await flushPromises();
 
     await expect(projectData(1)).resolves.toStrictEqual([DATA_ID]);
+  });
+
+  test("a project left while the surface leaves the viewer does not receive it", async () => {
+    const left = Promise.withResolvers<unknown>();
+    const topographyStore = await showTopography();
+    answerViewer(mocks, "deregister", async () => {
+      await left.promise;
+    });
+    const adding = topographyStore.addToProject();
+    await vi.waitFor(() => {
+      expect(mocks.viewerRequest).toHaveBeenCalledWith("deregister", { id: "surface-1" });
+    }, WAIT);
+    topographyStore.reset();
+    left.resolve({});
+    await adding;
+    await flushPromises();
+
+    await expect(projectData(1)).resolves.toStrictEqual([DATA_ID]);
+  });
+
+  test("added then shown while the former surface is deleted, it is downloaded", async () => {
+    const deleted = Promise.withResolvers<unknown>();
+    mocks.topographyRequest.mockResolvedValueOnce(surfaceResponse("surface-3"));
+    const topographyStore = await showTopography();
+    mocks.deleteRequest.mockReturnValueOnce(deleted.promise);
+    const replacing = topographyStore.setMaxSide(OTHER_SIDE);
+    await vi.waitFor(() => {
+      expect(mocks.deleteRequest).toHaveBeenCalledWith({ id: "surface-1" });
+    }, WAIT);
+    await topographyStore.addToProject();
+    const again = topographyStore.setShown(true);
+    await flushPromises();
+    deleted.resolve({});
+    await Promise.all([replacing, again]);
+
+    expect(topographyStore).toMatchObject({ shown: true, layerId: "surface-3" });
   });
 
   test("nothing is added while nothing is shown", async () => {

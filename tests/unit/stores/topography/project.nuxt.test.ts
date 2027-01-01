@@ -76,7 +76,7 @@ describe("project with a topography", () => {
 
   test("with the option off, nothing is asked and the next save keeps the choices", async () => {
     await showTopography();
-    const mocks = await reopen(await savedStores(), false);
+    const mocks = await reopen(await savedStores(), { option: false });
 
     expect(mocks.providersRequest).not.toHaveBeenCalled();
     await expect(savedStores()).resolves.toHaveProperty("topography.state.shown", true);

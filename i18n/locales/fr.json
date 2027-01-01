@@ -398,6 +398,7 @@
     "points": "{count} points",
     "resolutionHint": "Altitudes sur le plus grand côté de la zone. Plus il y a de points, plus la surface est détaillée et lourde.",
     "providers": "Fournisseurs de la zone",
+    "providersFailed": "Les fournisseurs n'ont pas pu être listés.",
     "noProvider": "Aucun fournisseur ne couvre la zone du projet.",
     "noHeights": "Aucun fournisseur n'a d'altitudes du sol pour la zone du projet.",
     "missingHeights": "{percent} % de la zone n'a pas d'altitude du sol : la topographie y a des trous."

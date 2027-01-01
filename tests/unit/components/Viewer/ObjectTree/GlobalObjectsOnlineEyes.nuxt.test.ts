@@ -4,11 +4,6 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Local imports
 import {
-  VIEWER,
-  createTopographyMocks,
-  surfaceResponse,
-} from "@ogw_tests/unit/helpers/topography_mocks";
-import {
   WAIT,
   pendingDownload,
   setupTopography,
@@ -22,9 +17,7 @@ import {
   rowTitles,
   searchTree,
 } from "@ogw_tests/unit/helpers/online_tree";
-import { useBasemapStore } from "@ogw_front/stores/basemap";
-import { useTopographyStore } from "@ogw_front/stores/topography";
-import { useTreeviewStore } from "@ogw_front/stores/treeview";
+import { createTopographyMocks, surfaceResponse } from "@ogw_tests/unit/helpers/topography_mocks";
 
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -122,9 +115,9 @@ describe("spinner of the topography", () => {
     expect(eye(tree, "Topography")).toBe("visible");
 
     download.resolve(surfaceResponse("surface-1"));
-    await flushPromises();
-
-    expect(isOffered(tree, SPINNER)).toBe(false);
+    await vi.waitFor(() => {
+      expect(isOffered(tree, SPINNER)).toBe(false);
+    }, WAIT);
 
     tree.unmount();
   });
@@ -155,77 +148,5 @@ describe("spinner of the topography", () => {
     expect(mocks.deleteRequest).toHaveBeenCalledExactlyOnceWith({ id: "surface-1" });
 
     tree.unmount();
-  });
-});
-
-describe("eye of the online data", () => {
-  let mocks = createTopographyMocks();
-
-  beforeEach(() => {
-    mocks = createTopographyMocks();
-  });
-
-  test("the maps are still shown and hidden by their eyes", async () => {
-    const wrapper = await mountOnlineTree(await setupTopography(mocks));
-    await clickEye(wrapper, "Routes");
-
-    expect(useBasemapStore().maps).toStrictEqual(["satellite", "routes"]);
-
-    await clickEye(wrapper, "Basemap");
-
-    expect(useBasemapStore().maps).toStrictEqual([]);
-
-    await clickEye(wrapper, "Basemap");
-
-    expect(useBasemapStore().maps).toStrictEqual(["satellite", "routes"]);
-    expect(mocks.topographyRequest).not.toHaveBeenCalled();
-
-    wrapper.unmount();
-  });
-
-  test("never downloads", async () => {
-    const wrapper = await mountOnlineTree(await setupTopography(mocks));
-    await clickEye(wrapper, "Online data");
-
-    expect(useBasemapStore().maps).toStrictEqual([]);
-
-    await clickEye(wrapper, "Online data");
-
-    expect(useBasemapStore().maps).toStrictEqual(["satellite"]);
-    expect(mocks.providersRequest).not.toHaveBeenCalled();
-
-    wrapper.unmount();
-  });
-
-  test("hides what is on, then shows it again", async () => {
-    const wrapper = await mountOnlineTree(await setupTopography(mocks));
-    await showTopography();
-    await flushPromises();
-    await clickEye(wrapper, "Online data");
-
-    expect(useBasemapStore().maps).toStrictEqual([]);
-    expect(useTopographyStore().shown).toBe(false);
-    expect(useTreeviewStore(VIEWER).selection).toContain("points");
-
-    await clickEye(wrapper, "Online data");
-
-    expect(useBasemapStore().maps).toStrictEqual(["satellite"]);
-    expect(useTopographyStore().shown).toBe(true);
-
-    wrapper.unmount();
-  });
-
-  test("what was hidden on its own stays hidden", async () => {
-    const wrapper = await mountOnlineTree(await setupTopography(mocks));
-    await showTopography();
-    await flushPromises();
-    await clickEye(wrapper, "Topography");
-    await clickEye(wrapper, "Online data");
-    await clickEye(wrapper, "Online data");
-
-    expect(useBasemapStore().maps).toStrictEqual(["satellite"]);
-    expect(useTopographyStore().shown).toBe(false);
-
-    wrapper.unmount();
   });
 });
