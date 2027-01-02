@@ -80,6 +80,12 @@ describe("eye of the topography", () => {
   });
 });
 
+async function waitSpinner(tree: VueWrapper): Promise<void> {
+  await vi.waitFor(() => {
+    expect(isOffered(tree, SPINNER)).toBe(true);
+  }, WAIT);
+}
+
 describe("spinner of the topography", () => {
   let mocks = createTopographyMocks();
 
@@ -97,12 +103,6 @@ describe("spinner of the topography", () => {
     await clickEye(tree, "Topography");
     await flushPromises();
     return { tree, download };
-  }
-
-  async function waitSpinner(tree: VueWrapper): Promise<void> {
-    await vi.waitFor(() => {
-      expect(isOffered(tree, SPINNER)).toBe(true);
-    }, WAIT);
   }
 
   test("comes after a while, beside an eye that stays, and goes with the answer", async () => {

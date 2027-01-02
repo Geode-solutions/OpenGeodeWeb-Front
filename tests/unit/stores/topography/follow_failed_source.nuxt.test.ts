@@ -45,6 +45,12 @@ const ALMOST_A_MINUTE = 50_000;
 
 const GERMANY = { ...FRANCE, id: "bw_dgm1", name: "BW DGM1", country: "DE" };
 
+async function moveLater(view: Parameters<typeof moveTo>[0]): Promise<void> {
+  await wait(A_MINUTE);
+  await moveTo(view);
+  await wait();
+}
+
 describe("a source that did not answer for the whole project", () => {
   let mocks = createTopographyMocks();
 
@@ -84,12 +90,6 @@ describe("a source that did not answer for the whole project", () => {
         failed_sources,
       };
     });
-  }
-
-  async function moveLater(view: Parameters<typeof moveTo>[0]): Promise<void> {
-    await wait(A_MINUTE);
-    await moveTo(view);
-    await wait();
   }
 
   beforeEach(async () => {

@@ -39,26 +39,26 @@ function groundOf(...reliefs: TopographyLayer["reliefs"]): TopographyLayer {
   return mockAs<TopographyLayer>({ project: { bounds: PROJECT, heights }, reliefs });
 }
 
+// The data is under the map, which lies at the top of it
+function currentView(
+  ground: TopographyLayer,
+  topOfTheData: number,
+): ReturnType<ReturnType<typeof useDetailView>["currentView"]> {
+  const grid = { bounds: AROUND, columns: 1, zoom: 10, z: topOfTheData };
+  return useDetailView(VIEWER).currentView(grid, SIZE, ground);
+}
+
+// Towards x and down
+function lookAhead(): void {
+  moveLocalCamera(VIEWER, {
+    ...mockAs<object>(CAMERA),
+    position: [0, 0, ALTITUDE],
+    focal_point: [AHEAD, 0, GROUND],
+    view_up: [0, 0, 1],
+  });
+}
+
 describe("the view the sharper map is asked for", () => {
-  // The data is under the map, which lies at the top of it
-  function currentView(
-    ground: TopographyLayer,
-    topOfTheData: number,
-  ): ReturnType<ReturnType<typeof useDetailView>["currentView"]> {
-    const grid = { bounds: AROUND, columns: 1, zoom: 10, z: topOfTheData };
-    return useDetailView(VIEWER).currentView(grid, SIZE, ground);
-  }
-
-  // Towards x and down
-  function lookAhead(): void {
-    moveLocalCamera(VIEWER, {
-      ...mockAs<object>(CAMERA),
-      position: [0, 0, ALTITUDE],
-      focal_point: [AHEAD, 0, GROUND],
-      view_up: [0, 0, 1],
-    });
-  }
-
   beforeEach(async () => {
     await setupTopography(createTopographyMocks());
     showViewer(VIEWER);

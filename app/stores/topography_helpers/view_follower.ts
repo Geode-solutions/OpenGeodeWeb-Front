@@ -53,10 +53,10 @@ function useFollowedViewer(): { moved: (viewerId: ViewerId) => void; current: Cu
   const viewersStore = useViewersStore();
   let movedViewer: ViewerId | undefined = undefined;
   return {
-    moved: (viewerId) => {
+    moved: (viewerId): void => {
       movedViewer = viewerId;
     },
-    current: () => {
+    current: (): ViewerId | undefined => {
       const { viewerIdList } = viewersStore;
       return viewerIdList.find((viewerId) => viewerId === movedViewer) ?? viewerIdList[0];
     },
@@ -201,20 +201,20 @@ function useViewFollower(
   }
 
   return {
-    cameraChanged: (viewerId) => {
+    cameraChanged: (viewerId): void => {
       viewer.moved(viewerId);
       waitForRest();
     },
-    sizeChanged: (viewerId) => {
+    sizeChanged: (viewerId): void => {
       if (viewerId === viewer.current()) {
         waitForRest();
       }
     },
-    follow: () => {
+    follow: (): void => {
       void followView();
     },
     resume,
-    restart: () => {
+    restart: (): void => {
       hasFailed = false;
       failedSources.allow();
       resume();

@@ -42,7 +42,7 @@ function useGroundCovers(): GroundCovers {
 
   return {
     cover,
-    prepare: async (ground, isWanted) => {
+    prepare: async (ground, isWanted): Promise<void> => {
       let isWaiting = true;
       await pTimeout(
         prepareAll(ground, () => isWaiting && isWanted()),
@@ -50,12 +50,12 @@ function useGroundCovers(): GroundCovers {
       );
       isWaiting = false;
     },
-    drop: () => {
+    drop: (): void => {
       for (const { drop } of covers) {
         drop();
       }
     },
-    drape: async () => {
+    drape: async (): Promise<void> => {
       await Promise.all(
         [...covers].map(async ({ drape }) => {
           await drape();

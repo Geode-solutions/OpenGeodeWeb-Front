@@ -39,10 +39,10 @@ function useFailedSources(layer: Readonly<ShallowRef<TopographyLayer | undefined
   return {
     mayAskAgain: () => missing.length > 0 && Date.now() - lastAsked >= WAIT_MILLISECONDS,
     answered,
-    unanswered: () => {
+    unanswered: (): void => {
       answered(missing);
     },
-    allow: () => {
+    allow: (): void => {
       lastAsked = 0;
     },
   };

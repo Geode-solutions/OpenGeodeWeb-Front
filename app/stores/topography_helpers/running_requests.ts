@@ -103,7 +103,7 @@ function useRunningRequests(): RunningRequests {
     isRunning: (asked) => running.has(keyOf(asked)),
     release,
     leaveCurrent,
-    clear: () => {
+    clear: (): void => {
       running.clear();
     },
   };

@@ -33,7 +33,7 @@ function useUnanswered(): Unanswered {
 
   return {
     hint,
-    answered: (asked, failedSources) => {
+    answered: (asked, failedSources): void => {
       const missing = asked.filter(({ id }) => failedSources.includes(id));
       if (missing.length === 0) {
         forget();
@@ -41,7 +41,7 @@ function useUnanswered(): Unanswered {
       }
       tell(missing);
     },
-    failed: (asked, error) => {
+    failed: (asked, error): void => {
       const { code } = toErrorResponse(error);
       if (code === NOT_FOUND) {
         // They all answered, without any heights there

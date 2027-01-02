@@ -47,7 +47,7 @@ async function setupWaitingGround(mocks: TopographyMocks): Promise<WaitingGround
   return {
     maps,
     pictures,
-    startFirst: async () => {
+    startFirst: async (): Promise<() => void> => {
       await useBasemapStore().rebuild();
       await wait();
       const release = maps.holdSharp();
@@ -55,7 +55,7 @@ async function setupWaitingGround(mocks: TopographyMocks): Promise<WaitingGround
       await wait(0);
       return release;
     },
-    startSecond: async () => {
+    startSecond: async (): Promise<() => void> => {
       await useBasemapStore().rebuild();
       await useTopographyStore().setShown(true);
       await wait();
