@@ -1,12 +1,14 @@
 <script setup lang="ts">
+import InfoTooltip from "@ogw_front/components/InfoTooltip.vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
+import { useTopographyStore } from "@ogw_front/stores/topography";
 
 // The back joins the credits of the sources of a map with it
 const SEPARATOR = " | ";
 
-// Props of the credit of the maps of a viewer
+// Props of the credit of the online data of a viewer
 interface BasemapAttributionProps {
   viewerId: ViewerId;
 }
@@ -14,6 +16,7 @@ const { viewerId } = defineProps<BasemapAttributionProps>();
 
 const basemapStore = useBasemapStore();
 const basemapDetailStore = useBasemapDetailStore(viewerId);
+const topographyStore = useTopographyStore();
 
 // The sources of the base, then the ones only the detail over it has
 const attribution = computed(() => {
@@ -26,15 +29,38 @@ const attribution = computed(() => {
   );
   return [...new Set(sources)].join(SEPARATOR);
 });
+
+// The credit of the topography follows
+const mapsCredit = computed(() => {
+  if (attribution.value !== "" && topographyStore.shownSurface) {
+    return `${attribution.value} |`;
+  }
+  return attribution.value;
+});
 </script>
 
 <template>
   <span
-    v-if="attribution"
+    v-if="attribution || topographyStore.shownSurface"
     data-testid="basemapAttribution"
     class="basemap-attribution text-medium-emphasis px-1"
   >
-    {{ attribution }}
+    {{ mapsCredit }}
+    <span
+      v-if="topographyStore.shownSurface"
+      data-testid="topographyAttribution"
+      class="topography-attribution"
+    >
+      {{ topographyStore.shownSurface.attribution }}
+      <InfoTooltip
+        :text="
+          $t('onlineData.heightReference', {
+            reference: topographyStore.shownSurface.height_reference,
+          })
+        "
+        location="top"
+      />
+    </span>
   </span>
 </template>
 
@@ -51,5 +77,10 @@ const attribution = computed(() => {
   background: rgba(var(--v-theme-surface), 0.6);
   border-radius: 4px;
   pointer-events: none;
+}
+
+/* Its tooltip tells what the heights are measured from */
+.topography-attribution {
+  pointer-events: auto;
 }
 </style>

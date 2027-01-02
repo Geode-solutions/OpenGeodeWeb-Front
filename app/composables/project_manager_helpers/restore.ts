@@ -20,10 +20,13 @@ import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
+import { useTopographyStore } from "@ogw_front/stores/topography";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 
 async function restoreData(project: ViewersProject): Promise<void> {
+  // The maps follow the data as they come: they must know which ones do not count in their area
+  useTopographyStore().importAddedIds(project.topography);
   restoreTreeviews(project);
   if (project.data !== undefined) {
     await useDataStore().importStores(project.data);
@@ -35,6 +38,7 @@ async function restoreData(project: ViewersProject): Promise<void> {
 async function restoreViews(project: ViewersProject): Promise<void> {
   // After every data item is added: on partial data the project CRS would follow them
   useCrsStore().importStores(project.crs ?? {});
+  useTopographyStore().importStores(project.topography);
   await useBasemapStore().importStores(project.basemap);
   await useCameraManagerStore().importStores(project.cameraManager);
   await restoreViewerViews(project);

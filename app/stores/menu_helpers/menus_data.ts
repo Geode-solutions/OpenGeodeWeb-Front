@@ -12,6 +12,7 @@ import { imageMenus } from "./image.js";
 import { pointSetMenus } from "./mesh/point_set.js";
 import { solidMenus } from "./mesh/solid.js";
 import { surfaceMenus } from "./mesh/surface.js";
+import { topographyMenus } from "./topography.js";
 import { viewerMenus } from "./viewer.js";
 
 const menusData: Partial<Record<MenuViewerObjectType, MenusByObjectType>> = {
@@ -27,6 +28,7 @@ const menusData: Partial<Record<MenuViewerObjectType, MenusByObjectType>> = {
   model_component_type: modelComponentTypeMenus,
   model_component: modelComponentMenus,
   basemap: basemapMenus,
+  topography: topographyMenus,
   scene: viewerMenus,
 };
 

@@ -1,5 +1,5 @@
+import type { MapGrid, ViewedMap } from "@ogw_front/utils/visible_map_area";
 import type { BasemapId } from "@ogw_front/types/identifiers";
-import type { MapGrid } from "@ogw_front/utils/visible_map_area";
 import type { MapStyle } from "@ogw_front/utils/basemap_tree";
 import type { Ref } from "vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
@@ -10,6 +10,8 @@ import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 interface ShownDetail {
   // The grid of the detail shown: a new detail is built only when the view leaves its step
   grid: MapGrid | undefined;
+  // What it was asked for: asked again, the back would give the same
+  asked: ViewedMap | undefined;
   // The maps the detail shown was built with
   maps: MapStyle[];
 }
@@ -21,6 +23,7 @@ interface DetailMap {
   detailId: Ref<BasemapId | undefined>;
   // The credit of its sources: they can differ from the ones of the base
   attribution: Ref<string | undefined>;
+  downloading: Ref<boolean>;
   shown: ShownDetail;
   // Each refresh gets a number: a result arriving after a newer refresh is discarded
   newRefresh: () => DetailRefreshNumber;
@@ -36,11 +39,14 @@ function useDetailMap(viewerId: ViewerId): DetailMap {
   const { discardMap } = useBasemapViewer();
   const detailId = ref<BasemapId | undefined>(undefined);
   const attribution = ref<string | undefined>(undefined);
-  const shown: ShownDetail = { grid: undefined, maps: [] };
+  const downloading = ref(false);
+  const shown: ShownDetail = { grid: undefined, asked: undefined, maps: [] };
   let lastRefresh = 0;
 
   function newRefresh(): DetailRefreshNumber {
     lastRefresh += 1;
+    // What is still downloaded is obsolete
+    downloading.value = false;
     return lastRefresh;
   }
 
@@ -53,6 +59,7 @@ function useDetailMap(viewerId: ViewerId): DetailMap {
     detailId.value = undefined;
     attribution.value = undefined;
     shown.grid = undefined;
+    shown.asked = undefined;
     shown.maps = [];
   }
 
@@ -65,7 +72,7 @@ function useDetailMap(viewerId: ViewerId): DetailMap {
     }
   }
 
-  return { detailId, attribution, shown, newRefresh, isObsolete, forget, clear };
+  return { detailId, attribution, downloading, shown, newRefresh, isObsolete, forget, clear };
 }
 
 export type { DetailMap, DetailRefreshNumber };

@@ -8,6 +8,7 @@ import { boxesExtent } from "@ogw_front/stores/basemap_helpers/extent";
 import { covers } from "@ogw_front/utils/visible_map_area";
 import { displayedBounds } from "@ogw_internal/stores/hybrid_viewer/displayed_bounds";
 import { sameCrs } from "@ogw_front/utils/crs";
+import { useAddedTopographiesStore } from "@ogw_front/stores/topography_helpers/added_topographies";
 
 // The place chosen by the user to start a project from, before it has any georeferenced data
 interface ChosenArea {
@@ -23,6 +24,8 @@ interface ChosenAreaState {
   chosenArea: Ref<ChosenArea | undefined>;
   // The data in the project CRS: the map lies under them
   georeferencedIds: ComputedRef<DataId[]>;
+  // Those the map is built for: without the added topographies, unless there is nothing else
+  areaIds: ComputedRef<DataId[]>;
   // The area the basemap shows, as long as it contains the data in the project CRS
   mapArea: ComputedRef<ChosenArea | undefined>;
   // The area a data without a CRS probably lies in: the chosen one, unless the project is elsewhere
@@ -81,13 +84,20 @@ function useChosenAreaState(
       .filter((item) => sameCrs(item.crs, projectCrs.value))
       .map((item) => item.data_id),
   );
+  const addedTopographies = useAddedTopographiesStore();
+  const ordinaryIds = computed(() =>
+    georeferencedIds.value.filter((id) => !addedTopographies.isAdded(id)),
+  );
+  const areaIds = computed(() =>
+    ordinaryIds.value.length > 0 ? ordinaryIds.value : georeferencedIds.value,
+  );
   const mapArea = computed(() => {
     const chosen = areaInProject.value;
     if (chosen === undefined) {
       return undefined;
     }
     // None while the data are not displayed yet: they may lie in the area
-    const data = boxesExtent(displayedBounds(georeferencedIds.value));
+    const data = boxesExtent(displayedBounds(ordinaryIds.value));
     return data === undefined || covers(chosen.bounds, data.bounds) ? chosen : undefined;
   });
   const likelyArea = computed(() => {
@@ -110,6 +120,7 @@ function useChosenAreaState(
   return {
     chosenArea,
     georeferencedIds,
+    areaIds,
     mapArea,
     likelyArea,
     isCrsProvisional,

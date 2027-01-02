@@ -12,10 +12,10 @@ import type { TreeMenuPayload } from "@ogw_front/utils/treeview";
 import ViewerContextMenu from "@ogw_front/components/Viewer/ContextMenu/ContextMenu.vue";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import ViewerObjectTreeLayout from "@ogw_front/components/Viewer/ObjectTree/Layout.vue";
-import { useBasemapDetailStore } from "@ogw_front/stores/basemap_detail";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
 import { useMenuStore } from "@ogw_front/stores/menu";
+import { useOnlineView } from "@ogw_front/composables/online_view";
 import { useViewerStore } from "@ogw_front/stores/viewer";
 
 // Props of the interface laid over the viewer
@@ -37,8 +37,7 @@ const menuStore = useMenuStore();
 const crsStore = useCrsStore();
 const viewerStore = useViewerStore();
 const hybridViewerStore = useHybridViewerStore(viewerId);
-// The sharper map of the visible area follows the camera of this viewer. It is disposed with the viewer
-useBasemapDetailStore(viewerId);
+useOnlineView(viewerId);
 
 const hoverHighlightLabel = computed(
   () =>

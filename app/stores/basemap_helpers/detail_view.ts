@@ -1,29 +1,25 @@
 import {
   type GroundResolution,
   type MapBounds,
-  type ViewCamera,
+  groundPixelSize,
   mapResolution,
   needsSharperMap,
   screenPixelGroundSize,
   visibleMapArea,
 } from "@ogw_front/utils/visible_map_area";
+import { type ViewportSize, viewCamera, viewportSize } from "./viewport.js";
 import back_schemas, {
   type BasemapBuildResponse,
 } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
+import { heightsAround, visibleGround } from "@ogw_front/stores/topography_helpers/ground_view";
 import type { BasemapGrid } from "./builds.js";
 import type { Coordinate } from "@ogw_front/types/geometry";
 import type { MapStyle } from "@ogw_front/utils/basemap_tree";
-import type { Pixels } from "@ogw_front/types/ui";
+import type { TopographyLayer } from "@ogw_front/stores/topography_helpers/types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBackStore } from "@ogw_front/stores/back";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-
-interface RenderWindowLike {
-  getApiSpecificRenderWindow: () => { getSize: () => [number, number] };
-}
-// The size of the viewport in pixels: its width, then its height
-type ViewportSize = readonly Pixels[];
 
 // What a detail is built for: the maps it shows, the area it covers and the height it lies at
 interface DetailArea {
@@ -41,8 +37,13 @@ interface CurrentView {
 const MAX_DETAIL_PIXELS = 4096;
 
 interface DetailView {
-  viewportSize: () => [Pixels, Pixels] | undefined;
-  currentView: (grid: BasemapGrid, size: ViewportSize) => CurrentView;
+  viewportSize: () => ViewportSize | undefined;
+  // On the ground when there is one, else on the plane of the map
+  currentView: (
+    grid: BasemapGrid,
+    size: ViewportSize,
+    ground: TopographyLayer | undefined,
+  ) => CurrentView;
   detailRequest: (
     area: Readonly<DetailArea>,
     size: ViewportSize,
@@ -55,27 +56,29 @@ function useDetailView(viewerId: ViewerId): DetailView {
   const crsStore = useCrsStore();
   const hybridViewerStore = useHybridViewerStore(viewerId);
 
-  function viewportSize(): [Pixels, Pixels] | undefined {
-    // The store holds the render window in a holder: the vtk.js typing of its API is partial
-    // oxlint-disable-next-line no-unsafe-type-assertion -- vtk.js render window API boundary
-    const renderWindow = hybridViewerStore.genericRenderWindow.value as unknown as
-      | RenderWindowLike
-      | undefined;
-    const size = renderWindow?.getApiSpecificRenderWindow().getSize();
-    if (size === undefined || size[0] === 0 || size[1] === 0) {
-      return undefined;
-    }
-    return size;
-  }
-
   // What the screen shows of the base, and the ground size of one of its pixels
-  function currentView(grid: BasemapGrid, size: ViewportSize): CurrentView {
-    // oxlint-disable-next-line no-unsafe-type-assertion -- camera_options carries the vtk.js camera fields
-    const camera = hybridViewerStore.camera_options as unknown as ViewCamera;
-    const planeZ = grid.z * hybridViewerStore.zScale;
-    const aspect = (size[0] ?? 1) / (size[1] ?? 1);
-    const visibleArea = visibleMapArea(camera, aspect, planeZ, grid.bounds);
-    const wanted = screenPixelGroundSize(camera, size[1] ?? 1);
+  function currentView(
+    grid: BasemapGrid,
+    size: ViewportSize,
+    ground: TopographyLayer | undefined,
+  ): CurrentView {
+    const camera = viewCamera(viewerId);
+    if (camera === undefined) {
+      return { visibleArea: undefined, wanted: 0, sharperNeeded: false };
+    }
+    const { zScale } = hybridViewerStore;
+    const height = size[1] ?? 1;
+    let visibleArea: MapBounds | undefined = undefined;
+    let wanted: GroundResolution = 0;
+    if (ground?.project.heights === undefined) {
+      const aspect = (size[0] ?? 1) / height;
+      visibleArea = visibleMapArea(camera, aspect, grid.z * zScale, grid.bounds);
+      wanted = screenPixelGroundSize(camera, height);
+    } else {
+      visibleArea = visibleGround(viewerId, ground, grid.bounds, grid.z);
+      const heights = visibleArea && heightsAround(ground, visibleArea);
+      wanted = groundPixelSize(camera, height, (heights?.lowest ?? grid.z) * zScale);
+    }
     return { visibleArea, wanted, sharperNeeded: needsSharperMap(mapResolution(grid), wanted) };
   }
 
@@ -102,8 +105,7 @@ function useDetailView(viewerId: ViewerId): DetailView {
     return response;
   }
 
-  return { viewportSize, currentView, detailRequest };
+  return { viewportSize: () => viewportSize(viewerId), currentView, detailRequest };
 }
 
-export type { ViewportSize };
 export { useDetailView };

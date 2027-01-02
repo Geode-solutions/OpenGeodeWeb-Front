@@ -35,14 +35,14 @@ function useGeoreferenced(): Georeferenced {
     if (crsStore.mapArea !== undefined) {
       return areaExtent(crsStore.mapArea.bounds);
     }
-    return boxesExtent(displayedBounds(georeferencedIds()));
+    return boxesExtent(displayedBounds(crsStore.areaIds));
   }
 
   function dataKey(): GeoreferencedKey {
     const crs = crsStore.projectCrs;
     const extentKey = JSON.stringify(dataBounds() ?? "none");
     // The data in the chosen area do not change its map
-    const dataIds = georeferencedIds().join(",");
+    const dataIds = crsStore.areaIds.join(",");
     const idsKey = crsStore.mapArea === undefined ? dataIds : "";
     return `${crs?.authority}:${crs?.code}|${idsKey}|${extentKey}`;
   }

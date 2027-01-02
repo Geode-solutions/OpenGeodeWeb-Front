@@ -1,4 +1,7 @@
 // Replacements of the modules the project manager uses, served by the vi.mock of its tests
+// Third party imports
+import { vi } from "vitest";
+
 // Local imports
 import {
   backStoreMock,
@@ -14,6 +17,16 @@ import {
   viewerCallMock,
   viewerStoreMock,
 } from "@ogw_tests/unit/helpers/project_manager_mocks";
+
+// A project without topography saves nothing of it
+const topographyStoreMock = {
+  $id: "topography",
+  snapshotVersion: 1,
+  exportStores: vi.fn<() => undefined>(),
+  reset: vi.fn<() => void>(),
+  importAddedIds: vi.fn<() => void>(),
+  importStores: vi.fn<() => void>(),
+};
 
 // The export name of the mocked viewer_call module
 const viewer_call = viewerCallMock;
@@ -46,6 +59,10 @@ function useBasemapStore(): typeof basemapStoreMock {
   return basemapStoreMock;
 }
 
+function useTopographyStore(): typeof topographyStoreMock {
+  return topographyStoreMock;
+}
+
 function useCameraManagerStore(): typeof cameraManagerStoreMock {
   return cameraManagerStoreMock;
 }
@@ -72,6 +89,7 @@ export {
   useFeedbackStore,
   useHybridViewerStore,
   useInfraStore,
+  useTopographyStore,
   useTreeviewStore,
   useViewerStore,
   viewer_call,

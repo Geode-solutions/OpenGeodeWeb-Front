@@ -1,48 +1,71 @@
 import { coalesced, useBasemapViewer } from "./viewer.js";
-import type { BasemapId } from "@ogw_front/types/identifiers";
+import type { BasemapBuilds } from "./builds.js";
 import type { BasemapLayers } from "./layers.js";
-import type { Count } from "@ogw_front/types/ui";
 import type { DataId } from "@geode/opengeodeweb-microservice/schema_types";
-import type { Ref } from "vue";
 import { renderEveryViewer } from "@ogw_front/utils/render_every_viewer";
-import { useCrsStore } from "@ogw_front/stores/crs";
+import { until } from "@vueuse/core";
+import { useTopographyStore } from "@ogw_front/stores/topography";
 
-// The basemap stays while data come and go in the chosen area: only its drape follows them. Returns how many
-// Times it was draped on other data without a new build
+// The basemap stays while data come and go in the chosen area, and while topographies are shown or added: only its
+// Drape follows them
 function useBasemapDrape(
   { draped }: Pick<BasemapLayers, "draped">,
-  basemapId: Ref<BasemapId | undefined>,
-  georeferencedIds: () => DataId[],
-): Ref<Count> {
-  const crsStore = useCrsStore();
+  { basemapId, downloading }: Pick<BasemapBuilds, "basemapId" | "downloading">,
+  drapedIds: () => DataId[],
+  dataKey: () => string,
+): void {
   const { sendDrape } = useBasemapViewer();
-  const drapeChanges = ref<Count>(0);
 
-  // No download, no new mesh
+  function isDraped(): boolean {
+    const id = basemapId.value;
+    if (id === undefined) {
+      return true;
+    }
+    // A list sent to a basemap still being applied says nothing of the one shown, and the other way round
+    const { basemapId: sentTo, dataIds } = draped.value ?? { basemapId: undefined, dataIds: [] };
+    return sentTo === id && drapedIds().join(",") === dataIds.join(",");
+  }
+
+  // No download, no new mesh, and no render
   const syncDrape = coalesced(async () => {
     const id = basemapId.value;
-    const dataIds = georeferencedIds();
-    if (id === undefined || dataIds.join(",") === draped.value.join(",")) {
+    if (id === undefined || isDraped()) {
       return;
     }
-    draped.value = dataIds;
+    const dataIds = drapedIds();
+    draped.value = { basemapId: id, dataIds };
     try {
       await sendDrape(id, dataIds);
-      drapeChanges.value += 1;
-      await renderEveryViewer();
     } catch {
       // Already reported by the request feedback
     }
   });
 
-  watch([basemapId, (): string => georeferencedIds().join(",")], () => {
-    // Elsewhere, the data change what the map is built for: the new build drapes it
-    if (crsStore.mapArea !== undefined) {
-      void syncDrape();
-    }
+  // A map still downloaded is draped on the new ground too once it comes
+  useTopographyStore().coverGround({
+    prepare: async () => {
+      await until(downloading).toBe(false);
+      await syncDrape();
+    },
+    // The next ground gets its own drape
+    drop: () => undefined,
+    drape: syncDrape,
   });
 
-  return drapeChanges;
+  async function followData(): Promise<void> {
+    await syncDrape();
+    await renderEveryViewer();
+  }
+
+  watch(
+    () => ({ id: basemapId.value, draped: drapedIds().join(","), key: dataKey() }),
+    (now, before) => {
+      // Else the data change what the map is built for: the new build drapes it
+      if (now.key === before.key && !isDraped()) {
+        void followData();
+      }
+    },
+  );
 }
 
 export { useBasemapDrape };

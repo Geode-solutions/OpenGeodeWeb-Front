@@ -7,6 +7,7 @@ import type { ModelComponentRecord } from "@ogw_internal/stores/data/model/mesh_
 import type { ModelComponentRelationRecord } from "@ogw_internal/stores/data/model/relations";
 import type { NewDataItem } from "@ogw_front/stores/data";
 import type { StoreId } from "@ogw_front/types/identifiers";
+import type { TopographySnapshot } from "@ogw_front/stores/topography";
 import type { TreeviewSnapshot } from "@ogw_front/stores/treeview";
 import type { ViewersSnapshot } from "@ogw_internal/stores/viewers/types";
 
@@ -23,6 +24,7 @@ interface ProjectSnapshot {
   data?: ProjectDataSnapshot;
   crs?: CrsSnapshot;
   basemap?: BasemapSnapshot;
+  topography?: TopographySnapshot;
   cameraManager?: CameraManagerSnapshot;
   [treeviewId: `treeview-${string}`]: TreeviewSnapshot | undefined;
   [hybridViewerId: `hybridViewer-${string}`]: HybridViewerImportSnapshot | undefined;
@@ -35,6 +37,7 @@ const CORE_STORE_IDS = [
   "data",
   "crs",
   "basemap",
+  "topography",
   "cameraManager",
 ] as const satisfies readonly (keyof ProjectSnapshot)[];
 

@@ -1,10 +1,14 @@
 // oxlint-disable no-magic-numbers
 import { describe, expect, test } from "vitest";
 import {
+  groundPixelSize,
   needsSharperMap,
   screenPixelGroundSize,
   stillSharp,
+  suitsToo,
+  visibleGroundArea,
   visibleMapArea,
+  withMargin,
 } from "@ogw_front/utils/visible_map_area";
 
 const BASE = { x_min: -1000, y_min: -1000, x_max: 1000, y_max: 1000 };
@@ -55,11 +59,54 @@ describe("visible map area", () => {
     expect(visibleMapArea(away, 1, 0, BASE)).toBeUndefined();
   });
 
+  test("over a relief, the area is the one seen of its lowest ground", () => {
+    const visible = visibleGroundArea(TOP_VIEW, 1, { lowest: -100, highest: 50 }, BASE);
+
+    expect(visible).toStrictEqual(visibleMapArea(TOP_VIEW, 1, -100, BASE));
+  });
+
+  test("among a relief higher than the camera, the area starts at the camera", () => {
+    const aside = {
+      ...TOP_VIEW,
+      focal_point: [100, 0, 50] as [number, number, number],
+      view_angle: 10,
+    };
+    const visible = visibleGroundArea(aside, 1, { lowest: 0, highest: 500 }, BASE);
+
+    expect(visible?.x_min).toBe(0);
+    expect(visible?.x_max).toBeGreaterThan(200);
+  });
+
+  test("the margin is a quarter of each side, within the base", () => {
+    const area = { x_min: 0, y_min: 900, x_max: 400, y_max: 1000 };
+
+    expect(withMargin(area, BASE)).toStrictEqual({
+      x_min: -100,
+      y_min: 875,
+      x_max: 500,
+      y_max: 1000,
+    });
+  });
+
   test("ground size of a screen pixel and the detail threshold", () => {
     // 200 m over 1000 px: 0.2 m per pixel
     expect(screenPixelGroundSize(TOP_VIEW, 1000)).toBeCloseTo(0.2);
     expect(needsSharperMap(0.31, 0.2)).toBe(true);
     expect(needsSharperMap(0.29, 0.2)).toBe(false);
+  });
+
+  test("the pixel is smaller on a ground nearer than the focal point", () => {
+    // 100 m of ground between the camera and the point it looks at, 200 m below it
+    const deep = {
+      ...TOP_VIEW,
+      focal_point: [0, 0, -100] as [number, number, number],
+      distance: 200,
+    };
+
+    expect(groundPixelSize(deep, 1000, 0)).toBeCloseTo(0.2);
+    // The camera under it, or towards the sky: the focal point is the only thing known
+    expect(groundPixelSize(deep, 1000, 500)).toBeCloseTo(0.4);
+    expect(groundPixelSize(deep, 1000, -500)).toBeCloseTo(0.4);
   });
 
   test("a detail map stays while the view keeps within its step", () => {
@@ -73,5 +120,16 @@ describe("visible map area", () => {
     expect(stillSharp(detail, inside, 2)).toBe(false);
     // Panned out of the detail
     expect(stillSharp(detail, { ...inside, x_max: 1100 }, 1)).toBe(false);
+  });
+
+  test("a map asked for a view suits another one inside it, within a step", () => {
+    const asked = { area: { x_min: 0, y_min: 0, x_max: 1000, y_max: 1000 }, wanted: 1 };
+    const inside = { x_min: 100, y_min: 100, x_max: 900, y_max: 900 };
+
+    expect(suitsToo(asked, { area: inside, wanted: 0.8 })).toBe(true);
+    // Much closer, much smaller, or partly out of it
+    expect(suitsToo(asked, { area: inside, wanted: 0.5 })).toBe(false);
+    expect(suitsToo(asked, { area: { ...inside, x_max: 500, y_max: 500 }, wanted: 1 })).toBe(false);
+    expect(suitsToo(asked, { area: { ...inside, x_max: 1100 }, wanted: 1 })).toBe(false);
   });
 });

@@ -5,6 +5,7 @@ import { useBasemapStore } from "@ogw_front/stores/basemap";
 import { useCameraManagerStore } from "@ogw_front/stores/camera_manager";
 import { useCrsStore } from "@ogw_front/stores/crs";
 import { useDataStore } from "@ogw_front/stores/data";
+import { useTopographyStore } from "@ogw_front/stores/topography";
 import { useViewersStore } from "@ogw_front/stores/viewers";
 import { viewerStoreOwner } from "@ogw_internal/stores/viewers/viewer_scope";
 
@@ -17,6 +18,7 @@ function projectOwners(): ProjectOwners {
     useViewersStore(),
     useCrsStore(),
     useBasemapStore(),
+    useTopographyStore(),
     useCameraManagerStore(),
   ];
   const stores: Record<StoreId, VersionedStore> = {};

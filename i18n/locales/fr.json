@@ -387,5 +387,23 @@
   "viewToolbar": {
     "highlight": "Surligner ce qui est sous le curseur",
     "viewersLayout": "Choisir le nombre de vues"
+  },
+  "onlineData": {
+    "title": "Données en ligne",
+    "topography": "Topographie",
+    "nothingToShow": "Activez d'abord une carte ou la topographie",
+    "addToProject": "Ajouter la topographie visible au projet",
+    "heightReference": "Altitudes mesurées depuis : {reference}",
+    "opacity": "Opacité",
+    "resolution": "Résolution",
+    "points": "{count} points",
+    "resolutionHint": "Altitudes sur le plus grand côté de la zone. Plus il y a de points, plus la surface est détaillée et lourde.",
+    "providers": "Fournisseurs de la zone",
+    "providersFailed": "Les fournisseurs n'ont pas pu être listés.",
+    "noProvider": "Aucun fournisseur ne couvre la zone du projet.",
+    "noHeights": "Pas d'altitudes du sol ici",
+    "missingHeights": "{percent} % de la zone sans altitude",
+    "unanswered": "Pas de réponse de {providers}",
+    "someUnanswered": "Des fournisseurs n'ont pas répondu"
   }
 }

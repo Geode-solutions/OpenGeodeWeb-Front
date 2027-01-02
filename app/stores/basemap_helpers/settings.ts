@@ -15,10 +15,26 @@ interface BasemapSnapshot {
 
 interface BasemapSettings {
   setMaps: (newMaps: readonly MapStyle[]) => Promise<void>;
+  // For maps that need no build
+  showAgain: (readyMaps: readonly MapStyle[]) => Promise<void>;
   setOpacity: (mapStyle: MapStyle, value: Opacity) => Promise<void>;
   setCrop: (value: boolean, mapStyles: readonly MapStyle[]) => Promise<void>;
   exportStores: () => Required<BasemapSnapshot>;
   importStores: (snapshot: BasemapSnapshot | undefined) => Promise<void>;
+}
+
+// The maps already built take their last states: no download
+function useRecompose(
+  { applyLayers }: BasemapLayers,
+  basemapId: Ref<BasemapId | undefined>,
+): () => Promise<void> {
+  return coalesced(async () => {
+    const id = basemapId.value;
+    if (id !== undefined) {
+      await applyLayers(id);
+      await renderEveryViewer();
+    }
+  });
 }
 
 // The choices of the user: a change already built only recomposes, the others rebuild
@@ -27,15 +43,8 @@ function useBasemapSettings(
   basemapId: Ref<BasemapId | undefined>,
   rebuild: () => Promise<void>,
 ): BasemapSettings {
-  const { shown, hidden, maps, opacities, crop, built, applyLayers } = layers;
-
-  const recompose = coalesced(async () => {
-    const id = basemapId.value;
-    if (id !== undefined) {
-      await applyLayers(id);
-      await renderEveryViewer();
-    }
-  });
+  const { shown, hidden, maps, opacities, crop, built } = layers;
+  const recompose = useRecompose(layers, basemapId);
 
   // No map hides the basemap and keeps the last maps, to show them again. Hidden, the built
   // Basemap stays with every layer invisible: shown again, it only recomposes
@@ -52,6 +61,12 @@ function useBasemapSettings(
       return;
     }
     await rebuild();
+  }
+
+  async function showAgain(readyMaps: readonly MapStyle[]): Promise<void> {
+    shown.value = sortedMaps(readyMaps);
+    hidden.value = false;
+    await recompose();
   }
 
   // No rebuild: each map keeps its opacity
@@ -81,7 +96,7 @@ function useBasemapSettings(
     await setMaps(sortedMaps(snapshot?.maps ?? ["satellite"]));
   }
 
-  return { setMaps, setOpacity, setCrop, exportStores, importStores };
+  return { setMaps, showAgain, setOpacity, setCrop, exportStores, importStores };
 }
 
 export type { BasemapSnapshot };

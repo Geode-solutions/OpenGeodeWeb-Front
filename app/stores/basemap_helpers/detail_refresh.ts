@@ -1,17 +1,15 @@
-import type { DetailMap, DetailRefreshNumber } from "./detail_map.js";
-import { type MapBounds, covers, stillSharp } from "@ogw_front/utils/visible_map_area";
-import { type ViewportSize, useDetailView } from "./detail_view.js";
-import type { BasemapBuildResponse } from "@geode/opengeodeweb-back/opengeodeweb_back_typed_schemas.js";
-import type { BasemapGrid } from "./builds.js";
-import type { BasemapId } from "@ogw_front/types/identifiers";
+import { covers, stillSharp, suitsToo } from "@ogw_front/utils/visible_map_area";
 import type { DetailLayers } from "./detail_layers.js";
+import type { DetailMap } from "./detail_map.js";
+import type { IsAwaited } from "@ogw_front/stores/topography_helpers/ground_covers";
+import type { TopographyLayer } from "@ogw_front/stores/topography_helpers/types";
 import type { ViewerId } from "@ogw_internal/stores/viewers/types";
 import { useBasemapStore } from "@ogw_front/stores/basemap";
-import { useBasemapViewer } from "./viewer.js";
+import { useBuildDetail } from "./detail_build.js";
 import { useDebounceFn } from "@vueuse/core";
+import { useDetailView } from "./detail_view.js";
 import { useHybridViewerStore } from "@ogw_front/stores/hybrid_viewer";
-
-type BuildDetail = (grid: BasemapGrid, view: MapBounds, size: ViewportSize) => Promise<void>;
+import { useTopographyStore } from "@ogw_front/stores/topography";
 
 interface DetailRefresh {
   // When the camera rests: a refresh waits for the last camera change
@@ -19,58 +17,16 @@ interface DetailRefresh {
   // A view leaving the detail would show it as a sharp patch in a blurred map: it goes at once,
   // The base alone is shown until the next detail
   onCameraChange: () => void;
+  // At once for a ground not shown yet, until the detail of the view is there
+  prepare: (ground: TopographyLayer, isAwaited: IsAwaited) => Promise<void>;
+}
+
+interface ComingGround {
+  ground: TopographyLayer;
+  isAwaited: IsAwaited;
 }
 
 const REST_DELAY_MILLISECONDS = 250;
-const DETAIL_NAME = "basemap detail";
-
-// Builds the detail of a view for the basemap shown, unless a newer refresh or base came meanwhile
-function useBuildDetail(viewerId: ViewerId, detail: DetailMap, layers: DetailLayers): BuildDetail {
-  const basemapStore = useBasemapStore();
-  const { discardMap } = useBasemapViewer();
-  const { detailRequest } = useDetailView(viewerId);
-  const { newRefresh, isObsolete } = detail;
-
-  // Shown unless a newer refresh or base came while it was applied
-  async function show(
-    response: BasemapBuildResponse,
-    basemapId: BasemapId,
-    refreshNumber: DetailRefreshNumber,
-  ): Promise<void> {
-    let sentLayers = "";
-    try {
-      sentLayers = await basemapStore.applyBasemap(response, DETAIL_NAME, { basemapId, viewerId });
-    } catch {
-      // The request feedback already shows the error: the detail must not stay registered
-      await discardMap(response.id, true);
-      return;
-    }
-    if (isObsolete(refreshNumber, basemapId)) {
-      await discardMap(response.id, true);
-      return;
-    }
-    await layers.replaceDetail(response, sentLayers);
-  }
-
-  return async (grid, view, size) => {
-    const { basemapId, maps } = basemapStore;
-    if (basemapId === undefined) {
-      return;
-    }
-    const refreshNumber = newRefresh();
-    const response = await detailRequest({ maps, visibleArea: view, z: grid.z }, size);
-    if (response === undefined) {
-      return;
-    }
-    if (isObsolete(refreshNumber, basemapId)) {
-      await discardMap(response.id, false);
-    } else if (response.zoom <= grid.zoom) {
-      await layers.rememberStep(response);
-    } else {
-      await show(response, basemapId, refreshNumber);
-    }
-  };
-}
 
 // The visible area of the basemap at the zoom of the screen, built when the camera rests
 function useDetailRefresh(
@@ -82,25 +38,44 @@ function useDetailRefresh(
   const hybridViewerStore = useHybridViewerStore(viewerId);
   const { viewportSize, currentView } = useDetailView(viewerId);
   const build = useBuildDetail(viewerId, detail, layers);
-  const { shown, clear } = detail;
+  const { shown, clear, newRefresh } = detail;
+  const topographyStore = useTopographyStore();
+  // The ground that waits for its detail: a refresh meanwhile is for it too
+  let coming: ComingGround | undefined = undefined;
+  const scope = getCurrentScope();
+
+  function seenGround(): TopographyLayer | undefined {
+    if (coming?.isAwaited() === true) {
+      return coming.ground;
+    }
+    return topographyStore.shownGround;
+  }
 
   async function refresh(): Promise<void> {
+    if (scope?.active === false) {
+      // The viewer was closed meanwhile: its stores must not be created again
+      return;
+    }
     const { grid, basemapId } = basemapStore;
     const size = viewportSize();
     const resting = !hybridViewerStore.is_moving && basemapStore.maps.length > 0;
     if (!resting || grid === undefined || basemapId === undefined || size === undefined) {
       return;
     }
-    const { visibleArea, wanted, sharperNeeded } = currentView(grid, size);
+    const { visibleArea, wanted, sharperNeeded } = currentView(grid, size, seenGround());
     if (visibleArea === undefined || !sharperNeeded) {
       await clear();
       return;
     }
     // Steps: the map shown is still right for this view, nothing to rebuild
-    if (shown.grid !== undefined && stillSharp(shown.grid, visibleArea, wanted)) {
+    const view = { area: visibleArea, wanted };
+    const isSame = shown.asked !== undefined && suitsToo(shown.asked, view);
+    if (isSame || (shown.grid !== undefined && stillSharp(shown.grid, visibleArea, wanted))) {
+      // What is still downloaded was for another view
+      newRefresh();
       return;
     }
-    await build(grid, visibleArea, size);
+    await build({ grid, view, size });
   }
 
   async function refreshQuietly(): Promise<void> {
@@ -112,6 +87,11 @@ function useDetailRefresh(
       // oxlint-disable-next-line no-console -- no other channel for an error nobody awaits
       console.error("Basemap detail refresh failed", error);
     }
+  }
+
+  async function prepare(ground: TopographyLayer, isAwaited: IsAwaited): Promise<void> {
+    coming = { ground, isAwaited };
+    await refreshQuietly();
   }
 
   const debouncedRefresh = useDebounceFn(() => {
@@ -126,7 +106,7 @@ function useDetailRefresh(
     const { grid } = basemapStore;
     const size = viewportSize();
     if (shown.grid !== undefined && grid !== undefined && size !== undefined) {
-      const { visibleArea } = currentView(grid, size);
+      const { visibleArea } = currentView(grid, size, seenGround());
       if (visibleArea === undefined || !covers(shown.grid.bounds, visibleArea)) {
         void clear();
       }
@@ -134,7 +114,7 @@ function useDetailRefresh(
     scheduleRefresh();
   }
 
-  return { scheduleRefresh, onCameraChange };
+  return { scheduleRefresh, onCameraChange, prepare };
 }
 
 export { useDetailRefresh };

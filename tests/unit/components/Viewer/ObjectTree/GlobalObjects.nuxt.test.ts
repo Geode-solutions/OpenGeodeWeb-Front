@@ -20,7 +20,7 @@ describe("global objects basemap category", () => {
   test("comes first once data is in the project crs", async () => {
     const wrapper = await mountTree(true);
 
-    expect(treeItems(wrapper)[0]?.id).toBe("basemap");
+    expect(treeItems(wrapper)[0]?.id).toBe("online");
     expect(treeSelection(wrapper)).toStrictEqual(["basemap:satellite"]);
     // The data selection, saved with the project, never holds the basemap rows
     expect(useTreeviewStore("viewer_1").selection).toStrictEqual([]);
@@ -29,7 +29,7 @@ describe("global objects basemap category", () => {
   test("is absent without data in a crs", async () => {
     const wrapper = await mountTree(false);
 
-    expect(treeItems(wrapper).map(({ id }) => id)).not.toContain("basemap");
+    expect(treeItems(wrapper).map(({ id }) => id)).not.toContain("online");
   });
 
   test("a map eye adds that map, never as a data visibility", async () => {

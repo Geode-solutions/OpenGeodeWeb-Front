@@ -66,6 +66,10 @@ vi.mock(import("@ogw_front/stores/basemap") as Promise<unknown>, async () => {
   const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
   return replacement;
 });
+vi.mock(import("@ogw_front/stores/topography") as Promise<unknown>, async () => {
+  const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
+  return replacement;
+});
 vi.mock(import("@ogw_front/stores/back") as Promise<unknown>, async () => {
   const replacement = await import("@ogw_tests/unit/helpers/project_manager_modules");
   return replacement;
@@ -193,6 +197,17 @@ describe("projectManager composable extension stores", () => {
       "Project reset",
       '"notes" could not be cleared',
     );
+    expect(exportedSnapshot()).toHaveProperty("extensions", {});
+  });
+
+  test("clears carried extension data when another project is loaded", async () => {
+    const withFoo = await projectWithFoo();
+    const withoutExtensions = await projectArchive(projectFile(storeSnapshots(snapshotMock)));
+
+    await importProject(withFoo);
+    await importProject(withoutExtensions);
+    await exportProject();
+
     expect(exportedSnapshot()).toHaveProperty("extensions", {});
   });
 });

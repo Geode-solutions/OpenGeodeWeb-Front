@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Count, Tooltip } from "@ogw_front/types/ui";
 import type {
   DisplayItem,
   ItemPropsConfig,
@@ -6,7 +7,8 @@ import type {
   TreeItem,
 } from "@ogw_front/composables/virtual_tree";
 import { openObject, openableObjectIcon } from "@ogw_front/utils/openable_objects";
-import type { Count } from "@ogw_front/types/ui";
+import DelayedSpinner from "@ogw_front/components/Viewer/ObjectTree/Base/DelayedSpinner.vue";
+import InfoTooltip from "@ogw_front/components/InfoTooltip.vue";
 
 interface Props {
   item: DisplayItem;
@@ -35,6 +37,12 @@ const openIcon = computed<string | undefined>(() => openableObjectIcon(item.raw.
 const isOpenable = computed<boolean>(() => openIcon.value !== undefined);
 const showEyeButton = computed<boolean>(() => !isOpenable.value && isRowViewable(item));
 
+function hintOf(hint: unknown): Tooltip | undefined {
+  return typeof hint === "string" ? hint : undefined;
+}
+const disabledEyeHint = computed<Tooltip | undefined>(() => hintOf(item.raw.disabledEyeHint));
+const warning = computed<Tooltip | undefined>(() => hintOf(item.raw.warning));
+
 function isLoading(child: unknown): boolean {
   return (
     typeof child === "object" && child !== null && "loading" in child && child.loading === true
@@ -57,6 +65,17 @@ const isRowLoading = computed<boolean>(
 const showGroupSpinner = computed<boolean>(
   () => !item.isOpen && loadingChildren.value > 0 && !isRowLoading.value,
 );
+
+// A folded group shows it for its rows, however deep
+function isDownloading(row: unknown, isFolded: boolean): boolean {
+  if (typeof row !== "object" || row === null) {
+    return false;
+  }
+  const isItself = "downloading" in row && row.downloading === true;
+  const children = isFolded && "children" in row && Array.isArray(row.children) && row.children;
+  return isItself || (children !== false && children.some((child) => isDownloading(child, true)));
+}
+const showDownloadSpinner = computed<boolean>(() => isDownloading(item.raw, !item.isOpen));
 
 function handleRowClick(event: MouseEvent): void {
   if (isOpenable.value) {
@@ -108,6 +127,23 @@ function handleRowClick(event: MouseEvent): void {
           @click.stop="openObject(item.raw)"
           @mousedown.stop
         />
+        <!-- A disabled button has no pointer events: its tooltip is on what surrounds it -->
+        <span
+          v-else-if="showEyeButton && disabledEyeHint !== undefined"
+          data-testid="disabledEye"
+          class="flex-shrink-0"
+          @click.stop
+          @mousedown.stop
+        >
+          <v-btn
+            data-testid="hiddenObjectEyeButton"
+            icon="ph-eye-slash"
+            variant="text"
+            density="compact"
+            disabled
+          />
+          <InfoTooltip :text="disabledEyeHint" />
+        </span>
         <v-btn
           v-else-if="showEyeButton"
           :data-testid="
@@ -156,6 +192,20 @@ function handleRowClick(event: MouseEvent): void {
       color="primary"
       class="flex-shrink-0 ms-2"
     />
+
+    <span
+      v-if="warning !== undefined"
+      data-testid="rowWarning"
+      class="flex-shrink-0 ms-2"
+      role="img"
+      tabindex="0"
+      :aria-label="warning"
+    >
+      <v-icon icon="ph-warning" size="14" color="warning" />
+      <InfoTooltip :text="warning" />
+    </span>
+
+    <DelayedSpinner v-if="showDownloadSpinner" data-testid="downloadingRowSpinner" />
 
     <div class="ms-auto d-flex align-center">
       <slot name="append" :item="item.raw" />

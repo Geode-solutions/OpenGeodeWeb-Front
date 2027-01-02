@@ -12,7 +12,10 @@ type ActivityEntryKind = "http" | "ws" | "upload" | "event" | "connection";
 type ActivityEntryStatus = "running" | "success" | "error" | "timeout" | "info";
 // An entry of the activity journal, by the number it was logged with
 type ActivityEntryId = number;
-type ActivityOutcome = { status: "success" } | { status: "error" | "timeout"; error: Message };
+type ActivityOutcome =
+  | { status: "success" }
+  // A silent failure is listed, without calling for attention
+  | { status: "error" | "timeout"; error: Message; is_silent?: boolean };
 
 interface ActivityEntry {
   id: ActivityEntryId;
@@ -42,6 +45,7 @@ interface ActivityLogInput extends ActivityEntryInput {
   started_at?: Timestamp;
   duration_ms?: Milliseconds;
   error?: Message;
+  is_silent?: boolean;
 }
 
 // An error or a timeout: what the activity panel counts and shows in red
@@ -59,7 +63,7 @@ function paramsViewer(params: unknown): ViewerId | undefined {
 }
 
 function createEntry(id: ActivityEntryId, input: ActivityLogInput): ActivityEntry {
-  const { params, started_at, ...fields } = input;
+  const { params, started_at, is_silent: _isSilent, ...fields } = input;
   const summary = summarizeParams(params);
   const viewer = paramsViewer(params);
   return {
@@ -106,7 +110,9 @@ const useActivityStore = defineStore("activity", () => {
     if (entries.value.length > MAX_ENTRIES) {
       entries.value.splice(0, entries.value.length - MAX_ENTRIES);
     }
-    countFailure(entry.status);
+    if (input.is_silent !== true) {
+      countFailure(entry.status);
+    }
     return entry;
   }
 
@@ -121,10 +127,13 @@ const useActivityStore = defineStore("activity", () => {
     }
     entry.duration_ms = Date.now() - entry.started_at;
     entry.status = outcome.status;
-    if (outcome.status !== "success") {
-      entry.error = outcome.error;
+    if (outcome.status === "success") {
+      return;
     }
-    countFailure(outcome.status);
+    entry.error = outcome.error;
+    if (outcome.is_silent !== true) {
+      countFailure(outcome.status);
+    }
   }
 
   // Empties the view only: running requests stay, they will still finish

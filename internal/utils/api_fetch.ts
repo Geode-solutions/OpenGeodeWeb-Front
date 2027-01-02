@@ -28,6 +28,9 @@ type HttpJsonRpcSchema = JsonRpcSchema & { methods: HttpMethod[] };
 interface RequestFeedbackOptions {
   timeout?: Milliseconds;
   skip_feedback_error?: boolean;
+  // Whether an error is expected by the caller, which tells nothing to the user: the activity panel lists it, without
+  // Calling for attention
+  is_silent_error?: (error: unknown) => boolean;
 }
 
 interface ApiFetchParams {
@@ -69,6 +72,7 @@ async function api_fetch(
     response_error_function,
     timeout,
     skip_feedback_error,
+    is_silent_error,
   }: RequestHandlersWithValidation & RequestFeedbackOptions = {},
 ): Promise<unknown> {
   consola.info("[API] Fetching", microservice.base_url);
@@ -82,6 +86,7 @@ async function api_fetch(
     route: schema.$id,
     params,
     log_success,
+    is_silent_error,
   });
   const pending = fetchSchema(
     {
@@ -119,7 +124,9 @@ async function api_fetch(
       },
       validation_error_function({ code, name, error }) {
         microservice.stop_request();
-        feedbackStore.add_error(code, schema.$id, name, error ?? "");
+        if (skip_feedback_error !== true) {
+          feedbackStore.add_error(code, schema.$id, name, error ?? "");
+        }
       },
     },
   );
